@@ -85,15 +85,13 @@
                 ) {
                     Text(verbatim: source.localizedPublisher)
                 }
-                .disabled(!source.hasChannel || session.isSaving)
+                .disabled(session.isSaving)
                 .accessibilityIdentifier("native.statistics.\(source.rawValue)")
                 if let state {
                     details(source, state: state, session: session)
                 }
             } footer: {
-                if !source.hasChannel {
-                    Text.shell("Not available yet: this office has no table that the app can read.")
-                } else if let url = source.attributionURL {
+                if let url = source.attributionURL {
                     Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(.footnote)
                 }
             }
@@ -260,6 +258,9 @@
                     if facts.contains(where: { $0.table.source == .eurostat }) {
                         eurostatDisclaimer
                     }
+                    if facts.contains(where: { $0.table.source == .worldBank }) {
+                        worldBankDisclaimer
+                    }
                 }
             }
         }
@@ -268,6 +269,14 @@
             Text.shell(
                 "\(state.source.localizedPublisher): Not available: its table is in \(state.source.currency.code)"
             )
+        }
+
+        private var worldBankDisclaimer: Text {
+            Text.shell(
+                """
+                Veyrandi computed the average from World Bank data. \
+                The World Bank is not responsible for this result.
+                """)
         }
 
         private var eurostatDisclaimer: Text {

@@ -24,14 +24,14 @@ before release.
 | --- | --- | --- | --- |
 | Eurostat | `ilc_di01`, GET with `geo`, `statinfo=TC`, `unit=EUR`, `quant_inc=D1`…`D9`, `lastTimePeriod=1` | Top cut-offs of deciles 1–9 of annual equivalised net income of persons (modified OECD scale), EUR, latest year. The `updated` stamp is the release. A value between two cut-offs gives a 10-point band; below D1 is 0–10 %, above D9 is 90–100 %. | 64 KB response, 25 s timeout, no retry, at most one read a day. About 3.5 KB observed on 2026-11-11 (Germany, 2025). |
 | Geostat | PX-Web `income.px`, POST, Target = per capita, Source = total income, Area = Georgia, `json-stat` | Average monthly total income per person, GEL. The latest year with a value. The table has no useful update stamp, so the release is the year and the value. An average gives a ratio only, never a rank. | 64 KB response, 25 s timeout, no retry, at most one read a day. About 1.2 KB observed on 2026-11-11 (2025: 630.7). The table path needs a trailing slash. |
-| Rosstat | None | No channel: `rosstat.gov.ru` did not open from the development network, and its certificate chain is not trusted by default. The source shows as not available and cannot be turned on. | — |
+| World Bank (Russia) | Poverty and Inequality Platform, GET `api.worldbank.org/pip/v1/pip` with `country=RUS`, `year=MRV`, `reporting_level=national`, `format=json` | Average monthly income per person, RUB, from the latest national income survey row that is not interpolated. The response gives `mean` in 2021 PPP dollars a day; the app multiplies it by `ppp` and `cpi` of the same row to get roubles a day in survey-year prices, then by 365 / 12, and rounds half-even to 2 places. The response has no update stamp, so the release is the year and the value. An average gives a ratio only, never a rank. The survey average is lower than the Rosstat macroeconomic average. | 64 KB response, 25 s timeout, no retry, at most one read a day. About 0.9 KB observed on 2026-12-21 (2023, Rosstat VNDN survey: 41.1127 × 25.7555 × 1.2042 gives 38784.32). Rosstat itself has no channel: `rosstat.gov.ru` fails the default certificate check (owner decision 2026-12-21). |
 
 A request names the series and the area only. The income profile (monthly
 household income, its currency, people of 14 and over, children under 14) stays on
 the device and is compared only with a source in the same currency. A saved fact
 keeps its source, area, year and release; a newer release, another area or a source
-that is off marks it as old. Eurostat results say that Veyrandi computed them and
-that Eurostat is not responsible for them.
+that is off marks it as old. Eurostat and World Bank results say that Veyrandi
+computed them and that the publisher is not responsible for them.
 
 ## Candidate sources and access
 

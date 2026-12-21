@@ -137,7 +137,6 @@
             Section {
                 DisclosureGroup {
                     row("Apple Private Cloud Compute", "Apple has not enabled this service for Veyrandi.", id: "pcc")
-                    row("Anthropic, paid by Veyrandi", "Veyrandi has not enabled this plan.", id: "appAttest")
                 } label: {
                     Text.shell("Not available yet")
                 }

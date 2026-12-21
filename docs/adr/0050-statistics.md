@@ -21,6 +21,7 @@ the decisions here. Each entry names the file that holds the code.
 - A statistical source is off until the person accepts its disclosure. A request names a country and a series only, with no private value. Each source needs a rights check before release (owner decision 2026-11-11). (`Sources/VeyrandiApplication/Statistics/NativeStatisticalSource.swift`)
 - Eurostat ilc_di01 gives the top cut-off of deciles 1 to 9 of the annual equivalised net income of persons. (`Sources/VeyrandiApplication/Statistics/NativeStatisticalSource.swift`)
 - Geostat income.px gives the average monthly total income per person, cash and non-cash. (`Sources/VeyrandiApplication/Statistics/NativeStatisticalSource.swift`)
+- The World Bank Poverty and Inequality Platform gives the Russia average, because Rosstat has no channel that the app can read (owner decision 2026-12-21). Its daily mean in 2021 PPP dollars becomes roubles a month with the `ppp` and `cpi` of the same row, times 365 / 12, rounded half to even to 2 places. (`Sources/VeyrandiIntegrations/Statistics/NativeStatisticsOffices.swift`)
 - The release identity is the update stamp of the source, or the year and values when it gives none. (`Sources/VeyrandiApplication/Statistics/NativeStatisticalSource.swift`)
 - A request to a statistical source carries no private value. (`Sources/VeyrandiApplication/Statistics/NativeStatisticalSource.swift`)
 - A source is read at most once a day. The last read counts also when it failed. (`Sources/VeyrandiApplication/Statistics/NativeStatisticsPreferences.swift`)

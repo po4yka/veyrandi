@@ -63,7 +63,7 @@ struct NativeIncomePositionTests {
                 source: .eurostat, geography: "GE", year: 2025, values: .deciles([]), release: "r", retrievedAt: Date())
         }
         #expect(throws: DomainValidationError.self) {
-            try NativeStatisticsSourceState(source: .rosstat, geography: "RU")
+            try NativeStatisticsSourceState(source: .worldBank, geography: "GE")
         }
     }
 

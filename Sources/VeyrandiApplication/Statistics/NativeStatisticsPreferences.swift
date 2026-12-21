@@ -11,7 +11,7 @@ public struct NativeStatisticsSourceState: Hashable, Sendable {
         source: NativeStatisticalSource, geography: String, table: NativeStatisticalTable? = nil,
         checkedAt: Date? = nil
     ) throws {
-        guard source.hasChannel, source.geographies.contains(geography),
+        guard source.geographies.contains(geography),
             table.map({ $0.source == source && $0.geography == geography }) ?? true
         else { throw DomainValidationError.invalidValue("statistics source state") }
         self.source = source; self.geography = geography; self.table = table; self.checkedAt = checkedAt

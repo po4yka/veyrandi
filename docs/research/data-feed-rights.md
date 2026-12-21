@@ -17,7 +17,10 @@ Six feeds:
 
 - Exchange rates: National Bank of Georgia (NBG), European Central Bank (ECB),
   Bank of Russia (CBR).
-- Statistics: Geostat (Georgia), Eurostat (EU), Rosstat (Russia).
+- Statistics: Geostat (Georgia), Eurostat (EU), Rosstat (Russia). On 2026-12-21
+  the owner replaced Rosstat with the World Bank Poverty and Inequality Platform;
+  its terms are in [data sources](../insights/data-sources.md#rights-and-attribution)
+  and still need the owner's release decision.
 
 Method:
 

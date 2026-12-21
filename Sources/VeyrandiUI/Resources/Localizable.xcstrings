@@ -3992,23 +3992,6 @@
         }
       }
     },
-    "Veyrandi has not enabled this plan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veyrandi has not enabled this plan."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veyrandi пока не оплачивает этот тариф."
-          }
-        }
-      }
-    },
     "Work days" : {
       "comment" : "The unit name of a chart axis in life time. A work day is 8 hours.",
       "extractionState" : "manual",
@@ -4023,6 +4006,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рабочие дни"
+          }
+        }
+      }
+    },
+    "World Bank" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "World Bank"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всемирный банк"
           }
         }
       }
@@ -14678,23 +14678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anthropic хранит данные этой модели 30 дней."
-          }
-        }
-      }
-    },
-    "Anthropic, paid by Veyrandi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthropic, paid by Veyrandi"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anthropic за счёт Veyrandi"
           }
         }
       }
@@ -28548,23 +28531,6 @@
         }
       }
     },
-    "Federal State Statistics Service" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Federal State Statistics Service"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Росстат"
-          }
-        }
-      }
-    },
     "Fee" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39546,23 +39512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пока недоступно"
-          }
-        }
-      }
-    },
-    "Not available yet: this office has no table that the app can read." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not available yet: this office has no table that the app can read."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока недоступно: у этой службы нет таблицы, которую может прочитать приложение."
           }
         }
       }
@@ -65806,6 +65755,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi просит OpenAI не сохранять ответ."
+          }
+        }
+      }
+    },
+    "Veyrandi computed the average from World Bank data. The World Bank is not responsible for this result." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi computed the average from World Bank data. The World Bank is not responsible for this result."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi рассчитал среднее по данным Всемирного банка. Всемирный банк не отвечает за этот результат."
           }
         }
       }

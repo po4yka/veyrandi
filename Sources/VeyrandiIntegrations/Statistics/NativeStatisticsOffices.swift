@@ -24,7 +24,7 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
     public func latest(
         _ source: NativeStatisticalSource, geography: String
     ) async throws -> NativeStatisticalTable {
-        guard source.hasChannel, source.geographies.contains(geography) else { throw NativeStatisticsError.noChannel }
+        guard source.geographies.contains(geography) else { throw NativeStatisticsError.noChannel }
         let request = try Self.request(source, geography: geography)
         let response: SecureHTTPResponse
         do {
@@ -39,7 +39,7 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
             switch source {
             case .eurostat: return try Self.eurostat(response.data, geography: geography, at: now())
             case .geostat: return try Self.geostat(response.data, at: now())
-            case .rosstat: throw NativeStatisticsError.noChannel
+            case .worldBank: return try Self.worldBank(response.data, at: now())
             }
         } catch let error as NativeStatisticsError {
             throw error
@@ -77,8 +77,13 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
             return SecureHTTPRequest(
                 method: .post, url: url, headers: ["Content-Type": "application/json", "Accept": "application/json"],
                 body: body)
-        case .rosstat:
-            throw NativeStatisticsError.noChannel
+        case .worldBank:
+            guard
+                let url = URL(
+                    string: "https://api.worldbank.org/pip/v1/pip?country=RUS&year=MRV"
+                        + "&reporting_level=national&format=json")
+            else { throw NativeStatisticsError.noChannel }
+            return SecureHTTPRequest(url: url, headers: ["Accept": "application/json"])
         }
     }
 
@@ -126,6 +131,42 @@ public struct NativeStatisticsOffices: NativeStatisticalSourceReader {
         return try NativeStatisticalTable(
             source: .geostat, geography: "GE", year: year, values: .monthlyAverage(average),
             release: "\(year)|\(average.canonicalString)", retrievedAt: instant)
+    }
+
+    static func worldBank(_ data: Data, at instant: Date) throws -> NativeStatisticalTable {
+        let rows = try JSONDecoder().decode([WorldBankSurvey].self, from: data).filter {
+            $0.country == "RUS" && $0.level == "national" && $0.welfare == "income" && !$0.interpolated
+        }
+        guard let row = rows.max(by: { $0.year < $1.year }) else { throw NativeStatisticsError.invalidResponse }
+        let daily = try ExactRational(ExactDecimal(row.mean.text))
+            .multiplied(by: ExactRational(ExactDecimal(row.ppp.text)))
+            .multiplied(by: ExactRational(ExactDecimal(row.cpi.text)))
+        let monthly = try daily.multiplied(by: ExactRational(ExactDecimal(integer: 365)))
+            .divided(by: ExactRational(ExactDecimal(integer: 12)))
+        let average = try monthly.quantized(using: DecimalQuantization(scale: 2)).value
+        return try NativeStatisticalTable(
+            source: .worldBank, geography: "RU", year: row.year, values: .monthlyAverage(average),
+            release: "\(row.year)|\(average.canonicalString)", retrievedAt: instant)
+    }
+}
+
+struct WorldBankSurvey: Decodable {
+    let country: String
+    let level: String
+    let welfare: String
+    let year: Int
+    let mean: JSONStatNumber
+    let ppp: JSONStatNumber
+    let cpi: JSONStatNumber
+    let interpolated: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case country = "country_code"
+        case level = "reporting_level"
+        case welfare = "welfare_type"
+        case year = "reporting_year"
+        case mean, ppp, cpi
+        case interpolated = "is_interpolated"
     }
 }
 

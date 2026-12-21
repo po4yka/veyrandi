@@ -39,7 +39,7 @@ enum NativeStatisticsComposition {
                             try ExactDecimal($0)
                         })
                 case .geostat: .monthlyAverage(try ExactDecimal("630.7"))
-                case .rosstat: throw NativeStatisticsError.noChannel
+                case .worldBank: .monthlyAverage(try ExactDecimal("38784.32"))
                 }
             return try .init(
                 source: source, geography: geography, year: 2025, values: values, release: "test", retrievedAt: Date())
