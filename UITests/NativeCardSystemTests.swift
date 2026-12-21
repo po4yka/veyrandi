@@ -290,9 +290,9 @@ final class NativeCardSystemTests: XCTestCase {
         let app = launchShell(language + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
 
-        let housing = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Housing")).firstMatch
-        revealNativeOverview(housing, in: app)
-        housing.tap()
+        let category = app.buttons["native.categories.recordLink.0"]
+        revealNativeOverview(category, in: app)
+        category.tap()
         try expectTitleChip(in: app, name: "\(name) category page")
         app.navigationBars.buttons.firstMatch.tap()
 
