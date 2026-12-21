@@ -120,7 +120,7 @@ final class SystemSurfacePublisher {
         }
         guard !Task.isCancelled else { return }
         await SystemSurfaceLiveActivity.apply(
-            trip, now: snapshot.generatedAt, timeZone: timeZone,
+            trip, allowed: preferences.tripLiveActivity, now: snapshot.generatedAt, timeZone: timeZone,
             foreground: UIApplication.shared.applicationState == .active)
         VeyrandiShortcuts.updateAppShortcutParameters()
         guard !Task.isCancelled else { return }

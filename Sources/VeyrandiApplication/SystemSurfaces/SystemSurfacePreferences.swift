@@ -3,17 +3,20 @@ public struct SystemSurfacePreferences: Hashable, Sendable, Codable {
     public var renewalReminders: Bool
     public var monthlyReview: Bool
     public var budgetWarnings: Bool
+    public var tripLiveActivity: Bool
     public var upcomingLeadDays: Int
     public var upcomingHour: Int
 
     public init(
         upcomingReminders: Bool = false, renewalReminders: Bool = false, monthlyReview: Bool = false,
-        budgetWarnings: Bool = false, upcomingLeadDays: Int = 1, upcomingHour: Int = 9
+        budgetWarnings: Bool = false, tripLiveActivity: Bool = false, upcomingLeadDays: Int = 1,
+        upcomingHour: Int = 9
     ) {
         self.upcomingReminders = upcomingReminders
         self.renewalReminders = renewalReminders
         self.monthlyReview = monthlyReview
         self.budgetWarnings = budgetWarnings
+        self.tripLiveActivity = tripLiveActivity
         self.upcomingLeadDays = upcomingLeadDays
         self.upcomingHour = upcomingHour
     }

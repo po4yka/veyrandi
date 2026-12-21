@@ -55,6 +55,11 @@
                     Text.shell("When an envelope goes over")
                 }
                 .accessibilityIdentifier("native.settings.budgetWarnings")
+                Toggle(isOn: $session.preferences.tripLiveActivity) {
+                    Text.shell("Trip on Lock Screen")
+                    Text.shell("The day of a trip in progress")
+                }
+                .accessibilityIdentifier("native.settings.tripLiveActivity")
                 NavigationLink {
                     NativeNotificationInboxPage()
                 } label: {
