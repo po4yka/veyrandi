@@ -52,6 +52,9 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         app.terminate()
         app.launchArguments = args
         app.launch()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "0")
+        app.buttons["shell.sheet.close"].tap()
         shellTabButton(owner.root, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app))
         XCTAssertTrue(row.label.contains("Saved EUR900 more"))
@@ -72,7 +75,7 @@ final class NativeRetainedOwnerNameTests: XCTestCase {
         name.typeText("Saved EUR900 more")
         if owner == .budget {
             await selectNativeBudgetEuro(after: name, raw: "Saved EUR900 more", in: app)
-        } else {
+        } else if owner != .debt {
             app.shellElement(owner.prefix + ".currency").tap()
             app.buttons["EUR"].firstMatch.tap()
         }

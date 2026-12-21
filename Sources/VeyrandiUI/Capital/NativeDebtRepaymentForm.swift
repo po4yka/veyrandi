@@ -158,9 +158,8 @@
                     DisclosureGroup(isExpanded: $moreDetails) {
                         interestAndFee
                     } label: {
-                        Text.shell("More details")
+                        Text.shell("More details").accessibilityIdentifier("native.debt.payment.moreDetails")
                     }
-                    .accessibilityIdentifier("native.debt.payment.moreDetails")
                 }
             } footer: {
                 Text.shell("The app only records this repayment. It does not send money.")

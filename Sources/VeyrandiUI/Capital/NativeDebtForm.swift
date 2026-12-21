@@ -142,9 +142,8 @@
                             input: $input, draft: $terms, focused: $focused, linkableUnits: linkableUnits,
                             settled: input.isSettled)
                     } label: {
-                        Text.shell("More details")
+                        Text.shell("More details").accessibilityIdentifier("native.debt.moreDetails")
                     }
-                    .accessibilityIdentifier("native.debt.moreDetails")
                 }
                 .disabled(busy || pending != nil)
                 if !hidden, input.policy?.accrual == .datedTerms, let principal, principal.isPositive, let composed {

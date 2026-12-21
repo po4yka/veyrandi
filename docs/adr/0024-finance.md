@@ -176,4 +176,4 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Surface layers
 
-- NativeAccountList puts its rows on the veil only on the Capital root, which has the aurora. The pushed account list keeps the system rows. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)
+- NativeAccountList is the list of the Capital root. No pushed page repeats it. (`Sources/VeyrandiUI/Finance/NativeAccountList.swift`)

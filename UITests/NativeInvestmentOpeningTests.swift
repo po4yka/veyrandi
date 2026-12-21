@@ -12,11 +12,11 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         await enter("Sub-cent opening", field: "native.investment.name", in: app)
         guard chooseHoldingCurrency(in: app) else { return }
         await enter("10", field: "native.investment.quantity", in: app)
-        await setHalfShare(in: app)
         let known = app.switches["native.investment.knownCost"]
         guard positionHoldingControl("native.investment.knownCost", in: app) else { return }
         setShellSwitch(known, to: "1")
         await enter("0.0001", field: "native.investment.cost", in: app)
+        await setHalfShare(in: app)
         let save = app.buttons["native.investment.save"]
         XCTAssertTrue(save.exists); XCTAssertTrue(save.isEnabled)
         guard save.isEnabled else {
@@ -237,7 +237,9 @@ extension NativeInvestmentOpeningTests {
     }
 
     private func setHalfShare(in app: XCUIApplication) async {
-        lifeTap(app.shellElement("native.investment.moreDetails"), in: app, inSheet: true)
+        let details = app.shellElement("native.investment.moreDetails")
+        lifeReveal(details, in: app, inSheet: true)
+        lifeTap(details, in: app, inSheet: true)
         await replace("50", field: "native.investment.ownership", in: app)
     }
     private func createHolding(in app: XCUIApplication, inspectInput: Bool = false) async -> Bool {
@@ -248,11 +250,11 @@ extension NativeInvestmentOpeningTests {
         await enter("Correctable holding", field: "native.investment.name", in: app)
         guard chooseHoldingCurrency(in: app) else { return false }
         await enter("10", field: "native.investment.quantity", in: app, inspectInput: inspectInput)
-        await setHalfShare(in: app)
         let known = app.switches["native.investment.knownCost"]
         guard positionHoldingControl("native.investment.knownCost", in: app) else { return false }
         setShellSwitch(known, to: "1")
         await enter("100", field: "native.investment.cost", in: app)
+        await setHalfShare(in: app)
         let save = app.buttons["native.investment.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return false }
@@ -273,7 +275,8 @@ extension NativeInvestmentOpeningTests {
     private func replace(_ text: String, field: String, in app: XCUIApplication, inspectInput: Bool = false) async {
         guard positionHoldingControl(field, in: app) else { return }
         let target = app.textFields[field]
-        positionOpeningField(target, in: app); target.tap()
+        if field.hasPrefix("native.investment.opening.") { positionOpeningField(target, in: app) }
+        target.tap()
         XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, target]))
         let selectionFrame = target.frame, selectionValue = target.value as? String
         target.press(forDuration: 1)

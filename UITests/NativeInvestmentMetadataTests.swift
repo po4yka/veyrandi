@@ -49,7 +49,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
         let windowBottom = app.windows.firstMatch.frame.maxY
         let tabTop = min(windowBottom, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? windowBottom)
-        for _ in 0..<4 {
+        for _ in 0..<6 {
             if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
                 break
             }

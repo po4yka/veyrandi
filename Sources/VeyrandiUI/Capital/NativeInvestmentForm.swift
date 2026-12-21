@@ -155,9 +155,8 @@
                         id: "native.investment.ownership")
                     NativeInvestmentLinkFields(input: $input)
                 } label: {
-                    Text.shell("More details")
+                    Text.shell("More details").accessibilityIdentifier("native.investment.moreDetails")
                 }
-                .accessibilityIdentifier("native.investment.moreDetails")
             }
             .disabled(busy || pending != nil)
         }
