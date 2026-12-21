@@ -1,5 +1,4 @@
 import Foundation
-import VeyrandiApplication
 public import VeyrandiCore
 
 public struct TransactionsPresentation: Hashable, Sendable {

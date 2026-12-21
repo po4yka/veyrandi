@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-@testable import VeyrandiUI
+import VeyrandiPresentation
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
