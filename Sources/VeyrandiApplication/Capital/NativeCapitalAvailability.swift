@@ -120,9 +120,11 @@ extension RetainedDebtPayoff {
 }
 
 extension NativeInvestmentOpening {
-    public static func value(quantity: ExactDecimal, ownershipPercent: ExactDecimal, cost: Money?) -> Self? {
+    public static func value(
+        quantity: ExactDecimal, ownershipPercent: ExactDecimal, cost: Money?, price: Money? = nil
+    ) -> Self? {
         do {
-            return try Self(quantity: quantity, ownershipPercent: ownershipPercent, cost: cost)
+            return try Self(quantity: quantity, ownershipPercent: ownershipPercent, cost: cost, price: price)
         } catch {
             return nil
         }
@@ -155,6 +157,14 @@ public enum NativeInvestmentCalculation {
     ) -> InvestmentEvaluation? {
         do {
             return try InvestmentEngine.evaluate(source, read: read.investments, cutoff: cutoff, at: instant)
+        } catch {
+            return nil
+        }
+    }
+
+    public static func gain(_ evaluation: InvestmentEvaluation?) -> ExactQuantity? {
+        do {
+            return try evaluation?.gain()
         } catch {
             return nil
         }

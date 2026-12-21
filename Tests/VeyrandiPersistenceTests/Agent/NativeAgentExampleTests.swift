@@ -70,7 +70,7 @@ struct NativeAgentExampleTests {
     }
 
     @Test(arguments: [
-        "accounts", "categories", "assets", "budgets", "counterparties", "debts", "holdings", "noncash",
+        "accounts", "categories", "assets", "budgets", "counterparties", "debts", "holdings",
         "repeatingPayments",
     ])
     func eachChoiceNamesAFieldOfTheExample(_ list: String) async throws {

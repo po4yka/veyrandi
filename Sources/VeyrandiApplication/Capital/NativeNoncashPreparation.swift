@@ -9,7 +9,6 @@ public struct NativeNoncashInput: Hashable, Sendable {
     public let valuationID: UUID
     public let cutoff: FinancialDate
     public var name: String
-    public var direction: NoncashDirection
     public var ownership: ExactDecimal
     public var freshnessDays: Int
     public var included: Bool
@@ -23,10 +22,10 @@ public struct NativeNoncashInput: Hashable, Sendable {
             date = corrects.date; valuationSource = corrects.source
         }
     }
-    public init(spaceID: SpaceID, cutoff: FinancialDate, direction: NoncashDirection, source: NoncashPosition? = nil) {
+    public init(spaceID: SpaceID, cutoff: FinancialDate, source: NoncashPosition? = nil) {
         self.source = source; self.spaceID = spaceID; self.cutoff = cutoff
         operationID = UUID(); positionID = source?.id ?? .init(); valuationID = UUID(); date = cutoff
-        name = source?.definition.name ?? ""; self.direction = source?.definition.direction ?? direction
+        name = source?.definition.name ?? ""
         ownership = source?.definition.ownership ?? .one; freshnessDays = source?.definition.freshnessDays ?? 365
         included = source?.definition.includedInNetWorth ?? true
         economicIdentity = source?.definition.economicIdentity; note = source?.definition.note ?? ""
@@ -69,7 +68,7 @@ public enum NativeNoncashPreparation {
             id: input.positionID,
             metadata: input.source?.metadata ?? .init(spaceID: read.basis.spaceID, createdAt: instant),
             definition: .init(
-                name: input.name, direction: input.direction, ownership: input.ownership,
+                name: input.name, ownership: input.ownership,
                 freshnessDays: input.freshnessDays, includedInNetWorth: input.included,
                 economicIdentity: input.economicIdentity, note: note.isEmpty ? nil : note),
             valuations: valuations)

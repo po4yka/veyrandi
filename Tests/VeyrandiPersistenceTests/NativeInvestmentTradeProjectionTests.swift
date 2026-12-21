@@ -1,4 +1,5 @@
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeInvestmentTradeProjectionTests {
@@ -86,6 +87,33 @@ struct InvestmentTradeFixture {
 }
 
 struct NativeInvestmentTradeOwnershipTests {
+    @Test("The gain counts only the units that the person still holds", arguments: [("4", "15"), ("10", nil)])
+    func gainAfterASale(sold: String, expected: String?) throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try InvestmentTradeFixture.read(fixture)
+        let review = try InvestmentTradeFixture.review(
+            fixture, read: read, side: .sell, quantity: sold, gross: "150", fee: "0.01")
+        let sale = try InvestmentTradeProjection.evaluate(review, read: read).holding
+        let asset = read.ledger.capital.assets[0].asset
+        let quote = try PriceObservation(
+            metadata: asset.metadata, asset: .init(spaceID: fixture.space, id: asset.id),
+            basis: .init(
+                unitPrice: Money("15", currency: .eur), financialDate: fixture.day, observedAt: fixture.instant,
+                origin: .manual))
+        let priced = try InvestmentAsset(
+            asset: asset, quotes: [quote], selectedQuote: .init(spaceID: fixture.space, id: quote.id))
+        let book = try LedgerBook(
+            spaceID: fixture.space, generation: read.ledger.generation, accounts: read.ledger.accounts,
+            units: read.ledger.units, openings: read.ledger.openings, events: [review.event],
+            capital: .init(assets: [priced], holdings: [sale]))
+        let evaluation = NativeInvestmentCalculation.value(
+            sale, read: try fixture.read(book), cutoff: fixture.day, at: fixture.instant)
+        #expect(evaluation?.valuation?.value != nil)
+        #expect(
+            NativeInvestmentCalculation.gain(evaluation)?.value
+                == (try expected.map { ExactRational(try ExactDecimal($0)) }))
+    }
+
     @Test func twoHoldingsCannotClaimTheSameTradeCashComponents() throws {
         let fixture = try NativeLedgerFixture()
         let read = try InvestmentTradeFixture.read(fixture)

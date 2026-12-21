@@ -94,7 +94,7 @@
                 } else if let quantity, let money = OverviewPresentation.money(quantity) {
                     OverviewAmount(money: money, estimated: OverviewPresentation.wasRounded(quantity))
                 } else {
-                    Text.shell("Unknown cost basis")
+                    Text.shell("Purchase cost unknown")
                 }
             } label: {
                 Text.shell(title)

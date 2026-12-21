@@ -49,9 +49,6 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Contrast loan")
-        app.shellElement("native.debt.direction").tap(); app.buttons["Money I owe"].firstMatch.tap()
-        app.shellElement("native.debt.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-free"].firstMatch.tap()
         let principal = app.textFields["native.debt.principal"]
         principal.tap(); principal.typeText("100")
         let save = app.buttons["native.debt.save"]
@@ -66,7 +63,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let identifier = "native.debt.remaining", expected = "€100.00"
         let value = app.shellElement(identifier)
         show(value, in: app)
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(expected))
+        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains("100.00 euros"))
         let pixels = try image(value)
         let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
         try assertContrast(glyphs, name: identifier + " exact readonly value")

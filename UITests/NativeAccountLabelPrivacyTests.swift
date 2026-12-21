@@ -2,6 +2,38 @@ import XCTest
 
 @MainActor
 final class NativeAccountLabelPrivacyTests: XCTestCase {
+    private static let longName = "Joint savings account for the summer house and family holidays"
+
+    func testAddOpensWhenItsOnlyAccountHasALongName() {
+        let book = NativeTestBook(currency: "EUR").account(Self.longName, opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        app.shellElement("shell.toolbar.add").tap()
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout), "Add must open with a long account name.")
+        XCTAssertTrue(account.label.contains(Self.longName + " · EUR"), account.label)
+        app.typeText("12")
+        XCTAssertTrue(waitForShell(app.textFields["native.entry.amount"], property: "value", equals: "12"))
+    }
+
+    func testTheAccountMenuKeepsTheCurrencyOfALongName() {
+        let book = NativeTestBook(currency: "EUR").account(Self.longName, opening: "500")
+            .account("Cash", opening: "10")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        app.shellElement("shell.toolbar.add").tap()
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        let choice = app.buttons["Joint savings account for th…and family holidays · EUR"]
+        XCTAssertTrue(choice.waitForExistence(timeout: shellTimeout), "The menu must show the currency.")
+        let choices = XCTAttachment(screenshot: app.screenshot())
+        choices.name = "Account choices with a long name"
+        choices.lifetime = .keepAlways
+        add(choices)
+        choice.tap()
+        XCTAssertTrue(choice.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains(Self.longName + " · EUR"), account.label)
+    }
+
     func testHiddenSameCurrencyEntryChoicesKeepDistinctAccountsAndOriginalSelection() async {
         let book = NativeTestBook(currency: "EUR").account("Salary EUR900 more", opening: "500")
             .account("Refund EUR100 less", opening: "100")

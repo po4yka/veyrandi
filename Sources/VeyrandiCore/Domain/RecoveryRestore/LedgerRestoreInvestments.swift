@@ -17,7 +17,7 @@ extension LedgerRestoreMapper {
     func noncash(_ value: NoncashPosition) throws -> NoncashPosition {
         let old = value.definition
         let definition = try NoncashDefinition(
-            name: old.name, direction: old.direction, ownership: old.ownership, freshnessDays: old.freshnessDays,
+            name: old.name, ownership: old.ownership, freshnessDays: old.freshnessDays,
             includedInNetWorth: old.includedInNetWorth, economicIdentity: old.economicIdentity.map(economicIdentity),
             note: old.note)
         return try .init(

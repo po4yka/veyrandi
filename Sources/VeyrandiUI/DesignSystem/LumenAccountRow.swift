@@ -37,7 +37,7 @@
         private var identity: some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: name).font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
-                    .lineLimit(textSize.isAccessibilitySize ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 4) { captions(separated: true) }
                     VStack(alignment: .leading, spacing: 2) { captions(separated: false) }

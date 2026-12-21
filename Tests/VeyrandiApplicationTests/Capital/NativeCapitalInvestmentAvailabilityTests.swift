@@ -97,7 +97,7 @@ struct NativeCapitalInvestmentAvailabilityTests {
         try NoncashPosition(
             metadata: fixture.metadata,
             definition: .init(
-                name: "Flat", direction: .asset, ownership: ExactDecimal(ownership), freshnessDays: freshness),
+                name: "Flat", ownership: ExactDecimal(ownership), freshnessDays: freshness),
             valuations: [
                 .init(
                     date: day(2026, 9, 1), value: Money(value, currency: .eur), source: "Appraisal",

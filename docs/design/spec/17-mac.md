@@ -58,7 +58,7 @@ The Mac app takes these parts from the iPhone and iPad app and does not change t
 - **Content area.** It shows the page of the selected sidebar item: a page of blocks, or a table.
 - **Inspector.** It shows the detail of the one selected record or item. The person opens and closes it. **Owner decision (2026-12-16):** the inspector closes when nothing is selected, and the window keeps its width. This replaces the open, empty inspector. **Design defaults:** the content area takes the free width. The next selection opens the inspector again, unless the person closed it. The inspector stays open while it holds the entry form of Add or an edit.
 
-**Owner decision (2026-12-16):** Planning is one page with sections. The three planning menus of the Mac app (Spending plans, Purchase decisions, and Life tools) become sections of that page and open no window or sheet of their own. Life tools are not in the first version, so the first version has no section for them. The order of the page follows [section 3](03-information-architecture.md).
+**Owner decision (2026-12-16):** Planning is one page with sections. The three planning menus of the Mac app (Spending plans, Purchase decisions, and Life tools) become sections of that page and open no window or sheet of their own. Life tools are in the first version (owner decision 2026-12-21). The order of the page follows [section 3](03-information-architecture.md).
 
 Each window keeps its own sidebar selection, table selection, sort order, search, period, and draft. The windows of a book show the same accepted data. A window restores its sidebar selection, its period, and its column layout after the app starts again.
 

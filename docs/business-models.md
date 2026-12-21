@@ -113,7 +113,7 @@ the source is the full inventory. Small embedded values do not require separate 
 | [Deposits.swift](../Sources/VeyrandiCore/Domain/Capital/Deposits.swift) | `DepositDayCount`, `DepositInterest`, `EarlyWithdrawal`, `DepositPolicy`, `DepositAgreement`, `DepositTerms` |
 | [Installments.swift](../Sources/VeyrandiCore/Domain/Planning/Installments.swift) | `InstallmentAgreement` |
 | [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceObservation` |
-| [NoncashPosition.swift](../Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift) | `NoncashDirection`, `NoncashValuation`, `NoncashDefinition`, `NoncashPosition` |
+| [NoncashPosition.swift](../Sources/VeyrandiCore/Domain/Capital/NoncashPosition.swift) | `NoncashValuation`, `NoncashDefinition`, `NoncashPosition` |
 | [CapitalSnapshot.swift](../Sources/VeyrandiCore/Domain/Capital/CapitalSnapshot.swift) | `CapitalSnapshotOrigin`, `CapitalSnapshot` |
 | [ReviewedInvestmentAction.swift](../Sources/VeyrandiCore/Domain/Ledger/ReviewedInvestmentAction.swift) | `ReviewedInvestmentAction`, `InvestmentActionProjection` |
 | [AccountBinding.swift](../Sources/VeyrandiCore/Domain/Integration/AccountBinding.swift) | `ExternalAccountBinding` |

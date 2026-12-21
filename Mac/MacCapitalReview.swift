@@ -196,8 +196,8 @@ private struct MacCapitalEditor: View {
             MacReverseTrade(review: review, asset: asset, source: plan, trade: trade)
         case .investment, .metadata, .price:
             MacInvestmentForm(review: review)
-        case .noncash(let direction, let source, let correction):
-            MacNoncashForm(review: review, direction: direction, source: source, correction: correction)
+        case .noncash(let source, let correction):
+            MacNoncashForm(review: review, source: source, correction: correction)
         case .archive(let item):
             MacNoncashArchive(review: review, item: item)
         }
