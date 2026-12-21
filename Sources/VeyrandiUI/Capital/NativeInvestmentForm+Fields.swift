@@ -100,16 +100,19 @@
                 } label: {
                     Text.shell("Paid for the whole holding")
                 }
-                if let price = pending.asset.quotes.first?.basis.unitPrice {
-                    LabeledContent {
-                        if hidden {
-                            Text.shell("Amounts are hidden")
-                        } else {
-                            Text(verbatim: Localizer(locale: locale).capitalAmount(price))
-                        }
-                    } label: {
-                        Text.shell("Current price of one unit")
+                acceptedPrice(pending)
+            }
+        }
+        @ViewBuilder private func acceptedPrice(_ pending: NativeInvestmentPrepared) -> some View {
+            if let price = pending.asset.quotes.first?.basis.unitPrice {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(price))
                     }
+                } label: {
+                    Text.shell("Current price of one unit")
                 }
             }
         }
