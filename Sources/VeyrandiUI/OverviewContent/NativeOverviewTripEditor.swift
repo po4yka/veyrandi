@@ -6,7 +6,7 @@
     import VeyrandiPresentation
 
     struct NativeOverviewTripEditor: View {
-        private enum SaveFailure: Equatable { case validation, save }
+        private enum SaveFailure: Equatable { case name, currency, budget, validation, save }
         let original: NativeOverviewTrip?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -57,10 +57,6 @@
                     }
                 }
                 fields
-                if failure == .validation {
-                    Text.shell("Check the name, currency, budget and dates.")
-                        .accessibilityIdentifier("native.overview.trip.error")
-                }
                 if failure == .save {
                     Text.shell("The trip could not be saved. Your inputs are kept.")
                         .accessibilityIdentifier("native.overview.trip.error")
@@ -87,7 +83,10 @@
                         }
                     }
                 }
-                if textSize.isAccessibilitySize { saveButton }
+                if textSize.isAccessibilitySize {
+                    reason
+                    saveButton
+                }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
@@ -105,26 +104,20 @@
                     }
                 }
             }
-            .safeAreaBar(edge: .bottom) { if !textSize.isAccessibilitySize && focused == nil { saveButton } }
+            .safeAreaBar(edge: .bottom) {
+                if !textSize.isAccessibilitySize && focused == nil {
+                    VStack(spacing: 0) {
+                        reason.padding(.horizontal).padding(.top, 8)
+                        saveButton
+                    }
+                }
+            }
             .modifier(
                 NativeDraftCancellation(
                     fields: { [name, start, end, currencyCode, budget, links] },
                     busy: content?.isSaving == true, dismiss: dismiss, prepare: prepare)
             )
             .onChange(of: start) { _, day in end = max(end, day) }
-        }
-
-        private var saveButton: some View {
-            Button {
-                Task { await save() }
-            } label: {
-                Text.shell("Save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .lumenPrimaryAction()
-            .disabled(content?.isSaving != false)
-            .accessibilityIdentifier("native.overview.trip.save").padding()
         }
 
         private func prepare() {
@@ -170,6 +163,41 @@
                 }
             }
         }
+    }
+
+    extension NativeOverviewTripEditor {
+        @ViewBuilder private var reason: some View {
+            if let text = reasonText {
+                Text.shell(text)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.overview.trip.error")
+            }
+        }
+
+        private var reasonText: LocalizedStringKey? {
+            switch failure {
+            case .name: "Enter a name."
+            case .currency: "Choose a currency."
+            case .budget: "Enter a budget."
+            case .validation: "Check the name, currency, budget and dates."
+            case .save, nil: nil
+            }
+        }
+
+        private var saveButton: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell("Save")
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .lumenPrimaryAction()
+            .disabled(content?.isSaving != false)
+            .accessibilityIdentifier("native.overview.trip.save").padding()
+        }
 
         static func extras(_ saved: NativeTripExtras?, currency: Currency) -> NativeTripExtras {
             guard let saved else { return .none }
@@ -184,11 +212,14 @@
             guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
                 failure = .validation; return
             }
+            guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { failure = .name; return }
+            guard let currency = currencyCode.flatMap(Currency.init(supportedCode:)) else {
+                failure = .currency; return
+            }
+            guard let amount = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale) else {
+                failure = .budget; return
+            }
             do {
-                guard let currency = currencyCode.flatMap(Currency.init(supportedCode:)) else {
-                    failure = .validation; return
-                }
-                let amount = try LocalizedMoneyInput.parse(budget, currency: currency, locale: locale)
                 let saved = content.value?.trips.first(where: { $0.id == tripID })
                 let trip = try NativeOverviewTrip(
                     id: tripID,

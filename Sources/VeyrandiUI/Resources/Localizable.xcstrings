@@ -27357,6 +27357,23 @@
         }
       }
     },
+    "Enter a budget." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a budget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите бюджет."
+          }
+        }
+      }
+    },
     "Enter a name." : {
       "localizations" : {
         "en" : {
