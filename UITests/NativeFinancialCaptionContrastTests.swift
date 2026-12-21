@@ -63,7 +63,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let identifier = "native.debt.remaining", expected = "€100.00"
         let value = app.shellElement(identifier)
         show(value, in: app)
-        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(expected))
+        XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains("100.00 euros"))
         let pixels = try image(value)
         let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
         try assertContrast(glyphs, name: identifier + " exact readonly value")

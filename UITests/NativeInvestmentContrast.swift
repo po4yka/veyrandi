@@ -37,11 +37,13 @@ extension NativeInvestmentTests {
             showInvestmentFact(row, in: app)
             let light = try await waitForShellCanvas(in: row, appearance: .light)
             XCTAssertTrue(light, "Measure the actual light canvas, not only the requested OS setting.")
-            let pixels = try XCTUnwrap(row.screenshot().image.cgImage)
+            let image = try XCTUnwrap(row.screenshot().image.cgImage)
+            let pixels = try XCTUnwrap(
+                image.cropping(to: CGRect(x: image.width / 2, y: 0, width: image.width / 2, height: image.height)))
             let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
             try measureInvestmentFact(glyphs, name: identifier + " exact " + expected)
         }
-        let caption = app.staticTexts["Valuation uses ownership. Cost basis describes the full position."]
+        let caption = app.staticTexts["The value counts your share. The purchase cost is for the whole holding."]
         showInvestmentFact(caption, in: app)
         try measureInvestmentFact(try XCTUnwrap(caption.screenshot().image.cgImage), name: caption.label)
     }

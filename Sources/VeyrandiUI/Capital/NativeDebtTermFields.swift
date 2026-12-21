@@ -101,7 +101,8 @@
             }
             Group {
                 field("Minimum payment", text: $draft.minimum, id: "native.debt.minimum")
-                field("Repayment order · 1 is first", text: $draft.priority, id: "native.debt.priority")
+                field(
+                    "Repayment order", prompt: "1 is first", text: $draft.priority, id: "native.debt.priority")
                 Toggle(isOn: $draft.pauses) { Text.shell("Payment pause") }
                     .accessibilityIdentifier("native.debt.pause")
                 if draft.pauses {
@@ -143,7 +144,9 @@
                 })
         }
 
-        private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
+        private func field(
+            _ title: LocalizedStringKey, prompt: LocalizedStringKey = "Optional", text: Binding<String>, id: String
+        ) -> some View {
             LabeledContent {
                 TextField(
                     text: Binding(
@@ -160,7 +163,7 @@
                                 text.wrappedValue = updated
                             }
                         })
-                ) { Text.shell(hidden ? "Amounts are hidden" : "Optional").foregroundStyle(Lumen.secondaryInk) }
+                ) { Text.shell(hidden ? "Amounts are hidden" : prompt).foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).foregroundStyle(Color.primary)
                 .accessibilityLabel(Text.shell(title))
                 .focused(focused, equals: id).accessibilityIdentifier(id)

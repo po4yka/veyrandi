@@ -53,7 +53,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
             if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
                 break
             }
-            if edit.exists && edit.frame.minY < navigationBottom { app.swipeDown() } else { app.swipeUp() }
+            if edit.exists && edit.frame.maxY > tabTop { app.swipeUp() } else { app.swipeDown() }
         }
         XCTAssertTrue(edit.exists && edit.isHittable)
         XCTAssertGreaterThanOrEqual(edit.frame.minY, navigationBottom)

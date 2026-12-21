@@ -240,7 +240,16 @@ extension NativeInvestmentOpeningTests {
         let details = app.shellElement("native.investment.moreDetails")
         lifeReveal(details, in: app, inSheet: true)
         lifeTap(details, in: app, inSheet: true)
-        await replace("50", field: "native.investment.ownership", in: app)
+        guard positionHoldingControl("native.investment.ownership", in: app) else { return }
+        let share = app.textFields["native.investment.ownership"]
+        share.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        share.press(forDuration: 1)
+        let selectAll = app.menuItems["Select All"]
+        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
+        selectAll.tap(); share.typeText("50")
+        XCTAssertEqual(share.value as? String, "50")
+        app.buttons["native.investment.inputDone"].tap()
     }
     private func createHolding(in app: XCUIApplication, inspectInput: Bool = false) async -> Bool {
         shellTabButton(.capital, in: app).tap()
@@ -275,8 +284,7 @@ extension NativeInvestmentOpeningTests {
     private func replace(_ text: String, field: String, in app: XCUIApplication, inspectInput: Bool = false) async {
         guard positionHoldingControl(field, in: app) else { return }
         let target = app.textFields[field]
-        if field.hasPrefix("native.investment.opening.") { positionOpeningField(target, in: app) }
-        target.tap()
+        positionOpeningField(target, in: app); target.tap()
         XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, target]))
         let selectionFrame = target.frame, selectionValue = target.value as? String
         target.press(forDuration: 1)
@@ -292,9 +300,7 @@ extension NativeInvestmentOpeningTests {
                     saveID: "native.investment.opening.review", saveLabel: "Review opening changes", in: app)
             else { return }
         }
-        let done = app.buttons[
-            field.hasPrefix("native.investment.opening.")
-                ? "native.investment.opening.inputDone" : "native.investment.inputDone"]
+        let done = app.buttons["native.investment.opening.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
         if ready { attach(app, named: "Native opening input before Done") }
         XCTAssertTrue(ready); if ready { done.tap() }

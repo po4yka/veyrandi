@@ -191,7 +191,7 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
                     "native.investment.price.new")
-                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(
+                Text.shell("The value counts your share. The purchase cost is for the whole holding.").font(
                     Font.allo(.footnote)
                 )
                 .foregroundStyle(Color.primary)

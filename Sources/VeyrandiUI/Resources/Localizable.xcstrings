@@ -178,6 +178,23 @@
         }
       }
     },
+    "1 is first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 is first"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 — первым"
+          }
+        }
+      }
+    },
     "8 hours of work are one work day." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1997,19 +2014,19 @@
         }
       }
     },
-    "Repayment order · 1 is first" : {
+    "Repayment order" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repayment order · 1 is first"
+            "value" : "Repayment order"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очередь погашения · 1 — первый"
+            "value" : "Очерёдность погашения"
           }
         }
       }
@@ -61215,6 +61232,23 @@
         }
       }
     },
+    "The value counts your share. The purchase cost is for the whole holding." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The value counts your share. The purchase cost is for the whole holding."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стоимость считается по вашей доле. Сумма покупки указана за всю позицию."
+          }
+        }
+      }
+    },
     "The versions could not be read." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65596,23 +65630,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбор для оценки"
-          }
-        }
-      }
-    },
-    "Valuation uses ownership. Cost basis describes the full position." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valuation uses ownership. Cost basis describes the full position."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Оценка учитывает долю владения. Стоимость приобретения относится ко всей позиции."
           }
         }
       }
