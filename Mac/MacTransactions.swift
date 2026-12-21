@@ -348,7 +348,7 @@ extension MacTransactions {
                 sort = [KeyPathComparator(\MacTransaction.date, order: .reverse)]
             }
         }
-        .macVeil(padding: 8)
+        .macCard(padding: 8)
         .modifier(MacTableCommands(read: read, selection: $selection, editable: editable, edit: edit))
     }
 }

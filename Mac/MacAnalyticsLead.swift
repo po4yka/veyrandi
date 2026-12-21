@@ -33,7 +33,7 @@ struct MacAnalyticsLead: View {
                 }
                 if report.holdsImported { Label("Includes imported history", systemImage: "tray.and.arrow.down") }
             }
-        }.macVeil()
+        }.macCard()
     }
 
     private var summary: some View {

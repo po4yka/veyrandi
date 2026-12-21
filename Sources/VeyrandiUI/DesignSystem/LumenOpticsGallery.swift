@@ -326,7 +326,7 @@
                 Label(title, systemImage: symbol).font(.body.weight(.medium))
                 content()
             }
-            .lumenOpticsCard()
+            .lumenCard()
         }
 
         private func tile(_ title: String, period: String, amount: String) -> some View {
@@ -335,7 +335,7 @@
                 Text(verbatim: period).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
                 LumenMoneyText(money: Self.money(amount), size: .card)
             }
-            .lumenOpticsCard(padding: 16)
+            .lumenCard(padding: 16)
         }
 
         private func row(_ name: String, amount: String) -> some View {

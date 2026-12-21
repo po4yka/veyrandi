@@ -6,7 +6,6 @@ public enum Lumen {
     public static let card = Color("LumenCard", bundle: .presentation)
     public static let veil = Color("LumenVeil", bundle: .presentation)
 
-    public static func surface(reduceTransparency: Bool) -> Color { reduceTransparency ? card : veil }
     public static func tile(_ color: Color, in colorScheme: ColorScheme) -> Color {
         card.mix(with: color, by: colorScheme == .dark ? 0.22 : 0.14, in: .device)
     }

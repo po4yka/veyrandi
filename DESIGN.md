@@ -138,8 +138,8 @@ and section, and the trail of light of a summary chip.
 [Section 9](docs/design/spec/09-visual-system.md#surfaces-glass-and-light)
 owns the rules. Where an older paragraph of this baseline or of a section
 names the light behind each screen or the veil, this decision is the current
-rule. The Mac app keeps its light and veil until a change for the Mac replaces
-them.
+rule. The Mac app has the neutral page and the opaque card, with no light
+([section 17](docs/design/spec/17-mac.md)).
 
 **Owner decision (2026-12-14, Mac):** the Mac app has its own interface. It does
 not show the iPhone and iPad screens in a window: its windows, navigation, forms,

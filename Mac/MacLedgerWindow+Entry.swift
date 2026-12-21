@@ -120,7 +120,7 @@ extension MacLedgerWindow {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { MacLight(mood: mood).ignoresSafeArea() }
+        .background { Lumen.page.ignoresSafeArea() }
     }
 }
 

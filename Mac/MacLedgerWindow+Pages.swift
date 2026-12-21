@@ -91,15 +91,6 @@ extension MacLedgerWindow {
 }
 
 extension MacLedgerWindow {
-    var mood: LumenMood {
-        guard !amountsHidden, let report, report.request.basis == ledger.read?.basis,
-            page == .overview || page == .capital
-        else { return .neutral }
-        let value = page == .capital ? report.snapshot.capital.netWorth : report.difference
-        guard let value else { return .neutral }
-        return value.isNegative ? .deficit : .surplus
-    }
-
     private var showRecords: MacShowRecords {
         .init { ids, scope in
             query = .init()

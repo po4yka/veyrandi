@@ -16,7 +16,7 @@ struct MacSettings: View {
 
     var body: some View {
         ZStack {
-            MacLight()
+            Lumen.page
             Group {
                 switch page {
                 case .home:

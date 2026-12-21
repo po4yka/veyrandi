@@ -33,7 +33,7 @@
                     book: $book, selection: $selection, search: search, hidden: amountsHidden, editing: editing,
                     onEdit: beginEdit, onTrash: askTrash
                 )
-                .background { MacLight().ignoresSafeArea() }
+                .background { Lumen.page.ignoresSafeArea() }
                 .navigationTitle(PrototypeWords.title)
                 .navigationSubtitle(PrototypeWords.subtitle)
                 .toolbar { toolbar }

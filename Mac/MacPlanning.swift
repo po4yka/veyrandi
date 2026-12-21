@@ -229,7 +229,7 @@ struct MacPlanning: View {
             .modifier(MacPlanColumns(kind: kind, compact: compact))
             .scrollContentBackground(.hidden)
             .alternatingRowBackgrounds(.disabled)
-            .macVeil(padding: 8)
+            .macCard(padding: 8)
             .overlay {
                 if items.isEmpty {
                     ContentUnavailableView("No plans", systemImage: "calendar.badge.clock")

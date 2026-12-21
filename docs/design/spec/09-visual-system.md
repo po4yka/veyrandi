@@ -328,9 +328,8 @@ of another color. This decision replaces the light on each screen and the
 translucent veil of 2026-11-22, and the optical veil of 2026-11-28. Where a
 bullet or a stage below names the veil, read it as the card: the opaque card
 color with the edge line. Where it names the light behind a screen other than
-the Overview root, the neutral page replaces it. The Mac app keeps its light
-and veil until a change for the Mac replaces them
-([section 17](17-mac.md)).
+the Overview root, the neutral page replaces it. The Mac app has the neutral
+page and the opaque card, with no light ([section 17](17-mac.md)).
 A screen has these layers:
 
 | Layer | What it is | Where |

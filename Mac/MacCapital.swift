@@ -45,7 +45,7 @@ struct MacCapital: View {
                 }
                 Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
                     .disabled(hidden).accessibilityIdentifier("capitalGrowth")
-            }.macVeil()
+            }.macCard()
         }
     }
 
@@ -74,7 +74,7 @@ struct MacCapital: View {
                 }
                 .scrollContentBackground(.hidden)
                 .alternatingRowBackgrounds(.disabled)
-                .macVeil(padding: 8)
+                .macCard(padding: 8)
             } else {
                 MacCapitalPositions(read: read, capital: capital, selection: selection, canWrite: ledger.canSave)
             }

@@ -110,7 +110,7 @@ struct MacCapitalPositions: View {
                 }
                 .scrollContentBackground(.hidden)
                 .alternatingRowBackgrounds(.disabled)
-                .macVeil(padding: 8)
+                .macCard(padding: 8)
             }
         }
     }

@@ -128,33 +128,6 @@ struct LumenOpticsContrastTests {
     }
 }
 
-@Suite("Reach of the card light in a scroll view")
-struct LumenOpticsReachTests {
-    private let card = CGSize(width: 400, height: 300)
-    private let viewport = CGRect(x: 0, y: 1000, width: 400, height: 800)
-
-    @Test("A card in the viewport or at its edge draws the light")
-    func aCardNearTheViewportDrawsTheLight() {
-        #expect(LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -1200)))
-        #expect(LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -690)))
-        #expect(LumenOpticsReach.draws(card, in: nil))
-    }
-
-    @Test("A card that is far from the viewport draws no light")
-    func aFarCardDrawsNoLight() {
-        #expect(!LumenOpticsReach.draws(card, in: viewport))
-        #expect(!LumenOpticsReach.draws(card, in: viewport.offsetBy(dx: 0, dy: -2000)))
-    }
-
-    @Test("The loop of a card starts before the card draws")
-    func theLoopStartsBeforeTheCardDraws() {
-        let ahead = viewport.offsetBy(dx: 0, dy: -500)
-        #expect(!LumenOpticsReach.draws(card, in: ahead))
-        #expect(LumenOpticsReach.draws(card, in: ahead, margin: LumenOpticsReach.lead))
-        #expect(!LumenOpticsReach.draws(card, in: viewport, margin: LumenOpticsReach.lead))
-    }
-}
-
 @Suite("Profile of the light optics along the page width")
 struct LumenOpticsProfileTests {
     private let query = LumenOpticsProfile.Query(time: 12.5, seed: 7, offset: 2.59)
