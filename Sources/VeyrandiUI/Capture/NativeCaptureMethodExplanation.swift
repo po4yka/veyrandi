@@ -93,7 +93,7 @@
                 VStack(spacing: 4) {
                     Text.shell(method.sourceName)
                     if let note = note(state) {
-                        Text.shell(note).font(.footnote)
+                        Text.shell(note).font(Font.allo(.footnote))
                             .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                             .accessibilityIdentifier("native.entry.capture.\(source.rawValue).state")
                     }

@@ -24,7 +24,7 @@
                     VStack(alignment: .leading, spacing: 8) {
                         let sentence = DifferenceSentence.incomplete(missingRates)
                         Text(verbatim: sentence.string(Localizer(locale: locale)))
-                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("native.analytics.missingRates")
                         Button {
@@ -59,7 +59,7 @@
         }
 
         private func caption(_ key: LocalizedStringKey) -> some View {
-            Text.shell(key).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+            Text.shell(key).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("native.analytics.spectrum.caption")
         }

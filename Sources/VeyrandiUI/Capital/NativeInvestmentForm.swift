@@ -110,7 +110,7 @@
                 DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Position date") }
                     .accessibilityIdentifier("native.investment.date")
                 NativeInvestmentLinkFields(input: $input)
-                Text.shell("Saving a holding does not change account cash.").font(.footnote)
+                Text.shell("Saving a holding does not change account cash.").font(Font.allo(.footnote))
             }
             .disabled(busy || pending != nil)
         }

@@ -88,7 +88,7 @@
                     if route == .onDevice { ThinkingOrbMark() }
                     VStack(alignment: .leading, spacing: 2) {
                         Text.shell(title).foregroundStyle(Color.primary)
-                        Text.shell(detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell(detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     Spacer()
                     if session.preferences.route == route {
@@ -146,7 +146,7 @@
         func row(_ title: LocalizedStringKey, _ reason: LocalizedStringKey, id: String) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text.shell(title).foregroundStyle(Lumen.secondaryInk)
-                Text.shell(reason).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text.shell(reason).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
             .accessibilityHint(Text.shell("Not available"))
@@ -162,7 +162,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: provider.name)
-                    Text.shell(facts).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell(facts).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 if active { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }

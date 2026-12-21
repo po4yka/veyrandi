@@ -31,7 +31,7 @@
                     Text.shell("Price freshness, days").fixedSize(horizontal: false, vertical: true)
                 }
                 Text.shell("Changes this asset in every holding. Quantities, costs and prices stay unchanged.")
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    .font(Font.allo(.footnote)).fixedSize(horizontal: false, vertical: true)
             }
             .disabled(busy)
         }

@@ -52,7 +52,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 scopeCaption
                 if let emptySentence {
-                    Text.shell(emptySentence).font(.body).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell(emptySentence).font(Font.allo(.body)).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LumenMoneyText(
@@ -96,7 +96,7 @@
                 default: Text.shell("Overview")
                 }
             }
-            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
         }
 
         private var weekPeriod: FinancialDateRange {
@@ -130,7 +130,7 @@
                         verbatim: category.name
                             ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
                     )
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             case .netWorth:
                 VStack(alignment: .leading, spacing: 4) {
@@ -156,7 +156,7 @@
                             .accessibilityLabel(Text.shell("Next payment \(time?.spoken ?? amount) on \(day)"))
                             .accessibilityIdentifier("native.overview.tile.liabilities.next")
                     }
-                    .font(.caption)
+                    .font(Font.allo(.footnote))
                 }
             default: EmptyView()
             }
@@ -167,7 +167,7 @@
             case .week, .topSpending, .netWorth, .liabilities, .goals: EmptyView()
             case .assets where snapshot.capital.assets.contains { $0.compactPercent == nil }:
                 Text.shell("Shares are not shown: a value is unavailable.")
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             case .assets:
                 VStack(alignment: .leading, spacing: 4) {
@@ -180,7 +180,7 @@
                 }
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
-                    Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
+                    Text(date, format: .dateTime.day().month()).font(Font.allo(.footnote)).foregroundStyle(
                         OverviewColors.secondaryLabel)
                 }
             }
@@ -272,7 +272,7 @@
             if kind == .goals, !hidden {
                 let percent = snapshot.firstGoal?.compactPercent
                 let text = Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
-                let percentLabel = text.font(.subheadline.weight(.semibold)).monospacedDigit()
+                let percentLabel = text.font(Font.allo(.subheadline, weight: .medium)).monospacedDigit()
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .lastTextBaseline, spacing: 8) {
                         goalCaption.fixedSize()
@@ -329,7 +329,7 @@
                 } else {
                     OverviewAmount(money: money, signed: true, estimated: estimated)
                 }
-                Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell(label).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -367,7 +367,7 @@
                         .accessibilityLabel(Text(verbatim: sentence(spoken) + tail))
                         .accessibilityIdentifier("native.overview.tile.liabilities.change")
                 }
-                .font(.caption)
+                .font(Font.allo(.footnote))
             }
         }
     }

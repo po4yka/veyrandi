@@ -34,7 +34,7 @@ struct MacGoalContributions: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Contributions").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                    Text("Contributions").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                     if let suggestion = NativeGoalContributions.suggestion(for: goal, in: read.ledger, today: day) {
                         LabeledContent("Monthly contribution") { LumenMoneyText(money: suggestion.amount, size: .row) }
                         Button("Use monthly contribution") { intent = .assign(suggestion) }.disabled(!ledger.canSave)
@@ -50,8 +50,10 @@ struct MacGoalContributions: View {
 
     private func history(_ item: NativeGoalContributions.Entry) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year()).font(.body.weight(.medium))
-                .accessibilityAddTraits(.isHeader)
+            Text(item.allocation.metadata.createdAt, format: .dateTime.day().month().year()).font(
+                Font.allo(.body, weight: .medium)
+            )
+            .accessibilityAddTraits(.isHeader)
             LabeledContent("Contribution") {
                 LumenMoneyText(money: item.allocation.assignment.money, size: .row).accessibilityIdentifier(
                     "goalContribution")
@@ -94,7 +96,7 @@ private struct MacGoalFunding: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text(title).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             Group {
                 LabeledContent("Currency", value: currency.code)
                 TextField("Amount", text: $amount).disabled(reversing).accessibilityIdentifier("contributionAmount")

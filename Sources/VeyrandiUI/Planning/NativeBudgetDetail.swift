@@ -69,7 +69,7 @@
 
         private func terms(_ plan: BudgetPlan) -> some View {
             Section {
-                Text.shell("Expense limit").font(.footnote).foregroundStyle(
+                Text.shell("Expense limit").font(Font.allo(.footnote)).foregroundStyle(
                     Color("ShellSecondaryLabel", bundle: .presentation))
                 LabeledContent {
                     Text(verbatim: plan.budget.definition.currency.code).foregroundStyle(Color.primary)
@@ -100,7 +100,7 @@
                 ForEach(shownPeriods(plan), id: \.id) { period in
                     Section {
                         dateRange(period.definition.dates)
-                            .font(.headline)
+                            .font(Font.allo(.body, weight: .medium))
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier(
                                 "native.budget.period." + period.id.rawValue.uuidString + ".header")

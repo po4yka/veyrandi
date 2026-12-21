@@ -64,7 +64,7 @@
                     Text.shell("Account balances")
                 }
             } else {
-                Text.shell("Account balances stay unchanged.").font(.footnote)
+                Text.shell("Account balances stay unchanged.").font(Font.allo(.footnote))
             }
         }
 
@@ -139,17 +139,17 @@
                 Section {
                     ForEach(actions, id: \.id) { action in
                         VStack(alignment: .leading, spacing: 4) {
-                            title(action).font(.body.weight(.semibold))
+                            title(action).font(Font.allo(.body, weight: .medium))
                             if hidden {
                                 Text.shell("Amounts are hidden")
                             } else {
                                 detail(action).monospacedDigit()
                             }
                             if !action.metadata.state.hasFinancialEffect {
-                                Text.shell("Reversed").font(.subheadline.weight(.semibold))
+                                Text.shell("Reversed").font(Font.allo(.subheadline, weight: .medium))
                             }
                             if !hidden, let reason = reason(of: action) {
-                                Text(verbatim: reason).font(.subheadline)
+                                Text(verbatim: reason).font(Font.allo(.subheadline))
                             }
                         }
                         .accessibilityElement(children: .combine)

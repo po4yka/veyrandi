@@ -17,7 +17,7 @@ the decisions here. Each entry names the file that holds the code.
 ### Typography
 
 - register counts a face that is already registered as available. A missing or failing face does not stop the others. (`Sources/VeyrandiPresentation/VeyrandiTypography.swift`)
-- Tracking is the em value times the size times the Dynamic Type scale of the text style. It is 0 when Geist is missing, because the system font keeps its own tracking. (`Sources/VeyrandiPresentation/VeyrandiTypography.swift`)
+- Tracking is the em value times the size times the Dynamic Type scale of the text style. It is 0 when Allo is missing, because the system font keeps its own tracking. (`Sources/VeyrandiPresentation/VeyrandiTypography.swift`)
 
 ## Checks
 

@@ -63,13 +63,14 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: place.name)
                     if let address = place.address {
-                        Text(verbatim: address).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text(verbatim: address).font(Font.allo(.footnote)).foregroundStyle(
+                            OverviewColors.secondaryLabel)
                     }
                     HStack(spacing: 0) {
                         Text.shell("\(place.recordCount) records")
                         Text(verbatim: " · " + NativePlacesText.day(place.latestRecord, locale: locale))
                     }
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
         }
@@ -111,7 +112,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             title
                             Text.shell("\(value.count) records")
-                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                     }
                 }
@@ -217,7 +218,7 @@
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell("Places")
                     if let report = session.placesSummary {
-                        detail(report).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        detail(report).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
             }

@@ -22,7 +22,7 @@ struct MacDebtPayment: View {
 
     var body: some View {
         Section("Record repayment") {
-            Text(verbatim: plan.debt.definition.name).font(.body.weight(.medium))
+            Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
             Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Money owed to me")
             LabeledContent("Currency", value: currency.code)
             accounts
@@ -127,7 +127,7 @@ struct MacDebtDetail: View {
     var body: some View {
         let position = NativeDebtPositionRead.value(for: plan, read: read, cutoff: today)
         Section {
-            Text(verbatim: plan.debt.definition.name).font(.body.weight(.medium))
+            Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
             Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Money owed to me")
             LabeledContent("Opening date") { MacFinancialDateText(day: plan.opened) }
             LabeledContent("Principal") { LumenMoneyText(money: plan.debt.definition.principal, size: .row) }
@@ -165,7 +165,8 @@ struct MacDebtDetail: View {
         }
         ForEach(plan.settlements.sorted { $0.date < $1.date }, id: \.settlement.id) { item in
             VStack(alignment: .leading, spacing: 12) {
-                MacFinancialDateText(day: item.date).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+                MacFinancialDateText(day: item.date).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                    .isHeader)
                 if !item.settlement.metadata.state.hasFinancialEffect { Text("Reversed") }
                 switch item.settlement.kind {
                 case .payment: Text("Repayment")

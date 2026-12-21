@@ -30,7 +30,7 @@ struct SurfaceEmpty: View {
                         } icon: {
                             Image(systemName: block.symbol)
                         }
-                        .font(.headline)
+                        .font(VeyrandiTypography.allo(.body, weight: .medium))
                         Text(verbatim: title)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +49,7 @@ struct SurfaceEmpty: View {
                 block: block, text: page.text,
                 trailing: page.family == .systemSmall ? page.spaceInitial : page.space)
             Spacer(minLength: 4)
-            Text(verbatim: title).font(.title3.weight(.semibold)).lineLimit(2)
+            Text(verbatim: title).font(VeyrandiTypography.allo(.body, weight: .medium)).lineLimit(2)
             if let caption {
                 SurfaceCaption(
                     text: page.text, facts: [caption], updated: page.updated, isCompact: page.family == .systemSmall)

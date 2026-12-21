@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiPresentation
 import VeyrandiUI
 
 @main
@@ -40,6 +41,7 @@ struct VeyrandiApp: App {
                     NativeFirstLaunchView()
                 #endif
             }
+            .font(Font.allo(.body))
             .onChange(of: phase) { _, phase in
                 if phase == .background {
                     Task {

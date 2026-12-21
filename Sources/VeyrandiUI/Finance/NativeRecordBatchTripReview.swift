@@ -17,7 +17,7 @@
             LumenList {
                 if failed {
                     Section {
-                        Text.shell("Could not save").fontWeight(.semibold)
+                        Text.shell("Could not save").fontWeight(.medium)
                         Text.shell("Nothing was changed.")
                     }
                 }

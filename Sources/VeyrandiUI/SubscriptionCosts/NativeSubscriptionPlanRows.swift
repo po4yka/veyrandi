@@ -90,7 +90,8 @@
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
-                        Text(verbatim: subtitle).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        Text(verbatim: subtitle).font(Font.allo(.footnote)).foregroundStyle(
+                            OverviewColors.secondaryLabel)
                     }
                     if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                     figures
@@ -110,7 +111,7 @@
                         amount
                     }
                     if complete, let share = text.share(row) {
-                        Text(verbatim: share).font(.caption).monospacedDigit()
+                        Text(verbatim: share).font(Font.allo(.footnote)).monospacedDigit()
                             .foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
@@ -156,7 +157,7 @@
                                 Text(verbatim: row.name)
                             }
                             Text(verbatim: NativeSubscriptionPlanText(locale: locale).charges(row.chargeCount))
-                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                         if !hidden { NativeSubscriptionCostAmount(money: row.total, today: today) }
@@ -184,7 +185,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: charge.name)
                             Text(verbatim: NativeSubscriptionPlanText(locale: locale).day(charge.date))
-                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                         NativeSubscriptionCostAmount(money: charge.amount, today: today)

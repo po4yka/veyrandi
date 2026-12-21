@@ -99,7 +99,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: text.name(item))
                         if let detail = text.detail(item, today: today) {
-                            Text(verbatim: detail).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 } amount: {
@@ -139,7 +139,7 @@
         var body: some View {
             let names = LumenWeekday.names(firstWeekday: firstWeekday, locale: locale, abbreviated: abbreviated)
             ForEach(names.indices, id: \.self) { index in
-                Text(verbatim: names[index]).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: names[index]).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     .lineLimit(1).frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
             }
@@ -228,11 +228,11 @@
                 VStack(alignment: .leading, spacing: 4) {
                     if let date = NativeFinancialDay.display(day.date) {
                         Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
-                            .font(.subheadline.weight(isToday || isSelected ? .medium : .regular))
+                            .font(Font.allo(.subheadline, weight: isToday || isSelected ? .medium : .regular))
                     }
-                    if isToday { Text.shell("Today").font(.footnote) }
+                    if isToday { Text.shell("Today").font(Font.allo(.footnote)) }
                     if !day.items.isEmpty {
-                        Text.shell("\(day.items.count) planned items").font(.footnote)
+                        Text.shell("\(day.items.count) planned items").font(Font.allo(.footnote))
                             .monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     }
                 }

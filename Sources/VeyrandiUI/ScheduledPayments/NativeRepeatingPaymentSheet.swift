@@ -88,7 +88,7 @@
 
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
-                Text(verbatim: text.name(row.name)).font(.headline)
+                Text(verbatim: text.name(row.name)).font(Font.allo(.body, weight: .medium))
                 if !row.isOnce {
                     Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
                 }
@@ -334,8 +334,10 @@
                 Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.date(occurrence.dueDate))
-                    Text(verbatim: text.status(occurrence.status, income: occurrence.isIncome)).font(.footnote)
-                        .foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: text.status(occurrence.status, income: occurrence.isIncome)).font(
+                        Font.allo(.footnote)
+                    )
+                    .foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 Text(verbatim: text.amount(occurrence))

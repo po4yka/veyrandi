@@ -87,7 +87,7 @@
             HStack(spacing: 0) {
                 ForEach(columns) { column in
                     Text(verbatim: column.label)
-                        .font(column.state == .current ? .caption2.weight(.bold) : .caption2)
+                        .font(Font.allo(.caption2, weight: column.state == .current ? .medium : .regular))
                         .foregroundStyle(column.state == .current ? Color.primary : OverviewColors.secondaryLabel)
                         .frame(maxWidth: .infinity)
                 }

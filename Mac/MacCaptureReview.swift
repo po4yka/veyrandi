@@ -78,7 +78,7 @@ struct MacCaptureReview: View {
                 category(card, in: book)
             }
             ForEach(NativeCaptureReview.issues(card, unit: session.unit), id: \.self) { issue in
-                Text(Self.note(issue)).font(.footnote)
+                Text(Self.note(issue)).font(Font.allo(.footnote))
             }
         }
     }

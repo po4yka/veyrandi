@@ -68,7 +68,7 @@
                         {
                             let center = plot.minX + (first.midX + last.midX) / 2
                             let half = bracketLabelWidth / 2
-                            Text.shell("chart.importedHistory").font(.footnote.weight(.medium))
+                            Text.shell("chart.importedHistory").font(Font.allo(.footnote, weight: .medium))
                                 .foregroundStyle(.primary).lineLimit(1).fixedSize()
                                 .onGeometryChange(for: CGFloat.self, of: \.size.width) { bracketLabelWidth = $0 }
                                 .position(

@@ -179,7 +179,7 @@
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         let low = light(top: 0)?.brightIsLight == false
                         Text(verbatim: Self.headroom + (low ? " · light is darker than the page" : ""))
-                            .font(.footnote)
+                            .font(Font.allo(.footnote))
                             .foregroundStyle(low ? Lumen.overspend : Lumen.secondaryInk)
                     }
                 }
@@ -249,7 +249,7 @@
             }
             return VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(title) \(value.wrappedValue.formatted(.number.precision(.fractionLength(2))))")
-                    .font(.footnote.monospacedDigit())
+                    .font(Font.allo(.footnote).monospacedDigit())
                     .foregroundStyle(Lumen.secondaryInk)
                 Slider(value: value, in: range, step: step) { Text(verbatim: title) }
                     .accessibilityIdentifier("optics.\(key)")
@@ -266,7 +266,7 @@
                     .font(Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle))
                     .padding(.top, 56)
                 HStack(spacing: 24) {
-                    Text(verbatim: "September").font(.body.weight(.medium))
+                    Text(verbatim: "September").font(Font.allo(.body, weight: .medium))
                     Text(verbatim: "August").foregroundStyle(Lumen.secondaryInk)
                     Text(verbatim: "July").foregroundStyle(Lumen.secondaryInk)
                 }
@@ -302,11 +302,12 @@
 
         private var hero: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "Difference · 1–24 Sep").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: "Difference · 1–24 Sep").font(Font.allo(.subheadline)).foregroundStyle(
+                    Lumen.secondaryInk)
                 LumenMoneyText(money: Self.money(amount), size: .hero, signed: true)
                 LumenHeroCurrent(lit: mood == .surplus ? 14 : 3, mood: mood, refill: 0).padding(.top, 12)
                 Text(verbatim: "You earned 3 410,00 € and spent an estimated 1 430,97 €.")
-                    .font(.body.weight(.medium))
+                    .font(Font.allo(.body, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .padding(.top, 12)
             }
@@ -323,7 +324,7 @@
 
         private func card(_ title: String, symbol: String, @ViewBuilder content: () -> some View) -> some View {
             VStack(alignment: .leading, spacing: 12) {
-                Label(title, systemImage: symbol).font(.body.weight(.medium))
+                Label(title, systemImage: symbol).font(Font.allo(.body, weight: .medium))
                 content()
             }
             .lumenOpticsCard()
@@ -331,8 +332,8 @@
 
         private func tile(_ title: String, period: String, amount: String) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title).font(.body.weight(.medium))
-                Text(verbatim: period).font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: title).font(Font.allo(.body, weight: .medium))
+                Text(verbatim: period).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 LumenMoneyText(money: Self.money(amount), size: .card)
             }
             .lumenOpticsCard(padding: 16)

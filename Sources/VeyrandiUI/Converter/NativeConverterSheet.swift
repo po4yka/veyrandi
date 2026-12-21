@@ -193,7 +193,7 @@
                 Section { Text.shell("Enter a positive rate.") }
             case .unavailable:
                 Section {
-                    Text.shell("No rate").font(.headline)
+                    Text.shell("No rate").font(Font.allo(.body, weight: .medium))
                     Text.shell("There is no saved rate for this pair. Add a manual rate or enter one below.")
                 }
                 .accessibilityIdentifier("native.converter.unavailable")
@@ -220,12 +220,12 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     Text(verbatim: "≈\u{00A0}" + Localizer(locale: locale).money(value.converted))
-                        .font(.title2.weight(.semibold)).monospacedDigit()
+                        .font(Font.allo(.body, weight: .medium)).monospacedDigit()
                         .accessibilityIdentifier("native.converter.result")
                     Text(verbatim: "1 \(value.original.currency.code) ≈ \(rateText) \(value.converted.currency.code)")
                         .monospacedDigit()
                 }
-                caption.font(.caption).foregroundStyle(Lumen.secondaryInk)
+                caption.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .accessibilityElement(children: .combine)
         }

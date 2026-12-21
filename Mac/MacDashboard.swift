@@ -2,6 +2,7 @@ import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
+import VeyrandiPresentation
 
 extension MacLedger {
     func loadDashboard() async {
@@ -83,7 +84,7 @@ struct MacDashboardEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Customize Overview").font(.body.weight(.medium))
+            Text("Customize Overview").font(Font.allo(.body, weight: .medium))
             List {
                 ForEach(draft, id: \.kind) { item in
                     if let label = item.kind.macTitle {

@@ -56,7 +56,7 @@
                     Image(systemName: selection == slot ? "checkmark.circle.fill" : "calendar")
                     Text(verbatim: name(dates)).fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.subheadline)
+                .font(Font.allo(.subheadline))
                 .layoutPriority(1)
                 mark.frame(minWidth: 80).allowsHitTesting(false)
             }

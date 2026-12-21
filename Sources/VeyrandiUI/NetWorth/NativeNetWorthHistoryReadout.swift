@@ -35,7 +35,7 @@
                     estimated: summary?.isEstimated ?? false,
                     signed: true, caption: Localizer(locale: locale)("Change") + " · " + currency.code)
             } else if let dates {
-                Text(verbatim: dates).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(verbatim: dates).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
 
@@ -64,7 +64,7 @@
 
         private func part(_ key: LocalizedStringKey, _ money: Money?, estimated: Bool) -> some View {
             line {
-                Text.shell(key).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell(key).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: money, estimated: estimated)
             }
         }
@@ -86,7 +86,7 @@
                         localizer("Change since \(NativeNetWorthHistoryText.date($0.date, locale: locale))")
                     } ?? localizer("Change")
                 line {
-                    Text(verbatim: label).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(verbatim: label).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     OverviewAmount(money: row.change, signed: true, estimated: row.changeEstimated)
                 }
             }

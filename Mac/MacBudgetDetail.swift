@@ -136,8 +136,10 @@ private struct MacBudgetEnvelopes: View {
             } else {
                 ForEach(figures, id: \.ruleID) { item in
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(verbatim: item.name).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
-                            .accessibilityIdentifier("budgetEnvelopeName")
+                        Text(verbatim: item.name).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(
+                            .isHeader
+                        )
+                        .accessibilityIdentifier("budgetEnvelopeName")
                         LabeledContent("Limit") { LumenMoneyText(money: item.capacity, size: .row) }
                         LabeledContent("Spending") {
                             LumenMoneyText(money: item.spent, size: .row, estimated: item.isEstimated)
@@ -167,8 +169,8 @@ private struct MacBudgetEnvelopes: View {
 
     private func move(to item: NativeBudgetEnvelopeFigures, among figures: [NativeBudgetEnvelopeFigures]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Move limit").font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
-            Text(verbatim: item.name).font(.body.weight(.medium))
+            Text("Move limit").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: item.name).font(Font.allo(.body, weight: .medium))
             if let review {
                 LabeledContent {
                     LumenMoneyText(money: review.sourceAfter, size: .row)

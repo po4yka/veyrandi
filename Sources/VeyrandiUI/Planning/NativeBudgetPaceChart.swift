@@ -60,13 +60,13 @@
                             .accessibilityLabel(
                                 Text(verbatim: NativeBudgetPaceText.over(overBy, locale: locale, spoken: true)))
                     }
-                    .font(.subheadline).foregroundStyle(Color.primary)
+                    .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                 } else if let remaining = pace.remaining {
                     Text(verbatim: NativeBudgetPaceText.left(remaining, locale: locale))
                         .accessibilityLabel(
                             Text(verbatim: NativeBudgetPaceText.left(remaining, locale: locale, spoken: true))
                         )
-                        .font(.subheadline).foregroundStyle(Color.primary)
+                        .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                 }
             }
         }
@@ -84,7 +84,7 @@
                     }
                     Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                 }
-                .font(.subheadline).foregroundStyle(Color.primary)
+                .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
             }
         }
     }

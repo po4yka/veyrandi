@@ -28,7 +28,7 @@
                     VStack(alignment: .leading) {
                         Text.shell("Automatic backup")
                         Text.shell(session.settings.enabled ? "Every night at 03:00" : "Off")
-                            .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .disabled(session.busy)

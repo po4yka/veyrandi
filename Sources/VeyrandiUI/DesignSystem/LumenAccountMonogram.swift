@@ -18,9 +18,9 @@
             let tint = Color(ShellTint.assetName(for: palette), bundle: .presentation)
             Group {
                 if let letter {
-                    Text(verbatim: letter).font(.system(.callout, design: .rounded, weight: .bold))
+                    Text(verbatim: letter).font(Font.allo(.subheadline, weight: .medium))
                 } else {
-                    Image(systemName: "wallet.bifold").font(.footnote.weight(.semibold))
+                    Image(systemName: "wallet.bifold").font(Font.allo(.footnote, weight: .medium))
                 }
             }
             .foregroundStyle(tint)

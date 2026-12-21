@@ -231,7 +231,7 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Backup file") : file.url.lastPathComponent
-                    ).font(.footnote)
+                    ).font(Font.allo(.footnote))
                 }
                 TextField(text: nameBinding) { Text.shell("New local space name").foregroundStyle(Lumen.secondaryInk) }
                     .disabled(session.hasOriginalPreparation || hidden || session.replacing != nil)
@@ -248,7 +248,7 @@
                     } label: {
                         VStack(alignment: .leading) {
                             Text.shell("Resume original restore")
-                            Text(verbatim: intent.identity.operationID.uuidString).font(.caption)
+                            Text(verbatim: intent.identity.operationID.uuidString).font(Font.allo(.footnote))
                         }
                     }
                     .disabled(!session.canResume(operationID: intent.identity.operationID))

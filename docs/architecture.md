@@ -108,7 +108,7 @@ bytes. The app does not write a common temporary share file.
 | `VeyrandiApplication` | Commands, queries, authority, and operation coordination |
 | `VeyrandiPersistence` | Durable records, attachments, atomic writes, and recovery |
 | `VeyrandiIntegrations` | Source adapters, model routes, statistics, and prices |
-| `VeyrandiPresentation` | The identity elements that the iOS and Mac apps share: color tokens, Geist, the amount text, the category mark, the light, and the veil |
+| `VeyrandiPresentation` | The identity elements that the iOS and Mac apps share: color tokens, Allo, the amount text, the category mark, the light, and the veil |
 | `VeyrandiUI` | Views, presentation state, navigation, and graphics of the iPhone and iPad app |
 | `VeyrandiMCP` | Local Model Context Protocol server for the Mac app and CLI |
 | `VeyrandiCLI` | The `veyrandi` command over a local book folder |

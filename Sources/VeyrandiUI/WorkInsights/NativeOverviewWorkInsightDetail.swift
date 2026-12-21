@@ -42,7 +42,7 @@
                         }
                         Text.shell("Work equivalents are estimates.")
                     }
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     if value.workInsight != nil {
                         Button(role: .destructive) {
                             removalRevision = value.revision
@@ -143,9 +143,9 @@
                     }
                 }
                 NativeOverviewDateRange(period: resolved.inputs.period)
-                formula(resolved).font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                formula(resolved).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 Text.shell("These personal inputs do not record income or a purchase.")
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             } header: {
                 Text.shell("Calculation basis").foregroundStyle(Lumen.secondaryInk)
             }

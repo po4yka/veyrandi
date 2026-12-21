@@ -10,7 +10,7 @@
         var body: some View {
             if let failure {
                 Text.shell(message(failure))
-                    .font(.subheadline).foregroundStyle(Color.primary)
+                    .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.capture.failure")
             }
         }
@@ -118,11 +118,11 @@
         var body: some View {
             if session.imageNotKept {
                 Text.shell("A record is saved, but its image could not be kept. Add it from the record.")
-                    .font(.footnote).accessibilityIdentifier("native.capture.imageNotKept")
+                    .font(Font.allo(.footnote)).accessibilityIdentifier("native.capture.imageNotKept")
             }
             if session.tripLinkPending {
                 Text.shell("A record is saved, but its trip link is not saved yet. Open it in Drafts to retry.")
-                    .font(.footnote).accessibilityIdentifier("native.capture.tripPending")
+                    .font(Font.allo(.footnote)).accessibilityIdentifier("native.capture.tripPending")
             }
         }
     }
@@ -197,7 +197,7 @@
             var localized = label
             localized.locale = locale
             return OrbStatusLayout(accessibilitySize: false) {
-                Text(localized).font(.body).fixedSize(horizontal: false, vertical: true)
+                Text(localized).font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("orb.status")
                 Button(action: onCancel) {
                     Text("Cancel", bundle: Bundle.veyrandiUI)

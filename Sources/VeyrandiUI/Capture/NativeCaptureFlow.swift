@@ -171,7 +171,7 @@
                 } icon: {
                     Image(systemName: NativeDataPath.cloud.symbol)
                 }
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.capture.path.cloud")
             } else {
                 Label {
@@ -179,7 +179,7 @@
                 } icon: {
                     Image(systemName: NativeDataPath.device.symbol)
                 }
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 .accessibilityIdentifier("native.capture.path.device")
             }
         }

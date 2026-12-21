@@ -265,7 +265,7 @@ struct MacPlanDetail: View {
     @Environment(\.amountsHidden) private var hidden
     var body: some View {
         MacInspectorContent {
-            Text(verbatim: row.name).font(.body.weight(.medium)).accessibilityAddTraits(.isHeader)
+            Text(verbatim: row.name).font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
             if row.kind != .budget {
                 if let day = row.date { MacFinancialDateText(day: day).foregroundStyle(.secondary) }
                 if row.isIncome { Text("Income") }

@@ -23,8 +23,8 @@
                     if textSize < .xxLarge, height != .compact {
                         example.frame(height: 36).padding(.bottom, 4).accessibilityHidden(true)
                     }
-                    Text.shell(title).font(.body.weight(.medium))
-                    Text.shell(detail).font(.footnote)
+                    Text.shell(title).font(Font.allo(.body, weight: .medium))
+                    Text.shell(detail).font(Font.allo(.footnote))
                         .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                 }
                 .foregroundStyle(scheme == .dark ? Color.primary : Lumen.tint(palette))
@@ -64,7 +64,7 @@
 
         private func sampleRow(_ label: LocalizedStringKey, width: CGFloat) -> some View {
             HStack(spacing: 8) {
-                Text.shell(label).font(.footnote).lineLimit(1)
+                Text.shell(label).font(Font.allo(.footnote)).lineLimit(1)
                 Spacer(minLength: 0)
                 Capsule().frame(maxWidth: width, maxHeight: 4).opacity(0.5)
             }

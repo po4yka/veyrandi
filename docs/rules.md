@@ -158,7 +158,7 @@ sample.
 | `gate-scripts` | No gate runs AXe or the StoreKit lane; CI does not call `test-ios.sh`; no script passes warnings as errors to `xcodebuild` | [testing](testing.md) |
 | `no-html-design` | No HTML design file in `docs/design`, `docs/specs`, `Sources` or `App` | [development-workflow](development-workflow.md) |
 | `cloudkit-container` | The entitlements name the CloudKit container of `CloudKitSyncTransport` | [storage-and-sync](architecture/storage-and-sync.md) |
-| `bundled-fonts` | The font folder holds the four Geist faces and their license | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
+| `bundled-fonts` | The font folder holds the four Allo faces and their license | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `app-icon-set` | The iOS target names the alternate app icons of `NativeAppIcon.swift`, each with its document in `App`; no other target names one | [03-information-architecture](design/spec/03-information-architecture.md#system-surfaces) |
 | `widget-families` | Each widget supports the families of the widget table | [16-widgets](design/spec/16-widgets.md) |
 | `catalog-count` | The feature and journey registries state their row counts, and each row has a file | [product-decisions](product-decisions.md) |

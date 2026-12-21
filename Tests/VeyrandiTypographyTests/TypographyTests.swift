@@ -16,12 +16,12 @@ private typealias Spec = VeyrandiTypography.Specification
         (.cardCaption, Spec(face: nil, textStyle: .subheadline, weight: .regular)),
         (.stateWordLead, Spec(face: nil, textStyle: .title, weight: .semibold)),
         (.stateWord, Spec(face: nil, textStyle: .title2, weight: .semibold)),
-        (.heroLead, Spec(face: "Geist-Bold", size: 48, tracking: -0.03, textStyle: .largeTitle, weight: .bold)),
-        (.hero, Spec(face: "Geist-Bold", size: 34, tracking: -0.02, textStyle: .largeTitle, weight: .bold)),
-        (.heroLeadSymbol, Spec(face: "Geist-Medium", size: 28, textStyle: .largeTitle, weight: .medium)),
-        (.heroSymbol, Spec(face: "Geist-Medium", size: 20, textStyle: .largeTitle, weight: .medium)),
-        (.summary, Spec(face: "Geist-SemiBold", size: 22, tracking: -0.012, textStyle: .title2, weight: .semibold)),
-        (.summaryCard, Spec(face: "Geist-SemiBold", size: 20, tracking: -0.012, textStyle: .title3, weight: .semibold)),
+        (.heroLead, Spec(face: "Allo-Bold", size: 48, tracking: -0.03, textStyle: .largeTitle, weight: .bold)),
+        (.hero, Spec(face: "Allo-Bold", size: 34, tracking: -0.02, textStyle: .largeTitle, weight: .bold)),
+        (.heroLeadSymbol, Spec(face: "Allo-Medium", size: 28, textStyle: .largeTitle, weight: .medium)),
+        (.heroSymbol, Spec(face: "Allo-Medium", size: 20, textStyle: .largeTitle, weight: .medium)),
+        (.summary, Spec(face: "Allo-SemiBold", size: 22, tracking: -0.012, textStyle: .title2, weight: .semibold)),
+        (.summaryCard, Spec(face: "Allo-SemiBold", size: 20, tracking: -0.012, textStyle: .title3, weight: .semibold)),
     ]
 )
 func styleSpecification(style: VeyrandiTypography.Style, expected: VeyrandiTypography.Specification) {
@@ -40,13 +40,13 @@ func trackingScalesWithTheFont() {
     }
 }
 
-@Test("Display text registers each bundled Geist face")
+@Test("Display text registers each bundled Allo face")
 @MainActor
-func displayTextRegistersGeist() {
+func displayTextRegistersAllo() {
     _ = VeyrandiTypography.font(.hero)
     _ = VeyrandiTypography.font(.summary)
 
-    for name in ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"] {
+    for name in ["Allo-Regular", "Allo-Medium", "Allo-SemiBold", "Allo-Bold"] {
         let font = CTFontCreateWithName(name as CFString, 17, nil)
         #expect(CTFontCopyPostScriptName(font) as String == name)
         let characters = Array("Расходы Доходы".utf16)
@@ -61,7 +61,7 @@ func displayTextRegistersGeist() {
     func registrationSurvivesAnAlreadyRegisteredFace() throws {
         let bundle = try #require(VeyrandiTypography.resourceBundle())
         let names = VeyrandiTypography.faceNames
-        #expect(VeyrandiTypography.register(names: ["Geist-Regular"], in: bundle) == ["Geist-Regular"])
+        #expect(VeyrandiTypography.register(names: ["Allo-Regular"], in: bundle) == ["Allo-Regular"])
         #expect(VeyrandiTypography.register(names: names, in: bundle) == Set(names))
         #expect(VeyrandiTypography.register(names: names, in: bundle) == Set(names))
     }
@@ -69,8 +69,8 @@ func displayTextRegistersGeist() {
     @Test("A face that is missing from the bundle is left out and the rest still register")
     func aMissingFaceIsLeftOut() throws {
         let bundle = try #require(VeyrandiTypography.resourceBundle())
-        let result = VeyrandiTypography.register(names: ["Geist-Missing", "Geist-Bold"], in: bundle)
-        #expect(result == ["Geist-Bold"])
+        let result = VeyrandiTypography.register(names: ["Allo-Missing", "Allo-Bold"], in: bundle)
+        #expect(result == ["Allo-Bold"])
     }
 
     @Test("No bundle gives no faces")

@@ -192,7 +192,7 @@
                     .scaleEffect(selected ? 1.15 : 1)
                 if !hidden, let total = amount {
                     Text(verbatim: total)
-                        .font(.caption2.weight(.semibold)).monospacedDigit().lineLimit(1)
+                        .font(Font.allo(.footnote, weight: .medium)).monospacedDigit().lineLimit(1)
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .foregroundStyle(selected ? Color(uiColor: .systemBackground) : .primary)
                         .background(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.clear), in: .capsule)

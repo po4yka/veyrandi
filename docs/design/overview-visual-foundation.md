@@ -157,10 +157,10 @@ These values are current on a screen that shows the light (owner decision
 2026-11-22, Lumen wins). They are exceptions to the hero sizes and the system
 text set of [section 2](spec/02-native-foundation-and-identity.md).
 
-- Hero: Geist Bold 60 pt with tabular digits, tracking -1.6. The whole part
+- Hero: Allo Bold 60 pt with tabular digits, tracking -1.6. The whole part
   is full size and full ink. The minor units, the decimal separator, and the
   currency symbol are at 0.58 of the size in secondary ink.
-- Card figure: Geist Semibold 28 pt, tabular digits, the same split.
+- Card figure: Allo Semibold 28 pt, tabular digits, the same split.
 - Labels: SF Pro, `headline` for card titles; `caption` for the scope
   (period, as-of date).
 - All digits are monospaced. A changed value rolls (`numericText`).

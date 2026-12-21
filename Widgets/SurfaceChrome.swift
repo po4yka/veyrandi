@@ -228,7 +228,7 @@ struct SurfaceNotice: View {
                         Text(verbatim: name)
                     } icon: {
                         Image(systemName: block.symbol)
-                    }.font(.headline)
+                    }.font(VeyrandiTypography.allo(.body, weight: .medium))
                     Label {
                         Text(verbatim: title)
                     } icon: {
@@ -251,10 +251,11 @@ struct SurfaceNotice: View {
             } icon: {
                 Image(systemName: symbol)
             }
-            .font(.title3.weight(.semibold))
+            .font(VeyrandiTypography.allo(.body, weight: .medium))
             .lineLimit(2)
             if let caption {
-                Text(verbatim: caption).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(verbatim: caption).font(VeyrandiTypography.allo(.footnote)).foregroundStyle(.secondary).lineLimit(
+                    2)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

@@ -153,7 +153,7 @@
                 if let remainder {
                     if remainder.isZero {
                         Label {
-                            Text.shell("Fully split").fontWeight(.semibold)
+                            Text.shell("Fully split").fontWeight(.medium)
                         } icon: {
                             Image(systemName: "checkmark")
                         }

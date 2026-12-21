@@ -32,7 +32,7 @@
                     }
                     if case .weeks(_, false, _) = period { Text.shell("Without imported history") }
                 }
-                .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
@@ -102,7 +102,7 @@
                                     verbatim: NativeAnalysisAccountPresentation.name(
                                         read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
                                             ?? "", hidden: hidden, locale: locale))
-                                Text(verbatim: unit.currency.code).font(.caption)
+                                Text(verbatim: unit.currency.code).font(Font.allo(.footnote))
                                     .foregroundStyle(Color.primary)
                             }
                         }
@@ -140,7 +140,7 @@
                             Text.shell(domain.titleKey)
                             if let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(ledger.now()) {
                                 Text.shell(domain.countKey(domain.count(read: read, cutoff: cutoff, rates: rates)))
-                                    .font(.caption).foregroundStyle(Lumen.secondaryInk)
+                                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
                         }
                     }
@@ -332,7 +332,7 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title)
                     Text(verbatim: names.joined(separator: ", "))
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.analysis.review.\(id)")

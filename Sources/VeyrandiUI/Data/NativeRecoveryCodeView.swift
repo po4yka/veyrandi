@@ -24,7 +24,7 @@
         var body: some View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: groupWidth), alignment: .leading)], alignment: .leading) {
                 ForEach(Array(Self.groups(code).enumerated()), id: \.offset) { _, group in
-                    Text(verbatim: group).font(.body.monospaced()).lineLimit(1).fixedSize()
+                    Text(verbatim: group).font(Font.allo(.body).monospacedDigit()).lineLimit(1).fixedSize()
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -48,7 +48,7 @@
                 copied = false
             }
             Text.shell("The copy stays on this device for 2 minutes.")
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
     }
 #endif

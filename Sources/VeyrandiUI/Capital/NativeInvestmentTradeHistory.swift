@@ -43,7 +43,7 @@
 
         private func row(_ trade: Trade) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                title(trade).font(.body.weight(.semibold))
+                title(trade).font(Font.allo(.body, weight: .medium))
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else {
@@ -54,9 +54,9 @@
                     Text(verbatim: Localizer(locale: locale).money(trade.terms.gross)).monospacedDigit()
                 }
                 if !trade.metadata.state.hasFinancialEffect {
-                    Text.shell("Reversed").font(.subheadline.weight(.semibold))
+                    Text.shell("Reversed").font(Font.allo(.subheadline, weight: .medium))
                     if !hidden, let reason = reason(of: trade) {
-                        Text(verbatim: reason).font(.subheadline)
+                        Text(verbatim: reason).font(Font.allo(.subheadline))
                     }
                 }
             }

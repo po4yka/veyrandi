@@ -130,10 +130,10 @@
         private var empty: some View {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: "arrow.triangle.branch")
-                    .font(.title3).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityHidden(true)
                 Text.shell("No records in \(OverviewPresentation.period(coveredPeriod, locale: locale))")
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -194,7 +194,7 @@
         }
 
         private func label(_ key: LocalizedStringKey, color: Color) -> some View {
-            Text.shell(key).font(.subheadline.weight(.semibold)).foregroundStyle(color)
+            Text.shell(key).font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(color)
         }
 
         private var weights: [Double] {
@@ -264,7 +264,7 @@
             HStack(spacing: 10) {
                 node
                 VStack(alignment: .leading, spacing: 2) {
-                    name.font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    name.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                     amount
                 }

@@ -17,7 +17,7 @@
 
         var body: some View {
             label
-                .font(.caption2.weight(.semibold)).monospacedDigit().lineLimit(1)
+                .font(Font.allo(.caption2, weight: .medium)).monospacedDigit().lineLimit(1)
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(Lumen.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(color, lineWidth: 1) }

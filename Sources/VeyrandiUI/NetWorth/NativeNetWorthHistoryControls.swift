@@ -73,7 +73,7 @@
                 }
                 if history.comparison.count == 1 {
                     Text.shell("The chart needs three calculated net worth values.")
-                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .accessibilityIdentifier("native.chart.netWorthHistory.comparison")
@@ -82,7 +82,7 @@
         private func figure(_ row: NativeNetWorthHistory.Row) -> some View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: NativeNetWorthHistoryText.date(row.date, locale: locale))
-                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: row.netWorth, estimated: row.estimates.netWorth)
             }
             .accessibilityElement(children: .combine)

@@ -323,7 +323,7 @@
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     title
-                    Text.shell("\(count) records").font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("\(count) records").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 Spacer()
                 OverviewAmount(money: OverviewPresentation.money(amount), estimated: estimated, time: time)

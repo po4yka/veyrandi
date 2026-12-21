@@ -30,7 +30,7 @@
             }
             Button(action: save) {
                 Text.shell(retrying ? "Retry original save" : "Save")
-                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: 88, maxWidth: .infinity, minHeight: 44)
             }

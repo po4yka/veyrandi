@@ -15,12 +15,12 @@
                         VStack(alignment: .leading, spacing: 4) {
                             NativeIncomeFactText(fact: fact.fact, source: fact.source, geography: fact.geography)
                             Text(verbatim: "\(fact.source.localizedPublisher), \(fact.year)")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             Text.shell("Saved \(fact.savedAt.formatted(date: .abbreviated, time: .omitted))")
-                                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             if value.isOld(fact) {
                                 Text.shell("The source has changed since this fact was saved.")
-                                    .font(.footnote)
+                                    .font(Font.allo(.footnote))
                                     .accessibilityIdentifier("native.statistics.saved.old")
                             }
                         }

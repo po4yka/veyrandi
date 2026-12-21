@@ -107,7 +107,7 @@
             .textContentType(.password)
             .accessibilityIdentifier("native.ai.key.field")
             Text.shell("This key will be sent to \(provider.apiHost) for verification.")
-                .font(.footnote)
+                .font(Font.allo(.footnote))
                 .accessibilityIdentifier("native.ai.key.destination")
             Button {
                 Task {

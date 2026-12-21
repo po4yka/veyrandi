@@ -9,10 +9,13 @@
 
         var body: some View {
             HStack(spacing: 10) {
-                Text.shell(LocalizedStringKey(key)).font(.title3.weight(.semibold)).foregroundStyle(Color.primary)
+                Text.shell(LocalizedStringKey(key)).font(Font.allo(.body, weight: .medium)).foregroundStyle(
+                    Color.primary)
                 if showsChevron {
-                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                        .accessibilityHidden(true)
+                    Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(
+                        OverviewColors.secondaryLabel
+                    )
+                    .accessibilityHidden(true)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

@@ -26,12 +26,12 @@
 
         private func selected(_ place: NativePlaceRow) -> some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: place.name).font(.headline)
+                Text(verbatim: place.name).font(Font.allo(.body, weight: .medium))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused($nameFocused)
                     .accessibilityIdentifier("native.places.card.name")
                 if let address = place.address {
-                    Text(verbatim: address).font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text(verbatim: address).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 if let category = place.category {
                     Group {
@@ -41,7 +41,7 @@
                             Text(verbatim: category.name)
                         }
                     }
-                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) { figures(place) }
@@ -51,7 +51,7 @@
                     verbatim: NativeAnalyticsText.caption(
                         status: report.status, covered: report.covered, locale: locale)
                 )
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 if place.isEstimated { NativePlacesConversionNote() }
                 NavigationLink(value: ShellRoute.analytics(.placesRecords(.place(place.id.rawValue)))) {
                     Text.shell("Show records")
@@ -88,7 +88,7 @@
             @ViewBuilder label: () -> Label, @ViewBuilder value: () -> Value
         ) -> some View {
             VStack(alignment: .leading, spacing: 2) {
-                label().font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                label().font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 value().lineLimit(1).fixedSize()
             }
             .accessibilityElement(children: .combine)
@@ -105,10 +105,10 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 if report.places.isEmpty {
-                    Text.shell("No expense in this period has a place.").font(.headline)
+                    Text.shell("No expense in this period has a place.").font(Font.allo(.body, weight: .medium))
                         .accessibilityIdentifier("native.places.empty")
                     Text.shell("Add a place in the Location field of a record.")
-                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 } else {
                     OverviewAmount(
                         money: OverviewPresentation.money(report.total), prominent: true, estimated: report.isEstimated,
@@ -116,13 +116,13 @@
                     )
                     .accessibilityIdentifier("native.places.total")
                     Text.shell("spent at \(report.places.count) places")
-                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 Text(
                     verbatim: NativeAnalyticsText.caption(
                         status: report.status, covered: report.covered, locale: locale)
                 )
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 if report.usesConversion { NativePlacesConversionNote() }
                 if access.showsOffNote {
                     Label {
@@ -130,7 +130,7 @@
                     } icon: {
                         Image(systemName: "location.slash")
                     }
-                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityIdentifier("native.places.locationOff")
                 }
                 NativePlacesChips(report: report, session: session)
@@ -144,7 +144,7 @@
     struct NativePlacesConversionNote: View {
         var body: some View {
             Text.shell("Converted at accepted rates.")
-                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityIdentifier("native.places.conversion")
         }
     }
@@ -216,7 +216,7 @@
                         VStack(alignment: .leading, spacing: 2) {
                             Text.shell("Not on the map")
                             Text.shell("\(report.notOnMapCount) records")
-                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                     } icon: {
                         Image(systemName: "list.bullet")

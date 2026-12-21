@@ -94,10 +94,11 @@
 
             var body: some View {
                 HStack(spacing: 10) {
-                    Text(verbatim: title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: title).font(Font.allo(.body, weight: .medium)).fixedSize(
+                        horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward")
-                        .font(.footnote.weight(.semibold)).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote, weight: .medium)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
@@ -153,7 +154,7 @@
                     VStack(alignment: .leading, spacing: 2) {
                         LumenLabHistoryHeader(title: text("Expense by month", "Расходы по месяцам"))
                         Text(verbatim: text("2026, in progress", "2026, идёт"))
-                            .font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     }
                     if !marked.isEmpty { bracket }
                     plot
@@ -194,7 +195,7 @@
                 HStack(spacing: 0) {
                     ForEach(months) { month in
                         Text(verbatim: text.month(month.index) { $0.veryShortStandaloneMonthSymbols })
-                            .font(.caption2).foregroundStyle(Lumen.secondaryInk)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -218,7 +219,7 @@
                         }
                         .stroke(Lumen.secondaryInk, lineWidth: 1)
                         Text(verbatim: text("Imported", "Импорт"))
-                            .font(.caption.weight(.medium)).foregroundStyle(.primary)
+                            .font(Font.allo(.footnote, weight: .medium)).foregroundStyle(.primary)
                             .fixedSize()
                             .position(x: (start + end) / 2, y: (proxy.size.height - 6) / 2 - 2)
                     }
@@ -254,7 +255,7 @@
             var body: some View {
                 VStack(alignment: .leading, spacing: 8) {
                     LumenLabHistoryHeader(title: text("Year over year", "Год к году"))
-                    Text(verbatim: caption).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: caption).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: figure).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -281,7 +282,7 @@
             private func column(_ year: String, fraction: Double, hollow: Bool, missing: Bool = false) -> some View {
                 VStack(spacing: 4) {
                     LumenLabHistoryColumn(fraction: fraction, hollow: hollow, missing: missing, width: 12)
-                    Text(verbatim: year).font(.caption2).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: year).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }
@@ -294,7 +295,7 @@
                 VStack(alignment: .leading, spacing: 8) {
                     LumenLabHistoryHeader(title: text("Week", "Неделя"))
                     Text(verbatim: text("30 Nov \u{2013} 4 Dec", "30 нояб. \u{2013} 4 дек."))
-                        .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     Text(verbatim: text.money(182.40)).font(VeyrandiTypography.font(.summaryCard)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 4)

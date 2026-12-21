@@ -1,4 +1,5 @@
 public import SwiftUI
+import VeyrandiPresentation
 
 public struct ThinkingOrbStatusRow: View {
     private let state: ThinkingOrbState
@@ -35,7 +36,7 @@ public struct ThinkingOrbStatusRow: View {
                     $0[VerticalAlignment.center] + orbBaselineOffset
                 }
             Text(localized)
-                .font(.body)
+                .font(Font.allo(.body))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("orb.status")
         }

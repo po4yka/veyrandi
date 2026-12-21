@@ -13,9 +13,9 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
-                label.font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                label.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: money, prominent: true, signed: signed, estimated: estimated, time: time)
-                Text(verbatim: caption).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                Text(verbatim: caption).font(Font.allo(.caption)).foregroundStyle(OverviewColors.secondaryLabel)
                 parts
             }
         }

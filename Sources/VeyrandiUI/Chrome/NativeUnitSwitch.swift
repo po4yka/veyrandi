@@ -88,7 +88,7 @@
         }
 
         private func segment(_ name: String, selected: Bool) -> some View {
-            Image(systemName: name).font(.subheadline.weight(.medium))
+            Image(systemName: name).font(Font.allo(.subheadline, weight: .medium))
                 .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
                 .frame(width: 44, height: 44)
                 .background {

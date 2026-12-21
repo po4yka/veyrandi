@@ -32,7 +32,7 @@
                             items: snapshot.upcoming, today: ledger.financialDay(referenceDate), size: .card,
                             scope: "Next 14 days")
                     } else {
-                        Text.shell("Next 14 days").font(.caption).foregroundStyle(Lumen.secondaryInk)
+                        Text.shell("Next 14 days").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 NativeOverviewRunway(selection: $selectedDay, selectable: Set(snapshot.upcoming.map(\.date)))
@@ -51,7 +51,7 @@
 
         private var empty: some View {
             VStack(alignment: .leading, spacing: 10) {
-                Text.shell("No upcoming payments").font(.body).foregroundStyle(Lumen.secondaryInk)
+                Text.shell("No upcoming payments").font(Font.allo(.body)).foregroundStyle(Lumen.secondaryInk)
                 Button {
                     shell.selection = .planning
                 } label: {
@@ -180,7 +180,7 @@
                 Text(
                     verbatim: NativeNameMask.name(title, hidden: hidden)
                 )
-                .font(.body.weight(.medium)).foregroundStyle(.primary)
+                .font(Font.allo(.body, weight: .medium)).foregroundStyle(.primary)
                 .lineLimit(textSize.isAccessibilitySize ? nil : 2)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) {
@@ -197,7 +197,7 @@
 
         var kind: some View {
             Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
-                .font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
 
         @ViewBuilder private var when: some View {

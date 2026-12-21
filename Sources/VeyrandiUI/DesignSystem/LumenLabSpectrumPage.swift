@@ -79,14 +79,14 @@
             let amounts = preset.amounts
             let total = amounts.reduce(0) { $0 + ($1 ?? 0) }
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: "Expense · September").font(.subheadline).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: "Expense · September").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 LumenMoneyText(money: LumenLabText.money(total), size: .hero).environment(\.amountsHidden, hidden)
                 LumenSpectrum(
                     parts: Self.parts(preset, palette: palette, locale: locale),
                     state: LumenSpectrumShares.state(hidden: hidden, amounts: amounts, percents: true)
                 ) { opened = "Opened group \($0)" }
                 .padding(.top, 12)
-                Text(verbatim: opened).font(.footnote).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: opened).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 Picker(selection: $preset) {
                     ForEach(LumenLabSpectrumPreset.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
                 } label: {

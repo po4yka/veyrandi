@@ -14,7 +14,7 @@
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier(identifier)
-                Text.shell("Shows amounts across the app.").font(.footnote).foregroundStyle(Color.primary)
+                Text.shell("Shows amounts across the app.").font(Font.allo(.footnote)).foregroundStyle(Color.primary)
             }
         }
     }

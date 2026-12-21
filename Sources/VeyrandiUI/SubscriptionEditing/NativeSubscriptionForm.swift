@@ -144,7 +144,7 @@
                             fields.inputIssue(locale: inputLocale)
                                 ?? "Check the renewal dates and subscription details."
                         )
-                        .font(.footnote)
+                        .font(Font.allo(.footnote))
                     }
                     Button {
                         act()
@@ -154,7 +154,7 @@
                                 ? "Review changes"
                                 : submission?.failure == nil ? "Save subscription" : "Retry original save"
                         )
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }.lumenPrimaryAction().disabled(
                         ledger.isLoading || ledger.isSaving || submission?.isSubmitting == true

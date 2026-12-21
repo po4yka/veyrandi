@@ -288,7 +288,7 @@ extension MacLedgerWindow {
                     .accessibilityIdentifier("bookPicker")
             }
             if ledger.books.count == 1, let book = ledger.books.first {
-                Text(verbatim: book.name).font(.subheadline).foregroundStyle(.secondary)
+                Text(verbatim: book.name).font(Font.allo(.subheadline)).foregroundStyle(.secondary)
             }
             Label("Overview", systemImage: "square.grid.2x2").tag(MacPage.overview)
             Label("Transactions", systemImage: "list.bullet.rectangle").tag(MacPage.transactions)

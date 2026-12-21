@@ -1,22 +1,13 @@
-# Geist font resources
+# Allo font resources
 
-Geist is the display typeface for Veyrandi hero figures and summary sentences;
-other content uses the system font (DESIGN.md section 2). These files are
-unchanged from the official v1.7.2 release. The owner authorized this asset dependency.
-The font files add 510,404 bytes; the license adds 4,383 bytes. There is no
-executable dependency, network request, or runtime download.
+Allo is the typeface of Veyrandi: hero figures, summary sentences, and all other app text (DESIGN.md section 2). It replaced Geist and the system font for content on 2026-12-21. The static OpenType files are unchanged from the official 1.2.5 release. The owner authorized this asset dependency. The font files add 656,653 bytes with the license. There is no executable dependency, network request, or runtime download.
 
-Source: [official release](https://github.com/vercel/geist-font/releases/tag/v1.7.2).
-Specimen: [Geist](https://fonts.google.com/specimen/Geist).
-License: [OFL 1.1](../Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
+Source: [official release](https://allo.joshpuckett.me/downloads/Allo-1.2.5.zip) of the [Allo site](https://allo.joshpuckett.me); repository [joshpuckett/allo](https://github.com/joshpuckett/allo).
+License: [OFL 1.1](../Sources/VeyrandiPresentation/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle. The OFL permits embedding in a distributed app. Allo contains Inter Project material; the license file names both copyright holders.
 
-Use `VeyrandiTypography.font` for content. Its title, headline, body, callout,
-caption, `cardCaption`, `stateWordLead`, and `stateWord` styles use the system font;
-its `heroLead` (48), `hero` (34), `heroLeadSymbol` (28), `heroSymbol` (20), `summary`
-(22), and `summaryCard` (20) styles use Geist. The name in a summary chip uses the
-style of its sentence. All styles scale with native semantic styles. Keep native navigation and
-system-owned controls. Use `monospacedDigit()` on financial columns that need
-aligned figures. Keep system glyph fallback enabled.
+Coverage: Latin, Cyrillic, the narrow no-break space (U+202F), and the lari sign (₾) were checked with Core Text on 2026-12-21. The static faces are the Text size with the Friendly shapes; the variable font is not bundled.
+
+Use `Font.allo(_:weight:)` for content and `VeyrandiTypography.font` for the named styles. `Font.allo` takes a native text style (Footnote, Subheadline, or Body for content) and picks the Regular, Medium, SemiBold, or Bold face; content uses Regular or Medium. The display styles `heroLead` (48), `hero` (34), `heroLeadSymbol` (28), `heroSymbol` (20), `summary` (22), and `summaryCard` (20) set their own sizes. All styles scale with native semantic styles through `Font.custom(_:size:relativeTo:)`. Keep native navigation bars and system-owned controls on system typography. Use `monospacedDigit()` on financial columns that need aligned figures. Keep system glyph fallback enabled.
 
 The typography code registers each face on first use. A face that is already registered counts as available, and one failing face does not stop the others. When the resource bundle or a face is missing, the style uses the system font; the app does not stop.
 
@@ -24,8 +15,8 @@ The typography code registers each face on first use. A face that is already reg
 
 | File | SHA-256 |
 | --- | --- |
-| `Geist-Regular.ttf` | `5c8968eafb98a4c4f47033daf29e38e284a6f2a82eb017d171ab040fe7c4b615` |
-| `Geist-Medium.ttf` | `0090e004725f6f64b841715b4167920580f883fcf9b67fc6d744089103fec101` |
-| `Geist-SemiBold.ttf` | `612ec98df33935354f39e81e54101656961ab6e5549f64b63eb57868ba7bab8d` |
-| `Geist-Bold.ttf` | `e866b423b755233cae8bce6a37519f6fe630be9772fa08fc3114bff15bc8580f` |
-| `OFL.txt` | `c683bfbcc7e087f5d37a54ef628f10387c451a83ddc459b151403a164ac46c90` |
+| `Allo-Regular.otf` | `6fdf484cca873801945708cc1580eb901d8b06ffc8e67e60e1727bb49522d2d9` |
+| `Allo-Medium.otf` | `ae52896b4b9861f1b9c3e3397362f84c150249548e684d8bc1574f105ade6ed1` |
+| `Allo-SemiBold.otf` | `b5c8495b5c248286f6beaa08e27a2f24632894eef9f4ec3b7b159f10cd27578d` |
+| `Allo-Bold.otf` | `ff0662bf6d893b07c501e538897411a8197912206a45a5e774ca67fa4abe7265` |
+| `OFL.txt` | `abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690` |
