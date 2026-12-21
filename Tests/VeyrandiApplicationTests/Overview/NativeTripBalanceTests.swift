@@ -54,7 +54,7 @@ struct NativeTripBalanceTests {
             settlements: settlements)
         return try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic shared trip", kind: .trip, dates: .init(start: fixture.day, end: fixture.day),
+                name: "Synthetic shared trip", dates: .init(start: fixture.day, end: fixture.day),
                 budget: Money("500", currency: .eur)),
             linkedEventIDs: Set(events.map { $0.id.rawValue }), extras: .init(sharing: sharing))
     }

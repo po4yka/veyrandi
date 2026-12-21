@@ -53,7 +53,7 @@
             let entry = NativePlanEntry(plan)
             templatePlan = plan
             name = plan?.name ?? ""
-            kind = plan?.kind ?? (route.purchase ? .purchase : .event)
+            kind = plan?.kind ?? (route.purchase ? .purchase : .other)
             target = plan?.targetDate
             category = plan?.category
             priority = plan?.priority ?? .normal

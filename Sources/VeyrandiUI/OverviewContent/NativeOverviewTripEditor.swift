@@ -105,7 +105,7 @@
                     }
                 }
             }
-            .safeAreaBar(edge: .bottom) { if !textSize.isAccessibilitySize { saveButton } }
+            .safeAreaBar(edge: .bottom) { if !textSize.isAccessibilitySize && focused == nil { saveButton } }
             .modifier(
                 NativeDraftCancellation(
                     fields: { [name, start, end, currencyCode, budget, links] },
@@ -193,7 +193,7 @@
                 let trip = try NativeOverviewTrip(
                     id: tripID,
                     definition: .init(
-                        name: name, kind: original?.definition.kind ?? .trip, dates: .init(start: first, end: last),
+                        name: name, dates: .init(start: first, end: last),
                         budget: amount),
                     linkedEventIDs: links, isClosed: saved?.isClosed ?? false
                 ).with(extras: Self.extras(saved?.extras, currency: currency))

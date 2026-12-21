@@ -22183,23 +22183,6 @@
         }
       }
     },
-    "Context type" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Context type"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тип поездки или события"
-          }
-        }
-      }
-    },
     "Contingency" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28162,23 +28145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ровный темп"
-          }
-        }
-      }
-    },
-    "Event" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Event"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Событие"
           }
         }
       }
@@ -49732,23 +49698,6 @@
         }
       }
     },
-    "Renovation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renovation"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ремонт"
-          }
-        }
-      }
-    },
     "Reopen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -63881,23 +63830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пробный период заканчивается"
-          }
-        }
-      }
-    },
-    "Trip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trip"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поездка"
           }
         }
       }

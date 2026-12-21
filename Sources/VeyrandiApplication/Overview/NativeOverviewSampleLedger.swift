@@ -78,7 +78,7 @@ struct NativeOverviewSampleLedger {
         let trip = try NativeOverviewTrip(
             id: id(85),
             definition: .init(
-                name: dataset.name("Tbilisi trip"), kind: .trip, dates: .init(start: date(10, 3), end: date(10, 9)),
+                name: dataset.name("Tbilisi trip"), dates: .init(start: date(10, 3), end: date(10, 9)),
                 budget: Money("900", currency: .eur)), linkedEventIDs: [id(100 + 18 * 4), id(100 + 19 * 4)])
         let work = try NativeOverviewWorkInsight(
             cost: .price(name: dataset.name("Laptop plan"), amount: Money("1600", currency: .eur)),

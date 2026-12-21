@@ -152,7 +152,7 @@ extension NativeLifeRecordsTests {
     @Test("The default cost is the first active purchase plan with a price, until inputs are saved")
     func workComparisonDefaultCost() throws {
         let event = NativePlan(
-            name: "Trip", kind: .event, estimate: try fixture.money("900"), createdAt: instant, updatedAt: instant)
+            name: "Trip", kind: .other, estimate: try fixture.money("900"), createdAt: instant, updatedAt: instant)
         let noPrice = NativePlan(name: "Desk", kind: .purchase, createdAt: instant, updatedAt: instant)
         let laptop = NativePlan(
             name: "Laptop", kind: .purchase, estimate: try fixture.money("1200"), createdAt: instant, updatedAt: instant

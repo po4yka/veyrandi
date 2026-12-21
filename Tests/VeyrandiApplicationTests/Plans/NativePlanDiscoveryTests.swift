@@ -36,7 +36,7 @@ struct NativePlanDiscoveryTests {
     @Test func viewsSplitPurchasesFromEveryOtherKind() throws {
         let book = NativeLifeBook(plans: [
             try Self.plan("Camera bag"), try Self.plan("Move flat", kind: .relocation),
-            try Self.plan("Birthday", kind: .event), try Self.plan("Roof", kind: .repair),
+            try Self.plan("Birthday", kind: .other), try Self.plan("Roof", kind: .repair),
         ])
         #expect(Self.names(book) == ["Birthday", "Camera bag", "Move flat", "Roof"])
         #expect(Self.names(book, view: .purchases) == ["Camera bag"])
@@ -70,7 +70,7 @@ struct NativePlanDiscoveryTests {
             try Self.plan("Camera bag", target: Self.day(10, 12), category: groceries),
             try Self.plan("Move flat", kind: .relocation, status: .onHold, target: Self.day(11, 2)),
             try Self.plan("Draft idea", status: .draft),
-            try Self.plan("Done trip", kind: .event, status: .completed, target: Self.day(9, 1)),
+            try Self.plan("Done trip", kind: .other, status: .completed, target: Self.day(9, 1)),
         ])
         #expect(Self.names(book, filters: .init(kinds: [.relocation])) == ["Move flat"])
         #expect(Self.names(book, filters: .init(statuses: [.draft, .completed])) == ["Done trip", "Draft idea"])

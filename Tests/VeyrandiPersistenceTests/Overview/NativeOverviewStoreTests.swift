@@ -17,7 +17,7 @@ struct NativeOverviewStoreTests {
         let settlement = NativeTripSettlement(
             day: day, transfers: [try .init(from: 1, recipient: 0, amount: Money("12.5", currency: .eur))])
         let trip = try NativeOverviewTrip(
-            definition: .init(name: "Synthetic trip", kind: .trip, dates: period, budget: Money("900", currency: .eur)),
+            definition: .init(name: "Synthetic trip", dates: period, budget: Money("900", currency: .eur)),
             linkedEventIDs: [linked],
             extras: .init(
                 travelCurrency: try Currency(code: "GEL"),

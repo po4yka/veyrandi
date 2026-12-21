@@ -96,7 +96,7 @@ struct NativeOverviewArchiveTests {
         let period = try FinancialDateRange(start: day, end: day.adding(days: 3))
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic capture trip", kind: .trip, dates: period, budget: Money("500", currency: .eur)),
+                name: "Synthetic capture trip", dates: period, budget: Money("500", currency: .eur)),
             linkedEventIDs: [draft.eventID.rawValue],
             extras: .init(
                 travelCurrency: .usd,

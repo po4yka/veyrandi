@@ -11,7 +11,6 @@ struct MacTripEditor: View {
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
-    @State private var kind = ContextKind.trip
     @State private var budget = ""
     @State private var currency: Currency?
     @State private var travel: Currency?
@@ -59,7 +58,6 @@ struct MacTripEditor: View {
                 loaded = true
                 let definition = edit.trip?.definition
                 name = definition?.name ?? ""
-                kind = definition?.kind ?? .trip
                 currency = definition?.budget.currency ?? request.currency
                 budget = MacLifeInput(locale: locale).text(definition?.budget.amount)
                 start = MacWorkDraft.date(definition?.dates.start ?? request.today) ?? start
@@ -74,13 +72,6 @@ struct MacTripEditor: View {
     private var details: some View {
         Form {
             TextField("Name", text: $name).accessibilityIdentifier("tripName")
-            Picker("Type", selection: $kind) {
-                Text("Trip").tag(ContextKind.trip)
-                Text("Relocation").tag(ContextKind.relocation)
-                Text("Renovation").tag(ContextKind.renovation)
-                Text("Event").tag(ContextKind.event)
-                Text("Other").tag(ContextKind.other)
-            }
             DatePicker("Starts", selection: $start, displayedComponents: .date)
             DatePicker("Ends", selection: $end, displayedComponents: .date)
             TextField("Budget", text: $budget).accessibilityIdentifier("tripBudget")
@@ -228,7 +219,7 @@ extension MacTripEditor {
         defer { saving = false }
         do {
             let definition = try NativeOverviewTripDefinition(
-                name: name.trimmingCharacters(in: .whitespacesAndNewlines), kind: kind,
+                name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                 dates: .init(start: first, end: last),
                 budget: LocalizedMoneyInput.parse(budget, currency: currency, locale: locale))
             let next = try NativeTripSharing(

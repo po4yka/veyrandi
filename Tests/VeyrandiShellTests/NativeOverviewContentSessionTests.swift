@@ -154,7 +154,7 @@ extension NativeOverviewContentSessionTests {
         let edited = try NativeOverviewTrip(
             id: trip.id,
             definition: .init(
-                name: "Changed synthetic trip", kind: trip.definition.kind, dates: trip.definition.dates,
+                name: "Changed synthetic trip", dates: trip.definition.dates,
                 budget: Money("600", currency: .eur)),
             linkedEventIDs: trip.linkedEventIDs, isClosed: true)
 
@@ -194,7 +194,7 @@ struct OverviewContentSessionFixture {
             cost: .price(name: "Synthetic laptop", amount: Money("100", currency: .eur)),
             earnings: .entered(netPay: Money("1000", currency: .eur), paidHours: ExactDecimal("160")), period: period)
         trip = try .init(
-            definition: .init(name: "Synthetic trip", kind: .trip, dates: period, budget: Money("500", currency: .eur)))
+            definition: .init(name: "Synthetic trip", dates: period, budget: Money("500", currency: .eur)))
         read = try .init(
             ledger: LedgerBook(spaceID: scope.spaceID),
             basis: .init(
