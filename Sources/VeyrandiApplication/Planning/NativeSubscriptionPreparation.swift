@@ -84,7 +84,7 @@ public enum NativeSubscriptionPreparation {
             current: read.basis)
     }
 
-    private static func digest(_ review: ReviewedSubscriptionOwner, deviceID: UUID) throws -> String {
+    static func digest(_ review: ReviewedSubscriptionOwner, deviceID: UUID) throws -> String {
         let plan = review.plan
         var values = [
             plan.subscription.id.rawValue.uuidString, plan.subscription.name,

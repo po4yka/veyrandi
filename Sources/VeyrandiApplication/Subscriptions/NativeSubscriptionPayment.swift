@@ -11,9 +11,15 @@ public struct NativeSubscriptionPaid: Hashable, Sendable {
     public let amount: Money
     public let day: FinancialDate
     public let unit: ScopedReference<AccountUnit>
+    public let today: FinancialDate
+    public let timeZoneIdentifier: String
 
-    public init(amount: Money, day: FinancialDate, unit: ScopedReference<AccountUnit>) {
-        self.amount = amount; self.day = day; self.unit = unit
+    public init(
+        amount: Money, day: FinancialDate, unit: ScopedReference<AccountUnit>, today: FinancialDate,
+        timeZoneIdentifier: String
+    ) {
+        self.amount = amount; self.day = day; self.unit = unit; self.today = today
+        self.timeZoneIdentifier = timeZoneIdentifier
     }
 }
 
@@ -68,7 +74,37 @@ public enum NativeSubscriptionPayment {
         return .init(spaceID: book.spaceID, id: unit.id)
     }
 
-    public static func record(
+    public static func prepare(
+        _ plan: SubscriptionPlan, paid: NativeSubscriptionPaid, read: FinancialEngineRead, deviceID: UUID,
+        at instant: Date
+    ) throws -> NativeEntryPrepared {
+        let entry = try record(plan, paid: paid, read: read, deviceID: deviceID, at: instant)
+        guard let component = component(of: entry) else {
+            throw DomainValidationError.missingReference("subscription payment")
+        }
+        let recorded = try read.ledger.applying(entry.command, at: instant).book
+        let linked = try plan.changingChargeLink(component, linked: true, book: recorded, on: paid.today, at: instant)
+        let review = try ReviewedSubscriptionOwner(
+            plan: linked, original: plan, basis: read.basis, cutoff: paid.today,
+            timeZoneIdentifier: paid.timeZoneIdentifier, preparedAt: instant)
+        let owner = ExpectedLedgerRevision(
+            target: .subscription(.init(spaceID: read.ledger.spaceID, id: plan.subscription.id)),
+            revision: plan.subscription.metadata.revision)
+        let digest = try CommandFingerprint.digest([
+            entry.command.identity.payloadDigest,
+            NativeSubscriptionPreparation.digest(review, deviceID: deviceID),
+        ])
+        let command = try LedgerCommand(
+            identity: .init(
+                operationID: entry.command.identity.operationID, payloadDigest: digest,
+                expectedRevisions: entry.command.identity.expectedRevisions + [owner]),
+            operations: entry.command.operations + [.reviewedSubscription(review)], authorDeviceID: deviceID,
+            detailedHistory: true)
+        _ = try read.ledger.applying(command, at: instant)
+        return .init(command: command, basis: entry.basis, units: entry.units)
+    }
+
+    static func record(
         _ plan: SubscriptionPlan, paid: NativeSubscriptionPaid, read: FinancialEngineRead, deviceID: UUID,
         at instant: Date
     ) throws -> NativeEntryPrepared {
@@ -81,7 +117,7 @@ public enum NativeSubscriptionPayment {
             draft, amounts: .init(amount: paid.amount), read: read, deviceID: deviceID, instant: instant)
     }
 
-    public static func component(of prepared: NativeEntryPrepared) -> EntityID<EventComponent>? {
+    static func component(of prepared: NativeEntryPrepared) -> EntityID<EventComponent>? {
         for operation in prepared.command.operations {
             if case .event(let event) = operation { return event.components.first?.id }
         }

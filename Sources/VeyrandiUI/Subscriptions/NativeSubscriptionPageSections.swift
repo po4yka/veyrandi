@@ -93,6 +93,7 @@
                     NativeSubscriptionStateChip(state: NativeSubscriptionStatus.state(plan, on: today))
                 }
                 .accessibilityElement(children: .combine)
+                .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
             }
             due
             let items = NativeSubscriptionStatus.comingUpIfAvailable(plan, on: today) ?? []
@@ -152,7 +153,6 @@
                         .nativeWriteControl()
                     }
                 }
-                .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
             }
         }
 

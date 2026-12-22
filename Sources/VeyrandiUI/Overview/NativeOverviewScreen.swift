@@ -339,10 +339,10 @@
             if let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let day = NativeFinancialDay.from(shell.month(reference: referenceDate))
             {
+                let recorded = ledger.book?.eventDates
                 let earliest = min(
-                    ledger.book?.events.map(\.dates.financialDate).min() ?? today,
-                    ledger.book?.openings.map(\.date).min() ?? today)
-                let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
+                    recorded?.lowerBound ?? today, ledger.book?.openings.map(\.date).min() ?? today)
+                let latest = max(recorded?.upperBound ?? today, today)
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
                     selected: NativeStoryMonth(containing: day), inset: widthClass == .regular ? Lumen.pageMargin : 16

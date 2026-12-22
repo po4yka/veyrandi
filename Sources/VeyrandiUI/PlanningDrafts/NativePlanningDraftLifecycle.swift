@@ -41,7 +41,7 @@
                 } label: {
                     Text.shell("Save draft")
                 }
-                .disabled(busy || recovery?.draft == nil)
+                .disabled(busy || recovery?.canPause != true)
                 .accessibilityIdentifier("native.planning.pause")
             }
         }

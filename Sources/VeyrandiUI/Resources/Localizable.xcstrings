@@ -3006,23 +3006,6 @@
         }
       }
     },
-    "The record is saved but not linked. Save again to link it." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The record is saved but not linked. Save again to link it."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запись сохранена, но не привязана. Нажмите «Сохранить» ещё раз, чтобы привязать её."
-          }
-        }
-      }
-    },
     "The result of the last question is not known. Open Analysis runs." : {
       "extractionState" : "manual",
       "localizations" : {

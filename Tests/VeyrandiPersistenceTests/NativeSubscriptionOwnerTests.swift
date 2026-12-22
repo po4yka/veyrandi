@@ -54,6 +54,41 @@ struct NativeSubscriptionOwnerTests {
             at: fixture.instant)
         #expect(transfer.read.ledger.planning.subscriptions == after.ledger.planning.subscriptions)
     }
+    @Test func aPaidChargeStoresItsExpenseAndLinkInOneCommand() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("subscription-payment.sqlite")
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        _ = try await repository.commit(
+            fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
+        let empty = try await repository.read(spaceID: fixture.space)
+        let created = try ownerCommand(annual(fixture), original: nil, read: empty, fixture: fixture)
+        let before = try await repository.commit(created, expectedBasis: empty.basis, at: fixture.instant).read
+        let plan = try #require(before.ledger.planning.subscriptions.first)
+        let payment = try NativeSubscriptionPayment.prepare(
+            plan,
+            paid: .init(
+                amount: Money("120", currency: .eur), day: fixture.day, unit: fixture.sourceOpening.accountUnit,
+                today: fixture.day, timeZoneIdentifier: "UTC"),
+            read: before, deviceID: fixture.device, at: fixture.instant)
+        let accepted = try await repository.commit(
+            payment.command, expectedBasis: payment.basis, at: fixture.instant)
+        let reopened = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
+        let after = try await reopened.read(spaceID: fixture.space)
+        #expect(after == accepted.read)
+        #expect(after.ledger.journal.last?.command == payment.command)
+        let linked = try #require(after.ledger.planning.subscriptions.first)
+        #expect(linked.actualLinks.map(\.actual.id) == after.ledger.events.flatMap(\.components).map(\.id))
+        #expect(linked.actualLinks.count == 1)
+        let replay = try await reopened.commit(payment.command, expectedBasis: payment.basis, at: fixture.instant)
+        #expect(replay.application.replayed && replay.read.ledger.events.count == 1)
+        let archive = try LedgerArchive.decode(LedgerArchive.encode(after.ledger), spaceID: fixture.space)
+        #expect(archive == after.ledger)
+    }
     func ownerCommand(
         _ plan: SubscriptionPlan, original: SubscriptionPlan?, read: FinancialEngineRead,
         fixture: NativeLedgerFixture

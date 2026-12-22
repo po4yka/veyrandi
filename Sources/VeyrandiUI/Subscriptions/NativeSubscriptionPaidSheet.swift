@@ -22,18 +22,18 @@
         @State private var amount = ""
         @State private var day = Date.distantPast
         @State private var unit: ScopedReference<AccountUnit>?
-        @State private var recorded: EntityID<EventComponent>?
+        @State private var pending: NativeEntryPrepared?
         @State private var message: LocalizedStringKey?
         @State private var ready = false
 
         var body: some View {
             NativePlanEditor(
                 draft: draftValues, title: "Mark as paid", message: message,
-                canSave: recorded != nil || (unit != nil && !amount.isEmpty), save: save
+                canSave: pending != nil || (unit != nil && !amount.isEmpty), save: save
             ) {
                 if let plan, let book = ledger.book {
                     Section {
-                        if recorded == nil {
+                        if pending == nil {
                             NativeLifeAmountField(
                                 title: "Amount", text: $amount, identifier: "native.subscription.paid.amount")
                             DatePicker(
@@ -95,40 +95,35 @@
         }
 
         private func save() async -> Bool {
-            guard let read = ledger.financialRead, let plan else { return false }
             let instant = ledger.instant(referenceDate)
-            if recorded == nil {
-                guard let unit, let date = NativeFinancialDay.from(day),
-                    let money = LocalizedMoneyInput.money(amount, currency: route.currency, locale: locale),
-                    money.isPositive
-                else {
-                    message = "Enter a valid amount."
-                    return false
-                }
-                let prepared: NativeEntryPrepared
-                do {
-                    prepared = try NativeSubscriptionPayment.record(
-                        plan, paid: .init(amount: money, day: min(date, today), unit: unit), read: read,
-                        deviceID: ledger.deviceID, at: instant)
-                } catch {
-                    message = "Enter a valid amount."
-                    return false
-                }
-                guard await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: instant) else {
-                    return false
-                }
-                recorded = NativeSubscriptionPayment.component(of: prepared)
+            guard let prepared = pending ?? prepare(at: instant) else { return false }
+            message = nil
+            if await ledger.commitOnce(prepared.command, expectedBasis: prepared.basis, at: instant) { return true }
+            pending = ledger.pendingReview(for: prepared.command.identity.operationID) == nil ? nil : prepared
+            if pending != nil {
+                message = "The save outcome is unknown. Retry the original command or check its outcome."
             }
-            guard let recorded, let book = ledger.book, let current = self.plan,
-                let edited = current.changingChargeLinkIfAvailable(
-                    recorded, linked: true, book: book, on: today, at: instant),
-                await NativeSubscriptionQuickSave.save(
-                    edited, original: current, ledger: ledger, today: today, at: instant)
-            else {
-                message = "The record is saved but not linked. Save again to link it."
-                return false
+            return false
+        }
+
+        private func prepare(at instant: Date) -> NativeEntryPrepared? {
+            guard let read = ledger.financialRead, let plan else { return nil }
+            message = "Enter a valid amount."
+            guard let unit, let date = NativeFinancialDay.from(day),
+                let money = LocalizedMoneyInput.money(amount, currency: route.currency, locale: locale),
+                money.isPositive
+            else { return nil }
+            do {
+                return try NativeSubscriptionPayment.prepare(
+                    plan,
+                    paid: .init(
+                        amount: money, day: min(date, today), unit: unit, today: today,
+                        timeZoneIdentifier: TimeZone.current.identifier),
+                    read: read, deviceID: ledger.deviceID, at: instant)
+            } catch {
+                message = nil
+                return nil
             }
-            return true
         }
     }
 #endif

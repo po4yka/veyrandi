@@ -13,6 +13,8 @@ public final class NativePlanningDraftSession {
     public private(set) var saved = false
     public private(set) var busy = false
     public private(set) var failure: Failure?
+    private var unstarted: (content: NativePlanningDraftContent, locale: Locale)?
+    public var canPause: Bool { draft != nil || (unstarted != nil && !busy) }
     @ObservationIgnored private var pendingInput: NativePlanningDraftContent?
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     @ObservationIgnored private var stored: NativePlanningDraft?
@@ -30,7 +32,9 @@ public final class NativePlanningDraftSession {
 
     @discardableResult
     public func start(content: NativePlanningDraftContent, locale: Locale) async -> Bool {
-        guard !busy, draft == nil, let source = ledger.financialRead else { return false }
+        guard !busy, draft == nil else { return false }
+        unstarted = (content, locale)
+        guard let source = ledger.financialRead else { failure = .storage; return false }
         busy = true
         defer { busy = false }
         do {
@@ -39,6 +43,7 @@ public final class NativePlanningDraftSession {
             draft = value
             draft = try await ledger.savePlanningDraft(value, expectedRevision: .initial)
             stored = draft
+            unstarted = nil
             failure = nil
             return true
         } catch {
@@ -46,11 +51,16 @@ public final class NativePlanningDraftSession {
         }
     }
 
+    private func startIfNeeded() async -> Bool {
+        guard draft == nil, let unstarted else { return true }
+        return await start(content: unstarted.content, locale: unstarted.locale)
+    }
+
     public func resume(_ value: NativePlanningDraft) async {
         guard !busy, draft == nil else { return }
         busy = true
         defer { busy = false }
-        draft = value; stored = value
+        draft = value; stored = value; unstarted = nil
         await ledger.load()
         guard ledger.failure == nil, let source = ledger.financialRead else { failure = .unresolved; return }
         do {
@@ -82,6 +92,7 @@ public final class NativePlanningDraftSession {
     }
 
     public func updateInput(_ content: NativePlanningDraftContent) {
+        unstarted?.content = content
         guard !busy, !saved, review == nil, var value = draft, value.preparedReference == nil else { return }
         value.content = content
         draft = value; pendingInput = content
@@ -89,7 +100,7 @@ public final class NativePlanningDraftSession {
     }
 
     public func pause() async -> Bool {
-        guard !busy, !saved, draft != nil else { return false }
+        guard !busy, !saved, await startIfNeeded(), draft != nil else { return false }
         busy = true
         defer { busy = false }
         await flushInput()
@@ -108,6 +119,7 @@ public final class NativePlanningDraftSession {
     }
 
     public func stage(_ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date) async -> Bool {
+        guard await startIfNeeded() else { return false }
         guard !busy, !saved, let value = draft, value.content.operationID == command.identity.operationID,
             sameOrigin(value.sourceBasis, expectedBasis)
         else { failure = .changedSource; return false }
@@ -131,6 +143,7 @@ public final class NativePlanningDraftSession {
 
     public func discard() async -> Bool {
         guard !busy else { return false }
+        unstarted = nil
         guard let value = draft else { return true }
         busy = true
         defer { busy = false }

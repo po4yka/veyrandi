@@ -99,6 +99,38 @@ extension NativeEntryTests {
         capture(app, name: "Native Capture saved EN")
     }
 
+    func testRemainingCaptureDraftsAreNotClosedWithoutAQuestion() {
+        let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
+        let method = app.shellElement("native.entry.capture.text")
+        XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
+        method.tap()
+        XCTAssertTrue(app.shellElement("native.capture.path.device").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.capture.example"].tap()
+        app.buttons["native.capture.analyze"].tap()
+        XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+        chooseCaptureAccount(app)
+        app.buttons["Source and corrections"].firstMatch.tap()
+        let edit = app.buttons["native.capture.edit"].firstMatch
+        XCTAssertTrue(edit.waitForExistence(timeout: shellTimeout))
+        showCoreControl(edit, in: app)
+        edit.tap()
+        let cancel = app.buttons["native.entry.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
+        cancel.tap()
+        let discard = app.buttons["Discard draft"].firstMatch
+        if discard.waitForExistence(timeout: 3) { discard.tap() }
+        XCTAssertTrue(app.shellElement("native.capture.parked").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.capture.text").isEnabled)
+        app.buttons["shell.sheet.close"].tap()
+        let review = app.buttons["Review drafts"].firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Remaining capture drafts ask before Close")
+        review.tap()
+        XCTAssertTrue(app.shellElement("native.capture.summary").waitForExistence(timeout: shellTimeout))
+    }
+
     func testHiddenCaptureUsesTheChosenAccountAndKeepsTheUnrecognizedPassage() async {
         let book = NativeTestBook.entrySource.account("Salary EUR900 more", opening: "100")
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString], book: book)
