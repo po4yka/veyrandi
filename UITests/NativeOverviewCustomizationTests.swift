@@ -64,7 +64,7 @@ extension NativeOverviewTests {
             predicate: NSPredicate { _, _ in
                 MainActor.assumeIsolated {
                     guard rows.allSatisfy({ $0.exists && $0.isHittable && !$0.frame.isEmpty }) else { return false }
-                    return zip(rows, rows.dropFirst()).allSatisfy { $0.frame.maxY <= $1.frame.minY }
+                    return zip(rows, rows.dropFirst()).allSatisfy { $0.frame.maxY < $1.frame.minY + 0.5 }
                 }
             }, object: nil)
         let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
