@@ -3,6 +3,7 @@ paths:
   - Sources/VeyrandiCore/Domain/Capital
   - Sources/VeyrandiCore/Domain/Life
   - Sources/VeyrandiApplication/Capital
+  - Sources/VeyrandiApplication/Life/NativeWorkRecords.swift
 ---
 # capital-life-models Specification
 
@@ -1836,6 +1837,21 @@ A job SHALL count only receipt links that still resolve to qualifying income as 
 #### Scenario: Income becomes an expense
 - **WHEN** the person corrects linked income to an expense
 - **THEN** the received total excludes it and shows the link as unavailable
+
+### Requirement: One job for each income component
+An income component SHALL be a receipt of at most one job in the life book. Validation MUST refuse a life book in which two receipt links name the same component. The list of income to link SHALL leave out each component that a job of the life book already links.
+
+#### Scenario: Second job links the same income
+- **WHEN** one job links an income component and a second job links the same component
+- **THEN** validation fails with `duplicateIdentity`
+
+#### Scenario: Income to link for another job
+- **WHEN** one job links one of two income components in its currency and the person opens the list for a second job in that currency
+- **THEN** the list shows only the component that no job links
+
+#### Scenario: Move income to another job
+- **WHEN** the person unlinks the component from the first job
+- **THEN** the second job can link it
 
 ### Requirement: Hidden provider price identity
 When amounts are hidden, an investment detail SHALL use a neutral localized provider-price label instead of freeform provider identity. Reveal SHALL retain the exact original identifier. The display projection MUST not alter quote values, origin, dates or authority.
