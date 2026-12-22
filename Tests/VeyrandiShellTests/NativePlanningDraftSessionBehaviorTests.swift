@@ -35,6 +35,40 @@ struct NativePlanningDraftSessionBehaviorTests {
         #expect(unloaded.session.draft == nil)
     }
 
+    @Test("A form whose first draft write failed keeps its latest input and can still be saved")
+    func failedStartRecovers() async throws {
+        let fixture = try await DraftBehaviorFixture.make()
+        let prepared = try fixture.prepare(limit: "35")
+        let source = try fixture.source()
+        #expect(!fixture.session.canPause)
+        await fixture.store.setFailure(save: true)
+        #expect(!(await fixture.session.start(content: fixture.content, locale: englishLocale)))
+        #expect(!(await fixture.session.stage(prepared.command, expectedBasis: source, at: fixture.instant)))
+        #expect(fixture.session.failure == .storage && fixture.session.canPause)
+        await fixture.store.setFailure()
+        let latest = NativePlanningDraftContent.budget(fixture.input, limitText: "35", capText: "")
+        fixture.session.updateInput(latest)
+        #expect(await fixture.session.stage(prepared.command, expectedBasis: source, at: fixture.instant))
+        #expect(try await fixture.store.read(spaceID: fixture.ledger.spaceID).map(\.content) == [latest])
+        #expect(try await fixture.lookupReview(prepared)?.command == prepared.command)
+    }
+
+    @Test("Save draft writes the latest input after the first write failed; discard forgets it")
+    func failedStartPausesOrDiscards() async throws {
+        let fixture = try await DraftBehaviorFixture.make()
+        await fixture.store.setFailure(save: true)
+        #expect(!(await fixture.session.start(content: fixture.content, locale: englishLocale)))
+        await fixture.store.setFailure()
+        let latest = NativePlanningDraftContent.budget(fixture.input, limitText: "35", capText: "")
+        fixture.session.updateInput(latest)
+        #expect(await fixture.session.pause())
+        #expect(fixture.session.retained.map(\.content) == [latest])
+        await fixture.store.setFailure(save: true)
+        #expect(!(await fixture.session.start(content: fixture.content, locale: englishLocale)))
+        #expect(await fixture.session.discard())
+        #expect(!fixture.session.canPause)
+    }
+
     @Test("Edits during a running write coalesce into the latest raw input")
     func inputWritesCoalesce() async throws {
         let fixture = try await DraftBehaviorFixture.make()

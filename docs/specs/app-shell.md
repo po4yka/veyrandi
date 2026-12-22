@@ -388,14 +388,22 @@ While Search is active, the first result rows SHALL come before the summary of t
 
 The Ask AI item on Analytics SHALL push a page in the Analytics stack. The page SHALL offer the free conversation of `DESIGN.md` section 7: a composer, a data scope, a message list, evidence chips and a change preview as a large sheet. It SHALL state the route, and it SHALL NOT use the network until the person sends a reviewed question on a cloud route.
 
+The Analytics root SHALL have no other Ask action. When a person opens the week comparison, the work insight, or the yearly subscription costs from Analytics, that page SHALL offer Ask about this one time if its period can be asked about.
+
 #### Scenario: Open Ask AI
 
 - **WHEN** the user activates Ask AI on Analytics
 - **THEN** a page is pushed with a back control, the data scope and the composer, and nothing is sent
 
+#### Scenario: Ask about a report
+
+- **WHEN** the user opens a report from an Analytics card and activates Ask about this
+- **THEN** Ask AI opens with the period of that report as the data scope, and nothing is sent
+- **AND** the back control returns to the report
+
 #### Scenario: Return
 
-- **WHEN** the user activates the back control
+- **WHEN** the user opens Ask AI from the Analytics root and activates the back control
 - **THEN** the Analytics root is shown
 
 ### Requirement: App-wide Hide amounts
@@ -1694,7 +1702,7 @@ Each visible or spoken financial result SHALL identify a supported value or a re
 #### Scenario: Empty subscription list
 
 - **WHEN** the book has no applicable subscriptions
-- **THEN** Analytics omits the empty yearly insight and its question
+- **THEN** Analytics omits the empty yearly insight
 
 ### Requirement: Financial screen hierarchy
 

@@ -36,6 +36,7 @@
         @State var parkedCapture: NativeCaptureSession?
         @State var form = false
         @State private var askClose = false
+        @State var askDiscardCapture = false
         @State var returningToChooser = false
         @State var appliedOpeningDefault = false
         @State var opening = true
@@ -84,7 +85,7 @@
                 Button {
                     Task { if await entry?.pause() == true { await finishClose() } }
                 } label: {
-                    Text.shell(returningToChooser ? "Save draft and choose method" : "Save draft and close")
+                    Text.shell(returnsToChooser ? "Save draft and choose method" : "Save draft and close")
                 }
                 Button(role: .destructive) {
                     Task {
@@ -96,6 +97,13 @@
                 }
                 .disabled(entry?.busy != false)
             }
+            .modifier(
+                NativeParkedCaptureDiscard(
+                    isPresented: $askDiscardCapture, review: resumeParkedReview,
+                    discard: {
+                        parkedCapture = nil; close()
+                    })
+            )
             .onDisappear { overview?.clearPendingEntry() }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
@@ -111,6 +119,8 @@
                 }
             }
         }
+
+        var returnsToChooser: Bool { returningToChooser || parkedCapture != nil }
 
         private var presentationOptions: NativeAddSheetOptions {
             NativeAddSheetOptions(
@@ -184,7 +194,7 @@
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { close() }.accessibilityIdentifier("shell.sheet.close")
+                        Button(role: .close) { leave() }.accessibilityIdentifier("shell.sheet.close")
                     }
                 }
             }
@@ -199,7 +209,7 @@
                 set: { presented in
                     guard !presented, form, !entry.busy else { return }
                     if entry.saved {
-                        close()
+                        leave()
                     } else {
                         requestClose(entry, returning: entry.draft?.original == nil)
                     }
@@ -212,7 +222,7 @@
                     saved(entry)
                 } else {
                     NativeEntryForm(entry: entry) {
-                        Task { if await entry.discard() { close() } }
+                        Task { if await entry.discard() { await finishClose() } }
                     }
                 }
             }
@@ -221,7 +231,7 @@
             .navigationBarBackButtonHidden()
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                NativeEntryToolbar(entry: entry, close: close) { returning in
+                NativeEntryToolbar(entry: entry, close: leave) { returning in
                     requestClose(entry, returning: returning)
                 }
             }

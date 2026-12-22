@@ -112,6 +112,23 @@
         }
     }
 
+    struct NativeParkedCaptureDiscard: ViewModifier {
+        @Binding var isPresented: Bool
+        let review: () -> Void
+        let discard: () -> Void
+
+        func body(content: Content) -> some View {
+            content.confirmationDialog(
+                Text.shell("Discard this capture?"), isPresented: $isPresented, titleVisibility: .visible
+            ) {
+                Button(action: review) { Text.shell("Review drafts") }
+                Button(role: .destructive, action: discard) { Text.shell("Discard") }
+            } message: {
+                Text.shell("The saved records stay saved. The other drafts are discarded.")
+            }
+        }
+    }
+
     struct NativeCaptureSaveNotes: View {
         let session: NativeCaptureSession
 

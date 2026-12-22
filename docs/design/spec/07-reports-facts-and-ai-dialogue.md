@@ -89,6 +89,10 @@ and the docked action reads "Ask". The sheet saves nothing and shows no draft re
 The spoken question enters the same request path as a typed one, so a cloud route opens
 the Review request first and the device route runs on this iPhone.
 
+**Owner decision (2026-12-22):** the Analytics root has one Ask action, the AI item in
+the toolbar. Its cards have no "Ask about this". **Design default:** the page behind
+a card has the action, one time, near the figure that it asks about.
+
 **Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
 the page there. The preview never opens as a sheet on a sheet.
 

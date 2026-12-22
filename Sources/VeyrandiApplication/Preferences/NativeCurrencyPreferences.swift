@@ -19,6 +19,7 @@ public struct NativeCurrencyPreferences: Hashable, Sendable {
     public let facts: [NativeManualRateFact]
     public let feedState: NativeRateFeedState?
     public let revision: Revision
+    public let activeRates: [ExchangeRateBasis]
 
     public var feed: NativeRateFeed? { feedState?.feed }
     public var feedRates: [ExchangeRateBasis] { feedState?.rates ?? [] }
@@ -49,13 +50,8 @@ public struct NativeCurrencyPreferences: Hashable, Sendable {
         self.facts = facts
         self.feedState = feedState
         self.revision = revision
-    }
-
-    public var activeRates: [ExchangeRateBasis] {
-        let replaced = Set(facts.compactMap(\.replacesID))
-        let manual = facts.map(\.basis).filter { !replaced.contains($0.id) }
-        let taken = Set(manual.map(Self.key))
-        return manual + feedRates.filter { !taken.contains(Self.key($0)) }
+        let taken = Set(active.map(Self.key))
+        activeRates = active + (feedState?.rates ?? []).filter { !taken.contains(Self.key($0)) }
     }
 
     private static func key(_ rate: ExchangeRateBasis) -> String {

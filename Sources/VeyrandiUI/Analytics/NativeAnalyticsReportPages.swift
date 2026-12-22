@@ -184,6 +184,7 @@
 
     struct NativeAnalyticsComparisonPage: View {
         let comparison: NativeAnalyticsWeekComparison?
+        @Environment(\.nativeAnalytics) private var analytics
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
@@ -207,6 +208,7 @@
                             time: hours?.current.text)
                         Text.shell("Net expense of two complete weeks, by financial date.")
                             .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                        ask(comparison)
                     } header: {
                         Text.shell("Week over week").foregroundStyle(Lumen.secondaryInk)
                     }
@@ -232,6 +234,13 @@
             }
             .accessibilityIdentifier("native.analytics.comparison")
             .navigationTitle(Text.shell("Compare periods")).toolbarTitleDisplayMode(.inline)
+        }
+
+        @ViewBuilder private func ask(_ comparison: NativeAnalyticsWeekComparison) -> some View {
+            if let input = analytics?.input {
+                NativeAskAboutButton(scope: .init(weeks: comparison, input: input), subject: "Week over week")
+                    .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
+            }
         }
 
         @ViewBuilder private var monthSection: some View {

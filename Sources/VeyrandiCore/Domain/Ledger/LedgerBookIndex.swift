@@ -103,6 +103,11 @@ extension LedgerBook {
         return event.dates.financialDate
     }
 
+    public var eventDates: ClosedRange<FinancialDate>? {
+        guard let newest = index.byDate.first, let oldest = index.byDate.last else { return nil }
+        return eventRows[oldest].dates.financialDate...eventRows[newest].dates.financialDate
+    }
+
     public func recentEvents(asOf date: FinancialDate) -> some Sequence<LedgerEvent> {
         let start = index.firstPosition { eventRows[$0].dates.financialDate <= date }
         return index.byDate[start...].lazy.map { eventRows[$0] }.filter { $0.metadata.state.isActive }

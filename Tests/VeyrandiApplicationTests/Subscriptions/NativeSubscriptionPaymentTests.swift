@@ -24,18 +24,83 @@ struct NativeSubscriptionPaymentTests {
 
     @Test("Mark as paid records the expense and the record links to the subscription")
     func markAsPaid() throws {
-        let book = try engine.expenses([("Shop", "40.00", fixture.day(2026, 9, 20))])
-        let plan = try engine.monthly("News", "7.00")
-        let unit = try #require(NativeSubscriptionPayment.suggestedUnit(plan, book: book, currency: .eur))
-        let prepared = try NativeSubscriptionPayment.record(
-            plan, paid: .init(amount: fixture.money("7.00"), day: fixture.day(2026, 9, 22), unit: unit),
-            read: fixture.read(book), deviceID: UUID(), at: instant)
-        let after = try book.applying(prepared.command, at: instant).book
-        #expect(after.events.count == book.events.count + 1)
+        let (owned, plan, unit) = try ownedPlan()
+        let prepared = try NativeSubscriptionPayment.prepare(
+            plan, paid: paid("7.00", on: fixture.day(2026, 9, 22), unit: unit), read: fixture.read(owned),
+            deviceID: UUID(), at: instant)
+        #expect(prepared.command.operations.count == 2)
+        let after = try owned.applying(prepared.command, at: instant).book
+        #expect(after.events.count == owned.events.count + 1)
         let component = try #require(NativeSubscriptionPayment.component(of: prepared))
-        let linked = try plan.changingChargeLink(component, linked: true, book: after, on: fixture.today, at: instant)
+        let linked = try #require(after.planning.subscriptions.first)
         #expect(linked.actualLinks.map(\.actual.id) == [component])
         #expect(NativeSubscriptionPayment.due(linked, book: after, on: fixture.today) == nil)
+        #expect(try after.applying(prepared.command, at: instant).replayed)
+    }
+
+    @Test("A payment survives an earlier record from another device")
+    func concurrentRecord() throws {
+        let (owned, plan, unit) = try ownedPlan()
+        let prepared = try NativeSubscriptionPayment.prepare(
+            plan, paid: paid("7.00", on: fixture.day(2026, 9, 22), unit: unit), read: fixture.read(owned),
+            deviceID: UUID(), at: instant)
+        let other = try NativeSubscriptionPayment.record(
+            plan, paid: paid("3.00", on: fixture.day(2026, 9, 21), unit: unit), read: fixture.read(owned),
+            deviceID: UUID(), at: instant)
+        let merged = try owned.applying(other.command, at: instant).book.applying(prepared.command, at: instant).book
+        #expect(merged.events.count == owned.events.count + 2)
+        #expect(merged.planning.subscriptions.first?.actualLinks.count == 1)
+    }
+
+    @Test("A payment that also changes the subscription is refused")
+    func paymentWithOtherChanges() throws {
+        let (owned, plan, unit) = try ownedPlan()
+        let prepared = try NativeSubscriptionPayment.prepare(
+            plan, paid: paid("7.00", on: fixture.day(2026, 9, 22), unit: unit), read: fixture.read(owned),
+            deviceID: UUID(), at: instant)
+        guard case .reviewedSubscription(let review) = prepared.command.operations[1] else {
+            Issue.record("The payment has no subscription review")
+            return
+        }
+        let value = review.plan
+        let narrowed = try SubscriptionPlan(
+            subscription: value.subscription, rule: value.rule, recurrences: value.recurrences, terms: value.terms,
+            access: value.access, reportingCurrency: .usd, horizon: value.horizon, actualLinks: value.actualLinks)
+        let changed = try ReviewedSubscriptionOwner(
+            plan: narrowed, original: plan, basis: review.basis, cutoff: review.cutoff,
+            timeZoneIdentifier: review.timeZoneIdentifier, preparedAt: instant)
+        let command = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "changed", expectedRevisions: prepared.command.identity.expectedRevisions),
+            operations: [prepared.command.operations[0], .reviewedSubscription(changed)], authorDeviceID: UUID(),
+            detailedHistory: true)
+        #expect(throws: DomainValidationError.conflict) { try owned.applying(command, at: instant) }
+    }
+
+    private func ownedPlan() throws -> (LedgerBook, SubscriptionPlan, ScopedReference<AccountUnit>) {
+        let book = try engine.expenses([("Shop", "40.00", fixture.day(2026, 9, 20))])
+        let plan = try engine.monthly("News", "7.00")
+        let owned = try LedgerBook(
+            spaceID: book.spaceID, accounts: book.accounts, units: book.units, openings: book.openings,
+            events: book.events, catalog: book.catalog, planning: .init(subscriptions: [plan]))
+        return (owned, plan, try #require(NativeSubscriptionPayment.suggestedUnit(plan, book: owned, currency: .eur)))
+    }
+
+    @Test("A review with an expense that it does not link is refused")
+    func unrelatedExpense() throws {
+        let (owned, plan, unit) = try ownedPlan()
+        let read = try fixture.read(owned)
+        let paid = try self.paid("7.00", on: fixture.day(2026, 9, 22), unit: unit)
+        let prepared = try NativeSubscriptionPayment.prepare(
+            plan, paid: paid, read: read, deviceID: UUID(), at: instant)
+        let other = try NativeSubscriptionPayment.record(
+            plan, paid: paid, read: read, deviceID: UUID(), at: instant)
+        let command = try LedgerCommand(
+            identity: .init(
+                payloadDigest: "unrelated", expectedRevisions: prepared.command.identity.expectedRevisions),
+            operations: [other.command.operations[0], prepared.command.operations[1]], authorDeviceID: UUID(),
+            detailedHistory: true)
+        #expect(throws: DomainValidationError.conflict) { try owned.applying(command, at: instant) }
     }
 
     @Test(
@@ -50,12 +115,18 @@ struct NativeSubscriptionPaymentTests {
         #expect(due.map(\.earliest) == (paid ? nil : try fixture.day(2026, 9, 15)))
     }
 
+    private func paid(
+        _ amount: String, on day: FinancialDate, unit: ScopedReference<AccountUnit>
+    ) throws -> NativeSubscriptionPaid {
+        .init(amount: try fixture.money(amount), day: day, unit: unit, today: fixture.today, timeZoneIdentifier: "UTC")
+    }
+
     private func paidPlan(
         _ plan: SubscriptionPlan, book: LedgerBook, on day: FinancialDate
     ) throws -> (SubscriptionPlan, LedgerBook) {
         let unit = try #require(NativeSubscriptionPayment.suggestedUnit(plan, book: book, currency: .eur))
         let prepared = try NativeSubscriptionPayment.record(
-            plan, paid: .init(amount: fixture.money("7.00"), day: day, unit: unit),
+            plan, paid: paid("7.00", on: day, unit: unit),
             read: fixture.read(book), deviceID: UUID(), at: instant)
         let after = try book.applying(prepared.command, at: instant).book
         let component = try #require(NativeSubscriptionPayment.component(of: prepared))

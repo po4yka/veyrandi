@@ -43,7 +43,8 @@
         @ViewBuilder func captureMethods(_ entry: NativeEntrySession) -> some View {
             if let captureServices {
                 NativeCaptureMethodList(
-                    services: captureServices, disabled: entry.busy || entry.draftReadState != .ready,
+                    services: captureServices,
+                    disabled: entry.busy || entry.draftReadState != .ready || parkedCapture != nil,
                     start: startCapture, explain: { explained = $0 })
             }
         }
@@ -59,7 +60,7 @@
         }
 
         func startCapture(_ source: NativeCaptureSource) {
-            guard let captureServices else { return }
+            guard let captureServices, parkedCapture == nil else { return }
             let overview = overview
             capture = NativeCaptureSession(
                 source: source, ledger: ledger, services: captureServices, attachments: attachmentStore,
@@ -130,7 +131,14 @@
             }
         }
         func finishClose() async {
-            if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
+            if returnsToChooser {
+                form = false; returningToChooser = false; await entry?.loadDrafts()
+            } else {
+                close()
+            }
+        }
+        func leave() {
+            if parkedCapture == nil { close() } else { askDiscardCapture = true }
         }
         var today: FinancialDate? {
             shell.addDate ?? ledger.financialDay(referenceDate)

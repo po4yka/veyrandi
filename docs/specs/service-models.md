@@ -1407,6 +1407,10 @@ Native Settings SHALL expose appearance, entry defaults, currencies/rates, langu
 - **WHEN** the user changes appearance, language and the default account and relaunches
 - **THEN** the chosen settings remain within their declared scope, and hidden presentation follows its explicit lifetime policy
 
+#### Scenario: Open entry defaults
+- **WHEN** the user opens Entry mode in Settings
+- **THEN** the page loads the stored entry defaults and shows their controls, or says that they could not be opened and offers Retry
+
 #### Scenario: External authority
 - **WHEN** the user reviews a connection or sync action
 - **THEN** the UI identifies scope, capabilities and pending or unknown delivery; source read permission grants no execution authority

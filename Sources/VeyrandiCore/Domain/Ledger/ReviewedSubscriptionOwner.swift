@@ -36,12 +36,29 @@ extension LedgerBook {
             if case .reviewedSubscription(let value) = operation { value } else { nil }
         }
         guard !reviews.isEmpty else { return }
-        guard reviews.count == 1, command.operations.count == 1 else { throw DomainValidationError.conflict }
+        guard reviews.count == 1 else { throw DomainValidationError.conflict }
         let review = reviews[0]
-        guard spaceID == review.basis.spaceID, generation == review.basis.storeGeneration,
+        let payment = try isLinkedPayment(command, of: review)
+        guard payment || (command.operations.count == 1 && generation == review.basis.storeGeneration) else {
+            throw DomainValidationError.conflict
+        }
+        guard spaceID == review.basis.spaceID,
             planning.subscriptions.first(where: { $0.subscription.id == review.plan.subscription.id })
                 == review.original
         else { throw DomainValidationError.conflict }
         try review.requireCurrentDay(at: instant)
+    }
+
+    private func isLinkedPayment(_ command: LedgerCommand, of review: ReviewedSubscriptionOwner) throws -> Bool {
+        guard command.operations.count == 2, case .event(let event) = command.operations[0],
+            case .reviewedSubscription = command.operations[1], let original = review.original,
+            self.event(id: event.id) == nil, event.isLocalExpense, let link = review.plan.actualLinks.last,
+            link.actual.id == event.components[0].id, link.share == event.components[0].amount
+        else { return false }
+        return try review.plan
+            == SubscriptionPlan(
+                subscription: original.subscription, rule: original.rule, recurrences: original.recurrences,
+                terms: original.terms, access: original.access, reportingCurrency: original.reportingCurrency,
+                horizon: original.horizon, actualLinks: original.actualLinks + [link])
     }
 }

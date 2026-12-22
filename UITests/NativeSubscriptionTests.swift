@@ -79,6 +79,29 @@ final class NativeSubscriptionTests: XCTestCase {
         revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
+    func testMarkAsPaidRecordsAndLinksOneExpense() async throws {
+        let book = NativeTestBook(currency: "EUR").account("Subscription cash", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        _ = try await createAnnualOwner(app)
+        await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
+        await finish(app)
+        openOwner(app)
+        let pay = app.buttons["native.subscription.markPaid"]
+        for _ in 0..<10 { guard !pay.exists || !pay.isHittable else { break }; app.swipeUp() }
+        let ready = await waitForNativeAction(pay, in: app)
+        XCTAssertTrue(ready, "The charge of today is not paid yet."); guard ready else { return }
+        pay.tap()
+        let save = app.buttons["native.plan.editor.save"]
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout)); save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout), "Save closes the sheet.")
+        XCTAssertTrue(app.shellElement("native.subscription.due").waitForNonExistence(timeout: shellTimeout))
+        capture(app, name: "Subscription after Mark as paid")
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        revealNativeOverview(account, in: app)
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("380.00"))
+    }
     func testStoredCategoryShowsInDetailsAcrossARelaunch() async throws {
         try await categoryJourney(ShellLaunch.english, years: "Years", done: "Done", name: "EN")
     }

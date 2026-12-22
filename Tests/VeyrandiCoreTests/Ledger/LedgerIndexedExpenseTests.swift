@@ -60,6 +60,8 @@ struct LedgerIndexedExpenseTests {
         #expect(try moved.recentEvents(asOf: fixture.day.adding(days: -2)).map(\.id).isEmpty)
         let period = try FinancialDateRange(start: fixture.day, end: fixture.day)
         #expect(moved.events(in: period).map(\.id) == Array(current.dropLast()))
+        #expect(try moved.eventDates == fixture.day.adding(days: -1)...fixture.day.adding(days: 1))
+        #expect(try LedgerBook(spaceID: space).eventDates == nil)
     }
 
     @Test func changingTheLastExpenseAccountKeepsItsZeroOpening() throws {

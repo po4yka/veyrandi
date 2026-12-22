@@ -1562,11 +1562,20 @@ Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact
 - **AND** no replacement owner or accepted financial command is created
 
 ### Requirement: Native subscription payment
-A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge and after the previous charge, and SHALL offer Mark as paid. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
+A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge and after the previous charge, and SHALL offer Mark as paid. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription in one command: the book gets both changes or neither. When the outcome of Save is unknown, the form SHALL say so, and the next Save SHALL retry the same command. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
 
 #### Scenario: Mark a charge as paid
 - **WHEN** a monthly subscription of 7.00 EUR is due on 22 Sep and the person selects Mark as paid on 24 Sep and saves
 - **THEN** the book holds one expense of 7.00 EUR on 22 Sep that is linked to the subscription, and the charge no longer shows as not paid
+
+#### Scenario: Another device adds a record at the same time
+- **WHEN** a payment and an unrelated record from another device merge
+- **THEN** the merged book holds the record, the expense and its link
+- **AND** a payment that merges after a change of the same subscription is a sync conflict as a whole
+
+#### Scenario: Save fails
+- **WHEN** the book refuses the command of Mark as paid
+- **THEN** the book holds no new expense and no new link, and a second Save cannot add a second expense
 
 #### Scenario: Records to link
 - **WHEN** a subscription of 7.00 EUR with no payee has records of 40.00 and 7.00 after its start and one of 7.00 three months before it
@@ -2132,6 +2141,11 @@ The native application SHALL retain scoped typed planning drafts in a local draf
 - **WHEN** draft storage denies saving or a second editor writes from a stale draft revision
 - **THEN** the previously accepted complete draft remains unchanged and the current editor keeps its unsaved inputs
 - **AND** a future draft revision or foreign scope is rejected without an accepted subset or financial dispatch
+
+#### Scenario: The first draft write fails
+- **WHEN** the first write of a new planning draft fails and the person continues in the form
+- **THEN** the form keeps the latest input, and Save draft and the review of the command each try the first write again before they continue
+- **AND** the form shows the storage failure only while that write still fails
 
 #### Scenario: Discard does not erase an unresolved financial outcome
 - **WHEN** a user discards an unprepared raw draft
