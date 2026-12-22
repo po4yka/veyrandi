@@ -2142,6 +2142,11 @@ The native application SHALL retain scoped typed planning drafts in a local draf
 - **WHEN** the draft refers to a common review that is no longer retained
 - **THEN** the discard runs the authoritative receipt check under the store lock with the operation identity and payload digest of the draft
 - **AND** a command with no accepted receipt gets a durable cancellation, so it can never run, and only then is the draft removed
+#### Scenario: The first draft write fails
+- **WHEN** the first write of a new planning draft fails and the person continues in the form
+- **THEN** the form keeps the latest input, and Save draft and the review of the command each try the first write again before they continue
+- **AND** the form shows the storage failure only while that write still fails
+
 - **AND** an accepted receipt keeps the draft as saved, and a check that cannot run keeps the draft and its unresolved state
 
 #### Scenario: Old review context cannot authorize a new owner scope
