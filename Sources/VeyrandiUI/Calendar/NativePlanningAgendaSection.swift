@@ -90,9 +90,7 @@
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk).listRowBackground(Color.clear)
                     }
-                    NativePlannedDaySections(
-                        groups: groups, showsSingleTotal: false, today: today, focus: $focusedDay
-                    ) { item in
+                    NativePlannedDaysCard(groups: groups, today: today, focus: $focusedDay) { item in
                         let destination = NativePlannedDestination(
                             source: item.source, root: .planning, spaceID: ledger.spaceID.rawValue)
                         switch destination {

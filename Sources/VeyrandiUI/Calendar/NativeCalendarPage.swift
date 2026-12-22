@@ -183,7 +183,7 @@
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .listRowBackground(Color.clear)
                     }
-                    NativePlannedDaySections(
+                    NativePlannedDaysCard(
                         groups: planned.groups, today: planned.today, focus: $focusedDay
                     ) { open($0.source) }
                 }

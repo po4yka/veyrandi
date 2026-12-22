@@ -1753,6 +1753,31 @@ Planning, Upcoming and both month views SHALL keep the day number separate from 
 - **AND** an initial selection of today leaves the grid in place
 - **AND** at accessibility text sizes the planned payments for the month precede the annual subscription forecast
 
+### Requirement: Planned payments in one card
+
+The planned payments of the Planning root, of the Upcoming page, and of the Planned month SHALL be one list on one surface. Each day with a payment SHALL be one row group: the day number and the short weekday at the leading edge, and the payments of the day beside them. A day with no payment SHALL take no space. The first day of a new month SHALL also show the short month name. A day with several payments SHALL show its total and count below its payments, and a day with one payment SHALL show no total. VoiceOver SHALL read each date as a heading with the full weekday, day, and month, and with the total of several payments. Each payment SHALL stay a separate button with a target of at least 44 pt.
+
+#### Scenario: Days with and without payments
+
+- **WHEN** the next 14 days have two payments on 1 October, one on 6 October, and none on the other days
+- **THEN** one card shows the two dates, with the two payments beside the first and one beside the second
+- **AND** only the first date has a total
+
+#### Scenario: Select a day in the week
+
+- **WHEN** the person selects a day with a payment in the week
+- **THEN** the list moves to that day and accessibility focus goes to its date heading
+
+#### Scenario: Large text in the list
+
+- **WHEN** the text size is an accessibility size
+- **THEN** the full date is above the payments of its day, and each amount is below the name of its payment
+
+#### Scenario: Hidden amounts in the list
+
+- **WHEN** amounts are hidden
+- **THEN** the list keeps the dates, replaces the names with numbered labels, and omits the amounts, the totals, and the categories
+
 ### Requirement: Planning agenda detail
 
 The Upcoming heading in Planning SHALL open the current book's 14-day agenda on the Planning stack. The week SHALL use the calendar preference. The first item in date order SHALL supply the lead. Each row SHALL open its payment occurrence or subscription. Expand on the root SHALL still open the month.

@@ -46,9 +46,8 @@
         }
     }
 
-    struct NativePlannedDaySections: View {
+    struct NativePlannedDaysCard: View {
         let groups: [NativePlannedDay]
-        var showsSingleTotal = true
         let today: FinancialDate
         var focus: AccessibilityFocusState<FinancialDate?>.Binding
         let open: (NativePlannedItem) -> Void
@@ -61,51 +60,108 @@
             let text = NativePlannedText(
                 locale: locale, hidden: hidden, figures: figures, today: today,
                 numbers: NativePlanNumbers(hidden ? ledger.book?.planning : nil))
-            ForEach(groups) { group in
-                Section {
-                    ForEach(group.items) { item in
+            Section {
+                ForEach(groups) { group in
+                    NativePlannedDayRow(
+                        day: group, showsMonth: group.startsMonth(in: groups), today: today, text: text, focus: focus,
+                        open: open
+                    )
+                    .lumenRowID(group.date)
+                }
+            }
+        }
+    }
+
+    extension NativePlannedDay {
+        func startsMonth(in groups: [NativePlannedDay]) -> Bool {
+            groups.first { $0.date.month == date.month }?.date == date && groups.first?.date.month != date.month
+        }
+    }
+
+    struct NativePlannedDayRow: View {
+        let day: NativePlannedDay
+        let showsMonth: Bool
+        let today: FinancialDate
+        let text: NativePlannedText
+        var identifier = "native.planned"
+        var focus: AccessibilityFocusState<FinancialDate?>.Binding
+        let open: (NativePlannedItem) -> Void
+        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .body) private var dateWidth: CGFloat = 36
+
+        private var total: String? { day.items.count > 1 ? text.total(day) : nil }
+
+        var body: some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            layout {
+                date
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(day.items) { item in
                         Button {
                             open(item)
                         } label: {
-                            row(item, text: text)
+                            row(item)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text(verbatim: text.accessibilityLabel(item, today: today)))
-                        .accessibilityIdentifier("native.planned.row.\(item.id)")
+                        .accessibilityIdentifier("\(identifier).row.\(item.id)")
                     }
-                } header: {
-                    NativePlannedAmountRow {
-                        Text(verbatim: text.date(group.date))
-                    } amount: {
-                        if showsSingleTotal || group.items.count > 1, let total = text.total(group) {
-                            Text(verbatim: total).monospacedDigit()
-                                .accessibilityLabel(Text(verbatim: text.spokenTotal(group) ?? total))
-                        }
+                    if total != nil {
+                        Text(verbatim: text.figure(day)).font(Font.allo(.footnote)).monospacedDigit()
+                            .foregroundStyle(Lumen.secondaryInk)
+                            .accessibilityHidden(true)
                     }
-                    .foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused(focus, equals: group.date)
-                    .accessibilityIdentifier("native.planned.day.\(NativeSubscriptionPlan.dayKey(group.date))")
-                    .id(group.date)
                 }
             }
         }
 
-        private func row(_ item: NativePlannedItem, text: NativePlannedText) -> some View {
+        private var date: some View {
+            Group {
+                if textSize.isAccessibilitySize {
+                    Text(verbatim: text.date(day.date)).font(Font.allo(.body, weight: .medium))
+                } else {
+                    VStack(spacing: 4) {
+                        Text(verbatim: String(day.date.day)).font(Font.allo(.body, weight: .medium)).monospacedDigit()
+                        Text(verbatim: text.weekday(day.date)).font(Font.allo(.footnote))
+                            .foregroundStyle(Lumen.secondaryInk)
+                        if showsMonth {
+                            Text(verbatim: text.month(day.date)).font(Font.allo(.footnote))
+                                .foregroundStyle(Lumen.secondaryInk)
+                        }
+                    }
+                    .lineLimit(1).fixedSize()
+                    .frame(minWidth: dateWidth, minHeight: 44)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Text(
+                    verbatim: [text.date(day.date), total == nil ? nil : text.spokenTotal(day)].compactMap { $0 }
+                        .joined(separator: ", "))
+            )
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused(focus, equals: day.date)
+            .accessibilityIdentifier("\(identifier).day.\(NativeSubscriptionPlan.dayKey(day.date))")
+        }
+
+        private func row(_ item: NativePlannedItem) -> some View {
             HStack(spacing: 12) {
                 NativeEntityMark(identity: item.identity, form: .ring)
                 NativePlannedAmountRow {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: text.name(item))
                         if let detail = text.detail(item, today: today) {
                             Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 } amount: {
-                    Text(verbatim: text.amount(item)).monospacedDigit()
+                    if !text.hidden { Text(verbatim: text.amount(item)).monospacedDigit() }
                 }
             }
+            .frame(minHeight: 44)
             .contentShape(.rect)
         }
     }

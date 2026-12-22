@@ -145,4 +145,5 @@ A day heading in Planning, Upcoming, and the Overview runway SHALL use the sente
 
 #### Scenario: Russian day heading
 - **WHEN** the interface is Russian and Planning shows the payments of Saturday 26 September
-- **THEN** the heading reads «Суббота, 26 сентября»
+- **THEN** the date shows «26» and «Сб», and VoiceOver reads the heading «Суббота, 26 сентября»
+- **AND** at an accessibility text size the visible heading reads «Суббота, 26 сентября»

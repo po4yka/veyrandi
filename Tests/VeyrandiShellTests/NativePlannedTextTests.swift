@@ -77,6 +77,23 @@
             #expect(text.figure(day) == "2 planned items")
         }
 
+        @Test func dateColumnUsesShortCapitalizedNames() throws {
+            let day = try FinancialDate(year: 2026, month: 10, day: 1)
+            let english = NativePlannedText(locale: Locale(identifier: "en_US"), hidden: false)
+            let russian = NativePlannedText(locale: Locale(identifier: "ru_RU"), hidden: false)
+            #expect(english.weekday(day) == "Thu")
+            #expect(english.month(day) == "Oct")
+            #expect(russian.weekday(day) == "Чт")
+            #expect(russian.month(day).hasPrefix("Окт"))
+        }
+
+        @Test func onlyTheFirstDayOfALaterMonthShowsItsMonth() throws {
+            let groups = try [(9, 26), (9, 30), (10, 1), (10, 6)].map {
+                try NativePlannedDay(date: FinancialDate(year: 2026, month: $0.0, day: $0.1), items: [])
+            }
+            #expect(groups.map { $0.startsMonth(in: groups) } == [false, false, true, false])
+        }
+
         @Test func visibleRowSaysItIsPlannedAndNotPaid() throws {
             let text = NativePlannedText(locale: locale, hidden: false)
             let rent = try payment()
