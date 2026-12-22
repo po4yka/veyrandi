@@ -102,10 +102,54 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
+  swift-lint:
+    name: Check Swift source rules
+    needs: route
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.route.outputs.scope == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned repository tools
+        timeout-minutes: 10
+        uses: ./.github/actions/install-tools
+        with:
+          version: 2026.11.7
+          tools: python rust deslop-please
+          cache: true
+          save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: Check the module structure
+        timeout-minutes: 3
+        run: deslop-please --lang swift --allow config/deslop-please.allow
+      - name: Check the Swift style and source rules
+        timeout-minutes: 12
+        run: ./tools/lint.sh
+
+  core-tests:
+    name: Test the Core module
+    needs: route
+    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.route.outputs.scope == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test VeyrandiCore on Linux
+        timeout-minutes: 14
+        run: ./tools/test-core-linux.sh
+
+  # No Apple job runs on a pull request: the account shares five macOS runners (docs/ci.md#merge-gate).
   source:
     name: Check Apple source and package tests
     needs: route
-    if: ${{ needs.route.outputs.scope == 'full' }}
+    if: ${{ github.event_name != 'pull_request' && needs.route.outputs.scope == 'full' }}
     permissions:
       contents: read
       actions: read
@@ -181,7 +225,7 @@ jobs:
           VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
       - name: Build the affected Mac app and its tests
-        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        if: ${{ github.event_name == 'push' && needs.route.outputs.mac_build == 'yes' }}
         timeout-minutes: 35
         run: |
           xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
@@ -194,7 +238,7 @@ jobs:
           python3 tools/test-mac.py .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
             --logic-results .local-output/mac-pr-results
       - name: Verify store isolation in the built Mac apps
-        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        if: ${{ github.event_name == 'push' && needs.route.outputs.mac_build == 'yes' }}
         timeout-minutes: 35
         run: |
           xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
@@ -246,7 +290,7 @@ jobs:
   ios-build:
     name: Build the iOS app
     needs: route
-    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.route.outputs.scope == 'full' && needs.route.outputs.ios_build == 'yes' }}
+    if: ${{ github.event_name == 'push' && needs.route.outputs.scope == 'full' && needs.route.outputs.ios_build == 'yes' }}
     runs-on: xcode-27
     timeout-minutes: 50
     steps:
@@ -281,9 +325,9 @@ jobs:
   gate:
     # The one required check. A skipped job counts as a pass for a required check, so this job runs with
     # always() on each pull request and passes only when route and portable passed and each other job passed
-    # or was not selected.
+    # or was not selected for the event.
     name: Merge gate
-    needs: [route, portable, source, ios-build]
+    needs: [route, portable, swift-lint, core-tests, source, ios-build]
     if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}
     permissions: {}
     runs-on: ubuntu-latest
@@ -300,11 +344,14 @@ jobs:
             exit 1
           fi
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
-          jq -e '
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            def expect(selected): .result == (if selected then "success" else "skipped" end);
+            (.route.outputs.scope == "full") as $full | ($full and $event == "push") as $apple |
+            (.route.outputs.ios_build == "yes") as $ios |
             .route.result == "success" and .portable.result == "success" and
-            (if .route.outputs.scope == "full" then .source.result == "success" else .source.result == "skipped" end) and
-            (if .route.outputs.scope == "full" and .route.outputs.ios_build == "yes"
-             then ."ios-build".result == "success" else ."ios-build".result == "skipped" end)
+            (."swift-lint" | expect($full)) and (."core-tests" | expect($full)) and
+            (.source | expect($apple)) and
+            (."ios-build" | expect($apple and $ios))
           ' <<< "$RESULTS" > /dev/null
 
   release:

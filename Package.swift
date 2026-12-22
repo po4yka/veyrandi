@@ -116,3 +116,9 @@ let package = Package(
     ],
     swiftLanguageModes: [.v6]
 )
+
+#if os(Linux)
+    package.products = []
+    package.dependencies = []
+    package.targets.removeAll { !["VeyrandiCore", "VeyrandiCoreTests"].contains($0.name) }
+#endif

@@ -1030,7 +1030,7 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access, 
 
 #### Scenario: A maintainer pushes to main
 
-- **WHEN** a source change reaches `main` or a ready same-repository pull request
+- **WHEN** a source change reaches `main`
 - **THEN** Apple CI runs on the runner labeled `xcode-27`
 - **AND** it verifies Xcode build `27B52` and SDK 27.2 before validation
 
@@ -1106,7 +1106,7 @@ Release, source and platform analysis SHALL report separate results. Native jobs
 
 ### Requirement: Shared target source coverage
 
-CI SHALL select the Mac build for each shared Mac source.
+A push to `main` SHALL select the Mac build for each shared Mac source.
 
 #### Scenario: Shared target source coverage
 
@@ -1133,30 +1133,36 @@ The repository build, analysis, test, snapshot recording, Release verification, 
 
 ### Requirement: One required merge gate
 
-Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A fork pull request SHALL get a failing gate with a message.
+Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A pull request SHALL select only Linux jobs: the Swift source rules and the `VeyrandiCore` tests. A push to `main` SHALL select these jobs and the Apple jobs. A fork pull request SHALL get a failing gate with a message.
 
 #### Scenario: A selected check fails or is cancelled
 
-- **WHEN** a pull request selects the Apple source check and that job fails or is cancelled
+- **WHEN** a pull request selects the Swift source rules or the `VeyrandiCore` tests and that job fails or is cancelled
 - **THEN** `Merge gate` fails
+
+#### Scenario: A pull request does not wait for a macOS runner
+
+- **WHEN** a same-repository pull request changes a source file
+- **THEN** no job of its run uses a macOS runner
+- **AND** the push to `main` after the merge runs the Apple jobs
 
 #### Scenario: A fork submits a pull request
 
 - **WHEN** a ready pull request comes from a fork
 - **THEN** no Apple job runs and `Merge gate` fails with a message that names the reason
 
-### Requirement: Pull requests compile the iOS app
+### Requirement: Main compiles the iOS app
 
-A same-repository pull request and a push to `main` that change an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request.
+A push to `main` that changes an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request or a push.
 
 #### Scenario: A preview file loses an import
 
-- **WHEN** a pull request changes a Swift file under `App`, `Widgets`, `Share` or `Sources`, or `project.yml` or `Package.swift`
+- **WHEN** a push to `main` changes a Swift file under `App`, `Widgets`, `Share` or `Sources`, or `project.yml` or `Package.swift`
 - **THEN** the job `Build the iOS app` compiles the app and `Merge gate` fails when the compile fails
 
 #### Scenario: A change has no iOS input
 
-- **WHEN** a pull request changes only documents, Mac sources or tests
+- **WHEN** a push to `main` changes only documents, Mac sources or tests
 - **THEN** the iOS compile job skips and the gate accepts the skip
 
 ### Requirement: Superseded runs and main pushes

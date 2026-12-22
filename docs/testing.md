@@ -118,7 +118,9 @@ gate runs nightly in CI; a merge does not wait for it or for any CI run. For mer
 acceptance, run only the checks this table selects for the changed behavior, and
 run native tests by name: `tools/test-ios.sh ui VeyrandiUITests/Class[/method] ...`
 (also `unit`, `e2e`, `snapshot`). Do not build a custom full-suite gate before a
-merge. Fix what the nightly run reports. A control-flow or diagnostic change to a tool can use its
+merge. A pull request compiles only `VeyrandiCore`, so build the affected app with
+`./tools/build.sh` or the Mac scheme before a merge of any other Swift change
+([CI decision 6](ci.md#merge-gate)). Fix what the `main` and nightly runs report. A control-flow or diagnostic change to a tool can use its
 command-boundary regression tests without compiling unrelated application code.
 Select semantic analysis when changed semantic rules, concurrency/lifetime
 behavior, compiler diagnostics, or module/build graph changes need compiler-log
