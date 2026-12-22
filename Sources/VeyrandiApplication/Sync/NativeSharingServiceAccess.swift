@@ -50,9 +50,15 @@ extension NativeSharingService {
     }
 
     func ownerKit(_ spaceID: SpaceID) async throws -> NativeSyncRecoveryKit {
-        guard try await services.state.read(spaceID: spaceID) != nil,
-            let kit = try await services.keys.kit(spaceID: spaceID)
+        guard try await services.state.read(spaceID: spaceID) != nil, let kit = try await currentKit(spaceID)
         else { throw NativeSharingError.syncRequired }
+        return kit
+    }
+
+    func currentKit(_ spaceID: SpaceID) async throws -> NativeSyncRecoveryKit? {
+        guard let vault = try await services.keys.vault(spaceID: spaceID), let kit = try vault.kit(),
+            let copy = vault.lastCopy, try await services.authority.isCurrentCopy(salt: copy.salt, spaceID: spaceID)
+        else { return nil }
         return kit
     }
 

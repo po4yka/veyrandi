@@ -29,6 +29,8 @@ private final class AccessStore: NativeSpaceAccessStore, @unchecked Sendable {
 }
 
 private struct UnusedAuthority: NativeSharingAuthority {
+    func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool { throw UnavailableSyncPart() }
+
     func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant] {
         throw UnavailableSyncPart()
     }

@@ -40,6 +40,14 @@
             }
         }
 
+        public func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool {
+            try await mapped {
+                guard let entry = try await CloudKitSyncTransport.entry(spaceID, in: container.privateCloudDatabase)
+                else { return false }
+                return try CloudKitSyncTransport.key(in: entry)?.salt == salt
+            }
+        }
+
         public func openReply(
             invitationID: UUID, participantID: String, spaceID: SpaceID
         ) async throws -> (shareURL: URL, replyURL: URL) {

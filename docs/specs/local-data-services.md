@@ -634,11 +634,11 @@ After a join, a member device SHALL make a key pair on the device and SHALL publ
 
 #### Scenario: Damaged or older key list
 - **WHEN** an Editor adds a false epoch to the directory or puts an older version of it back, and the owner syncs
-- **THEN** the owner device writes the keys that it knows again, rotates the book key, and uploads its commands
+- **THEN** the owner device writes the keys that it knows again and uploads its commands
 
 #### Scenario: Owner device with another recovery kit
-- **WHEN** an owner device has a recovery kit that opens no part of the directory
-- **THEN** it changes no grant and no key
+- **WHEN** the recovery kit of an owner device is not the kit of the current iCloud copy
+- **THEN** the device changes no grant, no key, and no person, and an invitation or a removal asks for sync first
 
 #### Scenario: Older signed keys
 - **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch

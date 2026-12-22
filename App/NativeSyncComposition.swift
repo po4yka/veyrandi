@@ -222,6 +222,7 @@ enum NativeSyncComposition {
 
     private struct NativeSharingSyntheticAuthority: NativeSharingAuthority {
         let role: NativeSpaceRole?
+        func isCurrentCopy(salt: Data, spaceID: SpaceID) -> Bool { false }
         func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) -> [NativeShareParticipant] { [] }
         func addParticipant(
             _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID

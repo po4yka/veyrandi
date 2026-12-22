@@ -31,27 +31,47 @@ extension NativeSharingService {
                 else { continue }
                 directory.grants[id] = nil
             }
-            directory.epochs = directory.epochs.filter { epoch, sealed in
-                openedKey(sealed, epoch: epoch, with: kit) != nil
-            }
-            for (epoch, key) in known where directory.epochs[epoch] == nil {
-                directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
-            }
+            try restoreEpochs(known, in: &directory, kit: kit)
             let latest = (Array(directory.epochs.keys) + [1]).max() ?? 1
             guard latest < Int.max else { throw NativeSyncError.damaged }
             let epoch = latest + 1
             let key = try services.crypto.newKey()
             directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
-            let keys = try await bookKeys(in: directory, kit: kit)
-            for (id, grant) in directory.grants {
-                directory.grants[id] = try resealed(grant, id: id, keys: keys, kit: kit, at: instant)
-            }
+            try await resealGrants(in: &directory, kit: kit, at: instant)
             rotated = (key, epoch)
         }
         if let rotated { try await services.keys.saveEpochKey(rotated.key, epoch: rotated.epoch, spaceID: spaceID) }
         if var record = try services.access.read(spaceID: spaceID), record.generation == generation {
             record.rotationPending = false
             try services.access.save(record)
+        }
+    }
+
+    func repair(kit: NativeSyncRecoveryKit, at instant: Date) async throws {
+        let known = try await services.keys.epochKeys(spaceID: kit.spaceID)
+        try await updateDirectory(kit.spaceID) { directory in
+            try restoreEpochs(known, in: &directory, kit: kit)
+            try await resealGrants(in: &directory, kit: kit, at: instant)
+        }
+    }
+
+    private func restoreEpochs(
+        _ known: [Int: NativeSyncKey], in directory: inout NativeShareDirectory, kit: NativeSyncRecoveryKit
+    ) throws {
+        directory.epochs = directory.epochs.filter { epoch, sealed in
+            openedKey(sealed, epoch: epoch, with: kit) != nil
+        }
+        for (epoch, key) in known where directory.epochs[epoch] == nil {
+            directory.epochs[epoch] = try services.crypto.seal(key, epoch: epoch, with: kit)
+        }
+    }
+
+    private func resealGrants(
+        in directory: inout NativeShareDirectory, kit: NativeSyncRecoveryKit, at instant: Date
+    ) async throws {
+        let keys = try await bookKeys(in: directory, kit: kit)
+        for (id, grant) in directory.grants {
+            directory.grants[id] = try resealed(grant, id: id, keys: keys, kit: kit, at: instant)
         }
     }
 
@@ -75,9 +95,7 @@ extension NativeSharingService {
             throw NativeSharingError.syncRequired
         }
         var keys = try await services.keys.epochKeys(spaceID: kit.spaceID)
-        for (epoch, sealed) in directory.epochs where keys[epoch] == nil {
-            keys[epoch] = openedKey(sealed, epoch: epoch, with: kit)
-        }
+        keys.merge(opened(directory.epochs, with: kit)) { $1 }
         keys[1] = base
         return keys
     }
@@ -146,7 +164,7 @@ extension NativeSharingService {
     ) async throws -> Bool {
         guard var vault = try await services.keys.vault(spaceID: spaceID) else { return false }
         var known = try vault.epochKeys()
-        let new = opened.filter { epoch, _ in epoch > 1 && directory.epochs[epoch] != nil && known[epoch] == nil }
+        let new = opened.filter { epoch, key in epoch > 1 && known[epoch] != key }
         for (epoch, key) in new {
             try vault.setEpochKey(key, epoch: epoch)
             known[epoch] = key

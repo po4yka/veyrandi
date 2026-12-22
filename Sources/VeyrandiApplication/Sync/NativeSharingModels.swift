@@ -113,6 +113,7 @@ public struct NativeShareDirectory: Hashable, Sendable, Codable {
 }
 
 public protocol NativeSharingAuthority: Sendable {
+    func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool
     func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant]
     func addParticipant(
         _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID

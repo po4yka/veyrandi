@@ -433,7 +433,8 @@ two-account observation is still necessary before this design can be accepted.
   secrets. The keys of one invitation open only with its secret, and after the confirmation
   only with the private key of its device. An editor can overwrite this record:
   authentication fails, no key changes, and a join stops. A grant is bound to its person, its
-  expiry, and its secret or public key. A forged grant gets no new key, so an editor
+  expiry, and its secret or public key. A forged grant gets no new key, and only a device with the kit
+  of the current iCloud copy changes the record, so an editor
   can deny service to a person, who then needs a new invitation. An editor can also put an
   older version of the record back. The owner then can seal a new epoch under the secret of
   an invitation that was confirmed, but not after its expiry, seven days after it was made. Saves name the

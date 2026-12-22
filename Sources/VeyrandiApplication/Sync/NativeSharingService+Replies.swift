@@ -3,10 +3,10 @@ import VeyrandiCore
 
 extension NativeSharingService {
     @discardableResult
-    func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws -> Bool {
+    func reconcileGrants(kit: NativeSyncRecoveryKit, at instant: Date) async throws -> Bool {
+        let spaceID = kit.spaceID
         let known = try await services.keys.epochKeys(spaceID: spaceID)
-        guard let kit = try await services.keys.kit(spaceID: spaceID),
-            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
+        guard let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
         else { return false }
         let replies = try await services.authority.replies(spaceID: spaceID)
         let people =
@@ -17,17 +17,18 @@ extension NativeSharingService {
         if !review.confirmed.isEmpty || !review.unused.isEmpty {
             try await updateDirectory(spaceID) { try await settle(review, in: &$0, kit: kit) }
         }
-        let epochs = opened(directory.epochs, with: kit)
-        let damaged = epochs.count < directory.epochs.count || known.keys.contains { directory.epochs[$0] == nil }
-        if !review.departed.isEmpty || !review.ended.isEmpty || (damaged && (review.provesKit || !epochs.isEmpty)) {
+        if !review.departed.isEmpty || !review.ended.isEmpty {
             try await rotate(spaceID: spaceID, removing: review.departed, ending: review.ended, at: instant)
+        } else if opened(directory.epochs, with: kit).count < directory.epochs.count
+            || known.keys.contains(where: { directory.epochs[$0] == nil })
+        {
+            try await repair(kit: kit, at: instant)
         }
         await closeSettledReplies(replies, spaceID: spaceID)
         return true
     }
 
     private struct Review {
-        var provesKit = false
         var departed: Set<UUID> = []
         var ended: Set<UUID> = []
         var unused: Set<UUID> = []
@@ -42,7 +43,6 @@ extension NativeSharingService {
         var review = Review()
         for (id, grant) in grants {
             guard let owner = openOwnerPart(grant, id: id, kit: kit) else { continue }
-            review.provesKit = true
             guard let person = people.first(where: { $0.id == owner.participantID }) else {
                 review.departed.insert(id)
                 continue

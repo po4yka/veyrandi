@@ -36,6 +36,8 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         shareSalt = salt
     }
 
+    func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool { await zone.key?.salt == salt }
+
     func signIn(contact: String) { currentContact = contact }
     private func current() -> (id: String, person: Person)? {
         people.first { $0.value.contact == currentContact }.map { ($0.key, $0.value) }

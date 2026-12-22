@@ -294,7 +294,7 @@ extension NativeSharingKeyTests {
         await #expect(throws: NativeSharingError.mismatch) { try await second.service.join(link, at: now) }
 
         _ = try await owner.engine.sync(at: now)
-        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
+        #expect(await cloud.storedDirectory()?.epochs.isEmpty == true)
         #expect(try await member.engine.sync(at: now).waitingCommands == 0)
     }
 
@@ -307,14 +307,43 @@ extension NativeSharingKeyTests {
         await cloud.replaceDirectory(older)
         try await owner.commit([.event(try records.expense("10"))], at: later)
         #expect(try await owner.engine.sync(at: now).waitingCommands == 0)
-        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2, 3])
+        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
         _ = try await member.engine.sync(at: now)
         #expect(try await member.book().journal.count == 2)
+
+        await cloud.replaceDirectory(.init())
+        try await owner.commit([.event(try records.expense("20"))], at: later)
+        #expect(try await owner.engine.sync(at: now).waitingCommands == 0)
+        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
+    }
+
+    @Test("Two owner devices that made different keys for one epoch use the key of the directory")
+    func ownerDevicesAgreeOnAnEpoch() async throws {
+        let (_, member, _) = try await confirmed()
+        let kit = try #require(try await owner.keys.kit(spaceID: records.space))
+        let other = try SharingDevice(space: records.space, cloud: cloud, contact: nil)
+        defer { owner.remove(); member.remove(); other.remove() }
+        try await other.engine.join(kit)
+        let older = try #require(await cloud.storedDirectory())
+        try await rotate()
+        let first = try await owner.keys.epochKeys(spaceID: records.space)[2]
+        await cloud.replaceDirectory(older)
+        var pending = NativeSpaceAccessRecord(spaceID: records.space, role: .owner, issuedAt: now)
+        pending.rotationPending = true
+        try other.access.save(pending)
+        _ = try await other.engine.sync(at: now)
+        _ = try await owner.engine.sync(at: now)
+        _ = try await member.engine.sync(at: now)
+        let agreed = try #require(try await other.keys.epochKeys(spaceID: records.space)[2])
+        #expect(agreed != first)
+        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] == agreed)
+        #expect(try await member.keys.epochKeys(spaceID: records.space)[2] == agreed)
+        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
     }
 
     @Test("An owner device with another recovery kit changes no grant and no key")
     func otherRecoveryKit() async throws {
-        let (_, member, _) = try await confirmed()
+        let (_, member, person) = try await confirmed()
         let other = try SharingDevice(space: records.space, cloud: cloud, contact: nil)
         defer { owner.remove(); member.remove(); other.remove() }
         try await rotate()
@@ -327,10 +356,23 @@ extension NativeSharingKeyTests {
                 parentKey: try crypto.parentKey(of: kit, salt: salt)),
             key: try crypto.newKey(), kit: kit, kitMark: crypto.kitMark(of: kit))
         try await other.keys.write(vault)
-        try other.access.save(.init(spaceID: records.space, role: .owner, issuedAt: now))
+        try await other.state.save(.init(), spaceID: records.space)
+        var pending = NativeSpaceAccessRecord(spaceID: records.space, role: .owner, issuedAt: now)
+        pending.rotationPending = true
+        try other.access.save(pending)
         let before = try #require(await cloud.storedDirectory())
-        _ = try await other.service.overview(spaceID: records.space, at: now)
+        let service = other.service, space = records.space, moment = now
+        #expect(try await service.overview(spaceID: space, at: moment).needsInvitation.isEmpty)
+        #expect(try await service.prepareSync(spaceID: space, at: moment))
+        await #expect(throws: NativeSharingError.syncRequired) {
+            try await service.invite(
+                try .init("late@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: space, at: moment)
+        }
+        await #expect(throws: NativeSharingError.syncRequired) {
+            try await service.remove(participantID: person, spaceID: space, at: moment)
+        }
         #expect(await cloud.storedDirectory() == before)
+        #expect(await cloud.people.count == 1)
     }
 
     @Test("A device that another owner device confirmed keeps its keys when an older review ends the invitation")

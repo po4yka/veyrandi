@@ -37,13 +37,13 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             return .init(role: record.role, members: [], invitations: [])
         }
         return try await mapped {
-            if !record.isMember { try await reconcileGrants(spaceID: spaceID, at: instant) }
+            let kit = record.isMember ? nil : try await currentKit(spaceID)
+            if let kit { try await reconcileGrants(kit: kit, at: instant) }
             let everyone = try await services.authority.participants(spaceID: spaceID, sharedZone: record.sharedZone)
             let others = everyone.filter { $0.accepted && !$0.isCurrentUser && (record.isMember || $0.role != .owner) }
                 .sorted { ($0.name ?? "") < ($1.name ?? "") }
             if record.isMember { return .init(role: record.role, members: others, invitations: []) }
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
-            let kit = try await services.keys.kit(spaceID: spaceID)
             let grants = kit.map { kit in
                 (directory?.grants ?? [:]).compactMap { id, grant in
                     openOwnerPart(grant, id: id, kit: kit).map { (id: id, owner: $0) }
@@ -231,7 +231,8 @@ extension NativeSharingService {
                 return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
             }
         }
-        let hasDirectory = try await reconcileGrants(spaceID: spaceID, at: instant)
+        guard let kit = try await currentKit(spaceID) else { return true }
+        let hasDirectory = try await reconcileGrants(kit: kit, at: instant)
         if try services.access.read(spaceID: spaceID)?.rotationPending == true {
             try await rotate(spaceID: spaceID, removing: [], at: instant)
         } else if !hasDirectory {
