@@ -89,6 +89,7 @@ public struct NativeLifeBook: Hashable, Sendable {
                     updatedAt: .distantPast))
         }
         try NativeRecordChecks.unique(jobs.map(\.id))
+        try NativeRecordChecks.unique(jobs.flatMap(\.receipts).map(\.component))
         try NativeRecordChecks.unique(habits.map(\.id))
         try NativeRecordChecks.unique(ownedItems.map(\.id))
         for job in jobs { try NativeLifeRules.validate(job) }

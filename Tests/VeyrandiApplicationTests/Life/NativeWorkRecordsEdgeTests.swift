@@ -98,6 +98,20 @@ struct NativeWorkRecordsEdgeTests {
         #expect(book.jobs[0].receipts == [second])
     }
 
+    @Test func aSecondJobCannotLinkIncomeThatAnotherJobLinks() throws {
+        let first = try job()
+        let second = try job()
+        var book = NativeLifeBook(jobs: [first, second])
+        let link = NativeLifeRecordLink(event: .init(), component: .init())
+        try book.linkReceipt(link, jobID: first.id)
+        try book.validate()
+        try book.linkReceipt(link, jobID: second.id)
+        #expect(throws: DomainValidationError.duplicateIdentity) { try book.validate() }
+        try book.unlinkReceipt(link.component, jobID: first.id)
+        try book.validate()
+        #expect(book.jobs.map(\.receipts) == [[], [link]])
+    }
+
     @Test func aShiftBeforeTheFirstTermsCannotBeSummed() throws {
         let (book, _) = try fixture.book([])
         var job = try job(terms: [hourly(from: fixture.day(9, 20))])
@@ -126,12 +140,15 @@ struct NativeWorkRecordsEdgeTests {
         ])
         var job = try job()
         let today = try fixture.day(9, 30)
-        let all = NativeWorkRecords.receiptSources(for: job, in: book, today: today)
+        let all = NativeWorkRecords.receiptSources(for: job, among: [job], in: book, today: today)
         #expect(all.count == 2)
         let taken = try #require(all.first)
         let event = try #require(book.events.first { $0.id == ids[0] })
         job.receipts = [.init(event: event.id, component: taken.component.id)]
-        let remaining = NativeWorkRecords.receiptSources(for: job, in: book, today: today)
+        let remaining = NativeWorkRecords.receiptSources(for: job, among: [job], in: book, today: today)
         #expect(remaining.map(\.component.id) == all.map(\.component.id).filter { $0 != taken.component.id })
+        let other = try self.job()
+        let open = NativeWorkRecords.receiptSources(for: other, among: [job, other], in: book, today: today)
+        #expect(open.map(\.component.id) == remaining.map(\.component.id))
     }
 }
