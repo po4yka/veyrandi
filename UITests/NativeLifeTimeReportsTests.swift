@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativeLifeTimeReportsTests: XCTestCase {
-    private let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?).*")
+    private let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|work days?).*")
 
     private func launch(payRate: Bool = true, time: Bool = false) -> XCUIApplication {
         var arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
@@ -87,7 +87,7 @@ final class NativeLifeTimeReportsTests: XCTestCase {
             let value = group.value as? String ?? ""
             XCTAssertFalse(group.label.isEmpty)
             XCTAssertTrue(value.contains("%"), value)
-            XCTAssertTrue(value.range(of: #"[0-9] (minutes?|hours?|days?)"#, options: .regularExpression) != nil, value)
+            XCTAssertNotNil(value.range(of: "[0-9] (minutes?|hours?|work days?)", options: .regularExpression), value)
             XCTAssertFalse(value.contains("euro"), value)
         }
         open("native.analytics.weekOverWeek", in: app)
@@ -220,7 +220,7 @@ extension NativeLifeTimeReportsTests {
             XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), chart)
             let value = element.value as? String ?? ""
             XCTAssertFalse(value.contains("€"), "\(chart): \(value)")
-            XCTAssertNotNil(value.range(of: "[0-9] (minutes?|hours?|days?)", options: .regularExpression), value)
+            XCTAssertNotNil(value.range(of: "[0-9] (minutes?|hours?|work days?)", options: .regularExpression), value)
         }
         attach("Month story charts, life time", app)
     }

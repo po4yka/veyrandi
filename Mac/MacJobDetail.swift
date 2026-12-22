@@ -65,7 +65,8 @@ struct MacJobDetail: View {
                 }
             }
             MacRecordLinkMenu(
-                sources: NativeWorkRecords.receiptSources(for: job, in: read.ledger, today: request.today),
+                sources: NativeWorkRecords.receiptSources(
+                    for: job, among: life.book.jobs, in: read.ledger, today: request.today),
                 book: read.ledger
             ) { link in update { try $0.linkReceipt(link, jobID: job.id) } }
         }

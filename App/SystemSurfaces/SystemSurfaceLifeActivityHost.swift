@@ -1,7 +1,6 @@
 import SwiftUI
 import UIKit
 import VeyrandiApplication
-import VeyrandiCore
 import VeyrandiUI
 
 @MainActor

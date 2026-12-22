@@ -13,13 +13,13 @@
             identifier = containerIdentifier
         }
 
-        private var container: CKContainer { CKContainer(identifier: identifier) }
+        var container: CKContainer { CKContainer(identifier: identifier) }
 
         private func database(sharedZone: NativeSharedZone?) -> CKDatabase {
             sharedZone == nil ? container.privateCloudDatabase : container.sharedCloudDatabase
         }
 
-        private func zone(_ spaceID: SpaceID, owner: NativeSharedZone?) async throws -> CKRecordZone.ID {
+        func zone(_ spaceID: SpaceID, owner: NativeSharedZone?) async throws -> CKRecordZone.ID {
             if let owner { return .init(zoneName: owner.name, ownerName: owner.owner) }
             guard let entry = try await CloudKitSyncTransport.entry(spaceID, in: container.privateCloudDatabase),
                 let key = try CloudKitSyncTransport.key(in: entry)
@@ -31,7 +31,7 @@
             try await .init(recordName: CKRecordNameZoneWideShare, zoneID: zone(spaceID, owner: owner))
         }
 
-        private func share(spaceID: SpaceID, sharedZone: NativeSharedZone? = nil) async throws -> CKShare? {
+        func share(spaceID: SpaceID, sharedZone: NativeSharedZone? = nil) async throws -> CKShare? {
             do {
                 return try await database(sharedZone: sharedZone).record(for: shareID(spaceID, owner: sharedZone))
                     as? CKShare
@@ -62,7 +62,7 @@
 
         public func addParticipant(
             _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
-        ) async throws -> (participantID: String, shareURL: URL) {
+        ) async throws -> String {
             try await mapped {
                 let person: CKShare.Participant
                 do {
@@ -87,10 +87,10 @@
                 person.permission = Self.permission(role)
                 current.addParticipant(person)
                 let saved = try await save(current)
-                guard let url = saved.url,
-                    let added = saved.participants.first(where: { Self.isSamePerson($0, person) })
-                else { throw NativeSharingError.transport }
-                return (added.participantID, url)
+                guard let added = saved.participants.first(where: { Self.isSamePerson($0, person) }) else {
+                    throw NativeSharingError.transport
+                }
+                return added.participantID
             }
         }
 
@@ -214,7 +214,7 @@
     }
 
     extension CloudKitSharingAuthority {
-        private func metadata(_ url: URL) async throws -> CKShare.Metadata {
+        func metadata(_ url: URL) async throws -> CKShare.Metadata {
             do {
                 return try await container.shareMetadata(for: url)
             } catch  where CloudKitSyncTransport.isAbsent(error) {
@@ -222,7 +222,7 @@
             }
         }
 
-        private func mapped<Value>(_ work: () async throws -> Value) async throws -> Value {
+        func mapped<Value>(_ work: () async throws -> Value) async throws -> Value {
             do { return try await work() } catch { throw Self.failure(error) }
         }
 

@@ -11,14 +11,17 @@
         @Environment(\.dismiss) private var dismiss
         @State private var contact = ""
         @State private var role = NativeSpaceRole.viewer
-        @State private var copied = false
 
         private var expiry: Date { session.now().addingTimeInterval(NativeSharingService.invitationLifetime) }
 
         var body: some View {
             NavigationStack {
                 LumenList {
-                    if let link = session.createdLink { created(link) } else { form }
+                    if let link = session.createdLink(for: nil) {
+                        NativeCreatedInvitation(session: session, link: link)
+                    } else {
+                        form
+                    }
                     if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
                 }
                 .navigationTitle(Text.shell("Invite to \(session.bookName)"))
@@ -28,7 +31,7 @@
                         Button {
                             dismiss()
                         } label: {
-                            Text.shell(session.createdLink == nil ? "Cancel" : "Done")
+                            Text.shell(session.createdLink(for: nil) == nil ? "Cancel" : "Done")
                         }
                     }
                 }
@@ -68,33 +71,44 @@
                 Button {
                     Task { await session.invite(contact: contact, role: role) }
                 } label: {
-                    Text.shell("Create invitation link")
+                    Text.shell("Create invitation")
                 }
                 .disabled(contact.isEmpty || session.busy)
                 .accessibilityIdentifier("native.members.create")
             }
         }
+    }
 
-        @ViewBuilder private func created(_ link: NativeSharingInvitationLink) -> some View {
+    struct NativeCreatedInvitation: View {
+        let session: NativeSharingSession
+        let link: NativeSharingInvitationLink
+        @State private var copied = false
+
+        var body: some View {
             Section {
-                ShareLink(item: link.text) { Text.shell("Share the link") }
+                ShareLink(item: link.text) { Text.shell("Share invitation") }
+                    .accessibilityIdentifier("native.members.share")
                 Button {
                     UIPasteboard.general.setItems(
                         [[UTType.utf8PlainText.identifier: link.text]],
                         options: [.localOnly: true, .expirationDate: session.now().addingTimeInterval(120)])
                     copied = true
                 } label: {
-                    Text.shell(copied ? "Copied" : "Copy link")
+                    Text.shell(copied ? "Copied" : "Copy invitation")
                 }
             } footer: {
-                Text.shell("The link opens only \(session.bookName). Send it only to this person.")
+                Text.shell(
+                    """
+                    Send it only to this person. It adds one device to \(session.bookName). To join, they paste it in \
+                    Settings, Members and sharing.
+                    """
+                )
             }
         }
     }
 
     struct NativeJoinSheet: View {
         let session: NativeSharingSession
-        let initial: String
         @Environment(\.dismiss) private var dismiss
         @State private var text = ""
 
@@ -105,7 +119,7 @@
                         preview(joining.link, joining.preview)
                     } else {
                         Section {
-                            TextField(text: $text) { Text.shell("Invitation link").foregroundStyle(Lumen.secondaryInk) }
+                            TextField(text: $text) { Text.shell("Invitation").foregroundStyle(Lumen.secondaryInk) }
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .accessibilityIdentifier("native.members.joinLink")
@@ -134,11 +148,6 @@
                         }
                     }
                 }
-            }
-            .task {
-                guard !initial.isEmpty else { return }
-                text = initial
-                await session.prepareJoin(text: initial)
             }
         }
 

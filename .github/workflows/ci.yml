@@ -1,9 +1,6 @@
 name: Apple CI
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   schedule:
@@ -21,10 +18,10 @@ permissions:
   contents: read
 
 concurrency:
-  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording. A pull request groups by its
-  # number. Each push to main has its own group, so a later merge never cancels it.
-  group: apple-ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.sha || github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
-  cancel-in-progress: true
+  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording. A push to main
+  # never stops the run in progress; it replaces a run that did not start, so one run checks a series of merges.
+  group: apple-ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'push' || github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # Select Xcode 27.2 by path; the Apple setup action fails when the runner image lacks it.
@@ -33,12 +30,13 @@ env:
 jobs:
   route:
     name: Select source checks
-    if: >-
-      ${{ github.event_name != 'pull_request' ||
-        github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      base: ${{ steps.route.outputs.base }}
       scope: ${{ steps.route.outputs.scope }}
       mac_build: ${{ steps.route.outputs.mac_build }}
       ios_build: ${{ steps.route.outputs.ios_build }}
@@ -52,7 +50,13 @@ jobs:
       - name: Select the source scope
         id: route
         timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          VEYRANDI_GREEN_BASE=$(python3 tools/ci-source.py green-base)
+          export VEYRANDI_GREEN_BASE
+          echo "base=$VEYRANDI_GREEN_BASE" >> "$GITHUB_OUTPUT"
+          echo "Last green main commit: ${VEYRANDI_GREEN_BASE:-none, run all checks}"
           scope=$(python3 tools/ci-source.py scope)
           case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
@@ -81,16 +85,17 @@ jobs:
         uses: ./.github/actions/install-tools
         with:
           version: 2026.11.7
-          tools: ${{ needs.route.outputs.scope == 'specs' && 'node python gitleaks' || 'node python gitleaks actionlint zizmor ruff shellcheck git-lfs' }}
+          tools: ${{ needs.route.outputs.scope == 'specs' && 'node python gitleaks' || 'node python gitleaks actionlint zizmor ruff shellcheck git-lfs rust deslop-please' }}
           cache: true
-          save: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+          save: ${{ github.ref == 'refs/heads/main' }}
       - name: Install locked workflow dependencies
         timeout-minutes: 5
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check the selected repository contracts
         timeout-minutes: 65
         env:
-          MODE: ${{ needs.route.outputs.scope == 'specs' && 'specs' || 'portable' }}
+          VEYRANDI_GREEN_BASE: ${{ needs.route.outputs.base }}
+          MODE: ${{ needs.route.outputs.scope == 'specs' && 'specs' || 'gate' }}
         run: ./tools/check.sh "$MODE"
       - name: Retain portable check logs
         if: failure()
@@ -128,7 +133,7 @@ jobs:
           tools: xcodegen swiftlint python node git-lfs rust deslop-please
       - name: Identify the hosted image and tools
         id: host
-        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !inputs.record_snapshots }}
+        if: ${{ github.ref == 'refs/heads/main' && !inputs.record_snapshots }}
         timeout-minutes: 2
         run: |
           key=$(python3 tools/ci-source.py host-key)
@@ -181,7 +186,7 @@ jobs:
           VEYRANDI_PACKAGE_CACHE_HIT: ${{ steps.restore.outputs.cache-hit }}
         run: python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh host
       - name: Build the affected Mac app and its tests
-        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        if: ${{ github.event_name == 'push' && needs.route.outputs.mac_build == 'yes' }}
         timeout-minutes: 35
         run: |
           xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
@@ -194,7 +199,7 @@ jobs:
           python3 tools/test-mac.py .local-output/mac-pr/Build/Products/VeyrandiMac_*.xctestrun \
             --logic-results .local-output/mac-pr-results
       - name: Verify store isolation in the built Mac apps
-        if: ${{ github.event_name == 'pull_request' && needs.route.outputs.mac_build == 'yes' }}
+        if: ${{ github.event_name == 'push' && needs.route.outputs.mac_build == 'yes' }}
         timeout-minutes: 35
         run: |
           xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme VeyrandiMac \
@@ -224,7 +229,7 @@ jobs:
           retention-days: 7
       - name: Exclude coverage counters from the package cache
         id: strip-coverage
-        if: ${{ steps.checks.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
+        if: ${{ steps.checks.outcome == 'success' && github.ref == 'refs/heads/main' && steps.package.outputs.key != 'disabled' && steps.restore.outputs.cache-hit != 'true' }}
         timeout-minutes: 1
         run: rm -rf .build/out/Products/Debug/codecov
       - name: Save verified host package build
@@ -246,7 +251,7 @@ jobs:
   ios-build:
     name: Build the iOS app
     needs: route
-    if: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && needs.route.outputs.scope == 'full' && needs.route.outputs.ios_build == 'yes' }}
+    if: ${{ github.event_name == 'push' && needs.route.outputs.scope == 'full' && needs.route.outputs.ios_build == 'yes' }}
     runs-on: xcode-27
     timeout-minutes: 50
     steps:
@@ -279,12 +284,10 @@ jobs:
           retention-days: 7
 
   gate:
-    # The one required check. A skipped job counts as a pass for a required check, so this job runs with
-    # always() on each pull request and passes only when route and portable passed and each other job passed
-    # or was not selected.
+    # The result of a push to main. A pull request gets the same check name from pull-request.yml.
     name: Merge gate
     needs: [route, portable, source, ios-build]
-    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}
+    if: ${{ always() && github.event_name == 'push' }}
     permissions: {}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -293,18 +296,13 @@ jobs:
         timeout-minutes: 2
         env:
           RESULTS: ${{ toJSON(needs) }}
-          FORK: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
-          if [ "$FORK" = true ]; then
-            echo "::error::A fork pull request runs no Apple CI. Push the reviewed branch to this repository to check it."
-            exit 1
-          fi
           jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTS"
           jq -e '
+            def expect(selected): .result == (if selected then "success" else "skipped" end);
+            (.route.outputs.scope == "full") as $full | (.route.outputs.ios_build == "yes") as $ios |
             .route.result == "success" and .portable.result == "success" and
-            (if .route.outputs.scope == "full" then .source.result == "success" else .source.result == "skipped" end) and
-            (if .route.outputs.scope == "full" and .route.outputs.ios_build == "yes"
-             then ."ios-build".result == "success" else ."ios-build".result == "skipped" end)
+            (.source | expect($full)) and (."ios-build" | expect($full and $ios))
           ' <<< "$RESULTS" > /dev/null
 
   release:

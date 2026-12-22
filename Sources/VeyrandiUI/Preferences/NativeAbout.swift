@@ -115,7 +115,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                 [
                     "Sync is off until you turn it on.",
                     "Your financial data is encrypted on the device before it goes to your private iCloud database.",
-                    "Only your devices and your recovery kit can open it.",
+                    "Only your devices, your recovery kit, and the members of a shared space can open it.",
                 ]
             ),
             ("Shared spaces", ["Members of a shared space see only that space.", "Your other spaces stay private."]),

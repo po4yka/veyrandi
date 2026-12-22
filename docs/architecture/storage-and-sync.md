@@ -198,7 +198,7 @@ the zone has a new key. The device then uploads nothing, keeps its waiting
 commands, and reports that the person must turn sync off and join again with the
 new recovery kit (`NativeSyncError.keyReplaced`). The join uploads the waiting
 commands under the new key. A member of a shared book is not checked this way: a
-link secret does not open the key record, and iCloud ends the access of a member
+member has no recovery kit for the key record, and iCloud ends the access of a member
 when the zone goes. The download comes before the upload, so a removed device reads
 its removal before it sends a command. A fetch that fails stops the sync before
 the upload, and the commands wait. The accepted device removal design replaces

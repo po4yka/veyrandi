@@ -22594,20 +22594,20 @@
         }
       }
     },
-    "Copy link" : {
+    "Copy invitation" : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copy link"
+            "value" : "Copy invitation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скопировать ссылку"
+            "value" : "Скопировать приглашение"
           }
         }
       }
@@ -23347,20 +23347,20 @@
         }
       }
     },
-    "Create invitation link" : {
+    "Create invitation" : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create invitation link"
+            "value" : "Create invitation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создать ссылку-приглашение"
+            "value" : "Создать приглашение"
           }
         }
       }
@@ -32944,20 +32944,38 @@
         }
       }
     },
-    "Invitation link" : {
+    "Invitation" : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Invitation link"
+            "value" : "Invitation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка-приглашение"
+            "value" : "Приглашение"
+          }
+        }
+      }
+    },
+    "Invite another device" : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite another device"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пригласить ещё одно устройство"
           }
         }
       }
@@ -41783,18 +41801,18 @@
         }
       }
     },
-    "Only your devices and your recovery kit can open it." : {
+    "Only your devices, your recovery kit, and the members of a shared space can open it." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only your devices and your recovery kit can open it."
+            "value" : "Only your devices, your recovery kit, and the members of a shared space can open it."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть их могут только ваши устройства и ваш ключ восстановления."
+            "value" : "Открыть их могут только ваши устройства, ваш ключ восстановления и участники общего пространства."
           }
         }
       }
@@ -54407,20 +54425,20 @@
         }
       }
     },
-    "Share the link" : {
+    "Share invitation" : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Share the link"
+            "value" : "Share invitation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поделиться ссылкой"
+            "value" : "Поделиться приглашением"
           }
         }
       }
@@ -59161,38 +59179,74 @@
         }
       }
     },
-    "The link opens only %@. Send it only to this person." : {
+    "Send it only to this person. It adds one device to %@. To join, they paste it in Settings, Members and sharing." : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The link opens only %@. Send it only to this person."
+            "value" : "Send it only to this person. It adds one device to %@. To join, they paste it in Settings, Members and sharing."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка открывает только «%@». Отправьте её только этому человеку."
+            "value" : "Отправьте его только этому человеку. Оно добавляет одно устройство в «%@». Чтобы войти, его вставляют в настройках, в разделе «Участники и доступ»."
           }
         }
       }
     },
-    "The link stops working. This person gets no access." : {
+    "Needs a new invitation" : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The link stops working. This person gets no access."
+            "value" : "Needs a new invitation"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ссылка перестанет работать. Этот человек не получит доступ."
+            "value" : "Нужно новое приглашение"
+          }
+        }
+      }
+    },
+    "The device of this person has no key. It needs a new invitation." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device of this person has no key. It needs a new invitation."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройстве этого человека нет ключа. Нужно новое приглашение."
+          }
+        }
+      }
+    },
+    "The invitation stops working." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invitation stops working."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приглашение перестанет работать."
           }
         }
       }
@@ -62000,6 +62054,24 @@
         }
       }
     },
+    "This device has no key for the book. Ask the owner for a new invitation." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no key for the book. Ask the owner for a new invitation."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве нет ключа книги. Попросите у владельца новое приглашение."
+          }
+        }
+      }
+    },
     "This device has no key for the book. Join again with the recovery kit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -62274,20 +62346,20 @@
         }
       }
     },
-    "This is not a Veyrandi invitation link." : {
+    "This is not a Veyrandi invitation." : {
       "comment" : "Members and sharing.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not a Veyrandi invitation link."
+            "value" : "This is not a Veyrandi invitation."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не ссылка-приглашение Veyrandi."
+            "value" : "Это не приглашение Veyrandi."
           }
         }
       }
@@ -62650,18 +62722,20 @@
         }
       }
     },
-    "This person is already on this space. Change their role on the Members page." : {
+    "This person is already on this space. Tap their name to change the role or add a device." : {
+      "comment" : "Members and sharing.",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This person is already on this space. Change their role on the Members page."
+            "value" : "This person is already on this space. Tap their name to change the role or add a device."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот человек уже в этом пространстве. Роль можно изменить на странице «Участники»."
+            "value" : "Этот человек уже в этом пространстве. Нажмите на имя, чтобы изменить роль или добавить устройство."
           }
         }
       }

@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class NativeLifeTimeMoneyValuesTests: XCTestCase {
-    private let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?)\\b.*")
+    private let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|(work )?days?)\\b.*")
 
     func testOwedDebtIsInTimeAndItsRepaymentReviewKeepsMoney() async {
         let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
@@ -17,7 +17,7 @@ final class NativeLifeTimeMoneyValuesTests: XCTestCase {
         let remaining = app.shellElement("native.debt.remaining")
         lifeReveal(remaining, in: app)
         XCTAssertTrue(remaining.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(remaining.label.contains("20 days"), "9,600 at 20 an hour is 20 days: \(remaining.label)")
+        XCTAssertTrue(remaining.label.contains("60 work days"), "9,600 at 20 is 60 work days: \(remaining.label)")
         XCTAssertFalse(remaining.label.contains("€"), remaining.label)
         attach("Owed debt in the life-time unit", app)
 

@@ -99,10 +99,12 @@ struct NativeWorkRecordGapTests {
         ])
         let first = try #require(book.events.first { $0.id == ids[0] })
         var job = NativeJob(name: "Cafe", currency: .eur, createdAt: instant)
-        let all = NativeWorkRecords.receiptSources(for: job, in: book, today: try fixture.day(9, 30))
+        let all = NativeWorkRecords.receiptSources(
+            for: job, among: [job], in: book, today: try fixture.day(9, 30))
         #expect(all.count == 2)
         job.receipts = [.init(event: first.id, component: first.components[0].id)]
-        let open = NativeWorkRecords.receiptSources(for: job, in: book, today: try fixture.day(9, 30))
+        let open = NativeWorkRecords.receiptSources(
+            for: job, among: [job], in: book, today: try fixture.day(9, 30))
         #expect(open.map(\.event.id) == all.map(\.event.id).filter { $0 != first.id })
     }
 

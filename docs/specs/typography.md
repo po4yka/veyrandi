@@ -53,6 +53,15 @@ Every product text style SHALL scale with its native semantic text style and kee
 - **WHEN** a product screen renders repeatedly
 - **THEN** font registration remains valid and text stays visible
 
+### Requirement: One size in a row amount
+
+An amount in a list row SHALL show the whole part, the minor units, and the currency symbol in one size and one color. Only a hero figure and a card figure SHALL show smaller minor units and a smaller currency symbol.
+
+#### Scenario: Amounts in rows of different screens
+
+- **WHEN** an Upcoming row and an account row on Overview show an amount with minor units
+- **THEN** the minor units and the currency have the size of the whole part, as in the rows of Planning and Transactions
+
 ### Requirement: Resilient font registration
 The product SHALL register every bundled font face, and a face that is already registered SHALL count as available. It SHALL NOT stop at the first face that fails to register. A missing resource bundle SHALL leave the system font in use and SHALL NOT end the process.
 

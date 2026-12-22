@@ -118,9 +118,9 @@ public enum NativeWorkRecords {
     }
 
     public static func receiptSources(
-        for job: NativeJob, in book: LedgerBook, today: FinancialDate
+        for job: NativeJob, among jobs: [NativeJob], in book: LedgerBook, today: FinancialDate
     ) -> [NativeSourceRecords.Source] {
-        let taken = Set(job.receipts.map(\.component))
+        let taken = Set(jobs.flatMap(\.receipts).map(\.component))
         return NativeSourceRecords.sources(in: book, currency: job.currency, purpose: .income, today: today)
             .filter { !taken.contains($0.component.id) }
     }
@@ -220,7 +220,6 @@ extension NativeLifeRules {
         try NativeRecordChecks.unique(job.terms.map(\.id))
         try NativeRecordChecks.unique(job.terms.map(\.starts))
         try NativeRecordChecks.unique(job.shifts.map(\.id))
-        try NativeRecordChecks.unique(job.receipts.map(\.component))
         guard job.terms.map(\.starts) == job.terms.map(\.starts).sorted() else {
             throw DomainValidationError.invalidState("job terms order")
         }

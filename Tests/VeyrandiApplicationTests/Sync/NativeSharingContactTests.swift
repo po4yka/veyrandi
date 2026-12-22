@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 @Suite("Sharing contacts and invitation links")
 struct NativeSharingContactTests {
@@ -25,12 +26,29 @@ struct NativeSharingContactTests {
         #expect(Mirror(reflecting: contact).children.map { "\($0.value)" } == ["<redacted>"])
     }
 
-    @Test("Only a join link of the app is an invitation")
-    func invitationURL() throws {
-        let scheme = NativeSharingInvitationLink.scheme
-        let host = NativeSharingInvitationLink.host
-        #expect(NativeSharingInvitationLink.isInvitation(try #require(URL(string: "\(scheme)://\(host)#payload"))))
-        #expect(!NativeSharingInvitationLink.isInvitation(try #require(URL(string: "\(scheme)://open"))))
-        #expect(!NativeSharingInvitationLink.isInvitation(try #require(URL(string: "https://\(host)"))))
+    @Test("Invitation text is not a URL that a tap can open")
+    func invitationTextIsNotALink() throws {
+        let link = try invitation()
+        #expect(try NativeSharingInvitationLink(text: link.text) == link)
+        #expect(URL(string: link.text)?.scheme == nil)
+    }
+
+    @Test(
+        "An invitation with a web address that is not HTTPS or a wrong owner key is refused",
+        arguments: [("http://example.com", 32), ("https://example.com", 31)])
+    func invitationParts(reply: String, keyLength: Int) throws {
+        let link = try invitation(reply: reply, ownerKey: Data(repeating: 4, count: keyLength))
+        #expect(throws: NativeSharingError.invalidLink) { try NativeSharingInvitationLink(text: link.text) }
+    }
+
+    private func invitation(
+        reply: String = "https://example.com/reply", ownerKey: Data = Data(repeating: 4, count: 32)
+    ) throws -> NativeSharingInvitationLink {
+        .init(
+            invitationID: UUID(), shareURL: try #require(URL(string: "https://example.com/share")),
+            replyURL: try #require(URL(string: reply)),
+            secret: try NativeSyncRecoveryKit(spaceID: SpaceID(), code: Data(repeating: 3, count: 32)),
+            ownerKey: ownerKey, bookName: "Synthetic book", role: .viewer,
+            expiresAt: Date(timeIntervalSince1970: 1_790_208_000))
     }
 }

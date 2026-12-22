@@ -47,6 +47,17 @@ public protocol NativeSyncCrypto: Sendable {
     func openCarried(_ sealed: Data, salt: Data, with kit: NativeSyncRecoveryKit) throws -> [NativeSyncParentKey]
     func ownerPartKey(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func termsKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func memberProofKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func invitationKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncMemberKey
+    func newMemberKey() throws -> NativeSyncMemberKey
+    func shareOwnerKey(of kit: NativeSyncRecoveryKit) throws -> Data
+    func sealKeys(
+        _ keys: [Int: NativeSyncKey], to member: Data, invitationID: UUID, signedBy kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncGrant
+    func openKeys(
+        _ grant: NativeSyncGrant, with member: NativeSyncMemberKey, invitationID: UUID, ownerKey: Data,
+        spaceID: SpaceID
+    ) throws -> [Int: NativeSyncKey]
 }
 
 public protocol NativeSyncKeyStore: Sendable {

@@ -1004,7 +1004,7 @@ not a sample fact.
 
 ### Requirement: Overview answers how much is left and how the month differs
 
-The Cash flow lead of Overview SHALL show, below its hero, the change of Spent from the previous month and, in the current month, the amount Left of the first active expense-limit budget. The comparison SHALL use equal days: the selected month from its first day to today, or to its last day when it ended, against the same count of first days of the previous month, cut at the end of that month. The comparison SHALL name the category with the largest change. When an income, expense, or refund of either period cannot be counted, the comparison SHALL say that it is incomplete, name each currency with no rate, and show no amount. With no budget, the place of Left SHALL offer Set a budget with no amount; in a space that the person cannot change, it SHALL say No budget. With an active budget that is not an expense limit, Overview SHALL show no Left. Hidden amounts SHALL remove the comparison, and the Left row SHALL then show only the budget name, with no Left or Over word.
+The Cash flow lead of Overview SHALL show, below its hero, in the current month the amount Left of the first active expense-limit budget, and after it the change of Spent from the previous month. When the previous period has no expense and no refund, and neither period is incomplete, Overview SHALL show no comparison. An incomplete comparison SHALL stay visible. The comparison SHALL use equal days: the selected month from its first day to today, or to its last day when it ended, against the same count of first days of the previous month, cut at the end of that month. The comparison SHALL name the category with the largest change. When an income, expense, or refund of either period cannot be counted, the comparison SHALL say that it is incomplete, name each currency with no rate, and show no amount. With no budget, the place of Left SHALL offer Set a budget with no amount; in a space that the person cannot change, it SHALL say No budget. With an active budget that is not an expense limit, Overview SHALL show no Left. Hidden amounts SHALL remove the comparison, and the Left row SHALL then show only the budget name, with no Left or Over word.
 
 #### Scenario: Equal days of two months
 - **WHEN** today is 24 September, the person spent 30 on 24 September and 20 on 24 August
@@ -1012,8 +1012,7 @@ The Cash flow lead of Overview SHALL show, below its hero, the change of Spent f
 
 #### Scenario: Spending after the same day is not compared
 - **WHEN** today is 24 September and the only earlier expense is on 25 August
-- **THEN** Overview says that 1 to 24 August has no expenses to compare
-- **AND** that line opens no page, because it has nothing to show
+- **THEN** Overview shows no comparison line
 
 #### Scenario: Missing rate
 - **WHEN** an income, an expense, or a refund of the selected or of the previous period has a currency with no rate
@@ -1026,6 +1025,7 @@ The Cash flow lead of Overview SHALL show, below its hero, the change of Spent f
 #### Scenario: Budget left
 - **WHEN** the first active expense-limit budget has a current period
 - **THEN** Overview shows its name with Left or Over, the amount, the last day of the period, and a route to the budget
+- **AND** the row is above the comparison, and the words of an overspent budget have the primary text color
 
 #### Scenario: Comparison detail
 - **WHEN** the person opens the comparison line

@@ -1,6 +1,5 @@
 #if os(iOS)
     public import Foundation
-    public import Observation
     public import SwiftUI
     import UniformTypeIdentifiers
     public import VeyrandiApplication
@@ -33,18 +32,6 @@
         }
     }
 
-    @MainActor @Observable
-    public final class NativeSharingLinkInbox {
-        public static let shared = NativeSharingLinkInbox()
-        public private(set) var pending: String?
-        private init() {}
-        public func receive(_ url: URL) { pending = url.absoluteString }
-        public func take() -> String? {
-            defer { pending = nil }
-            return pending
-        }
-    }
-
     public extension View {
         @MainActor
         func nativeSharing(
@@ -59,14 +46,6 @@
         let session: NativeSharingSession?
         let syncedAt: Date?
         let syncFailure: NativeSyncError?
-        @Environment(\.scenePhase) private var phase
-        @State private var received: ReceivedLink?
-        private let inbox = NativeSharingLinkInbox.shared
-
-        private struct ReceivedLink: Identifiable {
-            let id = UUID()
-            let text: String
-        }
 
         func body(content: Content) -> some View {
             content
@@ -77,27 +56,12 @@
                 ) {
                     await session?.reloadAccess()
                 }
-                .task(id: InboxTrigger(pending: inbox.pending, session: session.map(ObjectIdentifier.init))) {
-                    guard session != nil, let text = inbox.take() else { return }
-                    received = .init(text: text)
-                }
-                .onChange(of: phase) { _, value in
-                    if value == .background { _ = inbox.take() }
-                }
-                .sheet(item: $received) { link in
-                    if let session { NativeJoinSheet(session: session, initial: link.text) }
-                }
         }
 
         private struct Trigger: Equatable {
             let session: ObjectIdentifier?
             let syncedAt: Date?
             let syncFailure: NativeSyncError?
-        }
-
-        private struct InboxTrigger: Hashable {
-            let pending: String?
-            let session: ObjectIdentifier?
         }
     }
 

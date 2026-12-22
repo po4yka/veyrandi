@@ -22,6 +22,25 @@ extension NativeSyncGrantKey: CustomStringConvertible, CustomDebugStringConverti
     public var customMirror: Mirror { Mirror(self, children: ["key": "<redacted>"]) }
 }
 
+public struct NativeSyncMemberKey: Hashable, Sendable {
+    public let seed: Data
+    public let publicKey: Data
+
+    public init(seed: Data) throws {
+        do {
+            publicKey = try XWingMLKEM768X25519.PrivateKey(seedRepresentation: seed, publicKey: nil).publicKey
+                .rawRepresentation
+        } catch { throw NativeSyncError.damaged }
+        self.seed = seed
+    }
+}
+
+extension NativeSyncMemberKey: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "<redacted member key>" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: ["key": "<redacted>"]) }
+}
+
 public struct NativeSyncID: Hashable, Sendable, Codable {
     public let bytes: Data
 

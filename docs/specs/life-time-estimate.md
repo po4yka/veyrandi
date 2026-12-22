@@ -16,6 +16,7 @@ paths:
   - Sources/VeyrandiApplication/Resources/LifeTablesONS.json
   - tools/life_tables.py
   - Sources/VeyrandiUI/Longevity
+  - Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift
   - App/NativeLongevityComposition.swift
   - App/NativeMacLifeTimeComposition.swift
 ---
@@ -72,19 +73,36 @@ The smoking status, the weekly alcohol band, the body-mass band, and the physica
 - **THEN** the smoking status is "not stated"
 - **AND** the app shows no permission request
 
-### Requirement: First-launch offer
+### Requirement: Profile offer of the life-time unit
 
-At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. The full profile SHALL stay available in the personal facts area.
+The app SHALL NOT offer the life-time profile at launch. When a person turns on the life-time unit with the display unit switch and has no profile, the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The life-time unit SHALL become selected before the offer opens, and no answer to the offer SHALL change the unit. The offer SHALL have a skip action and SHALL NOT ask for an optional input. Closing the offer without a save SHALL count as a skip. The full profile SHALL stay available in the personal facts area.
+
+#### Scenario: First launch
+
+- **WHEN** a person opens the app for the first time
+- **THEN** the app shows its first screen with no profile offer
+
+#### Scenario: First use of the life-time unit
+
+- **WHEN** a person with a default earning basis and no profile selects the life-time unit for the first time
+- **THEN** the life-time unit is selected
+- **AND** the app offers the minimal profile
+
+#### Scenario: First use without an earning basis
+
+- **WHEN** a person selects the life-time unit and saves the first earning basis in the selection that opens
+- **THEN** the app offers the minimal profile after that selection closes
+- **AND** closing the selection without a basis shows no offer
 
 #### Scenario: Skip the offer
 
-- **WHEN** a person selects the skip action in the first-launch offer
-- **THEN** the app saves no profile and continues to its first screen
-- **AND** the app does not show the offer again
+- **WHEN** a person selects the skip action in the offer or swipes the offer away
+- **THEN** the app saves no profile and the life-time unit stays selected
+- **AND** the app does not show the offer again, also after a launch or a later change of the unit
 
 #### Scenario: Accept the offer
 
-- **WHEN** a person completes the first-launch offer with valid inputs
+- **WHEN** a person completes the offer with valid inputs
 - **THEN** the app saves the minimal profile with each optional input "not stated"
 
 ### Requirement: Device-only profile and restricted display values

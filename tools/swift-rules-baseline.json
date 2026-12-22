@@ -101,7 +101,7 @@
   },
   "static-shared": {
     "Sources/VeyrandiIntegrations": 1,
-    "Sources/VeyrandiUI": 2
+    "Sources/VeyrandiUI": 1
   },
   "store-log-step-name": {
     "App": 4
@@ -111,7 +111,7 @@
   "swiftdata-cloud-sync": {},
   "swiftlint-disable": {
     "App": 5,
-    "Sources/VeyrandiApplication": 55,
+    "Sources/VeyrandiApplication": 54,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
     "Tests": 8,

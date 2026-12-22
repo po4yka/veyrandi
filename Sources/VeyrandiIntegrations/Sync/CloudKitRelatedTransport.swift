@@ -37,6 +37,7 @@
         }
 
         static func deletePersonalRecords(in database: CKDatabase, zone: CKRecordZone.ID) async throws {
+            try await CloudKitSharingAuthority.deleteReplies(in: database, of: zone)
             let ids = try await personalRecords(in: database, zone: zone)
             guard !ids.isEmpty else { return }
             let result = try await database.modifyRecords(saving: [], deleting: ids, atomically: false)

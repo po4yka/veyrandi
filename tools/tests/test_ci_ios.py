@@ -1856,22 +1856,22 @@ class WorkflowContractTests(unittest.TestCase):
                 self.assertNotIn("signed-value", result.stdout + result.stderr)
 
     def test_ready_pr_events_keep_main_checks_without_path_skips(self):
+        pull = (ROOT / ".github/workflows/pull-request.yml").read_text().split("\njobs:\n", 1)[0]
         header = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
-        activity = re.search(r"(?m)^    types: \[([^]]+)\]$", header)
+        activity = re.search(r"(?m)^    types: \[([^]]+)\]$", pull)
         self.assertIsNotNone(activity, "Ready PRs need an explicit ready_for_review trigger")
         self.assertEqual({value.strip() for value in activity[1].split(",")},
                          {"opened", "synchronize", "reopened", "ready_for_review"})
-        for event in ("pull_request", "push"):
-            self.assertIn(event + ":\n    branches: [main]", header)
+        self.assertIn("pull_request:\n    branches: [main]", pull)
+        self.assertIn("push:\n    branches: [main]", header)
+        self.assertNotIn("pull_request", header)
+        self.assertNotRegex(pull, r"(?m)^\s+paths(?:-ignore)?:")
         self.assertIn("  schedule:", header)
         self.assertIn("  workflow_dispatch:", header)
         self.assertNotRegex(header, r"(?m)^\s+paths(?:-ignore)?:")
 
     def test_source_routing_and_finalization_use_the_trusted_jobs(self):
         jobs = self.jobs()
-        self.assertIn("head.repo.full_name == github.repository", jobs["route"])
-        self.assertNotIn("pull_request.draft", jobs["route"])
-        self.assertNotIn("[bot]", jobs["route"])
         self.assertIn("needs: route", jobs["ios-build"])
         self.assertIn("needs.route.outputs.ios_build == 'yes'", jobs["ios-build"])
         self.assertIn("./tools/build.sh", jobs["ios-build"])
@@ -1879,13 +1879,13 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("name: Merge gate", gate)
         self.assertIn("needs: [route, portable, source, ios-build]", gate)
         self.assertIn("always()", gate)
-        self.assertIn("if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request') }}", gate)
-        self.assertNotIn("pull_request.draft", gate)
-        self.assertIn("head.repo.full_name != github.repository", gate)
+        self.assertIn("if: ${{ always() && github.event_name == 'push' }}", gate)
         self.assertIn("permissions: {}", gate)
         self.assertIn("needs: route", jobs["portable"])
         self.assertIn("needs: route", jobs["source"])
-        self.assertIn("needs.route.outputs.scope == 'full'", jobs["source"])
+        self.assertIn("if: ${{ needs.route.outputs.scope == 'full' }}", jobs["source"])
+        self.assertIn("if: ${{ github.event_name == 'push' && ", jobs["ios-build"])
+        self.assertIn("'specs' || 'gate'", jobs["portable"])
         self.assertNotIn("reuse-host", jobs["route"])
         self.assertIn("python3 tools/ci-source.py host-key", jobs["source"])
         self.assertIn("python3 tools/ci-source.py reuse-host", jobs["source"])

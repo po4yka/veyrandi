@@ -162,6 +162,7 @@
                     verbatim: simple && !hidden && (content.state == .values || content.state == .estimate)
                         ? content.accessibilityHeading : content.accessibilityLabel)
             )
+            .accessibilityValue(Text(verbatim: surface == .lead ? dayCount ?? "" : ""))
             .accessibilityActions {
                 ForEach(content.menu, id: \.self) { item in
                     Button {
@@ -188,12 +189,24 @@
             }
         }
 
+        private var dayCount: String? {
+            let period = snapshot.query.period
+            let days = period.start.days(to: period.end) + 1
+            guard period.contains(snapshot.query.today), days > 1 else { return nil }
+            let day = period.start.days(to: snapshot.query.today) + 1
+            return Localizer(locale: locale)("Day \(day) of \(days)")
+        }
+
         @ViewBuilder private func caption(_ content: DifferenceCardContent) -> some View {
             if content.state == .loading {
                 LumenPlaceholder(width: min(captionLine * 11, 200), height: captionLine)
             } else {
                 HStack {
-                    content.captionText
+                    if surface == .lead {
+                        content.leadCaption(day: dayCount)
+                    } else {
+                        content.captionText
+                    }
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
                         .accessibilityHidden(true)
                 }

@@ -998,7 +998,7 @@ A shell UI fixture that requires an accepted account SHALL use a fresh per-case 
 
 ### Requirement: Native Mac build and test isolation
 
-Mac test launches SHALL use isolated books or refuse to open a store. A ready pull request that changes inputs of the native Mac build SHALL compile the Mac app and its test targets.
+Mac test launches SHALL use isolated books or refuse to open a store. A push to `main` that changes inputs of the native Mac build SHALL compile the Mac app and its test targets.
 
 #### Scenario: Release test launch
 
@@ -1007,12 +1007,12 @@ Mac test launches SHALL use isolated books or refuse to open a store. A ready pu
 
 #### Scenario: Mac build input changes
 
-- **WHEN** a ready pull request changes a Mac build input
-- **THEN** the pull request runs the native Mac build for testing
+- **WHEN** a push to `main` changes a Mac build input
+- **THEN** its run makes the native Mac build for testing
 
 ### Requirement: Verify Mac products and desktop tests
 
-Affected Mac pull requests SHALL build the Debug and Release executables and check their response to an isolated test book request without a grant. The local Mac test runner SHALL reject missing, empty, skipped or failed results and require each private grant handoff once.
+Affected pushes to `main` SHALL build the Debug and Release executables and check their response to an isolated test book request without a grant. The local Mac test runner SHALL reject missing, empty, skipped or failed results and require each private grant handoff once.
 
 #### Scenario: Debug and Release products
 
@@ -1030,7 +1030,7 @@ Every CI job SHALL use a GitHub-hosted runner with read-only repository access, 
 
 #### Scenario: A maintainer pushes to main
 
-- **WHEN** a source change reaches `main` or a ready same-repository pull request
+- **WHEN** a source change reaches `main`
 - **THEN** Apple CI runs on the runner labeled `xcode-27`
 - **AND** it verifies Xcode build `27B52` and SDK 27.2 before validation
 
@@ -1106,7 +1106,7 @@ Release, source and platform analysis SHALL report separate results. Native jobs
 
 ### Requirement: Shared target source coverage
 
-CI SHALL select the Mac build for each shared Mac source.
+A push to `main` SHALL select the Mac build for each shared Mac source.
 
 #### Scenario: Shared target source coverage
 
@@ -1133,40 +1133,52 @@ The repository build, analysis, test, snapshot recording, Release verification, 
 
 ### Requirement: One required merge gate
 
-Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A fork pull request SHALL get a failing gate with a message.
+Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A pull request SHALL use one Linux job that runs the repository contracts, the Swift source rules and the `VeyrandiCore` tests. A push to `main` SHALL run the same checks and the Apple jobs. A fork pull request SHALL get a failing gate with a message.
 
 #### Scenario: A selected check fails or is cancelled
 
-- **WHEN** a pull request selects the Apple source check and that job fails or is cancelled
+- **WHEN** a contract, a Swift source rule or a `VeyrandiCore` test fails on a pull request, or a selected job fails or is cancelled on a push to `main`
 - **THEN** `Merge gate` fails
+
+#### Scenario: A pull request does not wait for a macOS runner
+
+- **WHEN** a same-repository pull request changes a source file
+- **THEN** its run has one job, on a Linux runner
+- **AND** the push to `main` after the merge runs the Apple jobs
 
 #### Scenario: A fork submits a pull request
 
 - **WHEN** a ready pull request comes from a fork
 - **THEN** no Apple job runs and `Merge gate` fails with a message that names the reason
 
-### Requirement: Pull requests compile the iOS app
+### Requirement: Main compiles the iOS app
 
-A same-repository pull request and a push to `main` that change an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request.
+A push to `main` that changes an input of the iOS app, its widget extension or its share extension SHALL compile them for the Simulator with `./tools/build.sh`. The native test lanes SHALL NOT run on a pull request or a push.
 
 #### Scenario: A preview file loses an import
 
-- **WHEN** a pull request changes a Swift file under `App`, `Widgets`, `Share` or `Sources`, or `project.yml` or `Package.swift`
+- **WHEN** a push to `main` changes a Swift file under `App`, `Widgets`, `Share` or `Sources`, or `project.yml` or `Package.swift`
 - **THEN** the job `Build the iOS app` compiles the app and `Merge gate` fails when the compile fails
 
 #### Scenario: A change has no iOS input
 
-- **WHEN** a pull request changes only documents, Mac sources or tests
+- **WHEN** a push to `main` changes only documents, Mac sources or tests
 - **THEN** the iOS compile job skips and the gate accepts the skip
 
 ### Requirement: Superseded runs and main pushes
 
-A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT be cancelled by a later push. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
+A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT cancel a run in progress; it SHALL replace a push run that did not start. A push run SHALL select its checks from all changes since the newest ancestor commit with a successful push run, and SHALL select all checks when there is no such commit. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
 
 #### Scenario: Merge several pull requests in a row
 
 - **WHEN** main receives a push while the run of an earlier push is in progress
-- **THEN** both runs finish and each reports its own result
+- **THEN** the run in progress finishes and reports its result
+- **AND** only the newest waiting push runs after it, with the checks for each merge since the last green commit
+
+#### Scenario: A specification change follows a red merge
+
+- **WHEN** the last push run failed and the next push changes only a specification
+- **THEN** its run selects the full checks for the changes of the failed merge
 
 ### Requirement: Weekday nights analyze the changed files
 

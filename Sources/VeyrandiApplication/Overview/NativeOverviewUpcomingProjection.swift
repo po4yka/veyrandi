@@ -23,7 +23,8 @@ enum NativeOverviewUpcomingProjection {
                             && price.map {
                                 $0.charge.target == nil || $0.charge.low != $0.charge.target
                                     || $0.charge.high != $0.charge.target
-                            } == true))
+                            } == true,
+                        identity: .subscription(plan.subscription, in: read.ledger)))
             }
         }
         result += try planned(read: read, horizon: horizon, today: query.today)
@@ -45,7 +46,8 @@ enum NativeOverviewUpcomingProjection {
                 .init(
                     id: "recorded:\(event.id.rawValue)", date: event.dates.financialDate,
                     title: event.content.note ?? "Recorded transaction", amount: amount, kind: .recorded,
-                    subscriptionID: nil, eventID: event.id, recordPurpose: purpose, isEstimated: false))
+                    subscriptionID: nil, eventID: event.id, recordPurpose: purpose, isEstimated: false,
+                    identity: .record(event, in: read.ledger)))
         }
         return result.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
     }
@@ -56,10 +58,12 @@ enum NativeOverviewUpcomingProjection {
         try NativeOccurrenceAgenda.occurrences(in: read.ledger, window: horizon, asOf: today)
             .filter { $0.isOpen && $0.unlinked.isPositive && horizon.contains($0.dueDate) }
             .map { occurrence in
-                .init(
+                let category = read.ledger.catalog.categories.first { $0.id == occurrence.category?.id }
+                return .init(
                     id: "planned:\(occurrence.id)", date: occurrence.dueDate, title: occurrence.name,
                     amount: occurrence.unlinked, kind: .planned, subscriptionID: nil, eventID: nil,
-                    recordPurpose: occurrence.isIncome ? .income : nil, isEstimated: occurrence.isEstimate)
+                    recordPurpose: occurrence.isIncome ? .income : nil, isEstimated: occurrence.isEstimate,
+                    identity: category.map(NativeEntityIdentity.of) ?? .uncategorized)
             }
     }
 }

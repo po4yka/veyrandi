@@ -50,13 +50,7 @@ struct VeyrandiApp: App {
                     }
                 }
             }
-            .onOpenURL { url in
-                if NativeSharingInvitationLink.isInvitation(url) {
-                    NativeSharingLinkInbox.shared.receive(url)
-                } else {
-                    SystemSurfaceLinkInbox.shared.receive(url)
-                }
-            }
+            .onOpenURL { SystemSurfaceLinkInbox.shared.receive($0) }
         }
         .commands { ShellCommands() }
         .backgroundTask(.appRefresh(NativeBackgroundSync.refreshIdentifier)) {

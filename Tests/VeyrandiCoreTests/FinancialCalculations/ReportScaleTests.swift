@@ -1,16 +1,27 @@
-// swiftlint:disable:next unused_import
-import Darwin
 import Testing
 import VeyrandiCore
+
+#if canImport(Darwin)
+    // swiftlint:disable:next unused_import
+    import Darwin
+#else
+    import Glibc
+#endif
 
 @Suite struct ReportScaleTests {
     private let eventCount = 20_000
 
     private func expectLinear(_ work: () throws -> Void) rethrows {
-        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        let start = threadSeconds()
         try work()
-        let used = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9
+        let used = threadSeconds() - start
         #expect(used < 30, "CPU seconds: \(used)")
+    }
+
+    private func threadSeconds() -> Double {
+        var time = timespec()
+        #expect(clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0)
+        return Double(time.tv_sec) + Double(time.tv_nsec) / 1e9
     }
 
     private func calculate(

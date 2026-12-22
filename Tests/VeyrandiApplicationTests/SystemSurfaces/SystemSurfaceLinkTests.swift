@@ -46,6 +46,7 @@ struct SystemSurfaceLinkTests {
     }
 
     @Test(arguments: [
+        "veyrandi://join#payload",
         "veyrandi://open/unknown?space=11111111-2222-4333-8444-555555555555",
         "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555&extra=1",
         "veyrandi://open/overview?space=11111111-2222-4333-8444-555555555555"

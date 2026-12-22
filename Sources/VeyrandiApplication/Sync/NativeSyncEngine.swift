@@ -147,13 +147,13 @@ public actor NativeSyncEngine {
         try await enrollment.requireAccount()
         state = try await enrollment.checkedCopy(state)
         try await exchange.saveWhileEnabled(state)
-        var canUpload = try await services.access?.prepareSync(spaceID: spaceID, at: instant) ?? true
+        var canUpload = try await prepareAccess(&state, at: instant)
         state = try await exchange.downloadWithSnapshot(state, ring: try await exchange.keyRing())
         try await Task { [state] in try await self.exchange.saveWhileEnabled(state) }.value
         if canUpload, let access = services.access {
             let member = try await access.isMember(spaceID: spaceID)
             if member || !state.keyWaits.isEmpty {
-                canUpload = try await access.prepareSync(spaceID: spaceID, at: instant)
+                canUpload = try await prepareAccess(&state, at: instant)
             }
         }
         let ring = try await exchange.keyRing()
@@ -188,6 +188,18 @@ extension NativeSyncEngine {
         }
         await exchange.announceNow()
         return kit
+    }
+
+    private func prepareAccess(_ state: inout NativeSyncState, at instant: Date) async throws -> Bool {
+        guard let access = services.access else { return true }
+        let previous = try await exchange.keyRing()
+        let canUpload = try await access.prepareSync(spaceID: spaceID, at: instant)
+        let ring = try await exchange.keyRing()
+        if previous.contains(where: { ring[$0.key] != $0.value }) {
+            state.token = nil
+            try await exchange.saveWhileEnabled(state)
+        }
+        return canUpload
     }
 
     private func settledBeforeSync() async throws -> NativeSyncStatus? {

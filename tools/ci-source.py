@@ -26,7 +26,8 @@ def event_range():
         payload = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
         head = os.environ["GITHUB_SHA"]
         if event == "push":
-            base = payload["before"]
+            # A batched run covers each merge since the last green one, not only the last push (docs/ci.md#merge-gate).
+            base = os.environ.get("VEYRANDI_GREEN_BASE", "")
             if payload["after"] != head:
                 return None
         else:
@@ -183,6 +184,10 @@ def package_key():
     if not files or any(row.startswith((b"120000 ", b"160000 ")) for row in files.split(b"\0")):
         return "disabled"
     # The prefix names compatible products; the restore of an older source tree with it builds incrementally.
+    # The file lists are in the second part of the key: an added file must not discard the prefix.
+    for target in graph["targets"]:
+        target.pop("sources", None)
+        target.pop("resources", None)
     identity = [str(root).encode(), json.dumps(graph, sort_keys=True).encode(), json.dumps(pins, sort_keys=True).encode()]
     for command in (["xcrun", "swift", "--version"], ["xcodebuild", "-version"], ["xcode-select", "-p"],
                     ["xcrun", "--sdk", "macosx", "--show-sdk-path"], ["xcrun", "--sdk", "macosx", "--show-sdk-build-version"],
@@ -207,6 +212,24 @@ def align_source_times():
 
 def github(path):
     return json.loads(subprocess.check_output(["gh", "api", path], stderr=subprocess.DEVNULL, timeout=15))
+
+
+def green_base():
+    # An empty result selects all checks.
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    head = os.environ.get("GITHUB_SHA", "")
+    try:
+        query = "branch=main&event=push&status=success&per_page=30"
+        for run in github(f"repos/{repo}/actions/workflows/ci.yml/runs?{query}")["workflow_runs"]:
+            sha = run["head_sha"]
+            if (run["event"] != "push" or run["head_branch"] != "main" or run["conclusion"] != "success"
+                    or run["head_repository"]["full_name"] != repo or not SHA.fullmatch(sha) or sha == head):
+                continue
+            if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode == 0:
+                return sha
+    except (KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+        pass
+    return ""
 
 
 def host_key():
@@ -265,6 +288,8 @@ if __name__ == "__main__":
         print("yes" if inputs_changed(event_range(), MAC_BUILD_INPUTS) else "no")
     elif sys.argv[1:] == ["ios-build"]:
         print("yes" if inputs_changed(event_range(), IOS_BUILD_INPUTS) else "no")
+    elif sys.argv[1:] == ["green-base"]:
+        print(green_base())
     elif sys.argv[1:] == ["secrets"]:
         sys.exit(scan_secrets(event_range()))
     elif sys.argv[1:] == ["host-key"]:
@@ -289,4 +314,4 @@ if __name__ == "__main__":
         align_source_times()
     else:
         sys.exit("Usage: python3 tools/ci-source.py "
-                 "{scope|mac-build|ios-build|secrets|host-key|reuse-host KEY|package-pins|package-key|align-source-times}")
+                 "{scope|mac-build|ios-build|green-base|secrets|host-key|reuse-host KEY|package-pins|package-key|align-source-times}")

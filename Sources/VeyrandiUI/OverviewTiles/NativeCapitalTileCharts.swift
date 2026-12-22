@@ -21,8 +21,8 @@
         @Environment(\.colorSchemeContrast) private var contrast
 
         private static let spacing: CGFloat = 8
-        private static let width: CGFloat = 10
-        private static let radius: CGFloat = 5
+        private static let width = NativeChartStyle.columnWidth
+        private static let radius = width / 2
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
@@ -97,7 +97,7 @@
             if current { return AnyShapeStyle(Lumen.tint(palette)) }
             let strong = contrast == .increased
             return gain
-                ? AnyShapeStyle(Lumen.columnFill(colors.ink, plain: strong))
+                ? AnyShapeStyle(colors.ink)
                 : AnyShapeStyle(colors.ink.opacity(strong ? 1 : 0.6))
         }
 

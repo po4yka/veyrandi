@@ -41,7 +41,7 @@ of a Swift Charts bar chart. It replaces the weekly paired Income and Expense
 columns of
 the 2026-10-04 decision, because one salary day flattened every other column. A
 dashed rule marks the average expense per covered day, with an "avg" capsule in the
-label gutter. The columns are capsules. A dot in the positive color
+label gutter. The columns are thin capsules (the column rule below). A dot in the positive color
 under the baseline marks each day with recorded income. The days after today show a
 short track stub only and cannot be selected. When the largest day is more than
 twice the next largest day, the scale fits the next largest day. The largest column
@@ -92,6 +92,13 @@ of the day, Show operations, and Clear selection. List rows make the same select
 
 **Owner decision (2026-10-05):** charts are neutral first.
 
+- **Owner decision (2026-12-22):** the columns of the daily chart, the
+  Week tile, the Net worth tile, and the Upcoming card are capsules 4 pt wide
+  (`NativeChartStyle.columnWidth`), so that they agree with the thread marks. A
+  column has one plain color: the ink, the tint for the current period or the
+  selected day, or the category color in Upcoming and in a split day. It has no
+  gradient, light, or glow. A daily chart of more than 31 days keeps columns of 0.62
+  of the slot. The touch target is the full slot, not the column.
 - Columns and bars of a neutral measure use the neutral chart ink on a neutral
   rounded track. Each column
   has its own track from the baseline to the top of the plot. The column fills the
