@@ -1515,3 +1515,5 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 ### Open tasks
 - Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
 - Do a privacy review of the system search index before the switch ships.
+
+Gate proof 1.
