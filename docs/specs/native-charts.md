@@ -3,6 +3,8 @@ paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
   - Sources/VeyrandiUI/NetWorth
+  - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
+  - Sources/VeyrandiUI/Capital/NativeCapitalReading.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPaceChart.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPaceDaysPage.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPacePlot.swift
@@ -119,9 +121,12 @@ Selecting a snapshot mark SHALL show its date, its value, and its change since
 the previous snapshot, and SHALL offer its detail. A Snapshots list SHALL be the
 list equivalent and SHALL open the same detail. The list SHALL show the newest
 snapshot first. An incomplete snapshot SHALL break the line and SHALL show as
-unavailable in the list. "Show as list" SHALL move to the list on the same page
-and SHALL not change the tab; a page with no list SHALL not offer it. On Capital
-the list is the Snapshots section of Capital.
+unavailable in the list. "Show as list" SHALL go to the full list and SHALL not
+change the tab; a page with no list SHALL not offer it. On the Net worth page the
+list is on the same page. On Capital the Snapshots section SHALL show the three
+newest snapshots, and with more than three a "Show all" row. "Show all" and "Show
+as list" SHALL open the page with the full list, so a VoiceOver user reaches each
+snapshot from the chart and from the section.
 
 #### Scenario: Select a snapshot
 
@@ -132,8 +137,15 @@ the list is the Snapshots section of Capital.
 #### Scenario: Show as list on Capital
 
 - **WHEN** a person taps "Show as list" under the Capital chart
-- **THEN** Capital stays the selected tab and scrolls to its Snapshots section
+- **THEN** Capital stays the selected tab and opens the Snapshots page with the full list
 - **AND** the Net worth page and Capital list their snapshots newest first
+
+#### Scenario: Short list on Capital
+
+- **WHEN** Capital has more than three snapshots
+- **THEN** its Snapshots section shows the three newest and the "Show all" row
+- **AND** "Show all" opens each snapshot, and Back returns to Capital
+- **AND** with three snapshots or fewer the section shows them with no "Show all" row
 
 ### Requirement: Capital balance bar
 

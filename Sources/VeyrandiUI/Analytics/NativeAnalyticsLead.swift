@@ -117,6 +117,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.nativeCategoryZoom) private var zoom
 
         var body: some View {
             let grouped = NativeOverviewProjection.chartCategoriesIfAvailable(categories)
@@ -126,7 +127,7 @@
                 amounts: categories.map { $0.complete ? OverviewChartGeometry.number($0.amount.value) : nil },
                 percents: report.expense != nil && grouped != nil && groups.allSatisfy { $0.compactPercent != nil })
             VStack(alignment: .leading, spacing: 8) {
-                LumenSpectrum(parts: groups.map { part($0, state: state) }, state: state, open: open)
+                LumenSpectrum(parts: groups.map { part($0, state: state) }, state: state, zoom: zoom, open: open)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("native.analytics.spectrum")
                 if state == .hidden {
@@ -259,15 +260,15 @@
             if let today, let scope = session.scope(today: today, referenceDate: referenceDate, locale: locale) {
                 let options = menuScopes
                 let scopes = options.contains(scope) ? options : [scope]
-                let name = NativeAnalyticsText.name(of: scope, locale: locale)
+                let selection = scopes.firstIndex(of: scope) ?? 0
+                let items = items(for: scopes)
+                let names = items.map { $0.spokenLabel ?? $0.name }
                 RootPeriodRow(
                     identifier: "native.analytics.period",
-                    items: scopes.enumerated().map { offset, item in
-                        RootPeriodItem(id: offset, name: NativeAnalyticsText.name(of: item, locale: locale))
-                    },
-                    selection: scopes.firstIndex(of: scope) ?? 0,
+                    items: items,
+                    selection: selection,
                     select: { session.select(anchor: scopes[$0].period.start) },
-                    label: Text.shell("Period"), value: name, subtitle: name, inset: 0,
+                    label: Text.shell("Period"), value: names[selection], subtitle: names[selection], inset: 0,
                     choices: {
                         Button {
                             session.select(anchor: today)
@@ -285,7 +286,7 @@
                                 Button {
                                     session.select(anchor: item.period.start)
                                 } label: {
-                                    Text(verbatim: NativeAnalyticsText.name(of: item, locale: locale))
+                                    Text(verbatim: names[index])
                                 }
                                 .disabled(item == scope)
                                 .accessibilityIdentifier("native.analytics.period.\(index)")
@@ -294,6 +295,21 @@
                     })
             } else {
                 Color.clear.frame(height: 0).preference(key: NativeRootPeriodName.self, value: "")
+            }
+        }
+
+        private func items(for scopes: [NativeAnalyticsScope]) -> [RootPeriodItem] {
+            let monthName = RootMonthRow.names(in: locale)
+            return scopes.enumerated().map { offset, scope in
+                let full = NativeAnalyticsText.name(of: scope, month: monthName, locale: locale)
+                guard scope.range == .month else {
+                    return RootPeriodItem(id: offset, name: full, selectedCaption: "", spokenLabel: full)
+                }
+                let month = NativeStoryMonth(containing: scope.period.start)
+                let year = String(month.year)
+                return RootPeriodItem(
+                    id: offset, name: monthName(month), caption: month.month == 12 ? year : nil,
+                    selectedCaption: year, spokenLabel: full)
             }
         }
 

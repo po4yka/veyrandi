@@ -44,6 +44,7 @@
             case let .investment(_, _, positionID): NativeInvestmentDetail(positionID: .init(positionID))
             case let .noncash(_, _, positionID): NativeNoncashDetail(positionID: .init(positionID))
             case .portfolio: NativePortfolioReviewPage()
+            case .capitalSnapshots: NativeCapitalSnapshotsPage()
             case let .lifeTools(root, _): NativeLifeToolsPage(root: root)
             case let .shoppingList(_, _, listID): NativeShoppingListPage(listID: listID)
             case let .weekendWindow(_, _, windowID): NativeWeekendWindowPage(windowID: windowID)
