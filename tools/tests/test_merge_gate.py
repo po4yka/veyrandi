@@ -38,7 +38,7 @@ class MergeGateTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", workflow)
         check = (ROOT / "tools/check.sh").read_text()
         selected = re.search(r'elif \[ "\$mode" = gate \]; then\n((?:  .*\n)+)', check)[1]
-        for command in ("run-python-tests.py --portable", "./tools/lint.sh", "deslop-please", "./tools/test-core-linux.sh"):
+        for command in ("run-python-tests.py --portable", "./tools/lint.sh", "deslop-please", "swift test --jobs 4"):
             self.assertIn(command, selected)
 
 

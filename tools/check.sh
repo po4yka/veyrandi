@@ -81,11 +81,13 @@ fi
 if [ "$mode" = all ]; then
   start python-tests python3 tools/run-python-tests.py
 elif [ "$mode" = gate ]; then
-  # Linux only: the Swift checks run in the pinned images of lint.sh and test-core-linux.sh.
+  # Linux only: the Swift checks run in the pinned images of lint.sh. Package.swift keeps only VeyrandiCore there.
   start python-tests python3 tools/run-python-tests.py --portable
   start lint ./tools/lint.sh
   start structure deslop-please --lang swift --allow config/deslop-please.allow
-  start core-tests ./tools/test-core-linux.sh
+  start core-tests docker run --rm --env TZ=UTC --volume "$PWD:/src" --workdir /src \
+    swift:6.4.4@sha256:59c13ac6d7906b5e6ce9a8c2173c561ff8e21b9a0da3273a4953d880b3c89b1e \
+    swift test --jobs 4 -Xswiftc -warnings-as-errors
 elif [ "$mode" != specs ]; then
   start python-tests python3 tools/run-python-tests.py "--$mode"
 fi
