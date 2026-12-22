@@ -482,3 +482,10 @@ After the hero-only light was merged, the owner asked for four more changes the 
 The owner asked for the Allo typeface everywhere in the app. Allo replaces Geist (hero figures and summary sentences) and the system font for content; native navigation bars, system controls, and SF Symbols keep system typography. Text keeps the Footnote, Subheadline, and Body set in Regular or Medium (section 2); Caption, Headline, and title styles in content move to that set. Allo is free under the SIL OFL 1.1 and has Cyrillic, so Russian renders in Allo. Sections 1 and 2 mark this **Owner decision (2026-12-21)**.
 
 The owner asked for a calmer Overview root with less repetition (owner request of 2026-12-21: a shorter default Overview and blocks that differ by form). Three SwiftUI variants were built on the real Overview and captured in light and dark appearance: a shorter list that keeps the tile cards, one card of rows for the four fact blocks with the Week chart card kept, and the same rows on the open page with no Week. The comparison used a temporary DEBUG launch argument, removed before the pull request; the screenshots are in the pull request. The recommended variant, the card of rows, is implemented; the owner's choice is open, and another choice replaces it. The initial arrangement is now Cash flow, Week, one card of rows (Net worth, Liabilities, Assets, goal), Accounts, and Upcoming payments. Top spending, Categories, Context, and Insights are available under Add blocks. Week shows its range with no year ([section 4](spec/04-modular-dashboard.md)).
+
+## 2026-12-22
+
+The owner decided that Life tools have one entry: the Life tools row on Planning.
+Capital has no Life tools row. The shopping lists, weekends, jobs, habits, and owned
+items are planning tools, so one place is enough
+([product decisions](../product-decisions.md)).
