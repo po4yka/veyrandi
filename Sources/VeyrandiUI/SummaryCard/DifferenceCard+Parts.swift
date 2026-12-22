@@ -39,7 +39,24 @@ extension DifferenceCardContent {
             case nil:
                 Text("Difference\u{00A0}· \(period)", bundle: .module)
             }
-        return caption.font(VeyrandiTypography.font(.cardCaption)).foregroundStyle(
+        return styled(caption)
+    }
+
+    @MainActor func leadCaption(day: String?) -> some View {
+        let text = Localizer(locale: locale)
+        let caption: Text =
+            switch (day, status) {
+            case (let day?, .estimate?):
+                Text("Difference\u{00A0}· \(Text(verbatim: day))\u{00A0}· \(estimateWord(text))", bundle: .module)
+            case (let day?, _): Text("Difference\u{00A0}· \(Text(verbatim: day))", bundle: .module)
+            case (nil, .estimate?): Text("Difference\u{00A0}· \(estimateWord(text))", bundle: .module)
+            case (nil, _): Text("Difference", bundle: .module)
+            }
+        return styled(caption)
+    }
+
+    @MainActor private func styled(_ caption: Text) -> some View {
+        caption.font(VeyrandiTypography.font(.cardCaption)).foregroundStyle(
             Color("ShellSecondaryLabel", bundle: .presentation)
         )
         .fixedSize(horizontal: false, vertical: true)

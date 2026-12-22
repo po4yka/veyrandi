@@ -40,17 +40,4 @@
                     in: .capsule)
         }
     }
-
-    struct LumenColumnLight: View {
-        @Environment(\.colorSchemeContrast) private var contrast
-
-        var body: some View {
-            if contrast != .increased {
-                LinearGradient(
-                    colors: [.white.opacity(0.28), .white.opacity(0)], startPoint: .top, endPoint: .center
-                )
-                .allowsHitTesting(false)
-            }
-        }
-    }
 #endif

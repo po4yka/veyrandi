@@ -9,16 +9,18 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            if snapshot.month != nil || snapshot.left != nil {
+            let month = hidden ? nil : snapshot.month.flatMap { $0.hasPreviousSpending ? $0 : nil }
+            if month != nil || snapshot.left != nil {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let month = snapshot.month, !hidden {
-                        NativeOverviewMonthChangeLine(snapshot: snapshot, month: month)
-                    }
                     if let left = snapshot.left {
                         NativeOverviewLeftRow(left: left, today: snapshot.query.today)
                     }
+                    if let month {
+                        NativeOverviewMonthChangeLine(snapshot: snapshot, month: month)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 4)
             }
         }
     }
@@ -72,24 +74,11 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            if month.change == nil && !month.isIncomplete {
-                Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
-                    .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(Text(verbatim: spoken))
-                    .accessibilityIdentifier("native.overview.month.change")
-            } else {
-                link
-            }
-        }
-
-        private var link: some View {
             NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .monthChange)) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
-                            .font(Font.allo(.subheadline, weight: .medium)).foregroundStyle(Color.primary)
+                            .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                         if let top = month.categories.first,
                             let line = NativeOverviewMonthText.largest(
                                 top, estimated: month.estimates.change, locale: locale, spoken: false)
@@ -232,6 +221,7 @@
         private func budget(_ lead: NativePlanningLead, name: String) -> some View {
             let over = lead.remaining == nil
             let figure = lead.remaining ?? lead.pace.overBy
+            let stressed = over && !hidden
             return HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Group {
@@ -241,15 +231,11 @@
                             Text.shell(over ? "Over in the budget: \(name)" : "Left in the budget: \(name)")
                         }
                     }
-                    .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
-                    if let figure {
-                        LumenMoneyText(money: figure.money, size: .card, estimated: figure.isEstimated)
-                            .foregroundStyle(
-                                over && !hidden ? OverviewColors(palette: palette).negative : Color.primary)
-                    }
-                    if let end = NativeFinancialDay.display(lead.pace.period.end) {
-                        Text.shell("Until \(end.formatted(.dateTime.day().month().locale(locale)))")
-                            .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                    .font(Font.allo(.subheadline, weight: stressed ? .medium : .regular))
+                    .foregroundStyle(stressed ? Color.primary : OverviewColors.secondaryLabel)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) { amount(figure, stressed: stressed, lead) }
+                        VStack(alignment: .leading, spacing: 4) { amount(figure, stressed: stressed, lead) }
                     }
                 }
                 Spacer(minLength: 4)
@@ -259,6 +245,20 @@
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
             .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private func amount(
+            _ figure: NativeBudgetFigure?, stressed: Bool, _ lead: NativePlanningLead
+        ) -> some View {
+            if let figure {
+                LumenMoneyText(
+                    money: figure.money, size: .card, estimated: figure.isEstimated,
+                    ink: stressed ? OverviewColors(palette: palette).negative : .primary)
+            }
+            if let end = NativeFinancialDay.display(lead.pace.period.end) {
+                Text.shell("Until \(end.formatted(.dateTime.day().month().locale(locale)))")
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+            }
         }
 
         private var budgetInput: NativeBudgetInput? {
