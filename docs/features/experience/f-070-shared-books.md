@@ -12,6 +12,7 @@ Let people collaborate on a selected financial context with explicit authority.
 - Support a join flow that preserves each member's private records.
 - Define owner, member, edit, delete, invite, and possible read-only rights.
 - Show members and support invite revocation, removal, and leaving.
+- Join one device with one invitation. The owner can invite another device of a member.
 - Explain owner deletion and ownership transfer before either action.
 
 ## Acceptance

@@ -165,7 +165,9 @@ struct NativeSharingTests {
         #expect(!String(reflecting: link).contains(link.secret.code.base64EncodedString()))
         #expect(!String(describing: try NativeSharingContact(Self.person)).contains("person"))
         for bad in [
-            "", "veyrandi://join", "veyrandi://open#abc", "https://example.com/join#abc", "veyrandi://join#%%%",
+            "", "veyrandi://join", "https://example.com/join#abc", NativeSharingInvitationLink.prefix,
+            NativeSharingInvitationLink.prefix + "%%%",
+            "veyrandi://join#" + link.text.dropFirst(NativeSharingInvitationLink.prefix.count),
         ] {
             #expect(throws: NativeSharingError.invalidLink) { try NativeSharingInvitationLink(text: bad) }
         }
@@ -216,8 +218,8 @@ struct NativeSharingTests {
         try await ownerBook()
         let (link, device) = try await invited(.viewer)
         let forged = NativeSharingInvitationLink(
-            invitationID: link.invitationID, shareURL: link.shareURL, secret: link.secret, bookName: link.bookName,
-            role: .editor, expiresAt: link.expiresAt)
+            invitationID: link.invitationID, shareURL: link.shareURL, replyURL: link.replyURL, secret: link.secret,
+            ownerKey: link.ownerKey, bookName: link.bookName, role: .editor, expiresAt: link.expiresAt)
         await #expect(throws: NativeSharingError.mismatch) { try await device.service.join(forged, at: now) }
         #expect(try await device.keys.key(spaceID: records.space) == nil)
         owner.remove(); device.remove()
@@ -229,8 +231,7 @@ struct NativeSharingTests {
         let (link, device) = try await invited(.editor)
         var directory = try #require(await cloud.storedDirectory())
         let grant = try #require(directory.grants[link.invitationID])
-        directory.grants[link.invitationID] = .init(
-            sealedOwner: grant.sealedOwner, sealedTerms: Data(grant.sealedTerms.reversed()), keys: grant.keys)
+        directory.grants[link.invitationID] = grant.changingLink { terms, _ in terms.reverse() }
         await cloud.replaceDirectory(directory)
         await #expect(throws: NativeSharingError.mismatch) { try await device.service.join(link, at: now) }
         #expect(try await device.keys.key(spaceID: records.space) == nil)
@@ -487,7 +488,7 @@ extension NativeSharingTests {
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         let link = try await other.service.invite(
             try .init("late@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: records.space, at: now)
-        #expect(await cloud.storedDirectory()?.grants[link.invitationID]?.keys[2] != nil)
+        #expect(await cloud.storedDirectory()?.grants[link.invitationID]?.linkKeys?[2] != nil)
         owner.remove(); other.remove(); first.remove()
     }
 
@@ -556,14 +557,13 @@ extension NativeSharingTests {
         let staysID = try #require(directory.grants.keys.first { $0 != link.invitationID })
         directory.grants[link.invitationID] = .init(
             sealedOwner: try #require(directory.grants[staysID]).sealedOwner,
-            sealedTerms: try #require(directory.grants[link.invitationID]).sealedTerms,
-            keys: try #require(directory.grants[link.invitationID]).keys)
+            access: try #require(directory.grants[link.invitationID]).access)
         await cloud.replaceDirectory(directory)
         let person = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         let after = try #require(await cloud.storedDirectory())
-        #expect(after.grants[link.invitationID]?.keys[2] == nil)
-        #expect(after.grants[staysID]?.keys[2] != nil)
+        #expect(after.grants[link.invitationID] == nil)
+        #expect(after.grants[staysID]?.linkKeys?[2] != nil)
         owner.remove(); stays.remove(); leaver.remove()
     }
 

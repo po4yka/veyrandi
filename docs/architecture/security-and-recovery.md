@@ -231,13 +231,14 @@ removal screen says this.
   and the grant key. The device then has no last copy and no kit mark, and it
   accepts each kit, also an old kit that a removed device holds.
 - **Shared books.** The share is in the zone of the copy, so a removal ends
-  sharing. The owner invites each member again with a new link secret. A member
+  sharing. The owner invites each member again with a new invitation secret. A member
   cannot remove a device.
 - **Key separation.** HKDF-SHA256 of the kit derives, each with its own label,
   the seal of the account key record and of the epochs in the share directory,
   the seal of the zone key record, the parent key, the seal of the carried
-  keys, the copy check, the kit mark, and the owner part of an invitation. The
-  terms of an invitation move to their own label of the link secret.
+  keys, the copy check, the kit mark, the owner part of an invitation, and the
+  key that signs the keys of a member. The terms of an invitation and the proof
+  of a member key each have their own label of the invitation secret.
 
 ### Limits
 
@@ -390,8 +391,9 @@ Unsupported custom role rules remain conditional; hiding actions is insufficient
 
 ### Selected shared-book design
 
-Status: implemented and tested with fakes on 2026-11-05. A real two-account
-observation is still necessary before this design can be accepted.
+Status: implemented and tested with fakes on 2026-11-05; device keys for members
+since 2026-12-22 ([ADR 0074](../adr/0074-shared-book-device-keys.md)). A real
+two-account observation is still necessary before this design can be accepted.
 
 - **Authority.** One zone-wide `CKShare` for each shared book, with no public
   permission. iCloud admits only the people that the owner names, with read-only
@@ -406,21 +408,36 @@ observation is still necessary before this design can be accepted.
   one effect of such an overwrite: a device record counts only when the account
   that wrote it last also created it. Remove device accepts only a device of
   the account of the person, the devices that the device list shows.
-- **Key delivery.** Each invitation has a new 256-bit secret, in the fragment of
-  a `veyrandi://join` link. The share URL alone gives no key. The link goes through a
-  channel that the owner selects, so the secret and the book name in the link are as
-  private as that channel. The name is there because the preview must name the space
-  before the person joins. A person must hold the link and also be on the share to read the book.
+- **Key delivery.** Each invitation has a new 256-bit secret. It is text that a person
+  pastes, not an address that an app can claim. The share URL alone gives no key. The
+  invitation goes through a channel that the owner selects, so the secret and the book name
+  in it are as private as that channel. The name is there because the preview must name the
+  space before the person joins. A person must hold the invitation and also be on the share
+  to read the book.
+- **Device keys.** The secret is only for the first join. The device that joins makes an
+  X-Wing key pair, keeps the private key in its device-only Keychain item, and publishes the
+  public key with proof that it holds the secret. The next sync of the owner seals the book
+  keys for that public key with HPKE, signs them, and removes the keys that the secret opens.
+  Each later epoch goes only to the public key. The member device accepts only keys with a
+  signature of the owner key in its invitation, and then deletes the secret. One invitation
+  joins one device; the owner can invite another device of the same person.
+- **Reply area.** The public key goes through a record that is shared only with the invited
+  person, in the zone `replies-` and the name of the book zone. A Viewer therefore needs no
+  write access to the book, and an Editor cannot replace the key of another person. The owner
+  deletes the record when the invitation is confirmed, revoked or expired.
 - **Directory.** One record in the zone holds the sealed book keys of each invitation
-  and of each epoch. Only the recovery kit opens the epoch keys and the stored link
-  secrets. Only one link secret opens the keys of one invitation. An editor can
-  overwrite this record: authentication fails, no key changes, and a join stops. A
-  grant is bound to its person, secret and expiry. A forged grant is dropped, so an editor
-  can deny service to a person, who then needs a new invitation. Saves name the
+  and of each epoch. Only the recovery kit opens the epoch keys and the stored invitation
+  secrets. The keys of one invitation open only with its secret, and after the confirmation
+  only with the private key of its device. An editor can overwrite this record:
+  authentication fails, no key changes, and a join stops. A grant is bound to its person, its
+  expiry, and its secret or public key. A forged grant is dropped, so an editor
+  can deny service to a person, who then needs a new invitation. An editor can also put an
+  older version of the record back. The owner then can seal a new epoch under the secret of
+  an invitation that was confirmed, but not after its expiry, seven days after it was made. Saves name the
   version that they read, so two owner devices cannot publish different keys for one epoch.
   A new grant takes each epoch of the directory version that it is saved over, so an
   invitation that races a rotation on another owner device still grants the new key.
-  The role of a pending invitation does not change: its link and its sealed terms
+  The role of a pending invitation does not change: its text and its sealed terms
   state the role, so the owner revokes the invitation and sends a new one.
 - **Revocation.** A removal ends iCloud access first, then rotates the book key
   to a new epoch and seals that key for the remaining people. Records after the

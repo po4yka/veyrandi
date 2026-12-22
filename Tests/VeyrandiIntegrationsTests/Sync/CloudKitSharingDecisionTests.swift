@@ -3,6 +3,7 @@
     import Foundation
     import Testing
     import VeyrandiApplication
+    import VeyrandiCore
 
     @testable import VeyrandiIntegrations
 
@@ -83,6 +84,23 @@
             #expect(throws: NativeSharingError.revoked) {
                 try Authority.invited(role: .owner, status: .accepted, permission: .readWrite)
             }
+        }
+
+        @Test func theReplyAreaIsBesideItsBookZoneWithOneShareForEachInvitation() throws {
+            let book = CKRecordZone.ID(zoneName: "book-synthetic", ownerName: "owner")
+            let zone = Authority.replyZone(of: book)
+            #expect(zone.zoneName == "replies-book-synthetic")
+            #expect(zone.ownerName == "owner")
+            #expect(CloudKitSyncTransport.salt(of: zone, spaceID: SpaceID()) == nil)
+            let invitation = UUID()
+            let ids = Authority.replyIDs(invitation, in: zone)
+            #expect(ids.root != ids.share)
+            let record = CKRecord(recordType: Authority.replyType, recordID: ids.root)
+            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: nil))
+            record["sealedKey"] = Data([1])
+            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: Data([1])))
+            #expect(Authority.reply(CKRecord(recordType: "Other", recordID: ids.root)) == nil)
+            #expect(Authority.reply(CKShare(rootRecord: record, shareID: ids.share)) == nil)
         }
 
         @Test func aPersonWhoDidNotAcceptHoldsNoRole() {

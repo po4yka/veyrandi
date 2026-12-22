@@ -4,8 +4,9 @@ extension NativeSharingService {
     @discardableResult
     public func join(_ link: NativeSharingInvitationLink, localBook: Bool, at instant: Date) async throws -> Bool {
         let previous = try readAccess(link.spaceID)
-        let hasKey = try await services.keys.key(spaceID: link.spaceID) != nil
-        try Self.requireJoinable(previous, hasKey: hasKey, localBook: localBook)
+        let vault = try await services.keys.vault(spaceID: link.spaceID)
+        let hasKey = try vault?.key() != nil
+        try Self.requireJoinable(previous, link: link, hasKey: hasKey, localBook: localBook)
         let preview = try await preview(link, at: instant)
         let sharedZone = try await mapped { try await services.authority.accept(shareURL: link.shareURL) }
         do {
@@ -13,22 +14,28 @@ extension NativeSharingService {
                 throw NativeSharingError.mismatch
             }
             let directory = try await services.authority.directory(spaceID: link.spaceID, sharedZone: sharedZone)
-            guard let grant = directory?.grants[link.invitationID] else { throw NativeSharingError.revoked }
-            let terms = try openTerms(
-                grant, secret: link.secret, spaceID: link.spaceID, invitationID: link.invitationID)
-            guard preview.accepted || instant < terms.expiresAt else { throw NativeSharingError.expired }
+            guard case .link(let sealedTerms, let records) = directory?.grants[link.invitationID]?.access else {
+                throw NativeSharingError.revoked
+            }
+            let terms = try openTerms(sealedTerms, secret: link.secret, invitationID: link.invitationID)
+            guard instant < terms.expiresAt else { throw NativeSharingError.expired }
             guard preview.accepted || terms.role == preview.role else { throw NativeSharingError.mismatch }
-            guard let base = grant.keys[1] else { throw NativeSharingError.revoked }
-            let key = try open(base, epoch: 1, with: link.secret)
+            guard records[1] != nil else { throw NativeSharingError.revoked }
+            var keys: [Int: NativeSyncKey] = [:]
+            for (epoch, record) in records { keys[epoch] = try open(record, epoch: epoch, with: link.secret) }
+            try await services.authority.acceptReply(replyURL: link.replyURL)
+            let reply = try await services.authority.reply(
+                invitationID: link.invitationID, spaceID: link.spaceID, sharedZone: sharedZone)
+            guard reply == nil else { throw NativeSharingError.revoked }
             try services.access.save(
                 .init(
                     spaceID: link.spaceID, role: preview.role, issuedAt: instant, sharedZone: sharedZone,
                     invitationID: link.invitationID))
             do {
                 try await storeJoinedKeys(
-                    key, grant: grant, link: link, previous: previous?.sharedZone, sharedZone: sharedZone)
+                    keys, link: link, previous: previous?.sharedZone, sharedZone: sharedZone)
             } catch {
-                await rollbackJoin(link, previous: previous, hasKey: hasKey)
+                await rollbackJoin(link, previous: previous, vault: hasKey ? vault : nil)
                 throw error
             }
         } catch {
@@ -51,10 +58,13 @@ extension NativeSharingService {
     }
 
     private static func requireJoinable(
-        _ previous: NativeSpaceAccessRecord?, hasKey: Bool, localBook: Bool
+        _ previous: NativeSpaceAccessRecord?, link: NativeSharingInvitationLink, hasKey: Bool, localBook: Bool
     ) throws {
         if let previous {
-            guard previous.standing != .active || !hasKey else { throw NativeSharingError.alreadyJoined }
+            let isNewInvitation = previous.isMember && previous.invitationID != link.invitationID
+            guard previous.standing != .active || !hasKey || isNewInvitation else {
+                throw NativeSharingError.alreadyJoined
+            }
             guard previous.isMember else { throw NativeSharingError.mismatch }
         } else if hasKey {
             throw NativeSharingError.alreadyJoined
@@ -64,18 +74,17 @@ extension NativeSharingService {
     }
 
     func storeJoinedKeys(
-        _ key: NativeSyncKey, grant: NativeShareGrant, link: NativeSharingInvitationLink,
-        previous: NativeSharedZone?, sharedZone: NativeSharedZone
+        _ keys: [Int: NativeSyncKey], link: NativeSharingInvitationLink, previous: NativeSharedZone?,
+        sharedZone: NativeSharedZone
     ) async throws {
-        var epochs: [Int: NativeSyncKey] = [:]
-        for (epoch, record) in grant.keys where epoch > 1 {
-            epochs[epoch] = try open(record, epoch: epoch, with: link.secret)
-        }
+        guard let base = keys[1] else { throw NativeSharingError.revoked }
         var vault = try await services.keys.vault(spaceID: link.spaceID) ?? NativeSyncVault(spaceID: link.spaceID)
         if try await services.keys.grantKey(spaceID: link.spaceID) == nil {
             try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: link.spaceID)
         }
-        vault.enterShared(key: key, secret: link.secret, epochs: epochs)
+        vault.enterShared(
+            key: base, secret: link.secret, epochs: keys.filter { $0.key > 1 },
+            member: try services.crypto.newMemberKey(), ownerKey: link.ownerKey)
         try await services.keys.write(vault)
         let state = try await services.state.read(spaceID: link.spaceID)
         if state != nil, previous == nil || previous == sharedZone { return }
@@ -83,10 +92,15 @@ extension NativeSharingService {
     }
 
     func rollbackJoin(
-        _ link: NativeSharingInvitationLink, previous: NativeSpaceAccessRecord?, hasKey: Bool
+        _ link: NativeSharingInvitationLink, previous: NativeSpaceAccessRecord?, vault: NativeSyncVault?
     ) async {
         do {
-            if !hasKey { try await services.keys.remove(spaceID: link.spaceID) }
+            if var vault {
+                vault.follow(try await services.keys.vault(spaceID: link.spaceID))
+                try await services.keys.write(vault)
+            } else {
+                try await services.keys.remove(spaceID: link.spaceID)
+            }
             if let previous {
                 try services.access.save(previous)
             } else {

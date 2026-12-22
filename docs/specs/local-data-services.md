@@ -610,6 +610,66 @@ The app SHALL identify the current share participant and resolve accepted author
 - **WHEN** the owner and an accepted editor sync a shared book
 - **THEN** each device can identify the other person's records and distinguish its own records
 
+### Requirement: Member device key for shared book keys
+After a join, a member device SHALL make a key pair on the device and SHALL publish the public key with proof that the device holds the invitation secret. The owner SHALL seal book keys only for a public key with a valid proof, and SHALL sign them. The member device SHALL accept only keys that the owner of its invitation signed. The private key SHALL stay in device-only protected storage.
+
+#### Scenario: Key rotation after confirmation
+- **WHEN** the owner rotates the book key after it confirmed the device key of an Editor or a Viewer
+- **THEN** the member device opens the new key with its private key
+- **AND** the invitation secret opens no key of the book
+
+#### Scenario: Substituted public key
+- **WHEN** the published public key of a member is replaced without the invitation secret
+- **THEN** the owner seals no key for the replaced public key and shows that the member needs a new invitation
+- **AND** the commands of the member device wait until it joins with a new invitation
+
+#### Scenario: Keys without the signature of the owner
+- **WHEN** an Editor replaces the sealed keys of a member with other keys for the same public key
+- **THEN** the member device keeps its keys, uploads nothing, and asks for a new invitation
+
+#### Scenario: Older signed keys
+- **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch
+- **THEN** the commands of the member device wait and none goes to the book under an older key
+
+### Requirement: Invitation secret ends after the first confirmed join
+The invitation secret SHALL open book keys only until the owner confirms the device key of the member. After the confirmation the owner SHALL remove the keys that the secret opens, and the member device SHALL delete the secret. After the expiry of an invitation the owner SHALL seal no key with its secret.
+
+#### Scenario: Old invitation after confirmation
+- **WHEN** a person uses an invitation after the owner confirmed the device key of its member
+- **THEN** the join fails as an invitation that is no longer available
+- **AND** the device that tried holds no book key
+
+#### Scenario: Join before the owner syncs
+- **WHEN** a member joined and the owner did not sync yet
+- **THEN** the member reads the book with the keys that the invitation secret opens
+- **AND** the device keeps the secret until the first keys sealed for its public key open
+
+#### Scenario: No device key before the expiry
+- **WHEN** a person joined, their device published no key, and the invitation expires
+- **THEN** the invitation ends, the person stays on the book, and the owner sees that the person needs a new invitation
+
+### Requirement: One invitation joins one device
+An invitation SHALL join one device. The owner SHALL be able to make an invitation for another device of a person who is already on the book. An end of that invitation SHALL keep the other devices of the person.
+
+#### Scenario: Second device of a member
+- **WHEN** a member joins on a second device with its own invitation and the owner then rotates the key
+- **THEN** both devices open the new key
+
+#### Scenario: Two devices use one invitation
+- **WHEN** two devices join with the same invitation before the owner syncs
+- **THEN** the device that published its key first stays on the book, and the other device asks for a new invitation
+
+#### Scenario: Revoke the invitation of a second device
+- **WHEN** the owner revokes an open invitation of a person who has another device on the book
+- **THEN** the book key rotates, the first device opens the new key, and the revoked invitation joins no device
+
+### Requirement: Invitation form
+An invitation SHALL be text that a person pastes into the join page. The app SHALL NOT accept an invitation through the custom URL scheme.
+
+#### Scenario: Custom scheme invitation
+- **WHEN** the app receives a `veyrandi://join` address
+- **THEN** it opens no join page and changes nothing
+
 ### Requirement: Scoped storage and independent restore
 
 Local data services SHALL validate archive structure independent of JSON formatting, authorize each financial operation, and preserve readable source evidence. A restored personal book SHALL start sync with its own authority. Related book data SHALL travel only within its authorized scope.

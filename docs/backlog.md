@@ -1223,68 +1223,24 @@ Each line is one feature of the Shortcuts and Siri hub.
 - A row with a neutral 4 pt track and a label-color fill; accessibility value "41 percent received". Hidden mode removes the fill and the amounts.
 - The audit found no money-request domain; the row may not apply.
 
-## Protect shared-book keys from a leaked invitation link
+## Open a shared-book invitation with a tap
 
-The 256-bit secret in a `veyrandi://join` invitation link stays the key-wrapping credential of the member for each later key epoch. The link travels through channels that can keep it, and another app can claim the custom URL scheme and receive it (security audit of 2026-12-04).
+An invitation is text that a person pastes into the join page, because another app can claim a custom URL scheme ([ADR 0074](adr/0074-shared-book-device-keys.md)). A universal link can open the join page with a tap when the app has a domain.
 
-Decision to keep: The owner seals each epoch key for the member with the CryptoKit X-Wing HPKE suite (HKDF-SHA256, AES-GCM-256, base mode); the member proves possession of the link secret with an AES-GCM seal over its public key, and the secret ends when the owner confirms the device key. One invitation serves one device (owner confirmation of this limit is pending).
-
-### Requirement: Member device key for shared book keys
+### Requirement: Universal link invitation
 Target spec: local-data-services
 
-After a join, a member device SHALL make a key pair on the device and SHALL publish the public key with proof that the device holds the invitation secret. The owner SHALL seal each book key for a member only for a public key with a valid proof. The private key SHALL stay in device-only protected storage.
-
-#### Scenario: Key rotation after confirmation
-- **WHEN** the owner rotates the book key after it confirmed the device key of a member
-- **THEN** the member device opens the new key with its private key
-- **AND** the invitation secret opens no key of the new epoch
-
-#### Scenario: Substituted public key
-- **WHEN** a person who holds the book key but not the invitation secret replaces the published public key of a member
-- **THEN** the owner seals no key for the replaced public key
-- **AND** the owner shows that the member needs a new invitation
-
-### Requirement: Invitation secret ends after the first confirmed join
-Target spec: local-data-services
-
-The invitation secret SHALL open book keys only until the owner confirms the device key of the member. After the confirmation the owner SHALL remove the keys that the secret opens, and the member device SHALL delete the secret.
-
-#### Scenario: Old link after confirmation
-- **WHEN** a person uses an invitation link after the owner confirmed the device key of its member
-- **THEN** the join fails as an invitation that is no longer available
-- **AND** no book key opens with the secret of that link
-
-#### Scenario: Join before the owner syncs
-- **WHEN** a member joined and the owner did not sync yet
-- **THEN** the member reads the book with the keys that the invitation secret opens
-- **AND** the device keeps the secret until the first key sealed for its public key opens
-
-### Requirement: Invitation link form
-Target spec: local-data-services
-
-An invitation SHALL be a universal link on a domain that the app declares, with the secret in the fragment. The app SHALL NOT accept an invitation through the custom URL scheme.
-
-#### Scenario: Custom scheme invitation
-- **WHEN** the app receives a `veyrandi://join` link
-- **THEN** it opens no join sheet and changes nothing
+An invitation SHALL be a universal link on a domain that the app declares, with the secret in the fragment.
 
 #### Scenario: Universal link invitation
 - **WHEN** the person opens an invitation link of the declared domain
 - **THEN** the app shows the join preview with the space name and the role
 
 ### Open tasks
-- Confirm the X-Wing HPKE suite and key types against the iOS 27 and macOS 26 SDK interfaces; verify with a package build.
-- Add HPKE seal and open for a member grant and the member-key proof to the sync crypto, with a separate HKDF info label for each use of the link secret and the recovery kit. Test a round trip, a wrong private key, a changed info string, and a forged proof.
-- Store the member private key in the device-only Keychain (`AfterFirstUnlockThisDeviceOnly`) and delete it when the book leaves the device.
-- Get the owner decision on one invitation for one device and record it in a design note or ADR.
-- Publish the member key record after a join and at each sync while it is absent; test on the test cloud.
-- On the owner sync, check the proof, seal the current epochs with HPKE, remove the secret-opened keys, and mark the invitation confirmed.
-- Delete the link secret on the member device when the first HPKE grant opens, and refuse a join with a confirmed invitation.
-- Update the "Selected shared-book design" section in docs/architecture/security-and-recovery.md.
-- Seal each new epoch for confirmed member keys in rotate and refreshKeys; verify the rotation, removal, and interruption tests with member keys.
 - Get the domain for the universal link from the owner, who publishes the apple-app-site-association file.
-- Build and parse the https link, add the associated-domains entitlement to the app targets, and stop accepting `veyrandi://join`. Test the link model and the join sheet with one UI test.
-- Observe one invitation between two iCloud accounts on devices.
+- Build and parse the https link, and add the associated-domains entitlement to the app targets. Test the link model and the join sheet with one UI test.
+- Add the `ShareReply` record type to the production CloudKit schema before the first release.
+- Observe one invitation of an Editor and one of a Viewer between two iCloud accounts on devices, with a key rotation after the confirmation.
 
 ## Revoke a removed sync device with a new key, kit, and iCloud copy
 

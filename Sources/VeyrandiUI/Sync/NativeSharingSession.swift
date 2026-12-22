@@ -53,6 +53,14 @@ public final class NativeSharingSession {
         await reloadAccess()
     }
 
+    public func inviteDevice(of member: NativeShareParticipant) async {
+        let invited = await run {
+            createdLink = try await service.inviteDevice(
+                of: member.id, bookName: bookName, spaceID: spaceID, at: now())
+        }
+        if invited { await refreshOverview() }
+    }
+
     public func clearCreatedLink() { createdLink = nil }
 
     public func revoke(_ invitation: NativeSharingOverview.Invitation) async {

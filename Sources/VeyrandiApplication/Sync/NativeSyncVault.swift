@@ -95,6 +95,8 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     private var bookKey: Data?
     private var kitCode: Data?
     private var epochs: [Int: Data] = [:]
+    private var memberSeed: Data?
+    public private(set) var shareOwnerKey: Data?
     public private(set) var lastCopy: NativeSyncLastCopy?
     public private(set) var leftCopies: [NativeSyncLeftCopy] = []
     public private(set) var otherCopies: [Data] = []
@@ -122,6 +124,8 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     public func kit() throws -> NativeSyncRecoveryKit? {
         try kitCode.map { try NativeSyncRecoveryKit(spaceID: spaceID, code: $0) }
     }
+
+    public func memberKey() throws -> NativeSyncMemberKey? { try memberSeed.map(NativeSyncMemberKey.init(seed:)) }
 
     public func epochKeys() throws -> [Int: NativeSyncKey] { try epochs.mapValues(NativeSyncKey.init(bytes:)) }
 
@@ -234,10 +238,24 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
         return true
     }
 
-    public mutating func enterShared(key: NativeSyncKey, secret: NativeSyncRecoveryKit, epochs: [Int: NativeSyncKey]) {
+    public mutating func enterShared(
+        key: NativeSyncKey, secret: NativeSyncRecoveryKit, epochs: [Int: NativeSyncKey], member: NativeSyncMemberKey,
+        ownerKey: Data
+    ) {
         bookKey = key.bytes
         kitCode = secret.code
         self.epochs = epochs.mapValues(\.bytes)
+        memberSeed = member.seed
+        shareOwnerKey = ownerKey
+    }
+
+    @discardableResult
+    public mutating func confirmShared(_ keys: [Int: NativeSyncKey]) -> Bool {
+        let before = (bookKey, kitCode, epochs)
+        if let base = keys[1] { bookKey = base.bytes }
+        kitCode = nil
+        epochs.merge(keys.filter { $0.key > 1 }.mapValues(\.bytes)) { $1 }
+        return before != (bookKey, kitCode, epochs)
     }
 
     public mutating func setEpochKey(_ key: NativeSyncKey, epoch: Int) throws {
@@ -249,6 +267,8 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
         bookKey = nil
         kitCode = nil
         epochs = [:]
+        memberSeed = nil
+        shareOwnerKey = nil
     }
 
     public mutating func refuse(zone: NativeSyncRefusedZone) {

@@ -149,7 +149,9 @@ struct NativeSharingInterruptionTests {
         let complete = try #require(await cloud.storedDirectory())
         let invitation = try #require(complete.grants.keys.first)
         var incomplete = complete
-        incomplete.grants[invitation]?.keys[2] = damaged ? complete.epochs[2] : nil
+        incomplete.grants[invitation] = complete.grants[invitation]?.changingLink { _, keys in
+            keys[2] = damaged ? complete.epochs[2] : nil
+        }
         if duringDownload {
             _ = try await owner.engine.sync(at: now)
             await cloud.replaceDirectory(previous)
@@ -189,8 +191,9 @@ struct NativeSharingInterruptionTests {
         let directory = try #require(await cloud.storedDirectory())
         #expect(directory.epochs[2] != nil, "The rotation landed first")
         let grant = try #require(directory.grants[link.invitationID])
-        #expect(Set(grant.keys.keys) == Set(directory.epochs.keys).union([1]))
-        let granted = try CryptoKitSyncCrypto().open(try #require(grant.keys[2]), epoch: 2, with: link.secret)
+        let keys = try #require(grant.linkKeys)
+        #expect(Set(keys.keys) == Set(directory.epochs.keys).union([1]))
+        let granted = try CryptoKitSyncCrypto().open(try #require(keys[2]), epoch: 2, with: link.secret)
         #expect(try await other.keys.epochKeys(spaceID: records.space)[2] == granted)
     }
 
@@ -239,7 +242,8 @@ struct NativeSharingInterruptionTests {
         let known = try #require(try await owner.keys.epochKeys(spaceID: records.space)[2])
         var directory = try #require(await cloud.storedDirectory())
         let original: NativeSyncKeyRecord = try #require(directory.epochs[2])
-        let foreign: NativeSyncKeyRecord = try #require(directory.grants.values.first?.keys[2])
+        let foreign: NativeSyncKeyRecord = try #require(
+            directory.grants.values.first?.linkKeys?[2])
         directory.epochs[Int.max] = original
         directory.epochs[2] = foreign
         await cloud.replaceDirectory(directory)

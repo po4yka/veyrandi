@@ -41,4 +41,45 @@ struct CryptoKitSyncCryptoTests {
         #expect(String(describing: kit) == "<redacted recovery kit>")
         #expect(String(describing: key) == "<redacted sync key>")
     }
+
+    @Test func memberKeysOpenOnlyForTheirDeviceInvitationBookAndOwner() throws {
+        let kit = try crypto.newRecoveryKit(spaceID: SpaceID())
+        let owner = try crypto.shareOwnerKey(of: kit)
+        let member = try crypto.newMemberKey()
+        let invitation = UUID()
+        let keys = [1: try crypto.newKey(), 4: try crypto.newKey()]
+        let grant = try crypto.sealKeys(keys, to: member.publicKey, invitationID: invitation, signedBy: kit)
+        func opened(
+            _ grant: NativeSyncGrant, _ member: NativeSyncMemberKey, _ invitation: UUID, _ owner: Data, _ space: SpaceID
+        ) throws -> [Int: NativeSyncKey] {
+            try crypto.openKeys(grant, with: member, invitationID: invitation, ownerKey: owner, spaceID: space)
+        }
+        #expect(try opened(grant, NativeSyncMemberKey(seed: member.seed), invitation, owner, kit.spaceID) == keys)
+        #expect(keys.values.allSatisfy { grant.sealed.range(of: $0.bytes) == nil })
+        let otherKit = try crypto.newRecoveryKit(spaceID: kit.spaceID)
+        let forged = try crypto.sealKeys(keys, to: member.publicKey, invitationID: invitation, signedBy: otherKit)
+        let wrong: [() throws -> [Int: NativeSyncKey]] = [
+            { try opened(grant, crypto.newMemberKey(), invitation, owner, kit.spaceID) },
+            { try opened(grant, member, UUID(), owner, kit.spaceID) },
+            { try opened(grant, member, invitation, owner, SpaceID()) },
+            { try opened(grant, member, invitation, crypto.shareOwnerKey(of: otherKit), kit.spaceID) },
+            { try opened(forged, member, invitation, owner, kit.spaceID) },
+        ]
+        for open in wrong { #expect(throws: NativeSyncError.wrongRecoveryKit) { try open() } }
+        #expect(throws: NativeSyncError.damaged) {
+            try crypto.sealKeys(keys, to: Data([1]), invitationID: invitation, signedBy: kit)
+        }
+        #expect(throws: NativeSyncError.damaged) { try NativeSyncMemberKey(seed: Data([1])) }
+        #expect(String(reflecting: member) == "<redacted member key>")
+        #expect(Mirror(reflecting: member).children.map { "\($0.value)" } == ["<redacted>"])
+    }
+
+    @Test func eachUseOfALinkSecretHasItsOwnKey() throws {
+        let secret = try crypto.newRecoveryKit(spaceID: SpaceID())
+        let keys = [
+            try crypto.memberProofKey(of: secret), try crypto.termsKey(of: secret), try crypto.ownerPartKey(of: secret),
+        ]
+        #expect(Set(keys).count == keys.count)
+        #expect(try crypto.memberProofKey(of: secret) == keys[0])
+    }
 }

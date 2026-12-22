@@ -36,7 +36,9 @@ private struct CopyDeletionHarness {
     func syncOn() async throws {
         let crypto = CryptoKitSyncCrypto()
         var vault = NativeSyncVault(spaceID: space)
-        vault.enterShared(key: try crypto.newKey(), secret: try crypto.newRecoveryKit(spaceID: space), epochs: [:])
+        vault.enterShared(
+            key: try crypto.newKey(), secret: try crypto.newRecoveryKit(spaceID: space), epochs: [:],
+            member: try crypto.newMemberKey(), ownerKey: Data())
         try await keys.write(vault)
         try await state.save(.init(token: Data([1])), spaceID: space)
     }

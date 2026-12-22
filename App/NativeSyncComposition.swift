@@ -225,7 +225,7 @@ enum NativeSyncComposition {
         func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) -> [NativeShareParticipant] { [] }
         func addParticipant(
             _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
-        ) throws -> (participantID: String, shareURL: URL) { throw NativeSharingError.notAllowed }
+        ) throws -> String { throw NativeSharingError.notAllowed }
         func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) {}
         func removeParticipant(_ participantID: String, spaceID: SpaceID) {}
         func directory(spaceID: SpaceID, sharedZone: NativeSharedZone?) -> NativeShareDirectory? { nil }
@@ -234,6 +234,14 @@ enum NativeSyncComposition {
         func accept(shareURL: URL) throws -> NativeSharedZone { throw NativeSharingError.revoked }
         func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) -> NativeSpaceRole? { role }
         func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) {}
+        func openReply(
+            invitationID: UUID, participantID: String, spaceID: SpaceID
+        ) throws -> (shareURL: URL, replyURL: URL) { throw NativeSharingError.notAllowed }
+        func replies(spaceID: SpaceID) -> [NativeShareReply] { [] }
+        func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) {}
+        func acceptReply(replyURL: URL) throws { throw NativeSharingError.revoked }
+        func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) -> Data? { nil }
+        func sendReply(_ sealedKey: Data, invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) {}
     }
 
     private actor NativeSyncSyntheticCloud: NativeSyncTransport {

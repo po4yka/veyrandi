@@ -8,6 +8,7 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
     private static let keyRecordFormat = Data("veyrandi-sync-key-1".utf8)
     static let kitCodeRounds: UInt32 = 600_000
     private static let grantSuite = HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly
+    private static let memberSuite = HPKE.Ciphersuite.XWingMLKEM768X25519_SHA256_AES_GCM_256
 
     private enum Label: String {
         case grant = "veyrandi-sync-grant-1"
@@ -20,6 +21,9 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         case carried = "veyrandi-sync-carried-keys-1"
         case ownerPart = "veyrandi-share-owner-part-1"
         case terms = "veyrandi-share-terms-1"
+        case memberProof = "veyrandi-share-member-proof-1"
+        case memberKeys = "veyrandi-share-member-keys-1"
+        case ownerSigner = "veyrandi-share-owner-signer-1"
 
         func info(_ spaceID: SpaceID) -> Data { Data((rawValue + "|" + spaceID.rawValue.uuidString).utf8) }
     }
@@ -213,6 +217,59 @@ extension CryptoKitSyncCrypto {
 
     public func termsKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
         try .init(bytes: derived(secret, .terms, count: 32))
+    }
+
+    public func memberProofKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+        try .init(bytes: derived(secret, .memberProof, count: 32))
+    }
+
+    public func newMemberKey() throws -> NativeSyncMemberKey {
+        try .init(seed: XWingMLKEM768X25519.PrivateKey.generate().seedRepresentation)
+    }
+
+    public func shareOwnerKey(of kit: NativeSyncRecoveryKit) throws -> Data {
+        try signer(of: kit).publicKey.rawRepresentation
+    }
+
+    public func sealKeys(
+        _ keys: [Int: NativeSyncKey], to member: Data, invitationID: UUID, signedBy kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncGrant {
+        let recipient: XWingMLKEM768X25519.PublicKey
+        do { recipient = try .init(rawRepresentation: member) } catch { throw NativeSyncError.damaged }
+        let info = Self.memberInfo(kit.spaceID, invitationID: invitationID, member: member)
+        let body = try JSONEncoder().encode(keys.mapValues(\.bytes))
+        let signature = try signer(of: kit).signature(for: info + body)
+        var sender = try HPKE.Sender(recipientKey: recipient, ciphersuite: Self.memberSuite, info: info)
+        return .init(encapsulatedKey: sender.encapsulatedKey, sealed: try sender.seal(signature + body))
+    }
+
+    public func openKeys(
+        _ grant: NativeSyncGrant, with member: NativeSyncMemberKey, invitationID: UUID, ownerKey: Data,
+        spaceID: SpaceID
+    ) throws -> [Int: NativeSyncKey] {
+        let info = Self.memberInfo(spaceID, invitationID: invitationID, member: member.publicKey)
+        do {
+            var recipient = try HPKE.Recipient(
+                privateKey: XWingMLKEM768X25519.PrivateKey(seedRepresentation: member.seed, publicKey: nil),
+                ciphersuite: Self.memberSuite, info: info, encapsulatedKey: grant.encapsulatedKey)
+            let plain = try recipient.open(grant.sealed)
+            let body = Data(plain.dropFirst(Self.signatureLength))
+            let owner = try Curve25519.Signing.PublicKey(rawRepresentation: ownerKey)
+            guard owner.isValidSignature(plain.prefix(Self.signatureLength), for: info + body) else {
+                throw NativeSyncError.damaged
+            }
+            return try JSONDecoder().decode([Int: Data].self, from: body).mapValues(NativeSyncKey.init(bytes:))
+        } catch { throw NativeSyncError.wrongRecoveryKit }
+    }
+
+    private static let signatureLength = 64
+
+    private func signer(of kit: NativeSyncRecoveryKit) throws -> Curve25519.Signing.PrivateKey {
+        try .init(rawRepresentation: derived(kit, .ownerSigner, count: 32))
+    }
+
+    private static func memberInfo(_ spaceID: SpaceID, invitationID: UUID, member: Data) -> Data {
+        Label.memberKeys.info(spaceID) + Data("|\(invitationID.uuidString)|".utf8) + Data(SHA256.hash(data: member))
     }
 
     private func derived(_ kit: NativeSyncRecoveryKit, _ label: Label, count: Int) -> Data {
