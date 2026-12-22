@@ -231,7 +231,9 @@ extension NativeSharingService {
                 return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
             }
         }
-        guard let kit = try await currentKit(spaceID) else { return false }
+        guard let kit = try await currentKit(spaceID) else {
+            return try readAccess(spaceID)?.rotationPending != true
+        }
         let hasDirectory = try await reconcileGrants(kit: kit, at: instant)
         if try services.access.read(spaceID: spaceID)?.rotationPending == true {
             try await rotate(spaceID: spaceID, removing: [], at: instant)

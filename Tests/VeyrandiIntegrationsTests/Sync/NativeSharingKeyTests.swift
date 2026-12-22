@@ -327,6 +327,8 @@ extension NativeSharingKeyTests {
         let older = try #require(await cloud.storedDirectory())
         try await rotate()
         let first = try await owner.keys.epochKeys(spaceID: records.space)[2]
+        try await owner.commit([.event(try records.expense("10"))], at: later)
+        for _ in 1...2 { #expect(try await owner.engine.sync(at: now).waitingCommands == 0) }
         await cloud.replaceDirectory(older)
         var pending = NativeSpaceAccessRecord(spaceID: records.space, role: .owner, issuedAt: now)
         pending.rotationPending = true
@@ -338,6 +340,7 @@ extension NativeSharingKeyTests {
         #expect(agreed != first)
         #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] == agreed)
         #expect(try await member.keys.epochKeys(spaceID: records.space)[2] == agreed)
+        #expect(try await member.book().journal.count == 2)
         #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
     }
 
@@ -364,6 +367,8 @@ extension NativeSharingKeyTests {
         let service = other.service, space = records.space, moment = now
         #expect(try await service.overview(spaceID: space, at: moment).needsInvitation.isEmpty)
         #expect(try await service.prepareSync(spaceID: space, at: moment) == false)
+        try other.access.save(.init(spaceID: space, role: .owner, issuedAt: now))
+        #expect(try await service.prepareSync(spaceID: space, at: moment))
         await #expect(throws: NativeSharingError.syncRequired) {
             try await service.invite(
                 try .init("late@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: space, at: moment)

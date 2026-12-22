@@ -638,7 +638,12 @@ After a join, a member device SHALL make a key pair on the device and SHALL publ
 
 #### Scenario: Owner device with another recovery kit
 - **WHEN** the recovery kit of an owner device is not the kit of the current iCloud copy
-- **THEN** the device changes no grant, no key, and no person, uploads nothing, and an invitation or a removal asks for sync first
+- **THEN** the device changes no grant, no key, and no person, and an invitation or a removal asks for sync first
+- **AND** it uploads nothing while a key rotation is open
+
+#### Scenario: Replaced book key
+- **WHEN** a sync replaces a book key of the device with another key for the same epoch
+- **THEN** the device reads the full copy again and sends each of its records that the new key does not open
 
 #### Scenario: Older signed keys
 - **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch
