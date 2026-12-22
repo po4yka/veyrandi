@@ -35,9 +35,10 @@ The invitation is `veyrandi-invitation-` and base64url text. It is not an addres
 ## Limits
 
 - Until the owner device syncs after the join, the secret opens the keys that the book had. A person who copied the invitation and also reaches the zone of the book can read the records of those keys. The confirmation protects later epochs only.
-- An Editor can put an older version of the directory record back. The owner device then sees an open invitation again and can seal a new epoch under its secret, but not after the expiry of the invitation, seven days after it was made. The member device keeps its keys, accepts only signed keys, and asks for a new invitation.
+- An Editor can put an older version of the directory record back. The owner device then sees an open invitation again and can seal a new epoch under its secret, but not after the expiry of the invitation, seven days after it was made. The member device keeps its keys, accepts only signed keys, and asks for a new invitation. A member device that did not see the newest epoch can upload with an older key until the owner syncs. The next sync of the owner writes its known keys again and makes a new one.
 - An Editor can delete or damage the directory record. The member then needs a new invitation. This denies service and gives no key.
-- A public key that a device published before the expiry is confirmed at the next sync of the owner, also when that sync is after the expiry.
+- The owner compares the time that iCloud saved a public key with the expiry of the invitation. A key that was saved in time is confirmed at the next sync of the owner, also when that sync is after the expiry.
+- A person can accept an invitation and read its keys in the moment when the owner revokes it. The iCloud access of the person ends, but the key does not rotate.
 - The keys for a lost or replaced device of a member stay in the directory until the owner removes the person. The app shows no list of the devices of a member.
 - Each sync of the owner reads the reply zone.
 - `ShareReply` is a new CloudKit record type. The production schema of the container needs it before a release.

@@ -632,6 +632,14 @@ After a join, a member device SHALL make a key pair on the device and SHALL publ
 - **WHEN** a person with the invitation secret publishes a public key that no key can be sealed for
 - **THEN** that invitation ends, the book key rotates, and the sync of the owner continues
 
+#### Scenario: Damaged or older key list
+- **WHEN** an Editor adds a false epoch to the directory or puts an older version of it back, and the owner syncs
+- **THEN** the owner device writes the keys that it knows again, rotates the book key, and uploads its commands
+
+#### Scenario: Owner device with another recovery kit
+- **WHEN** an owner device has a recovery kit that opens no part of the directory
+- **THEN** it changes no grant and no key
+
 #### Scenario: Older signed keys
 - **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch
 - **THEN** the commands of the member device wait and none goes to the book under an older key
@@ -653,6 +661,10 @@ The invitation secret SHALL open book keys only until the owner confirms the dev
 - **WHEN** a person joined, their device published no key, and the invitation expires
 - **THEN** the invitation ends, the book key rotates, the person stays on the book, and the owner sees that the person needs a new invitation
 
+#### Scenario: Device key after the expiry
+- **WHEN** iCloud saved the public key of a device after the expiry of its invitation
+- **THEN** the owner seals no key for that device, the invitation ends, and the book key rotates
+
 #### Scenario: Rotation after the expiry
 - **WHEN** the owner rotates the book key while an invitation is open but expired
 - **THEN** the secret of that invitation opens no new key, and a join with it fails as expired, also for a person who is already on the book
@@ -669,7 +681,7 @@ An invitation SHALL join one device. The owner SHALL be able to make an invitati
 - **THEN** the device that published its key first stays on the book, and the other device asks for a new invitation
 
 #### Scenario: Join that stops halfway
-- **WHEN** the app stops during a join before the device stores the keys of the invitation
+- **WHEN** the app stops during a join before the device stores the keys of the invitation or makes the book
 - **THEN** the device asks for an invitation, and the same invitation joins it
 
 #### Scenario: Invitation with another owner key

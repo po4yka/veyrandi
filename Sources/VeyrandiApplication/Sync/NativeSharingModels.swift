@@ -87,10 +87,12 @@ public struct NativeShareGrant: Hashable, Sendable, Codable {
 public struct NativeShareReply: Hashable, Sendable {
     public let invitationID: UUID
     public let sealedKey: Data?
+    public let savedAt: Date?
 
-    public init(invitationID: UUID, sealedKey: Data?) {
+    public init(invitationID: UUID, sealedKey: Data?, savedAt: Date?) {
         self.invitationID = invitationID
         self.sealedKey = sealedKey
+        self.savedAt = savedAt
     }
 }
 

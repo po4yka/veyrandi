@@ -258,9 +258,10 @@ struct NativeSharingTests {
         let (link, device) = try await invited(.editor)
         try await device.service.join(link, at: now)
         let overview = try await owner.service.overview(spaceID: records.space, at: now)
-        #expect(overview.members.map(\.role) == [.editor])
-        #expect(overview.invitations.isEmpty)
-        await #expect(throws: NativeSharingError.alreadyJoined) { try await device.service.join(link, at: now) }
+        #expect(overview.members.map(\.role) == [.editor] && overview.invitations.isEmpty)
+        await #expect(throws: NativeSharingError.alreadyJoined) {
+            try await device.service.join(link, localBook: true, at: now)
+        }
         owner.remove(); device.remove()
     }
 
@@ -561,8 +562,7 @@ extension NativeSharingTests {
         await cloud.replaceDirectory(directory)
         let person = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
-        let after = try #require(await cloud.storedDirectory())
-        #expect(after.grants.keys.sorted() == [staysID])
+        #expect(await cloud.storedDirectory()?.grants.keys.sorted() == [staysID])
         await cloud.signIn(contact: "stays@example.com")
         _ = try await stays.engine.sync(at: now)
         #expect(try await stays.keys.epochKeys(spaceID: records.space)[2] != nil)

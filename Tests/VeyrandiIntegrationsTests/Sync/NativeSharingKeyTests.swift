@@ -292,6 +292,85 @@ extension NativeSharingKeyTests {
         #expect(try await member.keys.vault(spaceID: records.space)?.key() == vault.key())
         #expect(try await member.keys.epochKeys(spaceID: records.space).isEmpty)
         await #expect(throws: NativeSharingError.mismatch) { try await second.service.join(link, at: now) }
+
+        _ = try await owner.engine.sync(at: now)
+        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2])
+        #expect(try await member.engine.sync(at: now).waitingCommands == 0)
+    }
+
+    @Test("An older directory does not stop the owner, and the next sync writes the known keys again")
+    func ownerRepairsAnOlderDirectory() async throws {
+        let (_, member, _) = try await confirmed()
+        defer { owner.remove(); member.remove() }
+        let older = try #require(await cloud.storedDirectory())
+        try await rotate()
+        await cloud.replaceDirectory(older)
+        try await owner.commit([.event(try records.expense("10"))], at: later)
+        #expect(try await owner.engine.sync(at: now).waitingCommands == 0)
+        #expect(await cloud.storedDirectory()?.epochs.keys.sorted() == [2, 3])
+        _ = try await member.engine.sync(at: now)
+        #expect(try await member.book().journal.count == 2)
+    }
+
+    @Test("An owner device with another recovery kit changes no grant and no key")
+    func otherRecoveryKit() async throws {
+        let (_, member, _) = try await confirmed()
+        let other = try SharingDevice(space: records.space, cloud: cloud, contact: nil)
+        defer { owner.remove(); member.remove(); other.remove() }
+        try await rotate()
+        let kit = try crypto.newRecoveryKit(spaceID: records.space)
+        let salt = Data(repeating: 9, count: 32)
+        var vault = NativeSyncVault(spaceID: records.space)
+        vault.enter(
+            .init(
+                account: "owner", salt: salt, sealed: Data([1]), entered: now,
+                parentKey: try crypto.parentKey(of: kit, salt: salt)),
+            key: try crypto.newKey(), kit: kit, kitMark: crypto.kitMark(of: kit))
+        try await other.keys.write(vault)
+        try other.access.save(.init(spaceID: records.space, role: .owner, issuedAt: now))
+        let before = try #require(await cloud.storedDirectory())
+        _ = try await other.service.overview(spaceID: records.space, at: now)
+        #expect(await cloud.storedDirectory() == before)
+    }
+
+    @Test("A device that another owner device confirmed keeps its keys when an older review ends the invitation")
+    func confirmationDuringAReview() async throws {
+        let link = try await invited()
+        let member = try await joined(link)
+        defer { owner.remove(); member.remove() }
+        let open = try #require(await cloud.storedDirectory())
+        _ = try await owner.engine.sync(at: now)
+        let confirmed = try #require(await cloud.storedDirectory())
+        await cloud.replaceDirectory(open)
+        await cloud.beforeNextSave { [cloud] in await cloud.replaceDirectory(confirmed) }
+        _ = try await owner.service.overview(spaceID: records.space, at: late)
+        #expect(await cloud.storedDirectory()?.grants[link.invitationID]?.isForDevice == true)
+        _ = try await member.engine.sync(at: late)
+    }
+
+    @Test("The owner confirms a key that iCloud saved before the expiry only", arguments: [true, false])
+    func replyTime(inTime: Bool) async throws {
+        let link = try await invited()
+        await cloud.setClock(inTime ? now : late)
+        let member = try await joined(link)
+        defer { owner.remove(); member.remove() }
+        _ = try await owner.engine.sync(at: late)
+        let directory = try #require(await cloud.storedDirectory())
+        #expect(directory.grants[link.invitationID]?.isForDevice == (inTime ? true : nil))
+        #expect(directory.epochs.keys.sorted() == (inTime ? [] : [2]))
+    }
+
+    @Test("A first join that stopped before the app made the book runs again with the same invitation")
+    func interruptedFirstJoin() async throws {
+        let link = try await invited()
+        let member = try device()
+        defer { owner.remove(); member.remove() }
+        try await member.service.join(link, localBook: false, at: now)
+        try await member.service.join(link, localBook: false, at: now)
+        _ = try await member.engine.sync(at: now)
+        _ = try await owner.engine.sync(at: now)
+        #expect(await cloud.storedDirectory()?.grants[link.invitationID]?.isForDevice == true)
+        _ = try await member.engine.sync(at: now)
     }
 
     @Test("A device key that no key can be sealed for does not stop the owner")
@@ -299,7 +378,7 @@ extension NativeSharingKeyTests {
         let link = try await invited()
         let member = try await joined(link)
         defer { owner.remove(); member.remove() }
-        for key in [Data([1]), Data(repeating: 0xFF, count: 1216)] {
+        for (epoch, key) in [(2, Data([1])), (3, Data(repeating: 0xFF, count: 1216))] {
             let person = try #require(await cloud.people.first?.key)
             let open = try await owner.service.inviteDevice(
                 of: person, bookName: "Synthetic book", spaceID: records.space, at: now)
@@ -309,7 +388,9 @@ extension NativeSharingKeyTests {
                 key: crypto.memberProofKey(of: open.secret))
             await cloud.replaceReply(proved.sealed, invitationID: open.invitationID)
             _ = try await owner.engine.sync(at: now)
-            #expect(await cloud.storedDirectory()?.grants[open.invitationID]?.isForDevice != false)
+            let directory = try #require(await cloud.storedDirectory())
+            #expect(directory.grants[open.invitationID] == nil)
+            #expect(directory.epochs.keys.max() == epoch)
         }
         try await owner.commit([.event(try records.expense("10"))], at: later)
         #expect(try await owner.engine.sync(at: now).waitingCommands == 0)
@@ -358,18 +439,28 @@ extension NativeSharingKeyTests {
         defer { owner.remove(); member.remove() }
         let link = try await owner.service.inviteDevice(
             of: person, bookName: "Synthetic book", spaceID: records.space, at: now)
+        let foreign = try crypto.newRecoveryKit(spaceID: records.space)
         let forged = NativeSharingInvitationLink(
             invitationID: link.invitationID, shareURL: link.shareURL, replyURL: link.replyURL, secret: link.secret,
-            ownerKey: try crypto.shareOwnerKey(of: crypto.newRecoveryKit(spaceID: records.space)),
-            bookName: link.bookName, role: link.role, expiresAt: link.expiresAt)
+            ownerKey: try crypto.shareOwnerKey(of: foreign), bookName: link.bookName, role: link.role,
+            expiresAt: link.expiresAt)
+        let honest = try #require(await cloud.storedDirectory())
+        var planted = honest
+        planted.grants[link.invitationID] = try honest.grants[link.invitationID]?.changingLink { _, keys in
+            keys = try crypto.sealKeys(
+                [1: crypto.newKey()], to: crypto.invitationKey(of: link.secret).publicKey,
+                invitationID: link.invitationID, signedBy: foreign)
+        }
+        await cloud.replaceDirectory(planted)
         await #expect(throws: NativeSharingError.mismatch) {
             try await member.service.join(forged, localBook: true, at: now)
         }
+        await cloud.replaceDirectory(honest)
         _ = try await member.engine.sync(at: now)
     }
 
-    @Test("A person whose invitation ended after the join gets no new key, and a damaged grant ends")
-    func endedInvitationRotates() async throws {
+    @Test("A damaged grant gets no new key, and its person needs a new invitation")
+    func damagedGrant() async throws {
         let link = try await invited()
         let member = try await joined(link)
         defer { owner.remove(); member.remove() }
@@ -377,11 +468,11 @@ extension NativeSharingKeyTests {
         let grant = try #require(directory.grants[link.invitationID])
         directory.grants[link.invitationID] = .init(sealedOwner: Data([1]), access: grant.access)
         await cloud.replaceDirectory(directory)
-        _ = try await owner.engine.sync(at: now)
-        let after = try #require(await cloud.storedDirectory())
-        #expect(after.grants.isEmpty)
-        #expect(after.epochs[2] != nil)
-        #expect(try await owner.keys.epochKeys(spaceID: records.space)[2] != nil)
+        let overview = try await owner.service.overview(spaceID: records.space, at: now)
+        #expect(overview.needsInvitation == Set(overview.members.map(\.id)))
+        #expect(overview.members.count == 1)
+        try await rotate()
+        #expect(await cloud.storedDirectory()?.grants.isEmpty == true)
     }
 
     @Test("A device grant that the owner did not sign opens no key")

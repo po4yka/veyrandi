@@ -25,7 +25,8 @@
             guard record.recordType == replyType, let id = UUID(uuidString: record.recordID.recordName) else {
                 return nil
             }
-            return .init(invitationID: id, sealedKey: record[replyKey] as? Data)
+            return .init(
+                invitationID: id, sealedKey: record[replyKey] as? Data, savedAt: record.modificationDate)
         }
 
         static func deleteReplies(in database: CKDatabase, of book: CKRecordZone.ID) async throws {

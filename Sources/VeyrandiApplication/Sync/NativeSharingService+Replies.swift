@@ -4,6 +4,7 @@ import VeyrandiCore
 extension NativeSharingService {
     @discardableResult
     func reconcileGrants(spaceID: SpaceID, at instant: Date) async throws -> Bool {
+        let known = try await services.keys.epochKeys(spaceID: spaceID)
         guard let kit = try await services.keys.kit(spaceID: spaceID),
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
         else { return false }
@@ -16,13 +17,19 @@ extension NativeSharingService {
         if !review.confirmed.isEmpty || !review.unused.isEmpty {
             try await updateDirectory(spaceID) { try await settle(review, in: &$0, kit: kit) }
         }
-        if !review.retired.isEmpty { try await rotate(spaceID: spaceID, removing: review.retired, at: instant) }
+        let epochs = opened(directory.epochs, with: kit)
+        let damaged = epochs.count < directory.epochs.count || known.keys.contains { directory.epochs[$0] == nil }
+        if !review.departed.isEmpty || !review.ended.isEmpty || (damaged && (review.provesKit || !epochs.isEmpty)) {
+            try await rotate(spaceID: spaceID, removing: review.departed, ending: review.ended, at: instant)
+        }
         await closeSettledReplies(replies, spaceID: spaceID)
         return true
     }
 
     private struct Review {
-        var retired: Set<UUID> = []
+        var provesKit = false
+        var departed: Set<UUID> = []
+        var ended: Set<UUID> = []
         var unused: Set<UUID> = []
         var confirmed: [UUID: Data] = [:]
         var lapsed: Set<String> = []
@@ -34,18 +41,20 @@ extension NativeSharingService {
     ) -> Review {
         var review = Review()
         for (id, grant) in grants {
-            guard let owner = openOwnerPart(grant, id: id, kit: kit),
-                let person = people.first(where: { $0.id == owner.participantID })
-            else {
-                review.retired.insert(id)
+            guard let owner = openOwnerPart(grant, id: id, kit: kit) else { continue }
+            review.provesKit = true
+            guard let person = people.first(where: { $0.id == owner.participantID }) else {
+                review.departed.insert(id)
                 continue
             }
             guard case .link(let code) = owner.recipient else { continue }
-            let reply = person.accepted ? replies.first { $0.invitationID == id }?.sealedKey : nil
-            if let reply, let key = usableMemberKey(reply, invitationID: id, code: code, kit: kit) {
+            let reply = person.accepted ? replies.first { $0.invitationID == id && $0.sealedKey != nil } : nil
+            if let sealed = reply?.sealedKey, reply?.savedAt ?? instant < owner.expiry,
+                let key = usableMemberKey(sealed, invitationID: id, code: code, kit: kit)
+            {
                 review.confirmed[id] = key
             } else if person.accepted, reply != nil || instant >= owner.expiry {
-                review.retired.insert(id)
+                review.ended.insert(id)
             } else if instant >= owner.expiry {
                 review.unused.insert(id)
                 review.lapsed.insert(person.id)

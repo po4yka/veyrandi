@@ -87,7 +87,11 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         let participantID: String
         var accepted = false
         var sealedKey: Data?
+        var savedAt: Date?
     }
+
+    private var clock: Date?
+    func setClock(_ instant: Date) { clock = instant }
 
     private var replies: [UUID: Reply] = [:]
     private var replyFailures: [any Error] = []
@@ -111,7 +115,7 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
 
     func replies(spaceID: SpaceID) async throws -> [NativeShareReply] {
         await follow()
-        return replies.map { .init(invitationID: $0.key, sealedKey: $0.value.sealedKey) }
+        return replies.map { .init(invitationID: $0.key, sealedKey: $0.value.sealedKey, savedAt: $0.value.savedAt) }
     }
 
     func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) async throws {
@@ -144,6 +148,7 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         if !sendFailures.isEmpty { throw sendFailures.removeFirst() }
         guard try ownReply(invitationID).sealedKey == nil else { throw NativeSharingError.directoryChanged }
         replies[invitationID]?.sealedKey = sealedKey
+        replies[invitationID]?.savedAt = clock
     }
 
     func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) async throws {

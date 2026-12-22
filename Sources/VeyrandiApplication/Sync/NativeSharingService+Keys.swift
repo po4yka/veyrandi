@@ -17,13 +17,20 @@ extension NativeSharingService {
         }
     }
 
-    func rotate(spaceID: SpaceID, removing removed: Set<UUID>, at instant: Date) async throws {
+    func rotate(
+        spaceID: SpaceID, removing removed: Set<UUID>, ending ended: Set<UUID> = [], at instant: Date
+    ) async throws {
         let generation = try services.access.read(spaceID: spaceID)?.generation
         let kit = try await ownerKit(spaceID)
         let known = try await services.keys.epochKeys(spaceID: spaceID)
         var rotated: (key: NativeSyncKey, epoch: Int)?
         try await updateDirectory(spaceID) { directory in
             for id in removed { directory.grants[id] = nil }
+            for id in ended {
+                guard let grant = directory.grants[id], openOwnerPart(grant, id: id, kit: kit)?.deviceKey == nil
+                else { continue }
+                directory.grants[id] = nil
+            }
             directory.epochs = directory.epochs.filter { epoch, sealed in
                 openedKey(sealed, epoch: epoch, with: kit) != nil
             }
@@ -108,9 +115,9 @@ extension NativeSharingService {
         let spaceID = record.spaceID
         guard let invitation = record.invitationID, var vault = try await services.keys.vault(spaceID: spaceID),
             let member = try vault.memberKey(), let ownerKey = vault.shareOwnerKey,
-            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: sharedZone)
-        else { return false }
-        guard vault.shareInvitation == invitation else { throw NativeSyncError.missingKey }
+            let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: sharedZone),
+            vault.shareInvitation == invitation
+        else { throw NativeSyncError.missingKey }
         let recipient: NativeSyncMemberKey
         let sealed: NativeSyncGrant
         switch directory.grants[invitation]?.access {
@@ -148,7 +155,7 @@ extension NativeSharingService {
         return known.keys.max() ?? 1 == directory.epochs.keys.max() ?? 1
     }
 
-    private func opened(
+    func opened(
         _ records: [Int: NativeSyncKeyRecord], with kit: NativeSyncRecoveryKit
     ) -> [Int: NativeSyncKey] {
         records.reduce(into: [:]) { keys, item in

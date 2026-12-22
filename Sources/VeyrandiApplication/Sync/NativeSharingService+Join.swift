@@ -60,7 +60,8 @@ extension NativeSharingService {
         localBook: Bool
     ) throws {
         if let previous {
-            let completed = previous.invitationID == link.invitationID && held?.shareInvitation == link.invitationID
+            let completed =
+                localBook && previous.invitationID == link.invitationID && held?.shareInvitation == link.invitationID
             guard previous.standing != .active || held == nil || (previous.isMember && !completed) else {
                 throw NativeSharingError.alreadyJoined
             }
@@ -85,15 +86,16 @@ extension NativeSharingService {
         _ keys: [Int: NativeSyncKey], link: NativeSharingInvitationLink, previous: NativeSharedZone?,
         sharedZone: NativeSharedZone
     ) async throws {
+        let state = try await services.state.read(spaceID: link.spaceID)
+        if state == nil || (previous != nil && previous != sharedZone) {
+            try await services.state.save(state?.restarted(salt: nil) ?? .init(), spaceID: link.spaceID)
+        }
         var vault = try await services.keys.vault(spaceID: link.spaceID) ?? NativeSyncVault(spaceID: link.spaceID)
         if try await services.keys.grantKey(spaceID: link.spaceID) == nil {
             try await services.keys.saveGrantKey(try services.crypto.newGrantKey(), spaceID: link.spaceID)
         }
         vault.enterShared(keys, from: link, member: try services.crypto.newMemberKey())
         try await services.keys.write(vault)
-        let state = try await services.state.read(spaceID: link.spaceID)
-        if state != nil, previous == nil || previous == sharedZone { return }
-        try await services.state.save(state?.restarted(salt: nil) ?? .init(), spaceID: link.spaceID)
     }
 
     func rollbackJoin(
@@ -109,6 +111,7 @@ extension NativeSharingService {
             if let previous {
                 try services.access.save(previous)
             } else {
+                try await services.state.remove(spaceID: link.spaceID, deletingBook: false)
                 try services.access.remove(spaceID: link.spaceID)
             }
         } catch {

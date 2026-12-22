@@ -105,9 +105,9 @@
                 !Authority.isReply(
                     ids.share, invitationID: invitation, sharedZone: .init(owner: "other", name: book.zoneName)))
             let record = CKRecord(recordType: Authority.replyType, recordID: ids.root)
-            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: nil))
+            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: nil, savedAt: nil))
             record["sealedKey"] = Data([1])
-            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: Data([1])))
+            #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: Data([1]), savedAt: nil))
             #expect(Authority.reply(CKRecord(recordType: "Other", recordID: ids.root)) == nil)
             #expect(Authority.reply(CKShare(rootRecord: record, shareID: ids.share)) == nil)
         }
