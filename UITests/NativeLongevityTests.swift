@@ -135,30 +135,75 @@ final class NativeLongevityTests: XCTestCase {
         attach("Sources and method in Russian", app: app)
     }
 
-    func testSkipTheFirstLaunchOffer() {
-        let launch = arguments(["-native-test-life-offer"])
-        let app = launchShell(launch)
-        let skip = app.buttons["native.longevity.offer.skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: shellTimeout), "The first launch must offer the profile.")
-        XCTAssertFalse(app.switches.firstMatch.exists, "The offer asks for no optional input.")
-        attach("First-launch offer", app: app)
-        skip.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        openLongevity(in: app)
-        XCTAssertFalse(element("native.longevity.median", in: app).exists, "Skip saves no profile.")
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.longevity.offer.skip"].exists, "The offer shows once.")
+    private let offerWithRate = ["-native-test-life-offer", "-native-test-pay-rate", "20", "EUR"]
+
+    @discardableResult private func turnOnTime(in app: XCUIApplication) -> XCUIElement {
+        let time = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.longevity.offer.skip"].exists, "The launch offers no profile.")
+        time.tap()
+        return time
     }
 
-    func testAcceptTheFirstLaunchOffer() {
+    func testSkipTheOfferOfTheTimeUnit() {
+        let launch = arguments(offerWithRate)
+        let app = launchShell(launch)
+        let time = turnOnTime(in: app)
+        let skip = app.buttons["native.longevity.offer.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: shellTimeout), "The first use of Time must offer the profile.")
+        XCTAssertFalse(app.switches.firstMatch.exists, "The offer asks for no optional input.")
+        attach("Profile offer of the Time unit", app: app)
+        skip.tap()
+        XCTAssertTrue(skip.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.isSelected, "Skip keeps the Time unit.")
+        attach("Time unit after Skip", app: app)
+        let money = app.buttons["shell.unitSwitch.money"]
+        money.tap()
+        XCTAssertTrue(money.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        turnOnTime(in: app)
+        XCTAssertTrue(time.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        XCTAssertFalse(skip.waitForExistence(timeout: 2), "The offer shows once.")
+        openLongevity(in: app)
+        XCTAssertFalse(element("native.longevity.median", in: app).exists, "Skip saves no profile.")
+    }
+
+    func testASwipeAnswersTheOffer() {
+        let app = launchShell(arguments(offerWithRate))
+        let time = turnOnTime(in: app)
+        let skip = app.buttons["native.longevity.offer.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: shellTimeout))
+        let bar = app.navigationBars.containing(.button, identifier: "native.longevity.offer.skip").firstMatch
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(skip.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.isSelected)
+        app.buttons["shell.unitSwitch.money"].tap()
+        time.tap()
+        XCTAssertTrue(time.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
+        XCTAssertFalse(skip.waitForExistence(timeout: 2), "The offer shows once.")
+    }
+
+    func testAcceptTheOfferAfterTheFirstEarningBasis() {
         let app = launchShell(arguments(["-native-test-life-offer"]))
+        let time = turnOnTime(in: app)
+        let rate = app.textFields["native.earningBasis.rate"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.unitSwitch.basis.close"].tap()
+        XCTAssertTrue(rate.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(
+            app.buttons["native.longevity.offer.skip"].waitForExistence(timeout: 2), "No basis gives no offer.")
+        XCTAssertTrue(app.buttons["shell.unitSwitch.money"].isSelected)
+        time.tap()
+        lifeType("20", into: rate, in: app)
+        app.buttons["native.earningBasis.save"].tap()
         let field = app.textFields["native.longevity.birthYear"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout), "The saved basis turns on Time and its offer.")
         field.tap()
         field.typeText("1990")
         app.buttons["native.longevity.offer.save"].tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(field.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.isSelected)
         openLongevity(in: app)
         XCTAssertTrue(element("native.longevity.median", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(element("native.longevity.count", in: app).exists)
@@ -391,10 +436,11 @@ final class NativeLongevityTests: XCTestCase {
     }
 
     func testTheOfferAndTheRussianProfilePassTheAuditAtTheLargestTextSize() throws {
-        let offer = launchShell(arguments(["-native-test-life-offer"] + ShellLaunch.largestText))
+        let offer = launchShell(arguments(offerWithRate + ShellLaunch.largestText))
+        turnOnTime(in: offer)
         XCTAssertTrue(offer.buttons["native.longevity.offer.skip"].waitForExistence(timeout: shellTimeout))
         try offer.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
-        attach("First-launch offer at the largest text size", app: offer)
+        attach("Profile offer at the largest text size", app: offer)
         offer.terminate()
         let app = launchShell(
             arguments(

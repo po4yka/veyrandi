@@ -179,6 +179,8 @@ public struct NativeLongevityModel: Sendable {
         write(next)
     }
 
+    public var offersProfile: Bool { storage != .unavailable && profile == nil && !record.offerAnswered }
+
     public mutating func answerOffer() {
         var next = record
         next.offerAnswered = true
