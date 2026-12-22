@@ -1,4 +1,4 @@
-public enum PlanKind: String, Hashable, Sendable { case purchase, event, relocation, repair, other }
+public enum PlanKind: String, Hashable, Sendable { case purchase, relocation, repair, other }
 public enum PlanStatus: String, Hashable, Sendable { case intended, active, fulfilled, completed, cancelled, archived }
 
 public struct PlanDefinition: Hashable, Sendable {

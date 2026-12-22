@@ -36,7 +36,7 @@
             let fields = entry.purchase
             func text(_ value: Money?) -> String { value.map { NativePlanText.input($0, locale: locale) } ?? "" }
             _name = State(initialValue: plan?.name ?? "")
-            _kind = State(initialValue: plan?.kind ?? (route.purchase ? .purchase : .event))
+            _kind = State(initialValue: plan?.kind ?? (route.purchase ? .purchase : .other))
             _target = State(initialValue: plan?.targetDate)
             _amount = State(initialValue: text(entry.amount))
             _currency = State(initialValue: entry.currency)

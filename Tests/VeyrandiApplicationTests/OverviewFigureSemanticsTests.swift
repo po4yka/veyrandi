@@ -220,7 +220,7 @@ struct OverviewFigureSemanticsTests {
                 catalog: source.ledger.catalog))
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic trip", kind: .trip, dates: .init(start: fixture.period.start, end: fixture.period.end),
+                name: "Synthetic trip", dates: .init(start: fixture.period.start, end: fixture.period.end),
                 budget: Money("500", currency: .eur)),
             linkedEventIDs: Set([events[0], later, excluded].map(\.id.rawValue)))
         let projection = try NativeOverviewTripProjection.calculate(trip: trip, read: read, today: fixture.today)

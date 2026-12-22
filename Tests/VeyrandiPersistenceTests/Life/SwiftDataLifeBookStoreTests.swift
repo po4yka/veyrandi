@@ -113,7 +113,7 @@ struct SwiftDataLifeBookStoreTests {
             _ = try await reopened.save(book, expectedRevision: 0)
         }
         var invalid = saved
-        invalid.plans[0].kind = .event
+        invalid.plans[0].kind = .other
         await #expect(throws: DomainValidationError.self) {
             _ = try await reopened.save(invalid, expectedRevision: 1)
         }
@@ -280,7 +280,7 @@ struct NativePlanFundingRecoveryTests {
         }
         let writer = try open()
         let plan = NativePlan(
-            name: "Trip", kind: .event, status: .active, estimate: try Money("100", currency: .eur),
+            name: "Trip", kind: .other, status: .active, estimate: try Money("100", currency: .eur),
             createdAt: fixture.instant, updatedAt: fixture.instant)
         let (next, funding) = try await prepare(plan, cancel: cancel, fixture: fixture, writer: writer)
         let failing = try open { if $0 == stage { throw PlanFundingInterruption.stopped } }

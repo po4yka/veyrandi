@@ -31,7 +31,7 @@ struct NativeOverviewContentAvailabilityTests {
     private func trip(extras: NativeTripExtras = .none, budget: String = "500") throws -> NativeOverviewTrip {
         try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic trip", kind: .trip, dates: .init(start: fixture.day, end: fixture.day),
+                name: "Synthetic trip", dates: .init(start: fixture.day, end: fixture.day),
                 budget: eur(budget)),
             extras: extras)
     }

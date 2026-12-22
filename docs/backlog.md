@@ -1097,7 +1097,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 - Every root: Hide amounts or Show amounts first. Outside Personal, More also holds Members and Space settings.
 - Overview: Customize Overview.
 - Transactions: Select, Import statement, Export records, Calendar; Trash.
-- Planning: Month calendar; Edit budget ("Set a budget" when there is none); Add subscription; Plans; New purchase; New expense or event (writers).
+- Planning: Month calendar; Edit budget ("Set a budget" when there is none); Add subscription; Plans; New purchase; New planned expense (writers).
 - Capital: Snapshots, Valuation basis; Add account, Reorder accounts.
 - Analytics: Compare periods, Categories report, Export report (scope "This report").
 

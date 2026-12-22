@@ -27,6 +27,7 @@
         @State private var isCreatingRepeatingPayment = false
         @State private var agenda = NativePlanningAgendaRoutes()
         @State private var planForm: NativePlanFormRoute?
+        @State private var isCreatingTrip = false
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
 
         @Environment(ShellState.self) private var shell
@@ -95,6 +96,7 @@
             .rootChrome(for: .planning)
             .environment(\.planningMenu, menu)
             .sheet(item: $planForm) { NativePlanForm(route: $0, locale: locale) }
+            .sheet(isPresented: $isCreatingTrip) { NativeOverviewTripEditor(original: nil, now: ledger.now()) }
             .onChange(of: ledger.spaceID) { _, _ in
                 notice?.clear()
                 lead = nil
@@ -162,7 +164,8 @@
                     goalEditor = .init(input: input)
                 },
                 purchase: { planForm = .init(original: nil, purchase: true) },
-                expense: { planForm = .init(original: nil, purchase: false) })
+                expense: { planForm = .init(original: nil, purchase: false) },
+                trip: { isCreatingTrip = true })
         }
 
         @ViewBuilder private func budgetLabel(_ plan: BudgetPlan) -> some View {

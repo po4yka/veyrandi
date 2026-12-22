@@ -140,7 +140,7 @@ struct MacSpendingPlans: View {
             }.fixedSize()
             Menu("Create", systemImage: "plus") {
                 Button("Purchase") { editing = .init(life: life, original: nil, kind: .purchase) }
-                Button("Expense") { editing = .init(life: life, original: nil, kind: .event) }
+                Button("Expense") { editing = .init(life: life, original: nil, kind: .other) }
             }.disabled(!ledger.canSave).fixedSize().accessibilityIdentifier("newSpendingPlan")
         }
     }

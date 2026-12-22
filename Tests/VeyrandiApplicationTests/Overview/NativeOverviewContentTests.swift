@@ -34,7 +34,7 @@ struct NativeOverviewContentTests {
         let scope = NativeOverviewScope(ownerID: fixture.principal, spaceID: fixture.space)
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic trip", kind: .trip,
+                name: "Synthetic trip",
                 dates: .init(start: fixture.day.adding(days: 3), end: fixture.day.adding(days: 7)),
                 budget: Money("500", currency: .eur)), linkedEventIDs: [event.id.rawValue])
         try trip.requireValidLinks(in: read, scope: scope)
@@ -57,7 +57,7 @@ struct NativeOverviewContentTests {
         let original = try fixture.transfer()
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic historical trip", kind: .trip,
+                name: "Synthetic historical trip",
                 dates: .init(start: fixture.day, end: fixture.day), budget: Money("500", currency: .eur)),
             linkedEventIDs: [original.id.rawValue])
         let scope = NativeOverviewScope(ownerID: fixture.principal, spaceID: fixture.space)
@@ -98,7 +98,7 @@ struct NativeOverviewContentTests {
         book = try book.applying(fixture.command("linked-restored-transfer", [.event(event)]), at: fixture.instant).book
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic restored trip", kind: .trip,
+                name: "Synthetic restored trip",
                 dates: .init(start: fixture.day, end: fixture.day), budget: Money("100", currency: .eur)),
             linkedEventIDs: [event.id.rawValue, missing], isClosed: true)
         let original = try NativeOverviewState(

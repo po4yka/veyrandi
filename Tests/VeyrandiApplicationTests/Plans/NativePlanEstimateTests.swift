@@ -117,7 +117,7 @@ struct NativePlanEstimateTests {
     }
 
     @Test func replacingATemplateRebuildsTheEntryIncludingUnknownPricesAndFees() throws {
-        let priced = NativePlanTemplate(name: "Trip", kind: .event, estimate: try eur("100"))
+        let priced = NativePlanTemplate(name: "Trip", kind: .other, estimate: try eur("100"))
         let repair = NativePlanTemplate(
             name: "Repair", kind: .repair,
             costs: [.init(name: "Parts", price: nil), .init(name: "Labour", price: try eur("40"))])

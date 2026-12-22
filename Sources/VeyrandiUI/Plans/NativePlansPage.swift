@@ -350,7 +350,7 @@
                     Button {
                         form = .init(original: nil, purchase: false)
                     } label: {
-                        Text.shell("New expense or event")
+                        Text.shell("New planned expense")
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(life?.isSaving != false)

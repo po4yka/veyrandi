@@ -157,7 +157,7 @@ struct PlanningBoundaryTests {
         let first = try PlannedSpending(
             id: firstID, metadata: metadata,
             definition: PlanDefinition(
-                name: "First", kind: .event, parent: ScopedReference(spaceID: metadata.spaceID, id: secondID)))
+                name: "First", kind: .other, parent: ScopedReference(spaceID: metadata.spaceID, id: secondID)))
         let second = try PlannedSpending(
             id: secondID, metadata: metadata,
             definition: PlanDefinition(
@@ -165,7 +165,7 @@ struct PlanningBoundaryTests {
         #expect(throws: DomainValidationError.self) { try PlannedSpending.validateHierarchy([first, second]) }
         #expect(throws: DomainValidationError.self) { try PlannedSpending.validateHierarchy([first]) }
         let root = try PlannedSpending(
-            id: secondID, metadata: metadata, definition: PlanDefinition(name: "Root", kind: .event))
+            id: secondID, metadata: metadata, definition: PlanDefinition(name: "Root", kind: .other))
         try PlannedSpending.validateHierarchy([root, first])
     }
 
@@ -253,7 +253,7 @@ struct PlanningBoundaryTests {
         #expect(throws: DomainValidationError.self) { try SavingsGoal(metadata: metadata, target: foreign) }
         #expect(throws: DomainValidationError.self) {
             try PlannedSpending(
-                metadata: metadata, definition: PlanDefinition(name: "Trip", kind: .event, fundingTarget: foreign))
+                metadata: metadata, definition: PlanDefinition(name: "Trip", kind: .other, fundingTarget: foreign))
         }
     }
 }

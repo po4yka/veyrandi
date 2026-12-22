@@ -5,14 +5,13 @@
     import VeyrandiPresentation
 
     enum NativePlanText {
-        static let expenseKinds: [PlanKind] = [.event, .relocation, .repair, .other]
+        static let expenseKinds: [PlanKind] = [.relocation, .repair, .other]
         static let kinds: [PlanKind] = [.purchase] + expenseKinds
         static let statuses: [NativePlanStatus] = [.draft, .active, .onHold, .completed, .cancelled]
 
         static func kind(_ kind: PlanKind) -> String {
             switch kind {
             case .purchase: "Purchase"
-            case .event: "Event"
             case .relocation: "Relocation"
             case .repair: "Repair"
             case .other: "Other"
