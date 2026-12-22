@@ -29,7 +29,7 @@
         let blocks: [DashboardBlock]
         func read(scope: NativeOverviewScope) async throws -> NativeOverviewState {
             let value = try await original.read(scope: scope)
-            return value.revision == .initial ? try value.replacing(blocks: blocks) : value
+            return value.blocks == NativeOverviewState.defaultBlocks ? try value.replacing(blocks: blocks) : value
         }
         func save(_ value: NativeOverviewState, expectedRevision: Revision) async throws -> NativeOverviewState {
             try await original.save(value, expectedRevision: expectedRevision)

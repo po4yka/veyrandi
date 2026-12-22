@@ -6,8 +6,6 @@
 
     struct NativeAnalyticsWeekCard: View {
         let comparison: NativeAnalyticsWeekComparison
-        @Environment(\.nativeAnalytics) private var analytics
-        @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
@@ -45,15 +43,6 @@
                     }
                 }
                 .accessibilityIdentifier("native.analytics.weekOverWeek")
-                Button {
-                    if let input = analytics?.input { shell.askAbout(.init(weeks: comparison, input: input)) }
-                } label: {
-                    Text.shell("Ask about this")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(analytics?.input == nil)
-                .accessibilityHint(Text.shell("Week over week"))
-                .accessibilityIdentifier("native.analytics.weekOverWeek.ask")
             }
         }
     }
@@ -76,21 +65,9 @@
 
         var body: some View {
             Section {
-                NativeOverviewInsightSection(showsTitle: false, marksNew: true)
+                NativeOverviewInsightSection(inAnalytics: true)
                 if let plan = yearly, plan.hasPlottedCharges || !plan.otherCurrency.isEmpty || !plan.isComplete {
-                    let total = plan.isComplete && plan.otherCurrency.isEmpty ? plan.total : nil
-                    subscriptions(plan, total: total)
-                    if let total, let basis = ledger.financialRead?.basis, let today {
-                        Button {
-                            shell.askAbout(
-                                .init(year: plan.window, basis: basis, cutoff: today, currency: total.currency))
-                        } label: {
-                            Text.shell("Ask about this")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityHint(Text.shell("Subscriptions a year"))
-                        .accessibilityIdentifier("native.analytics.subscriptions.ask")
-                    }
+                    subscriptions(plan, total: plan.isComplete && plan.otherCurrency.isEmpty ? plan.total : nil)
                 }
             } header: {
                 Text.shell("Insights").foregroundStyle(Lumen.secondaryInk)

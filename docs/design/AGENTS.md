@@ -18,6 +18,7 @@ elsewhere in the repository.
 | `chart-recipes.md` | Long chart recipes of section 5. |
 | `overview-visual-foundation.md` | The Lumen foundation: the light, the veil, the surface components, and the Lumen values that are exceptions to sections 2, 9, and 10. It is the one home of those values. |
 | `shader-motion-research.md` | Research of 2026-10-17 for the shader effects of section 10. It is a dated record, not a rule. |
+| `generated-look-research.md` | Research of 2026-12-22 on the AI-generated look. It is a dated record, not a rule; the taste review of the design-review skill owns the checks. |
 | `light-optics-research.md` | Research of 2026-11-28 for the light optics direction of the Lumen foundation. It is a dated record, not a rule. Read it before a shader, Metal, or device motion change of the light or the veil. |
 | `app-icon/` | The app icon documentation. `app-icon/README.md` maps its files by task. Read it before a change to an `App/*.icon` document, to the icon choice, or to an icon drawing. The contract `docs/specs/application-icon.md` owns the required behavior. |
 | `color-tokens.json` | The color token source. Edit values here only; never edit a generated color set by hand. |
