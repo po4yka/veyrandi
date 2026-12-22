@@ -20,6 +20,7 @@
                         } label: {
                             Text.shell("Cancel")
                         }
+                        .frame(minHeight: 44).contentShape(Rectangle())
                         .disabled(busy)
                     }
                 }
