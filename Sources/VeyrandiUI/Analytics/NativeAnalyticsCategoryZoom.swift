@@ -23,7 +23,8 @@
         func body(content: Content) -> some View {
             if let namespace {
                 content.matchedTransitionSource(id: key, in: namespace) {
-                    $0.clipShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
+                    $0.background(Lumen.page)
+                        .clipShape(RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous))
                 }
             } else {
                 content
