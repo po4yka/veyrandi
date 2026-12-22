@@ -1,7 +1,6 @@
 """The parallel Python test command: results, failures, and import errors at the command boundary."""
 import os
 import pathlib
-import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -71,20 +70,30 @@ class PythonTestRunnerTests(unittest.TestCase):
     def test_two_core_host_never_exceeds_two_actual_workers(self):
         self.assert_peak_workers(cpus=2, limit=2)
 
+    def active_and_peak(self, log):
+        active = peak = 0
+        for event in log.read_text():
+            active += 1 if event == "+" else -1
+            peak = max(peak, active)
+        return active, peak
+
     def assert_peak_workers(self, cpus, limit):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)
-            database = root / "workers.sqlite"
-            with sqlite3.connect(database) as connection:
-                connection.execute("CREATE TABLE workers (active INTEGER, peak INTEGER)")
-                connection.execute("INSERT INTO workers VALUES (0, 0)")
+            log = root / "workers.log"
+            log.touch()
             (root / "sitecustomize.py").write_text(f"import os\nos.cpu_count = lambda: {cpus}\n")
             barrier = """
-import os, pathlib, sqlite3, time
+import os, pathlib, time
+
+def record(event):
+    # One appended byte needs no lock, so a slow disk cannot fail a worker.
+    descriptor = os.open(os.environ['RUNNER_WORKER_LOG'], os.O_WRONLY | os.O_APPEND)
+    os.write(descriptor, event)
+    os.close(descriptor)
 
 def start_worker(cls):
-    with sqlite3.connect(os.environ['RUNNER_WORKER_DB'], timeout=10) as connection:
-        connection.execute('UPDATE workers SET active=active+1, peak=max(peak,active+1)')
+    record(b'+')
     release = pathlib.Path(os.environ['RUNNER_WORKER_RELEASE'])
     deadline = time.monotonic() + 30
     while not release.exists():
@@ -92,15 +101,14 @@ def start_worker(cls):
         time.sleep(0.01)
 
 def stop_worker(cls):
-    with sqlite3.connect(os.environ['RUNNER_WORKER_DB'], timeout=10) as connection:
-        connection.execute('UPDATE workers SET active=active-1')
+    record(b'-')
 
 ManyTests.setUpClass = classmethod(start_worker)
 ManyTests.tearDownClass = classmethod(stop_worker)
 """
             (root / "test_workers.py").write_text(self.many(160) + barrier)
             release = root / "release"
-            environment = dict(os.environ, PYTHONPATH=str(root), RUNNER_WORKER_DB=str(database),
+            environment = dict(os.environ, PYTHONPATH=str(root), RUNNER_WORKER_LOG=str(log),
                                RUNNER_WORKER_RELEASE=str(release))
             process = subprocess.Popen([sys.executable, str(RUNNER), folder], env=environment,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -109,17 +117,14 @@ ManyTests.tearDownClass = classmethod(stop_worker)
                 # Hold every worker at the barrier until the limit is reached, then wait a little for an extra one.
                 deadline = time.monotonic() + 20
                 while time.monotonic() < deadline and process.poll() is None and held < limit:
-                    with sqlite3.connect(database) as connection:
-                        held = connection.execute('SELECT peak FROM workers').fetchone()[0]
+                    held = self.active_and_peak(log)[1]
                     time.sleep(0.01)
                 time.sleep(0.5)
-                with sqlite3.connect(database) as connection:
-                    held = connection.execute('SELECT peak FROM workers').fetchone()[0]
+                held = self.active_and_peak(log)[1]
             finally:
                 release.touch()
                 stdout, stderr = process.communicate(timeout=40)
-            with sqlite3.connect(database) as connection:
-                active, peak = connection.execute('SELECT active,peak FROM workers').fetchone()
+            active, peak = self.active_and_peak(log)
             self.assertEqual(process.returncode, 0, stderr)
             self.assertIn("Ran 160 tests", stdout)
             self.assertEqual(active, 0)
