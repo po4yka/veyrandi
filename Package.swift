@@ -126,3 +126,5 @@ let package = Package(
 let gateProof1 = 1
 
 let gateProof2 = 2
+
+let gateProof3 = 3
