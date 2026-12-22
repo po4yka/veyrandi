@@ -162,6 +162,10 @@ text set of [section 2](spec/02-native-foundation-and-identity.md).
   is full size and full ink. The minor units, the decimal separator, and the
   currency symbol are at 0.58 of the size in secondary ink.
 - Card figure: Allo Semibold 28 pt, tabular digits, the same split.
+- Row amount: Allo Semibold 17 pt, tabular digits, with no split. The whole
+  part, the minor units, and the currency symbol have one size and full ink, as in
+  the rows of Planning and Transactions. Only a hero figure and a card figure
+  have small minor units.
 - Labels: SF Pro, `headline` for card titles; `caption` for the scope
   (period, as-of date).
 - All digits are monospaced. A changed value rolls (`numericText`).
@@ -421,10 +425,11 @@ shows it on the device and the owner accepts it.
 ## Widgets
 
 1. **Hero (Cash flow lead).** The crown of the aurora is behind the title.
-   At a standard text size the order is the caption (Difference · period),
+   At a standard text size the order is the caption (Difference and, when the
+   period contains today, the day of the period; the period row above names the
+   period),
    the difference figure, the current, the names of its two ends (Income at
-   the leading end, Spent at the trailing end) with today's day between
-   them, then the summary sentence. At an accessibility text size the order
+   the leading end, Spent at the trailing end), then the summary sentence. At an accessibility text size the order
    is caption, figure, sentence, then the current. The current shows with no
    light when the totals are not complete, the amounts are hidden, or the
    hero loads, so the hero keeps its height. Two `Canvas` layers draw the
@@ -435,8 +440,8 @@ shows it on the device and the owner accepts it.
    edge, so the edge of the hero does not cut its glow. Increase Contrast draws heavier threads
    with no glow. A press and hold on the current shows the exact amounts.
    Tap opens the cash flow detail; the context menu keeps its actions.
-2. **Cash flow charts.** Over time: capsule columns in ink, lit from the
-   top; today has a quiet slot; the selected day is in the tint with a leader
+2. **Cash flow charts.** Over time: thin capsule columns in plain ink
+   ([section 5](spec/05-cash-flow-and-chart-language.md)); today has a quiet slot; the selected day is in the tint with a leader
    to an amount callout above the plot; dotted hairlines mark the weeks;
    future days are ghost stubs. The day parts are under the scrubber, so the
    readout, the plot, and the scrubber keep their places during a scrub.
@@ -584,7 +589,7 @@ of Planning; it uses the ink of the chart); `LumenHem`, `LumenHemScene`, `LumenH
 hem of the net worth history); `LumenChartCallout` (charts); `LumenTileColumns`,
 `LumenTileRanks`, `LumenTileGoal`, `LumenTileTrendLine`, `LumenTileDelta`,
 `LumenTilePressStyle` (tiles); `LumenAccountRow`, `LumenAccountMonogram`,
-`LumenRowPressStyle`, `LumenDueChip`, `LumenColumnLight` (Accounts and
+`LumenRowPressStyle`, `LumenDueChip` (Accounts and
 Upcoming); `LumenCategoryStrip`, `LumenCategoryBar` (Categories);
 `LumenSpectrum`, `LumenSpectrumPart`, `LumenSpectrumLayout`,
 `LumenSpectrumShares` (the spectrum, the hero mark of the Analytics root; it

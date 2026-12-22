@@ -171,6 +171,10 @@ final class NativeOverviewTests: XCTestCase {
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Overview loaded English")
+        XCTAssertEqual(app.buttons["summary.difference"].value as? String, "Day 24 of 30")
+        XCTAssertTrue(app.buttons["native.overview.left"].exists)
+        XCTAssertFalse(
+            app.shellElement("native.overview.month.change").exists, "The previous month has no expense to compare.")
         let slider = app.sliders["native.overview.daySelection"]
         reveal(slider, in: app)
         slider.adjust(toNormalizedSliderPosition: 1)

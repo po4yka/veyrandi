@@ -88,13 +88,14 @@ public struct LumenMoneyText: View {
     let signed: Bool
     let estimated: Bool
     let time: (shown: String, spoken: String)?
+    let ink: Color
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         money: Money?, currency: Currency? = nil, size: Size = .card, signed: Bool = false, estimated: Bool = false,
-        time: (shown: String, spoken: String)? = nil
+        time: (shown: String, spoken: String)? = nil, ink: Color = .primary
     ) {
         self.money = money
         self.currency = currency
@@ -102,6 +103,7 @@ public struct LumenMoneyText: View {
         self.signed = signed
         self.estimated = estimated
         self.time = time
+        self.ink = ink
     }
 
     public var body: some View {
@@ -143,7 +145,8 @@ public struct LumenMoneyText: View {
 
     private var minorFont: Font {
         let (points, style, _) = pointSize
-        return Lumen.figureFont((points * Lumen.minorScale).rounded(), weight: .medium, relativeTo: style)
+        let scale = size == .row ? 1 : Lumen.minorScale
+        return Lumen.figureFont((points * scale).rounded(), weight: .medium, relativeTo: style)
     }
 
     private func timeParts(_ shown: String) -> AttributedString {
@@ -156,8 +159,9 @@ public struct LumenMoneyText: View {
     private func styled(_ parts: AttributedString) -> AttributedString {
         var runs = parts
         for (role, range) in parts.runs[LumenFigureRoleAttribute.self] {
-            runs[range].font = role == .whole ? wholeFont : minorFont
-            runs[range].foregroundColor = role == .whole ? Color.primary : Lumen.secondaryInk
+            let full = role == .whole || size == .row
+            runs[range].font = full ? wholeFont : minorFont
+            runs[range].foregroundColor = full ? ink : Lumen.secondaryInk
             runs[range].tracking = role == .whole && size == .hero ? -1.6 : 0
         }
         if let sign = runs.characters.firstIndex(where: { $0 == "+" || $0 == "\u{2212}" }) {
