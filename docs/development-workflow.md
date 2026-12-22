@@ -85,3 +85,5 @@ Report a remote CI pass, signed device build, or App Store publication only afte
 ## Checks
 
 [Rules and their checks](rules.md) maps the rules of this document to these checks: [`no-html-design`](rules.md#repository-rules), [`tools/check-specs.py`](../tools/check-specs.py), and the commit-msg hook ([`spec_impact.py`](../tools/git-hooks/spec_impact.py)).
+
+Gate proof 1.
