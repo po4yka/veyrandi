@@ -1490,3 +1490,5 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 - Do a privacy review of the system search index before the switch ships.
 
 Gate proof 1.
+
+Gate proof 2.
