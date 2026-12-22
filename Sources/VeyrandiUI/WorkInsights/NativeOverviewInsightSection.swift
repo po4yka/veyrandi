@@ -21,12 +21,11 @@
         private var buttonShape: ButtonBorderShape {
             textSize.isAccessibilitySize ? .roundedRectangle(radius: Lumen.innerRadius) : .capsule
         }
-        var showsTitle = true
-        var marksNew = false
+        var inAnalytics = false
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                if showsTitle {
+                if !inAnalytics {
                     Text.shell("Insight").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                 }
                 if content?.value?.workInsight != nil {
@@ -68,7 +67,7 @@
                                 }
                             }
                             .fixedSize(horizontal: false, vertical: true)
-                            if marksNew { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
+                            if inAnalytics { NativeInsightNewMark(.work, spaceID: ledger.spaceID.rawValue) }
                         }
                         .font(Font.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk)
@@ -82,8 +81,10 @@
                 .buttonStyle(.lumenPress)
                 .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.overview.insight.open")
-                Divider().padding(.top, 16)
-                askButton(state)
+                if !inAnalytics {
+                    Divider().padding(.top, 16)
+                    askButton(state)
+                }
             }
         }
 
@@ -107,7 +108,7 @@
         }
 
         private func askButton(_ state: NativeWorkComparisonState) -> some View {
-            let scope = workScope(state)
+            let scope = state.askScope(ledger: ledger, referenceDate: referenceDate)
             return Button {
                 if let scope { shell.askAbout(scope) }
             } label: {
@@ -121,14 +122,6 @@
             .disabled(scope == nil)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
-        }
-
-        private func workScope(_ state: NativeWorkComparisonState) -> ShellAIScopeRequest? {
-            guard let resolved = state.resolved, let result = state.result,
-                let work = NativeWorkAnalysis(resolved: resolved, result: result),
-                let basis = ledger.financialRead?.basis, let today = ledger.financialDay(referenceDate)
-            else { return nil }
-            return .init(work: work, period: resolved.inputs.period, basis: basis, cutoff: today)
         }
     }
 

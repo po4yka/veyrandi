@@ -32,7 +32,15 @@
             LumenList {
                 if let value = content?.value {
                     let state = state
-                    Section { NativeOverviewWorkValues(state: state, sentence: true) }
+                    Section {
+                        NativeOverviewWorkValues(state: state, sentence: true)
+                        if routeRoot == .analytics,
+                            let scope = state.askScope(ledger: ledger, referenceDate: referenceDate)
+                        {
+                            NativeAskAboutButton(scope: scope, subject: "Work equivalent")
+                                .accessibilityIdentifier("native.analytics.insight.ask")
+                        }
+                    }
                     if let gap = state.gap { setup(gap) }
                     if let resolved = state.resolved { basis(resolved) }
                     Section {

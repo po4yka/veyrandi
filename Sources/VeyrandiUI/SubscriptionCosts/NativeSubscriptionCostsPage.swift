@@ -26,7 +26,7 @@
                 switch state {
                 case .loaded(let data):
                     NativeSubscriptionCostsContent(
-                        data: data, scope: .init(root: root, spaceID: ledger.spaceID.rawValue))
+                        data: data, scope: .init(root: root, spaceID: ledger.spaceID.rawValue), ask: ask(data))
                 case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .unavailable:
                     List {
@@ -44,6 +44,14 @@
             .navigationTitle(Text.shell("Subscription costs"))
             .toolbarTitleDisplayMode(.inline)
             .task(id: request?.key) { await load() }
+        }
+
+        private func ask(_ data: NativeSubscriptionCostsData) -> ShellAIScopeRequest? {
+            let plan = data.plan
+            guard root == .analytics, plan.isComplete, plan.hasPlottedCharges, plan.otherCurrency.isEmpty,
+                let currency = plan.total?.currency, let basis = ledger.financialRead?.basis
+            else { return nil }
+            return .init(year: plan.window, basis: basis, cutoff: data.today, currency: currency)
         }
 
         private func load() async {
@@ -116,6 +124,7 @@
     struct NativeSubscriptionCostsContent: View {
         let data: NativeSubscriptionCostsData
         let scope: NativeSubscriptionCostsScope
+        var ask: ShellAIScopeRequest?
         @State private var mode: NativeSubscriptionPlanMode
         @State private var month: String?
         @State private var subscription: String?
@@ -129,11 +138,12 @@
         private var plan: NativeSubscriptionPlan { data.plan }
 
         init(
-            data: NativeSubscriptionCostsData, scope: NativeSubscriptionCostsScope,
+            data: NativeSubscriptionCostsData, scope: NativeSubscriptionCostsScope, ask: ShellAIScopeRequest? = nil,
             mode: NativeSubscriptionPlanMode = .month, month: String? = nil, subscription: String? = nil
         ) {
             self.data = data
             self.scope = scope
+            self.ask = ask
             _mode = State(initialValue: mode)
             _month = State(initialValue: month)
             _subscription = State(initialValue: subscription)
@@ -219,6 +229,10 @@
                         .padding(.horizontal, Self.inset)
                 } else if plan.hasPlottedCharges {
                     chart
+                }
+                if let ask {
+                    NativeAskAboutButton(scope: ask, subject: "Subscriptions a year").padding(.horizontal, Self.inset)
+                        .accessibilityIdentifier("native.analytics.subscriptions.ask")
                 }
             }
         }

@@ -4,7 +4,8 @@ import XCTest
 final class NativeAskFromCardsTests: XCTestCase {
     private func launch() -> XCUIApplication {
         launchShell(
-            ShellLaunch.english + ShellLaunch.fullOverview + [
+            ShellLaunch.english + [
+                "-native-test-overview-blocks", "insights",
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-analysis", "ready",
             ])
     }
@@ -100,19 +101,45 @@ final class NativeAskFromCardsTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.analysis.send"].isEnabled)
     }
 
-    func testTheWeekCardAsksAboutItsWeeks() {
+    private func openFromRoot(_ identifier: String, in app: XCUIApplication) {
+        let card = app.buttons[identifier]
+        show(card, in: app)
+        XCTAssertFalse(app.buttons["Ask about this"].exists, "The toolbar has the only Ask action of the root.")
+        XCTAssertTrue(shellContextItem(.analytics, in: app).exists)
+        card.tap()
+    }
+
+    func testAnalyticsReportsAskAboutTheirPeriods() {
         let app = launch()
         selectShellRoot(.analytics, in: app)
+        openFromRoot("native.analytics.weekOverWeek", in: app)
         let ask = app.buttons["native.analytics.weekOverWeek.ask"]
         show(ask, in: app)
+        attachCardScreen("Week comparison", app: app)
         ask.tap()
         let scope = askScope(app)
         XCTAssertTrue(scope.label.contains("Week over week"), "The week card keeps its weeks: \(scope.label)")
         XCTAssertEqual(scope.label.components(separatedBy: "2026").count, 3, scope.label)
         XCTAssertTrue(scope.label.contains("Accounts:"), scope.label)
         app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(ask.waitForExistence(timeout: shellTimeout), "Back returns to the report.")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        openFromRoot("native.overview.insight.open", in: app)
+        let work = app.buttons["native.analytics.insight.ask"]
+        show(work, in: app)
+        attachCardScreen("Work equivalent", app: app)
+        work.tap()
+        let comparison = askScope(app).label
+        XCTAssertTrue(comparison.contains("Work equivalent"), comparison)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(work.waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+
+        openFromRoot("native.analytics.subscriptions", in: app)
         let yearly = app.buttons["native.analytics.subscriptions.ask"]
         show(yearly, in: app)
+        attachCardScreen("Subscription costs", app: app)
         yearly.tap()
         let forecast = askScope(app).label
         XCTAssertTrue(forecast.contains("Next 12 months"), forecast)

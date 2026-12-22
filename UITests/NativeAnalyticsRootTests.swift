@@ -79,7 +79,6 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(category.label, "Groceries")
         XCTAssertFalse(app.shellElement("native.analytics.subscriptions").exists)
-        XCTAssertFalse(app.shellElement("native.analytics.subscriptions.ask").exists)
         XCTAssertFalse(app.shellElement("native.analytics.missingRates").exists)
         XCTAssertFalse(app.shellElement("native.analytics.spectrum.caption").exists)
         XCTAssertFalse(app.shellElement("native.analytics.spectrum").exists)

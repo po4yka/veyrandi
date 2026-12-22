@@ -47,6 +47,14 @@
             }
         }
 
+        @MainActor
+        func askScope(ledger: NativeLedgerSession, referenceDate: Date?) -> ShellAIScopeRequest? {
+            guard let resolved, let result, let work = NativeWorkAnalysis(resolved: resolved, result: result),
+                let basis = ledger.financialRead?.basis, let today = ledger.financialDay(referenceDate)
+            else { return nil }
+            return .init(work: work, period: resolved.inputs.period, basis: basis, cutoff: today)
+        }
+
         static func text(_ gap: NativeWorkGap) -> LocalizedStringKey {
             switch gap {
             case .cost: "Choose a cost"
