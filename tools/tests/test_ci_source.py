@@ -213,6 +213,13 @@ class SourceRangeTests(unittest.TestCase):
             self.assertNotEqual(edited, cold)
             # A source edit keeps the toolchain prefix, so the older build is restored and updated.
             self.assertEqual(edited.rsplit("-", 1)[0], cold.rsplit("-", 1)[0])
+            graph["targets"][0]["sources"] = ["Added.swift", "Example.swift"]
+            (target / "Added.swift").write_text("let added = 1")
+            self.commit("add source")
+            added = ci.package_key()
+            self.assertNotEqual(added, edited)
+            self.assertEqual(added.rsplit("-", 1)[0], cold.rsplit("-", 1)[0])
+            edited = added
             test.unlink()
             self.commit("remove test")
             self.assertNotEqual(ci.package_key(), edited)
