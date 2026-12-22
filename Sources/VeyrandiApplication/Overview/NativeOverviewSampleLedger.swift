@@ -46,6 +46,10 @@ struct NativeOverviewSampleLedger {
     func date(_ month: Int, _ day: Int) throws -> FinancialDate {
         try .init(year: 2026, month: month, day: day)
     }
+    func recordedAt(_ date: FinancialDate) -> Date {
+        let monthsBack = [7: 55, 8: 24][date.month] ?? 0
+        return dataset.referenceInstant.addingTimeInterval(Double(-monthsBack) * 86400)
+    }
     func goalSource() throws -> NativeGoalSource {
         let target = try FundingTarget(
             id: .init(id(70)), metadata: metadata, name: dataset.name("Emergency fund"),
@@ -66,7 +70,7 @@ struct NativeOverviewSampleLedger {
         operations.append(
             .opening(
                 try .init(
-                    id: .init(id(6)), metadata: metadata, unit: everydayUnit, amount: Money("1123.22", currency: .eur),
+                    id: .init(id(6)), metadata: metadata, unit: everydayUnit, amount: Money("738", currency: .eur),
                     date: date(4, 1))))
         operations += try transactionOperations()
         let source = try goalSource()

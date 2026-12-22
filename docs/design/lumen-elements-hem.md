@@ -353,7 +353,7 @@ The hem is production code from the change `build-hem-on-capital-lead`. The lab 
 
 The [integration record](lumen-elements-integration.md#6-gates-for-each-element) has the gates. The evidence of gates 1, 2, 3, 6, and 8 is in the change `build-hem-on-capital-lead` (Git history). Gates 4, 5, and 7 need the device and are open.
 
-For the device trace: the hem shows only with three or more complete month ends, and the example book (`-native-test-demo`) has two, so it shows the two-point comparison. Launch the app with a new store and a prepared book that has an account opened 220 days before today (`-native-test-store <UUID> -native-test-book <JSON>`; `NativeCapitalHemTests` has such a book, and [testing](../testing.md) describes the prepared books). Open the Capital root and keep the lead on screen. The hem loop is the only hero loop of that root. The states to see are the loop at rest, a change of range between "3 months" and "All", a tap, a press with a drag across the mark, and the scroll hand-off.
+For the device trace: the hem shows only with three or more complete month ends. The example book (`-native-test-demo`) has six, from March to August. To set other values, launch the app with a new store and a prepared book that has an account opened 220 days before today (`-native-test-store <UUID> -native-test-book <JSON>`; `NativeCapitalHemTests` has such a book, and [testing](../testing.md) describes the prepared books). Open the Capital root and keep the lead on screen. The hem loop is the only hero loop of that root. The states to see are the loop at rest, a change of range between "3 months" and "All", a tap, a press with a drag across the mark, and the scroll hand-off.
 
 ## Evidence
 
