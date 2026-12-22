@@ -642,6 +642,7 @@ private extension NativeOverviewTests {
 
     func saveOverviewEditor(_ saveID: String, editor: String, in app: XCUIApplication) async {
         let save = app.buttons[saveID]
+        if !save.waitForExistence(timeout: 2) { revealOverviewEditor(save, editor: editor, in: app) }
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         let dismissed = app.shellElement(editor).waitForNonExistence(timeout: shellTimeout)
