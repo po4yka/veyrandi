@@ -70,7 +70,7 @@ final class NativeSectionSheetTests: XCTestCase {
     }
 
     func testTripBalancesFollowTheDisplayUnitAndHide() async {
-        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?).*")
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|work days?).*")
         var app = await trip(unit: "time")
         addMembers(in: app)
         var net = app.staticTexts["native.overview.trip.net.0"]

@@ -132,7 +132,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         await addPrice(in: app)
         let value = app.shellElement("native.investment.currentValue")
         for _ in 0..<4 { guard !value.exists else { break }; app.swipeDown() }
-        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?|h|d)\\b.*")
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|(work )?days?|h|d|wd)\\b.*")
         for (id, money) in [
             ("native.investment.currentValue", "€100.00"), ("native.investment.currentCost", "€100.00"),
             ("native.investment.selectedPrice", "€20.00"),
