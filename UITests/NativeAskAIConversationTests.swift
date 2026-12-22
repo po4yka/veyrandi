@@ -179,7 +179,7 @@ extension NativeEntryTests {
         let sentence = sentences(app).firstMatch
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(sentence.label.contains("€") || sentence.label.contains("euro"), sentence.label)
-        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?)\\b.*")
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|(work )?days?)\\b.*")
         XCTAssertFalse(lifeTime.evaluate(with: sentence), sentence.label)
     }
 

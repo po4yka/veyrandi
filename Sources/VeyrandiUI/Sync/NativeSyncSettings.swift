@@ -18,7 +18,10 @@
             LumenList {
                 if let failure = session.failure {
                     Section {
-                        Text.shell(Self.message(failure))
+                        Text.shell(
+                            isMember && failure == .missingKey
+                                ? "This device has no key for the book. Ask the owner for a new invitation."
+                                : Self.message(failure))
                         if case .relatedConflict(let conflict) = failure { resolution(for: conflict) }
                     }
                     .accessibilityIdentifier("native.sync.failure")

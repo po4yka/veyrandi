@@ -46,14 +46,15 @@
         private static func contactFailure(_ failure: NativeSharingError) -> LocalizedStringKey {
             switch failure {
             case .contactNotFound: "iCloud found no account for this email or phone number."
-            case .alreadyOnShare: "This person is already on this space. Change their role on the Members page."
+            case .alreadyOnShare:
+                "This person is already on this space. Tap their name to change the role or add a device."
             default: "Enter an email address or a phone number."
             }
         }
 
         private static func invitationFailure(_ failure: NativeSharingError) -> LocalizedStringKey {
             switch failure {
-            case .invalidLink: "This is not a Veyrandi invitation link."
+            case .invalidLink: "This is not a Veyrandi invitation."
             case .expired: "This invitation has expired."
             case .revoked: "This invitation is no longer available."
             case .alreadyJoined: "You already joined this space."
@@ -73,6 +74,7 @@
         private var role: NativeSpaceRole { session.access?.role ?? .owner }
         private var isOwner: Bool { session.access?.isMember != true }
         private var isActive: Bool { session.access?.standing != .removed && session.access?.standing != .left }
+        private var needsKey: Bool { sync?.failure == .missingKey }
 
         var body: some View {
             LumenList {
@@ -101,7 +103,7 @@
                     }
                 }
                 if isOwner { invitations }
-                if isOwner || !isActive { join }
+                if isOwner || !isActive || needsKey { join }
                 if session.access?.isMember == true, isActive { leave }
                 if let failure = session.failure {
                     Section { Text.shell(NativeSharingText.failure(failure)) }
@@ -115,7 +117,7 @@
                 isPresented: $inviting, onDismiss: { session.clearCreatedLink() },
                 content: { NativeInviteSheet(session: session) }
             )
-            .sheet(isPresented: $joining) { NativeJoinSheet(session: session, initial: "") }
+            .sheet(isPresented: $joining) { NativeJoinSheet(session: session) }
             .confirmationDialog(
                 Text.shell("Revoke this invitation?"), isPresented: revokeShown, titleVisibility: .visible,
                 presenting: revoking
@@ -126,7 +128,7 @@
                     Text.shell("Revoke")
                 }
             } message: { _ in
-                Text.shell("The link stops working. This person gets no access.")
+                Text.shell("The invitation stops working.")
             }
             .confirmationDialog(
                 Text.shell("Leave this space?"), isPresented: $confirmingLeave, titleVisibility: .visible
@@ -160,6 +162,7 @@
                 Text.shell(NativeSharingText.role(member.role)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 if let name = member.name { Text(verbatim: name) } else { Text.shell("Member") }
+                if session.overview.needsInvitation.contains(member.id) { Text.shell("Needs a new invitation") }
             }
         }
 
@@ -250,6 +253,7 @@
                         .disabled(session.busy)
                     }
                 }
+                invitation
                 Section {
                     Button(role: .destructive) {
                         confirmingRemove = true
@@ -260,6 +264,7 @@
                 if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
             }
             .navigationTitle(member.name.map { Text(verbatim: $0) } ?? Text.shell("Member"))
+            .onDisappear { session.clearCreatedLink() }
             .confirmationDialog(
                 Text.shell("Remove this person?"), isPresented: $confirmingRemove, titleVisibility: .visible
             ) {
@@ -272,6 +277,26 @@
                 }
             } message: {
                 Text.shell("New records stop reaching this person. The copy that they already have stays with them.")
+            }
+        }
+
+        @ViewBuilder private var invitation: some View {
+            if let link = session.createdLink(for: member.id) {
+                NativeCreatedInvitation(session: session, link: link)
+            } else {
+                Section {
+                    Button {
+                        Task { await session.inviteDevice(of: member) }
+                    } label: {
+                        Text.shell("Invite another device")
+                    }
+                    .disabled(session.busy)
+                    .accessibilityIdentifier("native.members.inviteDevice")
+                } footer: {
+                    if session.overview.needsInvitation.contains(member.id) {
+                        Text.shell("The device of this person has no key. It needs a new invitation.")
+                    }
+                }
             }
         }
     }

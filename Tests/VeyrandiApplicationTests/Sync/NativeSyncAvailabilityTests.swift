@@ -93,6 +93,19 @@ struct UnusedCrypto: NativeSyncCrypto {
         throw UnavailableSyncPart()
     }
     func newGrantKey() throws -> NativeSyncGrantKey { throw UnavailableSyncPart() }
+    func memberProofKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey { throw UnavailableSyncPart() }
+    func invitationKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncMemberKey { throw UnavailableSyncPart() }
+    func newMemberKey() throws -> NativeSyncMemberKey { throw UnavailableSyncPart() }
+    func shareOwnerKey(of kit: NativeSyncRecoveryKit) throws -> Data { throw UnavailableSyncPart() }
+
+    func sealKeys(
+        _ keys: [Int: NativeSyncKey], to member: Data, invitationID: UUID, signedBy kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncGrant { throw UnavailableSyncPart() }
+
+    func openKeys(
+        _ grant: NativeSyncGrant, with member: NativeSyncMemberKey, invitationID: UUID, ownerKey: Data,
+        spaceID: SpaceID
+    ) throws -> [Int: NativeSyncKey] { throw UnavailableSyncPart() }
 
     func sealGrant(_ kit: NativeSyncRecoveryKit, to recipient: Data, salt: Data) throws -> NativeSyncGrant {
         throw UnavailableSyncPart()

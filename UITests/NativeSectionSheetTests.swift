@@ -70,7 +70,7 @@ final class NativeSectionSheetTests: XCTestCase {
     }
 
     func testTripBalancesFollowTheDisplayUnitAndHide() async {
-        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|days?).*")
+        let lifeTime = NSPredicate(format: "label MATCHES %@", ".*[0-9] (minutes?|hours?|work days?).*")
         var app = await trip(unit: "time")
         addMembers(in: app)
         var net = app.staticTexts["native.overview.trip.net.0"]
@@ -144,7 +144,8 @@ final class NativeSectionSheetTests: XCTestCase {
     private func trip(unit: String? = nil, hidden: Bool = false) async -> XCUIApplication {
         let rate = unit == nil ? [] : ["-native-test-pay-rate", "20", "EUR"]
         let app = launchShell(
-            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + rate)
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + rate)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         if let unit {
             let control = app.buttons["shell.unitSwitch.\(unit)"]

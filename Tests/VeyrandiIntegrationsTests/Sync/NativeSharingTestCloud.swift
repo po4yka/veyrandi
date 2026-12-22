@@ -29,11 +29,14 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         guard let salt = await zone.key?.salt, salt != shareSalt else { return }
         if shareSalt != nil {
             people = [:]
+            replies = [:]
             stored = nil
             copies += 1
         }
         shareSalt = salt
     }
+
+    func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool { await zone.key?.salt == salt }
 
     func signIn(contact: String) { currentContact = contact }
     private func current() -> (id: String, person: Person)? {
@@ -71,7 +74,7 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
 
     func addParticipant(
         _ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID
-    ) async throws -> (participantID: String, shareURL: URL) {
+    ) async throws -> String {
         await follow()
         guard contact.value != "nobody@example.com" else { throw NativeSharingError.contactNotFound }
         guard !people.values.contains(where: { $0.contact == contact.value }) else {
@@ -79,10 +82,75 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         }
         let id = UUID().uuidString
         people[id] = .init(contact: contact.value, role: role)
-        guard let url = URL(string: "https://www.icloud.com/share/\(id)") else {
-            throw NativeSharingError.contactNotFound
+        return id
+    }
+
+    private struct Reply {
+        let participantID: String
+        var accepted = false
+        var sealedKey: Data?
+        var savedAt: Date?
+    }
+
+    private var clock: Date?
+    func setClock(_ instant: Date) { clock = instant }
+
+    private var replies: [UUID: Reply] = [:]
+    private var replyFailures: [any Error] = []
+    private var sendFailures: [any Error] = []
+    func failOpeningReplies(_ failures: [any Error]) { replyFailures = failures }
+    func failSendingReplies(_ failures: [any Error]) { sendFailures = failures }
+    func replaceReply(_ sealedKey: Data?, invitationID: UUID) { replies[invitationID]?.sealedKey = sealedKey }
+    func openReplies() -> [UUID: Data?] { replies.mapValues(\.sealedKey) }
+
+    func openReply(
+        invitationID: UUID, participantID: String, spaceID: SpaceID
+    ) async throws -> (shareURL: URL, replyURL: URL) {
+        await follow()
+        if !replyFailures.isEmpty { throw replyFailures.removeFirst() }
+        guard people[participantID] != nil, let share = URL(string: "https://www.icloud.com/share/\(participantID)"),
+            let reply = URL(string: "https://www.icloud.com/share/\(invitationID)")
+        else { throw NativeSharingError.transport }
+        replies[invitationID] = .init(participantID: participantID)
+        return (share, reply)
+    }
+
+    func replies(spaceID: SpaceID) async throws -> [NativeShareReply] {
+        await follow()
+        return replies.map { .init(invitationID: $0.key, sealedKey: $0.value.sealedKey, savedAt: $0.value.savedAt) }
+    }
+
+    func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) async throws {
+        for id in invitations { replies[id] = nil }
+    }
+
+    func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws {
+        guard let id = UUID(uuidString: replyURL.lastPathComponent), id == invitationID,
+            let person = replies[id]?.participantID,
+            people[person]?.contact == currentContact
+        else { throw NativeSharingError.revoked }
+        replies[id]?.accepted = true
+    }
+
+    private func ownReply(_ id: UUID) throws -> Reply {
+        guard let reply = replies[id], reply.accepted, people[reply.participantID]?.contact == currentContact else {
+            throw NativeSharingError.revoked
         }
-        return (id, url)
+        return reply
+    }
+
+    func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> Data? {
+        await follow()
+        return try ownReply(invitationID).sealedKey
+    }
+
+    func sendReply(
+        _ sealedKey: Data, invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone
+    ) async throws {
+        if !sendFailures.isEmpty { throw sendFailures.removeFirst() }
+        guard try ownReply(invitationID).sealedKey == nil else { throw NativeSharingError.directoryChanged }
+        replies[invitationID]?.sealedKey = sealedKey
+        replies[invitationID]?.savedAt = clock
     }
 
     func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) async throws {
@@ -275,5 +343,29 @@ struct SharingDevice {
 extension NativeSharingService {
     func join(_ link: NativeSharingInvitationLink, at instant: Date) async throws {
         try await join(link, localBook: false, at: instant)
+    }
+}
+
+extension NativeShareGrant {
+    private var linkGrant: NativeSyncGrant? {
+        guard case .link(_, let keys) = access else { return nil }
+        return keys
+    }
+
+    var isForDevice: Bool { linkGrant == nil }
+
+    func keys(for link: NativeSharingInvitationLink) throws -> [Int: NativeSyncKey]? {
+        let crypto = CryptoKitSyncCrypto()
+        return try linkGrant.map {
+            try crypto.openKeys(
+                $0, with: crypto.invitationKey(of: link.secret), invitationID: link.invitationID,
+                ownerKey: link.ownerKey, spaceID: link.spaceID)
+        }
+    }
+
+    func changingLink(_ change: (inout Data, inout NativeSyncGrant) throws -> Void) rethrows -> Self {
+        guard case .link(var terms, var keys) = access else { return self }
+        try change(&terms, &keys)
+        return .init(sealedOwner: sealedOwner, access: .link(terms: terms, keys: keys))
     }
 }

@@ -21,7 +21,7 @@ extension NativeOverviewTests {
         revealOnRoot(goalFigure, in: app)
         assertTime(goalFigure.label, "goal funded")
         let category = app.buttons.matching(
-            NSPredicate(format: "label MATCHES %@", ".*%, [0-9][0-9.,]* (minutes?|hours?|days?)")
+            NSPredicate(format: "label MATCHES %@", ".*%, [0-9][0-9.,]* (minutes?|hours?|work days?)")
         ).firstMatch
         revealOnRoot(category, in: app)
         capture(app, name: "Overview tiles and categories, life time")
@@ -34,7 +34,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(app.navigationBars["Daily expense"].waitForExistence(timeout: shellTimeout))
         assertTimeOnly(in: app, "days list")
         let spendingDay = app.buttons.matching(
-            NSPredicate(format: "label MATCHES %@", ".* [1-9][0-9.,]* (minutes?|hours?|days?)")
+            NSPredicate(format: "label MATCHES %@", ".* [1-9][0-9.,]* (minutes?|hours?|work days?)")
         ).firstMatch
         XCTAssertTrue(spendingDay.waitForExistence(timeout: shellTimeout))
         spendingDay.tap()
@@ -70,14 +70,14 @@ extension NativeOverviewTests {
 
     private func assertTime(_ label: String, _ site: String, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertNotNil(
-            label.range(of: "[0-9][0-9.,]* (minutes?|hours?|days?)", options: .regularExpression),
+            label.range(of: "[0-9][0-9.,]* (minutes?|hours?|work days?)", options: .regularExpression),
             "\(site): \(label)", file: file, line: line)
         XCTAssertFalse(label.contains("€") || label.contains("euro"), "\(site): \(label)", file: file, line: line)
     }
 
     private func assertTimeOnly(in app: XCUIApplication, _ site: String, line: UInt = #line) {
         let time = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label MATCHES %@", ".*[0-9][0-9.,]* (minutes?|hours?|days?).*"))
+            NSPredicate(format: "label MATCHES %@", ".*[0-9][0-9.,]* (minutes?|hours?|work days?).*"))
         XCTAssertTrue(time.firstMatch.waitForExistence(timeout: shellTimeout), site, line: line)
         let money = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "€", "euro"))

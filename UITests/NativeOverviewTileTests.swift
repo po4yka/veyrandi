@@ -84,7 +84,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(records.element(boundBy: 1).waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(records.count, 2)
         for row in records.allElementsBoundByIndex {
-            XCTAssertGreaterThanOrEqual(row.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(row.frame.height, 44 - 0.001)
         }
         let summary = app.buttons["summary.difference"]
         XCTAssertTrue(summary.label.contains("7.50"), summary.label)

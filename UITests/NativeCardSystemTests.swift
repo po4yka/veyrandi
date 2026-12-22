@@ -80,7 +80,7 @@ final class NativeCardSystemTests: XCTestCase {
         await fulfillment(of: [expectation(for: inTime, evaluatedWith: lead)], timeout: shellTimeout)
         XCTAssertFalse(lead.label.contains("€"), lead.label)
         let figure = app.shellElement("native.planning.lead.remaining")
-        let time = figure.label.range(of: "[0-9] (minutes?|hours?|days?)", options: .regularExpression)
+        let time = figure.label.range(of: "[0-9] (minutes?|hours?|work days?)", options: .regularExpression)
         XCTAssertNotNil(time, figure.label)
         attach(app, "Planning lead, life time")
     }

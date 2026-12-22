@@ -359,8 +359,9 @@ extension NativeOverviewTests {
         }
         capture(app, name: "Overview example exit Russian AX5")
         if menu {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
             XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
+            XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout), "Dismissal must keep the example.")
         }
         let mode = app.buttons["native.overview.mode.overTime"]
         revealNativeOverview(mode, in: app); XCTAssertTrue(mode.exists)
@@ -409,8 +410,6 @@ extension NativeOverviewTests {
                 XCTFail("The creation editor must provide Cancel"); return
             }
             cancel.tap()
-            let discard = app.buttons["Discard changes"].firstMatch
-            XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
             XCTAssertTrue(app.navigationBars[title].waitForNonExistence(timeout: shellTimeout))
         }
     }
@@ -642,6 +641,7 @@ private extension NativeOverviewTests {
 
     func saveOverviewEditor(_ saveID: String, editor: String, in app: XCUIApplication) async {
         let save = app.buttons[saveID]
+        if !save.waitForExistence(timeout: 2) { revealOverviewEditor(save, editor: editor, in: app) }
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         let dismissed = app.shellElement(editor).waitForNonExistence(timeout: shellTimeout)
@@ -768,7 +768,10 @@ private extension NativeOverviewTests {
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let privacy = shellContextItem(.overview, in: app)
-        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Hide amounts")
+        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Show amounts")
+        privacy.tap()
+        let shown = NSPredicate(format: "identifier == %@ AND label == %@", privacy.identifier, "Hide amounts")
+        XCTAssertTrue(app.buttons.matching(shown).firstMatch.waitForExistence(timeout: shellTimeout))
         openAcceptedOverviewEditor(editor, in: app)
         for (field, value) in values {
             let input = app.textFields[prefix + field]

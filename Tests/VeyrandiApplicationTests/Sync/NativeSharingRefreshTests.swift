@@ -29,12 +29,14 @@ private final class AccessStore: NativeSpaceAccessStore, @unchecked Sendable {
 }
 
 private struct UnusedAuthority: NativeSharingAuthority {
+    func isCurrentCopy(salt: Data, spaceID: SpaceID) async throws -> Bool { throw UnavailableSyncPart() }
+
     func participants(spaceID: SpaceID, sharedZone: NativeSharedZone?) async throws -> [NativeShareParticipant] {
         throw UnavailableSyncPart()
     }
 
     func addParticipant(_ contact: NativeSharingContact, role: NativeSpaceRole, spaceID: SpaceID) async throws
-        -> (participantID: String, shareURL: URL)
+        -> String
     { throw UnavailableSyncPart() }
 
     func setRole(_ role: NativeSpaceRole, participantID: String, spaceID: SpaceID) async throws {
@@ -59,6 +61,24 @@ private struct UnusedAuthority: NativeSharingAuthority {
     }
 
     func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws { throw UnavailableSyncPart() }
+
+    func openReply(
+        invitationID: UUID, participantID: String, spaceID: SpaceID
+    ) async throws -> (shareURL: URL, replyURL: URL) { throw UnavailableSyncPart() }
+
+    func replies(spaceID: SpaceID) async throws -> [NativeShareReply] { throw UnavailableSyncPart() }
+    func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
+    func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws {
+        throw UnavailableSyncPart()
+    }
+
+    func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> Data? {
+        throw UnavailableSyncPart()
+    }
+
+    func sendReply(
+        _ sealedKey: Data, invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone
+    ) async throws { throw UnavailableSyncPart() }
 }
 
 struct NativeSharingRefreshTests {

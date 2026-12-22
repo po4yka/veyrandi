@@ -24,6 +24,7 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     public static let invitationLifetime: TimeInterval = 7 * 24 * 60 * 60
     static let termsFormat = "veyrandi-share-terms-1"
     static let ownerFormat = "veyrandi-share-owner-1"
+    static let replyFormat = "veyrandi-share-reply-1"
     let services: Services
 
     public init(services: Services) {
@@ -36,24 +37,29 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             return .init(role: record.role, members: [], invitations: [])
         }
         return try await mapped {
-            if !record.isMember { try await reconcileGrants(spaceID: spaceID, at: instant) }
+            let kit = record.isMember ? nil : try await currentKit(spaceID)
+            if let kit { try await reconcileGrants(kit: kit, at: instant) }
             let everyone = try await services.authority.participants(spaceID: spaceID, sharedZone: record.sharedZone)
             let others = everyone.filter { $0.accepted && !$0.isCurrentUser && (record.isMember || $0.role != .owner) }
                 .sorted { ($0.name ?? "") < ($1.name ?? "") }
             if record.isMember { return .init(role: record.role, members: others, invitations: []) }
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)
-            let kit = try await services.keys.kit(spaceID: spaceID)
-            let invitations = (directory?.grants ?? [:]).compactMap { id, grant -> NativeSharingOverview.Invitation? in
-                guard let kit, let opened = openOwnerPart(grant, id: id, kit: kit),
-                    let person = everyone.first(where: { $0.id == opened.participantID }), !person.accepted
+            let grants = kit.map { kit in
+                (directory?.grants ?? [:]).compactMap { id, grant in
+                    openOwnerPart(grant, id: id, kit: kit).map { (id: id, owner: $0) }
+                }
+            }
+            let invitations = (grants ?? []).compactMap { id, owner -> NativeSharingOverview.Invitation? in
+                guard owner.deviceKey == nil, let person = everyone.first(where: { $0.id == owner.participantID }),
+                    !person.accepted || !owner.addsPerson
                 else { return nil }
                 return .init(
-                    id: id, participantID: person.id, name: person.name, role: person.role,
-                    expiresAt: opened.expiresAt)
+                    id: id, participantID: person.id, name: person.name, role: person.role, expiresAt: owner.expiry)
             }
+            let granted = grants.map { Set($0.map(\.owner.participantID)) }
             return .init(
-                role: record.role, members: others,
-                invitations: invitations.sorted { $0.expiresAt < $1.expiresAt })
+                role: record.role, members: others, invitations: invitations.sorted { $0.expiresAt < $1.expiresAt },
+                needsInvitation: granted.map { Set(others.map(\.id)).subtracting($0) } ?? [])
         }
     }
 
@@ -62,32 +68,68 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
     ) async throws -> NativeSharingInvitationLink {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         guard NativeSpaceRole.invitable.contains(role) else { throw NativeSharingError.notAllowed }
-        let kit = try await ownerKit(spaceID)
-        let invitationID = UUID()
-        let expiresAt = instant.addingTimeInterval(Self.invitationLifetime)
-        try validateTerms(role: role, spaceID: spaceID, invitationID: invitationID, at: instant, expiresAt: expiresAt)
-        _ = try await mapped { try await refreshOwnerKeys(spaceID: spaceID) }
-        let secret = try services.crypto.newRecoveryKit(spaceID: spaceID)
-        let (person, url) = try await mapped {
+        _ = try await ownerKit(spaceID)
+        let person = try await mapped {
             try await services.authority.addParticipant(contact, role: role, spaceID: spaceID)
         }
         do {
-            let grant = try await sealedGrant(
-                id: invitationID, participantID: person, secret: secret, kit: kit, role: role, expiresAt: expiresAt,
-                spaceID: spaceID)
-            try await updateDirectory(spaceID) { directory in
-                var complete = grant
-                for (epoch, sealed) in directory.epochs where complete.keys[epoch] == nil {
-                    guard let key = openedKey(sealed, epoch: epoch, with: kit) else { continue }
-                    complete.keys[epoch] = try services.crypto.seal(key, epoch: epoch, with: secret)
-                }
-                directory.grants[invitationID] = complete
-            }
+            return try await issueLink(
+                to: (person, isNew: true), role: role, bookName: bookName, spaceID: spaceID, at: instant)
         } catch {
             do {
                 try await services.authority.removeParticipant(person, spaceID: spaceID)
             } catch {
                 NativeFailureLog.record("Invitation participant cleanup", error)
+            }
+            throw error
+        }
+    }
+
+    public func inviteDevice(
+        of participantID: String, bookName: String, spaceID: SpaceID, at instant: Date
+    ) async throws -> NativeSharingInvitationLink {
+        try requireOwner(spaceID, instant: instant, permission: .invite)
+        let person = try await mapped {
+            try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
+                .first { $0.id == participantID && $0.accepted && $0.role != .owner }
+        }
+        guard let person else { throw NativeSharingError.notAllowed }
+        return try await issueLink(
+            to: (person.id, isNew: false), role: person.role, bookName: bookName, spaceID: spaceID, at: instant)
+    }
+
+    private func issueLink(
+        to person: (id: String, isNew: Bool), role: NativeSpaceRole, bookName: String, spaceID: SpaceID,
+        at instant: Date
+    ) async throws -> NativeSharingInvitationLink {
+        let kit = try await ownerKit(spaceID)
+        let id = UUID()
+        let expiresAt = instant.addingTimeInterval(Self.invitationLifetime)
+        try validateTerms(role: role, spaceID: spaceID, invitationID: id, at: instant, expiresAt: expiresAt)
+        let secret = try services.crypto.newRecoveryKit(spaceID: spaceID)
+        let owner = NativeShareOwnerPart(
+            participantID: person.id, addsPerson: person.isNew, expiresAt: expiresAt.timeIntervalSince1970,
+            recipient: .link(secret.code))
+        let terms = try sealedTerms(role: role, expiresAt: expiresAt, invitationID: id, secret: secret)
+        try await mapped {
+            _ = try await refreshOwnerKeys(spaceID: spaceID)
+            try await updateDirectory(spaceID) { directory in
+                let keys = try await bookKeys(in: directory, kit: kit)
+                directory.grants[id] = .init(
+                    sealedOwner: try sealed(owner, invitationID: id, kit: kit),
+                    access: .link(
+                        terms: terms, keys: try linkKeys(keys, secret: secret, invitationID: id, kit: kit)))
+            }
+        }
+        let urls: (shareURL: URL, replyURL: URL)
+        do {
+            urls = try await services.authority.openReply(
+                invitationID: id, participantID: person.id, spaceID: spaceID)
+        } catch {
+            do {
+                try await updateDirectory(spaceID) { $0.grants[id] = nil }
+            } catch {
+                NativeFailureLog.record("Invitation grant cleanup", error)
             }
             throw map(error)
         }
@@ -95,22 +137,25 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             try services.access.save(.init(spaceID: spaceID, role: .owner, issuedAt: instant))
         }
         return .init(
-            invitationID: invitationID, shareURL: url, secret: secret, bookName: bookName, role: role,
-            expiresAt: expiresAt)
+            invitationID: id, shareURL: urls.shareURL, replyURL: urls.replyURL, secret: secret,
+            ownerKey: try services.crypto.shareOwnerKey(of: kit), bookName: bookName, role: role, expiresAt: expiresAt)
     }
 
     public func revoke(invitationID: UUID, spaceID: SpaceID, at instant: Date) async throws {
         try requireOwner(spaceID, instant: instant, permission: .invite)
         let kit = try await ownerKit(spaceID)
         try await mapped {
-            guard
-                let grant = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)?
-                    .grants[invitationID], let opened = openOwnerPart(grant, id: invitationID, kit: kit)
+            let grants = try await services.authority.directory(spaceID: spaceID, sharedZone: nil)?.grants ?? [:]
+            guard let opened = grants[invitationID].flatMap({ openOwnerPart($0, id: invitationID, kit: kit) })
             else { return }
             let accepted = try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
                 .contains { $0.id == opened.participantID && $0.accepted }
             guard !accepted else {
-                try await remove(participantID: opened.participantID, spaceID: spaceID, at: instant)
+                if opened.addsPerson {
+                    try await remove(participantID: opened.participantID, spaceID: spaceID, at: instant)
+                } else {
+                    try await rotate(spaceID: spaceID, removing: [invitationID], at: instant)
+                }
                 return
             }
             try await services.authority.removeParticipant(opened.participantID, spaceID: spaceID)
@@ -146,13 +191,13 @@ public actor NativeSharingService: NativeSyncAccessPreparing {
             let grants = (directory?.grants ?? [:]).filter { id, grant in
                 openOwnerPart(grant, id: id, kit: kit)?.participantID == participantID
             }
-            try await rotate(spaceID: spaceID, removing: Set(grants.keys))
+            try await rotate(spaceID: spaceID, removing: Set(grants.keys), at: instant)
         }
     }
 
     public func preview(_ link: NativeSharingInvitationLink, at instant: Date) async throws -> NativeSharePreview {
         let preview = try await mapped { try await services.authority.preview(shareURL: link.shareURL) }
-        guard preview.accepted || instant < link.expiresAt else { throw NativeSharingError.expired }
+        guard instant < link.expiresAt else { throw NativeSharingError.expired }
         guard preview.accepted || preview.role == link.role else { throw NativeSharingError.mismatch }
         return preview
     }
@@ -186,9 +231,12 @@ extension NativeSharingService {
                 return try await prepareMember(&record, sharedZone: sharedZone, at: instant)
             }
         }
-        let hasDirectory = try await reconcileGrants(spaceID: spaceID, at: instant)
+        guard let kit = try await currentKit(spaceID) else {
+            return try readAccess(spaceID)?.rotationPending != true
+        }
+        let hasDirectory = try await reconcileGrants(kit: kit, at: instant)
         if try services.access.read(spaceID: spaceID)?.rotationPending == true {
-            try await rotate(spaceID: spaceID, removing: [])
+            try await rotate(spaceID: spaceID, removing: [], at: instant)
         } else if !hasDirectory {
             return true
         }
