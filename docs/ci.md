@@ -109,3 +109,5 @@ CI success must be observed at the intended revision. Local source validation al
 ## Checks
 
 [Rules and their checks](rules.md) maps the rules of this document to these checks: [`workflow-runner`](rules.md#repository-rules), [`workflow-permissions`](rules.md#repository-rules), [`workflow-triggers`](rules.md#repository-rules), [`action-pins`](rules.md#repository-rules), [`workflow-jobs`](rules.md#repository-rules), [`app-packages`](rules.md#repository-rules).
+
+[broken](missing-gate-proof.md)
