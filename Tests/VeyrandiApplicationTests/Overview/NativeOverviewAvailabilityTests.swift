@@ -37,7 +37,8 @@ struct NativeOverviewAvailabilityTests {
     private func upcoming(_ id: String, _ amount: Money?) throws -> NativeOverviewUpcoming {
         NativeOverviewUpcoming(
             id: id, date: try FinancialDate(year: 2026, month: 9, day: 24), title: id, amount: amount,
-            kind: .planned, subscriptionID: nil, eventID: nil, recordPurpose: nil, isEstimated: false)
+            kind: .planned, subscriptionID: nil, eventID: nil, recordPurpose: nil, isEstimated: false,
+            identity: .uncategorized)
     }
 
     @Test func upcomingTotalsSumByCurrencyOrAreNilWhenTheSumOverflows() throws {
