@@ -25,13 +25,29 @@
                     } footer: {
                         if session.failed { Text.shell("Changes were not saved") }
                     }
+                } else {
+                    Section {
+                        if session?.failed == true {
+                            Text.shell("Entry defaults could not be opened. Manual entry remains available.")
+                            Button {
+                                Task { await load() }
+                            } label: {
+                                Text.shell("Retry")
+                            }
+                            .buttonStyle(.actionCapsule)
+                        } else {
+                            ProgressView().task { await load() }
+                        }
+                    }
                 }
             }
             .disabled(session?.busy == true)
-            .task {
-                if session == nil { session = NativeEntrySettingsSession(store: ledger.entryDefaultsStore) }
-                await session?.load()
-            }
+        }
+
+        private func load() async {
+            let model = session ?? NativeEntrySettingsSession(store: ledger.entryDefaultsStore)
+            session = model
+            await model.load()
         }
 
         private func categoryPicker(

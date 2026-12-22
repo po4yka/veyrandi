@@ -263,6 +263,14 @@ final class ShellAccessibilityTests: XCTestCase {
         }
     }
 
+    func testEntryModeSettingsShowTheStoredDefaults() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("entryMode", in: app)
+        XCTAssertTrue(app.shellElement("native.settings.entryKeypad").waitForExistence(timeout: shellTimeout))
+        captureCore(app, "Entry mode settings")
+    }
+
     private func auditCorePage(_ app: XCUIApplication, checkpoint: String) throws {
         captureCore(app, "Core accessibility \(checkpoint)")
         try app.performAccessibilityAudit(for: Self.enforced) { issue in
