@@ -1492,3 +1492,5 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 Gate proof 1.
 
 Gate proof 2.
+
+Gate proof 3.
