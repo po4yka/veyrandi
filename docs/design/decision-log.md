@@ -495,3 +495,5 @@ activity: a title and a count or dates, with no names or amounts. Hidden mode ha
 ([widgets](spec/16-widgets.md)).
 
 The owner asked for one Ask action on the Analytics root. The [study of the generated look](generated-look-research.md) found that the root could show "Ask about this" three times below the AI item of the toolbar. The three cards lose the action, and the AI item stays. The pages behind the cards (Compare periods, Work equivalent, Subscription costs) get the action one time each when they open from Analytics, because the data scope in Ask AI cannot select their periods by hand. The insight card of the Overview keeps its action. [Section 7](spec/07-reports-facts-and-ai-dialogue.md) holds the rule.
+
+Owner decision (2026-12-22): the app offers the life-time profile at the first use of Time. The form no longer covers the first launch. It opens one time when the person first turns on the Time display unit, where the profile adds the share of the remaining life time ([requirement](../specs/life-time-estimate.md)).
