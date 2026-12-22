@@ -19,6 +19,7 @@ struct VeyrandiWidgetBundle: WidgetBundle {
             LifeTimeWidget()
             AddEntryControl()
             TripLiveActivity()
+            LifeLiveActivity()
         #endif
     }
 }

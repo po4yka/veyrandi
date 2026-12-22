@@ -1,6 +1,6 @@
 # F-058 — Habit savings and weekend plans
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Partly built. The weekend window Live Activity is built; the rest is planned scope.
 
 ## Purpose
 
@@ -17,6 +17,10 @@ Help the user compare an intentional spending habit with recorded behavior while
 
 - A correction updates the streak and avoided-cost estimate but does not create income or savings cash automatically.
 - A missing baseline or inconsistent event date prevents an unsupported saving claim; disabled activities retain an in-app view.
+
+## Built scope
+
+- The weekend window page starts and ends a Live Activity. It shows "Weekend budget" and the dates, with or without a budget, and no name or amounts ([widgets](../../design/spec/16-widgets.md)). It ends when the window ends or is archived, and an app lock ends it. When Live Activities are off, the page says so.
 
 ## Dependencies and decisions
 

@@ -86,6 +86,12 @@ owns the scope and platform gates.
   values; counts, days, and dates can stay. This replaces the earlier rule that
   names, amounts, and financial marks stay in the app. The decision does not
   cover Live Activities: they keep generic content. An app lock replaces each widget with the block name and lock symbol.
+  **Owner decision (2026-12-22):** the shopping list and weekend budget Live Activities keep generic content, like the trip. The
+  shopping activity shows "Shopping list" and the count of checked items out of all items, with no list name, amounts, or
+  unknown-price mark. The weekend activity shows "Weekend budget" and its dates, with no name or amounts, with or without a budget.
+  The person starts each from its page and ends it there. Recording the checkout, archiving the list, or the end of the
+  window ends it; an app lock ends it and a later unlock starts it again. The system gives the app no way to end an activity
+  while the app is not running, so the stale date shows "Update needed".
   **Owner decision (2026-11-24):** hidden mode and the app lock reach a widget at
   its next render. The app removes the snapshot and asks the system for a new
   render at once, but the system gives no confirmation, so an earlier render can

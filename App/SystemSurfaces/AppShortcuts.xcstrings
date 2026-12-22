@@ -103,6 +103,23 @@
         }
       }
     },
+    "${applicationName} shopping list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} shopping list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} список покупок"
+          }
+        }
+      }
+    },
     "${applicationName} spending on ${category}" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -235,6 +252,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько я потратил на ${category} в этом месяце в ${applicationName}"
+          }
+        }
+      }
+    },
+    "Open shopping list in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open shopping list in ${applicationName}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть список покупок в ${applicationName}"
           }
         }
       }

@@ -85,6 +85,11 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
                 intent: CheckPurchaseIntent(),
                 phrases: ["Check a purchase in \(.applicationName)", "\(.applicationName) check a purchase"],
                 shortTitle: LocalizedStringResource("Check a purchase", table: "AppIntents"), systemImageName: "cart")
+            AppShortcut(
+                intent: OpenShoppingListIntent(),
+                phrases: ["Open shopping list in \(.applicationName)", "\(.applicationName) shopping list"],
+                shortTitle: LocalizedStringResource("Open shopping list", table: "AppIntents"),
+                systemImageName: "list.bullet.clipboard")
         #endif
         AppShortcut(
             intent: FindFinanceItemsIntent(),

@@ -1390,6 +1390,23 @@
         }
       }
     },
+    "Live Activities are off. Turn them on in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities are off. Turn them on in Settings."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Activities выключены. Включите их в настройках."
+          }
+        }
+      }
+    },
     "Mark as paid" : {
       "comment" : "A button on a subscription page. It opens a sheet that adds the expense record of the charge and links it.",
       "extractionState" : "manual",
@@ -2560,6 +2577,23 @@
         }
       }
     },
+    "Show on Lock Screen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on Lock Screen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать на экране блокировки"
+          }
+        }
+      }
+    },
     "Shows the record in Transactions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2729,6 +2763,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ещё отложено"
+          }
+        }
+      }
+    },
+    "Stop Lock Screen activity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Lock Screen activity"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить на экране блокировки"
           }
         }
       }

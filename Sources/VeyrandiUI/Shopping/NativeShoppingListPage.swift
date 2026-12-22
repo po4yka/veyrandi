@@ -134,6 +134,10 @@
                     }
                     .disabled(list.pendingCheckout != nil || ledger.financialRead == nil)
                     .accessibilityIdentifier("native.life.checkout.review")
+                    if !list.archived {
+                        NativeLifeActivityButton(
+                            target: .init(kind: .shopping, id: listID), identifier: "native.life.list.activity")
+                    }
                 }
                 Button {
                     editingList = true

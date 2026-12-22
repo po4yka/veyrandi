@@ -140,6 +140,8 @@ targets:
           - LifeTimeWidget.swift
           - Shared/SystemSurfaceSnippetView.swift
           - Shared/TripActivityAttributes.swift
+          - Shared/LifeActivityAttributes.swift
+          - LifeLiveActivity.swift
           - SurfacePreviews.swift
           - TripLiveActivity.swift
       - Sources/VeyrandiPresentation/VeyrandiTypography.swift

@@ -13,7 +13,8 @@ struct SystemSurfaceLinkTests {
         .account(spaceID: space, unitID: item), .trip(spaceID: space, tripID: item),
         .record(spaceID: space, eventID: item), .subscription(spaceID: space, subscriptionID: item),
         .add(spaceID: space), .add(spaceID: nil), .purchaseWait(spaceID: space, waitID: item),
-        .purchaseReview(spaceID: space, eventID: item),
+        .purchaseReview(spaceID: space, eventID: item), .shoppingList(spaceID: space, listID: item),
+        .shoppingList(spaceID: nil, listID: nil), .weekendWindow(spaceID: space, windowID: item),
     ]
 
     @Test(arguments: links) func everyLinkSurvivesItsURL(_ link: SystemSurfaceLink) {

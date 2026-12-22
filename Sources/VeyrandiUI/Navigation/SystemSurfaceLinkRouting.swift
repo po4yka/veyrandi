@@ -20,7 +20,7 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         if case .add = link { return .add }
         if case .upcoming = link { return .planningAgenda }
         if case .overview(_, let month?) = link { return .overviewMonth(month) }
-        let (root, route) = Self.parts(link)
+        let (root, route) = Self.parts(link, mountedSpaceID: mountedSpaceID)
         guard let route else { return .root(root) }
         return .route(route)
     }
@@ -35,20 +35,22 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         return resolve(link, mountedSpaceID: mountedSpaceID)
     }
 
-    private static func parts(_ link: SystemSurfaceLink) -> (RootDestination, ShellRoute?) {
-        (root(of: link), route(of: link))
+    private static func parts(_ link: SystemSurfaceLink, mountedSpaceID: UUID) -> (RootDestination, ShellRoute?) {
+        (root(of: link), route(of: link, mountedSpaceID: mountedSpaceID))
     }
 
     private static func root(of link: SystemSurfaceLink) -> RootDestination {
         switch link {
         case .overview, .add, .trip: .overview
-        case .planning, .upcoming, .budget, .subscription, .purchaseWait, .purchaseReview: .planning
+        case .planning, .upcoming, .budget, .subscription, .purchaseWait, .purchaseReview, .shoppingList,
+            .weekendWindow:
+            .planning
         case .capital, .accounts, .account: .capital
         case .record: .transactions
         }
     }
 
-    private static func route(of link: SystemSurfaceLink) -> ShellRoute? {
+    private static func route(of link: SystemSurfaceLink, mountedSpaceID: UUID) -> ShellRoute? {
         switch link {
         case .overview, .planning, .capital, .accounts, .add, .upcoming: nil
         case .budget(let space, let id): .budget(root: .planning, spaceID: space, budgetID: id)
@@ -58,6 +60,17 @@ public enum SystemSurfaceLinkTarget: Hashable, Sendable {
         case .subscription(let space, let id): .subscription(root: .planning, spaceID: space, ownerID: id)
         case .purchaseWait(let space, let id): .purchaseFocus(root: .planning, spaceID: space, focus: .wait(id))
         case .purchaseReview(let space, let id): .purchaseFocus(root: .planning, spaceID: space, focus: .review(id))
+        case .shoppingList, .weekendWindow: lifeRoute(of: link, mountedSpaceID: mountedSpaceID)
+        }
+    }
+
+    private static func lifeRoute(of link: SystemSurfaceLink, mountedSpaceID: UUID) -> ShellRoute? {
+        switch link {
+        case .shoppingList(let space, let id?):
+            .shoppingList(root: .planning, spaceID: space ?? mountedSpaceID, listID: id)
+        case .shoppingList(let space, nil): .lifeTools(root: .planning, spaceID: space ?? mountedSpaceID)
+        case .weekendWindow(let space, let id): .weekendWindow(root: .planning, spaceID: space, windowID: id)
+        default: nil
         }
     }
 }
@@ -69,8 +82,10 @@ extension SystemSurfaceLink {
         case .planning(let space), .upcoming(let space), .capital(let space), .accounts(let space):
             space
         case .budget(let space, _), .account(let space, _), .trip(let space, _), .record(let space, _),
-            .subscription(let space, _), .purchaseWait(let space, _), .purchaseReview(let space, _):
+            .subscription(let space, _), .purchaseWait(let space, _), .purchaseReview(let space, _),
+            .weekendWindow(let space, _):
             space
+        case .shoppingList(let space, _): space
         case .add(let space): space
         }
     }

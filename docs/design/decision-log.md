@@ -489,3 +489,7 @@ The owner decided that Life tools have one entry: the Life tools row on Planning
 Capital has no Life tools row. The shopping lists, weekends, jobs, habits, and owned
 items are planning tools, so one place is enough
 ([product decisions](../product-decisions.md)).
+
+The owner decided that the shopping list and weekend budget Live Activities keep generic content, like the trip
+activity: a title and a count or dates, with no names or amounts. Hidden mode has nothing to hide on them
+([widgets](spec/16-widgets.md)).

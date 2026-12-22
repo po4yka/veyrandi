@@ -136,6 +136,10 @@
 
         private func actions(_ window: NativeWeekendWindow) -> some View {
             Section {
+                if !window.archived, let today = ledger.financialDay(referenceDate), today <= window.dates.end {
+                    NativeLifeActivityButton(
+                        target: .init(kind: .weekend, id: windowID), identifier: "native.life.window.activity")
+                }
                 Button {
                     editing = true
                 } label: {
