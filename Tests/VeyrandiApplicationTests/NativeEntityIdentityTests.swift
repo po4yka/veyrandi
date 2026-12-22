@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -49,5 +50,30 @@ struct NativeEntityIdentityTests {
             date: try .init(year: 2026, month: 10, day: 1), amount: nil, isEstimate: false, status: nil,
             category: "Home", identity: .category(id, .house, .housing))
         #expect(item.identity == .category(id, .house, .housing))
+    }
+
+    @Test func anOverviewPaymentHasTheMarkOfTheSamePlannedPayment() throws {
+        let fixture = try NativeRecordFixture()
+        let rent = try VeyrandiCore.Category(metadata: fixture.metadata, name: "Rent", icon: .house, color: .housing)
+        var book = try catalogBook(fixture, [.category(rent)])
+        let plans: [(String, VeyrandiCore.Category?)] = [("Rent", rent), ("Loose", nil)]
+        for (name, category) in plans {
+            let input = try NativeRepeatingPaymentInput(
+                spaceID: fixture.space, name: name, amount: Money("40", currency: .eur), isEstimate: false,
+                account: .init(spaceID: fixture.space, id: fixture.base.sourceUnit.id),
+                category: category.map(fixture.reference), note: nil,
+                schedule: .monthly(every: 1, day: fixture.day.day),
+                missingDay: .lastValidDay, start: fixture.day, timeZoneIdentifier: "UTC")
+            let stamp = NativeOccurrenceStamp(operationID: UUID(), deviceID: fixture.device, instant: fixture.later)
+            let command = try NativeOccurrenceCommands.save(input, read: fixture.base.read(book), stamp: stamp).command
+            book = try book.applying(command, at: fixture.later).book
+        }
+        let overview = try NativeOverviewProjection.calculate(
+            read: fixture.base.read(book), query: overviewQuery(day: fixture.day, instant: fixture.later)
+        ).upcoming
+        let planning = try NativePlannedCalendar.agenda(in: book, today: fixture.day).groups.flatMap(\.items)
+        let marks = Dictionary(uniqueKeysWithValues: overview.map { ($0.title, $0.identity) })
+        #expect(marks == ["Rent": .category(rent.id, .house, .housing), "Loose": .uncategorized])
+        #expect(marks == Dictionary(uniqueKeysWithValues: planning.map { ($0.name, $0.identity) }))
     }
 }

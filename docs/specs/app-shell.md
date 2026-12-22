@@ -11,6 +11,8 @@ paths:
   - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
   - Sources/VeyrandiUI/Planning/NativeScheduleWeek.swift
   - Sources/VeyrandiUI/Overview/NativeOverviewRunway.swift
+  - Sources/VeyrandiUI/Overview/NativeOverviewUpcoming.swift
+  - Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingProjection.swift
   - Sources/VeyrandiUI/DesignSystem/LumenCalendarTile.swift
   - Sources/VeyrandiPresentation/LumenCalendarDay.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
@@ -1523,6 +1525,16 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 #### Scenario: Upcoming payment answer coverage
 - **WHEN** an older snapshot has no matching payment and ends before the last requested day
 - **THEN** Siri and the snippet indicate that fresh data is needed
+
+### Requirement: Upcoming payment marks on Overview
+
+An upcoming row on Overview SHALL show the identity mark that Planning shows for the same item. A planned item SHALL use the ring form. A recorded future operation SHALL use the tile form. Hidden amounts SHALL replace the mark with the neutral mark.
+
+#### Scenario: Planned payment with a category
+
+- **WHEN** a repeating payment has a category and is due in the next 14 days
+- **THEN** Overview shows the icon and the color of this category, not the subscription mark
+- **AND** a payment with no category shows the uncategorized mark
 
 ### Requirement: Mac ledger audit guarantees
 

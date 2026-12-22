@@ -128,24 +128,9 @@
             }
         }
 
-        private var subscriptionIdentity: NativeEntityIdentity {
-            guard let id = item.subscriptionID, let book = ledger.book,
-                let plan = book.planning.subscriptions.first(where: { $0.subscription.id == id })
-            else { return .subscription(nil) }
-            return .subscription(plan.subscription, in: book)
-        }
-
-        @ViewBuilder private var mark: some View {
-            if let id = item.eventID, let book = ledger.book, let event = book.events.first(where: { $0.id == id }) {
-                NativeEntityMark(identity: .record(event, in: book))
-            } else {
-                NativeEntityMark(identity: subscriptionIdentity, form: .ring)
-            }
-        }
-
         private var row: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                mark
+                NativeEntityMark(identity: item.identity, form: item.kind == .recorded ? .tile : .ring)
                 rowLayout {
                     descriptiveText
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
