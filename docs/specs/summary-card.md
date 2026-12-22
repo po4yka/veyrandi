@@ -67,7 +67,7 @@ A hero figure SHALL show one value on one line. In life-time mode the Difference
 
 The Overview Difference card SHALL show one hero, one caption, one summary text, at most one resolving action, and an ordered list of menu actions for its state. When more than one state applies, the first in this order SHALL win: Loading, Error, Incomplete, Future, Empty, Estimate, Values. Hidden mode SHALL apply on top of these states as the hidden-mode requirement states.
 
-The caption SHALL be one localized string for each shape. It SHALL use the system font in the secondary label color and state "Difference", the period, and, in the Values, Estimate, and Incomplete states, a status. The status SHALL be the word Estimate in the label color when a shown side contains a record converted at an accepted older rate, otherwise "in progress" when the owner marks the period as in progress, otherwise nothing. A U+00A0 SHALL precede each separator dot, so that a dot does not start a line. The period SHALL be the system interval format with the day and the abbreviated month for a closed range of calendar dates, and the month and year for a future month. The period SHALL NOT break across lines: U+00A0 replaces each U+0020, U+202F replaces each U+2009, and U+2060 surrounds its dash.
+The caption SHALL be one localized string for each shape. It SHALL use the system font in the secondary label color and state "Difference", the period, and, in the Values, Estimate, and Incomplete states, a status. The status SHALL be the word Estimate in the label color when a shown side contains a record converted at an accepted older rate, otherwise "in progress" when the owner marks the period as in progress, otherwise nothing. In the lead of Overview, where the period row names the month, the caption SHALL replace the period and "in progress" with the day of the period, for example "Difference · Day 24 of 30", when the period contains today, and SHALL omit the period otherwise; the word Estimate stays, and the accessibility label keeps the full period. A U+00A0 SHALL precede each separator dot, so that a dot does not start a line. The period SHALL be the system interval format with the day and the abbreviated month for a closed range of calendar dates, and the month and year for a future month. The period SHALL NOT break across lines: U+00A0 replaces each U+0020, U+202F replaces each U+2009, and U+2060 surrounds its dash.
 
 | State | When | Hero | Caption status | Resolving action | Menu and accessibility actions |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ The caption SHALL be one localized string for each shape. It SHALL use the syste
 
 - **WHEN** the period is October 2026, today is in September 2026, and October has no records
 - **THEN** the hero shows "No records", the caption shows the month and year without a status, and the card shows no resolving action
+- **AND** in the lead of Overview the caption shows only "Difference", because the period row shows the month and year
 
 #### Scenario: Future month with records
 

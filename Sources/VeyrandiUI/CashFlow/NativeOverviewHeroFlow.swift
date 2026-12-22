@@ -33,13 +33,6 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
 
-        private var periodDay: (day: Int, days: Int)? {
-            let period = query.period
-            let days = period.start.days(to: period.end) + 1
-            guard flow != nil, period.contains(query.today), days > 1 else { return nil }
-            return (period.start.days(to: query.today) + 1, days)
-        }
-
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 LumenHeroCurrent(
@@ -48,7 +41,7 @@
                 )
                 .accessibilityHidden(true)
                 if let flow {
-                    VStack(alignment: .leading, spacing: 8) { labels(flow, day: periodDay) }
+                    VStack(alignment: .leading, spacing: 8) { labels(flow) }
                 } else {
                     name(.income).hidden()
                 }
@@ -64,18 +57,16 @@
             .nativeResultHaptic(.selection, when: held)
         }
 
-        @ViewBuilder private func labels(_ flow: NativeOverviewHeroTotals, day: (day: Int, days: Int)?) -> some View {
+        @ViewBuilder private func labels(_ flow: NativeOverviewHeroTotals) -> some View {
             let reveals = amounts || held
             if textSize.isAccessibilitySize {
                 if reveals { flowAmounts(flow).accessibilityHidden(true) } else { flowNames }
-                if let day { dayText(day) }
             } else {
                 ZStack(alignment: .topLeading) {
                     flowAmounts(flow).opacity(reveals ? 1 : 0).accessibilityHidden(true)
                     flowNames.opacity(reveals ? 0 : 1).accessibilityHidden(reveals)
                 }
                 .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: reveals)
-                if amounts, let day { dayText(day) }
             }
         }
 
@@ -132,14 +123,6 @@
                 }
             }
             .accessibilityElement(children: .combine)
-        }
-
-        private func dayText(_ day: (day: Int, days: Int)) -> some View {
-            Text("Day \(day.day) of \(day.days)", bundle: .module)
-                .font(Font.allo(.footnote, weight: .medium))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                .foregroundStyle(Lumen.secondaryInk)
         }
     }
 #endif

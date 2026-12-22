@@ -53,10 +53,7 @@
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
-                                Task {
-                                    await session.answerOffer()
-                                    if session.model.saveFailed { done() }
-                                }
+                                done()
                             } label: {
                                 Text.shell("Skip")
                             }

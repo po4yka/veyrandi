@@ -496,7 +496,13 @@ activity: a title and a count or dates, with no names or amounts. Hidden mode ha
 
 The owner asked for one Ask action on the Analytics root. The [study of the generated look](generated-look-research.md) found that the root could show "Ask about this" three times below the AI item of the toolbar. The three cards lose the action, and the AI item stays. The pages behind the cards (Compare periods, Work equivalent, Subscription costs) get the action one time each when they open from Analytics, because the data scope in Ask AI cannot select their periods by hand. The insight card of the Overview keeps its action. [Section 7](spec/07-reports-facts-and-ai-dialogue.md) holds the rule.
 
+Owner decision (2026-12-22): the app offers the life-time profile at the first use of Time. The form no longer covers the first launch. It opens one time when the person first turns on the Time display unit, where the profile adds the share of the remaining life time ([requirement](../specs/life-time-estimate.md)).
+
+The owner asked for a calmer first screen of Overview and one visual language for its charts and amounts. The budget is above the month comparison, a comparison with nothing to compare is not shown, and the hero caption holds the day of the period. The columns of the daily, Week, Net worth, and Upcoming charts are thin and plain, with no gradient ([section 5](spec/05-cash-flow-and-chart-language.md)); the owner confirmed this chart rule on 2026-12-22. A row amount has one size ([Lumen foundation](overview-visual-foundation.md)).
+
 The owner selected local color for the country scenes, after a comparison with the colors of the palette in a
-prototype. The owner also decided that the app asks for the country at the first launch, not at the first use of the
-Time display unit. The country card shows the scene there and in Settings. No country is selected before the person
-selects one ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork), [requirement](../specs/life-time-estimate.md)).
+prototype. The country card shows the scene in the profile offer and in Settings. No country is selected before the
+person selects one ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork), [requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-22): the app offers the life-time profile at the first launch. This replaces the decision of
+the same day to offer it at the first use of Time ([requirement](../specs/life-time-estimate.md)).

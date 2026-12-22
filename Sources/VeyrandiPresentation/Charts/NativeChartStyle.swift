@@ -13,6 +13,7 @@ package enum NativeChartStyle {
     package static let markDiameter: CGFloat = 5
     package static let selectedDotDiameter: CGFloat = 13
     package static let ruleWidth: CGFloat = 1
+    package static let columnWidth: CGFloat = 4
     package static let dash = LumenThreadPaint.dash
     package static let plannedBaseOpacity = 0.08
     package static let plannedStripeOpacity = 0.32

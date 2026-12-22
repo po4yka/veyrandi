@@ -217,8 +217,9 @@
         }
 
         private var sources: [NativeSourceRecords.Source] {
-            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }
-            return NativeWorkRecords.receiptSources(for: job, in: book, today: today)
+            guard let book = ledger.book, let life = session.book, let today = ledger.financialDay(referenceDate)
+            else { return [] }
+            return NativeWorkRecords.receiptSources(for: job, among: life.jobs, in: book, today: today)
         }
     }
 #endif

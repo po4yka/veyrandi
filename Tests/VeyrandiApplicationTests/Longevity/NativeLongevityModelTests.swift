@@ -243,11 +243,19 @@ struct NativeLongevityModelTests {
 
     @Test func skippedOfferIsRememberedWithNoProfile() throws {
         var model = try model()
-        #expect(!model.record.offerAnswered)
+        #expect(model.offersProfile)
         model.answerOffer()
         let relaunched = try self.model()
-        #expect(relaunched.record.offerAnswered)
+        #expect(!relaunched.offersProfile)
         #expect(relaunched.profile == nil)
+    }
+
+    @Test func deletedProfileIsNotOfferedAgain() throws {
+        var model = try saved()
+        #expect(!model.offersProfile)
+        model.delete()
+        #expect(model.profile == nil)
+        #expect(!model.offersProfile)
     }
 
     @Test func overviewOfferIsRememberedAfterTheProfileIsDeleted() throws {

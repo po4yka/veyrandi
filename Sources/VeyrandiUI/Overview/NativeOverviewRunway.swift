@@ -234,7 +234,7 @@
         }
 
         private var bar: some View {
-            let width: CGFloat = 12
+            let width = NativeChartStyle.columnWidth
             let height = max(barHeight * weight, day.items.isEmpty ? 0 : width)
             let gap: CGFloat = 1.5
             let segments = max(height - gap * CGFloat(day.items.count - 1), 0)
@@ -248,8 +248,7 @@
                         }
                     }
                     .frame(width: width, height: height)
-                    .overlay { LumenColumnLight() }
-                    .clipShape(.rect(cornerRadius: Lumen.barRadius, style: .continuous))
+                    .clipShape(.capsule)
                     .scaleEffect(x: 1, y: grown ? (isSelected && !reduceMotion ? 1.06 : 1) : 0.02, anchor: .bottom)
                     .opacity(filled ? (isDimmed ? (contrast == .increased ? 0.7 : 0.4) : 1) : 0)
                     .animation(entrance, value: filled)
