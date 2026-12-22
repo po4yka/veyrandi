@@ -13,6 +13,8 @@ os_version: iOS 27 / macOS 27
 > A local failure never moves a request off the device.
 > A session transcript holds private financial text. Do not attach it to a feedback report without a review under `../ios-privacy/SKILL.md`.
 > The utilities package (`utilities-package.md`) is not a Veyrandi dependency. Adding it needs owner approval and a full revision pin, never a branch.
+> The snippets have comments. Remove each comment when you copy a snippet into Swift code (`docs/adr/0001-no-code-comments.md`).
+> Veyrandi targets iOS 27.0 and macOS 26.0: write no iOS gate for iOS 27.0 or earlier APIs, and gate macOS 26.4 and macOS 27 APIs in code that builds for the Mac.
 
 Integrate Apple's on-device LLM into your apps for privacy-preserving AI features. Companion references: **safety-and-guardrails.md** (model limits, prompt design, the four-layer safety stack), **models-and-agents.md** (Private Cloud Compute, `LanguageModel` protocol, vision input, `DynamicProfile` agentic sessions — the iOS 27 wave), and **utilities-package.md** (Apple's open-source utilities package: OpenAI-compatible endpoints, just-in-time Skills, history compression).
 
@@ -438,7 +440,7 @@ func handleModelError(_ error: any Error) {
     }
 }
 
-// iOS 26 path. With an iOS 27 deployment target, delete it (it then warns as deprecated).
+// macOS 26 path. Leave it out of iOS-only code.
 func handleGenerationError(_ error: any Error) {
     switch error {
     case LanguageModelSession.GenerationError.exceededContextWindowSize:
@@ -528,7 +530,7 @@ func measure(model: SystemLanguageModel, tools: [any Tool]) async throws {
 }
 ```
 
-On iOS 26.0 to 26.3, guard the call with `if #available(iOS 26.4, *)` and estimate instead.
+On macOS 26.0 to 26.3, guard the call with `if #available(macOS 26.4, *)` and estimate instead.
 
 ### ⚠️ Tools Multiply Token Consumption
 
@@ -678,11 +680,10 @@ Before shipping:
 - [ ] Check model availability before showing AI features
 - [ ] Provide fallback UI for unsupported devices
 - [ ] Handle all error cases gracefully
-- [ ] Test with various prompt lengths
+- [ ] Select tests under `docs/testing.md`; live model runs follow its Opt-in live AI checks
 - [ ] Verify context window limits aren't exceeded
 - [ ] Use @Generable for any structured output
 - [ ] Add appropriate loading states for generation
-- [ ] Test streaming UX feels responsive
 - [ ] Ensure instructions are clear and specific
 - [ ] Include safety boundaries in instructions
 - [ ] Never interpolate user input into instructions (prompts only — see safety-and-guardrails.md)

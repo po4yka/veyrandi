@@ -7,7 +7,7 @@ metadata:
   version: "2.0.0"
 ---
 
-> **Veyrandi override.** The surface examples in the references are generic, such as the material card in `references/performance.md`. In Veyrandi a screen uses the design-system surfaces and never a material or an opaque fill as a surface; `../ios-build-test/references/native-ui-quality.md` names the modifiers, and DESIGN.md section 9 (`docs/design/spec/09-visual-system.md`, Surfaces, glass, and light) owns the rule. Report a material, an opaque surface fill, or a screen-set opacity as a finding. iOS 26.0 APIs need no `#available` gate.
+> **Veyrandi override.** The surface examples in the references are generic, such as the material card in `references/performance.md`. In Veyrandi a screen uses the design-system surfaces and never a material or an opaque fill as a surface; `../ios-build-test/references/native-ui-quality.md` names the modifiers, and DESIGN.md section 9 (`docs/design/spec/09-visual-system.md`, Surfaces, glass, and light) owns the rule. Report a material, an opaque surface fill, or a screen-set opacity as a finding. iOS 27.0 APIs need no `#available` gate on iOS; code that also builds for macOS 26.0 gates macOS 27 APIs.
 
 Review Swift and SwiftUI code for correctness, modern API usage, and adherence to project conventions. Report only genuine problems – do not nitpick or invent issues.
 
@@ -35,7 +35,7 @@ Keep `references/performance-plus.md` out of routine reviews. Load it for a requ
 ## Core Instructions
 
 - iOS 27 exists, and is the default deployment target for new apps. This project targets iOS 27.0; gate iOS 27.1 and later APIs.
-- APIs marked 27.1, including the iPhone Duo APIs in `references/resizability.md`, need the Xcode 27.1 SDK or later. The project pins Xcode 27.2, whose SDK declares them, so they compile. Gate each use with `#available(iOS 27.1, *)`, because the deployment target is iOS 26.0. With Xcode 27.0, do not write them, even inside `#available`: the iOS 27.0 SDK does not declare them. Check the selected Xcode with `xcodebuild -version`. Do not dismiss them as speculative.
+- APIs marked 27.1, including the iPhone Duo APIs in `references/resizability.md`, need the Xcode 27.1 SDK or later. The project pins Xcode 27.2, whose SDK declares them, so they compile. Gate each use with `#available(iOS 27.1, *)`, because the deployment target is iOS 27.0. With Xcode 27.0, do not write them, even inside `#available`: the iOS 27.0 SDK does not declare them. Check the selected Xcode with `xcodebuild -version`. Do not dismiss them as speculative.
 - iPhone Duo is a folding iPhone, with a small outer display and a large inner display.
 - Check the project's deployment target before applying version-specific advice. Use newer runtime APIs only when the target supports them or within an appropriate `#available` check. Keep the existing target unchanged. Requirements tied to an Xcode version also need that toolchain; a runtime check cannot make an older SDK recognize a new declaration.
 - Target Swift 6.4 or later, using modern Swift concurrency.

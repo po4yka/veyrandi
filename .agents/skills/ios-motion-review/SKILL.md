@@ -16,10 +16,12 @@ motion, use its subtract section. Use the shared
 [vocabulary](../ios-motion-design/references/vocabulary.md) when a motion term
 needs a precise meaning.
 
-## Check each iteration on both sizes
+## Check each iteration
 
-Use the [frame review](references/review-method.md#frame-review) for every
-change to custom motion. Record an iPhone and an iPad Simulator. Include the
+Use the [frame review](references/review-method.md#frame-review) for each
+change to custom motion. Record a representative affected screen. Record both an
+iPhone and an iPad Simulator for continuous motion, or when the iPad layout or input
+differs ([DESIGN.md section 10](../../../docs/design/spec/10-motion-and-feedback.md)). Include the
 forward and return paths, an interruption and the reduced path. Record the
 revision, device, route, input, and frame numbers that support each observation.
 A missed tap or a recording that stops before the last frame leaves a gap.

@@ -34,7 +34,6 @@ Use this skill when the user:
 ### 1. Project Context Detection
 - [ ] Check for existing widget extension target
 - [ ] Check for an existing `WidgetBundle`
-- [ ] Verify deployment target (iOS 17+ recommended for interactive widgets)
 - [ ] Identify source file locations and project structure
 
 ### 2. Conflict Detection
@@ -51,7 +50,7 @@ If an existing widget extension is found:
 
 If a `WidgetBundle` already exists:
 - Add the new widget to the existing bundle instead of creating a new one
-- Do NOT create a second `@main` entry point
+- Do not create a second `@main` entry point
 
 If widget code with the same name exists:
 - Ask user whether to replace or rename
@@ -64,7 +63,7 @@ If widget code with the same name exists:
 
 ## Configuration Questions
 
-Ask user via AskUserQuestion:
+Ask only what the request, the code, and `docs/design/spec/16-widgets.md` do not answer:
 
 1. **What is this widget for?** (freeform)
    - Examples: weather forecast, task list, fitness stats, quick actions, countdown timer
@@ -81,13 +80,7 @@ Ask user via AskUserQuestion:
    - **Configurable** (`AppIntentConfiguration`, iOS 17+) -- user can choose what the widget displays via long-press edit
    - **Interactive** (`AppIntentConfiguration` + `Button`/`Toggle`, iOS 17+) -- user can tap buttons or toggles directly on the widget
 
-4. **What is the data source?**
-   - Local data (UserDefaults, SwiftData, Core Data) (not for Veyrandi: use the app-written snapshot file)
-   - Shared data via App Groups (main app writes, widget reads) (not for Veyrandi: use the app-written snapshot file)
-   - Network API (fetched during timeline refresh) (not for Veyrandi: no network request in the extension)
-   - Combination of local and network (not for Veyrandi)
-
-5. **How often should the widget update?**
+4. **How often should the widget update?**
    - Every 15 minutes (minimum practical interval)
    - Every 30 minutes
    - Every hour (recommended default)

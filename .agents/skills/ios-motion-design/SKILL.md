@@ -21,9 +21,9 @@ and the new target. Sketch the result of a reversal at 10, 30, 50 and 90 percent
 Keep identity and data ownership separate. Never run a second animation to catch
 up with the finger.
 
-Before implementation, choose an ordinary and an interrupted path on iPhone and
-iPad. After each iteration, use [motion review](../ios-motion-review/SKILL.md)
-on both recordings. Check the affected path again after each correction.
+Before implementation, choose an ordinary and an interrupted path. After each
+iteration, use [motion review](../ios-motion-review/SKILL.md), which states the
+devices to record.
 
 ## Select the motion
 
@@ -52,8 +52,7 @@ Gesture release physics waits for a custom gesture that settles on release; a
 velocity-seeded spring needs a new motion token, which is an owner question.
 Use [vocabulary.md](references/vocabulary.md) when describing custom behavior
 or comparing alternatives. For custom motion, a gesture, or a unique element,
-first study interaction references on the 60fps MCP server (and related screens
-on Mobbin). Follow [design reference research](../design-review/references/design-research.md);
+first study interaction references as [design reference research](../design-review/references/design-research.md) states;
 a reference informs the plan and does not replace the purpose test above.
 
 For each selected effect, specify:

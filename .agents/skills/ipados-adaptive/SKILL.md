@@ -30,7 +30,7 @@ to avoid resizing. Every screen must work at every window size the system allows
 
 - Decide layout from the available width and the size classes, not from the
   device. A window on iPad can have a compact width. Use a device idiom check only
-  for behavior that belongs to the device, and state the reason in a comment.
+  for behavior that belongs to the device, and record the reason in the area ADR.
 - Leave space for the window controls at the leading top corner; standard
   navigation bars and toolbars do this.
 - Preserve selection, scroll position where the design requires it, and drafts

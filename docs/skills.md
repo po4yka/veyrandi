@@ -43,7 +43,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-amount-display` | Show, enter, hide, and test money amounts and percents from exact values in EN and RU | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-localization` | String Catalogs, plural and substitution phrases, Russian review, locale tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-mapkit` | SwiftUI MapKit and Core Location for places, place search, the Places report, and location privacy | Project-authored, PolyForm-Noncommercial-1.0.0 |
-| `ios-speech` | On-device voice entry with the iOS 26 Speech framework, from microphone to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-speech` | On-device voice entry with the Speech framework, from microphone to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-visionkit` | On-device receipt and document capture with VisionKit, Vision, and PDFKit, to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0; the failure signatures adapt ideas from [emilkowalski/skills break-ui](https://github.com/emilkowalski/skills/tree/f1090bec277140d02ed202440185ad9d02ac1490/skills/break-ui), revision `f1090bec277140d02ed202440185ad9d02ac1490`, MIT, Copyright (c) 2026 Emil Kowalski (rewritten, no text copied) |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -491,6 +491,30 @@ Local corrections on 2026-11-28. An audit of the agent harness found these debts
   tests, and the mockup fixture audit of 2026-10-11 is removed.
 - `ios-mapkit`: the Places report reference no longer names the retired handoff,
   the root mockup, or the retired mockup test; it keeps the native tests.
+
+Local corrections on 2026-12-22. An audit read each `SKILL.md` for Claude Opus 5.6,
+which follows an instruction literally and checks its own work more than earlier models.
+The vendored skills below differ from their source by these corrections also.
+
+- Comments (ADR 0001): `ponytail`, `swiftui-pro`, `swiftui-expert-skill`,
+  `fitness-functions`, and `foundation-models` no longer ask for comments in Swift code.
+- Availability: `swiftui-pro`, `swiftdata-pro`, `app-intents`, `foundation-models`,
+  `core-data-expert`, and `widget-generator` use the iOS 27.0 and macOS 26.0 targets.
+  Code that also builds for the Mac keeps its macOS gate. Other vendored reference
+  snippets can still show an iOS 27 gate; the project notes and the
+  `obsolete-availability` check cover them.
+- Checks: `typography`, `foundation-models`, `app-intents`, and `appllama-usage` select
+  checks under `docs/testing.md` instead of a fixed list or an open loop.
+- `core-data-expert`: a model version error leads to a fresh store, not to the deletion of
+  data. `widget-generator` asks only what the specification leaves open.
+  `appllama-usage` does not depend on the skill that is not installed, and it saves its
+  research in `.local-output/`.
+- `axe` states the physical device exception of `AGENTS.md`.
+
+The local skills had the same audit. Obsolete iOS 26 paths and stale file paths are
+corrected. `design-review`, `ios-charts`, `ios-localization`, `ios-mapkit`,
+`ios-motion-design`, and `ios-motion-review` ask for the variants that the change
+affects, as `docs/testing.md` and DESIGN.md section 10 state.
 
 ## Integrity and updates
 

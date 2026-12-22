@@ -90,9 +90,9 @@ Select lanes with `docs/testing.md`.
 
 On an iOS 27 Simulator, a UI test can turn on VoiceOver with
 `XCUIDevice.shared.voiceOverService` (Xcode 27, iOS 27.0) and read each
-`moveForward().utterance`. Use it inside `if #available(iOS 27, *)` to check the
+`moveForward().utterance`. Use it to check the
 labels and the focus move to the transcript after Stop. A person still checks
-the iOS 26 behavior and the speech quality.
+the speech quality.
 
 Observed on the macOS 27 host on 2026-10-12: an English fixture transcribed with
 `SpeechTranscriber` without a download. The Russian `DictationTranscriber` model

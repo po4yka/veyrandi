@@ -9,12 +9,12 @@ review_by: 2027-07-01
 
 **Veyrandi project note:** Swift code has no comments ([ADR 0001](../../../docs/adr/0001-no-code-comments.md)), tests included. Put the cited contract and the reason for a deliberate update into the test name and the failure message, and remove every comment when you copy a template.
 
-A fitness function is an ordinary test that enforces an architectural rule instead of a behavior. It lives in an existing test target, runs when that target is selected, and turns "the agent said it's fine" into an exit code. This is the gauntlet's answer for invariants no unit test of behavior can see: a file quietly importing a framework it must not touch, a registry drifting from its documented size, user-facing copy breaking its format contract.
+A fitness function is an ordinary test that enforces an architectural rule instead of a behavior. It lives in an existing test target, runs when that target is selected, and turns "the agent said it's fine" into an exit code. It covers invariants that no unit test of behavior can see: a file quietly importing a framework it must not touch, a registry drifting from its documented size, user-facing copy breaking its format contract.
 
 ## When This Skill Activates
 
 Use this skill when:
-- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, specs in `docs/specs/`, file-header comments, review checklists ("the ledger never sends a network request", "only the sync layer may import CloudKit")
+- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, specs in `docs/specs/`, review checklists ("the ledger never sends a network request", "only the sync layer may import CloudKit")
 - A code review keeps re-checking the same structural rule by hand
 - A structural review finding is being graduated into permanent enforcement
 - A count, boundary, or content format was broken silently once already
@@ -34,8 +34,8 @@ Key rules (learned in production):
 - **Match anchored import lines**, not `contains` — comments documenting the contract itself must not count as hits. Accept an optional attribute and access modifier and an optional kind keyword (`@preconcurrency import X`, `public import X`, `internal import X`, `@testable import X`, `import struct X.Y`). Reject `import XY`.
 - **Compare paths relative to the source root**, not `lastPathComponent`.
 - **Compare full sets, not counts** — the failure message then names the drifted file.
-- **Exclude non-shipping directories deliberately** (DEBUG-only spikes, generated code) and say why in a comment: the guarantee is about what ships.
-- **The allowlist is a fence, not a headcount.** Widening it is a legitimate, *documented* decision: when a new file genuinely belongs inside the boundary, the test failing is the system working — record why in the allowlist comment, then add it.
+- **Exclude non-shipping directories deliberately** (DEBUG-only spikes, generated code) and give the reason in the failure message: the guarantee is about what ships.
+- **The allowlist is a fence, not a headcount.** Widening it is a legitimate, *documented* decision: when a new file genuinely belongs inside the boundary, the test failing is the system working — record why in the failure message or an ADR, then add it.
 - **Cover an actual bypass route** when existing checks do not already protect it. An import-only check misses a file calling the underlying API directly (every file already imports Foundation, which is enough to reach `URLSession` without importing the fenced framework). Scan for the raw API strings (`URLSession(`, `URLSession.shared`) outside the boundary too.
 
 Template: `templates/ImportBoundaryTests.swift`
@@ -112,14 +112,14 @@ and record actual results and any gap in the change's evidence.
 
 ### Phase 5: Ship in the Test Target
 
-Keep the suite in the relevant existing test target. Select local execution by risk; normal CI retains its full gate. Commit only when the user requests it.
+Keep the suite in the relevant existing test target. Select local execution by risk; normal CI retains its full gate. Commit it with its change (`AGENTS.md`).
 
 ## Output Format
 
 ```markdown
 ## Fitness Function: [invariant]
 
-- **Rule source**: AGENTS.md rule / module contract / spec requirement / [file header]
+- **Rule source**: AGENTS.md rule / module contract / spec requirement
 - **Pattern**: import-boundary | runtime sentinel | contract pin
 - **Suite**: Tests/[Name]Tests.swift
 - **Detection evidence**: [existing detector test, observed failure, or selected drill] and actual result
@@ -134,7 +134,7 @@ Keep the suite in the relevant existing test target. Select local execution by r
 | Pinning incidental counts | Refactors cause irrelevant failures | Pin only a documented contract and cite its reason |
 | Import check only | Direct API calls bypass the fence | Cover relevant bypass routes when not already checked |
 | No detection evidence | Scan bug silently passes everything | Reuse detector tests or verify a representative violation |
-| Allowlist grows without comment | Fence decays into a headcount | Each entry documents why it's inside the boundary |
+| Allowlist grows without a reason | Fence decays into a headcount | The failure message or an ADR states why each entry is inside the boundary |
 
 ## References
 

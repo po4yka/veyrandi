@@ -1,6 +1,6 @@
 ---
 name: ios-speech
-description: Plan, implement, and verify on-device voice entry in Veyrandi with the iOS 26 Speech framework (SpeechAnalyzer, SpeechTranscriber, DictationTranscriber, AssetInventory) and AVAudioEngine capture. Use when work touches the Voice entry method, microphone or speech permissions, transcription, or turning a transcript into reviewable drafts.
+description: Plan, implement, and verify on-device voice entry in Veyrandi with the Speech framework (SpeechAnalyzer, SpeechTranscriber, DictationTranscriber, AssetInventory) and microphone capture. Use when work touches the Voice entry method, microphone or speech permissions, transcription, or turning a transcript into reviewable drafts.
 ---
 
 # Veyrandi voice entry
@@ -40,9 +40,9 @@ temporary input, and usage limits. Read the decisions in the change
 
 ## Route
 
-1. **Capture.** In a record audio session, after the microphone permission: an
-   `AVAudioEngine` input tap on iOS 26, and `CaptureInputSequenceProvider` on
-   iOS 27, where the tap is deprecated. Capture starts only from a visible control.
+1. **Capture.** In a record audio session, after the microphone permission: use
+   `CaptureInputSequenceProvider` for new capture code. `SpeechCaptureTranscriber` still
+   uses the `AVAudioEngine` input tap, which iOS 27 deprecates. Capture starts only from a visible control.
 2. **Transcribe on device.** `SpeechAnalyzer` with one transcriber module for the
    entry language. Show volatile text as provisional; keep only final text.
 3. **Edit.** The person can correct the transcript, or switch to the Text card.
@@ -93,9 +93,9 @@ recipient and needs its own consent and route; never send audio.
 ## References
 
 - [Speech API](references/speech-api.md): module choice, model installation,
-  audio session, capture and conversion for iOS 26.0, analyzer lifecycle,
-  interruptions, iOS 27 capture and conversion, and the legacy route. Snippets
-  typecheck for iOS 26.0 and iOS 27.0 with the project settings.
+  audio session, tap capture and conversion, analyzer lifecycle,
+  interruptions, iOS 27 capture and conversion, and the legacy route. The iOS
+  floor is 27.0, so new code needs no iOS 26 path and no iOS 27 gate.
 - [Review, accessibility, privacy, and tests](references/review-and-tests.md):
   UI states, VoiceOver during capture, parser rules, privacy review, and the test
   plan.

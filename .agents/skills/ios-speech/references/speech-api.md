@@ -122,7 +122,7 @@ Ask for the microphone when the person starts the first recording, not at
 launch. The prompt shows `NSMicrophoneUsageDescription`; localize it in
 `App/InfoPlist.xcstrings`.
 
-## Capture and conversion on iOS 26.0
+## Tap capture and conversion
 
 `SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith:)` gives the format.
 The input node format is usually different, so convert each buffer. On iOS 26
@@ -130,11 +130,9 @@ use one `AVAudioConverter` for the whole recording; `AnalyzerInputConverter` exi
 
 `AVAudioNode.installTap(onBus:bufferSize:format:block:)` is deprecated in iOS 27
 (`AVAudioNode.h`). Its replacement is refined for Swift and has no Swift wrapper.
-Use the tap only on the iOS 26 path, and use `CaptureInputSequenceProvider` on
-iOS 27 (see [iOS 27 additions](#ios-27-additions)). The iOS 26 functions below
-have `@available(iOS, deprecated: 27)`, so they compile without warnings at both
-deployment targets, and the compiler shows each caller to remove when the floor
-moves to iOS 27.
+The floor is iOS 27.0, so use `CaptureInputSequenceProvider` for new code (see
+[iOS 27 additions](#ios-27-additions)). The tap functions below explain the current
+`SpeechCaptureTranscriber`; do not add new callers.
 
 ```swift
 enum ConversionError: Error { case noConverter, noBuffer, failed }
@@ -270,9 +268,9 @@ final class VoiceSession {
 ## Interruptions
 
 `AVAudioSession.interruptionNotification`, `InterruptionType`, and their keys are
-deprecated in iOS 27 (`AVAudioSessionTypes.h`). On iOS 27, observe
+deprecated in iOS 27 (`AVAudioSessionTypes.h`). Observe
 `.didBecomeInactive` and stop when `deactivationResult` is `.systemInterruption`.
-Keep the iOS 26 observer in the `else` branch of `if #available(iOS 27, *)`.
+Add no iOS 26 observer; the deprecated form below is only for reading older code.
 
 ```swift
 @available(iOS, deprecated: 27, message: "Use AVAudioSession.didBecomeInactive")
@@ -338,9 +336,8 @@ func finalTranscript(of url: URL, with transcriber: SpeechTranscriber) async thr
 ## iOS 27 additions
 
 On iOS 27, `CaptureInputSequenceProvider` reads the microphone and gives inputs
-in the analyzer format. It replaces the tap and the conversion. Call it in the
-`if #available(iOS 27, *)` branch; keep the iOS 26 path in the `else` branch
-until the deployment floor changes.
+in the analyzer format. It replaces the tap and the conversion. Call it
+with no `#available` gate; the iOS floor is 27.0.
 
 ```swift
 enum MicrophoneError: Error { case notFound }

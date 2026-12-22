@@ -69,19 +69,15 @@ PhotosPicker("Choose photo", selection: $photo, matching: .images)
 The scan has `pageCount` and `imageOfPage(at:)`. A receipt is usually one page; a
 statement can have several (F-016).
 
-On iOS 27, the picker can remove location and caption metadata from the selected
+The picker can remove location and caption metadata from the selected
 photo (`PHPickerMetadataOptions`, `PHPicker.h`) and can start with search text.
 The receipt route does not need the photo location, so remove it. Review the
 change with [ios-privacy](../../ios-privacy/SKILL.md):
 
 ```swift
-if #available(iOS 27, *) {
-    PhotosPicker("Choose photo", selection: $photo, matching: .images)
-        .photosPickerMetadataOptions([.removeLocation, .removeCaptions])
-        .photosPickerSearchText(String(localized: "receipt", bundle: Bundle.veyrandiUI))
-} else {
-    PhotosPicker("Choose photo", selection: $photo, matching: .images)
-}
+PhotosPicker("Choose photo", selection: $photo, matching: .images)
+    .photosPickerMetadataOptions([.removeLocation, .removeCaptions])
+    .photosPickerSearchText(String(localized: "receipt", bundle: Bundle.veyrandiUI))
 ```
 
 The search text is a `String` that the person sees, so localize it with

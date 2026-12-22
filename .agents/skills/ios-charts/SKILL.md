@@ -17,8 +17,9 @@ DESIGN.md does not state, stop and ask the owner.
 List the chart types with
 `rg --files Sources/VeyrandiUI Widgets | rg -i 'chart|plot|stream|radial'`.
 `Sources/VeyrandiUI/Charts/` holds the shared kit: `NativeChartGeometry` (axis steps,
-line runs), `NativeChartStyle` with `NativeShareTrack`, the line widths, and `NativePlannedStripes`,
-`NativeChartReadout`, and `NativeTrendLineChart` (the trend-line rule). `Colors.xcassets`
+line runs), `NativeShareTrack` with `NativePlannedStripes`, and `NativeTrendLineChart` (the
+trend-line rule). `NativeChartStyle` is in `Sources/VeyrandiPresentation/Charts/` and
+`NativeChartReadout` in `Sources/VeyrandiUI/Amounts/`. `Colors.xcassets`
 holds the chart ink and neutral per palette, the status colors, and the category colors.
 Reuse the kit and `OverviewColors` before you add a helper. The native views that already
 draw each decided form are listed in
@@ -113,8 +114,8 @@ other form in the table, no type is confirmed: run the command above before you 
   [ios-motion-design](../ios-motion-design/SKILL.md) and the DESIGN.md section 10
   table. Reduce Motion shows the final chart at once.
 - **Adaptive width.** Charts fill the available width; do not fix a column width.
-  Check compact iPhone width, the iPad regular width, and one accessibility text
-  size ([ipados-adaptive](../ipados-adaptive/SKILL.md)). At larger text sizes, the
+  Check the affected width at the normal and one larger text size; add the iPad regular
+  width when the chart shows there ([ipados-adaptive](../ipados-adaptive/SKILL.md)). At larger text sizes, the
   readout and the list equivalent wrap; the plot does not shrink below legibility.
 
 Interaction, axes, performance, and tests are in
@@ -138,5 +139,5 @@ Interaction, axes, performance, and tests are in
 
 DESIGN.md sections 4, 5, 9, 10, and 11, [chart recipes](../../../docs/design/chart-recipes.md), and the
 Swift Charts interface of the iOS 27.0 SDK in Xcode 27.0. The snippets in the
-references typecheck for iOS 26.0 and iOS 27.0 Simulator targets with the project
-Swift settings. Only the touch-only scrub uses an iOS 27 API, behind `#available`.
+references typecheck for iOS Simulator targets with the project Swift settings. The
+iOS floor is 27.0, so the touch-only scrub needs no `#available`.

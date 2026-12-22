@@ -1,7 +1,7 @@
 # Hygiene
 
 - If the project requires secrets such as API keys, never include them in the repository.
-- Code comments and documentation comments should be present where the logic isn't self-evident.
+- Swift code has no comments (`docs/adr/0001-no-code-comments.md`). Report a new comment, not a missing one.
 - Unit tests should exist for core application logic. UI tests only where unit tests are not possible.
 - `@AppStorage` must never be used to store usernames, passwords, or other sensitive data. Use the keychain for that.
 - If SwiftLint is configured, it should return no warnings or errors.

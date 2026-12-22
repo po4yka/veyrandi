@@ -24,9 +24,10 @@ applies: measure a relevant workload, change one thing, and measure again.
    the result, the variance, and what the measurement does not cover.
 
 Keep traces and logs in `.local-output/`. Use a dedicated Simulator, as
-[ios-build-test](../ios-build-test/SKILL.md) states. Device measurements, signing,
-TestFlight, and App Store Connect or Xcode Organizer metrics need an explicit
-request and the required access; the repository has no paid developer account.
+[ios-build-test](../ios-build-test/SKILL.md) states. Device measurements need an
+explicit request, except for the light, the veil, and their motion
+([physical device](../../../docs/testing.md#physical-device)). TestFlight, App Store
+Connect, and Xcode Organizer metrics need an explicit request and access.
 
 ## Routes
 
