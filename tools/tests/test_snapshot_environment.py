@@ -32,6 +32,15 @@ class SnapshotEnvironmentTests(unittest.TestCase):
         }
         self.assertEqual(select_profile(environment, self.profiles), "xcode27.1-ios27.0")
 
+    def test_hosted_runtime_selects_the_current_profile(self):
+        environment = {
+            "xcode_build": "27B52", "sdk": "27.2", "runtime": "27.2",
+            "runtime_build": "24B8117",
+            "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+            "architecture": "arm64",
+        }
+        self.assertEqual(select_profile(environment, self.profiles), "xcode27.2-ios27.2")
+
     def test_rendering_environment_changes_fail_instead_of_falling_back(self):
         for profile in self.profiles.values():
             for field, changed in {

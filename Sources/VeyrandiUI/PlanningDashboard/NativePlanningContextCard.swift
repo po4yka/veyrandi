@@ -9,7 +9,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
 
         var body: some View {
-            if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
+            let trips = content?.value?.trips ?? []
+            if let trip = trips.first(where: { !$0.isClosed }) {
                 Section {
                     NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .trip(tripID: trip.id))) {
                         NativeOverviewTripCard(trip: trip, today: ledger.financialDay(referenceDate))
@@ -20,6 +21,12 @@
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .accessibilityIdentifier("native.planning.trip.card")
+                    if trips.count > 1 {
+                        NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .trips)) {
+                            Text.shell("Trips and events")
+                        }
+                        .accessibilityIdentifier("native.planning.trips")
+                    }
                 }
             }
         }

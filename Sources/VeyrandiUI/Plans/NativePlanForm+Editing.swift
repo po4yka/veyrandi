@@ -7,7 +7,7 @@
         var title: LocalizedStringKey {
             if route.original != nil { return "Edit plan" }
             if route.copy != nil, kind != .purchase { return "New plan" }
-            return kind == .purchase ? "New purchase" : "New expense or event"
+            return kind == .purchase ? "New purchase" : "New planned expense"
         }
 
         var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -53,7 +53,7 @@
             let entry = NativePlanEntry(plan)
             templatePlan = plan
             name = plan?.name ?? ""
-            kind = plan?.kind ?? (route.purchase ? .purchase : .event)
+            kind = plan?.kind ?? (route.purchase ? .purchase : .other)
             target = plan?.targetDate
             category = plan?.category
             priority = plan?.priority ?? .normal

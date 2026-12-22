@@ -654,6 +654,22 @@
         }
       }
     },
+    "Check the name, currency, budget and dates." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the name, currency, budget and dates."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте название, валюту, бюджет и даты."
+          }
+        }
+      }
+    },
     "Choose an account to save." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1405,6 +1421,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отложено"
+          }
+        }
+      }
+    },
+    "New planned expense" : {
+      "comment" : "Plans page and plan wishlist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New planned expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый плановый расход"
           }
         }
       }
@@ -20119,22 +20153,6 @@
         }
       }
     },
-    "Check the name, currency code, nonnegative budget, and date order." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check the name, currency code, nonnegative budget, and date order."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Проверьте название, код валюты, бюджет не ниже нуля и порядок дат."
-          }
-        }
-      }
-    },
     "Check the name, the amount and the dates." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22159,23 +22177,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Размер контекста"
-          }
-        }
-      }
-    },
-    "Context type" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Context type"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тип поездки или события"
           }
         }
       }
@@ -27353,6 +27354,23 @@
         }
       }
     },
+    "Enter a budget." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a budget."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите бюджет."
+          }
+        }
+      }
+    },
     "Enter a name." : {
       "localizations" : {
         "en" : {
@@ -28139,23 +28157,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ровный темп"
-          }
-        }
-      }
-    },
-    "Event" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Event"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Событие"
           }
         }
       }
@@ -37109,24 +37110,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новый долг"
-          }
-        }
-      }
-    },
-    "New expense or event" : {
-      "comment" : "Plans page and plan wishlist.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New expense or event"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новый расход или событие"
           }
         }
       }
@@ -49717,23 +49700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продлевается автоматически"
-          }
-        }
-      }
-    },
-    "Renovation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renovation"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ремонт"
           }
         }
       }
@@ -63867,23 +63833,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пробный период заканчивается"
-          }
-        }
-      }
-    },
-    "Trip" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trip"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поездка"
           }
         }
       }

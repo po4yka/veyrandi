@@ -3,17 +3,16 @@ public import VeyrandiCore
 
 public struct NativeOverviewTripDefinition: Hashable, Sendable {
     public let name: String
-    public let kind: ContextKind
     public let dates: FinancialDateRange
     public let budget: Money
 
-    public init(name: String, kind: ContextKind, dates: FinancialDateRange, budget: Money) throws {
-        _ = try ContextDefinition(name: name, kind: kind, dates: dates)
+    public init(name: String, dates: FinancialDateRange, budget: Money) throws {
+        _ = try ContextDefinition(name: name, kind: .trip, dates: dates)
         guard name.count <= 256, !budget.isNegative else {
             throw DomainValidationError.invalidValue("overview trip inputs")
         }
         try budget.requireEntryPrecision()
-        self.name = name; self.kind = kind; self.dates = dates; self.budget = budget
+        self.name = name; self.dates = dates; self.budget = budget
     }
 }
 

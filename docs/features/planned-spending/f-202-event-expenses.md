@@ -4,11 +4,11 @@ Status: Planned.
 
 ## Purpose
 
-Prepare future costs such as relocation or travel with multiple amounts, dates, and payment stages.
+Prepare future costs such as a relocation or a repair with multiple amounts, dates, and payment stages.
 
 ## Scope
 
-- Create a future expense or event with category, date/window, notes, and optional link to a trip or shared book.
+- Create a future expense with category, date/window, notes, and optional link to a trip or shared book.
 - Add components and milestones: transport, tickets, service fees, deposits, and later balances. Keep payment deadlines separate from the event date.
 - Mark optional components, refundable deposits, and assumptions. Reuse linked planned records, installments, and bills instead of duplicating them.
 - Track booking or commitment separately from paid and fulfilled states. A plan can remain open after an advance payment.

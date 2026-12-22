@@ -1032,9 +1032,15 @@ The Cash flow lead of Overview SHALL show, below its hero, the change of Spent f
 
 ### Requirement: Durable native Overview content
 
-Trip/event definitions, budgets, selected linked event identities and
-work-equivalent inputs SHALL be durable and scoped to their local person and
-space. Newly added trip links SHALL accept only existing permitted events in
+A trip and an event SHALL be one object with a name, dates, a budget, linked
+records and an optional shared balance. The object SHALL have no type. A
+relocation, a repair and other future costs SHALL be spending plans and SHALL
+not be offered as a trip or event. The object, its selected linked event
+identities and work-equivalent inputs SHALL be durable and scoped to their local
+person and space. The Planning More menu, the Plan ahead entries and the Trips
+and events list SHALL each offer New trip or event. A new trip or event SHALL
+start with the reporting currency, and its end date SHALL not come before its
+start date. Newly added trip links SHALL accept only existing permitted events in
 that space and SHALL not change ledger balances. Work equivalents SHALL use
 explicit purchase price, net earnings, paid hours and period through exact Core
 calculations. Inputs and missing basis SHALL remain inspectable.
@@ -1042,6 +1048,18 @@ calculations. Inputs and missing basis SHALL remain inspectable.
 #### Scenario: Trip creation and linked expense
 - **WHEN** a user creates a trip, links accepted expenses and relaunches
 - **THEN** its dates, budget and links remain, its recorded cost agrees with those events, and the account balances are unchanged by the links
+
+#### Scenario: Create a trip from Planning
+- **WHEN** a user selects New trip or event in the Planning More menu, enters a name and a budget, and saves
+- **THEN** the trip shows in Trips and events with those values, and no spending plan is made
+
+#### Scenario: Find a second trip from Planning
+- **WHEN** the book has one open trip and a user creates another trip from Planning
+- **THEN** Planning shows a Trips and events row under the trip card, and the list it opens shows both trips
+
+#### Scenario: Close an unchanged trip form
+- **WHEN** a user opens New trip or event and closes it with no change
+- **THEN** the form closes with no question, and a form with a change asks before it discards the values
 
 #### Scenario: Linked records outside the trip expense
 - **WHEN** a trip links an accepted expense dated after today, or one excluded from reports

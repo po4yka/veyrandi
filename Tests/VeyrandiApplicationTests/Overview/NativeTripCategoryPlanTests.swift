@@ -15,7 +15,7 @@ struct NativeTripCategoryPlanTests {
     ) throws -> NativeOverviewTrip {
         try NativeOverviewTrip(
             definition: .init(
-                name: "Lisbon", kind: .trip,
+                name: "Lisbon",
                 dates: .init(start: try fixture.day(9, 26), end: try fixture.day(9, 28)),
                 budget: try fixture.money("300.00")),
             linkedEventIDs: events, extras: .init(categoryPlan: plan))

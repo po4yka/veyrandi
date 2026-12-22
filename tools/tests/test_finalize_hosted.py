@@ -64,7 +64,7 @@ class HostedFinalTests(unittest.TestCase):
                 receipt.update(identity=dict(repository='po4yka/veyrandi', repository_id='7',
                                              run_id='70', attempt=str(current), commit=self.sha,
                                              host='b' * 64, sdk=dict(xcode='27B52', sdk='27.2',
-                                                                    arch='arm64', runtime='24A434')),
+                                                                    arch='arm64', runtime='24B8117')),
                                discovery_sha256=hashlib.sha256(discovery).hexdigest())
                 files[lane + '.json'] = json.dumps(receipt)
             self.add_artifact(f'ci-group-{group}-70-{current}', files)

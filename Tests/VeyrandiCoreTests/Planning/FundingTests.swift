@@ -10,7 +10,7 @@ struct FundingTests {
         let reference = ScopedReference(spaceID: basis.spaceID, id: try #require(records.targets.first).id)
         let goal = try SavingsGoal(metadata: metadata, target: reference)
         let plan = try PlannedSpending(
-            metadata: metadata, definition: PlanDefinition(name: "Trip", kind: .event, fundingTarget: reference))
+            metadata: metadata, definition: PlanDefinition(name: "Trip", kind: .other, fundingTarget: reference))
         #expect(goal.target == plan.definition.fundingTarget)
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.assigned == (try Money("300", currency: .eur)))

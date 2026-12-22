@@ -43,7 +43,6 @@ struct MacSpendingEditor: View {
                         TextField("Name", text: $name).accessibilityIdentifier("spendingName")
                         if kind != .purchase {
                             Picker("Type", selection: $kind) {
-                                Text("Event").tag(PlanKind.event)
                                 Text("Relocation").tag(PlanKind.relocation)
                                 Text("Repair").tag(PlanKind.repair)
                                 Text("Other").tag(PlanKind.other)

@@ -297,7 +297,7 @@ Cash retention uses FIFO eligible receipt lots matched to eligible consumed
 cash by default. Transfers preserve lot age; unknown pre-anchor history remains
 unknown. State window and weighted amount basis; it is not a solvency forecast.
 
-Plans support purchase/event/relocation/repair types, nested components, mutually
+Plans support purchase/relocation/repair/other types, nested components, mutually
 exclusive variants, required/optional costs, quantities, unit prices, separately
 included tax/fee/delivery/contingency, deposits, and running-cost horizon. Retain
 low/target/high ranges, dated estimate revisions, provenance and user-set expiry;

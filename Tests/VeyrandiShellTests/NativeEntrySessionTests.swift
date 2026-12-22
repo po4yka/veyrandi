@@ -118,7 +118,7 @@ extension NativeEntrySessionTests {
         let initialDraft = try #require(entry.draft)
         let trip = try NativeOverviewTrip(
             definition: .init(
-                name: "Synthetic trip", kind: .trip, dates: .init(start: initialDraft.date, end: initialDraft.date),
+                name: "Synthetic trip", dates: .init(start: initialDraft.date, end: initialDraft.date),
                 budget: Money("100", currency: .eur)))
         #expect(await content.saveTrip(trip, read: read))
         await entry.change { $0.overviewTripID = trip.id }

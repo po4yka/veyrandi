@@ -6,20 +6,22 @@
     import VeyrandiPresentation
 
     struct NativeOverviewTripEditor: View {
-        private enum SaveFailure: Equatable { case validation, save }
+        private enum SaveFailure: Equatable { case name, currency, budget, validation, save }
         let original: NativeOverviewTrip?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativePalette) private var palette
         @State private var tripID: UUID
         @State private var name: String
-        @State private var kind: ContextKind
         @State private var start: Date
         @State private var end: Date
-        @State private var currencyCode: String
+        @State private var currencyCode: String?
         @State private var budget: String
         @State private var links: Set<UUID>
         @State private var reviewedLinks: Set<UUID>
@@ -32,12 +34,11 @@
             self.original = original
             _tripID = State(initialValue: original?.id ?? UUID())
             _name = State(initialValue: original?.definition.name ?? "")
-            _kind = State(initialValue: original?.definition.kind ?? .trip)
             _start = State(
                 initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.start) } ?? now)
             _end = State(
                 initialValue: original.flatMap { NativeFinancialDay.display($0.definition.dates.end) } ?? now)
-            _currencyCode = State(initialValue: original?.definition.budget.currency.code ?? "EUR")
+            _currencyCode = State(initialValue: original?.definition.budget.currency.code)
             _budget = State(initialValue: original?.definition.budget.amount.canonicalString ?? "")
             _links = State(initialValue: original?.linkedEventIDs ?? [])
             _reviewedLinks = State(initialValue: original?.linkedEventIDs ?? [])
@@ -56,10 +57,6 @@
                     }
                 }
                 fields
-                if failure == .validation {
-                    Text.shell("Check the name, currency code, nonnegative budget, and date order.")
-                        .accessibilityIdentifier("native.overview.trip.error")
-                }
                 if failure == .save {
                     Text.shell("The trip could not be saved. Your inputs are kept.")
                         .accessibilityIdentifier("native.overview.trip.error")
@@ -86,21 +83,17 @@
                         }
                     }
                 }
+                if textSize.isAccessibilitySize {
+                    reason
+                    saveButton
+                }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
             .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text.shell("Cancel")
-                    }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                ToolbarItemGroup(placement: .confirmationAction) {
-                    if let identifier = focused {
+                if let identifier = focused {
+                    ToolbarItem(placement: .confirmationAction) {
                         Button {
                             focused = nil
                         } label: {
@@ -109,24 +102,31 @@
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                         .accessibilityIdentifier(identifier + ".done")
                     }
-                    Button {
-                        Task { await save() }
-                    } label: {
-                        Text.shell("Save")
-                    }
-                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                    .disabled(content?.isSaving != false)
-                    .accessibilityIdentifier("native.overview.trip.save")
                 }
             }
-            .interactiveDismissDisabled()
-            .onAppear {
-                guard !initialized else { return }
-                initialized = true
-                editRevision = content?.value?.revision
-                if let original {
-                    budget = NativeOverviewInputText.number(original.definition.budget.amount, locale: locale)
+            .safeAreaBar(edge: .bottom) {
+                if !textSize.isAccessibilitySize && focused == nil {
+                    VStack(spacing: 0) {
+                        reason.padding(.horizontal).padding(.top, 8)
+                        saveButton
+                    }
                 }
+            }
+            .modifier(
+                NativeDraftCancellation(
+                    fields: { [name, start, end, currencyCode, budget, links] },
+                    busy: content?.isSaving == true, dismiss: dismiss, prepare: prepare)
+            )
+            .onChange(of: start) { _, day in end = max(end, day) }
+        }
+
+        private func prepare() {
+            guard !initialized else { return }
+            initialized = true
+            editRevision = content?.value?.revision
+            currencyCode = currencyCode ?? currency?.value?.reportingCurrency?.code
+            if let original {
+                budget = NativeOverviewInputText.number(original.definition.budget.amount, locale: locale)
             }
         }
 
@@ -134,30 +134,20 @@
             Group {
                 Section {
                     NativeOverviewPrivateField(
-                        title: "Name", text: $name, identifier: "native.overview.trip.name", focus: $focused)
-                    Picker(selection: $kind) {
-                        Text.shell("Trip").tag(ContextKind.trip)
-                        Text.shell("Event").tag(ContextKind.event)
-                        Text.shell("Relocation").tag(ContextKind.relocation)
-                        Text.shell("Renovation").tag(ContextKind.renovation)
-                        Text.shell("Other").tag(ContextKind.other)
+                        title: "Name", text: $name, identifier: "native.overview.trip.name", focus: $focused,
+                        style: .bare)
+                    DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Starts") }
+                    DatePicker(selection: $end, in: start..., displayedComponents: .date) { Text.shell("Ends") }
+                    Picker(selection: $currencyCode) {
+                        Text.shell("Choose").tag(Optional<String>.none)
+                        NativeCurrencyOptions(identifier: "native.overview.trip.currency")
                     } label: {
-                        Text.shell("Context type")
+                        Text.shell("Currency")
                     }
-                    DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Start date") }
-                    DatePicker(selection: $end, displayedComponents: .date) { Text.shell("End date") }
-                    NativeInvestmentFieldLayout {
-                        Text.shell("Currency code").fixedSize(horizontal: false, vertical: true)
-                        TextField(text: $currencyCode) {
-                            Text.shell("Currency code").foregroundStyle(Lumen.secondaryInk)
-                        }
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                        .accessibilityLabel(Text.shell("Currency code"))
-                    }
+                    .accessibilityIdentifier("native.overview.trip.currency")
                     NativeOverviewPrivateField(
-                        title: "Planned budget", text: $budget, identifier: "native.overview.trip.budget",
-                        focus: $focused,
-                        decimal: true
+                        title: "Budget", text: $budget, identifier: "native.overview.trip.budget",
+                        focus: $focused, decimal: true, style: .row
                     )
                 }
                 Section {
@@ -173,6 +163,41 @@
                 }
             }
         }
+    }
+
+    extension NativeOverviewTripEditor {
+        @ViewBuilder private var reason: some View {
+            if let text = reasonText {
+                Text.shell(text)
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.overview.trip.error")
+            }
+        }
+
+        private var reasonText: LocalizedStringKey? {
+            switch failure {
+            case .name: "Enter a name."
+            case .currency: "Choose a currency."
+            case .budget: "Enter a budget."
+            case .validation: "Check the name, currency, budget and dates."
+            case .save, nil: nil
+            }
+        }
+
+        private var saveButton: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell("Save")
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .lumenPrimaryAction()
+            .disabled(content?.isSaving != false)
+            .accessibilityIdentifier("native.overview.trip.save").padding()
+        }
 
         static func extras(_ saved: NativeTripExtras?, currency: Currency) -> NativeTripExtras {
             guard let saved else { return .none }
@@ -187,14 +212,20 @@
             guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
                 failure = .validation; return
             }
+            guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { failure = .name; return }
+            guard let currency = currencyCode.flatMap(Currency.init(supportedCode:)) else {
+                failure = .currency; return
+            }
+            guard let amount = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale) else {
+                failure = .budget; return
+            }
             do {
-                let currency = try Currency(
-                    code: currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
-                let amount = try LocalizedMoneyInput.parse(budget, currency: currency, locale: locale)
                 let saved = content.value?.trips.first(where: { $0.id == tripID })
                 let trip = try NativeOverviewTrip(
                     id: tripID,
-                    definition: .init(name: name, kind: kind, dates: .init(start: first, end: last), budget: amount),
+                    definition: .init(
+                        name: name, dates: .init(start: first, end: last),
+                        budget: amount),
                     linkedEventIDs: links, isClosed: saved?.isClosed ?? false
                 ).with(extras: Self.extras(saved?.extras, currency: currency))
                 if await content.saveTrip(trip, read: read, expectedRevision: editRevision) {

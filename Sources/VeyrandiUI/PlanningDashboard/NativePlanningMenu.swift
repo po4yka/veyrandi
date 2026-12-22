@@ -11,6 +11,7 @@
         let goal: () -> Void
         let purchase: () -> Void
         let expense: () -> Void
+        let trip: () -> Void
     }
 
     extension EnvironmentValues {
@@ -31,7 +32,8 @@
             )
             item("New cash budget", symbol: "banknote", id: "native.budget.cash.new", menu.cashBudget)
             item("New purchase", symbol: "bag", id: "native.planning.more.purchase", menu.purchase)
-            item("New expense or event", symbol: "calendar", id: "native.planning.more.expense", menu.expense)
+            item("New planned expense", symbol: "calendar", id: "native.planning.more.expense", menu.expense)
+            item("New trip or event", symbol: "suitcase", id: "native.planning.more.trip", menu.trip)
         }
 
         private func item(

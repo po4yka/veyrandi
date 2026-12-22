@@ -77,7 +77,7 @@ struct SystemSurfaceFixture {
     ) throws -> NativeOverviewTrip {
         try NativeOverviewTrip(
             definition: .init(
-                name: name, kind: .trip, dates: .init(start: start, end: end), budget: Money("900", currency: .eur)),
+                name: name, dates: .init(start: start, end: end), budget: Money("900", currency: .eur)),
             isClosed: closed)
     }
 

@@ -79,7 +79,7 @@ struct NativeLifeBookTests {
         try rejects {
             $0.plans.append(
                 .init(
-                    name: "Trip", kind: .event, wishlist: .postponed, createdAt: Self.instant,
+                    name: "Trip", kind: .other, wishlist: .postponed, createdAt: Self.instant,
                     updatedAt: Self.instant))
         }
         try rejects { $0.plans[0].estimate = try Money("-1", currency: .eur) }

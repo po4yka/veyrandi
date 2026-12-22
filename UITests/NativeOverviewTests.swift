@@ -680,10 +680,12 @@ private extension NativeOverviewTests {
             !$0.isNull && !$0.isEmpty && !$0.isInfinite
                 && [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite)
         }
-        XCTAssertEqual(fields.count, 1); XCTAssertEqual(saves.count, 1); XCTAssertEqual(cancels.count, 1)
+        let barSaves = editor == "native.overview.trip.editor" ? 0 : 1
+        XCTAssertEqual(fields.count, 1); XCTAssertEqual(saves.count, barSaves); XCTAssertEqual(cancels.count, 1)
         XCTAssertTrue(finite)
-        guard fields.count == 1, saves.count == 1, cancels.count == 1, finite else { return nil }
-        let input = fields.firstMatch, save = saves.firstMatch, cancel = cancels.firstMatch
+        guard fields.count == 1, saves.count == barSaves, cancels.count == 1, finite else { return nil }
+        let input = fields.firstMatch, cancel = cancels.firstMatch
+        let save = barSaves == 1 ? saves.firstMatch : nil
         let cancelPixels = cancel.screenshot(), crop = XCTAttachment(screenshot: cancelPixels)
         crop.name = field + " original Cancel target pixels"; crop.lifetime = .keepAlways; add(crop)
         let clear =
@@ -695,14 +697,15 @@ private extension NativeOverviewTests {
                 && obstructions.allSatisfy { !action.frame.intersects($0) }
         }
         let separate =
-            !done.frame.intersects(save.frame) && !done.frame.intersects(cancel.frame)
-            && !save.frame.intersects(cancel.frame)
-        XCTAssertEqual(save.label, "Save"); XCTAssertEqual(cancel.label, "Cancel")
+            !done.frame.intersects(cancel.frame)
+            && (save.map { !done.frame.intersects($0.frame) && !$0.frame.intersects(cancel.frame) } ?? true)
+        let saveLabel = save?.label ?? "Save"
+        XCTAssertEqual(saveLabel, "Save"); XCTAssertEqual(cancel.label, "Cancel")
         XCTAssertTrue(clear); XCTAssertTrue(usable); XCTAssertTrue(separate); XCTAssertTrue(input.isHittable)
         do { _ = try NativeExactValuePixels.exactValue("Cancel", in: XCTUnwrap(cancelPixels.image.cgImage)) } catch {
             XCTFail("The complete Cancel label must fit its original native target: \(error)"); return nil
         }
-        return clear && usable && separate && input.isHittable && save.label == "Save" && cancel.label == "Cancel"
+        return clear && usable && separate && input.isHittable && saveLabel == "Save" && cancel.label == "Cancel"
             ? done : nil
     }
 
@@ -713,8 +716,7 @@ private extension NativeOverviewTests {
             app.terminate(); app.launchArguments = arguments; app.launch()
             openAcceptedOverviewEditor(editor, in: app)
         }
-        let saveID = editor.replacingOccurrences(of: ".editor", with: ".save")
-        let visibleBars = app.navigationBars.containing(.button, identifier: saveID)
+        let visibleBars = overviewEditorBars(editor, in: app)
         XCTAssertEqual(visibleBars.count, 1); guard visibleBars.count == 1 else { return }
         visibleBars.firstMatch.buttons["Cancel"].tap()
         XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
@@ -754,10 +756,14 @@ private extension NativeOverviewTests {
             captureOverviewPrivacy(in: app, checkpoint: field + " after one Done")
             XCTAssertFalse((input.value as? String ?? "").contains(replacement))
         }
-        let bars = app.navigationBars.containing(
-            .button, identifier: editor.replacingOccurrences(of: ".editor", with: ".save"))
+        let bars = overviewEditorBars(editor, in: app)
         XCTAssertEqual(bars.count, 1); guard bars.count == 1 else { return }
         bars.firstMatch.buttons["Cancel"].tap()
+        if editor == "native.overview.trip.editor" {
+            let discard = app.buttons["Discard changes"].firstMatch
+            XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout), "A changed trip must ask first.")
+            discard.tap()
+        }
         XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
@@ -770,6 +776,13 @@ private extension NativeOverviewTests {
             XCTAssertEqual(input.value as? String, value, "Cancel must preserve every accepted original input.")
         }
         capture(app, name: editor + " hidden replacement canceled without Save")
+    }
+
+    private func overviewEditorBars(_ editor: String, in app: XCUIApplication) -> XCUIElementQuery {
+        editor == "native.overview.trip.editor"
+            ? app.navigationBars.matching(identifier: "Edit trip or event")
+            : app.navigationBars.containing(
+                .button, identifier: editor.replacingOccurrences(of: ".editor", with: ".save"))
     }
 
     func captureOverviewPrivacy(in app: XCUIApplication, checkpoint: String) {
