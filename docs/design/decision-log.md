@@ -496,6 +496,7 @@ activity: a title and a count or dates, with no names or amounts. Hidden mode ha
 
 The owner asked for one Ask action on the Analytics root. The [study of the generated look](generated-look-research.md) found that the root could show "Ask about this" three times below the AI item of the toolbar. The three cards lose the action, and the AI item stays. The pages behind the cards (Compare periods, Work equivalent, Subscription costs) get the action one time each when they open from Analytics, because the data scope in Ask AI cannot select their periods by hand. The insight card of the Overview keeps its action. [Section 7](spec/07-reports-facts-and-ai-dialogue.md) holds the rule.
 
-The owner selected local color for the country scenes, after a comparison with the colors of the palette in the
-debug gallery (`-lumen-lab countryScene`). The place of the scene in the app, and whether the scene leaves or
-stays, are open ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork)).
+The owner selected local color for the country scenes, after a comparison with the colors of the palette in a
+prototype. The owner also decided that the app asks for the country at the first launch, not at the first use of the
+Time display unit. The country card shows the scene there and in Settings. No country is selected before the person
+selects one ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork), [requirement](../specs/life-time-estimate.md)).

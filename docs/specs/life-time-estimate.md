@@ -62,6 +62,33 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 - **THEN** the app removes the profile and its in-app estimate
 - **AND** no in-app screen shows a life-time estimate or a life-time share
 
+### Requirement: Country selection and its scene
+
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. A country with no scene of its own SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+
+#### Scenario: Select a country
+
+- **WHEN** a person selects Georgia in the country list
+- **THEN** the form shows Georgia, and the scene of Georgia rises and leaves
+- **AND** the profile does not change before Save
+
+#### Scenario: Save with no country
+
+- **WHEN** a person selects no country and selects Save
+- **THEN** the app saves no profile and asks for a country
+- **AND** the message leaves when the person changes an input
+
+#### Scenario: Open a form with a saved profile
+
+- **WHEN** a person opens the form of a saved profile, or returns to it from its detail
+- **THEN** no scene plays
+
+#### Scenario: Reduced motion and large text
+
+- **WHEN** Reduce Motion or Low Power Mode is on
+- **THEN** the scene fades in and out with no movement
+- **AND** at an accessibility text size the form shows no scene
+
 ### Requirement: Optional profile inputs
 
 The smoking status, the weekly alcohol band, the body-mass band, and the physical activity band SHALL be optional, and each SHALL have a "not stated" value. The app SHALL NOT request location, Health, or contacts permission for the profile.

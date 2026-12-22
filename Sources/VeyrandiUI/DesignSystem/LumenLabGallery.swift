@@ -12,7 +12,6 @@
             case aurora
             case dayCount
             case historyMark
-            case countryScene
 
             var id: String { rawValue }
 
@@ -25,7 +24,6 @@
                 case .aurora: "The light only"
                 case .dayCount: "Overview: the day-count block"
                 case .historyMark: "Analytics: the imported-history mark"
-                case .countryScene: "Life time: the country scene"
                 }
             }
         }
@@ -75,11 +73,7 @@
                     }
                     .navigationTitle(Text(verbatim: "Lumen lab"))
                     .navigationDestination(for: LumenLabCase.self) { item in
-                        if item == .countryScene {
-                            LumenLabCountryPage()
-                        } else {
-                            LumenLabPage(item: item, responses: responses)
-                        }
+                        LumenLabPage(item: item, responses: responses)
                     }
                 }
                 .preferredColorScheme(LumenLabLaunch.scheme)
@@ -244,7 +238,6 @@
                 case .aurora: Color.clear.frame(height: 320)
                 case .dayCount: LumenLabDayCountPage()
                 case .historyMark: LumenLabHistoryMarkPage()
-                case .countryScene: EmptyView()
                 }
             }
 

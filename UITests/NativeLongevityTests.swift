@@ -42,7 +42,8 @@ final class NativeLongevityTests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    private func saveBirthYear(_ year: String, in app: XCUIApplication) {
+    private func saveBirthYear(_ year: String, country: String? = "US", in app: XCUIApplication) {
+        if let country { lifeCountry(country, in: app) }
         let field = app.textFields["native.longevity.birthYear"]
         lifeType(year, into: field, in: app)
         let save = app.buttons["native.longevity.save"]
@@ -157,6 +158,14 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap()
         field.typeText("1990")
+        app.buttons["native.longevity.offer.save"].tap()
+        let invalid = element("native.longevity.invalid", in: app)
+        XCTAssertTrue(invalid.waitForExistence(timeout: shellTimeout), "Save with no country must ask for it.")
+        XCTAssertEqual(invalid.label, "Select a country.")
+        lifeCountry("GE", in: app)
+        XCTAssertTrue(element("native.longevity.country", in: app).label.contains("Georgia"))
+        XCTAssertFalse(invalid.exists, "A selection must remove the message.")
+        XCTAssertEqual(field.value as? String, "1990", "The selection keeps the birth year.")
         app.buttons["native.longevity.offer.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openLongevity(in: app)
@@ -420,8 +429,9 @@ extension NativeLongevityTests {
     func testProjectedMortalityNamesTheProjectionYears() {
         let app = launchShell(arguments())
         openLongevity(in: app)
+        lifeCountry("US", in: app)
         pick("Projected (cohort table)", in: "native.longevity.basis", app: app)
-        saveBirthYear("1990", in: app)
+        saveBirthYear("1990", country: nil, in: app)
         let detail = element("native.longevity.detail", in: app)
         for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout), "A saved profile must open its detail.")
