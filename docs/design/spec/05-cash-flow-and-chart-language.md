@@ -92,7 +92,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
 
 **Owner decision (2026-10-05):** charts are neutral first.
 
-- **Owner request (2026-12-22), to be confirmed:** the columns of the daily chart, the
+- **Owner decision (2026-12-22):** the columns of the daily chart, the
   Week tile, the Net worth tile, and the Upcoming card are capsules 4 pt wide
   (`NativeChartStyle.columnWidth`), so that they agree with the thread marks. A
   column has one plain color: the ink, the tint for the current period or the
