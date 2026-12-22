@@ -503,6 +503,11 @@ In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
 
+**Owner decision (2026-12-22):** a country scene uses local color. The land and the
+walls keep the cover colors of the palette. Roofs, plants, and the one moving
+object have their own color. The colors are flat and give no financial meaning. This
+decision covers the color only; it does not authorize product integration.
+
 **Owner direction (2026-10-16):** the selected Norn companion, design 04,
 has a narrow exception to the flat illustration rule. Keep the selected face,
 hair, hood, braid with white thread, linen tunic, and dark overdress. Soft matte

@@ -25,7 +25,7 @@
 
             @State private var arrival = LumenLabArrival(
                 country: state.first { $0.count == 2 } ?? "", end: state.contains("stays") ? .stays : .leaves)
-            @State private var color: LumenLabSceneColor = state.contains("local") ? .local : .palette
+            @State private var color: LumenLabSceneColor = state.contains("palette") ? .palette : .local
             @State private var year = "1990"
 
             var body: some View {
