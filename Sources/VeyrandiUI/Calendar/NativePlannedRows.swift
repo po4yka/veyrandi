@@ -91,8 +91,6 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var dateWidth: CGFloat = 36
 
-        private var total: String? { day.items.count > 1 ? text.total(day) : nil }
-
         var body: some View {
             let layout =
                 textSize.isAccessibilitySize
@@ -111,10 +109,10 @@
                         .accessibilityLabel(Text(verbatim: text.accessibilityLabel(item, today: today)))
                         .accessibilityIdentifier("\(identifier).row.\(item.id)")
                     }
-                    if total != nil {
+                    if day.items.count > 1, let total = text.spokenTotal(day) {
                         Text(verbatim: text.figure(day)).font(Font.allo(.footnote)).monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)
-                            .accessibilityHidden(true)
+                            .accessibilityLabel(Text(verbatim: total))
                     }
                 }
             }
@@ -139,11 +137,7 @@
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                Text(
-                    verbatim: [text.date(day.date), total == nil ? nil : text.spokenTotal(day)].compactMap { $0 }
-                        .joined(separator: ", "))
-            )
+            .accessibilityLabel(Text(verbatim: text.date(day.date)))
             .accessibilityAddTraits(.isHeader)
             .accessibilityFocused(focus, equals: day.date)
             .accessibilityIdentifier("\(identifier).day.\(NativeSubscriptionPlan.dayKey(day.date))")
