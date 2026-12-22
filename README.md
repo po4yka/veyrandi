@@ -109,8 +109,9 @@ contribution, and recovery instructions.
 the specification. The tool generates under the CI checkout name `veyrandi`, so
 the project does not depend on the name of a clone or worktree directory.
 
-For the iOS phone unit, UI, e2e, and screenshot lanes, use a dedicated iPhone 17 Simulator
-with the exact iOS 27.0 runtime in `config/snapshot-environments.json`.
+For the iOS phone unit, UI, and e2e lanes, use a dedicated iPhone 17 Simulator with iOS 27.0.
+For the screenshot lane, use one with the exact iOS 27.2 runtime of the profile
+`xcode27.2-ios27.2` in `config/snapshot-environments.json`.
 Use a separate dedicated iPhone Duo with iOS 27.1 for display and pose acceptance.
 Earlier rendering profiles retain their original toolchain requirements.
 Screenshot profiles require the exact Xcode builds in

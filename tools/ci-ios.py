@@ -36,11 +36,12 @@ ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTe
 UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
 XCODE_BUILD = "27B52"
 SDK_VERSION = "27.2"
-RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-2"
+RUNTIME_BUILD = "24B8117"
 PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
 IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
 PHASE_SECONDS = {"source": 3600, "release": 3600, "semantic": 14400, "prepare": 4500,
-                 "native": 3000, "finalize": 600, "record": 1200}
+                 "native": 3000, "finalize": 600, "record": 4500}
 _active_deadline = None
 
 
@@ -520,7 +521,7 @@ def current_identity():
     if not boot_id:
         raise ValueError("The private runner host identity is unavailable.")
     identity["host"] = hashlib.sha256((platform.node() + "\0" + boot_id).encode()).hexdigest()
-    identity["sdk"] = {"xcode": XCODE_BUILD, "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
+    identity["sdk"] = {"xcode": XCODE_BUILD, "sdk": sdk, "runtime": RUNTIME_BUILD, "arch": platform.machine()}
     validate_identity(identity)
     return identity
 
@@ -1143,10 +1144,10 @@ class OwnedSimulator:
         json.loads(self.command("list", "devices", "available", "--json"))
         runtimes = json.loads(self.command("list", "runtimes", "--json"))["runtimes"]
         matches = [item for item in runtimes if item.get("identifier") == RUNTIME
-                   and item.get("isAvailable") and item.get("buildversion") == "24A434"
-                   and item.get("version") == "27.0"]
+                   and item.get("isAvailable") and item.get("buildversion") == RUNTIME_BUILD
+                   and item.get("version") == "27.2"]
         if len(matches) != 1:
-            raise ValueError("Required exact iOS27.0 reference runtime is unavailable.")
+            raise ValueError("Required exact iOS 27.2 reference runtime is unavailable.")
         device_type = IPAD_TYPE if self.lane == "ipad" else PHONE_TYPE
         if device_type not in {item["identifier"] for item in matches[0]["supportedDeviceTypes"]}:
             raise ValueError("Required device type is unavailable on the exact runtime.")

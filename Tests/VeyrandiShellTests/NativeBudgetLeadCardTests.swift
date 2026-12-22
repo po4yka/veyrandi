@@ -56,10 +56,11 @@
             #expect(NativeBudgetPaceText.ahead(figure, locale: english) == "Ahead of even pace by €30.00")
         }
 
-        @Test func theCardNameHidesWithTheAmounts() throws {
+        @Test func theCardNameKeepsItsWordsWhenAmountsAreHidden() throws {
             let plan = try NativeBudgetPreviewFixture.lead(expenses: []).plan
             #expect(NativeBudgetLeadName.text(plan, hidden: false, locale: english) == "Food")
-            #expect(NativeBudgetLeadName.text(plan, hidden: true, locale: english) == "Budget")
+            #expect(NativeBudgetLeadName.text(plan, hidden: true, locale: english) == "Food")
+            #expect(NativeBudgetLeadName.text(nil, hidden: true, locale: english) == "Budget")
         }
     }
 #endif

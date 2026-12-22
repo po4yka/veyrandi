@@ -107,7 +107,7 @@ def run():
     raw = download(candidates, ['discovery.json'])['discovery.json']
     plan = ci.coverage_plan(ci.decode_discovery(json.loads(raw)))
     discovery_digest = hashlib.sha256(raw).hexdigest()
-    sdk = {'xcode': ci.XCODE_BUILD, 'sdk': ci.SDK_VERSION, 'runtime': '24A434', 'arch': 'arm64'}
+    sdk = {'xcode': ci.XCODE_BUILD, 'sdk': ci.SDK_VERSION, 'runtime': ci.RUNTIME_BUILD, 'arch': 'arm64'}
     with tempfile.TemporaryDirectory() as directory:
         results = Path(directory)
         for group, lanes in GROUPS.items():

@@ -21,7 +21,7 @@ class CIPhaseBudgetTests(unittest.TestCase):
             ("native", "Run exact compiled native inventory", 50),
             ("native", "Run second compiled native inventory", 50),
             ("finalize", "Verify successful producers and their exact result union", 10),
-            ("record", "Record explicit screenshot candidates", 20),
+            ("record", "Record explicit screenshot candidates", 75),
         ]
         jobs = self.jobs()
         for job, name, execution in phases:

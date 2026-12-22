@@ -268,7 +268,8 @@ Simulator inventory. Set the exact UDID of a dedicated iPhone 17 with iOS
 The registered Xcode 27.0 profiles remain available with their original toolchain.
 Duo display and pose acceptance uses a separate iPhone Duo with iOS 27.1
 (`24A94425`). That runtime supports only Duo; keep reference phone and iPad tests
-on their exact iOS 27.0 runtime.
+on their exact iOS 27.0 runtime. The snapshot lane is the exception: its current profile
+and the hosted runner use iOS 27.2 (`24B8117`). [ci.md](ci.md#environment-and-dependency-locks) gives the reason.
 Keep personal and unrelated Simulators out of this lane. For example, for the
 UI classes that cover a change:
 
@@ -724,14 +725,14 @@ difference is within 2 percent (`reviewedPerceptualPrecision` 0.98): the virtual
 there varies a few anti-aliased pixels by up to 3 of 255 between runs (run 46805384320).
 Each baseline profile binds all of these values:
 
-| Profile component | Prior local runtime | Prior current runtime | Local and hosted current runtime |
-| --- | --- | --- | --- |
-| Profile name | `xcode27-ios26.5` | `xcode27-ios27` | `xcode27.1-ios27.0` |
-| Xcode build | `27A266a` | `27A266a` | `27B52` |
-| iOS Simulator SDK | `27.0` | `27.0` | `27.2` |
-| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` | iOS `27.0` / `24A434` |
-| Device type | iPhone 17 Pro | iPhone 17 | iPhone 17 |
-| Host architecture | ARM64 | ARM64 | ARM64 |
+| Profile component | Prior local runtime | Prior current runtime | Prior hosted runtime | Current runtime |
+| --- | --- | --- | --- | --- |
+| Profile name | `xcode27-ios26.5` | `xcode27-ios27` | `xcode27.1-ios27.0` | `xcode27.2-ios27.2` |
+| Xcode build | `27A266a` | `27A266a` | `27B52` | `27B52` |
+| iOS Simulator SDK | `27.0` | `27.0` | `27.2` | `27.2` |
+| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` | iOS `27.0` / `24A434` | iOS `27.2` / `24B8117` |
+| Device type | iPhone 17 Pro | iPhone 17 | iPhone 17 | iPhone 17 |
+| Host architecture | ARM64 | ARM64 | ARM64 | ARM64 |
 
 Each profile requires its exact toolchain. Existing profiles and image references
 remain separate from the Xcode 27.2 profile. The graph
@@ -751,6 +752,8 @@ evidence. A current-profile pass does not resolve their cause.
 The Xcode 27.2 upgrade later rebound the same profile name to Xcode `27B52` and
 SDK 27.2, as the table above shows. The name stays `xcode27.1-ios27.0` so that the
 baseline folder does not change; Xcode 27A9275 and SDK 27.1 now fail the profile check.
+On 2026-12-21 the owner moved the current profile to `xcode27.2-ios27.2`, with the same
+toolchain and device type and the iOS 27.2 runtime. Record new references only for it.
 
 Seven render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`), phone in
