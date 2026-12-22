@@ -754,7 +754,7 @@ Target spec: capital-life-models
 
 ## Complete Trip and Work insight input on Overview without warnings
 
-The Trip and Work insight editors on Overview reported invalid frame dimensions from their six private fields, each with its own keyboard toolbar host. The editors now own focus and one parent Done; the native journeys that qualify the change are not yet all passing.
+The Trip and Work insight editors on Overview reported invalid frame dimensions from their six private fields, each with its own keyboard toolbar host. The editors now own focus and one parent Done; all four native journeys pass on an iPhone Simulator (2026-12-22).
 
 ### Requirement: Check: Trip record actions use a fully visible picker-owned control
 Target spec: service-models
@@ -771,7 +771,6 @@ The Trip record picker SHALL expose each record action as one native switch that
 - **AND** the caller still uses one original tap and the original amount, privacy, save and relaunch assertions
 
 ### Open tasks
-- Pass all four original current-source native journeys (Trip and Work, ordinary and largest text) with the one-physical-pixel local discovery rule, and keep the original warning, lifecycle, financial and privacy checks.
 - Replace the padded-toggle grouping candidate with a whole-row native toggle in the Trip record picker: check its one unlabeled native switch inside the cell instead of a contained-frame inequality, then prove the switch identity, label and value, the 44-point cell bounds, the switch visibility, the original selection, and the original full-journey audits and financial facts. Today the largest-text picker row is a vertical stack with a separate toggle.
 - Run lint, the covering package or tool tests, and only the affected UI test classes on one dedicated Simulator.
 
