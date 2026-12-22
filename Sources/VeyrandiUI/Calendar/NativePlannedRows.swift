@@ -98,7 +98,7 @@
                 : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             layout {
                 date
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(day.items) { item in
                         Button {
                             open(item)
