@@ -36,14 +36,9 @@
         let key: Key
         let active: Bool
         @Environment(\.nativeCategoryZoom) private var namespace
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         func body(content: Content) -> some View {
-            if !active {
-                content
-            } else if reduceMotion {
-                content.navigationTransition(.crossFade)
-            } else if let namespace {
+            if active, let namespace {
                 content.navigationTransition(.zoom(sourceID: key, in: namespace))
             } else {
                 content
