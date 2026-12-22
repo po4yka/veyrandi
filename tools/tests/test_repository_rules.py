@@ -120,8 +120,7 @@ def workflow_runner(root: Path) -> Finding:
     findings = []
     for path, body in workflows(root).items():
         for name, block in workflow_job_blocks(body).items():
-            linux = path == ".github/workflows/security.yml" or name in {"route", "portable", "swift-lint", "core-tests", "analysis-plan",
-                                                                          "finalize", "gate"}
+            linux = path != ".github/workflows/ci.yml" or name in {"route", "portable", "analysis-plan", "finalize", "gate"}
             expected = "ubuntu-latest" if linux else "xcode-27"
             runner = re.search(r"^    runs-on: (.+)$", block, re.MULTILINE)
             if not runner or runner[1] != expected:
@@ -477,16 +476,21 @@ def workflow_jobs(root: Path) -> Finding:
     ci = files.get(".github/workflows/ci.yml", "")
     findings = []
     jobs = workflow_job_blocks(ci)
-    route = jobs.get("route", "")
     gate = jobs.get("gate", "")
-    if "head.repo.full_name == github.repository" not in route:
-        findings.append(".github/workflows/ci.yml: the route job must skip fork pull requests (docs/ci.md).")
-    if "pull_request.draft" in route or "pull_request.draft" in gate:
-        findings.append(".github/workflows/ci.yml: route and gate must also validate draft pull requests "
-                        "from this repository (docs/ci.md).")
+    path = ".github/workflows/pull-request.yml"
+    pull = files.get(path, "")
+    checks = workflow_job_blocks(pull)
+    if list(checks) != ["gate"] or "name: Merge gate" not in pull or re.search(r"^    if:", pull, re.MULTILINE):
+        findings.append(f"{path}: keep one job, Merge gate, with no job condition (docs/ci.md).")
+    if "head.repo.full_name != github.repository" not in pull:
+        findings.append(f"{path}: the gate must fail for a fork pull request (docs/ci.md).")
+    if "pull_request.draft" in pull:
+        findings.append(f"{path}: the gate must also validate draft pull requests (docs/ci.md).")
+    if "  pull_request:" in ci:
+        findings.append(".github/workflows/ci.yml: start no Apple job for a pull request (docs/ci.md).")
     for part in ("name: Merge gate", "always()", "toJSON(needs)"):
         if ci and part not in gate:
-            findings.append(f".github/workflows/ci.yml: the gate job must report each pull request with {part} "
+            findings.append(f".github/workflows/ci.yml: the gate job must report each push to main with {part} "
                             "(docs/ci.md).")
     lfs = tomllib.loads(text(root, ".mise.toml") or "").get("tools", {}).get("git-lfs")
     for version in re.findall(r'git-lfs = "([^"]+)"', ci):
@@ -496,7 +500,10 @@ def workflow_jobs(root: Path) -> Finding:
         for name, job in workflow_job_blocks(body).items():
             for step in re.split(r"\n\s+- (?=name:|uses:|run:)", job):
                 if "actions/checkout@" in step:
-                    if path != ".github/workflows/ci.yml" or name in {"route", "swift-lint", "core-tests", "analysis-plan", "finalize"}:
+                    if path == ".github/workflows/pull-request.yml":
+                        if "lfs: true" not in step:
+                            findings.append(f"{path}: hydrate graphics for {name} (docs/ci.md).")
+                    elif path != ".github/workflows/ci.yml" or name in {"route", "analysis-plan", "finalize"}:
                         if "lfs:" in step:
                             findings.append(f"{path}: omit LFS from {name} (docs/ci.md).")
                     elif name == "portable":
@@ -617,9 +624,10 @@ GOOD_PACKAGE = ('platforms: [.iOS(.v26), .macOS(.v26)],\n    targets: [\n'
                 '        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: s),\n'
                 '        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore", "VeyrandiApplication"]),\n'
                 '    ],\n')
+GOOD_PULL_REQUEST = ("on:\n  pull_request:\npermissions:\n  contents: read\njobs:\n  gate:\n    name: Merge gate\n"
+                     "    runs-on: ubuntu-latest\n    steps:\n      - name: Refuse a fork\n"
+                     "        if: ${{ github.event.pull_request.head.repo.full_name != github.repository }}\n        run: exit 1\n")
 GOOD_WORKFLOW = ("on:\n  push:\npermissions:\n  contents: read\njobs:\n  route:\n"
-                 "    if: ${{ github.event_name != 'pull_request' ||\n"
-                 "      github.event.pull_request.head.repo.full_name == github.repository }}\n"
                  "    runs-on: ubuntu-latest\n    steps:\n"
                  "      - uses: actions/checkout@" + "a" * 40 + " # v1.0.0\n        with:\n          persist-credentials: false\n"
                  "  gate:\n    name: Merge gate\n    needs: [route]\n    if: ${{ always() }}\n"
@@ -630,6 +638,7 @@ GOOD = {
     "README.md": WARNING, "AGENTS.md": WARNING + "The deployment targets are iOS 26.0 and macOS 26.0.\n",
     "CLAUDE.md": WARNING, "project.yml": GOOD_PROJECT, "Package.swift": GOOD_PACKAGE,
     ".github/workflows/ci.yml": GOOD_WORKFLOW, "docs/ci.md": GOOD_CI_DOC,
+    ".github/workflows/pull-request.yml": GOOD_PULL_REQUEST,
     ".github/dependabot.yml": ("updates:\n  - package-ecosystem: npm\n    cooldown:\n      default-days: 7\n"
                                "  - package-ecosystem: github-actions\n    cooldown:\n      default-days: 7\n"),
     ".github/renovate.json": '{"automerge": false, "minimumReleaseAge": "7 days"}',

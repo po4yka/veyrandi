@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-all}
 case "$#:$mode" in
-  0:all|1:portable|1:specs|1:host) ;;
-  *) echo 'Usage: ./tools/check.sh [portable|specs|host]' >&2; exit 2 ;;
+  0:all|1:portable|1:gate|1:specs|1:host) ;;
+  *) echo 'Usage: ./tools/check.sh [portable|gate|specs|host]' >&2; exit 2 ;;
 esac
 if [ "$mode" = all ] || [ "$mode" = host ]; then
   test "$(xcodegen --version)" = 'Version: 2.49.0' || { echo 'Use XcodeGen 2.49.0.' >&2; exit 1; }
@@ -68,7 +68,7 @@ if [ "$mode" = specs ]; then
   start doc-commands python3 -m unittest \
     tools.tests.test_harness_consistency.HarnessConsistencyTests.test_documented_ios_test_commands_pass_the_argument_check
 fi
-if [ "$mode" = all ] || [ "$mode" = portable ]; then
+if [ "$mode" = all ] || [ "$mode" = portable ] || [ "$mode" = gate ]; then
   start lfs python3 tools/verify-lfs.py
   start actionlint actionlint
   start zizmor zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
@@ -80,6 +80,12 @@ if [ "$mode" = all ] || [ "$mode" = portable ]; then
 fi
 if [ "$mode" = all ]; then
   start python-tests python3 tools/run-python-tests.py
+elif [ "$mode" = gate ]; then
+  # Linux only: the Swift checks run in the pinned images of lint.sh and test-core-linux.sh.
+  start python-tests python3 tools/run-python-tests.py --portable
+  start lint ./tools/lint.sh
+  start structure deslop-please --lang swift --allow config/deslop-please.allow
+  start core-tests ./tools/test-core-linux.sh
 elif [ "$mode" != specs ]; then
   start python-tests python3 tools/run-python-tests.py "--$mode"
 fi
@@ -103,7 +109,7 @@ for index in "${!pids[@]}"; do
   fi
 done
 test "$failed" = 0 || exit 1
-case "$mode" in specs|portable) exit 0 ;; esac
+case "$mode" in specs|portable|gate) exit 0 ;; esac
 
 # Concurrent cases must not lose increments in shared profile counters.
 set -- swift test --force-resolved-versions --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
