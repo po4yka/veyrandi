@@ -322,7 +322,7 @@ Before shipping App Intents integration:
 - [ ] Entities used in Shortcuts have `EntityStringQuery` or `EntityPropertyQuery`
 - [ ] `IndexedEntity` types call `CSSearchableIndex.default().indexAppEntities(_:)` with the changed entities, and `deleteAppEntities(identifiedBy:ofType:)` for removed ones
 - [ ] Intents use `supportedModes`, not the deprecated `openAppWhenRun` (iOS 26 deployment target or later)
-- [ ] iOS 27 APIs (App Schema domains, `IndexedEntityQuery`, `displayRepresentations(for:)`, AppIntentsTesting) are behind `@available(iOS 27, *)` when the deployment target is lower
+- [ ] iOS 27 APIs (App Schema domains, `IndexedEntityQuery`, `displayRepresentations(for:)`, AppIntentsTesting) have no iOS gate, and are behind `@available(macOS 27, *)` in code that builds for the Mac
 - [ ] `@Property` fields used in indexing have `indexingKey` set
 - [ ] App Shortcuts have clear, natural-language phrases with `\(.applicationName)`
 - [ ] Intent modes match the actual work: background for data ops, foreground for UI
@@ -331,7 +331,7 @@ Before shipping App Intents integration:
 - [ ] `parameterSummary` includes every required parameter without a default — the Spotlight-on-Mac visibility gate (WWDC25 260)
 - [ ] Text-accepting parameters use `AttributedString`, not `String` (Use Model rich text, WWDC25 260)
 - [ ] `perform()` handles errors gracefully and returns meaningful dialog
-- [ ] Intents are tested in the order: AppIntentsTesting (iOS 27 Simulator) → Shortcuts → Spotlight → Siri (WWDC26 240)
+- [ ] Checks are selected under `docs/testing.md`. When several apply, the order is AppIntentsTesting (iOS 27 Simulator) → Shortcuts → Spotlight → Siri (WWDC26 240)
 - [ ] Deep links from entity results navigate to the correct screen
 
 ## WWDC Session References

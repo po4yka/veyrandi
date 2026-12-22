@@ -80,8 +80,8 @@ one that did not run:
 - Map tiles and attribution with no network.
 - VoiceOver order: card first, then pins; the spoken pin label. On an iOS 27
   Simulator, a UI test can check the order and the spoken text with
-  `XCUIDevice.shared.voiceOverService` inside `if #available(iOS 27, *)`. Map
-  tiles are not in that test, so a person still checks the map on iOS 26 and 27.
+  `XCUIDevice.shared.voiceOverService`. Map
+  tiles are not in that test, so a person still checks the map.
 - Pan, zoom, rotation, and a tap on the selected pin.
 - Performance with many places. Measure with
   [ios-performance](../../ios-performance/SKILL.md) before you choose clustering.

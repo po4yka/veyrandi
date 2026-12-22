@@ -37,7 +37,7 @@ numbers are not in its scope: use [ios-localization](../ios-localization/SKILL.m
 - Format `money.amount.decimalValue`, which is a `Decimal`. Do not convert an amount
   to `Double` or `Float` for text, sorting, or comparison. Chart geometry and the
   `.contentTransition(.numericText(value:))` animation hint need a `Double`; get it
-  only from `NativeChartValue` in `Sources/VeyrandiUI/Charts`, the one UI adapter
+  only from `NativeChartValue` in `Sources/VeyrandiUI/DesignSystem`, the one UI adapter
   that converts. The shown text stays exact.
 - `.precision(.fractionLength(n))` rounds silently (half-even): `0.129` EUR shows as
   `€0.13`. Call `money.requireEntryPrecision()` before display, or show the value at
@@ -61,10 +61,9 @@ Use the formatter of the target that you edit:
   `.currency(code:)` style at the call site. Use `.precision(.fractionLength(minorUnits))` on it; `FinanceEntities.swift` does, and `RecordWalletPaymentIntent.swift` does not yet.
 - Notifications: `NativeUpcomingDueNotificationCodec.money(_:locale:)` in `Sources/VeyrandiIntegrations/Notifications`.
 
-The base style is:
+The base style is below. Its value is final: it already has the currency precision.
 
 ```swift
-/// The text of an exact amount. The value is final: it already has the currency precision.
 func amountText(_ money: Money, signed: Bool, locale: Locale) -> String {
     var style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
         .precision(.fractionLength(money.currency.minorUnits))

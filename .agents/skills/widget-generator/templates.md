@@ -87,7 +87,7 @@ extension MyWidget {
             .accessoryRectangular,
             .accessoryInline
         ]
-        if #available(iOS 27, macOS 27, *) {
+        if #available(macOS 27, *) {
             families.append(.systemExtraLargePortrait)
         }
         return families

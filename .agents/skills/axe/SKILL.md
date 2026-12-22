@@ -7,7 +7,7 @@ description: Official skill for the AXe CLI, which gives agents eyes and hands o
 
 **Veyrandi project note:** These rules come before the steps below.
 - Install the AXe CLI that `.mise.toml` pins with `mise install`, not with Homebrew.
-- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to each command. The owner allows each Simulator action. A physical device needs an explicit request.
+- Use the dedicated Simulator of `VEYRANDI_SIMULATOR_ID` and pass its UDID to each command. The owner allows each Simulator action. A physical device needs an explicit request, except the connected iPhone 17 Pro Max for work on the light, the veil, and their motion ([physical device](../../../docs/testing.md#physical-device)).
 - Never run `axe agent`: it sends the accessibility tree to external model services. Agent mode (`--agent`) runs locally and is permitted.
 - Run `axe remote` and its subcommands only on the user's explicit request: they stream the Simulator to the user's device, can go through an external relay, and can install builds on that device.
 - Write screenshots and recordings to `.local-output/`.
@@ -116,7 +116,7 @@ Also:
 
 - Success proves delivery, not the app effect. Check the effect in the returned capture or a reading view.
 - When verification must be read-only, use `describe-ui` and screenshots only, no taps.
-- For visual facts the accessibility tree lacks: `axe screenshot --udid <UDID> --output shot.png`, then open the PNG.
+- For visual facts the accessibility tree lacks: `axe screenshot --udid <UDID> --output .local-output/shot.png`, then open the PNG.
 
 ## Web pages
 

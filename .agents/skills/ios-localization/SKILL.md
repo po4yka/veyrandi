@@ -57,11 +57,11 @@ and misses the package catalog. The code uses three paths:
   `Bundle.presentation`.
 - Summary card views: `Text("…", bundle: .module)`.
 - Strings for an explicit locale, outside a view: `Localizer` in
-  `Sources/VeyrandiUI/SummaryCard/Localizer.swift`. It builds a `LocalizedStringResource` with the
+  `Sources/VeyrandiUI/DesignSystem/Localizer.swift`. It builds a `LocalizedStringResource` with the
   locale and the bundle, because `String(localized:locale:bundle:)` does not
   select the translation by its locale argument.
 
-`VeyrandiTypography.swift` (in `VeyrandiPresentation`) states that `Bundle.module` stops the process when
+[ADR 0067](../../../docs/adr/0067-veyrandi-ui.md) states that `Bundle.module` stops the process when
 the bundle is missing; the summary card still uses `.module`. Use `Text.shell` or
 `Bundle.veyrandiUI` for new views, and report the difference when you touch
 summary card code.
@@ -109,7 +109,7 @@ its Russian as a draft and review each value in the same way. Details and the lo
   keys: English equals the key, equal placeholders in both languages, the manual
   extraction state, no exclamation mark or emoji, and Russian lookups.
   `DifferenceRussianTests` checks Russian sentences and plural forms with counts.
-- Add a resolution test for a new key family to `ShellCatalogTests` or next to
-  the feature tests, with `Localizer` and both locales, and counts for a plural.
-- When text in a view changes, run the Russian UI or snapshot case for that view
+- When a new key family has behavior that these tests do not cover, such as a plural
+  or a positional order, add a resolution test to `ShellCatalogTests` or next to the feature tests, with `Localizer` and both locales, and counts for a plural.
+- When a new or changed value can change the layout of a view, run the Russian UI or snapshot case for that view
   ([testing](../../../docs/testing.md)). A string test does not prove layout.

@@ -59,11 +59,9 @@ plan, not from this snippet.
 
 On iOS 27, `LongPressGesture` and `DragGesture` take `inputKinds:`. Use
 `.directTouch` so that the scrub does not compete with pointer hover on iPad.
-Attach it in an `if #available(iOS 27, *)` branch; keep the gesture above for
-iOS 26:
+On iOS it needs no `#available`:
 
 ```swift
-@available(iOS 27, *)
 @MainActor
 func touchScrub(_ proxy: ChartProxy) -> some Gesture {
     LongPressGesture(minimumDuration: 0.3, inputKinds: .directTouch)
@@ -150,8 +148,7 @@ chart. A range control offers only covered ranges and All (net worth history).
 - **UI tests**: add the chart screen to the accessibility audit
   ([ios-accessibility](../../ios-accessibility/references/swiftui-patterns.md#automated-audit)).
   On an iOS 27 Simulator, `XCUIDevice.shared.voiceOverService` can move VoiceOver
-  through the summary and the marks and return the spoken text; use it inside
-  `if #available(iOS 27, *)`.
+  through the summary and the marks and return the spoken text.
 - **Manual**: VoiceOver reading of the summary and the marks, the audio graph,
   Reduce Motion, and selection with touch and with a pointer. A screenshot does not
   prove these.

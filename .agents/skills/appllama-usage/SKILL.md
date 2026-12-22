@@ -14,8 +14,9 @@ screens, flows, and UI patterns, with revenue and download context. The MCP
 puts that library in an agent's hands: **not just a research tool, a builder's
 tool.** You study what already wins, then you build something better.
 
-Pair this skill with **appllama-app-design-skill** for every design/implementation
-step — this skill tells you what to study; that one tells you how to build.
+This skill tells you what to study. Build the result in SwiftUI under DESIGN.md, then
+use [design-review](../design-review/SKILL.md). The upstream `appllama-app-design-skill`
+is not installed: where a reference names it, use DESIGN.md and design-review.
 
 ## Ground rules (read first)
 
@@ -23,7 +24,7 @@ step — this skill tells you what to study; that one tells you how to build.
    limits, and reset date. Pro includes 1,500 credits a month (they reset in
    full on the 1st, UTC); every other call spends 1 credit.
 2. **Go deep.** Design language lives in the whole journey, not a sample —
-   walk every screen of the apps that matter for the task, images included.
+   walk the screens of the apps and flows that the task needs, images included.
    That is exactly what the library is for. The one thing that's against the
    terms is harvesting: sweeping the catalog to extract the dataset itself
    rather than to answer a real task. That isn't research, and it's detected
@@ -77,9 +78,9 @@ mean, plus its closest siblings across the library.
 | Make an existing screen better | [references/improve-a-screen.md](references/improve-a-screen.md) |
 | Flow & element research; general research method | [references/research-methods.md](references/research-methods.md) |
 
-Both build playbooks end the same way: **the simulator loop from
-appllama-app-design-skill, repeated until you cannot find a flaw.** Research
-without that loop is decoration.
+Both build playbooks end the same way: check the built screen in the
+Simulator with [design-review](../design-review/SKILL.md), and stop when its completion
+rule is met.
 
 ## Local reference boards
 
@@ -87,7 +88,7 @@ When you pull screens for study, save them into a local working structure —
 links expire in about an hour, but your notes and downloads don't:
 
 ```
-research/
+.local-output/research/
   <category>/
     apps.md            # the shortlist: metrics, flows, verdicts
     <app-name>/

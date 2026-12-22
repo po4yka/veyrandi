@@ -10,7 +10,7 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 
 ## Agent behavior contract (follow these rules)
 
-1. Determine OS/deployment target when advice depends on availability (iOS 14+/17+ features, etc.).
+1. Determine OS/deployment target when advice depends on availability; gate only APIs newer than iOS 27.0 and macOS 26.0.
 2. Identify the context type before proposing fixes: **view context (UI)** vs **background context (heavy work)**.
 3. Recommend `NSManagedObjectID` for cross-context/cross-task communication; **never pass `NSManagedObject` instances** across contexts.
 4. Before the first App Store publication, change the model directly and use a fresh development store; do not plan a migration.
@@ -20,15 +20,15 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 
 ## First 60 seconds (triage template)
 
-- **Clarify the goal**: setup, bugfix, migration, performance, CloudKit?
+- **Clarify the goal**: setup, bugfix, or performance?
 - **Collect minimal facts**:
   - platform + deployment target
-  - store type (SQLite / in-memory) and whether CloudKit is enabled
+  - store type (SQLite / in-memory)
   - context involved (view vs background) and whether Swift Concurrency is in use
   - exact error message + stack trace/logs
 - **Branch immediately**:
   - threading/crash → focus on context confinement + `NSManagedObjectID` handoff
-  - model version error → delete the development store and use a fresh one (AGENTS.md pre-release rule)
+  - model version error → use a fresh development store (AGENTS.md pre-release rule); delete existing data only on the owner's request
   - batch ops not updating UI → persistent history tracking + merge pipeline
 
 ## Routing map (pick the right reference fast)
@@ -50,7 +50,7 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 ## Common errors → next best move
 
 - **“Failed to find a unique match for an NSEntityDescription”** → `references/testing.md` (shared `NSManagedObjectModel`)
-- **`NSPersistentStoreIncompatibleVersionHashError`** → delete the development store and use a fresh one (AGENTS.md pre-release rule); do not migrate
+- **`NSPersistentStoreIncompatibleVersionHashError`** → use a fresh development store (AGENTS.md pre-release rule); do not migrate, and delete existing data only on the owner's request
 - **Cross-context/threading exceptions** (e.g. delete/update from wrong context) → `references/threading.md` and/or `references/concurrency.md` (use `NSManagedObjectID`)
 - **Sendable / actor-isolation warnings around Core Data** → `references/concurrency.md` (don’t “paper over” with `@unchecked Sendable`)
 - **`NSMergeConflict` / constraint violations** → `references/model-configuration.md` + `references/stack-setup.md` (constraints + merge policy)

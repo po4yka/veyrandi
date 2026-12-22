@@ -205,7 +205,6 @@ On an iOS 27 Simulator, a UI test can turn on VoiceOver with
 read the spoken text. Use it to check the VoiceOver order and the spoken labels:
 
 ```swift
-@available(iOS 27, *)
 @MainActor
 func spokenOrder(steps: Int) throws -> [String] {
     let voiceOver = XCUIDevice.shared.voiceOverService
@@ -215,11 +214,10 @@ func spokenOrder(steps: Int) throws -> [String] {
 }
 ```
 
-Call it inside `if #available(iOS 27, *)` and keep an explicit assertion path for iOS 26,
-such as the label checks. Do not use `XCTSkip`: the lanes run without skips.
+It needs no `#available`; the iOS floor is 27.0. Do not use `XCTSkip`: the lanes run without skips.
 
 The service also has `moveBackward()`, `moveIn()`, `moveOut()`, and
-`currentSpeech()`. A person still checks speech quality, gestures, and iOS 26.
+`currentSpeech()`. A person still checks speech quality and gestures.
 
 XCUITest has no API that sets Reduce Motion, Increase Contrast, or another system setting;
 the XCUIAutomation headers only list audit types. On the dedicated Simulator, set two states
