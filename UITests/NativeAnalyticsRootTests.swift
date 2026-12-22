@@ -296,7 +296,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.purchases").waitForExistence(timeout: shellTimeout))
         back(in: app)
         open("native.analytics.patterns", in: app)
-        XCTAssertTrue(app.navigationBars["Spending patterns"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["Purchase patterns"].waitForExistence(timeout: shellTimeout))
         back(in: app)
         XCTAssertTrue(app.shellElement("native.analytics.patterns").waitForExistence(timeout: shellTimeout))
     }
