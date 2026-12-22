@@ -125,8 +125,9 @@ class SourceRangeTests(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def scope(self, head, before=None, event="push", payload=None):
-        self.event.write_text(json.dumps(payload if payload is not None else {"after": head, "before": before or self.base}))
-        with patch.dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_EVENT_PATH=str(self.event), GITHUB_SHA=head):
+        self.event.write_text(json.dumps(payload if payload is not None else {"after": head}))
+        with patch.dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_EVENT_PATH=str(self.event), GITHUB_SHA=head,
+                        VEYRANDI_GREEN_BASE=self.base if before is None else before):
             return ci.source_scope(ci.event_range())
 
     def test_changed_and_deleted_spec_and_backlog_are_short(self):
@@ -149,7 +150,32 @@ class SourceRangeTests(unittest.TestCase):
         head = self.commit("symlink")
         self.assertEqual(self.scope(head), "full")
         self.assertEqual(self.scope(head, "0" * 40), "full")
+        self.assertEqual(self.scope(head, ""), "full")
         self.assertEqual(self.scope(head, self.base, event="workflow_dispatch"), "full")
+
+    def test_a_batched_push_covers_each_merge_since_the_last_green_one(self):
+        (self.root / "source.swift").write_text("red")
+        red = self.commit("red source")
+        self.proposal.write_text("new")
+        head = self.commit("specification after it")
+        self.assertEqual(self.scope(head, red), "specs")
+        self.assertEqual(self.scope(head), "full")
+
+    def test_the_green_base_is_the_newest_successful_ancestor(self):
+        self.proposal.write_text("new")
+        head = self.commit("next")
+        self.git("checkout", "-qb", "other", self.base)
+        (self.root / "other").write_text("other")
+        other = self.commit("not an ancestor")
+        run = {"event": "push", "head_branch": "main", "conclusion": "success",
+               "head_repository": {"full_name": "po4yka/veyrandi"}, "head_sha": self.base}
+        with patch.dict(os.environ, GITHUB_REPOSITORY="po4yka/veyrandi", GITHUB_SHA=head):
+            for runs, expected in (([{**run, "head_sha": other}, run], self.base), ([{**run, "head_sha": head}], ""),
+                                   ([{**run, "conclusion": "failure"}], ""), ([{**run, "event": "schedule"}], ""), ([], "")):
+                with self.subTest(runs=runs), patch.object(ci, "github", return_value={"workflow_runs": runs}):
+                    self.assertEqual(ci.green_base(), expected)
+            with patch.object(ci, "github", side_effect=subprocess.TimeoutExpired("gh", 15)):
+                self.assertEqual(ci.green_base(), "")
 
     def test_pins_the_pr_merge_parents(self):
         self.git("checkout", "-qb", "proposal")

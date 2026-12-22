@@ -18,9 +18,10 @@ permissions:
   contents: read
 
 concurrency:
-  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording. Each push to main has its own group, so a later merge never cancels it.
-  group: apple-ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
-  cancel-in-progress: true
+  # Cancel only equivalent work: changed-scope, full-scope, or explicit recording. A push to main
+  # never stops the run in progress; it replaces a run that did not start, so one run checks a series of merges.
+  group: apple-ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'push' || github.ref }}-${{ inputs.record_snapshots && 'record' || (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'changed' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # Select Xcode 27.2 by path; the Apple setup action fails when the runner image lacks it.
@@ -29,9 +30,13 @@ env:
 jobs:
   route:
     name: Select source checks
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      base: ${{ steps.route.outputs.base }}
       scope: ${{ steps.route.outputs.scope }}
       mac_build: ${{ steps.route.outputs.mac_build }}
       ios_build: ${{ steps.route.outputs.ios_build }}
@@ -45,7 +50,13 @@ jobs:
       - name: Select the source scope
         id: route
         timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          VEYRANDI_GREEN_BASE=$(python3 tools/ci-source.py green-base)
+          export VEYRANDI_GREEN_BASE
+          echo "base=$VEYRANDI_GREEN_BASE" >> "$GITHUB_OUTPUT"
+          echo "Last green main commit: ${VEYRANDI_GREEN_BASE:-none, run all checks}"
           scope=$(python3 tools/ci-source.py scope)
           case "$scope" in specs|full) ;; *) exit 1 ;; esac
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
@@ -83,6 +94,7 @@ jobs:
       - name: Check the selected repository contracts
         timeout-minutes: 65
         env:
+          VEYRANDI_GREEN_BASE: ${{ needs.route.outputs.base }}
           MODE: ${{ needs.route.outputs.scope == 'specs' && 'specs' || 'gate' }}
         run: ./tools/check.sh "$MODE"
       - name: Retain portable check logs

@@ -828,7 +828,7 @@ On 2026-12-09, `main` became red five times in one day because no check was requ
 
 ### Open tasks
 - Check that a push to `main` shows `Merge gate` and `Build the iOS app` with results.
-- Check that after a merge, a push to `main` is not cancelled by the next merge.
+- Check on GitHub that a merge during a `main` run waits, that a newer merge replaces it, and that the next run covers both ([CI decision 3](ci.md#merge-gate)).
 - Make `Merge gate` the one required status check in the ruleset of `main` (owner action), then check with one test pull request that it cannot merge before `Merge gate` passes.
 
 ## Native subscription comparison with the last 12 months
