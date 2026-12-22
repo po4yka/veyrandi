@@ -216,7 +216,10 @@
             guard let currency = currencyCode.flatMap(Currency.init(supportedCode:)) else {
                 failure = .currency; return
             }
-            guard let amount = try? LocalizedMoneyInput.parse(budget, currency: currency, locale: locale) else {
+            let amount: Money
+            do {
+                amount = try LocalizedMoneyInput.parse(budget, currency: currency, locale: locale)
+            } catch {
                 failure = .budget; return
             }
             do {
