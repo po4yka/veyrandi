@@ -227,7 +227,8 @@ extension MacTripEditor {
                 settlements: sharing.settlements)
             let value = try NativeOverviewTrip(
                 id: edit.trip?.id ?? UUID(), definition: definition,
-                linkedEventIDs: links, extras: .init(travelCurrency: travel, sharing: next, categoryPlan: plan))
+                linkedEventIDs: links, extras: .init(travelCurrency: travel, sharing: next, categoryPlan: plan),
+                evenExpenseIDs: (edit.trip?.evenExpenseIDs ?? []).intersection(links))
             guard await ledger.saveTrip(value, replacing: edit) else {
                 issue = Text("The change could not be saved."); return
             }

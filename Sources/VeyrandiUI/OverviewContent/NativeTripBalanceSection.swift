@@ -98,11 +98,13 @@
     enum NativeTripSheet: Identifiable, View {
         case converter(source: Currency, target: Currency?)
         case settleUp(NativeOverviewTrip, [NativeTripCurrencyBalance])
+        case largeExpense(NativeOverviewTrip, NativeTripLargeExpense, estimated: Bool)
 
         var id: String {
             switch self {
             case .converter: "converter"
             case .settleUp: "settleUp"
+            case .largeExpense: "largeExpense"
             }
         }
 
@@ -110,6 +112,8 @@
             switch self {
             case .converter(let source, let target): NativeConverterSheet(source: source, target: target)
             case .settleUp(let trip, let balances): NativeTripSettleUpSheet(trip: trip, balances: balances)
+            case .largeExpense(let trip, let expense, let estimated):
+                NativeTripLargeExpenseSheet(trip: trip, expense: expense, estimated: estimated)
             }
         }
     }

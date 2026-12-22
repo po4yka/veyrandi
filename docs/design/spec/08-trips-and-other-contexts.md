@@ -36,6 +36,11 @@ it as text. Planned, spent, and left are secondary. Before the trip, after it, w
 no budget, and with an incomplete cost, no amount takes this place. The
 [trip contract](../../specs/capital-life-models.md) owns the calculation.
 
+**Owner decision (2026-12-22):** a large expense of today has an action on the trip
+page, below the amount available today. Its sheet compares "Today only" and "Evenly
+over the days left" with the amounts before and after, for today and for each later
+day. All amounts are text. The entry form has no such step.
+
 **Owner decision (2026-11-11):** the context card of the current or next trip
 shows on Overview under Trips and events and on Planning below Upcoming. Its cover
 also leads the trip page. When the book has more than one trip, a Trips and events
