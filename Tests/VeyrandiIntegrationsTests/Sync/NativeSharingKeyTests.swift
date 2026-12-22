@@ -363,7 +363,7 @@ extension NativeSharingKeyTests {
         let before = try #require(await cloud.storedDirectory())
         let service = other.service, space = records.space, moment = now
         #expect(try await service.overview(spaceID: space, at: moment).needsInvitation.isEmpty)
-        #expect(try await service.prepareSync(spaceID: space, at: moment))
+        #expect(try await service.prepareSync(spaceID: space, at: moment) == false)
         await #expect(throws: NativeSharingError.syncRequired) {
             try await service.invite(
                 try .init("late@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: space, at: moment)
