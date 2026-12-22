@@ -1817,6 +1817,29 @@ A trip SHALL plan its budget by category, once for each category, in the trip bu
 - **WHEN** Eating out is planned at 100 and the linked records spend 25 in Eating out and 40 in Shopping
 - **THEN** Eating out shows 25 spent and 75 remaining, and other categories show 40
 
+### Requirement: Amount available today of an active trip
+A trip SHALL give an amount available today only when it is open, has a budget above zero, today is one of its dates, and each linked record has a value in the budget currency. The amount for today SHALL be the budget less the records before today, divided by the days from today to the last day, with today included. The amount available today SHALL be this amount less the records of today, not less than zero and not more than the amount that is left. The amount for each later day SHALL be the amount left less the amount available today, divided by the days after today. The calculation SHALL stay exact and round each shown amount once, half-even, at the minor units of the currency. A refund of today SHALL add to the amount available today.
+
+To be confirmed by the owner: today keeps the amount that it had at the start of the day, a day over its amount lowers all later days equally, and a refund of today adds to today.
+
+The trip page and the trip card SHALL show the amount available today as the first amount. Planned, spent and left SHALL follow it. With no amount available today, the page and the card SHALL keep the summary of the plan. Hidden amounts SHALL hide all of these amounts.
+
+#### Scenario: A day inside its amount
+- **WHEN** a trip of three days has a budget of 300 and 40 is spent on its first day
+- **THEN** 60 is available today and each later day has 100
+
+#### Scenario: A day over its amount
+- **WHEN** 160 is spent on the first day of the same trip
+- **THEN** 0 is available today, today is over by 60, and each later day has 70
+
+#### Scenario: Repeating division
+- **WHEN** a trip of three days has a budget of 100 and no records
+- **THEN** 33.33 is available today and each later day has 33.33
+
+#### Scenario: No amount for today
+- **WHEN** the trip has not started, has ended, is closed, has a budget of zero, or has a linked record with no rate
+- **THEN** the trip gives no amount available today and does not show zero in its place
+
 ### Requirement: Recover due Capital month ends
 After its first automatic snapshot, Capital SHALL save all completed missing month ends independently of the chart window.
 

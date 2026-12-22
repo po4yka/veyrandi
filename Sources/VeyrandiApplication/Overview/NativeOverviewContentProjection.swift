@@ -8,6 +8,7 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
     public let uncountedEventIDs: Set<UUID>
     public let isEstimated: Bool
     public let life: NativeLifeTimeReportParts
+    public let day: NativeTripDay?
 
     public static func calculate(
         trip: NativeOverviewTrip, read: FinancialEngineRead, today: FinancialDate,
@@ -24,22 +25,26 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
         let rows = report.value?.rows.filter { trip.linkedEventIDs.contains($0.event.id.rawValue) } ?? []
         let financial = rows.filter { $0.expense || $0.refund }
         let unconverted = financial.filter { $0.value == nil }
-        var amount = ExactRational.zero
+        var before = ExactRational.zero
+        var during = ExactRational.zero
         for row in financial {
             guard let value = row.value else { continue }
-            amount = try amount.adding(row.refund ? value.value.negated() : value.value)
+            let amount = try row.refund ? value.value.negated() : value.value
+            if row.date < today { before = try before.adding(amount) } else { during = try during.adding(amount) }
         }
         let unavailable = missing.union(unconverted.map { $0.event.id.rawValue })
         let spent =
             try unavailable.isEmpty
             ? MoneyCalculations.quantize(
-                .init(value: amount, unit: .money(trip.definition.budget.currency)),
+                .init(value: before.adding(during), unit: .money(trip.definition.budget.currency)),
                 using: .init(scale: trip.definition.budget.currency.minorUnits)) : nil
         return .init(
             spent: spent, sourceEventIDs: Set(rows.map { $0.event.id.rawValue }), unavailableEventIDs: unavailable,
             uncountedEventIDs: Set(events.map { $0.id.rawValue }).subtracting(rows.map { $0.event.id.rawValue }),
             isEstimated: financial.contains { $0.original.currency != trip.definition.budget.currency },
             life: NativeLifeTimeReportParts(
-                rows: financial, refunds: NativeLifeTimeRefunds(ledger: read.ledger)))
+                rows: financial, refunds: NativeLifeTimeRefunds(ledger: read.ledger)),
+            day: try unavailable.isEmpty
+                ? NativeTripDay.calculate(trip: trip, on: today, before: before, during: during) : nil)
     }
 }

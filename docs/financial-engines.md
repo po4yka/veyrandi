@@ -200,6 +200,9 @@ retained estimate rate is evidence for target coverage only.
 Daily allowance divides nonnegative remaining capacity by remaining financial days,
 including today. A negative capacity has a separate deficit. Zero remaining days
 makes allowance unavailable. Exact rational division preserves repeating results.
+A trip applies this rule to its budget less the records before today, and then
+subtracts the records of today (`NativeTripDay`). A purchase check and the Wallet
+reply apply it to all that is left of a budget.
 
 ## Common read and linked records
 
