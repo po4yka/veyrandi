@@ -7,10 +7,13 @@ final class NativeSurfaceLinkTests: XCTestCase {
         guard let space = testStoreIdentity(of: app) else { return XCTFail("The shell must use a test store.") }
         selectShellRoot(.capital, in: app)
         app.open(try XCTUnwrap(URL(string: "veyrandi://join#payload")))
+        XCTAssertTrue(shellTabButton(.overview, in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(
             app.shellElement("native.members.joinLink").waitForExistence(timeout: 3),
             "An invitation address must open no join page.")
-        XCTAssertTrue(shellTabButton(.capital, in: app).isSelected, "An invitation address must change nothing.")
+        XCTAssertTrue(
+            shellTabButton(.overview, in: app).isSelected,
+            "An invitation address must leave the app on its first root after the launch.")
         app.open(try SurfaceLink.url("upcoming", space: space))
         let agendaIDs = ["native.planning.agenda.range", "native.planning.agenda.empty"]
         let agenda = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN %@", agendaIDs))
