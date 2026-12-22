@@ -1,5 +1,6 @@
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiCore
 import WidgetKit
 
 struct LifeLiveActivity: Widget {
