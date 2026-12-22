@@ -998,7 +998,7 @@ A shell UI fixture that requires an accepted account SHALL use a fresh per-case 
 
 ### Requirement: Native Mac build and test isolation
 
-Mac test launches SHALL use isolated books or refuse to open a store. A ready pull request that changes inputs of the native Mac build SHALL compile the Mac app and its test targets.
+Mac test launches SHALL use isolated books or refuse to open a store. A push to `main` that changes inputs of the native Mac build SHALL compile the Mac app and its test targets.
 
 #### Scenario: Release test launch
 
@@ -1007,12 +1007,12 @@ Mac test launches SHALL use isolated books or refuse to open a store. A ready pu
 
 #### Scenario: Mac build input changes
 
-- **WHEN** a ready pull request changes a Mac build input
-- **THEN** the pull request runs the native Mac build for testing
+- **WHEN** a push to `main` changes a Mac build input
+- **THEN** its run makes the native Mac build for testing
 
 ### Requirement: Verify Mac products and desktop tests
 
-Affected Mac pull requests SHALL build the Debug and Release executables and check their response to an isolated test book request without a grant. The local Mac test runner SHALL reject missing, empty, skipped or failed results and require each private grant handoff once.
+Affected pushes to `main` SHALL build the Debug and Release executables and check their response to an isolated test book request without a grant. The local Mac test runner SHALL reject missing, empty, skipped or failed results and require each private grant handoff once.
 
 #### Scenario: Debug and Release products
 

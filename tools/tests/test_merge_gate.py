@@ -15,7 +15,7 @@ APPLE = ("source", "ios-build")
 class MergeGateTests(unittest.TestCase):
     def gate(self, event, selected, scope="full", ios="yes", fork="false", **changed):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        body = re.search(r"Require each selected check to pass\n.*?        run: \|\n((?:          .*\n)+)", workflow, re.DOTALL)[1]
+        body = re.search(r"Require each selected check to pass\n[\s\S]*?        run: \|\n((?:          .*\n)+)", workflow)[1]
         results = {name: {"result": "success" if name in selected else "skipped"} for name in (*LINUX, *APPLE)}
         results |= {"route": {"result": "success", "outputs": {"scope": scope, "ios_build": ios}},
                     "portable": {"result": "success"}}

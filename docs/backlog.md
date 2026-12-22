@@ -824,10 +824,10 @@ The stability audit found paths that can lose parts of a cloud copy, prevent rec
 
 ## Gate merges to main with one required check
 
-On 2026-12-09, `main` became red five times in one day because no check was required before a merge, each merge cancelled the `main` run of the merge before it, and no pull request check compiled the iOS app. The workflow now has the `Merge gate` job and the iOS compile job. The repository ruleset is a setting that the owner applies, and the runs that prove the gate are not yet checked.
+On 2026-12-09, `main` became red five times in one day because no check was required before a merge, each merge cancelled the `main` run of the merge before it, and no pull request check compiled the iOS app. The workflow now has the `Merge gate` job; since 2026-12-22 the iOS compile job runs only on a push to `main` ([CI decision 6](ci.md#merge-gate)). The repository ruleset is a setting that the owner applies, and the runs that prove the gate are not yet checked.
 
 ### Open tasks
-- Check that a pull request run shows `Merge gate` and `Build the iOS app` with results, and note the added runner minutes.
+- Check that a push to `main` shows `Merge gate` and `Build the iOS app` with results.
 - Check that after a merge, a push to `main` is not cancelled by the next merge.
 - Make `Merge gate` the one required status check in the ruleset of `main` (owner action), then check with one test pull request that it cannot merge before `Merge gate` passes.
 
