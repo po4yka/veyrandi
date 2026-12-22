@@ -7,7 +7,7 @@ description: Build and verify Veyrandi maps and places with SwiftUI MapKit and C
 
 This skill turns the place and map decisions into SwiftUI MapKit work. It does not
 decide product behavior. The Places report is in `Sources/VeyrandiUI/Places`, and
-the Location level is `NativeLocationLevel` there. A change to location data needs
+the Location level is `NativeLocationLevel` in `Sources/VeyrandiUI/LocationPicker`. A change to location data needs
 a new review of the usage description and `App/PrivacyInfo.xcprivacy`, and of the manifest of each
 extension that the change touches (`AGENTS.md`).
 
@@ -21,7 +21,7 @@ Each source owns its part. Report a conflict; do not resolve it in code.
 | Places report composition, card, list, filters, search order, states, iPad layout, open items | [Places report design](references/places-report.md) |
 | Place data is optional; unavailable map routes keep manual entry and local views | [Product decisions](../../../docs/product-decisions.md) |
 | Purchase location, location precision (open), location kept out of diagnostics | [F-017](../../../docs/features/records/f-017-attachments-and-location.md) |
-| `Place`, `GeoLocation`, the event place reference | [Data model](../../../docs/data-model.md) and `Sources/VeyrandiCore/Domain/Ledger/Contexts.swift` |
+| `Place`, `GeoLocation`, the event place reference | [Data model](../../../docs/data-model.md) and `Sources/VeyrandiCore/Domain/Records/Journal/Contexts.swift` |
 | Hidden values in text, accessibility values, and charts | [Execution and privacy](../../../docs/architecture/execution-and-privacy.md) |
 | Shared spaces, export, and restore of records with places | [Security and recovery](../../../docs/architecture/security-and-recovery.md) |
 
@@ -81,7 +81,7 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
 - Read addresses from `MKMapItem.address` and `addressRepresentations` (iOS 26).
   `MKMapItem.placemark` and `MKPlacemark` are deprecated in iOS 26.
 - iOS 27 adds only point-of-interest categories to MapKit. The app floor is iOS
-  26.0: gate any iOS 27 symbol with `#available`.
+  27.0, so they need no `#available`.
 - Search works with location access off. A failed or slow search keeps the typed
   name and allows a place without a map position.
 
@@ -111,8 +111,9 @@ Details and typechecked code are in [SwiftUI map](references/swiftui-map.md).
 
 ## Verification
 
-Details are in [checks](references/checks.md): Core report tests first, then the
-adapter, previews with synthetic places, UI tests with a simulated location and
-reset permissions, and a Simulator render. Name what did not run: MapKit tile
+Select checks for the affected boundary under
+[local acceptance](../../../docs/testing.md#select-local-checks). [Checks](references/checks.md)
+lists what each boundary has: Core report tests, the adapter, previews with synthetic
+places, UI tests with a simulated location and reset permissions, and a Simulator render. Name what did not run: MapKit tile
 rendering offline, VoiceOver over pins, gestures, and performance with many
 places stay manual checks.

@@ -96,7 +96,7 @@ System fonts get Dynamic Type free; a brand font makes *you* the type engine:
 
 - Scale with `UIFontMetrics(forTextStyle:).scaledFont(for:)` + adjusts-for-content-size, or
   SwiftUI `Font.custom(_:size:relativeTo:)`; scale layout constants with `@ScaledMetric`.
-- Test at the largest accessibility sizes — wrap to multiple lines rather than truncate.
+- Wrap to multiple lines rather than truncate; test the largest sizes when the layout risk calls for them.
 - Verify script coverage for your locales; have a fallback plan for writing systems the brand
   font doesn't cover (the system stacks: `system-ui`, `ui-rounded`, `ui-serif`, `ui-monospace`
   on the web).
@@ -110,7 +110,7 @@ wrapping was possible.
 ## Output Format
 
 Type review: `Element | Current (font/size/style) | Issue (hierarchy/scaling/legibility) | Fix`
-— check Dynamic Type at XXL + AX sizes before signing off; pairs with the contrast rules in
+— check Dynamic Type at the sizes of the project note at the top; pairs with the contrast rules in
 `../ios-accessibility/SKILL.md`.
 
 ## References

@@ -29,8 +29,9 @@ Run it on the change, not on the whole app.
    run the state in the Simulator, also with Reduce Transparency and with Increase Contrast: a
    hosted snapshot draws no glass ([testing](../../../docs/testing.md)). The aurora has a new pattern
    at each launch, so one capture does not show the worst case. For a changed veil, capture the
-   state in light and in dark appearance until one capture has the brightest part of the aurora
-   behind the text, and read the secondary text there. Look also for bands in a weak aurora on the
+   state in light and in dark appearance, with at most three launches each, and read the
+   secondary text where the brightest part of the aurora is behind it. Report it when no
+   capture has that case. Look also for bands in a weak aurora on the
    dark page.
 4. **Judge.** Give the `design-reviewer` agent the diff base of step 1, the changed screens and states, the evidence
    folder, the owning DESIGN.md sections, the removed-signal hits, and the stated purpose of the change
@@ -101,8 +102,9 @@ grading, run the static gates of step 2; a failed gate fails the run. The
 
 ## Completion
 
-Every changed screen has rendered evidence for each affected state at L and xxL, light and dark, English
-and Russian (or a stated reason for a missing variant). A changed surface also has the Simulator
+Every changed screen has rendered evidence for each affected state at the normal and one larger
+text size. Add dark appearance, Russian, or another variant when the change can affect it
+([local checks](../../../docs/testing.md#select-local-checks)). A changed surface also has the Simulator
 renders of step 3. The lint exits 0. Each finding is fixed, sent to
 the owner, or recorded with a reason. The report names the checks that did not run, such as VoiceOver or a
 device render.

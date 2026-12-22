@@ -19,7 +19,7 @@ For launch, memory, networking, or code speed measurements, use
 | Command | Use |
 | --- | --- |
 | `./tools/check.sh` | Static checks, skill and project verification, and portable Swift package tests |
-| `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
+| `./tools/lint.sh` | SwiftLint, swift-format, and the Swift comment check (also part of `check.sh`) |
 | `./tools/analyze.sh` | Fresh compiler logs and semantic checks; select through [local acceptance](../../../docs/testing.md#select-local-checks) and [code quality](../../../docs/code-quality.md#semantic-analysis) |
 | `./tools/build.sh` | Ad-hoc signed iOS Simulator app build that can launch |
 | `./tools/test-ios.sh <lane> Target/Class[/method] ...` | Targeted Simulator tests, the default; [Run tests](../../../docs/testing.md#run-tests) owns the lanes |
@@ -33,9 +33,9 @@ names a project folder after the checkout directory, so do not commit its output
 from a worktree.
 
 For iOS tests, list available devices first with
-`xcrun simctl list devices available`. Use a dedicated iPhone 17 Simulator with
-the current exact toolchain and runtime in the
-[screenshot profiles](../../../docs/testing.md#screenshot-profiles).
+`xcrun simctl list devices available`. Use the dedicated Simulator and
+runtime that [Run tests](../../../docs/testing.md#run-tests) names; the snapshot lane uses the
+current [screenshot profile](../../../docs/testing.md#screenshot-profiles).
 Earlier profiles require their original toolchain. The `ipad`
 lane needs a dedicated iPad Simulator and rejects a phone before it builds. Run:
 
@@ -53,6 +53,7 @@ A SwiftPM test pass proves portable behavior; a Simulator build proves compilati
 a Simulator test proves only the flows and assertions that ran on that runtime.
 State the command, destination, result, and any missing lane in the handoff.
 
-This repository has no paid Apple Developer account. Use the Simulator lanes, which sign
-ad hoc without an account, for normal development. Device signing, account changes, archive uploads,
+Use the Simulator lanes, which sign ad hoc without an account, for normal development.
+The owner allows the connected iPhone 17 Pro Max for work on the light, the veil, and their
+motion ([physical device](../../../docs/testing.md#physical-device)). Other device signing, account changes, archive uploads,
 and distribution require a separate authorized task and release setup.

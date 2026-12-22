@@ -16,7 +16,7 @@ verified better-than-reference in the simulator — not a scaffold.
    app: one with `Paywall: 9` screens has a monetization story worth
    studying; one with `Onboarding: 25` is quiz-onboarding heavy.
 3. `get_app` each shortlisted app. Record metrics + flows in
-   `research/<category>/apps.md`.
+   `.local-output/research/<category>/apps.md`.
 
 ## Phase 2 — Study every screen of the top 5
 

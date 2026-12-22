@@ -148,7 +148,7 @@ These are hard rules -- violations are always bugs:
 
 - [ ] `@State` properties are `private`
 - [ ] `@Binding` only where a child modifies parent state
-- [ ] Changing parent-owned inputs are not stored as `@State`/`@StateObject`; intentional state seeds are documented as one-time
+- [ ] Changing parent-owned inputs are not stored as `@State`/`@StateObject`; intentional state seeds have a name that shows they are one-time, such as `initialAmount`
 - [ ] New code: `@State` with `@Observable`; `@Bindable` for injected observables needing bindings
 - [ ] Legacy `ObservableObject` code only: `@StateObject` for view-owned objects; `@ObservedObject` for injected
 - [ ] `ForEach` uses stable identity (never `.indices`/`\.offset`; id outlives the view and isn't derived from mutable content)

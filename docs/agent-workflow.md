@@ -63,7 +63,7 @@ guard tests (`test_ci_ios`); run the suite in a clean worktree.
 
 The shared guide routes coding tasks to `ponytail`. The skill accepts lite, full, ultra, and off for the current session.
 
-These three prompts and MIT notices originate at commit
+The skill and its MIT notice originate at commit
 `09c434ab73ca43761c5d8b0c5d341926c2fba710`. This follows upstream's
 [skill-only installation](https://github.com/DietrichGebert/ponytail/blob/09c434ab73ca43761c5d8b0c5d341926c2fba710/INSTALL.md#skills-cli).
 The existing shared guide supplies the load instruction. No plugin installation,
@@ -74,7 +74,7 @@ Project specifications, financial rules, security, accessibility, and explicit
 user requests take priority over skill advice.
 
 For installation or discovery changes, run the skill verifier and confirm each
-client can discover and read the three skills. Ordinary text edits need integrity
+client can discover and read the changed skills. Ordinary text edits need integrity
 and link checks; they do not require another pair of client sessions. Reading a
 file proves loading; it does not prove
 better task outcomes. Keep such checks read-only and do not change user settings.

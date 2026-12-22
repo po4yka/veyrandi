@@ -4,7 +4,7 @@
 - There is no need to check `modelContext.hasChanges` before saving; just call `save()` directly.
 - `ModelContext` and model instances must never cross actor boundaries. Model containers and persistent identifiers *are* sendable, so if you need a model instance to be transferred across actors you should send its identifier and re-fetch in the destination context.
 - When using `@Relationship` to define a relationship from one model to another, place the macro on one side of the relationship only. Trying to use it on both sides causes a circular reference.
-- Persistent identifiers are temporary before they are saved for the first time, and a model will be given a new ID after it is saved for the first time. As a result, you must save an object before relying on its ID. On iOS 27 and later, check `persistentModelID.isTemporary` inside `if #available(iOS 27, *)`; do not parse the identifier’s string form to find out.
+- Persistent identifiers are temporary before they are saved for the first time, and a model will be given a new ID after it is saved for the first time. As a result, you must save an object before relying on its ID. Check `persistentModelID.isTemporary` (gate it as “iOS 27 additions” below states); do not parse the identifier’s string form to find out.
 - Do not attempt to use the property name `description` in any `@Model` class; it is explicitly disallowed.
 - Do not attempt to add property observers to `@Model` classes; they will be quietly ignored.
 - `@Attribute(.externalStorage)` is a *suggestion*, not a *requirement*, and only applies to properties of type `Data` – SwiftData will do what it thinks is best.
@@ -23,7 +23,7 @@
 
 ## iOS 27 additions
 
-These APIs need iOS 27, so guard them with `@available(iOS 27, *)` or `if #available(iOS 27, *)` when the deployment target is lower.
+These APIs need iOS 27 or macOS 27. Veyrandi targets iOS 27.0 and macOS 26.0: iOS needs no gate, and code that also builds for the Mac uses `@available(macOS 27, *)` or `if #available(macOS 27, *)`.
 
 - `@Query` accepts `sectionBy:` with a `String` or `String?` key path, and then returns `SectionedResults`. Each section is a `ResultsSection` with a `title`.
 - `ResultsObserver` gives live fetch results outside SwiftUI views. Read `results`, or `sections` when you pass `sectionBy:`. It is `Observable`, so code that reads it, such as a SwiftUI view, updates when its results change.
@@ -31,7 +31,7 @@ These APIs need iOS 27, so guard them with `@available(iOS 27, *)` or `if #avail
 - `PersistentIdentifier.isTemporary` tells you whether a model has been saved yet.
 
 ```swift
-@available(iOS 27, *)
+@available(macOS 27, *)
 struct MoviesByGenre: View {
     @Query(sort: \Movie.name, sectionBy: \Movie.genre) private var movies: SectionedResults<Movie, String>
 
@@ -46,7 +46,7 @@ struct MoviesByGenre: View {
     }
 }
 
-@available(iOS 27, *)
+@available(macOS 27, *)
 func makeObserver(container: ModelContainer) throws -> ResultsObserver<Movie, Never> {
     try ResultsObserver(sortBy: [SortDescriptor(\.name)], modelContainer: container)
 }
