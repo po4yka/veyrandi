@@ -1,6 +1,6 @@
 # F-056 — Grocery lists and running totals
 
-Status: Partly built. The grocery shortcut and the Live Activity are built; the rest is planned scope.
+Status: Built. The lists, the running basket total, the reviewed checkout, the shortcut, and the Live Activity work in the app; shared edits are later scope.
 
 ## Purpose
 

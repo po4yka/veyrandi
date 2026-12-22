@@ -1,6 +1,6 @@
 # F-058 — Habit savings and weekend plans
 
-Status: Partly built. The weekend window Live Activity is built; the rest is planned scope.
+Status: Built. The habit targets, results, streak, and pauses, the weekend budget, and its Live Activity work in the app.
 
 ## Purpose
 
