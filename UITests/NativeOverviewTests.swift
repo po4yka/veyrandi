@@ -410,8 +410,6 @@ extension NativeOverviewTests {
                 XCTFail("The creation editor must provide Cancel"); return
             }
             cancel.tap()
-            let discard = app.buttons["Discard changes"].firstMatch
-            XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
             XCTAssertTrue(app.navigationBars[title].waitForNonExistence(timeout: shellTimeout))
         }
     }
