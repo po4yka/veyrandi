@@ -47,7 +47,7 @@ fail before build or device actions.
 
 ### Requirement: Real shell lifecycle coverage
 
-E2e validation MUST launch the installed app, move it to the background, restore it, terminate it, and launch it again. It MUST verify the app shell after each foreground transition: the five destinations, and either the root toolbar or the open page. It MUST verify that a resume keeps the open page and the Hide amounts state, and that a relaunch starts on Overview with amounts shown. It MUST wait for the privacy cover to leave after a resume. It MUST use bounded state waits and synthetic app data.
+E2e validation MUST launch the installed app, move it to the background, restore it, terminate it, and launch it again. It MUST verify the app shell after each foreground transition: the five destinations, and either the root toolbar or the open page. It MUST verify that a resume keeps the open page and the Hide amounts state, and that a relaunch starts on Overview with the same Hide amounts state. It MUST wait for the privacy cover to leave after a resume. It MUST use bounded state waits and synthetic app data.
 
 #### Scenario: Resume and relaunch the shell
 

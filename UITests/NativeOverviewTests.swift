@@ -768,7 +768,10 @@ private extension NativeOverviewTests {
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let privacy = shellContextItem(.overview, in: app)
-        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Hide amounts")
+        XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Show amounts")
+        privacy.tap()
+        let shown = NSPredicate(format: "identifier == %@ AND label == %@", privacy.identifier, "Hide amounts")
+        XCTAssertTrue(app.buttons.matching(shown).firstMatch.waitForExistence(timeout: shellTimeout))
         openAcceptedOverviewEditor(editor, in: app)
         for (field, value) in values {
             let input = app.textFields[prefix + field]
