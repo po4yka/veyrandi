@@ -128,7 +128,7 @@
             else { return Text(verbatim: display) }
             var value = AttributedString(display)
             if let range = value.range(of: String(display[fraction.lowerBound...]), options: .backwards) {
-                value[range].font = Lumen.figureFont(24, weight: .semibold, relativeTo: .title2)
+                value[range].font = Lumen.figureFont(30, weight: .semibold, relativeTo: .title)
             }
             return Text(value)
         }
@@ -136,6 +136,8 @@
         private func amountDisplay(_ display: String, identifier: String, stacked: Bool) -> some View {
             ViewThatFits(in: .horizontal) {
                 styledAmount(display, identifier: identifier).fixedSize().allowsHitTesting(false)
+                Text(verbatim: display).font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title))
+                    .fixedSize().allowsHitTesting(false)
                 Text(verbatim: display).font(Font.allo(.body)).fixedSize().allowsHitTesting(false)
                 ScrollView(.horizontal) {
                     Button {
@@ -214,10 +216,15 @@
                 .modifier(tracking(identifier))
                 if let display { amountDisplay(display, identifier: identifier, stacked: stacked) }
             }
-            .font(large ? Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle) : .body).monospacedDigit()
+            .font(
+                large
+                    ? Lumen.figureFont(textSize.isAccessibilitySize ? 34 : 44, weight: .bold, relativeTo: .largeTitle)
+                    : .body
+            )
+            .monospacedDigit()
             if large {
                 quickAmount(title, field: field, currency: currency, wideValue: wideValue)
-                    .listRowInsets(quickInsets)
+                    .listRowInsets(.vertical, quickRowInset)
             } else {
                 let layout =
                     stacked

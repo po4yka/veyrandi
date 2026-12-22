@@ -5,7 +5,9 @@ This file holds section 6 of the [Veyrandi design](../../../DESIGN.md) router.
 **Owner decision (2026-12-16):** Add opens the entry form at the amount at once. The
 cursor is in the amount field. Each other way of entry is in the same form. This
 replaces the input-method chooser. The three default entry modes and the Entry mode
-setting end with the chooser.
+setting end with the chooser. **Owner decision (2026-12-22):** the form is the first
+content of the sheet. Its title is there from the first frame, and no other page
+shows before it or moves under it.
 
 **Design default:** the other ways of entry are a receipt or a photo, voice, text, a
 file, a template, a draft, a recent record, the import of a bank file, and a purchase
@@ -66,7 +68,9 @@ in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
   wrap to at most two lines. A second tap on the selected chip clears the category.
   A matching payee rule shows its result as selected, with "From rule:" and the
   payee. At AX3 and larger, the form keeps the category row. The period that
-  "recently" covers is open (section 15).
+  "recently" covers is open (section 15). **Owner decision (2026-12-22):** a chip shows
+  the icon of the category in the category color before the name. The name keeps the
+  label color, and a pressed chip uses the press feedback of a row (section 10).
 - In a compact width, each amount uses a native field with the decimal keypad, in
   quick entry, the full form and Edit. The numbers-and-punctuation keyboard replaces it when the
   person selects the calculator keypad or permits sums in the amount. In a regular
@@ -80,9 +84,16 @@ in [Settings](12-setup-spaces-and-privacy.md) comes before these two.
   not a field; a rounded rate has the ≈ sign. It has no payee row. The same account on both
   sides shows "Choose two different accounts."
 
-**Owner decision (2026-10-05):** the Payee field sits directly under the amount, in
-caption style. The space and the account stay visible. Since 2026-12-16 this applies
-to the one entry form.
+**Owner decision (2026-10-05):** the Payee field sits directly under the amount. The
+space and the account stay visible. Since 2026-12-16 this applies to the one entry
+form. **Owner decision (2026-12-22):** Payee has the text style of Account (Body), not
+the caption style: rows of one level have one style.
+
+**Owner decision (2026-12-22):** the form reads as one form. All its rows and the
+category chips start at one leading edge. The amount is the largest element: a bold
+Allo figure of 44 pt, or of 34 pt at the accessibility text sizes. The save
+destination is a footnote under the account, and the edge line of the form card is
+lighter than on a page ([surface layers](../../specs/surface-layers.md)).
 
 **Design default:** the amount has a persistent label. The currency button
 moves above long values. An outline marks the selected category without

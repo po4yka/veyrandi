@@ -16,9 +16,9 @@ public final class NativeEntrySession {
     public private(set) var defaultsUnavailable = false
     public package(set) var inputMode: NativeEntryMode = .fullForm
     public package(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
-    private var initialDraft: NativeEntryDraft?
+    package var initialDraft: NativeEntryDraft?
     public package(set) var draft: NativeEntryDraft?
-    public private(set) var retained: [NativeEntryDraft] = []
+    public package(set) var retained: [NativeEntryDraft] = []
     public package(set) var saved = false
     public private(set) var saveWasBlocked = false
     public package(set) var busy = false
@@ -32,7 +32,7 @@ public final class NativeEntrySession {
     public var book: LedgerBook? { ledger.book }
     public var spaceID: SpaceID { ledger.spaceID }
     package var lifeTimeRefunds: NativeLifeTimeRefunds { ledger.lifeTimeRefunds }
-    private let suggestedSource: AccountUnit?
+    let suggestedSource: AccountUnit?
     public init(
         ledger: NativeLedgerSession, attachments: (any NativeAttachmentStore)? = nil,
         suggestedSource: AccountUnit? = nil
@@ -63,40 +63,9 @@ public final class NativeEntrySession {
         guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
         defer { busy = false }
-        let loaded = await loadDefaults()
-        var value = NativeEntryDraft(
-            spaceID: ledger.spaceID, date: date, kind: kind, inputLocaleIdentifier: locale.identifier)
+        _ = await loadDefaults()
         inputMode = mode
-        if loaded, let book = ledger.book, let defaults {
-            defaultSelection = defaults.selection(in: book)
-        } else {
-            defaultSelection = .unassigned
-        }
-        if defaultSelection == .unassigned || kind == .transfer, let suggestedSource,
-            suggestedSource.metadata.state.isActive,
-            ledger.book?.units.contains(suggestedSource) == true,
-            ledger.book?.accounts.contains(where: {
-                $0.id == suggestedSource.account.id && $0.metadata.state.isActive
-            }) == true
-        {
-            value.source = .init(spaceID: ledger.spaceID, id: suggestedSource.id)
-        } else if case .available(let unit) = defaultSelection {
-            value.source = .init(spaceID: ledger.spaceID, id: unit.id)
-        } else if defaultSelection == .unassigned, let book = ledger.book,
-            let unit = NativeEntryStartAccount.unit(in: book)
-        {
-            value.source = .init(spaceID: ledger.spaceID, id: unit.id)
-        }
-        if loaded, let book = ledger.book, let defaults {
-            if followsDateMode { value.date = defaults.startDate(today: date, book: book) }
-            if kind != .transfer, let category = defaults.category(in: book),
-                book.catalog.categories.first(where: { $0.id == category.id })?.applicability.permits(
-                    kind.purpose, direction: kind.isIncoming ? .incoming : .outgoing) == true
-            {
-                value.category = category
-            }
-        }
-        await beginCleanDraft(value)
+        await beginCleanDraft(startValue(date: date, kind: kind, locale: locale, followsDateMode: followsDateMode))
     }
 
     public func adopt(_ value: NativeEntryDraft) async {
