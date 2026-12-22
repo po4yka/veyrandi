@@ -97,6 +97,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     private var epochs: [Int: Data] = [:]
     private var memberSeed: Data?
     public private(set) var shareOwnerKey: Data?
+    public private(set) var shareInvitation: UUID?
     public private(set) var lastCopy: NativeSyncLastCopy?
     public private(set) var leftCopies: [NativeSyncLeftCopy] = []
     public private(set) var otherCopies: [Data] = []
@@ -239,21 +240,20 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
     }
 
     public mutating func enterShared(
-        key: NativeSyncKey, secret: NativeSyncRecoveryKit, epochs: [Int: NativeSyncKey], member: NativeSyncMemberKey,
-        ownerKey: Data
+        _ keys: [Int: NativeSyncKey], from link: NativeSharingInvitationLink, member: NativeSyncMemberKey
     ) {
-        bookKey = key.bytes
-        kitCode = secret.code
-        self.epochs = epochs.mapValues(\.bytes)
+        bookKey = keys[1]?.bytes
+        kitCode = link.secret.code
+        epochs = keys.filter { $0.key > 1 }.mapValues(\.bytes)
         memberSeed = member.seed
-        shareOwnerKey = ownerKey
+        shareOwnerKey = link.ownerKey
+        shareInvitation = link.invitationID
     }
 
-    @discardableResult
-    public mutating func confirmShared(_ keys: [Int: NativeSyncKey]) -> Bool {
+    public mutating func takeShared(_ keys: [Int: NativeSyncKey], confirmed: Bool) -> Bool {
         let before = (bookKey, kitCode, epochs)
         if let base = keys[1] { bookKey = base.bytes }
-        kitCode = nil
+        if confirmed { kitCode = nil }
         epochs.merge(keys.filter { $0.key > 1 }.mapValues(\.bytes)) { $1 }
         return before != (bookKey, kitCode, epochs)
     }
@@ -269,6 +269,7 @@ public struct NativeSyncVault: Hashable, Sendable, Codable {
         epochs = [:]
         memberSeed = nil
         shareOwnerKey = nil
+        shareInvitation = nil
     }
 
     public mutating func refuse(zone: NativeSyncRefusedZone) {

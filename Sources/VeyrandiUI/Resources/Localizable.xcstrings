@@ -41747,18 +41747,18 @@
         }
       }
     },
-    "Only your devices and your recovery kit can open it." : {
+    "Only your devices, your recovery kit, and the members of a shared space can open it." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only your devices and your recovery kit can open it."
+            "value" : "Only your devices, your recovery kit, and the members of a shared space can open it."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть их могут только ваши устройства и ваш ключ восстановления."
+            "value" : "Открыть их могут только ваши устройства, ваш ключ восстановления и участники общего пространства."
           }
         }
       }

@@ -281,7 +281,7 @@
         }
 
         @ViewBuilder private var invitation: some View {
-            if let link = session.createdLink {
+            if let link = session.createdLink(for: member.id) {
                 NativeCreatedInvitation(session: session, link: link)
             } else {
                 Section {

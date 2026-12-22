@@ -239,7 +239,9 @@ enum NativeSyncComposition {
         ) throws -> (shareURL: URL, replyURL: URL) { throw NativeSharingError.notAllowed }
         func replies(spaceID: SpaceID) -> [NativeShareReply] { [] }
         func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) {}
-        func acceptReply(replyURL: URL) throws { throw NativeSharingError.revoked }
+        func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) throws {
+            throw NativeSharingError.revoked
+        }
         func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) -> Data? { nil }
         func sendReply(_ sealedKey: Data, invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) {}
     }

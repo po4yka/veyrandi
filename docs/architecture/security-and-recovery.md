@@ -419,18 +419,21 @@ two-account observation is still necessary before this design can be accepted.
   public key with proof that it holds the secret. The next sync of the owner seals the book
   keys for that public key with HPKE, signs them, and removes the keys that the secret opens.
   Each later epoch goes only to the public key. The member device accepts only keys with a
-  signature of the owner key in its invitation, and then deletes the secret. One invitation
-  joins one device; the owner can invite another device of the same person.
+  signature of the owner key in its invitation, and then deletes the secret. The keys for an
+  open invitation have the same signature. One invitation joins one device; the owner can
+  invite another device of the same person. A device that is lost keeps its place until the
+  owner removes the person.
 - **Reply area.** The public key goes through a record that is shared only with the invited
   person, in the zone `replies-` and the name of the book zone. A Viewer therefore needs no
   write access to the book, and an Editor cannot replace the key of another person. The owner
-  deletes the record when the invitation is confirmed, revoked or expired.
+  deletes the record at the sync that confirms the invitation or finds it revoked or expired.
+  A device accepts only the reply share of its own invitation and book zone.
 - **Directory.** One record in the zone holds the sealed book keys of each invitation
   and of each epoch. Only the recovery kit opens the epoch keys and the stored invitation
   secrets. The keys of one invitation open only with its secret, and after the confirmation
   only with the private key of its device. An editor can overwrite this record:
   authentication fails, no key changes, and a join stops. A grant is bound to its person, its
-  expiry, and its secret or public key. A forged grant is dropped, so an editor
+  expiry, and its secret or public key. A forged grant is dropped and the book key rotates, so an editor
   can deny service to a person, who then needs a new invitation. An editor can also put an
   older version of the record back. The owner then can seal a new epoch under the secret of
   an invitation that was confirmed, but not after its expiry, seven days after it was made. Saves name the

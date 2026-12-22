@@ -17,7 +17,7 @@
         var body: some View {
             NavigationStack {
                 LumenList {
-                    if let link = session.createdLink {
+                    if let link = session.createdLink(for: nil) {
                         NativeCreatedInvitation(session: session, link: link)
                     } else {
                         form
@@ -31,7 +31,7 @@
                         Button {
                             dismiss()
                         } label: {
-                            Text.shell(session.createdLink == nil ? "Cancel" : "Done")
+                            Text.shell(session.createdLink(for: nil) == nil ? "Cancel" : "Done")
                         }
                     }
                 }

@@ -71,7 +71,7 @@ public struct NativeSharePreview: Hashable, Sendable {
 
 public struct NativeShareGrant: Hashable, Sendable, Codable {
     public enum Access: Hashable, Sendable, Codable {
-        case link(terms: Data, keys: [Int: NativeSyncKeyRecord])
+        case link(terms: Data, keys: NativeSyncGrant)
         case device(NativeSyncGrant)
     }
 
@@ -129,7 +129,7 @@ public protocol NativeSharingAuthority: Sendable {
     func accept(shareURL: URL) async throws -> NativeSharedZone
     func currentRole(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> NativeSpaceRole?
     func leave(spaceID: SpaceID, sharedZone: NativeSharedZone) async throws
-    func acceptReply(replyURL: URL) async throws
+    func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws
     func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> Data?
     func sendReply(
         _ sealedKey: Data, invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone

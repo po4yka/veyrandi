@@ -66,7 +66,9 @@ private struct UnusedAuthority: NativeSharingAuthority {
 
     func replies(spaceID: SpaceID) async throws -> [NativeShareReply] { throw UnavailableSyncPart() }
     func closeReplies(_ invitations: Set<UUID>, spaceID: SpaceID) async throws { throw UnavailableSyncPart() }
-    func acceptReply(replyURL: URL) async throws { throw UnavailableSyncPart() }
+    func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws {
+        throw UnavailableSyncPart()
+    }
 
     func reply(invitationID: UUID, spaceID: SpaceID, sharedZone: NativeSharedZone) async throws -> Data? {
         throw UnavailableSyncPart()

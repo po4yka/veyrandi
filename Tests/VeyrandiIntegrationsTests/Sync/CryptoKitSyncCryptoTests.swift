@@ -78,6 +78,7 @@ struct CryptoKitSyncCryptoTests {
         let secret = try crypto.newRecoveryKit(spaceID: SpaceID())
         let keys = [
             try crypto.memberProofKey(of: secret), try crypto.termsKey(of: secret), try crypto.ownerPartKey(of: secret),
+            try .init(bytes: crypto.invitationKey(of: secret).seed),
         ]
         #expect(Set(keys).count == keys.count)
         #expect(try crypto.memberProofKey(of: secret) == keys[0])

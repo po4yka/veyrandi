@@ -619,20 +619,25 @@ After a join, a member device SHALL make a key pair on the device and SHALL publ
 - **AND** the invitation secret opens no key of the book
 
 #### Scenario: Substituted public key
-- **WHEN** the published public key of a member is replaced without the invitation secret
+- **WHEN** the published public key of a member with one device is replaced without the invitation secret
 - **THEN** the owner seals no key for the replaced public key and shows that the member needs a new invitation
 - **AND** the commands of the member device wait until it joins with a new invitation
 
 #### Scenario: Keys without the signature of the owner
-- **WHEN** an Editor replaces the sealed keys of a member with other keys for the same public key
+- **WHEN** an Editor replaces the sealed keys of a member or of an open invitation with other keys for the same public key
 - **THEN** the member device keeps its keys, uploads nothing, and asks for a new invitation
+- **AND** no device joins with the replaced keys
+
+#### Scenario: Unusable public key
+- **WHEN** a person with the invitation secret publishes a public key that no key can be sealed for
+- **THEN** that invitation ends, the book key rotates, and the sync of the owner continues
 
 #### Scenario: Older signed keys
 - **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch
 - **THEN** the commands of the member device wait and none goes to the book under an older key
 
 ### Requirement: Invitation secret ends after the first confirmed join
-The invitation secret SHALL open book keys only until the owner confirms the device key of the member. After the confirmation the owner SHALL remove the keys that the secret opens, and the member device SHALL delete the secret. After the expiry of an invitation the owner SHALL seal no key with its secret.
+The invitation secret SHALL open book keys only until the owner confirms the device key of the member. After the confirmation the owner SHALL remove the keys that the secret opens, and the member device SHALL delete the secret. After the expiry of an invitation the owner SHALL seal no new key with its secret, and the invitation SHALL join no device.
 
 #### Scenario: Old invitation after confirmation
 - **WHEN** a person uses an invitation after the owner confirmed the device key of its member
@@ -646,10 +651,14 @@ The invitation secret SHALL open book keys only until the owner confirms the dev
 
 #### Scenario: No device key before the expiry
 - **WHEN** a person joined, their device published no key, and the invitation expires
-- **THEN** the invitation ends, the person stays on the book, and the owner sees that the person needs a new invitation
+- **THEN** the invitation ends, the book key rotates, the person stays on the book, and the owner sees that the person needs a new invitation
+
+#### Scenario: Rotation after the expiry
+- **WHEN** the owner rotates the book key while an invitation is open but expired
+- **THEN** the secret of that invitation opens no new key, and a join with it fails as expired, also for a person who is already on the book
 
 ### Requirement: One invitation joins one device
-An invitation SHALL join one device. The owner SHALL be able to make an invitation for another device of a person who is already on the book. An end of that invitation SHALL keep the other devices of the person.
+An invitation SHALL join one device. The owner SHALL be able to make an invitation for another device of a person who is already on the book, SHALL see it until a device confirms it, and SHALL be able to revoke it. An end of that invitation SHALL keep the person and their other devices on the book.
 
 #### Scenario: Second device of a member
 - **WHEN** a member joins on a second device with its own invitation and the owner then rotates the key
@@ -658,6 +667,14 @@ An invitation SHALL join one device. The owner SHALL be able to make an invitati
 #### Scenario: Two devices use one invitation
 - **WHEN** two devices join with the same invitation before the owner syncs
 - **THEN** the device that published its key first stays on the book, and the other device asks for a new invitation
+
+#### Scenario: Join that stops halfway
+- **WHEN** the app stops during a join before the device stores the keys of the invitation
+- **THEN** the device asks for an invitation, and the same invitation joins it
+
+#### Scenario: Invitation with another owner key
+- **WHEN** a member device joins its book again with an invitation that has a different owner key
+- **THEN** the join fails and the device keeps its keys
 
 #### Scenario: Revoke the invitation of a second device
 - **WHEN** the owner revokes an open invitation of a person who has another device on the book

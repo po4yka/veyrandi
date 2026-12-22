@@ -114,8 +114,19 @@
             }
         }
 
-        public func acceptReply(replyURL: URL) async throws {
-            try await mapped { _ = try await container.accept(try await metadata(replyURL)) }
+        public func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws {
+            try await mapped {
+                let metadata = try await metadata(replyURL)
+                guard Self.isReply(metadata.share.recordID, invitationID: invitationID, sharedZone: sharedZone) else {
+                    throw NativeSharingError.mismatch
+                }
+                _ = try await container.accept(metadata)
+            }
+        }
+
+        static func isReply(_ share: CKRecord.ID, invitationID: UUID, sharedZone: NativeSharedZone) -> Bool {
+            let zone = replyZone(of: .init(zoneName: sharedZone.name, ownerName: sharedZone.owner))
+            return share == replyIDs(invitationID, in: zone).share
         }
 
         public func reply(

@@ -20,9 +20,11 @@ extension NativeSharingService {
         } catch { throw NativeSharingError.mismatch }
     }
 
-    func open(_ record: NativeSyncKeyRecord, epoch: Int, with secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
+    func openKeys(_ sealed: NativeSyncGrant, link: NativeSharingInvitationLink) throws -> [Int: NativeSyncKey] {
         do {
-            return try services.crypto.open(record, epoch: epoch, with: secret)
+            return try services.crypto.openKeys(
+                sealed, with: try services.crypto.invitationKey(of: link.secret), invitationID: link.invitationID,
+                ownerKey: link.ownerKey, spaceID: link.spaceID)
         } catch { throw NativeSharingError.mismatch }
     }
 

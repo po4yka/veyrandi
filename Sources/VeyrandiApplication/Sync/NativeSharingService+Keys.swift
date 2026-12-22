@@ -58,8 +58,8 @@ extension NativeSharingService {
         case .link(let code):
             guard instant < owner.expiry, case .link(let terms, _) = grant.access else { return grant }
             let secret = try NativeSyncRecoveryKit(spaceID: kit.spaceID, code: code)
-            return .init(
-                sealedOwner: grant.sealedOwner, access: .link(terms: terms, keys: try sealed(keys, with: secret)))
+            let sealed = try linkKeys(keys, secret: secret, invitationID: id, kit: kit)
+            return .init(sealedOwner: grant.sealedOwner, access: .link(terms: terms, keys: sealed))
         }
     }
 
@@ -80,11 +80,20 @@ extension NativeSharingService {
         kit: NativeSyncRecoveryKit
     ) throws -> NativeShareGrant {
         let confirmed = NativeShareOwnerPart(
-            participantID: owner.participantID, expiresAt: owner.expiresAt, recipient: .device(publicKey))
+            participantID: owner.participantID, addsPerson: owner.addsPerson, expiresAt: owner.expiresAt,
+            recipient: .device(publicKey))
         return .init(
             sealedOwner: try sealed(confirmed, invitationID: invitationID, kit: kit),
             access: .device(
                 try services.crypto.sealKeys(keys, to: publicKey, invitationID: invitationID, signedBy: kit)))
+    }
+
+    func linkKeys(
+        _ keys: [Int: NativeSyncKey], secret: NativeSyncRecoveryKit, invitationID: UUID, kit: NativeSyncRecoveryKit
+    ) throws -> NativeSyncGrant {
+        try services.crypto.sealKeys(
+            keys, to: try services.crypto.invitationKey(of: secret).publicKey, invitationID: invitationID,
+            signedBy: kit)
     }
 
     @discardableResult
@@ -101,26 +110,28 @@ extension NativeSharingService {
             let member = try vault.memberKey(), let ownerKey = vault.shareOwnerKey,
             let directory = try await services.authority.directory(spaceID: spaceID, sharedZone: sharedZone)
         else { return false }
-        let current = directory.epochs.keys.max() ?? 1
+        guard vault.shareInvitation == invitation else { throw NativeSyncError.missingKey }
+        let recipient: NativeSyncMemberKey
+        let sealed: NativeSyncGrant
         switch directory.grants[invitation]?.access {
         case nil: throw NativeSyncError.missingKey
-        case .link(_, let records):
-            guard let secret = try vault.kit(), records[1] != nil else { return false }
+        case .link(_, let grant):
+            guard let secret = try vault.kit() else { throw NativeSyncError.missingKey }
             try await publish(member, for: invitation, secret: secret, sharedZone: sharedZone)
-            let granted = records.keys.max() == current
-            return try await saveEpochs(opened(records, with: secret), in: directory, spaceID: spaceID) && granted
-        case .device(let sealed):
-            let keys: [Int: NativeSyncKey]
-            do {
-                keys = try services.crypto.openKeys(
-                    sealed, with: member, invitationID: invitation, ownerKey: ownerKey, spaceID: spaceID)
-            } catch {
-                NativeFailureLog.record("Member key grant opening", error)
-                throw NativeSyncError.missingKey
-            }
-            if vault.confirmShared(keys) { try await services.keys.write(vault) }
-            return try keys.keys.max() == current && vault.epochKeys().keys.max() ?? 1 == current
+            (recipient, sealed) = (try services.crypto.invitationKey(of: secret), grant)
+        case .device(let grant): (recipient, sealed) = (member, grant)
         }
+        let keys: [Int: NativeSyncKey]
+        do {
+            keys = try services.crypto.openKeys(
+                sealed, with: recipient, invitationID: invitation, ownerKey: ownerKey, spaceID: spaceID)
+        } catch {
+            NativeFailureLog.record("Member key grant opening", error)
+            throw NativeSyncError.missingKey
+        }
+        if vault.takeShared(keys, confirmed: recipient == member) { try await services.keys.write(vault) }
+        let current = directory.epochs.keys.max() ?? 1
+        return try keys.keys.max() == current && vault.epochKeys().keys.max() ?? 1 == current
     }
 
     private func saveEpochs(
@@ -135,14 +146,6 @@ extension NativeSharingService {
         }
         if !new.isEmpty { try await services.keys.write(vault) }
         return known.keys.max() ?? 1 == directory.epochs.keys.max() ?? 1
-    }
-
-    func sealed(
-        _ keys: [Int: NativeSyncKey], with secret: NativeSyncRecoveryKit
-    ) throws -> [Int: NativeSyncKeyRecord] {
-        try keys.reduce(into: [:]) { records, item in
-            records[item.key] = try services.crypto.seal(item.value, epoch: item.key, with: secret)
-        }
     }
 
     private func opened(

@@ -87,14 +87,23 @@
         }
 
         @Test func theReplyAreaIsBesideItsBookZoneWithOneShareForEachInvitation() throws {
-            let book = CKRecordZone.ID(zoneName: "book-synthetic", ownerName: "owner")
+            let space = SpaceID()
+            let book = CloudKitSyncTransport.zone(space, salt: Data(repeating: 7, count: 32))
             let zone = Authority.replyZone(of: book)
-            #expect(zone.zoneName == "replies-book-synthetic")
-            #expect(zone.ownerName == "owner")
-            #expect(CloudKitSyncTransport.salt(of: zone, spaceID: SpaceID()) == nil)
+            #expect(zone.zoneName == "replies-" + book.zoneName)
+            #expect(zone.ownerName == book.ownerName)
+            #expect(CloudKitSyncTransport.salt(of: book, spaceID: space) != nil)
+            #expect(CloudKitSyncTransport.salt(of: zone, spaceID: space) == nil)
             let invitation = UUID()
             let ids = Authority.replyIDs(invitation, in: zone)
             #expect(ids.root != ids.share)
+            let shared = NativeSharedZone(owner: book.ownerName, name: book.zoneName)
+            #expect(Authority.isReply(ids.share, invitationID: invitation, sharedZone: shared))
+            #expect(!Authority.isReply(ids.root, invitationID: invitation, sharedZone: shared))
+            #expect(!Authority.isReply(ids.share, invitationID: UUID(), sharedZone: shared))
+            #expect(
+                !Authority.isReply(
+                    ids.share, invitationID: invitation, sharedZone: .init(owner: "other", name: book.zoneName)))
             let record = CKRecord(recordType: Authority.replyType, recordID: ids.root)
             #expect(Authority.reply(record) == .init(invitationID: invitation, sealedKey: nil))
             record["sealedKey"] = Data([1])

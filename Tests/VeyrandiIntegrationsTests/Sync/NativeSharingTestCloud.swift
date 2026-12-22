@@ -118,8 +118,9 @@ actor NativeSharingTestCloud: NativeSharingAuthority {
         for id in invitations { replies[id] = nil }
     }
 
-    func acceptReply(replyURL: URL) async throws {
-        guard let id = UUID(uuidString: replyURL.lastPathComponent), let person = replies[id]?.participantID,
+    func acceptReply(replyURL: URL, invitationID: UUID, sharedZone: NativeSharedZone) async throws {
+        guard let id = UUID(uuidString: replyURL.lastPathComponent), id == invitationID,
+            let person = replies[id]?.participantID,
             people[person]?.contact == currentContact
         else { throw NativeSharingError.revoked }
         replies[id]?.accepted = true
@@ -339,16 +340,25 @@ extension NativeSharingService {
 }
 
 extension NativeShareGrant {
-    var linkKeys: [Int: NativeSyncKeyRecord]? {
+    private var linkGrant: NativeSyncGrant? {
         guard case .link(_, let keys) = access else { return nil }
         return keys
     }
 
-    var isForDevice: Bool { linkKeys == nil }
+    var isForDevice: Bool { linkGrant == nil }
 
-    func changingLink(_ change: (inout Data, inout [Int: NativeSyncKeyRecord]) -> Void) -> Self {
+    func keys(for link: NativeSharingInvitationLink) throws -> [Int: NativeSyncKey]? {
+        let crypto = CryptoKitSyncCrypto()
+        return try linkGrant.map {
+            try crypto.openKeys(
+                $0, with: crypto.invitationKey(of: link.secret), invitationID: link.invitationID,
+                ownerKey: link.ownerKey, spaceID: link.spaceID)
+        }
+    }
+
+    func changingLink(_ change: (inout Data, inout NativeSyncGrant) throws -> Void) rethrows -> Self {
         guard case .link(var terms, var keys) = access else { return self }
-        change(&terms, &keys)
+        try change(&terms, &keys)
         return .init(sealedOwner: sealedOwner, access: .link(terms: terms, keys: keys))
     }
 }

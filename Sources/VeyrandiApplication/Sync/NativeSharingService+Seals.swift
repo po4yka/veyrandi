@@ -8,6 +8,7 @@ struct NativeShareOwnerPart: Codable {
     }
 
     let participantID: String
+    let addsPerson: Bool
     let expiresAt: TimeInterval
     let recipient: Recipient
 

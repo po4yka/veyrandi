@@ -21,6 +21,7 @@ public struct CryptoKitSyncCrypto: NativeSyncCrypto {
         case carried = "veyrandi-sync-carried-keys-1"
         case ownerPart = "veyrandi-share-owner-part-1"
         case terms = "veyrandi-share-terms-1"
+        case invitationKey = "veyrandi-share-invitation-key-1"
         case memberProof = "veyrandi-share-member-proof-1"
         case memberKeys = "veyrandi-share-member-keys-1"
         case ownerSigner = "veyrandi-share-owner-signer-1"
@@ -221,6 +222,10 @@ extension CryptoKitSyncCrypto {
 
     public func memberProofKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey {
         try .init(bytes: derived(secret, .memberProof, count: 32))
+    }
+
+    public func invitationKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncMemberKey {
+        try .init(seed: derived(secret, .invitationKey, count: 32))
     }
 
     public func newMemberKey() throws -> NativeSyncMemberKey {

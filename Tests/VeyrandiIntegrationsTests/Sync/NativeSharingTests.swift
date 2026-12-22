@@ -488,7 +488,7 @@ extension NativeSharingTests {
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         let link = try await other.service.invite(
             try .init("late@example.com"), role: .viewer, bookName: "Synthetic book", spaceID: records.space, at: now)
-        #expect(await cloud.storedDirectory()?.grants[link.invitationID]?.linkKeys?[2] != nil)
+        #expect(try await cloud.storedDirectory()?.grants[link.invitationID]?.keys(for: link)?[2] != nil)
         owner.remove(); other.remove(); first.remove()
     }
 
@@ -562,8 +562,10 @@ extension NativeSharingTests {
         let person = try #require(await cloud.people.first { $0.value.contact == Self.person }?.key)
         try await owner.service.remove(participantID: person, spaceID: records.space, at: now)
         let after = try #require(await cloud.storedDirectory())
-        #expect(after.grants[link.invitationID] == nil)
-        #expect(after.grants[staysID]?.linkKeys?[2] != nil)
+        #expect(after.grants.keys.sorted() == [staysID])
+        await cloud.signIn(contact: "stays@example.com")
+        _ = try await stays.engine.sync(at: now)
+        #expect(try await stays.keys.epochKeys(spaceID: records.space)[2] != nil)
         owner.remove(); stays.remove(); leaver.remove()
     }
 

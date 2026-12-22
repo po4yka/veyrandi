@@ -48,6 +48,7 @@ public protocol NativeSyncCrypto: Sendable {
     func ownerPartKey(of kit: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func termsKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey
     func memberProofKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncKey
+    func invitationKey(of secret: NativeSyncRecoveryKit) throws -> NativeSyncMemberKey
     func newMemberKey() throws -> NativeSyncMemberKey
     func shareOwnerKey(of kit: NativeSyncRecoveryKit) throws -> Data
     func sealKeys(

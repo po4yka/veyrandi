@@ -13,17 +13,17 @@ extension NativeSharingService {
             ? [] : try await services.authority.participants(spaceID: spaceID, sharedZone: nil)
         let review = reviewed(directory.grants, replies: replies, people: people, kit: kit, at: instant)
         for person in review.lapsed { try await services.authority.removeParticipant(person, spaceID: spaceID) }
-        if !review.confirmed.isEmpty || !review.ended.isEmpty {
+        if !review.confirmed.isEmpty || !review.unused.isEmpty {
             try await updateDirectory(spaceID) { try await settle(review, in: &$0, kit: kit) }
         }
-        if !review.departed.isEmpty { try await rotate(spaceID: spaceID, removing: review.departed, at: instant) }
+        if !review.retired.isEmpty { try await rotate(spaceID: spaceID, removing: review.retired, at: instant) }
         await closeSettledReplies(replies, spaceID: spaceID)
         return true
     }
 
     private struct Review {
-        var departed: Set<UUID> = []
-        var ended: Set<UUID> = []
+        var retired: Set<UUID> = []
+        var unused: Set<UUID> = []
         var confirmed: [UUID: Data] = [:]
         var lapsed: Set<String> = []
     }
@@ -34,21 +34,21 @@ extension NativeSharingService {
     ) -> Review {
         var review = Review()
         for (id, grant) in grants {
-            guard let owner = openOwnerPart(grant, id: id, kit: kit) else { continue }
-            guard let person = people.first(where: { $0.id == owner.participantID }) else {
-                review.departed.insert(id)
+            guard let owner = openOwnerPart(grant, id: id, kit: kit),
+                let person = people.first(where: { $0.id == owner.participantID })
+            else {
+                review.retired.insert(id)
                 continue
             }
             guard case .link(let code) = owner.recipient else { continue }
-            if person.accepted, let sealed = replies.first(where: { $0.invitationID == id })?.sealedKey {
-                if let key = openedMemberKey(sealed, invitationID: id, spaceID: kit.spaceID, code: code) {
-                    review.confirmed[id] = key
-                } else {
-                    review.ended.insert(id)
-                }
+            let reply = person.accepted ? replies.first { $0.invitationID == id }?.sealedKey : nil
+            if let reply, let key = usableMemberKey(reply, invitationID: id, code: code, kit: kit) {
+                review.confirmed[id] = key
+            } else if person.accepted, reply != nil || instant >= owner.expiry {
+                review.retired.insert(id)
             } else if instant >= owner.expiry {
-                review.ended.insert(id)
-                if !person.accepted { review.lapsed.insert(person.id) }
+                review.unused.insert(id)
+                review.lapsed.insert(person.id)
             }
         }
         return review
@@ -63,7 +63,7 @@ extension NativeSharingService {
             if let publicKey = review.confirmed[id] {
                 directory.grants[id] = try deviceGrant(
                     owner, publicKey: publicKey, keys: keys, invitationID: id, kit: kit)
-            } else if review.ended.contains(id) {
+            } else if review.unused.contains(id) {
                 directory.grants[id] = nil
             }
         }
@@ -108,6 +108,21 @@ extension NativeSharingService {
             openedMemberKey(stored, invitationID: invitationID, spaceID: spaceID, code: secret.code)
                 == member.publicKey
         else { throw NativeSyncError.missingKey }
+    }
+
+    private func usableMemberKey(
+        _ sealed: Data, invitationID: UUID, code: Data, kit: NativeSyncRecoveryKit
+    ) -> Data? {
+        guard let key = openedMemberKey(sealed, invitationID: invitationID, spaceID: kit.spaceID, code: code) else {
+            return nil
+        }
+        do {
+            _ = try services.crypto.sealKeys([:], to: key, invitationID: invitationID, signedBy: kit)
+            return key
+        } catch {
+            NativeFailureLog.record("Member key check", error)
+            return nil
+        }
     }
 
     private func openedMemberKey(_ sealed: Data, invitationID: UUID, spaceID: SpaceID, code: Data) -> Data? {

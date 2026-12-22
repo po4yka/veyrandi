@@ -10,6 +10,7 @@ public final class NativeSharingSession {
     public private(set) var busy = false
     public private(set) var failure: NativeSharingError?
     public private(set) var createdLink: NativeSharingInvitationLink?
+    private var createdLinkMember: String?
     public private(set) var joining: (link: NativeSharingInvitationLink, preview: NativeSharePreview)?
 
     public let spaceID: SpaceID
@@ -48,6 +49,7 @@ public final class NativeSharingSession {
         let invited = await run {
             createdLink = try await service.invite(
                 try NativeSharingContact(text), role: role, bookName: bookName, spaceID: spaceID, at: now())
+            createdLinkMember = nil
         }
         if invited { await refreshOverview() }
         await reloadAccess()
@@ -57,8 +59,13 @@ public final class NativeSharingSession {
         let invited = await run {
             createdLink = try await service.inviteDevice(
                 of: member.id, bookName: bookName, spaceID: spaceID, at: now())
+            createdLinkMember = member.id
         }
         if invited { await refreshOverview() }
+    }
+
+    public func createdLink(for participantID: String?) -> NativeSharingInvitationLink? {
+        createdLinkMember == participantID ? createdLink : nil
     }
 
     public func clearCreatedLink() { createdLink = nil }
