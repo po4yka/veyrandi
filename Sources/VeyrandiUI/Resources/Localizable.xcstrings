@@ -54694,6 +54694,23 @@
         }
       }
     },
+    "Show older months" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show older months"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать более ранние месяцы"
+          }
+        }
+      }
+    },
     "Show all plans" : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",

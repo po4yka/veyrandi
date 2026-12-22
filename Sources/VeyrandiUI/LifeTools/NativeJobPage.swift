@@ -25,6 +25,7 @@
             LumenList {
                 if let job, let today {
                     summarySection(job, today: today)
+                    NativeJobMonthsSection(job: job, today: today)
                     termsSection(job)
                     shiftsSection(job)
                     receiptsSection(job)

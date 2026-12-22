@@ -140,25 +140,32 @@ public enum NativeWorkRecords {
     private static func receipts(
         _ job: NativeJob, ledger: LedgerBook, through cutoff: FinancialDate
     ) throws -> (Money, Int) {
+        let valid = receiptAmounts(job, ledger: ledger)
+        var total = Money(.zero, currency: job.currency)
+        for receipt in valid where receipt.day <= cutoff { total = try total.adding(receipt.amount) }
+        return (total, job.receipts.count - valid.count)
+    }
+
+    static func receiptAmounts(_ job: NativeJob, ledger: LedgerBook) -> [(day: FinancialDate, amount: Money)] {
         let effective = ledger.events.filter { $0.metadata.state.hasFinancialEffect }
         let events = Dictionary(uniqueKeysWithValues: effective.map { ($0.id, $0) })
-        var total = Money(.zero, currency: job.currency)
-        var missing = 0
-        for link in job.receipts {
+        return job.receipts.compactMap { link in
             guard let event = events[link.event],
                 let component = event.components.first(where: { $0.id == link.component }),
                 component.purpose == .income, component.amount.currency == job.currency
-            else {
-                missing += 1
-                continue
-            }
-            if event.dates.financialDate <= cutoff { total = try total.adding(component.amount) }
+            else { return nil }
+            return (event.dates.financialDate, component.amount)
         }
-        return (total, missing)
     }
 }
 
 extension NativeLifeBook {
+    public mutating func swapJobs(_ first: EntityID<Job>, _ second: EntityID<Job>) throws {
+        let one = try jobIndex(first)
+        let two = try jobIndex(second)
+        jobs.swapAt(one, two)
+    }
+
     private func jobIndex(_ id: EntityID<Job>) throws -> Int {
         guard let index = jobs.firstIndex(where: { $0.id == id }) else {
             throw DomainValidationError.missingReference("job")

@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @State private var includeArchived = false
         @State private var creating: NativeLifeCreation?
+        @State private var retry: NativeLifeRetry?
 
         var body: some View {
             LumenList {
@@ -49,6 +50,7 @@
                     }
                 }
             }
+            .nativeLifeWriteFailure($retry, session: life)
         }
 
         private func visible(_ archived: Bool) -> Bool { includeArchived || !archived }
@@ -89,16 +91,39 @@
             let jobs = book.jobs.filter { visible($0.archived) }
             return Section {
                 createButton("New job", kind: .job)
-                ForEach(jobs) { job in
+                ForEach(Array(jobs.enumerated()), id: \.element.id) { index, job in
                     row(
                         job.name, archived: job.archived,
                         route: .job(root: root, spaceID: space, jobID: job.id.rawValue)
                     )
                     .accessibilityIdentifier("native.life.job.row.\(job.id.rawValue.uuidString)")
+                    .swipeActions(edge: .leading) { moveActions(jobs, index) }
                 }
             } header: {
                 Text.shell("Jobs")
             }
+        }
+
+        @ViewBuilder
+        private func moveActions(_ jobs: [NativeJob], _ index: Int) -> some View {
+            if index > 0 {
+                moveButton("Move up", jobs[index].id, jobs[index - 1].id, identifier: "native.life.job.moveUp")
+            }
+            if index + 1 < jobs.count {
+                moveButton("Move down", jobs[index].id, jobs[index + 1].id, identifier: "native.life.job.moveDown")
+            }
+        }
+
+        private func moveButton(
+            _ title: LocalizedStringKey, _ job: EntityID<Job>, _ neighbor: EntityID<Job>, identifier: String
+        ) -> some View {
+            Button {
+                Task { retry = await life?.write { try $0.swapJobs(job, neighbor) } }
+            } label: {
+                Text.shell(title)
+            }
+            .tint(Lumen.secondaryInk)
+            .accessibilityIdentifier(identifier)
         }
 
         private func habitSection(_ book: NativeLifeBook) -> some View {
