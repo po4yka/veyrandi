@@ -142,6 +142,11 @@ The draft review SHALL use the only account of the book without a question, and 
 - **WHEN** a draft has the name of an earlier expense that has one category
 - **THEN** the draft proposes that category, and the person can change it before Save
 
+#### Scenario: A draft opens in the entry form while other drafts wait
+- **WHEN** the person opens one draft of a capture in the entry form and other drafts of the capture remain
+- **THEN** Add shows the way back to the other drafts and starts no other capture until they are reviewed or discarded
+- **AND** Add asks before it closes and discards them
+
 #### Scenario: No account is chosen
 - **WHEN** the book has two accounts and no default account
 - **THEN** the review asks for an account and gives the reason next to the disabled Save
