@@ -25,7 +25,8 @@
                     NativeLifeMoneyRow(
                         title: "Received", value: month.received, identifier: "native.life.job.month.received")
                     NativeLifeMoneyRow(
-                        title: "Difference", value: month.difference, identifier: "native.life.job.month.difference")
+                        title: "Difference", value: month.difference, identifier: "native.life.job.month.difference",
+                        estimated: true)
                 } header: {
                     Text(verbatim: title(month))
                 }

@@ -5,12 +5,12 @@ public struct NativeWorkMonth: Hashable, Sendable, Identifiable {
     public let year: Int
     public let month: Int
     public let estimate: Money?
-    public let received: Money
+    public let received: Money?
 
     public var id: Int { year * 100 + month }
 
     public var difference: Money? {
-        guard let estimate else { return nil }
+        guard let estimate, let received else { return nil }
         do { return try received.subtracting(estimate) } catch { return nil }
     }
 }
@@ -22,8 +22,7 @@ extension NativeWorkRecords {
         let keys = Set(receipts.map { monthKey($0.day) } + shiftDays.map(monthKey))
         let zero = Money(.zero, currency: job.currency)
         return keys.sorted(by: >).map { month in
-            let received = receipts.filter { monthKey($0.day) == month }
-                .reduce(zero) { sum(of: $0, and: $1.amount) }
+            let received = sum(receipts.filter { monthKey($0.day) == month }.map(\.amount), from: zero)
             var monthly = job
             monthly.receipts = []
             monthly.shifts = job.shifts.filter { monthKey($0.details.day) == month }
@@ -36,8 +35,8 @@ extension NativeWorkRecords {
         summaryIfAvailable(job, read: read, cutoff: cutoff)?.net
     }
 
-    private static func sum(of total: Money, and amount: Money) -> Money {
-        do { return try total.adding(amount) } catch { return total }
+    private static func sum(_ amounts: [Money], from zero: Money) -> Money? {
+        do { return try amounts.reduce(zero) { try $0.adding($1) } } catch { return nil }
     }
 
     private static func monthKey(_ day: FinancialDate) -> Int { day.year * 100 + day.month }

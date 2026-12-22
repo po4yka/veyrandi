@@ -13,7 +13,8 @@ Connect recorded work to estimated earnings without implying that a shift proves
 - Show estimated earnings, recorded receipts, and their difference by job or period.
   The job page lists each month with shifts or linked income, newest first (three, then Show older months). A month
   shows the estimated net pay, the received amount of the linked income records, and received minus estimate. An
-  estimate that cannot be calculated shows Unavailable, and its difference too. Amounts of another currency are not
+  estimate or a received total that cannot be calculated shows Unavailable, and its difference too. The estimate and the
+  difference carry "≈". Amounts of another currency are not
   summed. Hidden-amount mode hides them.
 - The order of the jobs is the order of the stored jobs array. A new job goes last. Swipe a job right in Life tools
   for Move up or Move down. Every job list (Life tools, pickers, Mac) uses this order.

@@ -67,7 +67,7 @@ struct NativeWorkMonthsTests {
             createdAt: instant)
         let months = NativeWorkRecords.months(job, read: try read(book), cutoff: try fixture.day(9, 30))
         #expect(months.count == 1)
-        #expect(months[0].received.isZero)
+        #expect(months[0].received == Money(.zero, currency: .eur))
         #expect(months[0].difference == (try fixture.money("-20.00")))
     }
 
@@ -92,6 +92,20 @@ struct NativeWorkMonthsTests {
             createdAt: instant)
         let months = NativeWorkRecords.months(job, read: try read(book), cutoff: try fixture.day(9, 30))
         #expect(months.isEmpty)
+    }
+
+    @Test func receiptsOnTheEdgeOfTwoMonthsStayInTheirOwnMonth() throws {
+        let (book, ids) = try fixture.book([
+            .init(amount: "70.00", day: fixture.day(8, 31), purpose: .income),
+            .init(amount: "25.00", day: fixture.day(9, 1), purpose: .income),
+        ])
+        let job = NativeJob(
+            name: "Cafe", currency: .eur, terms: [try hourly(from: 8)],
+            receipts: [try link(ids[0], in: book), try link(ids[1], in: book)], createdAt: instant)
+        let months = NativeWorkRecords.months(job, read: try read(book), cutoff: try fixture.day(9, 30))
+        #expect(months.map(\.id) == [202609, 202608])
+        #expect(months.map(\.received) == [try fixture.money("25.00"), try fixture.money("70.00")])
+        #expect(months.map(\.estimate) == [try fixture.money("0"), try fixture.money("0")])
     }
 
     @Test func swappingTwoJobsChangesTheirOrderInTheBook() throws {
