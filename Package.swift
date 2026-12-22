@@ -122,3 +122,5 @@ let package = Package(
     package.dependencies = []
     package.targets.removeAll { !["VeyrandiCore", "VeyrandiCoreTests"].contains($0.name) }
 #endif
+
+let gateProof1 = 1
