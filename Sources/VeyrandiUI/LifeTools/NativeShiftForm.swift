@@ -59,11 +59,11 @@
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.shift.overtime")
                 case .fixed:
-                    TextField(text: $quantity) { Text.shell("Fixed periods").foregroundStyle(Lumen.secondaryInk) }
+                    TextField(text: $quantity) { Text.shell("Pay periods").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.periods")
                 case .piece:
-                    TextField(text: $quantity) { Text.shell("Piece count").foregroundStyle(Lumen.secondaryInk) }
+                    TextField(text: $quantity) { Text.shell("Pieces made").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.pieces")
                 }
@@ -141,7 +141,7 @@
             case .span: "The end must be after the start."
             case .unpaidBreak: "The unpaid break is longer than the shift."
             case .noTerms: "No pay terms apply on this day."
-            case .quantities: "Enter the quantity this pay basis uses."
+            case .quantities: "Enter the quantity for this pay type."
             case .overtime: "Overtime is longer than the paid time."
             case .overlap: "This shift overlaps another shift of this job."
             }

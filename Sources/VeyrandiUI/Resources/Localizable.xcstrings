@@ -17284,20 +17284,19 @@
         }
       }
     },
-    "Baseline cost" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Usual cost" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baseline cost"
+            "value" : "Usual cost"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Базовая стоимость"
+            "value" : "Обычная стоимость"
           }
         }
       }
@@ -20292,20 +20291,19 @@
         }
       }
     },
-    "Checkout is already recorded. Open the linked actual." : {
-      "comment" : "Life tools: Shopping list notice when a checkout is recorded.",
+    "This purchase is already recorded. Open its expense." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Checkout is already recorded. Open the linked actual."
+            "value" : "This purchase is already recorded. Open its expense."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Покупка уже записана. Откройте связанную операцию."
+            "value" : "Эта покупка уже записана. Откройте её расход."
           }
         }
       }
@@ -24870,20 +24868,19 @@
         }
       }
     },
-    "Deductions, percent" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Tax and deductions, percent" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deductions, percent"
+            "value" : "Tax and deductions, percent"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удержания, процент"
+            "value" : "Налоги и удержания, процент"
           }
         }
       }
@@ -27698,14 +27695,13 @@
         }
       }
     },
-    "Enter the quantity this pay basis uses." : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Enter the quantity for this pay type." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the quantity this pay basis uses."
+            "value" : "Enter the quantity for this pay type."
           }
         },
         "ru" : {
@@ -27922,20 +27918,19 @@
         }
       }
     },
-    "Estimate for this slot" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Estimate for this time" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimate for this slot"
+            "value" : "Estimate for this time"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оценка для этой отметки"
+            "value" : "Оценка за этот раз"
           }
         }
       }
@@ -29533,20 +29528,19 @@
         }
       }
     },
-    "Fixed periods" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Pay periods" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fixed periods"
+            "value" : "Pay periods"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Периоды"
+            "value" : "Периоды оплаты"
           }
         }
       }
@@ -33003,20 +32997,19 @@
         }
       }
     },
-    "Job for hours" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Job for work time" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Job for hours"
+            "value" : "Job for work time"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Работа для расчёта часов"
+            "value" : "Работа для расчёта времени"
           }
         }
       }
@@ -38133,20 +38126,19 @@
         }
       }
     },
-    "No baseline cost, so the avoided cost is unknown." : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Without the usual cost, the saved amount is unknown." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No baseline cost, so the avoided cost is unknown."
+            "value" : "Without the usual cost, the saved amount is unknown."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нет базовой стоимости, поэтому сэкономленная сумма неизвестна."
+            "value" : "Без обычной стоимости сэкономленная сумма неизвестна."
           }
         }
       }
@@ -39419,20 +39411,19 @@
         }
       }
     },
-    "No slots up to today." : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "No occurrences up to today." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No slots up to today."
+            "value" : "No occurrences up to today."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На сегодня отметок нет."
+            "value" : "До сегодня повторений нет."
           }
         }
       }
@@ -43709,14 +43700,13 @@
         }
       }
     },
-    "Pay basis" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Pay type" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pay basis"
+            "value" : "Pay type"
           }
         },
         "ru" : {
@@ -44477,20 +44467,19 @@
         }
       }
     },
-    "Piece count" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Pieces made" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Piece count"
+            "value" : "Pieces made"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Единицы"
+            "value" : "Сделано единиц"
           }
         }
       }
@@ -55374,20 +55363,19 @@
         }
       }
     },
-    "Slots" : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Occurrences" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slots"
+            "value" : "Occurrences"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отметки"
+            "value" : "Повторения"
           }
         }
       }
@@ -55764,24 +55752,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Источник"
-          }
-        }
-      }
-    },
-    "Source record" : {
-      "comment" : "Life tools: Allocation source picker and the link to a checkout record.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source record"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Исходная операция"
           }
         }
       }
@@ -56500,14 +56470,13 @@
         }
       }
     },
-    "State the hours of this pay basis in its pay terms." : {
-      "comment" : "Life tools: jobs, habits, and owned items.",
+    "Add the hours of this pay type to its pay terms." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "State the hours of this pay basis in its pay terms."
+            "value" : "Add the hours of this pay type to its pay terms."
           }
         },
         "ru" : {
@@ -65516,20 +65485,19 @@
         }
       }
     },
-    "User tax rate" : {
-      "comment" : "Life tools: Shopping item tax percent field.",
+    "Tax rate" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "User tax rate"
+            "value" : "Tax rate"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставка указанного налога"
+            "value" : "Ставка налога"
           }
         }
       }
@@ -67318,20 +67286,19 @@
         }
       }
     },
-    "Window category" : {
-      "comment" : "Life tools: Weekend budget category row.",
+    "Category to count" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Window category"
+            "value" : "Category to count"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Категория окна"
+            "value" : "Учитываемая категория"
           }
         }
       }

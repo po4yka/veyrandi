@@ -105,7 +105,7 @@
                 Picker(selection: $kind) {
                     ForEach(NativePayKind.allCases) { Text.shell($0.title).tag($0) }
                 } label: {
-                    Text.shell("Pay basis")
+                    Text.shell("Pay type")
                 }
                 .accessibilityIdentifier("native.life.terms.basis")
                 NativeLifeAmountField(title: "Pay amount", text: $amount, identifier: "native.life.terms.amount")
@@ -127,7 +127,7 @@
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.reference")
                 }
-                TextField(text: $deduction) { Text.shell("Deductions, percent").foregroundStyle(Lumen.secondaryInk) }
+                TextField(text: $deduction) { Text.shell("Tax and deductions, percent").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.deduction")
             }

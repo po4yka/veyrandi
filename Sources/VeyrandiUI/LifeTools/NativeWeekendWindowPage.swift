@@ -30,7 +30,7 @@
                         Text.shell("All categories")
                     }
                 } label: {
-                    Text.shell("Window category")
+                    Text.shell("Category to count")
                 }
                 .accessibilityElement(children: .combine)
                 if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {

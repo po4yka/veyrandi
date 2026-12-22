@@ -258,7 +258,7 @@
                 }
                 .accessibilityElement(children: .combine)
             case .noReferenceHours:
-                Text.shell("State the hours of this pay basis in its pay terms.")
+                Text.shell("Add the hours of this pay type to its pay terms.")
             case .otherCurrency:
                 Text.shell("This price is in another currency than the pay terms.")
             case .noNetPay:

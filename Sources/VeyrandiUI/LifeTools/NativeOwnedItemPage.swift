@@ -258,7 +258,7 @@
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
-                    Text.shell("Job for hours")
+                    Text.shell("Job for work time")
                 }
                 .accessibilityIdentifier("native.life.item.job")
             }

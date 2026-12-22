@@ -116,14 +116,14 @@
         @ViewBuilder private func actionsSection(_ list: NativeShoppingList) -> some View {
             Section {
                 if let recorded = list.recordedCheckout {
-                    Text.shell("Checkout is already recorded. Open the linked actual.")
+                    Text.shell("This purchase is already recorded. Open its expense.")
                         .accessibilityIdentifier("native.life.checkout.recorded")
                     NavigationLink(
                         value: ShellRoute.transactionEvent(
                             root: shell.selection, spaceID: ledger.spaceID.rawValue,
                             eventID: recorded.eventID.rawValue)
                     ) {
-                        Text.shell("Source record")
+                        Text.shell("Purchase record")
                     }
                     .accessibilityIdentifier("native.life.checkout.source")
                 } else {
