@@ -643,7 +643,7 @@ After a join, a member device SHALL make a key pair on the device and SHALL publ
 
 #### Scenario: Replaced book key
 - **WHEN** a sync replaces a book key of the device with another key for the same epoch
-- **THEN** the device reads the full copy again and sends each of its records that the new key does not open
+- **THEN** the device reads the full copy again and sends each of its commands that the new key does not open
 
 #### Scenario: Older signed keys
 - **WHEN** the directory holds an older sealed grant that lacks the key of the newest epoch

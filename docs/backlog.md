@@ -1241,6 +1241,24 @@ An invitation SHALL be a universal link on a domain that the app declares, with 
 - Add the `ShareReply` record type to the production CloudKit schema before the first release.
 - Observe one invitation of an Editor and one of a Viewer between two iCloud accounts on devices, with a key rotation after the confirmation.
 
+## Send related data again after a replaced book key
+
+Two owner devices can make different keys for one epoch when an Editor puts an older key list back between their syncs. The devices then agree on one key and send their commands again, but attachments and other related data are sent again only when the epoch number changes ([ADR 0074](adr/0074-shared-book-device-keys.md)).
+
+### Requirement: Related data after a replaced key
+Target spec: local-data-services
+
+After a sync replaces a book key with another key for the same epoch, the device SHALL send its related data again with the new key.
+
+#### Scenario: Attachment under a replaced key
+- **WHEN** a device sent an attachment and a later sync replaces the key of that epoch
+- **THEN** the device sends the attachment again
+- **AND** the other devices of the book open it
+
+### Open tasks
+- Keep a digest of the key ring in the sync state and compare it at each sync, so that an invitation or a stop of the app between the key write and the state write does not hide the change.
+- Compare the key, not only the epoch number, in `NativeRelatedSyncDisk`, and test two owner devices with an attachment.
+
 ## Revoke a removed sync device with a new key, kit, and iCloud copy
 
 Remove device was cooperative: a device that ignored the removal record kept the book key and the recovery kit and could read later records. The owner chose a full revocation: a new book key, a new recovery kit, and a new iCloud copy, with other devices moving only after the person gives a proof of the new kit. The engine, the grants, the stop and the screens exist; the live iCloud observations and a few interface parts are open.
