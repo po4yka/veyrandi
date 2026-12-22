@@ -124,3 +124,5 @@ let package = Package(
 #endif
 
 let gateProof1 = 1
+
+let gateProof2 = 2
