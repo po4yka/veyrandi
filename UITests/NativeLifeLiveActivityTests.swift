@@ -3,7 +3,7 @@ import XCTest
 @MainActor
 final class NativeLifeLiveActivityTests: XCTestCase {
     private let start = "Show on Lock Screen"
-    private let stop = "Stop Lock Screen activity"
+    private let stop = "Remove from Lock Screen"
 
     func testShoppingListStartsAndEndsItsLockScreenActivity() {
         let app = launchLifeExample()

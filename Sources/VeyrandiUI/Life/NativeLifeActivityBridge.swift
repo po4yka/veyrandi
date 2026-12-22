@@ -7,8 +7,11 @@ import VeyrandiPresentation
 public final class NativeLifeActivityBridge {
     public private(set) var started: Set<SystemSurfaceLifeActivityTarget> = []
     public var available = true
+    public var locked = false
 
     public init() {}
+
+    public func shows(_ target: SystemSurfaceLifeActivityTarget) -> Bool { !locked && started.contains(target) }
 
     public func start(_ target: SystemSurfaceLifeActivityTarget) { started.insert(target) }
 
@@ -35,18 +38,22 @@ extension EnvironmentValues {
 
         var body: some View {
             if let bridge {
-                let running = bridge.started.contains(target)
+                let running = bridge.shows(target)
                 Button {
                     if running { bridge.stop(target) } else { bridge.start(target) }
                 } label: {
-                    Text.shell(running ? "Stop Lock Screen activity" : "Show on Lock Screen").frame(minHeight: 44)
+                    Text.shell(running ? "Remove from Lock Screen" : "Show on Lock Screen").frame(minHeight: 44)
                 }
-                .disabled(!running && !bridge.available)
+                .disabled(bridge.locked || (!running && !bridge.available))
                 .accessibilityIdentifier(identifier)
-                if !bridge.available {
-                    Text.shell("Live Activities are off. Turn them on in Settings.")
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier(identifier + ".off")
+                if bridge.locked || !bridge.available {
+                    Text.shell(
+                        bridge.locked
+                            ? "Not available while the app lock is on."
+                            : "Live Activities are off. Turn them on in Settings."
+                    )
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier(identifier + ".off")
                 }
             }
         }

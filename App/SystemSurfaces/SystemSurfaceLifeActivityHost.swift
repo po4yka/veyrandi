@@ -35,6 +35,7 @@ struct SystemSurfaceLifeActivityHost: ViewModifier {
     }
 
     private func sync(_ trigger: Trigger) async {
+        bridge.locked = trigger.locked
         if !restored {
             restored = true
             bridge.restore(SystemSurfaceLifeActivityKit.running())

@@ -28,7 +28,7 @@
                         title: "Difference", value: month.difference, identifier: "native.life.job.month.difference",
                         estimated: true)
                 } header: {
-                    Text(verbatim: title(month))
+                    Text(verbatim: Localizer(locale: locale).sentence(title(month)))
                 }
             }
             if months.count > visible.count {

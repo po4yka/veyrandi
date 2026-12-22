@@ -45,7 +45,7 @@
                 Text.shell("Attachments").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Photos and PDF documents up to 10 MB stay on this device with the record.")
+                    Text.shell(owner.storageNote)
                     if let failure { Text.shell(Self.message(failure)) }
                 }
                 .foregroundStyle(Lumen.secondaryInk)
@@ -154,12 +154,24 @@
         }
     }
 
+    extension NativeAttachmentOwner {
+        fileprivate var storageNote: LocalizedStringKey {
+            if case .ownedItem = self {
+                return "Photos and PDF documents up to 10 MB stay on this device with the item."
+            }
+            return "Photos and PDF documents up to 10 MB stay on this device with the record."
+        }
+    }
+
     struct NativeAttachmentRemoval {
         let remove: () -> Void
     }
 
     extension View {
-        func nativeAttachmentRemovalQuestion(_ removal: Binding<NativeAttachmentRemoval?>) -> some View {
+        func nativeAttachmentRemovalQuestion(
+            _ removal: Binding<NativeAttachmentRemoval?>,
+            note: LocalizedStringKey = "The record and its amount do not change."
+        ) -> some View {
             confirmationDialog(
                 Text.shell("Remove this attachment?"),
                 isPresented: Binding(
@@ -170,7 +182,7 @@
                     Text.shell("Remove attachment")
                 }
             } message: { _ in
-                Text.shell("The record and its amount do not change.")
+                Text.shell(note)
             }
         }
     }

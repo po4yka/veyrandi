@@ -214,7 +214,7 @@
                     identifier: "native.life.window.budget.input")
                 NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 NativeLifeCategoryPicker(
-                    title: "Window category \u{00B7} optional", none: "All categories", category: $category)
+                    title: "Category to count \u{00B7} optional", none: "All categories", category: $category)
                 NativeLifeGoalPicker(title: "Goal \u{00B7} optional", goal: $goal)
                     .accessibilityIdentifier("native.life.window.goal.input")
                 NativeLifeHabitPicker(

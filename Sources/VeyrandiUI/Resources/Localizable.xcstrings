@@ -2594,6 +2594,23 @@
         }
       }
     },
+    "Not available while the app lock is on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available while the app lock is on."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно, пока включена блокировка приложения."
+          }
+        }
+      }
+    },
     "Shows the record in Transactions" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2767,19 +2784,19 @@
         }
       }
     },
-    "Stop Lock Screen activity" : {
+    "Remove from Lock Screen" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop Lock Screen activity"
+            "value" : "Remove from Lock Screen"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остановить на экране блокировки"
+            "value" : "Убрать с экрана блокировки"
           }
         }
       }
@@ -38160,13 +38177,13 @@
         }
       }
     },
-    "Without the usual cost, the saved amount is unknown." : {
+    "Without the usual cost, the avoided cost is unknown." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Without the usual cost, the saved amount is unknown."
+            "value" : "Without the usual cost, the avoided cost is unknown."
           }
         },
         "ru" : {
@@ -44497,6 +44514,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фото и PDF-документы до 10 МБ хранятся на этом устройстве вместе с операцией."
+          }
+        }
+      }
+    },
+    "Photos and PDF documents up to 10 MB stay on this device with the item." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos and PDF documents up to 10 MB stay on this device with the item."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото и PDF-документы до 10 МБ хранятся на этом устройстве вместе с вещью."
           }
         }
       }
@@ -60341,6 +60375,23 @@
         }
       }
     },
+    "The item does not change." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The item does not change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вещь не изменится."
+          }
+        }
+      }
+    },
     "The record changed after this answer. Ask again to refresh this change." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65502,19 +65553,19 @@
         }
       }
     },
-    "Tax rate" : {
+    "Tax, percent" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tax rate"
+            "value" : "Tax, percent"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставка налога"
+            "value" : "Налог, процент"
           }
         }
       }
@@ -67320,20 +67371,20 @@
         }
       }
     },
-    "Window category · optional" : {
+    "Category to count · optional" : {
       "comment" : "Life tools: Weekend budget category picker.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Window category · optional"
+            "value" : "Category to count · optional"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Категория окна · необязательно"
+            "value" : "Учитываемая категория · необязательно"
           }
         }
       }

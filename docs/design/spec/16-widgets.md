@@ -90,7 +90,7 @@ owns the scope and platform gates.
   shopping activity shows "Shopping list" and the count of checked items out of all items, with no list name, amounts, or
   unknown-price mark. The weekend activity shows "Weekend budget" and its dates, with no name or amounts, with or without a budget.
   The person starts each from its page and ends it there. Recording the checkout, archiving the list, or the end of the
-  window ends it; while the app lock is on, no such activity runs, as for the trip; turning the lock off starts it again. The system gives the app no way to end an activity
+  window ends it; while the app lock is on, no such activity runs, as for the trip, and its control is disabled and gives the reason; turning the lock off starts it again. The system gives the app no way to end an activity
   while the app is not running, so the stale date shows "Update needed".
   **Owner decision (2026-11-24):** hidden mode and the app lock reach a widget at
   its next render. The app removes the snapshot and asks the system for a new

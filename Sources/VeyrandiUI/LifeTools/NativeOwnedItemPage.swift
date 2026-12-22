@@ -44,7 +44,7 @@
                     }
                 }
             }
-            .nativeAttachmentRemovalQuestion($removal)
+            .nativeAttachmentRemovalQuestion($removal, note: "The item does not change.")
             .nativeLifeWriteFailure($retry, session: life)
         }
 

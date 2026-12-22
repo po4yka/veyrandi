@@ -47,7 +47,7 @@
                     Text.shell("Currency")
                 }
                 NativeLifeAmountField(title: "Line discount", text: $discount, identifier: "native.life.item.discount")
-                TextField(text: $tax) { Text.shell("Tax rate").foregroundStyle(Lumen.secondaryInk) }
+                TextField(text: $tax) { Text.shell("Tax, percent").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.tax")
                 if !hidden { estimate }

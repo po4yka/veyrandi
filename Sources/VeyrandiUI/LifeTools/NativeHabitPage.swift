@@ -59,7 +59,7 @@
                     title: "Avoided cost", value: summary?.avoidedCost, identifier: "native.life.habit.cost",
                     estimated: true, time: avoidedTime(summary))
                 if let missing = summary?.slotsWithoutEstimate, missing > 0 {
-                    Text.shell("Without the usual cost, the saved amount is unknown.")
+                    Text.shell("Without the usual cost, the avoided cost is unknown.")
                         .accessibilityIdentifier("native.life.habit.cost.gap")
                 }
             } footer: {
