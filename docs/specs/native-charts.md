@@ -144,7 +144,7 @@ snapshot from the chart and from the section.
 
 - **WHEN** Capital has more than three snapshots
 - **THEN** its Snapshots section shows the three newest and the "Show all" row
-- **AND** "Show all" opens each snapshot, and Back returns to Capital
+- **AND** "Show all" opens the full list of snapshots, and Back returns to Capital
 - **AND** with three snapshots or fewer the section shows them with no "Show all" row
 
 ### Requirement: Capital balance bar
