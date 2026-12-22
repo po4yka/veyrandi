@@ -22,6 +22,7 @@ public struct NativeArchivedAttachment: Hashable, Sendable {
         case .holding(let id):
             owner = .holding(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
         case .goal(let id): owner = .goal(try restored.reference(for: ScopedReference(spaceID: source, id: id)).id)
+        case .ownedItem(let id): owner = .ownedItem(id)
         }
         let linked: ScopedReference<Attachment>?
         do {

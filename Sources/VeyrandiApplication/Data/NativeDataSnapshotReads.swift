@@ -23,9 +23,10 @@ extension NativeDataSnapshotService {
             if selected.count > 1, case .restored = descriptor.location, !read.ledger.execution.purgedEventIDs.isEmpty {
                 _ = try await registry.importedSources(spaceID: space)
             }
+            let owners = read.ledger.attachableOwners.union(input.life.attachableOwners)
             let attachments =
                 try await source.inputs.local.attachments?.archivedAttachments(
-                    of: read.ledger.attachableOwners, includingContent: attachmentContent) ?? []
+                    of: owners, includingContent: attachmentContent) ?? []
             let verified = try await source.repository.read(spaceID: space)
             guard read == verified else { throw DomainValidationError.conflict }
             books.append(

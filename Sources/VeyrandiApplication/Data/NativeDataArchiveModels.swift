@@ -174,7 +174,7 @@ public struct NativeDataBookSnapshot: Hashable, Sendable {
         importedSources: [NativeDataOriginalSource] = [], attachments: [NativeArchivedAttachment] = []
     ) throws {
         try inputs.require(source: source)
-        try Self.requireAttachments(attachments, source: source)
+        try Self.requireAttachments(attachments, source: source, life: inputs.life)
         try connectors.requireValid(source: source)
         for original in importedSources { try original.requireConnectorDestinations(in: source) }
         guard Set(importedSources.map(\.archiveID)).count == importedSources.count else {

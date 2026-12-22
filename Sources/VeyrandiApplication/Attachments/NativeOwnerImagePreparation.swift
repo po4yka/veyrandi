@@ -38,7 +38,7 @@ public enum NativeOwnerImagePreparation {
                 try SavingsGoal(
                     id: old.id, metadata: old.metadata, target: old.target, account: old.account, image: reference))
             expected = .init(target: .goal(.init(spaceID: space, id: id)), revision: old.metadata.revision)
-        case .event:
+        case .event, .ownedItem:
             throw DomainValidationError.invalidValue("image owner")
         }
         let values = [

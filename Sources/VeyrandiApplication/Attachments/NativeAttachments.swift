@@ -6,12 +6,14 @@ public enum NativeAttachmentOwner: Hashable, Sendable {
     case event(EntityID<LedgerEvent>)
     case holding(EntityID<AssetPosition>)
     case goal(EntityID<SavingsGoal>)
+    case ownedItem(EntityID<OwnedItem>)
 
     public var kind: String {
         switch self {
         case .event: "event"
         case .holding: "holding"
         case .goal: "goal"
+        case .ownedItem: "ownedItem"
         }
     }
     public var rawID: UUID {
@@ -19,13 +21,18 @@ public enum NativeAttachmentOwner: Hashable, Sendable {
         case .event(let id): id.rawValue
         case .holding(let id): id.rawValue
         case .goal(let id): id.rawValue
+        case .ownedItem(let id): id.rawValue
         }
+    }
+    public var isLedgerRecord: Bool {
+        if case .ownedItem = self { false } else { true }
     }
     public init(kind: String, id: UUID) throws {
         switch kind {
         case "event": self = .event(.init(id))
         case "holding": self = .holding(.init(id))
         case "goal": self = .goal(.init(id))
+        case "ownedItem": self = .ownedItem(.init(id))
         default: throw DomainValidationError.invalidValue("attachment owner")
         }
     }

@@ -76,7 +76,7 @@ public actor SwiftDataAttachmentStore: NativeAttachmentStore, NativeAttachmentAr
             metadata: try RecordMetadata(spaceID: spaceID, createdAt: instant), descriptor: descriptor)
         let value = NativeAttachment(attachment: attachment, owner: owner)
         try linked.withBook(spaceID) { book in
-            if let book, !book.attachableOwners.contains(owner) {
+            if let book, owner.isLedgerRecord, !book.attachableOwners.contains(owner) {
                 throw DomainValidationError.missingReference("related ledger record")
             }
             try gate.requireActive(spaceID: spaceID)
