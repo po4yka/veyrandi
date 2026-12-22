@@ -359,8 +359,9 @@ extension NativeOverviewTests {
         }
         capture(app, name: "Overview example exit Russian AX5")
         if menu {
-            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+            app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
             XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
+            XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout), "Dismissal must keep the example.")
         }
         let mode = app.buttons["native.overview.mode.overTime"]
         revealNativeOverview(mode, in: app); XCTAssertTrue(mode.exists)
