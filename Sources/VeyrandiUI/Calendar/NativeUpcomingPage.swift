@@ -189,7 +189,8 @@
                 }
                 ForEach(agenda.groups) { group in
                     NativePlannedDayRow(
-                        day: group, showsMonth: group.startsMonth(in: agenda.groups), today: today, text: text,
+                        day: group, showsMonth: group.startsMonth(in: agenda.groups, after: today), today: today,
+                        text: text,
                         identifier: "native.upcoming", focus: $focused, open: open
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)

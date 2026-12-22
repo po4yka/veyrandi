@@ -49,6 +49,7 @@
     struct NativePlannedDaysCard: View {
         let groups: [NativePlannedDay]
         let today: FinancialDate
+        var showsMonths = true
         var focus: AccessibilityFocusState<FinancialDate?>.Binding
         let open: (NativePlannedItem) -> Void
         @Environment(\.locale) private var locale
@@ -63,8 +64,9 @@
             Section {
                 ForEach(groups) { group in
                     NativePlannedDayRow(
-                        day: group, showsMonth: group.startsMonth(in: groups), today: today, text: text, focus: focus,
-                        open: open
+                        day: group, showsMonth: showsMonths && group.startsMonth(in: groups, after: today),
+                        today: today,
+                        text: text, focus: focus, open: open
                     )
                     .lumenRowID(group.date)
                 }
@@ -73,8 +75,8 @@
     }
 
     extension NativePlannedDay {
-        func startsMonth(in groups: [NativePlannedDay]) -> Bool {
-            groups.first { $0.date.month == date.month }?.date == date && groups.first?.date.month != date.month
+        func startsMonth(in groups: [NativePlannedDay], after today: FinancialDate) -> Bool {
+            date.month != today.month && groups.first { $0.date.month == date.month }?.date == date
         }
     }
 

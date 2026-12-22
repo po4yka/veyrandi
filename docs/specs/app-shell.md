@@ -1755,7 +1755,7 @@ Planning, Upcoming and both month views SHALL keep the day number separate from 
 
 ### Requirement: Planned payments in one card
 
-The planned payments of the Planning root, of the Upcoming page, and of the Planned month SHALL be one list on one surface. Each day with a payment SHALL be one row group: the day number and the short weekday at the leading edge, and the payments of the day beside them. A day with no payment SHALL take no space. The first day of a new month SHALL also show the short month name. A day with several payments SHALL show its total and count below its payments, and a day with one payment SHALL show no total. VoiceOver SHALL read each date as a heading with the full weekday, day, and month, and with the total of several payments. Each payment SHALL stay a separate button with a target of at least 44 pt.
+The planned payments of the Planning root, of the Upcoming page, and of the Planned month SHALL be one list on one surface. Each day with a payment SHALL be one row group: the day number and the short weekday at the leading edge, and the payments of the day beside them. A day with no payment SHALL take no space. On the Planning root and the Upcoming page, the first listed day of a month after the current month SHALL also show the short month name. A day with several payments SHALL show its total and count below its payments, and a day with one payment SHALL show no total. VoiceOver SHALL read each date as a heading with the full weekday, day, and month, and with the total of several payments. Each payment SHALL stay a separate button with a target of at least 44 pt.
 
 #### Scenario: Days with and without payments
 

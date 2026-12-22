@@ -184,7 +184,7 @@
                         .listRowBackground(Color.clear)
                     }
                     NativePlannedDaysCard(
-                        groups: planned.groups, today: planned.today, focus: $focusedDay
+                        groups: planned.groups, today: planned.today, showsMonths: false, focus: $focusedDay
                     ) { open($0.source) }
                 }
                 if textSize.isAccessibilitySize { subscriptionCosts(planned) }

@@ -91,7 +91,10 @@
             let groups = try [(9, 26), (9, 30), (10, 1), (10, 6)].map {
                 try NativePlannedDay(date: FinancialDate(year: 2026, month: $0.0, day: $0.1), items: [])
             }
-            #expect(groups.map { $0.startsMonth(in: groups) } == [false, false, true, false])
+            let today = try FinancialDate(year: 2026, month: 9, day: 24)
+            #expect(groups.map { $0.startsMonth(in: groups, after: today) } == [false, false, true, false])
+            let later = Array(groups.dropFirst(2))
+            #expect(later.map { $0.startsMonth(in: later, after: today) } == [true, false])
         }
 
         @Test func visibleRowSaysItIsPlannedAndNotPaid() throws {
