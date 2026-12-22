@@ -9,6 +9,7 @@ paths:
   - Sources/VeyrandiIntegrations/Statistics
   - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
+  - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthChangePage.swift
 ---
 # service-models Specification
 
@@ -1028,7 +1029,27 @@ The Cash flow lead of Overview SHALL show, below its hero, the change of Spent f
 
 #### Scenario: Comparison detail
 - **WHEN** the person opens the comparison line
-- **THEN** Overview pushes the comparison route, which shows both totals for the same days and the change of each category, and each category row opens its records for the selected month
+- **THEN** Overview pushes the comparison route, which shows both totals for the same days and the change of each category
+
+### Requirement: The month comparison shows each changed category from one zero line
+
+The comparison page SHALL show each category with a change as a row with its name, its two amounts, its signed change, and a bar, in the order of the size of the change. All bars SHALL use one scale and one zero line: an increase goes to the trailing side and a decrease goes to the leading side. A bar SHALL use the color of its category and SHALL NOT use a status color. VoiceOver SHALL read the name and the amounts, and SHALL NOT read the bar. With more than six changed categories, the page SHALL show the five largest changes and one row with the count and the exact sum of the others; a tap SHALL replace that row with the other categories. Each category row SHALL open the records of that category in the two compared periods, with one total for each period.
+
+#### Scenario: An increase and a decrease
+- **WHEN** Travel changes from 0 to 210 and Groceries changes from 420 to 350
+- **THEN** Travel is above Groceries, its bar goes to the trailing side, and the Groceries bar goes to the leading side with one third of that length
+
+#### Scenario: The same total with different categories
+- **WHEN** one category is 80 higher, another is 80 lower, and the totals are equal
+- **THEN** the page says that the person spent the same and shows the two categories
+
+#### Scenario: Nine changed categories
+- **WHEN** nine categories have a change
+- **THEN** the page shows five categories and one row for four more categories, and the exact changes of these rows add up to the change of the total
+
+#### Scenario: A category that stopped
+- **WHEN** a category has expenses in the previous period and no records in the selected period
+- **THEN** its row opens the records of the previous period and shows a total of 0 for the selected period
 
 ### Requirement: Durable native Overview content
 

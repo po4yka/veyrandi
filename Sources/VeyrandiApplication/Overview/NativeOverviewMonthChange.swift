@@ -5,6 +5,16 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
     public struct Category: Hashable, Sendable {
         public let categoryID: EntityID<VeyrandiCore.Category>?
         public let name: String?
+        public let color: CategoryColor?
+        public let current: ExactQuantity
+        public let previous: ExactQuantity
+        public let change: ExactQuantity
+        public let currentRecords: [EntityID<LedgerEvent>]
+        public let previousRecords: [EntityID<LedgerEvent>]
+    }
+
+    public struct Rest: Hashable, Sendable {
+        public let count: Int
         public let current: ExactQuantity
         public let previous: ExactQuantity
         public let change: ExactQuantity
@@ -20,7 +30,9 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
     public let isIncomplete: Bool
     public let estimates: NativeSpendingEstimates
     public let categories: [Category]
+    public let rest: Rest?
 
+    public var leading: ArraySlice<Category> { categories.dropLast(rest?.count ?? 0) }
     public var hasPreviousSpending: Bool { previousTotal != nil || isIncomplete }
 }
 
@@ -52,6 +64,8 @@ enum NativeOverviewMonthProjection {
         let prior =
             last.flowTotalsComplete && last.rows.contains(where: spends) ? last.totals.netSpending : nil
         let change = try total.flatMap { value in try prior.map { try value.subtracting($0) } }
+        let categories =
+            change == nil ? [] : try categories(current: current, previous: last, book: read.ledger)
         return try .init(
             period: period, comparisonPeriod: comparison, closed: query.period.end < query.today,
             total: total, previousTotal: prior, change: change,
@@ -60,7 +74,7 @@ enum NativeOverviewMonthProjection {
             estimates: .init(
                 previous: ReportQualification.spending(prior, rows: last.rows),
                 current: ReportQualification.spending(total, rows: current.rows)),
-            categories: change == nil ? [] : categories(current: current, previous: last, book: read.ledger))
+            categories: categories, rest: rest(of: categories))
     }
 
     static func left(
@@ -77,29 +91,48 @@ enum NativeOverviewMonthProjection {
         return .budget(lead, name: plan.budget.definition.name)
     }
 
+    private static func rest(
+        of categories: [NativeOverviewMonthChange.Category]
+    ) throws -> NativeOverviewMonthChange.Rest? {
+        let shown = 5
+        guard categories.count > shown + 1 else { return nil }
+        let folded = categories.dropFirst(shown)
+        let zero = ExactQuantity(value: .zero, unit: categories[0].change.unit)
+        return try .init(
+            count: folded.count,
+            current: folded.reduce(zero) { try $0.adding($1.current) },
+            previous: folded.reduce(zero) { try $0.adding($1.previous) },
+            change: folded.reduce(zero) { try $0.adding($1.change) })
+    }
+
     private static func categories(
         current: FinancialReport, previous: FinancialReport, book: LedgerBook
     ) throws -> [NativeOverviewMonthChange.Category] {
-        let names = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0.name) })
+        let stored = Dictionary(uniqueKeysWithValues: book.catalog.categories.map { ($0.id, $0) })
         let zero = ExactQuantity(value: .zero, unit: current.totals.netSpending.unit)
-        func spending(_ report: FinancialReport) throws -> [EntityID<VeyrandiCore.Category>?: ExactQuantity] {
-            var result: [EntityID<VeyrandiCore.Category>?: ExactQuantity] = [:]
+        func spending(_ report: FinancialReport) throws -> [EntityID<VeyrandiCore.Category>?: FinancialReportGroup] {
+            var result: [EntityID<VeyrandiCore.Category>?: FinancialReportGroup] = [:]
             for group in try report.grouped(by: .category) {
                 guard group.rows.contains(where: { $0.expense || $0.refund }), case .category(let value) = group.key
                 else { continue }
-                result[value?.id] = group.netSpending
+                result[value?.id] = group
             }
             return result
+        }
+        func records(_ group: FinancialReportGroup?) -> [EntityID<LedgerEvent>] {
+            NativeOverviewReportProjection.sources(group?.rows.filter { $0.expense || $0.refund } ?? [])
         }
         let now = try spending(current)
         let before = try spending(previous)
         let keys = Set(now.keys).union(before.keys)
         let rows = try keys.map { key in
-            let value = now[key] ?? zero
-            let old = before[key] ?? zero
+            let value = now[key]?.netSpending ?? zero
+            let old = before[key]?.netSpending ?? zero
+            let category = key.flatMap { stored[$0] }
             return NativeOverviewMonthChange.Category(
-                categoryID: key, name: key.flatMap { names[$0] }, current: value, previous: old,
-                change: try value.subtracting(old))
+                categoryID: key, name: category?.name, color: category?.color, current: value, previous: old,
+                change: try value.subtracting(old), currentRecords: records(now[key]),
+                previousRecords: records(before[key]))
         }
         return try rows.filter { !$0.change.value.isZero }.sorted { lhs, rhs in
             let left = lhs.change.value.isNegative ? try lhs.change.value.negated() : lhs.change.value

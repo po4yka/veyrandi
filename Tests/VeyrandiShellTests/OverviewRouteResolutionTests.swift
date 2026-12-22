@@ -43,6 +43,14 @@ struct OverviewRouteResolutionTests {
         #expect(OverviewRouteResolution.category(other, in: snapshot) == expected)
     }
 
+    @Test("A month comparison row resolves to its category, and an unknown category does not")
+    func monthChangeRecords() async throws {
+        let month = try #require(try await SeededOverview.snapshot(month: 10).month)
+        let row = try #require(month.categories.first)
+        #expect(OverviewRouteResolution.monthChange(row.categoryID?.rawValue, in: month) == row)
+        #expect(OverviewRouteResolution.monthChange(UUID(), in: month) == nil)
+    }
+
     @Test("Income, expense and period records come from the report rows")
     func flowRecords() async throws {
         let snapshot = try await SeededOverview.snapshot()
@@ -125,12 +133,12 @@ enum SeededOverview {
         return (seeded.read, dataset)
     }
 
-    static func snapshot() async throws -> NativeOverviewSnapshot {
+    static func snapshot(month: Int = 9) async throws -> NativeOverviewSnapshot {
         let (read, dataset) = try await seeded()
-        let period = try FinancialDateRange(
-            start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
+        let today = try FinancialDate(year: 2026, month: month, day: dataset.referenceDate.day)
         let query = try NativeOverviewQuery(
-            period: period, today: dataset.referenceDate, firstWeekday: 2, reportingCurrency: dataset.reportingCurrency,
+            period: NativeStoryMonth(containing: today).period, today: today, firstWeekday: 2,
+            reportingCurrency: dataset.reportingCurrency,
             rates: dataset.manualRates().map(\.basis), valuationInstant: dataset.referenceInstant, timeZone: .gmt)
         return try NativeOverviewProjection.calculate(read: read, query: query)
     }
