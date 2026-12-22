@@ -1133,17 +1133,17 @@ The repository build, analysis, test, snapshot recording, Release verification, 
 
 ### Requirement: One required merge gate
 
-Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A pull request SHALL select only Linux jobs: the Swift source rules and the `VeyrandiCore` tests. A push to `main` SHALL select these jobs and the Apple jobs. A fork pull request SHALL get a failing gate with a message.
+Apple CI SHALL report one `Merge gate` result for each pull request to `main` and each push to `main`. The gate SHALL run when a needed job failed, was cancelled or was skipped. It SHALL pass only when route selection and the repository contracts passed and each other needed job passed when selected and was skipped when not selected. A pull request SHALL use one Linux job that runs the repository contracts, the Swift source rules and the `VeyrandiCore` tests. A push to `main` SHALL run the same checks and the Apple jobs. A fork pull request SHALL get a failing gate with a message.
 
 #### Scenario: A selected check fails or is cancelled
 
-- **WHEN** a pull request selects the Swift source rules or the `VeyrandiCore` tests and that job fails or is cancelled
+- **WHEN** a contract, a Swift source rule or a `VeyrandiCore` test fails on a pull request, or a selected job fails or is cancelled on a push to `main`
 - **THEN** `Merge gate` fails
 
 #### Scenario: A pull request does not wait for a macOS runner
 
 - **WHEN** a same-repository pull request changes a source file
-- **THEN** no job of its run uses a macOS runner
+- **THEN** its run has one job, on a Linux runner
 - **AND** the push to `main` after the merge runs the Apple jobs
 
 #### Scenario: A fork submits a pull request
@@ -1167,12 +1167,18 @@ A push to `main` that changes an input of the iOS app, its widget extension or i
 
 ### Requirement: Superseded runs and main pushes
 
-A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT be cancelled by a later push. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
+A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT cancel a run in progress; it SHALL replace a push run that did not start. A push run SHALL select its checks from all changes since the newest ancestor commit with a successful push run, and SHALL select all checks when there is no such commit. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
 
 #### Scenario: Merge several pull requests in a row
 
 - **WHEN** main receives a push while the run of an earlier push is in progress
-- **THEN** both runs finish and each reports its own result
+- **THEN** the run in progress finishes and reports its result
+- **AND** only the newest waiting push runs after it, with the checks for each merge since the last green commit
+
+#### Scenario: A specification change follows a red merge
+
+- **WHEN** the last push run failed and the next push changes only a specification
+- **THEN** its run selects the full checks for the changes of the failed merge
 
 ### Requirement: Weekday nights analyze the changed files
 
