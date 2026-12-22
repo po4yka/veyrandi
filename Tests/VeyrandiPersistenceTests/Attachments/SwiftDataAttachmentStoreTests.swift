@@ -51,6 +51,22 @@ struct SwiftDataAttachmentStoreTests {
         await #expect(throws: NativeAttachmentFailure.damaged) { try await store.content(of: added.id) }
     }
 
+    @Test func ownedItemDocumentIsKeptWithTheItemAndRemovedOnRequest() async throws {
+        let (store, folder) = try store()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let item = EntityID<OwnedItem>(), other = EntityID<OwnedItem>()
+        let body = Data("synthetic warranty card".utf8)
+        let added = try await store.add(
+            body, contentType: NativeAttachmentContent.pdf, to: .ownedItem(item), at: Date())
+        #expect(try await store.attachments(for: .ownedItem(item)).map(\.id) == [added.id])
+        #expect(try await store.attachments(for: .ownedItem(other)).isEmpty)
+        #expect(try await store.content(of: added.id) == body)
+        let archived = try await store.archivedAttachments(of: [.ownedItem(item)], includingContent: true)
+        #expect(archived.map(\.content) == [body])
+        try await store.remove(added.id)
+        #expect(try await store.attachments(for: .ownedItem(item)).isEmpty)
+    }
+
     @Test func unsupportedAndOversizedFilesAreRefused() async throws {
         let (store, folder) = try store()
         defer { try? FileManager.default.removeItem(at: folder) }

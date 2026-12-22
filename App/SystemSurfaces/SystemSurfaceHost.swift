@@ -20,6 +20,7 @@ struct SystemSurfaceHostInput {
     let localBooks: NativeLocalBooksSession?
     let otherSpaces: SystemSurfaceOtherSpaces?
     let lifeTime: SystemSurfaceLifeTimeSource?
+    let life: NativeLifeSession?
 }
 
 @MainActor
@@ -154,9 +155,10 @@ struct SystemSurfaceHost: ViewModifier {
     }
 
     private func openPendingLink() {
-        guard !input.lock.shouldCover, let ledger = input.ledger, let link = inbox.pending, !switchingSpace,
-            ledger.financialRead != nil
+        guard !input.lock.shouldCover, let ledger = input.ledger, let pending = inbox.pending, !switchingSpace,
+            ledger.financialRead != nil, !(input.life != nil && input.life?.book == nil && input.life?.failure == nil)
         else { return }
+        let link = resolvingShoppingList(pending)
         let mounted = ledger.spaceID.rawValue
         let spaces = input.localBooks?.value.map { Set($0.books.map(\.spaceID.rawValue)).subtracting([mounted]) }
         let canLeave =
@@ -179,6 +181,13 @@ struct SystemSurfaceHost: ViewModifier {
         }
         _ = inbox.take()
         input.shell.open(link, mountedSpaceID: mounted, book: ledger.book, at: ledger.now())
+    }
+
+    private func resolvingShoppingList(_ link: SystemSurfaceLink) -> SystemSurfaceLink {
+        guard case .shoppingList(let space, nil) = link, let book = input.life?.book,
+            let list = SystemSurfaceLifeActivity.activeShoppingList(in: book)
+        else { return link }
+        return .shoppingList(spaceID: space, listID: list.id)
     }
 
     private func publish() {
@@ -230,6 +239,7 @@ extension SystemSurfaceHost {
             ) {}
             .onChange(of: input.localBooks?.value) { openPendingLink() }
             .onChange(of: input.localBooks?.isBusy) { openPendingLink() }
+            .onChange(of: input.life?.book == nil) { openPendingLink() }
             .onChange(of: input.ledger?.isSaving) { openPendingLink() }
             .onChange(of: input.ledger?.isLoading) { openPendingLink() }
             .onChange(of: input.shell.sheet) { openPendingLink() }

@@ -96,6 +96,22 @@ struct SwiftDataLifeBookStoreTests {
             ])
     }
 
+    @Test func theChosenOrderOfJobsSurvivesReopen() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent(NativeLocalBookStore.life.rawValue)
+        let space = SpaceID()
+        let names = ["Delta", "Alpha", "Charlie", "Bravo"]
+        let jobs = names.map { NativeJob(name: $0, currency: .eur, createdAt: Self.instant) }
+        var book = NativeLifeBook(jobs: jobs)
+        try book.swapJobs(jobs[3].id, jobs[0].id)
+        let store = try SwiftDataLifeBookStore(storeURL: url, spaceID: space)
+        _ = try await store.save(book, expectedRevision: 0)
+        let reopened = try SwiftDataLifeBookStore(storeURL: url, spaceID: space)
+        #expect(try await reopened.read().jobs.map(\.name) == ["Bravo", "Alpha", "Charlie", "Delta"])
+    }
+
     @Test func everyKindOfLifeRecordSurvivesReopenAndAStaleSaveConflicts() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

@@ -14,12 +14,20 @@ extension LedgerBook {
     }
 }
 
+extension NativeLifeBook {
+    public var attachableOwners: Set<NativeAttachmentOwner> {
+        Set(ownedItems.map { .ownedItem($0.id) })
+    }
+}
+
 extension NativeDataBookSnapshot {
-    static func requireAttachments(_ attachments: [NativeArchivedAttachment], source: FinancialEngineRead) throws {
+    static func requireAttachments(
+        _ attachments: [NativeArchivedAttachment], source: FinancialEngineRead, life: NativeLifeBook
+    ) throws {
         guard Set(attachments.map(\.attachment.id)).count == attachments.count else {
             throw DomainValidationError.duplicateIdentity
         }
-        let owners = source.ledger.attachableOwners
+        let owners = source.ledger.attachableOwners.union(life.attachableOwners)
         for attachment in attachments {
             guard attachment.attachment.attachment.metadata.spaceID == source.basis.spaceID else {
                 throw DomainValidationError.scopeMismatch

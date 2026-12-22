@@ -15,6 +15,7 @@
         @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
+        @State private var removal: NativeAttachmentRemoval?
 
         var item: NativeOwnedItem? { life?.book?.ownedItems.first { $0.id == itemID } }
         private var saving: Bool { life?.isSaving ?? true }
@@ -26,6 +27,7 @@
                     detailsSection(item)
                     purchaseSection(item, today: today)
                     warrantySection(item, today: today)
+                    NativeTransactionAttachments(owner: .ownedItem(itemID), now: ledger.now) { removal = $0 }
                     actionsSection(item)
                 } else {
                     Text.shell("This record is no longer available.")
@@ -42,6 +44,7 @@
                     }
                 }
             }
+            .nativeAttachmentRemovalQuestion($removal, note: "The item does not change.")
             .nativeLifeWriteFailure($retry, session: life)
         }
 
@@ -258,7 +261,7 @@
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
-                    Text.shell("Job for hours")
+                    Text.shell("Job for work time")
                 }
                 .accessibilityIdentifier("native.life.item.job")
             }

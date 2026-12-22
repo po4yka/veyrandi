@@ -8,7 +8,7 @@
     import VeyrandiPresentation
 
     struct NativeTransactionAttachments: View {
-        let event: EntityID<LedgerEvent>
+        let owner: NativeAttachmentOwner
         let now: @Sendable () -> Date
         var willChange: () -> Void = {}
         let confirmRemoval: (NativeAttachmentRemoval) -> Void
@@ -26,7 +26,7 @@
 
         var body: some View {
             if let store {
-                section(store).task(id: event) { await reload(store) }
+                section(store).task(id: owner) { await reload(store) }
             } else if unavailable {
                 Section {
                     Text.shell("Attachments could not be opened on this device. The record is not affected.")
@@ -45,7 +45,7 @@
                 Text.shell("Attachments").foregroundStyle(Lumen.secondaryInk)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text.shell("Photos and PDF documents up to 10 MB stay on this device with the record.")
+                    Text.shell(owner.storageNote)
                     if let failure { Text.shell(Self.message(failure)) }
                 }
                 .foregroundStyle(Lumen.secondaryInk)
@@ -93,7 +93,7 @@
         }
 
         private func reload(_ store: any NativeAttachmentStore) async {
-            do { items = try await store.attachments(for: .event(event)) } catch {
+            do { items = try await store.attachments(for: owner) } catch {
                 items = []
                 failure = .storeUnavailable
             }
@@ -107,7 +107,7 @@
                     let content = await NativeAttachmentImage.photo(data)
                 else { throw NativeAttachmentFailure.unsupported }
                 _ = try await store.add(
-                    content, contentType: NativeAttachmentContent.jpeg, to: .event(event), at: now())
+                    content, contentType: NativeAttachmentContent.jpeg, to: owner, at: now())
             }
         }
 
@@ -115,7 +115,7 @@
             run(store) {
                 guard let files else { throw NativeAttachmentFailure.storeUnavailable }
                 let (content, type) = try await NativeAttachmentImage.file(url, using: files)
-                _ = try await store.add(content, contentType: type, to: .event(event), at: now())
+                _ = try await store.add(content, contentType: type, to: owner, at: now())
             }
         }
 
@@ -154,12 +154,24 @@
         }
     }
 
+    extension NativeAttachmentOwner {
+        fileprivate var storageNote: LocalizedStringKey {
+            if case .ownedItem = self {
+                return "Photos and PDF documents up to 10 MB stay on this device with the item."
+            }
+            return "Photos and PDF documents up to 10 MB stay on this device with the record."
+        }
+    }
+
     struct NativeAttachmentRemoval {
         let remove: () -> Void
     }
 
     extension View {
-        func nativeAttachmentRemovalQuestion(_ removal: Binding<NativeAttachmentRemoval?>) -> some View {
+        func nativeAttachmentRemovalQuestion(
+            _ removal: Binding<NativeAttachmentRemoval?>,
+            note: LocalizedStringKey = "The record and its amount do not change."
+        ) -> some View {
             confirmationDialog(
                 Text.shell("Remove this attachment?"),
                 isPresented: Binding(
@@ -170,7 +182,7 @@
                     Text.shell("Remove attachment")
                 }
             } message: { _ in
-                Text.shell("The record and its amount do not change.")
+                Text.shell(note)
             }
         }
     }

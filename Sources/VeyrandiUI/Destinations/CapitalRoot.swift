@@ -65,7 +65,6 @@
                     noncashSection
                     debtSection
                     NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
-                    Section { NativeLifeToolsLink(root: .capital) }
                 }
             }
             .modifier(

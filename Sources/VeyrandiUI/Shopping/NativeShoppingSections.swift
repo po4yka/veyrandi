@@ -121,7 +121,7 @@
                         value: ShellRoute.transactionEvent(
                             root: root, spaceID: ledger.spaceID.rawValue, eventID: checkout.eventID.rawValue)
                     ) {
-                        Text.shell("Source record")
+                        Text.shell("Purchase record")
                     }
                     if checkout.state == .recorded {
                         Button(role: .destructive) {

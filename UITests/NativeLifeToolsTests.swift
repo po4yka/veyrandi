@@ -23,7 +23,7 @@ final class NativeLifeToolsTests: XCTestCase {
         XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
     }
 
-    func testHiddenCheckoutUsesANeutralAccountLabel() {
+    func testHiddenCheckoutKeepsTheAccountNameAndPrefillsNoAmount() {
         let app = launchLifeExample()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let control = app.switches["shell.settings.amounts"]
@@ -41,7 +41,7 @@ final class NativeLifeToolsTests: XCTestCase {
         let picker = app.shellElement("native.life.checkout.account")
         XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout))
         let visible = picker.label + " " + (picker.value as? String ?? "")
-        XCTAssertNotNil(visible.range(of: "Account [0-9]+ · EUR", options: .regularExpression))
+        XCTAssertTrue(visible.contains("Everyday · EUR"), "Hidden amounts keep the words of a name: \(visible)")
         XCTAssertEqual(app.textFields["native.life.checkout.amount"].value as? String, "Actual checkout")
     }
 
@@ -99,7 +99,9 @@ final class NativeLifeToolsTests: XCTestCase {
         XCTAssertTrue(history.exists, "The list must show Checkout history.")
         lifeRetain("Checkout history", in: app)
 
-        lifeTap(app.buttons["native.life.checkout.reverse"], in: app)
+        let reverse = app.buttons["native.life.checkout.reverse"]
+        lifeReveal(reverse, in: app)
+        lifeTap(reverse, in: app)
         lifeType("Wrong receipt", into: app.shellElement("native.life.reverse.reason"), in: app)
         lifeTap(app.buttons["native.life.reverse.confirm"], in: app, inSheet: true)
         XCTAssertTrue(

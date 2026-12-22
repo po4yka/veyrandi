@@ -485,4 +485,13 @@ The owner asked for a calmer Overview root with less repetition (owner request o
 
 ## 2026-12-22
 
+The owner decided that Life tools have one entry: the Life tools row on Planning.
+Capital has no Life tools row. The shopping lists, weekends, jobs, habits, and owned
+items are planning tools, so one place is enough
+([product decisions](../product-decisions.md)).
+
+The owner decided that the shopping list and weekend budget Live Activities keep generic content, like the trip
+activity: a title and a count or dates, with no names or amounts. Hidden mode has nothing to hide on them
+([widgets](spec/16-widgets.md)).
+
 The owner asked for one Ask action on the Analytics root. The [study of the generated look](generated-look-research.md) found that the root could show "Ask about this" three times below the AI item of the toolbar. The three cards lose the action, and the AI item stays. The pages behind the cards (Compare periods, Work equivalent, Subscription costs) get the action one time each when they open from Analytics, because the data scope in Ask AI cannot select their periods by hand. The insight card of the Overview keeps its action. [Section 7](spec/07-reports-facts-and-ai-dialogue.md) holds the rule.

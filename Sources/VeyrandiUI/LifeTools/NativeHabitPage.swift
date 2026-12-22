@@ -59,7 +59,7 @@
                     title: "Avoided cost", value: summary?.avoidedCost, identifier: "native.life.habit.cost",
                     estimated: true, time: avoidedTime(summary))
                 if let missing = summary?.slotsWithoutEstimate, missing > 0 {
-                    Text.shell("No baseline cost, so the avoided cost is unknown.")
+                    Text.shell("Without the usual cost, the avoided cost is unknown.")
                         .accessibilityIdentifier("native.life.habit.cost.gap")
                 }
             } footer: {
@@ -92,7 +92,7 @@
         private func slotsSection(_ habit: NativeHabit, summary: NativeHabitRecords.Summary?) -> some View {
             let slots = summary?.slots ?? []
             return Section {
-                if slots.isEmpty { Text.shell("No slots up to today.") }
+                if slots.isEmpty { Text.shell("No occurrences up to today.") }
                 ForEach(slots.prefix(shownSlots), id: \.self) { slot in
                     Button {
                         sheet = .slot(slot)
@@ -116,7 +116,7 @@
                     .accessibilityIdentifier("native.life.habit.older")
                 }
             } header: {
-                Text.shell("Slots")
+                Text.shell("Occurrences")
             }
         }
 

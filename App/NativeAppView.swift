@@ -138,6 +138,7 @@ struct NativeAppView: View {
         .nativeAccess(access).nativeDeviceServices(deviceServices, ledger: ledger, shell: shell, lock: lock)
         .nativePurchaseReminders(ledger: ledger, purchases: purchases)
         .nativeWarrantyReminders(life, now: Date.init)
+        .lifeActivities(life: life, spaceID: ledger?.spaceID.rawValue, lock: lock)
         .nativeOverviewSnapshots(overviewSnapshots)
         .systemSurfaces(
             .init(
@@ -146,7 +147,7 @@ struct NativeAppView: View {
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
                 namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
                 palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces,
-                lifeTime: longevity?.model.outputs(time: lifeTime))
+                lifeTime: longevity?.model.outputs(time: lifeTime), life: life)
         )
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }

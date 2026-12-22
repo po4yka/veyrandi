@@ -19,6 +19,40 @@
         }
       }
     },
+    "%lld of %lld checked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld checked"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмечено %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "Shopping list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shopping list"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список покупок"
+          }
+        }
+      }
+    },
     "Update needed" : {
       "localizations" : {
         "en" : {
@@ -2827,6 +2861,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
+          }
+        }
+      }
+    },
+    "Weekend budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет выходных"
           }
         }
       }

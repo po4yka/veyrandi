@@ -14,6 +14,8 @@ public enum SystemSurfaceLink: Hashable, Sendable {
     case subscription(spaceID: UUID, subscriptionID: UUID)
     case purchaseWait(spaceID: UUID, waitID: UUID)
     case purchaseReview(spaceID: UUID, eventID: UUID)
+    case shoppingList(spaceID: UUID?, listID: UUID?)
+    case weekendWindow(spaceID: UUID, windowID: UUID)
     case add(spaceID: UUID?)
 
     public static let scheme = "veyrandi"
@@ -36,6 +38,8 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             case .subscription(let space, let id): ("subscription", space, id)
             case .purchaseWait(let space, let id): ("wait", space, id)
             case .purchaseReview(let space, let id): ("review", space, id)
+            case .shoppingList(let space, let id): ("shopping", space, id)
+            case .weekendWindow(let space, let id): ("window", space, id)
             case .add(let space): ("add", space, nil)
             }
         components.path = "/" + path
@@ -75,6 +79,10 @@ public enum SystemSurfaceLink: Hashable, Sendable {
             self = .add(spaceID: space)
             return
         }
+        if path == "/shopping" {
+            self = .shoppingList(spaceID: space, listID: item)
+            return
+        }
         guard let space else { return nil }
         switch (path, item) {
         case ("/overview", nil): self = .overview(spaceID: space, month: month)
@@ -89,6 +97,7 @@ public enum SystemSurfaceLink: Hashable, Sendable {
         case ("/subscription", let id?): self = .subscription(spaceID: space, subscriptionID: id)
         case ("/wait", let id?): self = .purchaseWait(spaceID: space, waitID: id)
         case ("/review", let id?): self = .purchaseReview(spaceID: space, eventID: id)
+        case ("/window", let id?): self = .weekendWindow(spaceID: space, windowID: id)
         default: return nil
         }
     }

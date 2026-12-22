@@ -155,7 +155,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | Valuation | `PriceObservation`, CalculationSnapshot | Dates explicit on the quote; ownership share on the position; quote priority and explicit quote in the valuation policy; rate in the calculation context; cost-basis method on the position; no cash created. |
 | Deposits | `DepositAgreement`, effective `DepositTerms`, scenario and interest-actual links | Forecast interest distinct from received interest and liquidity eligibility. |
 | Contexts | `Context`, typed ContextLink, optional apportioned share, `Place` | Full references not added as independent totals; share basis explicitly reconciles. |
-| Work | `Job`, `PayTerms`, `Shift`, `WorkEstimate`, income links | Effective rate/time basis; estimated work does not create income. |
+| Work | `Job`, `PayTerms`, `Shift`, `WorkEstimate`, income links | Effective rate/time basis; jobs keep the order the person chose in the life book; estimated work does not create income. |
 | Tax | `ManualTaxRule` | User-entered rate or fixed amount only; no statutory result implied. |
 | Shared bills | `SplitBill`, `BillParticipant`, `BillShare`, `BillSettlement`, debt/settlement links | Shares reconcile; cash paid, personal expense and receivable distinct. |
 | Groceries | `ShoppingList`, `ShoppingItem`, checkout actual link | Quantity/unit/discount/tax estimates separate from purchase amount. |

@@ -77,7 +77,7 @@
                 if existing == nil {
                     NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 }
-                NativeLifeAmountField(title: "Baseline cost", text: $baseline, identifier: "native.life.habit.baseline")
+                NativeLifeAmountField(title: "Usual cost", text: $baseline, identifier: "native.life.habit.baseline")
             }
         }
 
@@ -274,7 +274,7 @@
                 .accessibilityIdentifier("native.life.outcome.choice")
                 if choice == .avoided {
                     NativeLifeAmountField(
-                        title: "Estimate for this slot", text: $estimate, identifier: "native.life.outcome.estimate")
+                        title: "Estimate for this time", text: $estimate, identifier: "native.life.outcome.estimate")
                 }
                 if choice == .consumed {
                     Picker(selection: $actual) {

@@ -30,7 +30,7 @@
                         Text.shell("All categories")
                     }
                 } label: {
-                    Text.shell("Window category")
+                    Text.shell("Category to count")
                 }
                 .accessibilityElement(children: .combine)
                 if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
@@ -136,6 +136,10 @@
 
         private func actions(_ window: NativeWeekendWindow) -> some View {
             Section {
+                if !window.archived, let today = ledger.financialDay(referenceDate), today <= window.dates.end {
+                    NativeLifeActivityButton(
+                        target: .init(kind: .weekend, id: windowID), identifier: "native.life.window.activity")
+                }
                 Button {
                     editing = true
                 } label: {
@@ -210,7 +214,7 @@
                     identifier: "native.life.window.budget.input")
                 NativeLifeCurrencyPicker(currency: $currency, fallback: currencySession?.value?.reportingCurrency)
                 NativeLifeCategoryPicker(
-                    title: "Window category \u{00B7} optional", none: "All categories", category: $category)
+                    title: "Category to count \u{00B7} optional", none: "All categories", category: $category)
                 NativeLifeGoalPicker(title: "Goal \u{00B7} optional", goal: $goal)
                     .accessibilityIdentifier("native.life.window.goal.input")
                 NativeLifeHabitPicker(

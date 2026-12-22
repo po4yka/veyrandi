@@ -11309,7 +11309,7 @@
         }
       }
     },
-    "Enter the quantity this pay basis uses.": {
+    "Enter the quantity for this pay type.": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -11549,7 +11549,7 @@
         }
       }
     },
-    "Pay basis": {
+    "Pay type": {
       "localizations": {
         "ru": {
           "stringUnit": {

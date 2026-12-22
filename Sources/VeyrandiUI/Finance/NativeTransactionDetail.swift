@@ -71,7 +71,7 @@
                     NativeRecordPurchaseSection(event: event, reviewing: $reviewing)
                     NativeRecordOccurrencesSection(event: event.id)
                     NativeRecordLinksSection(event: event) { depositOpen = $0 }
-                    NativeTransactionAttachments(event: event.id, now: ledger.now, confirmRemoval: { removal = $0 })
+                    NativeTransactionAttachments(owner: .event(event.id), now: ledger.now) { removal = $0 }
                     movementsSection(event)
                     trashSection
                 }

@@ -370,7 +370,7 @@ no background tracking is implied. Retain supplied accuracy and deletion scope.
 
 Jobs and shifts use effective-dated pay terms, fixed/hourly/piece amounts,
 unpaid breaks, optional overtime multipliers, and user-entered deductions.
-Work estimates remain separate from paid income. Split bills separate cash paid,
+Work estimates remain separate from paid income. The order of the jobs in the life book is the order the person chose; every job list shows it. A job month compares the estimated net pay of its shifts with the linked income records of the same month; the difference is received minus estimate, and an estimate that cannot be calculated has no difference. Split bills separate cash paid,
 personal consumed share, participant receivables and settlements. Reimbursement
 reduces the receivable, not new income or a second reduction of personal expense.
 Disputed or forgiven shares need explicit settlement revisions. The disputed amounts of a share at the cutoff must not exceed the share amount. The disputed value in a summary is the lesser of the disputes and the outstanding amount, so a later payment or forgiveness supersedes a dispute.

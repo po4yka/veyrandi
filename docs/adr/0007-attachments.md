@@ -17,6 +17,7 @@ the decisions here. Each entry names the file that holds the code.
 - With content, a changed body stops the read. A total over the backup limit stops it before bodies load. (`Sources/VeyrandiApplication/Attachments/NativeAttachments.swift`)
 - NativeAttachmentStore.content(of:) reports a changed or missing body as damaged. (`Sources/VeyrandiApplication/Attachments/NativeAttachments.swift`)
 - The image of a holding or goal stays in the attachment store, and the owner names it. Records, values and cash stay as entered. (`Sources/VeyrandiApplication/Attachments/NativeOwnerImagePreparation.swift`)
+- A photo or a document of an owned item stays in the attachment store, and the owner is the item of the Life book. The backup reads it with the owners of the Life book. Sync does not carry it. (`Sources/VeyrandiApplication/Data/NativeDataAttachmentArchive.swift`)
 
 ### VeyrandiPersistence: Attachments
 
