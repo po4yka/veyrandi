@@ -1167,12 +1167,18 @@ A push to `main` that changes an input of the iOS app, its widget extension or i
 
 ### Requirement: Superseded runs and main pushes
 
-A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT be cancelled by a later push. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
+A newer run SHALL cancel an older run only within the same workflow, pull request and purpose. A push to main SHALL NOT cancel a run in progress; it SHALL replace a push run that did not start. A push run SHALL select its checks from all changes since the newest ancestor commit with a successful push run, and SHALL select all checks when there is no such commit. Manual and scheduled full-scope runs SHALL share a group; changed-scope validation and explicit recording SHALL each have separate groups.
 
 #### Scenario: Merge several pull requests in a row
 
 - **WHEN** main receives a push while the run of an earlier push is in progress
-- **THEN** both runs finish and each reports its own result
+- **THEN** the run in progress finishes and reports its result
+- **AND** only the newest waiting push runs after it, with the checks for each merge since the last green commit
+
+#### Scenario: A specification change follows a red merge
+
+- **WHEN** the last push run failed and the next push changes only a specification
+- **THEN** its run selects the full checks for the changes of the failed merge
 
 ### Requirement: Weekday nights analyze the changed files
 
