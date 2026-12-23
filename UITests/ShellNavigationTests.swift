@@ -102,17 +102,17 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Русский"))
         attachAnalysisCommand(language, named: "Russian analysis language before selection", in: app)
         language.tap()
-        for title in ["Английский", "Русский"] {
+        for title in ["English", "Русский"] {
             let choice = app.buttons.matching(NSPredicate(format: "label == %@", title))
-            XCTAssertEqual(choice.count, 1, "Both analysis languages must use their complete Russian titles.")
+            XCTAssertEqual(choice.count, 1, "Each analysis language must use its complete name in that language.")
             XCTAssertTrue(choice.firstMatch.isHittable)
             XCTAssertTrue(app.windows.firstMatch.frame.contains(choice.firstMatch.frame))
         }
-        attachAnalysisCommand(app.buttons["Английский"], named: "Russian analysis language menu", in: app)
-        app.buttons["Английский"].tap()
+        attachAnalysisCommand(app.buttons["English"], named: "Russian analysis language menu", in: app)
+        app.buttons["English"].tap()
         let selectionReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(selectionReady)
-        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Английский"))
+        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("English"))
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.isHittable)
         back.tap()

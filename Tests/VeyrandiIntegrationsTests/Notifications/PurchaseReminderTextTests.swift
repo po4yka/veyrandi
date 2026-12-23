@@ -8,21 +8,23 @@ import VeyrandiCore
 
 struct PurchaseReminderTextTests {
     @Test func reminderTextNamesNoPurchaseAndNoAmount() {
-        #expect(UserNotificationsPurchaseReminderCenter.title(.review, russian: false) == "Purchase review")
+        let english = Locale(identifier: "en_US")
+        let russian = Locale(identifier: "ru_RU")
+        #expect(UserNotificationsPurchaseReminderCenter.title(.review, locale: english) == "Purchase review")
         #expect(
-            UserNotificationsPurchaseReminderCenter.body(.review, russian: false)
+            UserNotificationsPurchaseReminderCenter.body(.review, locale: english)
                 == "A purchase is ready for “Was it worth it?”.")
-        #expect(UserNotificationsPurchaseReminderCenter.title(.returnWindow, russian: false) == "Return window")
+        #expect(UserNotificationsPurchaseReminderCenter.title(.returnWindow, locale: english) == "Return window")
         #expect(
-            UserNotificationsPurchaseReminderCenter.body(.returnWindow, russian: false)
+            UserNotificationsPurchaseReminderCenter.body(.returnWindow, locale: english)
                 == "A return window closes in 2 days.")
-        #expect(UserNotificationsPurchaseReminderCenter.title(.review, russian: true) == "Проверка покупки")
+        #expect(UserNotificationsPurchaseReminderCenter.title(.review, locale: russian) == "Проверка покупки")
         #expect(
-            UserNotificationsPurchaseReminderCenter.body(.review, russian: true)
+            UserNotificationsPurchaseReminderCenter.body(.review, locale: russian)
                 == "Покупка ждёт вопроса «Стоило того?».")
-        #expect(UserNotificationsPurchaseReminderCenter.title(.returnWindow, russian: true) == "Срок возврата")
+        #expect(UserNotificationsPurchaseReminderCenter.title(.returnWindow, locale: russian) == "Срок возврата")
         #expect(
-            UserNotificationsPurchaseReminderCenter.body(.returnWindow, russian: true)
+            UserNotificationsPurchaseReminderCenter.body(.returnWindow, locale: russian)
                 == "Срок возврата заканчивается через 2 дня.")
     }
 
