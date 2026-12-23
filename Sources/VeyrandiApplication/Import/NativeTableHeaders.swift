@@ -155,13 +155,16 @@ enum NativeTableHeaders {
 
     static let headerMarks = CharacterSet.whitespaces.union(.init(charactersIn: "#"))
 
-    static let keys = words.map { target, words in (target, words.map(NativeImportValues.key)) }
+    static let keys = words.map { target, words in
+        (target, (words + (hindiWords[target] ?? [])).map(NativeImportValues.key))
+    }
 
-    static let spending = [
-        "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
-        "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
-        "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
-    ].map(NativeImportValues.key)
+    static let spending =
+        ([
+            "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
+            "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
+            "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
+        ] + hindiSpending).map(NativeImportValues.key)
 
     private static let walletAmounts = ["金额", "金额(元)", "金额（元）", "交易金额"]
 

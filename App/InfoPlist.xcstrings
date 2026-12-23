@@ -35,6 +35,12 @@
             "value" : "Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -273,6 +285,12 @@
             "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रसीद एंट्री में रसीद या बिल की फ़ोटो ली जाती है। फ़ोटो इसी डिवाइस पर पढ़ी जाती है। चाहें तो इसे रिकॉर्ड के साथ रखा जा सकता है। सिंक सेटअप में रिकवरी किट का QR कोड पढ़ा जाता है। रसीद से पढ़ा गया टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
+          }
+        },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
@@ -390,6 +408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillez vos données protégées Veyrandi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपना सुरक्षित Veyrandi डेटा अनलॉक करें।"
           }
         },
         "id" : {
@@ -511,6 +535,12 @@
             "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi रिकॉर्ड के साथ जगह और नक्शे पर उसकी स्थिति सेव करता है। मौजूदा जगह का नाम पता करने के लिए Apple Maps को आपकी लोकेशन मिलती है। जगहों के नक्शे पर आपकी मौजूदा स्थिति दिखाई जा सकती है।"
+          }
+        },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
@@ -628,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड करते समय वॉइस एंट्री सुनती है। ऑडियो इसी डिवाइस पर रहता है और सेव नहीं होता। आपकी आवाज़ का टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
           }
         },
         "id" : {
@@ -749,6 +785,12 @@
             "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉइस एंट्री इसी डिवाइस पर आपकी आवाज़ को टेक्स्ट में बदलती है।"
+          }
+        },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
@@ -866,6 +908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जागने के घंटों में किसी कीमत का हिस्सा निकालने के लिए Veyrandi आपका नींद का डेटा पढ़ता है। यह सिर्फ़ एक औसत मेमोरी में रखता है और कोई हेल्थ डेटा न सेव करता है, न भेजता है।"
           }
         },
         "id" : {

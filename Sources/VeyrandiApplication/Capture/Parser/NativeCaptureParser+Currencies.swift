@@ -4,16 +4,22 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
         "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
-        "₫": "VND", "฿": "THB",
+        "₫": "VND", "฿": "THB", "₹": "INR",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
     private static let pesoCodes: Set<String> = ["ARS", "CLP", "COP", "CUP", "DOP", "MXN", "PHP", "UYU"]
 
-    private static let marks: [(word: String, code: String)] = [
-        ("NT$", "TWD"), ("HK$", "HKD"), ("US$", "USD"), ("R$", "BRL"), ("S/", "PEN"), ("NTD", "TWD"),
-        ("Rp", "IDR"), ("Rp.", "IDR"), ("rp", "IDR"), ("rp.", "IDR"), ("RP", "IDR"), ("RP.", "IDR"),
-    ]
+    private static let marks: [(word: String, code: String)] =
+        [
+            ("NT$", "TWD"), ("HK$", "HKD"), ("US$", "USD"), ("R$", "BRL"), ("S/", "PEN"), ("NTD", "TWD"),
+            ("Rp", "IDR"), ("Rp.", "IDR"), ("rp", "IDR"), ("rp.", "IDR"), ("RP", "IDR"), ("RP.", "IDR"),
+        ] + rupeeMarks.map { ($0, "INR") }
+
+    private static let rupeeMarks = ["Rs.", "Rs", "RS.", "RS", "rs.", "rs", "रु.", "रु", "रू.", "रू"]
+
+    static let rupeeHomes: Set<String> = ["INR", "NPR", "PKR", "LKR", "MUR", "SCR"]
+    private static let rupeeWords: Set<String> = ["rs", "रु", "रू", "रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए"]
 
     private static let chineseCurrencies: [(word: String, code: String)] = [
         ("人民币", "CNY"), ("人民幣", "CNY"), ("日元", "JPY"), ("日圓", "JPY"), ("日幣", "JPY"), ("美元", "USD"),
@@ -30,17 +36,17 @@ extension NativeCaptureParser {
     private static let vietnameseCurrencies: [(word: String, code: String)] = [("đô la", "USD"), ("đô Mỹ", "USD")]
 
     private static let currencyWords: [String: Set<String>] = [
-        "EUR": ["eur", "euro", "euros", "евро", "avro"],
+        "EUR": ["eur", "euro", "euros", "евро", "avro", "यूरो"],
         "USD": [
             "usd", "dollar", "dollars", "dolara", "dolary", "dolarów", "dollaro", "dollari", "доллар", "доллара",
             "долларов", "dólar", "dólares",
-            "dolar", "dolares", "đô",
+            "dolar", "dolares", "đô", "डॉलर",
         ],
         "RUB": ["rub", "руб", "рубль", "рубля", "рублей", "р", "rouble", "roubles", "rublo", "rubli", "rubel"],
         "GEL": ["gel", "lari", "лари"],
         "GBP": [
             "gbp", "pound", "pounds", "funt", "funty", "funtów", "funta", "sterlina", "sterline", "libra", "libras",
-            "sterlin",
+            "sterlin", "पाउंड", "पौंड",
         ],
         "PLN": [
             "pln", "zł", "zl", "złoty", "złote", "złotych", "złotego", "złotówka", "złotówki", "złotówek",
@@ -127,7 +133,8 @@ extension NativeCaptureParser {
         let known = marks + chineseCurrencies + NativeArabicText.marks
         guard let named = known.first(where: { head.hasSuffix($0.word) }) else { return nil }
         let start = text.index(cursor, offsetBy: -named.word.count)
-        if named.word.first?.isASCII == true, NativeEastAsianText.joinsWords(text[..<start].last) { return nil }
+        let bounded = named.word.first?.isASCII == true || named.code == "INR"
+        if bounded, NativeEastAsianText.joinsWords(text[..<start].last) { return nil }
         return (start, named.code)
     }
 
@@ -162,6 +169,9 @@ extension NativeCaptureParser {
             return home.flatMap { pesoCodes.contains($0) ? $0 : nil } ?? unknownCurrencyCode
         }
         if word == "lira", home == "TRY" { return "TRY" }
+        let rupeeHome = home.flatMap { rupeeHomes.contains($0) ? $0 : nil }
+        if rupeeWords.contains(word) { return rupeeHome ?? "INR" }
+        if word == "rupee" || word == "rupees", let rupeeHome { return rupeeHome }
         if word == "real", home == "BRL" || language == "pt" { return "BRL" }
         return currencyWords.first { $0.value.contains(word) }?.key
             ?? ukrainianCurrencyWords.first { $0.value.contains(word) }?.key

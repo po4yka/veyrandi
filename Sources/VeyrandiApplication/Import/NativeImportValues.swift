@@ -30,6 +30,7 @@ public enum NativeImportValues {
         let groups = marks.first.map { whole.components(separatedBy: $0) } ?? [whole]
         guard (1...2).contains(parts.count), marks.count <= 1,
             groups.count == 1 || ((1...3).contains(groups[0].count) && groups.dropFirst().allSatisfy { $0.count == 3 })
+                || marks == [","] && NativeCaptureParser.isIndianGrouping(groups.map { $0[...] })
         else { throw DomainValidationError.invalidValue("import amount") }
         let integer = groups.joined()
         guard !integer.isEmpty || parts.count == 2,
@@ -43,6 +44,8 @@ public enum NativeImportValues {
 
     private static let dongMark = "(?i:₫|đ|vnđ|vnd)"
     private static let trailingDongMark = #"\s*"# + dongMark + #"(?=\s*[)\-]?\s*$)"#
+    private static let indianRupeeMark = #"(?i)₹|(?<![a-z])INR(?![a-z])"#
+    private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
 
     static func plainAmount(_ text: String) -> String {
         indonesianAmount(NativeEastAsianText.halfwidth(text))
@@ -52,6 +55,8 @@ public enum NativeImportValues {
             .replacing("\u{FF09}", with: ")")
             .replacing("\u{FFE5}", with: "")
             .replacing("¥", with: "")
+            .replacingOccurrences(of: indianRupeeMark, with: "", options: .regularExpression)
+            .replacingOccurrences(of: anyRupeeMark, with: "", options: .regularExpression)
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
             .replacing(#/\s*(?:[円元]|บาท)(?=\s*[)\-]?\s*$)/#, with: "")
@@ -65,6 +70,10 @@ public enum NativeImportValues {
     static func marksFit(_ text: String, currency: Currency) -> Bool {
         if text.contains("₴") || text.contains("грн") { return currency.code == "UAH" }
         if text.range(of: dongMark, options: .regularExpression) != nil { return currency.code == "VND" }
+        if text.range(of: indianRupeeMark, options: .regularExpression) != nil { return currency.code == "INR" }
+        if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
+            return NativeCaptureParser.rupeeHomes.contains(currency.code)
+        }
         if text.contains("円") { return currency.code == "JPY" }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
         if text.contains("฿") || text.contains("บาท") { return currency.code == "THB" }

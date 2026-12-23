@@ -34,15 +34,15 @@ extension NativeConversationAmountCheck {
 
     func isYear(_ unit: String, kind: Counted?, before: Substring, after: Substring) -> Bool {
         if Self.yearWords.contains(unit) || unit == "an" && language == .french { return true }
-        if unit.hasPrefix("년") || unit.hasPrefix("年") { return true }
+        if unit.hasPrefix("년") || unit.hasPrefix("年") || unit == "में" && language == .hindi { return true }
         guard kind == nil || unit == "an" else { return false }
         let lead = String(
             before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                 .reversed()
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
-        return Self.isTurkishYearSuffix(after) || Self.yearLeads.contains(named) || Self.months.contains(named)
-            || Self.polishMonths.contains(named)
+        let words = [Self.yearLeads, Self.months, Self.polishMonths, Self.hindiYearWords, Self.hindiMonths]
+        return Self.isTurkishYearSuffix(after) || words.contains { $0.contains(named) }
     }
 
     func isDate(_ count: Int, unit: String, before: Substring, tail: Substring) -> Bool {
@@ -50,9 +50,10 @@ extension NativeConversationAmountCheck {
             before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
-        let named = [Self.months, Self.germanMonths, Self.polishMonths].contains { $0.contains(month) }
+        let months = [Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths]
+        let named = months.contains { $0.contains(month) }
         let day =
-            named || previous != "mai" && Self.months.contains(previous)
+            named || previous != "mai" && Self.months.contains(previous) || Self.hindiMonths.contains(previous)
             || Self.isEastAsianDay(unit, previous: previous)
         if (1...31).contains(count), day { return true }
         return (1...12).contains(count) && (Self.isKoreanWord("월", unit) || unit.hasPrefix("月"))

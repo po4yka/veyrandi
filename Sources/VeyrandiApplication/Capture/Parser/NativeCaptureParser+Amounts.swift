@@ -37,7 +37,7 @@ extension NativeCaptureParser {
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
             + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
-            + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|"
+            + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
             + ukrainianTotals
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
@@ -46,6 +46,8 @@ extension NativeCaptureParser {
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：|เลขที่|เลขที่ |เลขท้าย|เลขท้าย )(?:(?<![[",
                 letters,
                 #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
+                #"(?<=रु\.)|(?<=रू\.)|"#,
+                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -132,6 +134,8 @@ extension NativeCaptureParser {
         if integerGroups.count > 1 {
             guard (1...3).contains(integerGroups.first?.count ?? 0),
                 integerGroups.dropFirst().allSatisfy({ $0.count == 3 })
+                    || kinds.first == "," && !decimal && isIndianGrouping(Array(integerGroups))
+                    || digits[separators[0]] == "," && decimal && isIndianGrouping(Array(integerGroups))
             else { return nil }
         }
         let integer = integerGroups.joined()

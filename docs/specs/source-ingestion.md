@@ -175,6 +175,19 @@ Capture from text, voice, receipts and documents SHALL read Polish dates with a 
 - **THEN** the draft holds 12.50 PLN with the date of the day before
 - Test: `NativeCapturePolishTests.polishDatesAmountsAndCurrencyWords`
 
+### Requirement: Hindi capture text
+Capture SHALL read Hindi text with ₹, Rs, रु and रुपये as INR when the home currency is not another rupee, Devanagari digits, Indian digit grouping, the units सौ, हज़ार, लाख and करोड़ and their Latin forms, and dates with Hindi month names. आज is today. कल and परसों SHALL mean a past day, unless the sentence speaks about the future.
+
+#### Scenario: An amount in lakh
+- **WHEN** a person enters "किराया 1 लाख 50 हज़ार कल"
+- **THEN** the draft holds 150000 with the date of the day before
+- Test: `NativeCaptureHindiTests.indianGroupingAndUnitWords`
+
+#### Scenario: Tomorrow in a future sentence
+- **WHEN** a person enters "चाय 50 रुपये कल दूँगा"
+- **THEN** the draft holds 50 INR with the date of the day after
+- Test: `NativeCaptureHindiTests.datesRupeesAndDevanagariDigits`
+
 ### Requirement: A wrong amount is worse than no amount
 Capture SHALL refuse the whole of a number with multiplier characters that it does not understand completely. It SHALL NOT read a part of that number as an amount.
 

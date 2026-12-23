@@ -35,7 +35,9 @@ private let amountSamples: [AppLanguage: AmountSample] = [
             "Habis tujuh puluh ribu.",
         ],
         counted: "Naik selama 3 hari."),
-    .hindi: .init(refused: ["यह बीस था।", "रुपये में भुगतान।"], counted: "खर्च 3 दिन में बढ़ा।"),
+    .hindi: .init(
+        refused: ["यह बीस था।", "रुपये में भुगतान।", "खर्च पच्चीस रहा।", "करीब दो लाख खर्च हुए।", "खर्च ५००० रहा।"],
+        counted: "खर्च 3 दिन में बढ़ा।"),
     .vietnamese: .init(
         refused: [
             "Đó là hai mươi.", "Trả bằng đồng.", "Tốn năm trăm.", "Khoảng 70 nghìn.",
