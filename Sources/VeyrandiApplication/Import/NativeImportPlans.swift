@@ -113,12 +113,21 @@ enum NativeImportAccountTypes {
         let key = NativeImportValues.key(word).trimmingCharacters(in: .whitespaces)
         if let exact = AccountType(rawValue: key) { return exact }
         let words: [AccountType: [String]] = [
-            .bank: ["checking", "current", "debit", "bank account", "текущий", "дебетовая", "банк"],
-            .cash: ["wallet", "наличные"],
-            .savings: ["saving", "savings account", "сберегательный", "накопительный"],
-            .deposit: ["term deposit", "вклад", "депозит"],
-            .credit: ["card", "credit card", "ccard", "creditline", "credit line", "кредитная карта", "кредит"],
-            .investment: ["brokerage", "invst", "инвестиционный", "брокерский"],
+            .bank: [
+                "checking", "current", "debit", "bank account", "текущий", "дебетовая", "банк",
+                "conto corrente", "corrente", "banca",
+            ],
+            .cash: ["wallet", "наличные", "contanti", "portafoglio"],
+            .savings: [
+                "saving", "savings account", "сберегательный", "накопительный", "risparmio",
+                "conto di risparmio",
+            ],
+            .deposit: ["term deposit", "вклад", "депозит", "deposito", "conto deposito"],
+            .credit: [
+                "card", "credit card", "ccard", "creditline", "credit line", "кредитная карта", "кредит",
+                "carta di credito", "credito",
+            ],
+            .investment: ["brokerage", "invst", "инвестиционный", "брокерский", "investimento", "titoli"],
         ]
         return words.first { $0.value.contains(key) }?.key
     }

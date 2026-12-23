@@ -78,6 +78,27 @@ struct NativeCaptureParserTests {
         #expect(result.items[1].date == (try FinancialDate(year: 2026, month: 9, day: 23)))
     }
 
+    @Test func italianSentenceReadsDecimalCommaYesterdayAndRepeat() throws {
+        let result = NativeCaptureParser.parse(try input("caffè 4,50 e pranzo 12 ieri"))
+        #expect(result.items.map(\.name) == ["caffè", "pranzo"])
+        #expect(try result.items.map(\.amount) == [decimal("4.50"), decimal("12")])
+        #expect(result.items[1].date == (try FinancialDate(year: 2026, month: 9, day: 23)))
+        let past = try #require(NativeCaptureParser.parse(try input("taxi 9 l’altro ieri")).items.first)
+        #expect(past.date == (try day(9, 22)))
+        let rent = try #require(NativeCaptureParser.parse(try input("affitto 500 ogni mese")).items.first)
+        #expect(rent.repeatRule == .monthly)
+        #expect(rent.name == "affitto")
+    }
+
+    @Test func italianReceiptReadsTotalAndMonthName() throws {
+        let text = "Alimentari Rossi\n12 ottobre 2026\nCaffè 2,40\nTOTALE 3,29 €"
+        let item = try #require(NativeCaptureParser.parse(try input(text, .receipt)).items.first)
+        #expect(item.amount == (try decimal("3.29")))
+        #expect(item.currencyCode == "EUR")
+        #expect(item.date == (try FinancialDate(year: 2026, month: 10, day: 12)))
+        #expect(item.name == "Alimentari Rossi")
+    }
+
     @Test func incomeWithCodeAndGroupingIsIncome() throws {
         let item = try #require(NativeCaptureParser.parse(try input("salary 2,400.00 EUR")).items.first)
         #expect(item.kind == .income)

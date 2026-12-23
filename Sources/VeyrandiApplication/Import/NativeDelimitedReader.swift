@@ -94,20 +94,35 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "tipo conto", "tipo di conto"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
+                "data", "data operazione", "data contabile", "data valuta",
+            ]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "importo"]),
+        (.currency, ["currency", "ccy", "валюта", "valuta", "divisa"]),
+        (.account, ["account", "счет", "счёт", "konto", "conto"]),
+        (.group, ["group", "category group", "группа", "gruppo"]),
+        (.category, ["category", "категория", "kategorie", "categoria"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент", "beneficiario",
+                "esercente", "controparte", "nome",
+            ]
+        ),
+        (
+            .repeat,
+            ["repeat", "repeats", "frequency", "повтор", "периодичность", "ripetizione", "frequenza", "ricorrenza"]
+        ),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "nota", "causale", "descrizione", "dettagli",
             ]
         ),
     ]

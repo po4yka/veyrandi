@@ -88,32 +88,9 @@ public enum NativeCaptureParser {
         return .init(items: items, notUnderstood: notUnderstood)
     }
 
-    static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        let patterns: [(String, NativeCaptureRepeat)] = [
-            ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
-            (
-                "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
-                    + "|в месяц", .monthly
-            ),
-            ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
-            ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
-        ]
-        for (words, rule) in patterns {
-            let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
-            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
-            guard
-                let match = regex(pattern, caseInsensitive: true).firstMatch(
-                    in: quote, range: NSRange(quote.startIndex..., in: quote)),
-                let range = Range(match.range, in: quote)
-            else { continue }
-            return (quote.replacingCharacters(in: range, with: " "), rule)
-        }
-        return (quote, nil)
-    }
-
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
-        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
+        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс|e|ed|poi|più)(?=\s)"#
         let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
@@ -179,18 +156,20 @@ public enum NativeCaptureParser {
 
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
+            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#
+                + #"totale|da pagare)(?!\p{L})"#,
             in: line)
     }
 
     private static func isInvoice(_ text: String) -> Bool {
         matches(
-            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#,
+            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#
+                + #"fattura|bolletta|scadenza|pagare entro|da pagare)(?!\p{L})"#,
             in: text)
     }
 
     static func balanceStart(in text: String) -> String.Index? {
-        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
+        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно|saldo|disponibile)(?!\p{L})"#
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(
                 in: text, range: NSRange(text.startIndex..., in: text))
@@ -201,7 +180,8 @@ public enum NativeCaptureParser {
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
+                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*|"#
+                + #"stipendio|entrat[ae]|reddito|ricevut[oi]|rimborso|rimborsat\p{L}*|premio|accredit\p{L}*)(?!\p{L})"#,
             in: text)
     }
 
@@ -219,6 +199,39 @@ public enum NativeCaptureParser {
 }
 
 extension NativeCaptureParser {
+    static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
+        let patterns: [(String, NativeCaptureRepeat)] = [
+            (
+                "regularly|from time to time|every few weeks|регулярно|время от времени"
+                    + "|regolarmente|di tanto in tanto|ogni tanto", .unclear
+            ),
+            (
+                "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
+                    + "|в месяц|ogni mese|mensilmente|mensile|al mese(?!\\s+scorso)|una volta al mese", .monthly
+            ),
+            (
+                "every week|each week|weekly|каждую неделю|еженедельно|ogni settimana|settimanalmente|settimanale",
+                .weekly
+            ),
+            (
+                "every year|each year|yearly|annually|ежегодно|каждый год"
+                    + "|ogni anno|annualmente|annuale|all'anno|all’anno",
+                .yearly
+            ),
+        ]
+        for (words, rule) in patterns {
+            let slash = rule == .monthly ? #"|/\s*(?:month|mese)(?!\p{L})"# : ""
+            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
+            guard
+                let match = regex(pattern, caseInsensitive: true).firstMatch(
+                    in: quote, range: NSRange(quote.startIndex..., in: quote)),
+                let range = Range(match.range, in: quote)
+            else { continue }
+            return (quote.replacingCharacters(in: range, with: " "), rule)
+        }
+        return (quote, nil)
+    }
+
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -229,7 +242,8 @@ extension NativeCaptureParser {
         value += text[cursor...]
         let filler =
             #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
-            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
+            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около|"#
+            + #"per|speso|spesi|pagato|pagati|comprato|comprati|costato|circa|ho)(?!\p{L})"#
         value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
             in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")

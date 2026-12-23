@@ -45,10 +45,11 @@ extension NativeCaptureParser {
         add(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
             month(parts[1]).flatMap { day(parts[3], String($0), parts[2]) }
         }
-        add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
-        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in shifted(today, days: -2) }
-        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
-        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
+        add(#"(?<!\p{L})(today|сегодня|oggi)(?!\p{L})"#) { _, today in today }
+        let twoDaysAgo = #"day before yesterday|позавчера|l['’]altro ieri|ieri l['’]altro|avant['’]?ieri"#
+        add(#"(?<!\p{L})("# + twoDaysAgo + #")(?!\p{L})"#) { _, today in shifted(today, days: -2) }
+        add(#"(?<!\p{L})(yesterday|вчера|ieri)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
+        add(#"(?<!\p{L})(tomorrow|завтра|domani)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
         let reference = FinancialDate(checkedYear: 2001, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
             .sorted { $0.range.lowerBound < $1.range.lowerBound }
@@ -72,6 +73,10 @@ extension NativeCaptureParser {
             "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
             "november", "december",
         ]
+        let italian = [
+            "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre",
+            "novembre", "dicembre",
+        ]
         let russian = [
             ("январ", 1), ("феврал", 2), ("март", 3), ("апрел", 4), ("июн", 6), ("июл", 7), ("август", 8),
             ("сентябр", 9), ("октябр", 10), ("ноябр", 11), ("декабр", 12),
@@ -80,6 +85,7 @@ extension NativeCaptureParser {
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if let index = english.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
+        if let index = italian.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         return russian.first { stem, _ in
             stem.hasPrefix(lowered) || (lowered.hasPrefix(stem) && lowered.count <= stem.count + 2)
         }?.1

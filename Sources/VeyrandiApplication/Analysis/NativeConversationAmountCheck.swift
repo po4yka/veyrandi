@@ -8,72 +8,7 @@ struct NativeConversationAmountCheck {
     private let limits: [Counted: Int]
     private let years: ClosedRange<Int>
 
-    private static let exactWords: Set<String> = [
-        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
-        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
-        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп",
-    ]
-    private static let wordParts = [
-        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар",
-    ]
-    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
-    private static let numberWords: Set<String> = [
-        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
-        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "dozen", "dozens",
-        "ноль", "нуль", "ноля", "нуля", "два", "две", "двух", "двум", "двумя", "три", "трёх", "трех", "трём", "трем",
-        "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
-        "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
-        "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
-        "полтора", "полторы", "полутора",
-    ]
-    private static let numberStarts = [
-        "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
-        "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
-        "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
-        "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
-        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
-    ]
     private enum Counted { case day, week, month, year, hour, record, category, account, subscription, budget, plan }
-    private static let units: [String: (plural: String, kind: Counted)] = [
-        "day": ("days", .day), "week": ("weeks", .week), "month": ("months", .month), "year": ("years", .year),
-        "hour": ("hours", .hour), "record": ("records", .record), "transaction": ("transactions", .record),
-        "payment": ("payments", .record), "purchase": ("purchases", .record), "charge": ("charges", .record),
-        "item": ("items", .record), "merchant": ("merchants", .record), "time": ("times", .record),
-        "category": ("categories", .category), "account": ("accounts", .account),
-        "subscription": ("subscriptions", .subscription), "budget": ("budgets", .budget), "plan": ("plans", .plan),
-    ]
-    private static let countedStarts: [(String, Counted)] = [
-        ("недел", .week), ("месяц", .month), ("год", .year), ("лет", .year), ("час", .hour), ("дн", .day),
-        ("день", .day), ("категори", .category), ("подписк", .subscription), ("бюджет", .budget), ("счёт", .account),
-        ("счет", .account),
-    ]
-    private static let yearWords: Set<String> = ["год", "года", "году", "годом", "годе", "year"]
-    private static let yearLeads: Set<String> = [
-        "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
-        "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
-        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
-    ]
-    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
-    private static let months: Set<String> = [
-        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
-        "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
-        "ноября", "декабря",
-    ]
-    private static let countedForms: Set<String> = [
-        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
-        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
-        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
-        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
-        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
-        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
-        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
-        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
-        "списаний", "списаниях", "раз", "раза",
-    ]
-    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
-
     init(
         values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow,
         forecast: NativeSubscriptionForecast?
@@ -209,8 +144,90 @@ struct NativeConversationAmountCheck {
 }
 
 extension NativeConversationAmountCheck {
+    private static let exactWords: Set<String> = [
+        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
+        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
+        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп", "dollaro", "dollari", "sterlina", "sterline", "rublo",
+        "rubli", "franco", "franchi", "centesimo", "centesimi", "mln", "mld",
+    ]
+    private static let wordParts = [
+        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
+        "доллар",
+        "milion", "miliard",
+    ]
+    private static let wordStarts = [
+        "сотн", "фунт", "копе", "центов", "десятк", "дюжин", "centinai", "migliai", "dozzin",
+    ]
+    private static let numberWords: Set<String> = [
+        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "dozen", "dozens",
+        "ноль", "нуль", "ноля", "нуля", "два", "две", "двух", "двум", "двумя", "три", "трёх", "трех", "трём", "трем",
+        "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
+        "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
+        "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
+        "полтора", "полторы", "полутора", "tre", "quattro", "cinque", "sette", "otto", "nove", "dieci", "undici",
+        "dodici", "tredici", "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove", "venti",
+        "ventuno", "ventidue", "ventitré", "ventiquattro", "venticinque", "ventisei", "ventisette", "ventotto",
+        "ventinove", "cento", "duecento", "trecento", "quattrocento", "cinquecento", "seicento", "settecento",
+        "ottocento", "novecento", "mille", "mila", "duemila", "tremila", "quattromila", "cinquemila", "diecimila",
+    ]
+    private static let numberStarts = [
+        "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
+        "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
+        "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
+        "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
+        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот", "trent", "quarant", "cinquant", "sessant",
+        "settant", "ottant", "novant",
+    ]
+    private static let units: [String: (plural: String, kind: Counted)] = [
+        "day": ("days", .day), "week": ("weeks", .week), "month": ("months", .month), "year": ("years", .year),
+        "hour": ("hours", .hour), "record": ("records", .record), "transaction": ("transactions", .record),
+        "payment": ("payments", .record), "purchase": ("purchases", .record), "charge": ("charges", .record),
+        "item": ("items", .record), "merchant": ("merchants", .record), "time": ("times", .record),
+        "category": ("categories", .category), "account": ("accounts", .account),
+        "subscription": ("subscriptions", .subscription), "budget": ("budgets", .budget), "plan": ("plans", .plan),
+    ]
+    private static let countedStarts: [(String, Counted)] = [
+        ("недел", .week), ("месяц", .month), ("год", .year), ("лет", .year), ("час", .hour), ("дн", .day),
+        ("день", .day), ("категори", .category), ("подписк", .subscription), ("бюджет", .budget), ("счёт", .account),
+        ("счет", .account), ("giorn", .day), ("settiman", .week), ("mes", .month), ("ann", .year), ("or", .hour),
+        ("categori", .category), ("cont", .account), ("abbonament", .subscription), ("budget", .budget),
+        ("pian", .plan),
+    ]
+    private static let yearWords: Set<String> = ["год", "года", "году", "годом", "годе", "year", "anno"]
+    private static let yearLeads: Set<String> = [
+        "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
+        "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
+        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре", "nel", "dal",
+        "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno",
+        "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre",
+    ]
+    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
+    private static let months: Set<String> = [
+        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
+        "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+        "ноября", "декабря", "gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
+        "settembre", "ottobre", "novembre", "dicembre",
+    ]
+    private static let countedForms: Set<String> = [
+        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
+        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
+        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
+        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
+        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
+        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
+        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
+        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
+        "списаний", "списаниях", "раз", "раза", "giorno", "giorni", "settimana", "settimane", "mese", "mesi", "anno",
+        "anni", "ora", "ore", "movimento", "movimenti", "transazione", "transazioni", "pagamento", "pagamenti",
+        "acquisto", "acquisti", "addebito", "addebiti", "spesa", "spese", "volta", "volte", "categoria", "categorie",
+        "conto", "conti", "abbonamento", "abbonamenti", "budget", "piano", "piani",
+    ]
+    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
+
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
-        guard unit == "of" || unit == "из" else { return false }
+        guard ["of", "из", "di", "su"].contains(unit) else { return false }
         let tail = rest.drop(while: { $0 == " " })
         let digits = tail.prefix(while: \.isNumber)
         guard let whole = Int(digits), count <= whole else { return false }
@@ -220,7 +237,7 @@ extension NativeConversationAmountCheck {
     }
 
     private static func kind(of unit: String, count: Int) -> Counted? {
-        if let entry = units[unit] { return count == 1 ? entry.kind : nil }
+        if let entry = units[unit], count == 1 { return entry.kind }
         if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }
         guard countedForms.contains(unit) else { return nil }
         return countedStarts.first { unit.hasPrefix($0.0) }?.1 ?? .record

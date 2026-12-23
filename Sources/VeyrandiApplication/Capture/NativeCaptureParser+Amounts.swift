@@ -6,7 +6,7 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате|totale|da pagare):)"#
         let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         let regex = regex(pattern)
@@ -139,10 +139,10 @@ extension NativeCaptureParser {
     private static func currencyWord(_ word: String) -> String? {
         if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
         if ["euro", "euros", "евро"].contains(word) { return "EUR" }
-        if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
-        if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
+        if ["dollar", "dollars", "dollaro", "dollari", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
+        if ["rublo", "rubli", "руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
         if ["lari", "лари"].contains(word) { return "GEL" }
-        if ["pound", "pounds"].contains(word) { return "GBP" }
+        if ["pound", "pounds", "sterlina", "sterline"].contains(word) { return "GBP" }
         if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
         if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
         return nil

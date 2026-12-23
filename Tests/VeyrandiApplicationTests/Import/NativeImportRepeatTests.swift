@@ -185,3 +185,14 @@ struct NativeImportRepeatTests {
         #expect(try context.plan("Gym").payment.metadata.state == .archived)
     }
 }
+
+@Test("Italian headers and repeat words are found")
+func italianImportWords() throws {
+    let text = "Data,Importo,Beneficiario,Frequenza\n2026-09-01,-800,Proprietario,Ogni mese\n"
+    let file = try NativeImportFile.open(Data(text.utf8), fileName: "Banca.csv")
+    let columns = NativeImportSettings.suggested(for: file).columns
+    #expect(columns[.date] == "Data")
+    #expect(columns[.amount] == "Importo")
+    #expect(columns[.payee] == "Beneficiario")
+    #expect(columns[.repeat] == "Frequenza")
+}
