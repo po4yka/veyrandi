@@ -308,9 +308,14 @@ struct NativeImportChineseTests {
             NativeImportValues.date(text, format: "yyyy/MM/dd") == (try FinancialDate(year: 2026, month: 5, day: 3)))
     }
 
-    @Test(arguments: ["-NT$1,200", "－1,200元", "-HK$ 1,200"])
+    @Test(arguments: ["-1,200元", "－1,200 元"])
     func amounts(text: String) throws {
         #expect(try NativeImportValues.amount(text, decimalSeparator: ".") == ExactDecimal("-1200"))
+    }
+
+    @Test(arguments: ["NT$1,200", "HK$1,200"])
+    func aMarkedCurrencyIsNotDroppedInSilence(text: String) {
+        #expect(throws: (any Error).self) { try NativeImportValues.amount(text, decimalSeparator: ".") }
     }
 
     @Test func columnAndRepeatWords() {

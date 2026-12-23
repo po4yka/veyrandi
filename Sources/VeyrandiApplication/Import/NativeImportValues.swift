@@ -20,7 +20,7 @@ public enum NativeImportValues {
             value.removeFirst(); signs += 1
         }
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
-        value = value.replacing(#/^(NT\$|HK\$|NTD)\s*|\s*元$/#, with: "")
+        value = value.replacing(#/\s*元$/#, with: "")
         let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
         let whole = (parts.first ?? "")
