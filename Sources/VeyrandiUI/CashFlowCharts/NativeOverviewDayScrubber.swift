@@ -43,7 +43,7 @@
             }
             return
                 ([
-                    date.formatted(.dateTime.locale(locale).day().month()),
+                    date.formatted(.dateTime.shown(in: locale).day().month()),
                     day.spokenAmount(locale: locale, figures: figures, parts: parts),
                 ]
                 + categoryParts)

@@ -8,7 +8,9 @@ extension NativeCaptureParser {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
         let regex = regex(amountPattern(integer: integer))
         let korean = koreanAmounts(in: text, excluding: excluded, integer: integer, reading: reading)
-        let excluded = excluded + korean.map(\.range)
+        let vietnamese = vietnameseAmounts(in: text, excluding: excluded, reading: reading)
+        let scripted = korean + vietnamese
+        let excluded = excluded + scripted.map(\.range) + vietnameseNonAmounts(in: text, reading: reading)
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -25,25 +27,32 @@ extension NativeCaptureParser {
                 && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
         }
         if hasPrice { result = result.indices.filter { !weights.contains($0) }.map { result[$0] } }
-        return (result + korean).sorted { $0.range.lowerBound < $1.range.lowerBound }
+        return (result + scripted).sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
     private static func amountPattern(integer: String) -> String {
         let totals =
-            "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
+            "totaal|totaalbedrag|bedrag|te betalen|"
+            + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
+            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
+            + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
+            + ukrainianTotals
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
-        let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
+        let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
         let before =
             [
-                "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
+                "(?<!尾号|卡号|单号|尾号：|卡号：|单号：|เลขที่|เลขที่ |เลขท้าย|เลขท้าย )(?:(?<![[",
                 letters,
-                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
+                #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
+                #"(?<=रु\.)|(?<=रू\.)|"#,
+                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
                 afterTotal,
                 ")",
             ].joined()
-        return before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%]|[ \u00A0\u202F]%)"#
+        return before + #"(?>"# + integer + #"(?:[.,٫٬]\d+)*(?:,[-–—]{1,2}(?![\d\p{L}]))?)"#
+            + #"(?![\d:/%٪]|،\d|[ \u00A0\u202F][%٪])"#
     }
 
     private static func amount(
@@ -51,24 +60,36 @@ extension NativeCaptureParser {
     ) -> (match: AmountMatch, weighs: Bool)? {
         guard let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
             let number = ExactDecimal(exactly: canonical),
-            let scaled = scaled(number, at: range, in: text, home: reading.homeCurrency),
-            !isWeight(after: scaled.end, in: text)
+            let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
-        let (value, end) = scaled
+        let base = multiplied(plain, in: text)
+        let local = reading.language == "pl" ? base : dutchScaled(base, in: text)
+        let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
+        guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
+        guard !isWeight(after: end, in: text) else { return nil }
         let home = reading.homeCurrency
-        let suffix = currencyAfter(end, in: text, home: home, language: reading.language)
+        var suffix = currencyAfter(end, in: text, home: home, language: reading.language)
+        if let grosze = polishGrosze(
+            value, currency: suffix?.code, after: suffix?.end ?? end, in: text,
+            language: reading.language)
+        {
+            (value, end) = (grosze.value, grosze.end)
+            suffix = (grosze.end, grosze.code)
+        }
         let kana = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) }
         if suffix == nil, continuesWord(text[end...], home: home, inKanaText: kana) { return nil }
         let prefix = currencyBefore(range.lowerBound, in: text, home: home)
         if prefix == nil, range.lowerBound > text.startIndex,
-            NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)])
+            NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)]),
+            !NativeArabicText.isPrefix(text[..<range.lowerBound])
         {
             return nil
         }
         let yenSign = prefix.map { text[$0.start] == "¥" || text[$0.start] == "￥" } ?? false
         let code = yenSign ? suffix?.code ?? prefix?.code : prefix?.code ?? suffix?.code
+        let total = withKopiykas(value, code: code, end: suffix?.end ?? end, in: text, language: reading.language)
         let found = AmountMatch(
-            range: (prefix?.start ?? range.lowerBound)..<(suffix?.end ?? end), value: value, currencyCode: code)
+            range: (prefix?.start ?? range.lowerBound)..<total.end, value: total.value, currencyCode: total.code)
         return (found, prefix == nil && isProductWeight(after: end, in: text))
     }
 
@@ -76,13 +97,21 @@ extension NativeCaptureParser {
 
     private static func continuesWord(_ rest: Substring, home: String?, inKanaText: Bool) -> Bool {
         guard let next = rest.first else { return false }
-        if NativeEastAsianText.joinsWords(next) || counters.contains(next) { return true }
+        if NativeEastAsianText.joinsWords(next) || counters.contains(next) || NativeThaiText.isCounted(rest) {
+            return true
+        }
         guard next.isLetter, inKanaText || home == "JPY" else { return false }
         return !["で", "に", "を", "の", "だった", "でした", "使", "払", "支払"].contains { rest.hasPrefix($0) }
     }
 
     static func canonicalNumber(_ token: String, decimalSeparator: Character? = nil) -> String? {
-        let digits = NativeEastAsianText.halfwidth(token).filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
+        NativeArabicText.number(token) ?? pointedNumber(token, decimalSeparator: decimalSeparator)
+    }
+
+    private static func pointedNumber(_ token: String, decimalSeparator: Character?) -> String? {
+        let decimalSeparator = decimalSeparator == "٫" ? "." : decimalSeparator
+        let digits = NativeEastAsianText.halfwidth(token).replacing(#/,[-–—]+$/#, with: "")
+            .filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
         let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
         guard let last = separators.last else { return digits }
         let groups = digits.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "." || $0 == "," })
@@ -106,6 +135,8 @@ extension NativeCaptureParser {
         if integerGroups.count > 1 {
             guard (1...3).contains(integerGroups.first?.count ?? 0),
                 integerGroups.dropFirst().allSatisfy({ $0.count == 3 })
+                    || kinds.first == "," && !decimal && isIndianGrouping(Array(integerGroups))
+                    || digits[separators[0]] == "," && decimal && isIndianGrouping(Array(integerGroups))
             else { return nil }
         }
         let integer = integerGroups.joined()

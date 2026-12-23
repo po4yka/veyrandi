@@ -37,6 +37,9 @@ class CatalogLanguageTests(unittest.TestCase):
         self.assertEqual(
             tool.entry_faults("%lld days", entry(english, {"one": "ein Tag", "other": "%lld Tage"}), "de"), [])
         self.assertTrue(tool.entry_faults("%lld days", entry(english, {"one": "%lld Tag", "other": "Tage"}), "de"))
+        self.assertEqual(tool.required_plurals("ar"), {"zero", "one", "two", "few", "many", "other"})
+        self.assertEqual(tool.required_plurals("pl"), {"one", "few", "many", "other"})
+        self.assertEqual(tool.required_plurals("th"), {"other"})
 
 
 if __name__ == "__main__":

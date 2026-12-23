@@ -190,7 +190,7 @@
 
         private var day: String {
             let date = card.item.date ?? today
-            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().locale(locale)
+            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).year().shown(in: locale)
             return NativeFinancialDay.display(date)?.formatted(style) ?? ""
         }
 
