@@ -5,6 +5,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
     "%lld of %lld checked" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم التحقق من %1$lld من %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +171,12 @@
     "Shopping list" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قائمة التسوق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +253,12 @@
     },
     "Update needed" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم التحديث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +337,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +421,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ شهريًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +505,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -547,6 +589,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي %1$@ · %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +673,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ من %2$@ المخططة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +757,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز %1$@ · %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -781,6 +841,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المخطط %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -859,6 +925,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ منذ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -937,6 +1009,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ هذا الشهر، المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1015,6 +1093,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1093,6 +1177,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · مخطط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1261,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · يتجدد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1249,6 +1345,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1327,6 +1429,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@ شهريًا، %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +1513,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدون فئة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1483,6 +1597,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@، %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1561,6 +1681,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@، المتبقي %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1639,6 +1765,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@، المتبقي %3$@، المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1717,6 +1849,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@، المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +1933,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@ %4$@ بتاريخ %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1873,6 +2017,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@ %4$@ بأسعار صرف %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2101,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@ بتاريخ %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2029,6 +2185,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@ بتاريخ %4$@، %5$@ منذ %6$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2269,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: المخطط %3$@ خلال الأيام الـ 14 القادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2353,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: المخطط %3$@ حتى %4$@، %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2263,6 +2437,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2341,6 +2521,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@، %4$@، %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +2605,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: %3$@، المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2497,6 +2689,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: الفرق %3$@ في %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2575,6 +2773,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: الفرق %3$@ في %4$@، الدخل %5$@، المصروف %6$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,6 +2857,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: تجاوز بمقدار %3$@ في %4$@، المتبقي %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2731,6 +2941,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التجاوز"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2809,6 +3025,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي من الميزانية الرئيسية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2887,6 +3109,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2965,6 +3193,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، جارٍ التحميل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3043,6 +3277,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، مقفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3121,6 +3361,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، لا شيء مخطط خلال الأيام الـ 14 القادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3199,6 +3445,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، تجاوز بمقدار %2$@ في %3$@، المتبقي %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3277,6 +3529,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@، %3$@، %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3355,6 +3613,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@؛ التالي في %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3433,6 +3697,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@؛ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3511,6 +3781,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@؛ أكبر فئة هي %2$@، %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3589,6 +3865,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld حساب"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حساب واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "حسابان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld حسابات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld حسابًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld حساب"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -3799,6 +4117,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld فئة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "فئة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "فئتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld فئات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld فئة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld فئة"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -4009,6 +4369,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4087,6 +4453,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يوم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يوم واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يومان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يوم"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -4297,6 +4705,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي %lld يوم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي يوم واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي يومان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي %lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي %lld يومًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "بقي %lld يوم"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -4507,6 +4957,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يوم حتى البدء"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يوم واحد حتى البدء"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يومان حتى البدء"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أيام حتى البدء"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يومًا حتى البدء"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld يوم حتى البدء"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -4717,6 +5209,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ظرف متجاوز"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ظرف واحد متجاوز"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ظرفان متجاوزان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ظروف متجاوزة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ظرفًا متجاوزًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ظرف متجاوز"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -4927,6 +5461,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "دفعة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "دفعتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -5137,6 +5713,58 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld من %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg حساب"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "حساب واحد"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "حسابين"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg حسابات"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg حسابًا"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg حساب"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5467,6 +6095,58 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld من %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ظرف"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ظرف واحد"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ظرفين"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ظروف"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ظرفًا"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg ظرف"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5797,6 +6477,58 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld من %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg دفعة"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "دفعة واحدة"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "دفعتين"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg دفعات"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg دفعة"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg دفعة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6127,6 +6859,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة مخططة هذا الأسبوع"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "دفعة واحدة مخططة هذا الأسبوع"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "دفعتان مخططتان هذا الأسبوع"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعات مخططة هذا الأسبوع"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة مخططة هذا الأسبوع"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دفعة مخططة هذا الأسبوع"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -6337,6 +7111,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld سعر صرف ناقص"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "سعر صرف واحد ناقص"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "سعرا صرف ناقصان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld أسعار صرف ناقصة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld سعر صرف ناقصًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld سعر صرف ناقص"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -6547,6 +7363,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المعروض: %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6625,6 +7447,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "لا اشتراكات"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اشتراك واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "اشتراكان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld اشتراكات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld اشتراكًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld اشتراك"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -6835,6 +7699,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6913,6 +7783,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6991,6 +7867,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحسابات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7069,6 +7951,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إدخال"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7147,6 +8035,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متقدم على الوتيرة المنتظمة بمقدار %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7225,6 +8119,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متقدم على الوتيرة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7303,6 +8203,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متقدم على الوتيرة بمقدار %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7381,6 +8287,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7459,6 +8371,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميزانية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7537,6 +8455,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميزانية %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7615,6 +8539,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميزانية · %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7693,6 +8623,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التدفق النقدي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7771,6 +8707,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7849,6 +8791,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم %1$lld من %2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7927,6 +8875,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام حتى رحلتك التالية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8005,6 +8959,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفرق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8083,6 +9043,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدير"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8161,6 +9127,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصروف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8239,6 +9211,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدخل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8317,6 +9295,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مكتمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8395,6 +9379,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشهر الماضي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8473,6 +9463,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8551,6 +9547,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحميل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8629,6 +9631,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8707,6 +9715,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صافي الثروة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8785,6 +9799,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صافي الثروة اليوم وتغيّره هذا الشهر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8863,6 +9883,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام 14 القادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8941,6 +9967,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التالي: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9019,6 +10051,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد حسابات"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9097,6 +10135,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد ميزانية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9175,6 +10219,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم اختيار عملة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9253,6 +10303,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بيانات بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9331,6 +10387,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد سعر صرف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9409,6 +10471,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد سجلات بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9487,6 +10555,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مساحة بعد"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9565,6 +10639,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا رحلة مخططة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9643,6 +10723,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متاح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9721,6 +10807,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا شيء مخطط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9799,6 +10891,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9877,6 +10975,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُرجى فتح Veyrandi للتحديث"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9955,6 +11059,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفتح لإلغاء القفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10033,6 +11143,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفتح للعرض"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10111,6 +11227,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح إدخالًا جديدًا في Veyrandi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10189,6 +11311,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أخرى"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10267,6 +11395,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10345,6 +11479,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، المتبقي %2$@ في %3$@، باقٍ %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10423,6 +11563,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفترة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10501,6 +11647,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخطط له"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10579,6 +11731,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدفعات المخططة خلال الأيام الـ 14 القادمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10657,6 +11815,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخطط حتى %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10735,6 +11899,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أسعار الصرف بتاريخ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10813,6 +11983,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز الاسترداد الإنفاق على “%1$@” هذا الشهر بمقدار %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10891,6 +12067,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوزت المبالغ المستردة الإنفاق على %1$@ هذا الشهر بمقدار %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10969,6 +12151,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز الاسترداد الإنفاق هذا الشهر بمقدار %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11047,6 +12235,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز الاسترداد الإنفاق هذا الشهر بمقدار %@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11125,6 +12319,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@: المتبقي %3$@ في %4$@، باقٍ %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11203,6 +12403,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساحة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11281,6 +12487,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المُنفَق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11359,6 +12571,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المُنفَق من المخطط"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11437,6 +12655,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فرق الشهر، مع الدخل والمصروف."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11515,6 +12739,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموع حساباتك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11593,6 +12823,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الشهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11671,6 +12907,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11749,6 +12991,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رحلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11827,6 +13075,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت الرحلة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11905,6 +13159,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، المتبقي، %2$@، %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11983,6 +13243,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12061,6 +13327,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم التحديث %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12139,6 +13411,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12216,6 +13494,12 @@
     "Weekend budget" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ميزانية عطلة نهاية الأسبوع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12294,6 +13578,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجاميع المصروفات الأسبوعية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12372,6 +13662,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنفقت %1$@ على “%2$@” هذا الشهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12450,6 +13746,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنفقت %1$@ على %2$@ هذا الشهر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12528,6 +13830,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنفقت %@ هذا الشهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12606,6 +13914,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنفقت %@ هذا الشهر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12684,6 +13998,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا إنفاق على “%@” هذا الشهر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12762,6 +14082,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تنفق شيئًا على %@ هذا الشهر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12840,6 +14166,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حوالي %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12918,6 +14250,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متقدم على الوتيرة المنتظمة بمقدار %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12996,6 +14334,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13074,6 +14418,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في %lld حساب"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في حساب واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في حسابين"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في %lld حسابات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في %lld حسابًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "في %lld حساب"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -13284,6 +14670,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدخل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13362,6 +14754,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموع غير مكتمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13440,6 +14838,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقفل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13518,6 +14922,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ناقص %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13596,6 +15006,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد سعر صرف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13674,6 +15090,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متاح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13752,6 +15174,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %@ المخططة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13830,6 +15258,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زائد %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13908,6 +15342,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام الـ 14 القادمة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13986,6 +15426,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14064,6 +15510,48 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -14274,6 +15762,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موعد استحقاق %1$@: %3$@، المبلغ %2$@، من الحساب %4$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14352,6 +15846,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: تُستحق %2$@ في %3$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14430,6 +15930,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موعد استحقاق %1$@: %2$@، من الحساب %3$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14508,6 +16014,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: تاريخ الاستحقاق %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14586,6 +16098,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد دفعة باسم “%@” مستحقة خلال الأيام الـ 14 القادمة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14664,6 +16182,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موعد استحقاق %1$@: %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14742,6 +16266,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موعد استحقاق %1$@: %3$@، المبلغ %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14820,6 +16350,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زمن العمر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14898,6 +16434,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدّاد الأيام ووقت العمل لهذا الشهر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14976,6 +16518,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية: ≈%@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15054,6 +16602,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المُنفَق هذا الشهر: %@ من حياتك، %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15132,6 +16686,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، بتاريخ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15210,6 +16770,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الشهر: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15288,6 +16854,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15366,6 +16938,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى تاريخ %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15444,6 +17022,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@، متوقف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15522,6 +17106,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التشغيل في Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15600,6 +17190,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15678,6 +17274,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك التشغيل في Veyrandi: الحقائق الشخصية، تقدير زمن العمر."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15756,6 +17358,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ د"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15834,6 +17442,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ س"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15912,6 +17526,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ يوم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15990,6 +17610,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية: حوالي %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

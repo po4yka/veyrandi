@@ -3,6 +3,12 @@
   "strings" : {
     "Could not read all shared items. Nothing was saved." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة كل العناصر المشتركة. لم يُحفظ شيء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
     },
     "The message could not be saved." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ الرسالة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +167,12 @@
     },
     "Retry" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -231,6 +249,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -308,6 +332,12 @@
     "Done" : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +415,12 @@
     "Nothing was saved. Share text with an amount." : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُحفظ شيء. يمكنك مشاركة نص يتضمن مبلغًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -462,6 +498,12 @@
     "The end of the shared text was too long to read." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كانت نهاية النص المشترك أطول من أن تُقرأ."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -539,6 +581,12 @@
     "Saved for review in Veyrandi." : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظ للمراجعة في Veyrandi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
