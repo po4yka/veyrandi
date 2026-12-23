@@ -516,6 +516,11 @@ layout; the other rows keep the label at the leading edge and the value at the
 trailing edge. The scene is 220 x 132 pt, and 1.4 times that size in a regular width.
 In dark appearance the dark parts are lighter, and the ground line uses the middle
 cover color, so that both stay visible on the card.
+**Owner decision (2026-12-23):** each country with a life table has its own scene: one
+landmark or landscape that people connect with the country, and one object that moves.
+A scene has no flag, no text, no emblem, and no scene of war or poverty. A scene shows
+no border and makes no statement about the status of a territory. Another entry of the
+country list uses the neutral scene.
 
 **Owner direction (2026-10-16):** the selected Norn companion, design 04,
 has a narrow exception to the flat illustration rule. Keep the selected face,

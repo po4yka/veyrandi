@@ -64,13 +64,18 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. Georgia, Russia, the United States and Germany SHALL each have their own scene; each other country SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
 
 #### Scenario: Select a country
 
 - **WHEN** a person selects Georgia in the country list
 - **THEN** the form shows Georgia, and the scene of Georgia rises, plays one time, and stays
 - **AND** the profile does not change before Save
+
+#### Scenario: Select a territory with no life table
+
+- **WHEN** a person selects a list entry that has no life table, such as Antarctica
+- **THEN** the form shows the neutral scene
 
 #### Scenario: Save with no country
 

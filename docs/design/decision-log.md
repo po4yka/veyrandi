@@ -527,3 +527,7 @@ The owner asked to finish the three thread ideas of life time: "Проработ
 совершенства". Analytics has the work days of a period, Planning has the promised time, and an owned item has its
 work time a day ([record](life-time-threads.md), [requirement](../specs/life-time-threads.md)). The owner did not
 select the forms and the places; the record names them.
+
+Owner decision (2026-12-23): each supported country has its own scene, in the style of the first four. A supported
+country is a country with a life table ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork),
+[requirement](../specs/life-time-estimate.md)).

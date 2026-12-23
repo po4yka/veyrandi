@@ -8,7 +8,7 @@
         let country: String
         @Binding var birthYear: String
         @Binding var selecting: Bool
-        @State private var scene: NativeCountryScene?
+        @State private var staged: String?
         @State private var raised = false
         @State private var travel = 0.0
         @State private var shown: String?
@@ -37,12 +37,12 @@
                     alignment: .leading
                 )
                 .background(alignment: .bottomTrailing) {
-                    if let scene, !textSize.isAccessibilitySize {
+                    if let staged, !textSize.isAccessibilitySize {
                         NativeCountrySceneView(
-                            scene: scene, ink: NativeCountryInk(palette: palette, dark: colorScheme == .dark),
+                            scene: .of(staged), ink: NativeCountryInk(palette: palette, dark: colorScheme == .dark),
                             raised: raised, travel: travel, still: still
                         )
-                        .id(scene)
+                        .id(staged)
                         .frame(width: sceneSize.width, height: sceneSize.height)
                     }
                 }
@@ -119,15 +119,15 @@
 
         private func play() async {
             guard shown != country || !raised else { return }
-            let next = country.isEmpty ? nil : NativeCountryScene(country: country)
+            let next = country.isEmpty ? nil : country
             guard shown != nil else {
-                scene = next; travel = 1; raised = true; shown = country
+                staged = next; travel = 1; raised = true; shown = country
                 return
             }
             raised = false
             do {
                 try await Task.sleep(for: Motion.medium)
-                scene = next; travel = 0
+                staged = next; travel = 0
                 try await Task.sleep(for: Motion.stagger)
                 shown = country; raised = true
                 withAnimation(Motion.settle(Self.visit)) { travel = 1 }
