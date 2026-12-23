@@ -71,7 +71,9 @@ struct NativeBalanceLevelTests {
 
     @Test(
         "The bend spreads from the first changed day",
-        arguments: [([100.0, 100, 100, 50], 0.875), ([100, 50, 50, 50], 0.375), ([100, 100, 100, 100], 1)])
+        arguments: [
+            ([100, 100, 100, 50], 0.875), ([100, 50, 50, 50], 0.375), ([100, 100, 100, 100], 1),
+        ] as [([Double], Double)])
     func theBendSpreadsFromTheRecord(_ closings: [Double], _ origin: Double) throws {
         let bend = NativeBalanceBend(from: try level(100, [100, 100, 100, 100]), to: try level(100, closings))
         #expect(bend.origin == origin)
