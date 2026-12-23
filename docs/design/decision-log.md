@@ -516,3 +516,7 @@ person selects one ([section 9](spec/09-visual-system.md#hierarchy-shape-and-art
 
 Owner decision (2026-12-22): the app offers the life-time profile at the first launch. This replaces the decision of
 the same day to offer it at the first use of Time ([requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-23): the country scene stays in the card as a still picture after its animation, also when a
+saved profile opens. This replaces the rule that the scene leaves, which left an empty area in the card
+([section 10](spec/10-motion-and-feedback.md), [requirement](../specs/life-time-estimate.md)).

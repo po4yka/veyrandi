@@ -64,12 +64,12 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. Georgia, Russia, the United States and Germany SHALL each have their own scene; each other country SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. Georgia, Russia, the United States and Germany SHALL each have their own scene; each other country SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
 
 #### Scenario: Select a country
 
 - **WHEN** a person selects Georgia in the country list
-- **THEN** the form shows Georgia, and the scene of Georgia rises and leaves
+- **THEN** the form shows Georgia, and the scene of Georgia rises, plays one time, and stays
 - **AND** the profile does not change before Save
 
 #### Scenario: Save with no country
@@ -81,12 +81,12 @@ A profile form with no profile SHALL have no selected country. The country list 
 #### Scenario: Open a form with a saved profile
 
 - **WHEN** a person opens the form of a saved profile, or returns to it from its detail
-- **THEN** no scene plays
+- **THEN** the form shows the still scene of the saved country, and no scene plays
 
 #### Scenario: Reduced motion and large text
 
 - **WHEN** Reduce Motion or Low Power Mode is on
-- **THEN** the scene fades in and out with no movement
+- **THEN** a change of the country fades the old scene out and the new scene in, with no movement
 - **AND** at an accessibility text size the form shows no scene
 
 ### Requirement: Optional profile inputs

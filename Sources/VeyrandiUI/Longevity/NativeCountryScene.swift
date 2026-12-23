@@ -55,11 +55,10 @@
             }
         }
 
-        var movingLayer: Int? {
+        var movingLayer: Int {
             switch self {
-            case .georgia, .russia: 1
-            case .germany: 2
-            case .unitedStates, .neutral: nil
+            case .georgia, .russia, .unitedStates: 1
+            case .germany, .neutral: 2
             }
         }
     }
@@ -116,17 +115,14 @@
                 ZStack {
                     ForEach(Array(scene.layers.enumerated()), id: \.offset) { index, draw in
                         NativeCountryLayer(ink: ink, draw: draw)
-                            .offset(y: raised || still ? 0 : geometry.size.height)
-                            .animation(rise(index), value: raised)
+                            .animation(rise(index)) { $0.offset(y: raised || still ? 0 : geometry.size.height) }
                     }
                     NativeCountryTraveller(scene: scene, ink: ink, travel: still ? 0.6 : travel)
-                        .offset(y: raised || still || scene.movingLayer == nil ? 0 : geometry.size.height)
-                        .animation(rise(scene.movingLayer ?? 0), value: raised)
-                        .opacity(raised || scene.movingLayer != nil ? 1 : 0)
-                        .animation(still ? nil : Motion.fade, value: raised)
+                        .animation(rise(scene.movingLayer)) {
+                            $0.offset(y: raised || still ? 0 : geometry.size.height)
+                        }
                 }
-                .opacity(raised || !still ? 1 : 0)
-                .animation(still ? Motion.settle(Motion.reduced) : nil, value: raised)
+                .animation(still ? Motion.settle(Motion.reduced) : nil) { $0.opacity(raised || !still ? 1 : 0) }
             }
             .clipped()
             .allowsHitTesting(false)

@@ -10,8 +10,7 @@
         @State private var scene: NativeCountryScene?
         @State private var raised = false
         @State private var travel = 0.0
-        @State private var changes = 0
-        @State private var played = 0
+        @State private var shown: String?
         @FocusState private var typing: Bool
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -23,7 +22,7 @@
         private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
         var body: some View {
-            fields
+            column
                 .frame(maxWidth: .infinity, minHeight: 148, alignment: .leading)
                 .background(alignment: .bottomTrailing) {
                     if let scene, !textSize.isAccessibilitySize {
@@ -36,17 +35,8 @@
                         .frame(height: NativeCountryScene.size.height)
                     }
                 }
-                .listRowInsets(EdgeInsets())
-                .onChange(of: country) { changes += 1 }
-                .task(id: changes) { await play() }
-        }
-
-        @ViewBuilder private var fields: some View {
-            if textSize.isAccessibilitySize {
-                column
-            } else {
-                column.containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.44 }
-            }
+                .listRowInsets([.vertical, .trailing], 0)
+                .task(id: country) { await play() }
         }
 
         private var column: some View {
@@ -54,14 +44,16 @@
                 Button {
                     selecting = true
                 } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        title("Country of residence")
-                        HStack(spacing: 4) {
-                            name.contentTransition(.opacity).animation(Motion.fade, value: country)
-                            Image(systemName: "chevron.forward").font(Font.allo(.footnote))
-                                .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+                    besideScene {
+                        VStack(alignment: .leading, spacing: 4) {
+                            title("Country of residence")
+                            HStack(spacing: 4) {
+                                name.contentTransition(.opacity).animation(Motion.fade, value: country)
+                                Image(systemName: "chevron.forward").font(Font.allo(.footnote))
+                                    .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+                            }
+                            .font(Font.allo(.body))
                         }
-                        .font(Font.allo(.body))
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(.rect)
@@ -90,7 +82,16 @@
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .padding(.vertical, 12)
-            .padding(.horizontal, 16)
+        }
+
+        @ViewBuilder private func besideScene(@ViewBuilder _ text: () -> some View) -> some View {
+            if textSize.isAccessibilitySize {
+                text()
+            } else {
+                text().containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
+                    max(width - NativeCountryScene.size.width - 16, width * 0.36)
+                }
+            }
         }
 
         private var name: Text {
@@ -104,20 +105,20 @@
         }
 
         private func play() async {
+            guard shown != country || !raised else { return }
+            let next = country.isEmpty ? nil : NativeCountryScene(country: country)
+            guard shown != nil else {
+                scene = next; travel = 1; raised = true; shown = country
+                return
+            }
             raised = false
-            guard changes != played else { return }
             do {
                 try await Task.sleep(for: Motion.medium)
-                played = changes
-                guard !country.isEmpty else { return }
-                scene = NativeCountryScene(country: country)
-                travel = 0
+                scene = next; travel = 0
                 try await Task.sleep(for: Motion.stagger)
-                raised = true
+                shown = country; raised = true
                 withAnimation(Motion.settle(Self.visit)) { travel = 1 }
-                try await Task.sleep(for: Self.visit)
-                raised = false
-            } catch { raised = false }
+            } catch {}
         }
     }
 
