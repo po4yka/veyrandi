@@ -68,6 +68,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @ScaledMetric(relativeTo: .subheadline) private var glyphSize: CGFloat = 16
 
         var body: some View {
             if let book = entry.book, let draft = entry.draft, draft.purpose != .depositExposure,
@@ -81,6 +82,7 @@
                         grid(chips, columns: 2, draft: draft).fixedSize(horizontal: true, vertical: false)
                         grid(chips, columns: 1, draft: draft)
                     }
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 }
             }
         }
@@ -102,20 +104,29 @@
                     Button {
                         entry.updateInput { $0.category = selected ? nil : reference }
                     } label: {
-                        Text(verbatim: category.name)
-                            .font(Font.allo(.subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background {
-                                Capsule().fill(.quaternary)
-                                Capsule().fill(OverviewColors.category(category.color).opacity(selected ? 0.16 : 0))
-                                Capsule().inset(by: 1).trim(from: 0, to: selected ? 1 : 0)
-                                    .stroke(.tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                            }
-                            .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: selected)
-                            .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                        let style = NativeEntityStyle(.of(category))
+                        HStack(spacing: 4) {
+                            Image(style.glyph, bundle: .presentation)
+                                .resizable().scaledToFit()
+                                .frame(width: glyphSize, height: glyphSize)
+                                .foregroundStyle(style.color)
+                                .accessibilityHidden(true)
+                            Text(verbatim: category.name)
+                                .font(Font.allo(.subheadline))
+                                .foregroundStyle(Color.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background {
+                            Capsule().fill(.quaternary)
+                            Capsule().fill(OverviewColors.category(category.color).opacity(selected ? 0.16 : 0))
+                            Capsule().inset(by: 1).trim(from: 0, to: selected ? 1 : 0)
+                                .stroke(.tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                        }
+                        .animation(reduceMotion ? nil : Motion.settle(Motion.fast), value: selected)
+                        .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.lumenPress)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("native.entry.categoryChip.\(category.name)")
                 }

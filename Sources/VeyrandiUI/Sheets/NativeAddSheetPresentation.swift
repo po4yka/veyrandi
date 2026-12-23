@@ -157,8 +157,7 @@
             presentedGeneration = generation
             dismissal = onDismiss
             let initialOptions = NativeAddSheetOptions(
-                largeOnly: environment.dynamicTypeSize.isAccessibilitySize || initial != nil,
-                preventsDismiss: initial != nil
+                largeOnly: true, preventsDismiss: initial != nil
             )
             let controller = UIHostingController(rootView: content(environment))
             controller.modalPresentationStyle = .pageSheet

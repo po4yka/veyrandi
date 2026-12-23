@@ -91,3 +91,4 @@ These words came to the screen from the data model. Use the plain word.
 | Counterparty | Payee; Payer for income | Получатель; Плательщик | |
 | Horizon · months | Months ahead | Месяцев вперёд | A field label with the number in its own control. A sentence with the number has plural variants |
 | Remaining after horizon | Left after these months | Останется после этих месяцев | |
+| Budget remaining after a record | … left until (date) | Останется … до (даты) | Below the amount in the entry form; the overspend is "… over the budget" (RU "Перерасход бюджета: …") |

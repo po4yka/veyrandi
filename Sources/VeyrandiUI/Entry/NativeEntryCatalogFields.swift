@@ -116,7 +116,6 @@
                 } label: {
                     Text.shell(income ? "Payer" : "Payee")
                 }
-                .font(entry.inputMode == .amountFirst ? .footnote : .body)
             }
             .accessibilityIdentifier("native.entry.payee")
         }
