@@ -33,6 +33,9 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
     public let rest: Rest?
 
     public var leading: ArraySlice<Category> { categories.dropLast(rest?.count ?? 0) }
+    public var comparesMonths: Bool {
+        period.start.day == 1 && (!closed || period.end.addingDaysIfInRange(1)?.day == 1)
+    }
     public var hasPreviousSpending: Bool { previousTotal != nil || isIncomplete }
 }
 

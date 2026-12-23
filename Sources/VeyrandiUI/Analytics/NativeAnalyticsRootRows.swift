@@ -142,14 +142,34 @@
             _ title: LocalizedStringKey, detail: String?, route: AnalyticsRoute, id: String
         ) -> some View {
             NavigationLink(value: ShellRoute.analytics(route)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell(title)
-                    if let detail {
-                        Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                    }
-                }
+                NativeReportRow(title: Text.shell(title), detail: detail.map(Text.init(verbatim:))) { mark(id) }
             }
             .accessibilityIdentifier("native.analytics.report.\(id)")
+        }
+
+        @ViewBuilder private func mark(_ id: String) -> some View {
+            if !hidden, let report {
+                if id == "cashFlow", let income = OverviewChartGeometry.value(report.income),
+                    let expense = OverviewChartGeometry.value(report.expense), max(income, expense) > 0
+                {
+                    NativeReportFlowMark(income: income, expense: max(0, expense))
+                } else if id == "categories", report.expense != nil, report.categories.count > 1 {
+                    LumenTileShareBar(parts: shares(report.categories)).frame(width: 64, height: 12)
+                }
+            }
+        }
+
+        private func shares(_ categories: [NativeOverviewCategory]) -> [LumenTileShare] {
+            let values = categories.map { max(0, OverviewChartGeometry.value($0.amount) ?? 0) }
+            let whole = values.reduce(0, +)
+            guard whole > 0 else { return [] }
+            let parts = zip(categories, values).prefix(4).enumerated().map { index, part in
+                LumenTileShare(
+                    id: "\(index)", share: part.1 / whole, color: OverviewColors.category(part.0))
+            }
+            let rest = 1 - parts.map(\.share).reduce(0, +)
+            guard categories.count > parts.count else { return parts }
+            return parts + [LumenTileShare(id: "rest", share: rest, color: Lumen.secondaryInk)]
         }
     }
 

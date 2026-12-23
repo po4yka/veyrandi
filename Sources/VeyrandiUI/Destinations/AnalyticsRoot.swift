@@ -52,10 +52,7 @@
                             NativePlacesRootRow(session: analytics)
                             if shell.capturedSpace.isPersonal {
                                 NativeStoryRows(today: ledger.financialDay(referenceDate))
-                                NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
-                                    Text.shell("Trips and events")
-                                }
-                                .accessibilityIdentifier("native.analytics.trips")
+                                NativeTripsRootRow(today: ledger.financialDay(referenceDate))
                             }
                         } header: {
                             Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)

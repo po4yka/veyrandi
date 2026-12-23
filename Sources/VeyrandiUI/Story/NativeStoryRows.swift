@@ -18,6 +18,11 @@
             }
         }
 
+        private func elapsed(_ month: NativeStoryMonth) -> Double {
+            guard let today, NativeStoryMonth(containing: today) == month else { return 1 }
+            return Double(today.day) / Double(month.last.day)
+        }
+
         private func hasRecords(in month: NativeStoryMonth) -> Bool {
             do {
                 let period = try month.period
@@ -32,10 +37,12 @@
             NavigationLink(value: ShellRoute.analytics(.monthStory(year: month.year, month: month.month))) {
                 if let date = month.displayDate(in: .current) {
                     let name = Text(date, format: .dateTime.month(.wide))
-                    if key == "story" {
-                        Text("\(name) story", bundle: Bundle.veyrandiUI)
-                    } else {
-                        Text("\(name) so far", bundle: Bundle.veyrandiUI)
+                    NativeReportRow(
+                        title: key == "story"
+                            ? Text("\(name) story", bundle: Bundle.veyrandiUI)
+                            : Text("\(name) so far", bundle: Bundle.veyrandiUI)
+                    ) {
+                        NativeReportTimeMark(fraction: elapsed(month))
                     }
                 }
             }

@@ -147,7 +147,7 @@
         }
     }
 
-    private struct NativeOverviewSignedBar: View {
+    struct NativeOverviewSignedBar: View {
         let value: Double
         let scale: OverviewSignedScale
         let color: Color

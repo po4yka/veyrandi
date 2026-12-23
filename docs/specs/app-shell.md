@@ -1,6 +1,12 @@
 ---
 paths:
   - Sources/VeyrandiUI/Shell
+  - Sources/VeyrandiUI/Analytics/NativeAnalyticsComparisonPage.swift
+  - Sources/VeyrandiUI/Analytics/NativeChangeBridgeMark.swift
+  - Sources/VeyrandiUI/ReportMarks/NativeReportMarks.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsList.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeTripYearLine.swift
+  - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Chrome
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
@@ -1822,6 +1828,46 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 - **WHEN** the person opens a payment, returns to Upcoming, and hides amounts
 - **THEN** the lead and rows replace names with numbered labels and omit amounts and direction
 - **AND** Back returns to the Planning root
+
+### Requirement: Compare periods and report rows
+
+The Compare periods page SHALL show the change from the first period to the second as a bridge: a level line for the first total, one floating step for each category change in its category color, and a level line with a bead for the second total. The bridge SHALL fold the changes after the fifth into one neutral step when there are more than six, and its last level SHALL agree with the second total. When the week and the month both have a comparison, one control SHALL select the period. A new selection SHALL fold the old steps and walk the bead along the new steps one time. With Reduce Motion the page SHALL change with a fade.
+
+Each category row SHALL show the category icon, the two amounts, the signed change and a signed bar on one scale, and SHALL open the records of the two periods.
+
+The Reports rows on the Analytics root SHALL show a mark of their own data: income and spending for Cash flow, the category shares for Categories, the largest places for Places, and the part of the month or of the trip that has passed for the stories and for Trips and events. Marks of amounts SHALL be absent when amounts are hidden.
+
+#### Scenario: Week and month
+- **WHEN** a person opens Compare periods and selects Month
+- **THEN** the two totals, the bridge and the category rows show this month against the same days of the last month
+
+#### Scenario: More than six changed categories
+- **WHEN** seven categories changed between the two weeks
+- **THEN** the bridge has five category steps and one neutral step, and the list has all seven rows
+
+#### Scenario: Pay change in the life-time unit
+- **WHEN** the life-time unit is on, the pay changed between the weeks, and a category has the same money but other hours
+- **THEN** a neutral step holds the hours of that category, and the bridge ends on the second total
+
+#### Scenario: Compare periods from the Week range
+- **WHEN** the Analytics range is a week
+- **THEN** the page shows the week comparison only and offers no Month choice
+
+#### Scenario: Closed trip with incomplete costs
+- **WHEN** a closed trip has a linked record with no exchange rate, or a linked record that is excluded from reports
+- **THEN** its row on Trips and events says that the costs are incomplete, or that records are not counted
+
+#### Scenario: Hidden comparison
+- **WHEN** amounts are hidden
+- **THEN** the page shows no total, no bridge and no category row
+
+### Requirement: Trips and events list
+
+The Trips and events page SHALL start with a line of twelve months, from five months before the current month, with an arc over the days of each trip and a head at today. The line SHALL be a thread mark: solid to today and dashed after it, and the head SHALL be on the arc of a trip in progress. Each open trip SHALL show as its ticket card, and each closed trip SHALL show as a row with its dates and its cost. The arc of a new trip SHALL draw from its first day after its form closes; with Reduce Motion the new line fades in. The opening of the page SHALL NOT move the line.
+
+#### Scenario: No trips
+- **WHEN** the book has no trip
+- **THEN** the page shows the twelve months, says that there are no trips or events, and offers New trip or event
 
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.

@@ -79,10 +79,22 @@ struct NativeOverviewMonthChangeTests {
             start: FinancialDate(year: 2026, month: 8, day: 1), end: FinancialDate(year: 2026, month: 8, day: 31))
         let month = try #require(try snapshot(fixture, read: read, period: august).month)
         #expect(month.closed)
+        #expect(month.comparesMonths)
         #expect(month.period == august)
         #expect(month.comparisonPeriod.end == (try FinancialDate(year: 2026, month: 7, day: 31)))
         #expect(month.previousTotal?.value == ExactRational(try ExactDecimal("20")))
         #expect(month.total?.value == ExactRational.zero)
+    }
+
+    @Test func aWeekDoesNotCompareMonths() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(expenses: ["20"])
+        let day = { try FinancialDate(year: 2026, month: 8, day: $0) }
+        for first in [1, 10] {
+            let week = try FinancialDateRange(start: day(first), end: day(first + 6))
+            let month = try #require(try snapshot(fixture, read: read, period: week).month)
+            #expect(!month.comparesMonths)
+        }
     }
 
     @Test func aFutureMonthHasNoComparison() throws {
