@@ -12,7 +12,13 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativePalette) private var palette
         @State private var editing = false
+        @State private var adding = false
+        @State private var shares: [NativeAllocationShare] = []
+        @State private var selection: EntityID<Asset>?
 
         private var query: NativeOverviewQuery? {
             let day = ledger.instant(referenceDate)
@@ -34,43 +40,93 @@
             let review = query.flatMap { query in
                 ledger.financialRead.flatMap { NativePortfolioReview.value($0, query: query) }
             }
+            let lines = (hidden ? review?.lines : review?.ranked) ?? []
             LumenList {
-                if let review, !review.lines.isEmpty {
+                if let review, !lines.isEmpty {
                     Section {
-                        LabeledContent {
-                            OverviewAmount(money: review.total, estimated: review.isEstimated)
-                        } label: {
-                            Text.shell("Portfolio value")
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier("native.portfolio.total")
+                        lead(review)
                         stateText(review)
-                    }
-                    Section {
-                        ForEach(review.lines, id: \.asset) { line in row(line, estimated: review.isEstimated) }
-                    }
-                    if !hidden {
-                        Section {
+                        if !hidden {
                             Button {
                                 editing = true
                             } label: {
                                 Text.shell("Allocation targets")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.portfolio.targets")
                         }
                     }
+                    Section {
+                        ForEach(Array(lines.enumerated()), id: \.element.asset) { rank, line in
+                            Button {
+                                selection = selection == line.asset ? nil : line.asset
+                            } label: {
+                                row(line, rank: rank, estimated: review.isEstimated)
+                            }
+                            .buttonStyle(.plain).disabled(hidden)
+                            .accessibilityAddTraits(selection == line.asset ? .isSelected : [])
+                            .accessibilityIdentifier("native.portfolio.row.\(line.asset.rawValue.uuidString)")
+                        }
+                    }
                 } else {
-                    Text.shell("Add a holding to compare it with a target.")
-                        .accessibilityIdentifier("native.portfolio.empty")
+                    empty
                 }
             }
             .navigationTitle(Text.shell("Portfolio review")).toolbarTitleDisplayMode(.inline)
             .accessibilityIdentifier("native.portfolio")
+            .onChange(of: lines, initial: true) { if !editing { show(lines) } }
+            .onChange(of: editing) { if !editing { show(lines) } }
             .sheet(isPresented: $editing) {
                 if let review, let query {
                     NativePortfolioTargetsForm(lines: review.lines, locale: locale, query: query)
                 }
             }
+            .sheet(isPresented: $adding) {
+                if let read = ledger.financialRead, let cutoff = ledger.financialDay(referenceDate) {
+                    NativeInvestmentForm(
+                        input: .init(
+                            spaceID: read.basis.spaceID, cutoff: cutoff, currency: currency?.value?.reportingCurrency,
+                            unitName: Localizer(locale: locale)("units")),
+                        locale: locale)
+                }
+            }
+        }
+
+        private func lead(_ review: NativePortfolioReview) -> some View {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("Portfolio value").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                    LumenMoneyText(
+                        money: review.total, currency: query?.reportingCurrency, size: .hero,
+                        estimated: review.isEstimated)
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.portfolio.total")
+                if !hidden, shares.contains(where: { $0.current != nil || $0.target != nil }) {
+                    NativeAllocationBands(shares: shares, selection: $selection)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+
+        private var empty: some View {
+            ContentUnavailableView {
+                Text.shell("Add a holding to compare it with a target.").font(Font.allo(.body))
+            } actions: {
+                Button {
+                    adding = true
+                } label: {
+                    Text.shell("New investment holding")
+                }
+                .buttonStyle(.actionCapsule).disabled(ledger.financialRead == nil).nativeWriteControl()
+            }
+            .lumenOpenRows()
+            .accessibilityElement(children: .contain).accessibilityIdentifier("native.portfolio.empty")
+        }
+
+        private func show(_ lines: [NativePortfolioReview.Line]) {
+            let next = lines.map(NativeAllocationShare.init)
+            withAnimation(reduceMotion || shares.isEmpty ? nil : Motion.lumen) { shares = next }
+            if !next.contains(where: { $0.id == selection }) { selection = nil }
         }
 
         @ViewBuilder private func stateText(_ review: NativePortfolioReview) -> some View {
@@ -91,39 +147,59 @@
             }
         }
 
-        private func row(_ line: NativePortfolioReview.Line, estimated: Bool) -> some View {
-            VStack(alignment: .leading, spacing: 6) {
-                NativePositionRow(
-                    name: NativeNameMask.name(line.name, hidden: hidden), amount: line.value,
-                    isEstimated: estimated)
+        private func row(_ line: NativePortfolioReview.Line, rank: Int, estimated: Bool) -> some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            return HStack(alignment: .firstTextBaseline, spacing: 12) {
                 if !hidden {
-                    weight("Current", line.currentWeight.map { NativePortfolioText.percent($0, locale: locale) })
-                    weight("Target", line.target.map { NativePortfolioText.percent($0, locale: locale) })
-                    if let adjustment = line.adjustment {
-                        LabeledContent {
-                            OverviewAmount(money: adjustment, signed: true, estimated: true)
-                        } label: {
-                            Text.shell("Adjustment")
+                    RoundedRectangle(cornerRadius: Lumen.barRadius, style: .continuous)
+                        .fill(OverviewColors(palette: palette).ink.opacity(NativeAllocationShare.strength(rank)))
+                        .frame(width: 12, height: 12).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    layout {
+                        Text(verbatim: NativeNameMask.name(line.name, hidden: hidden))
+                            .fontWeight(selection == line.asset ? .medium : .regular)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        OverviewAmount(money: line.value, estimated: estimated)
+                    }
+                    if !hidden {
+                        layout {
+                            weights(line).frame(maxWidth: .infinity, alignment: .leading)
+                            if let adjustment = line.adjustment, !adjustment.isZero {
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text.shell("Adjustment")
+                                    OverviewAmount(money: adjustment, signed: true, estimated: true)
+                                }
+                            }
                         }
-                        .font(Font.allo(.subheadline))
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
             }
+            .contentShape(.rect)
             .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("native.portfolio.row.\(line.asset.rawValue.uuidString)")
         }
 
-        private func weight(_ key: LocalizedStringKey, _ value: String?) -> some View {
-            LabeledContent {
-                if let value {
-                    Text(verbatim: value).monospacedDigit()
-                } else {
-                    Text(verbatim: "—").accessibilityLabel(Text.shell("Unavailable"))
-                }
-            } label: {
-                Text.shell(key)
+        private func weights(_ line: NativePortfolioReview.Line) -> some View {
+            let text = Localizer(locale: locale)
+            let current = line.currentWeight.map { NativePortfolioText.percent($0, locale: locale) }
+            let target = line.target.map { NativePortfolioText.percent($0, locale: locale) }
+            return HStack(spacing: 4) {
+                Text(verbatim: current ?? "—")
+                Image(systemName: "arrow.forward").imageScale(.small)
+                Text(verbatim: target ?? "—")
             }
-            .font(Font.allo(.subheadline))
+            .monospacedDigit()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Text(
+                    verbatim: [
+                        text("Current"), current ?? text("Unavailable"), text("Target"),
+                        target ?? text("Unavailable"),
+                    ].joined(separator: " ")))
         }
     }
 
