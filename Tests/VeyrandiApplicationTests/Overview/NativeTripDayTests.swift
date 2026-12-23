@@ -101,4 +101,121 @@ struct NativeTripDayTests {
         #expect(converted.day == (try day("75.00", later: "100.00")))
         #expect(converted.isEstimated)
     }
+
+    func compare(
+        _ rows: [NativePurchaseFixture.Row], budget: String = "300.00", on day: Int = 26, even: Set<Int> = []
+    ) throws -> (projection: NativeOverviewTripProjection, ids: [UUID]) {
+        let (book, events) = try fixture.book(rows)
+        let ids = events.map(\.rawValue)
+        let trip = try trip(budget, links: Set(ids)).with(evenExpenseIDs: Set(even.map { ids[$0] }))
+        return (
+            try NativeOverviewTripProjection.calculate(
+                trip: trip, read: try fixture.entry.read(book), today: try fixture.day(9, day)), ids
+        )
+    }
+
+    @Test("A large expense compares today only with an even part for each day left")
+    func largeExpense() throws {
+        let rows = [NativePurchaseFixture.Row(amount: "160.00", day: try fixture.day(9, 26))]
+        let (open, ids) = try compare(rows)
+        let expense = try #require(open.largeExpenses.first)
+        #expect(open.largeExpenses.count == 1)
+        #expect(expense.id == ids[0])
+        #expect(expense.amount == (try fixture.money("160.00")))
+        #expect(!expense.isEven)
+        #expect(expense.before == (try day("100.00", later: "100.00")))
+        #expect(expense.todayOnly == (try day("0.00", over: "60.00", later: "70.00")))
+        #expect(expense.evenly == (try day("46.67", later: "46.67")))
+        #expect(open.day == expense.todayOnly)
+
+        let even = try compare(rows, even: [0]).projection
+        #expect(even.day == expense.evenly)
+        #expect(even.spent == open.spent)
+        #expect(even.largeExpenses.first?.isEven == true)
+        #expect(even.largeExpenses.first?.before == expense.before)
+        #expect(even.largeExpenses.first?.todayOnly == expense.todayOnly)
+        #expect(try compare(rows, on: 27, even: [0]).projection.day == compare(rows, on: 27).projection.day)
+    }
+
+    @Test("Other records of today use the even amount in full")
+    func recordsAfterAnEvenChoice() throws {
+        let rows = [
+            NativePurchaseFixture.Row(amount: "160.00", day: try fixture.day(9, 26)),
+            .init(amount: "10.00", day: try fixture.day(9, 26)),
+        ]
+        #expect(try compare(rows, even: [0]).projection.day == day("36.67", later: "46.67"))
+        #expect(try compare(rows).projection.day == day("0.00", over: "70.00", later: "65.00"))
+    }
+
+    @Test("Two large expenses keep separate choices")
+    func twoLargeExpenses() throws {
+        let rows = [
+            NativePurchaseFixture.Row(amount: "120.00", day: try fixture.day(9, 26)),
+            .init(amount: "90.00", day: try fixture.day(9, 26)),
+        ]
+        #expect(try compare(rows).projection.largeExpenses.map(\.amount) == [fixture.money("120.00")])
+        let even = try compare(rows, even: [0]).projection
+        #expect(even.day == (try day("0.00", over: "30.00", later: "45.00")))
+        #expect(even.largeExpenses.map(\.isEven) == [true, false])
+        #expect(try compare(rows, even: [0, 1]).projection.day == day("30.00", later: "30.00"))
+    }
+
+    @Test("The comparison stays when other records use up today")
+    func otherRecordsUseUpToday() throws {
+        let rows = [
+            NativePurchaseFixture.Row(amount: "160.00", day: try fixture.day(9, 26)),
+            .init(amount: "50.00", day: try fixture.day(9, 26)),
+        ]
+        let expense = try #require(try compare(rows).projection.largeExpenses.first)
+        #expect(expense.todayOnly == (try day("0.00", over: "110.00", later: "45.00")))
+        #expect(expense.evenly == (try day("0.00", over: "3.33", later: "45.00")))
+    }
+
+    @Test("A refund of today lowers its own expense before the choice")
+    func refundOfALargeExpense() throws {
+        let (book, events) = try fixture.book([.init(amount: "160.00", day: try fixture.day(9, 26))])
+        let purchase = try #require(book.events.first { $0.id == events[0] })
+        for (amount, left) in [("160.00", "100.00"), ("40.00", "60.00")] {
+            let prepared = try NativePurchaseRefund.prepare(
+                of: purchase, amount: fixture.money(amount), on: fixture.day(9, 26),
+                read: fixture.entry.read(book), stamp: (fixture.entry.device, fixture.entry.instant))
+            let refunded = try book.applying(prepared, at: fixture.entry.instant).book
+            let ids = Set(refunded.events.map(\.id.rawValue))
+            let trip = try trip(links: ids).with(evenExpenseIDs: [purchase.id.rawValue])
+            let projection = try NativeOverviewTripProjection.calculate(
+                trip: trip, read: try fixture.entry.read(refunded), today: try fixture.day(9, 26))
+            #expect(projection.day == (try day(left, later: left)))
+            #expect(projection.largeExpenses.count == (amount == "40.00" ? 1 : 0))
+        }
+    }
+
+    @Test("A stored choice has no effect when its expense is above the amount left")
+    func evenExpenseAboveTheBudget() throws {
+        let rows = [NativePurchaseFixture.Row(amount: "320.00", day: try fixture.day(9, 26))]
+        #expect(try compare(rows, even: [0]).projection.day == day("0.00", over: "220.00", later: "0.00"))
+    }
+
+    @Test("No comparison for an expense inside the amount, on the last day, or above the amount left")
+    func noComparison() throws {
+        let inside = [NativePurchaseFixture.Row(amount: "100.00", day: try fixture.day(9, 26))]
+        #expect(try compare(inside).projection.largeExpenses.isEmpty)
+        let last = [NativePurchaseFixture.Row(amount: "250.00", day: try fixture.day(9, 28))]
+        #expect(try compare(last, budget: "200.00", on: 28).projection.largeExpenses.isEmpty)
+        let above = [NativePurchaseFixture.Row(amount: "320.00", day: try fixture.day(9, 26))]
+        #expect(try compare(above).projection.largeExpenses.isEmpty)
+    }
+
+    @Test("The choice goes with its record")
+    func storedChoice() throws {
+        let (first, second) = (UUID(), UUID())
+        let chosen = try #require(try trip(links: [first, second]).countingIfAvailable(first, evenly: true))
+        #expect(chosen.evenExpenseIDs == [first])
+        #expect(try chosen.with(isClosed: true).evenExpenseIDs == [first])
+        #expect(try chosen.with(linkedEventIDs: [second]).evenExpenseIDs.isEmpty)
+        #expect(chosen.countingIfAvailable(first, evenly: false)?.evenExpenseIDs.isEmpty == true)
+        #expect(chosen.countingIfAvailable(UUID(), evenly: true)?.evenExpenseIDs == [first])
+        #expect(throws: DomainValidationError.self) {
+            _ = try NativeOverviewTrip(definition: chosen.definition, evenExpenseIDs: [first])
+        }
+    }
 }
