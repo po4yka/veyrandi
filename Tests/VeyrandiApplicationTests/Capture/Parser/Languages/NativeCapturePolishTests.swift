@@ -2,11 +2,14 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-private func parsed(_ text: String) throws -> NativeCaptureItem {
-    let input = try NativeCaptureInput(
+private func input(_ text: String) throws -> NativeCaptureInput {
+    try NativeCaptureInput(
         source: .text, text: text, today: FinancialDate(year: 2026, month: 9, day: 24), localeIdentifier: "pl_PL",
         categoryNames: [])
-    return try #require(NativeCaptureParser.parse(input).items.first)
+}
+
+private func parsed(_ text: String) throws -> NativeCaptureItem {
+    try #require(NativeCaptureParser.parse(input(text)).items.first)
 }
 
 struct NativeCapturePolishTests {
@@ -38,7 +41,7 @@ struct NativeCapturePolishTests {
 
     @Test func polishAmountsThatAreNotGuessed() throws {
         #expect(try parsed("szynka 12,50 zł 50 gr").amount == nil)
-        #expect(try parsed("dom 2 mln pięćset tysięcy zł").amount == nil)
+        #expect(NativeCaptureParser.parse(try input("dom 2 mln pięćset tysięcy zł")).items.isEmpty)
         #expect(try parsed("hotel 100 dolarów").currencyCode == "USD")
         #expect(try parsed("przychodnia 150 zł").kind == .expense)
     }
