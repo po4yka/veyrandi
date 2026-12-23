@@ -4,7 +4,8 @@ import VeyrandiCore
 extension NativeConversationAmountCheck {
     func containsAmount(_ text: Substring) -> Bool {
         let plain = Substring(
-            String(text).replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression))
+            String(text).precomposedStringWithCanonicalMapping
+                .replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression))
         if plain.contains("}") || containsUncountedNumber(plain) || containsAmountPhrase(plain) { return true }
         if plain.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
         let words = plain.split(whereSeparator: { !$0.isLetter })

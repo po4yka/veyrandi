@@ -19,7 +19,11 @@ struct NativeImportVietnameseTests {
             #expect(
                 try NativeImportValues.amount(text, decimalSeparator: ",") == (try ExactDecimal("-45000")), "\(text)")
         }
+        for text in ["45.000 ₫", "45.000đ", "45.000 Đ", "45.000 VND", "45.000 VNĐ"] {
+            #expect(!NativeImportValues.marksFit(text, currency: try Currency(code: "USD")), "\(text)")
+            #expect(NativeImportValues.marksFit(text, currency: try Currency(code: "VND")), "\(text)")
+        }
         #expect(NativeImportValues.dateFormats(for: ["24/09/2026 10:15:00"]) == ["dd/MM/yyyy HH:mm:ss"])
-        #expect(NativeImportValues.dateFormats(for: ["24-09-2026"]) == ["dd-MM-yyyy"])
+        #expect(NativeImportValues.dateFormats(for: ["24-09-2026"]).contains("dd/MM/yyyy"))
     }
 }

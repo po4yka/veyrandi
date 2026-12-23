@@ -25,6 +25,8 @@ extension NativeCaptureParser {
         ("円", "JPY"), ("ドル", "USD"), ("ユーロ", "EUR"), ("ポンド", "GBP"), ("ウォン", "KRW"),
     ]
 
+    private static let vietnameseCurrencies: [(word: String, code: String)] = [("đô la", "USD"), ("đô Mỹ", "USD")]
+
     private static let currencyWords: [String: Set<String>] = [
         "EUR": ["eur", "euro", "euros", "евро", "avro"],
         "USD": [
@@ -118,7 +120,8 @@ extension NativeCaptureParser {
     ) -> (end: String.Index, code: String)? {
         let tail = text[start...]
         func end(_ word: String) -> String.Index { text.index(start, offsetBy: word.count) }
-        if let named = (chineseCurrencies + japaneseCurrencies).first(where: { tail.hasPrefix($0.word) }) {
+        let written = chineseCurrencies + japaneseCurrencies + vietnameseCurrencies
+        if let named = written.first(where: { tail.hasPrefix($0.word) }) {
             return (end(named.word), named.code)
         }
         guard let word = ["块钱", "塊錢", "元", "圓", "块", "塊"].first(where: { tail.hasPrefix($0) }) else { return nil }

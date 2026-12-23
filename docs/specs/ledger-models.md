@@ -156,7 +156,7 @@ A draft SHALL be complete only when its purpose, account unit, dates and a posit
 - **THEN** construction fails with an invalid value error
 
 ### Requirement: Valid import mapping
-An import mapping SHALL name a supported date format, a decimal separator, and columns for typed fields that include date and amount. Column names SHALL be non-blank after trimming and unique across fields. The supported date formats SHALL be year-month-day with hyphens, day.month.year, day/month/year, month/day/year and year/month/day with slashes, year.month.day, either year-first form with a time, day/month/year with slashes and a time, day-month-year with hyphens, and 年月日.
+An import mapping SHALL name a supported date format, a decimal separator, and columns for typed fields that include date and amount. Column names SHALL be non-blank after trimming and unique across fields. The supported date formats SHALL be year-month-day with hyphens, day.month.year, day/month/year, month/day/year and year/month/day with slashes, year.month.day, either year-first form with a time, day/month/year with slashes and a time, and 年月日.
 
 #### Scenario: Mapping without an amount column
 - **WHEN** a mapping lists only a date column, a blank column name, two fields on one column, or the date format "yyyy-MM-dd HH:mm"

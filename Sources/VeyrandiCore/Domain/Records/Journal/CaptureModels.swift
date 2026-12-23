@@ -89,7 +89,7 @@ public struct ImportMapping: Hashable, Sendable {
     public let fieldColumns: [ImportField: String]
     public static let dateFormats: [String] = [
         "yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd", "yyyy.MM.dd", "yyyy-MM-dd HH:mm:ss",
-        "yyyy/MM/dd HH:mm:ss", "yyyy年M月d日", "dd/MM/yyyy HH:mm:ss", "dd-MM-yyyy",
+        "yyyy/MM/dd HH:mm:ss", "yyyy年M月d日", "dd/MM/yyyy HH:mm:ss",
     ]
     public init(
         dateFormat: String, decimalSeparator: String, expenseSign: ImportExpenseSign,
