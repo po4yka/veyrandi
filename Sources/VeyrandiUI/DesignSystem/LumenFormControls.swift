@@ -77,19 +77,15 @@
         @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-            let picker = Picker(selection: $selection) {
-                content
-            } label: {
-                label
-            }
             if textSize.isAccessibilitySize {
                 Group(subviews: content) { options in
                     if let value = options.first(where: {
                         $0.containerValues.tag(for: Selection.self) == selection
                     }) {
                         VStack(alignment: .leading, spacing: 4) {
-                            label.accessibilityRepresentation { EmptyView() }
-                            menu(options, value: value)
+                            label.fixedSize(horizontal: false, vertical: true)
+                                .accessibilityRepresentation { EmptyView() }
+                            menu(whole(value))
                         }
                     } else {
                         picker
@@ -100,34 +96,43 @@
             }
         }
 
-        private func menu(_ options: SubviewsCollection, value: Subview) -> some View {
-            Menu {
-                ForEach(options) { option in
-                    let tag = option.containerValues.tag(for: Selection.self)
-                    Toggle(
-                        isOn: Binding {
-                            tag == selection
-                        } set: { _ in
-                            if let tag { selection = tag }
-                        }
-                    ) {
-                        option
-                    }
-                }
+        private var picker: some View {
+            Picker(selection: $selection) {
+                content
             } label: {
-                HStack(spacing: 8) {
-                    value
-                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                }
-                .multilineTextAlignment(.leading)
-                .contentShape(Rectangle())
-                .accessibilityHidden(true)
-            }
-            .accessibilityLabel { _ in
                 label
-                value
             }
-            .accessibilityActivationPoint(.center)
+        }
+
+        private func whole(_ value: Subview) -> some View {
+            value.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }
+
+        private func menu(_ value: some View) -> some View {
+            HStack(spacing: 8) {
+                value
+                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+            }
+            .padding(.trailing, 12)
+            .hidden()
+            .accessibilityRepresentation { EmptyView() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay {
+                GeometryReader { row in
+                    Picker(selection: $selection) {
+                        content
+                    } label: {
+                        label
+                    } currentValueLabel: {
+                        HStack { value }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .frame(minHeight: row.size.height)
+                    .accessibilityActivationPoint(.center)
+                }
+                .padding(.leading, -11)
+            }
         }
     }
 

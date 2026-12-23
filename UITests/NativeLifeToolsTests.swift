@@ -206,7 +206,7 @@ final class NativeLifeToolsTests: XCTestCase {
             .firstMatch
         lifeReveal(slot, in: app)
         lifeTap(slot, in: app)
-        let rows = ["Не отмечено", "Воздержались", "Потрачено"].map { app.buttons[$0].firstMatch }
+        let rows = ["Не отмечено", "Воздержались", "Употреблено"].map { app.buttons[$0].firstMatch }
         XCTAssertTrue(rows[0].waitForExistence(timeout: shellTimeout))
         lifeRetain("Habit outcome at the largest text size", in: app)
         for (above, below) in zip(rows, rows.dropFirst()) {
