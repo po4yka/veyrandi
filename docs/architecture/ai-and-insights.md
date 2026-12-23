@@ -75,7 +75,7 @@ applies to budget allocation, assisted capture and planning suggestions.
 ## Provider readiness and isolation
 
 Integrations adapts provider-native messages, streams, tools and errors into
-Application results without hiding differences. The app supports EN and RU; each route still needs
+Application results without hiding differences. The app supports the languages of F-083; each route still needs
 separate language and regional eligibility evidence for EU, US, RF and Georgia.
 Preserve readiness, supported language/input, model permission, context capacity, structured-output capability,
 completion, refusal, usage and uncertain remote outcome. Model discovery is not

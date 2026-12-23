@@ -172,7 +172,7 @@
             .navigationTitle(Text(verbatim: review?.name ?? ""))
             .toolbarTitleDisplayMode(.inline)
             .task {
-                let language: NativeAnalysisLanguage = locale.language.languageCode == .russian ? .russian : .english
+                let language = AppLanguage(matching: locale)
                 await analysis?.load(spaceID: ledger.spaceID, language: analysis?.language ?? language)
             }
             .confirmationDialog(

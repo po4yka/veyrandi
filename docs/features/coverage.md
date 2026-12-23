@@ -1,7 +1,7 @@
 # Functional coverage map
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, the languages of F-083 and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The

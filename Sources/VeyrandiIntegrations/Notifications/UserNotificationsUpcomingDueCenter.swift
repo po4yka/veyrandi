@@ -49,7 +49,6 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
             return
         }
         fired.setPermitted(at: now)
-        let language = NativeUpcomingDueNotificationCodec.language(locale)
         var times = recorded
         let planned = NativeUpcomingDueNotificationCodec.schedule(
             reminders, fired: recorded, timeZone: timeZone, now: now)
@@ -62,7 +61,7 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
         for (reminder, fire) in kept {
             try Task.checkCancellation()
             let id = NativeUpcomingDueNotificationCodec.identifier(reminder, namespace: namespace)
-            let next = request(id, reminder: reminder, fire: fire, locale: locale, language: language)
+            let next = request(id, reminder: reminder, fire: fire, locale: locale)
             let isNew = existing[id] == nil
             let displaced = isNew && count >= limit ? obsolete.popLast().flatMap { existing[$0] } : nil
             try await Self.install(next, displacing: displaced)
@@ -106,14 +105,14 @@ public actor UserNotificationsUpcomingDueCenter: NativeUpcomingDueCenter {
 
     private func request(
         _ id: String, reminder: SystemSurfaceDueReminder, fire: NativeUpcomingDueNotificationCodec.Fire,
-        locale: Locale, language: AppLanguage
+        locale: Locale
     ) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         let disclosure: SystemSurfaceDueReminder.Disclosure =
             reminder.disclosure == .monthlyReview
             ? .monthlyReview : .generic
         content.title = NativeUpcomingDueNotificationCodec.title(
-            disclosure, language: language, leadDays: fire.leadDays)
+            disclosure, locale: locale, leadDays: fire.leadDays)
         content.body = NativeUpcomingDueNotificationCodec.body(
             disclosure, locale: locale, leadDays: fire.leadDays)
         content.sound = .default

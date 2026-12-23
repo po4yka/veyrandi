@@ -36,15 +36,10 @@ enum NativeDailyLoggingNotificationCodec {
     }
 
     static func title(_ language: AppLanguage) -> String {
-        switch language {
-        case .english: "Daily logging"
-        case .russian: "Ежедневное напоминание"
-        }
+        NativeNotificationText(locale: language.locale)("Daily logging")
     }
+
     static func body(_ language: AppLanguage) -> String {
-        switch language {
-        case .english: "Open Veyrandi to review today's records."
-        case .russian: "Откройте Veyrandi, чтобы проверить сегодняшние записи."
-        }
+        NativeNotificationText(locale: language.locale)("Open Veyrandi to review today's records.")
     }
 }

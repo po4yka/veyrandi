@@ -58,7 +58,7 @@ selected account and model before any user-facing retention claim.
    question. Implement the permission snapshot, exact aggregate, evidence links,
    ordinary report alternative, and output validation. Use synthetic finance
    data for checks before adding a provider.
-2. **Apple on-device path.** Check EN/RU language support and hardware. Add
+2. **Apple on-device path.** Check the support for each language of F-083 and hardware. Add
    runtime readiness, bounded sessions, structured output, read-only tools,
    cancellation, and supported OS/model checks. Validate on an eligible device;
    a Simulator build cannot prove model generation.

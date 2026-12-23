@@ -55,7 +55,7 @@ struct NativeInterfaceSessionTests {
         await session.load()
         #expect(await session.apply(language: .russian, regionCode: "EU") == false)
         #expect(await store.requests == 0)
-        #expect(session.value?.language == .system)
+        #expect(session.value?.language == nil)
         #expect(session.failed)
     }
 }

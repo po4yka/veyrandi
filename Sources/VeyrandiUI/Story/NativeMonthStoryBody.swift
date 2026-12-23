@@ -271,7 +271,9 @@
                 kind: kind, name: top.name ?? localizer("No category"), glyph: top.icon?.rawValue)
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
-                    let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
+                    let share = Text(
+                        verbatim: OverviewPresentation.percentage(Decimal(percent), locale: locale, digits: 0...0)
+                    ).foregroundStyle(Color.primary)
                     let amount = span(top.amount, estimated: top.isEstimated, time: inTime ? categoryTime(top) : nil)
                     return Text(
                         "\(share) of the spending went to \(chipText): \(amount).",

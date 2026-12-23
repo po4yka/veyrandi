@@ -1,5 +1,6 @@
 public import Observation
 public import VeyrandiApplication
+public import VeyrandiCore
 
 @MainActor
 @Observable
@@ -9,7 +10,7 @@ public final class NativeInterfaceSession {
     public private(set) var isSaving = false
     public private(set) var failed = false
     private let store: any NativeInterfaceStore
-    private var refused: (language: NativeInterfaceLanguage, regionCode: String?, weekStart: NativeWeekStart?)?
+    private var refused: (language: AppLanguage?, regionCode: String?, weekStart: NativeWeekStart?)?
 
     public init(store: any NativeInterfaceStore) { self.store = store }
     public var hasLoaded: Bool { value != nil }
@@ -29,7 +30,7 @@ public final class NativeInterfaceSession {
 
     @discardableResult
     public func apply(
-        language: NativeInterfaceLanguage, regionCode: String?, weekStart: NativeWeekStart? = nil
+        language: AppLanguage?, regionCode: String?, weekStart: NativeWeekStart? = nil
     ) async -> Bool {
         guard let current = value, !isLoading, !isSaving else { return false }
         isSaving = true

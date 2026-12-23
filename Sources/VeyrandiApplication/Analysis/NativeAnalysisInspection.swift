@@ -117,7 +117,7 @@ public struct NativeAnalysisApproval: Hashable, Sendable {
     private let period: NativeSpendingRequest.Period
     private let currency: Currency?
     private let domains: Set<NativeConversationDomain>
-    private let language: NativeAnalysisLanguage
+    private let language: AppLanguage
     private let priceDate: Date?
 
     public init?(_ prepared: NativeAnalysisPrepared, pricing: NativeAIPricing?) {
