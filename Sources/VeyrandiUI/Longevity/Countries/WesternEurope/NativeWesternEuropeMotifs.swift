@@ -81,22 +81,6 @@
             return copy
         }
 
-        func westernEuropeBoxes(_ color: Color, _ frames: [CGRect]) {
-            for frame in frames { fill(Path(frame), with: .color(color)) }
-        }
-
-        func westernEuropeLegs(_ color: Color, _ places: [Double], from top: Double, width: Double, swing: Double) {
-            for (index, place) in places.enumerated() {
-                let turn = index % 2 == 0 ? swing : -swing, reach = -top
-                westernEuropeLine(
-                    color, width,
-                    [
-                        (place, top), (place + turn * reach * 0.2 + 0.4, top * 0.5),
-                        (place + turn * reach * 0.34, -width / 2 - max(0, turn) * 1.2),
-                    ])
-            }
-        }
-
         func westernEuropeShape(_ color: Color, _ points: [(Double, Double)]) {
             fill(.polygon(points), with: .color(color))
         }

@@ -76,16 +76,16 @@
                 layers: [NativeAndorraScene.valley, NativeAndorraScene.church, NativeAndorraScene.meadow],
                 movingLayer: 1, traveller: NativeAndorraScene.vulture),
             "IT": NativeCountryScene(
-                layers: [NativeItalyScene.lagoon, NativeItalyScene.square, NativeItalyScene.quay],
+                layers: [NativeItalyScene.salute, NativeItalyScene.piazza, NativeItalyScene.lagoon],
                 movingLayer: 2, traveller: NativeItalyScene.gondola),
             "SM": NativeCountryScene(
-                layers: [NativeSanMarinoScene.hills, NativeSanMarinoScene.titano, NativeSanMarinoScene.village],
-                movingLayer: 1, traveller: NativeSanMarinoScene.cable),
+                layers: [NativeSanMarinoScene.titano, NativeSanMarinoScene.guaita, NativeSanMarinoScene.town],
+                movingLayer: 2, traveller: NativeSanMarinoScene.cabin),
             "VA": NativeCountryScene(
-                layers: [NativeVaticanScene.dome, NativeVaticanScene.basilica, NativeVaticanScene.piazza],
-                movingLayer: 1, traveller: NativeVaticanScene.doves),
+                layers: [NativeVaticanScene.dome, NativeVaticanScene.facade, NativeVaticanScene.square],
+                movingLayer: 2, traveller: NativeVaticanScene.doves),
             "MT": NativeCountryScene(
-                layers: [NativeMaltaScene.church, NativeMaltaScene.bastion, NativeMaltaScene.harbour],
+                layers: [NativeMaltaScene.church, NativeMaltaScene.city, NativeMaltaScene.harbour],
                 movingLayer: 2, traveller: NativeMaltaScene.luzzu),
         ]
     }
