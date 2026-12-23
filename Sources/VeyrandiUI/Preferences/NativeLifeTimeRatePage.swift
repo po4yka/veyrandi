@@ -60,7 +60,7 @@
         var body: some View {
             ScrollViewReader { proxy in
                 LumenForm {
-                    Section { lead.lumenOpenRows().id("native.timeRate.lead") }
+                    Section { lead.lumenRowID("native.timeRate.lead").lumenOpenRows() }
                     if hidden {
                         if purchases != nil { Section { rateRow(nil) } }
                     } else if let rate {
@@ -68,7 +68,7 @@
                             NativeTimeExchangeFields(
                                 amount: $amount, minutes: $minutes, focus: $focus, exchange: exchange
                             )
-                            .id("native.timeRate.fields")
+                            .lumenRowID("native.timeRate.fields")
                             rateRow(rate)
                         }
                         if let costs, !costs.isEmpty {
@@ -100,17 +100,17 @@
             }
             .onChange(of: figures, initial: true) { load() }
             .onChange(of: ledger?.financialRead?.basis) { load() }
-            .onChange(of: spool) { if !covered { wind() } }
+            .onChange(of: spool) { wind() }
+            .onChange(of: covered) { wind() }
             .onChange(of: amount) { if !amount.isEmpty { minutes = "" } }
             .onChange(of: minutes) { if !minutes.isEmpty { amount = "" } }
             .onDisappear { covered = true }
-            .onAppear { covered = false }
-            .task(id: covered) {
-                guard !covered, loaded, drawn != spool else { return }
+            .task {
+                guard covered else { return }
                 if !reduceMotion {
                     do { try await Task.sleep(for: Motion.medium) } catch { return }
                 }
-                wind()
+                covered = false
             }
         }
 
@@ -130,7 +130,7 @@
         }
 
         private func wind() {
-            guard !hidden else { return }
+            guard !hidden, !covered else { return }
             withAnimation(Motion.settle(reduceMotion ? Motion.reduced : Motion.lumenDuration)) { drawn = spool }
         }
 
@@ -179,7 +179,7 @@
                     } label: {
                         label(WorkSpoolGlyph(part: 1, day: true), Text(verbatim: text("\(days) work days")))
                     }
-                    .accessibilityIdentifier("native.timeRate.perDay")
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perDay")
                 }
                 if let minutes = NativeTimeExchange.minutesPerUnit(rate, locale: locale) {
                     LabeledContent {
@@ -189,7 +189,7 @@
                             WorkSpoolGlyph(part: 1 / max(OverviewChartGeometry.number(rate.perHour) ?? 1, 1e-6)),
                             Text(verbatim: text("Minutes for \(text.money(Money(.one, currency: rate.currency)))")))
                     }
-                    .accessibilityIdentifier("native.timeRate.perUnit")
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perUnit")
                 }
             }
         }

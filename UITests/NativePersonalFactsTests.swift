@@ -80,6 +80,23 @@ final class NativePersonalFactsTests: XCTestCase {
         XCTAssertEqual(exchange.label, latest, "A cost must replace the entered amount.")
     }
 
+    func testMoneyAndTimeShowsNoValueWhileAmountsAreHidden() {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-pay-rate", "20", "EUR",
+            ])
+        app.buttons["shell.toolbar.amounts"].firstMatch.tap()
+        openPersonalFacts(in: app)
+        app.shellElement("native.personalFacts.timeRate").tap()
+        let rate = app.shellElement("native.timeRate.perHour")
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout), "The hourly rate page must stay available.")
+        XCTAssertFalse(rate.label.contains("20"), rate.label)
+        for part in ["time", "amount", "minutes", "cost", "perDay", "perUnit"] {
+            XCTAssertFalse(app.shellElement("native.timeRate.\(part)").exists, "Hidden amounts must remove \(part).")
+        }
+        attach("Money and time with hidden amounts", app: app)
+    }
+
     private func openPersonalFacts(in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("privacy", in: app)
