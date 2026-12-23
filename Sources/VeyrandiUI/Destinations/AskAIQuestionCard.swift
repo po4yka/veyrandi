@@ -30,7 +30,9 @@ extension NativeAskAISuggestionText {
                 HStack(alignment: .lastTextBaseline, spacing: 12) {
                     Text(text)
                         .font(asked ? Font.allo(.body) : VeyrandiTypography.font(.summaryCard))
-                        .tracking(asked ? 0 : VeyrandiTypography.tracking(.summaryCard, scale: scale))
+                        .tracking(
+                            asked ? 0 : VeyrandiTypography.tracking(.summaryCard, scale: scale, locale: say.locale)
+                        )
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .contentTransition(.opacity)
