@@ -131,7 +131,7 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         app.swipeDown()
         app.swipeDown()
         let ownership = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value CONTAINS %@", "it was with you"), object: value)
+            predicate: NSPredicate(format: "value CONTAINS %@", "It was with you"), object: value)
         XCTAssertEqual(XCTWaiter.wait(for: [ownership], timeout: shellTimeout), .completed)
         let last = readout(app, contains: "Last day")
         lifeReveal(last, in: app)

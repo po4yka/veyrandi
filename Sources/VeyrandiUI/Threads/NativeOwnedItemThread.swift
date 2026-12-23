@@ -35,7 +35,7 @@
             _ thread: ThingThread, _ today: (shown: String, spoken: String)
         ) -> some View {
             let day = step.map { thread.day(at: ThingThread.place(of: $0)) }
-            let whole = time.ended ? text("\(time.days) days it was with you") : text("\(time.days) days with you")
+            let whole = time.ended ? text("It was with you for \(time.days) days") : text("\(time.days) days with you")
             let detail = day.map { text("Day \($0)") } ?? whole
             return ThreadReadout(
                 label: text("Work time a day"), figure: day.flatMap { figures.workTime(ofDay: $0, time) } ?? today,
