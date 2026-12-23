@@ -104,6 +104,18 @@ The capture rules and the bank file import SHALL read Traditional Chinese text w
 - **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
 - **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03
 
+### Requirement: Dutch input
+
+The capture rules SHALL read Dutch relative days, month names, dates with dashes, amounts with ",-", the multipliers duizend, mln and mld, and Dutch repeat, income, total and invoice words. The bank file import SHALL read the column, account type and repeat words of Dutch and Belgian bank files and dates in the form yyyyMMdd. A column "Af Bij" SHALL give the sign of the amount.
+
+#### Scenario: A Dutch sentence
+- **WHEN** a person enters "koffie € 12,50 eergisteren" in a Dutch locale
+- **THEN** the draft has the name "koffie", the amount 12.50 in EUR, and the date two days before today
+
+#### Scenario: A file with a column "Af Bij"
+- **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
+- **THEN** the row is an expense of 12.50
+
 ### Requirement: Document capture feedback
 
 Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.
@@ -153,7 +165,7 @@ Capture SHALL refuse the whole of a number with multiplier characters that it do
 - **THEN** capture makes no draft with an amount
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish and Dutch, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale

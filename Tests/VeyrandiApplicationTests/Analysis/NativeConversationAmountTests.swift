@@ -29,7 +29,9 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .thai: .init(refused: ["ใช้ไปยี่สิบ", "จ่ายเป็นบาท"], counted: "รายจ่ายเพิ่มขึ้นใน 3 วัน"),
     .polish: .init(refused: ["To było dwadzieścia.", "Zapłacono w złotych."], counted: "Wydatki rosły przez 3 dni."),
     .ukrainian: .init(refused: ["Це було двадцять.", "Сплачено в гривнях."], counted: "Витрати зростали 3 дні."),
-    .dutch: .init(refused: ["Het was twintig.", "Betaald in dollars."], counted: "De uitgaven stegen in 3 dagen."),
+    .dutch: .init(
+        refused: ["Het was twintig.", "Betaald in dollars.", "Het waren er vijfentwintig.", "Ongeveer tweehonderd."],
+        counted: "De uitgaven stegen in 3 dagen."),
 ]
 
 struct NativeConversationAmountTests {
@@ -182,7 +184,11 @@ struct NativeConversationAmountTests {
         (.korean, "이천의 주유비가 늘었어요."), (.korean, "백조의 호수 공연 티켓이 있어요."), (.korean, "오늘은 이만."),
         (.korean, "지출 구조를 확인하세요."), (.korean, "천만의 말씀이에요."), (.korean, "만일의 경우에 대비하세요."),
         (.english, "You booked a grand tour of the city."), (.turkish, "Add-on abonelikleri arttı."),
-        (.english, "Spending on food rose."), (.turkish, "Harcama önceki aya göre arttı."),
+        (.english, "Spending on food rose."), (.dutch, "Ten opzichte van vorige maand zijn de uitgaven gestegen."),
+        (.dutch, "Je gaf vooral binnen de categorie eten meer uit."),
+        (.dutch, "In onze analyse stegen de uitgaven."), (.dutch, "Dit zijn onontkoombare kosten."),
+        (.dutch, "De contributie steeg sinds maart."), (.english, "Spending on pond supplies rose."),
+        (.french, "Nul doute que les dépenses ont augmenté."), (.turkish, "Harcama önceki aya göre arttı."),
     ])
     func anOrdinaryWordIsNotAnAmount(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)
