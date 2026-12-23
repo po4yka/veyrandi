@@ -56,8 +56,9 @@
         }
 
         static func monthLabel(_ date: Date, locale: Locale) -> String {
+            let buddhist = locale.calendar.identifier == .buddhist
             let style = Date.FormatStyle(
-                locale: locale, calendar: Calendar(identifier: .gregorian), timeZone: .current)
+                locale: locale, calendar: Calendar(identifier: buddhist ? .buddhist : .gregorian), timeZone: .current)
             return date.formatted(style.year().month(.abbreviated))
         }
 
@@ -70,7 +71,9 @@
             guard let first = NativeFinancialDay.display(period.start),
                 let last = NativeFinancialDay.display(period.end)
             else { return Localizer(locale: locale)("Unavailable") }
-            return Date.IntervalFormatStyle(date: .abbreviated, time: .omitted, locale: locale).format(first..<last)
+            return Date.IntervalFormatStyle(
+                date: .abbreviated, time: .omitted, locale: locale, calendar: locale.calendar
+            ).format(first..<last)
         }
 
         static func scope(_ range: FinancialDateRange, currency: Currency, time: Bool, locale: Locale) -> String {

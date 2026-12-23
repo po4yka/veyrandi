@@ -9,6 +9,7 @@
         let day: FinancialDate
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
         @State private var date: Date?
         @State private var confirming = false
         @State private var failed = false
@@ -16,7 +17,8 @@
         var body: some View {
             Section {
                 if let archived = position.archivedOn, let shown = NativeFinancialDay.display(archived) {
-                    Text.shell("Archived on \(shown.formatted(.dateTime.day().month().year()))")
+                    let time = shown.formatted(.dateTime.shown(in: locale).day().month().year())
+                    Text.shell("Archived on \(time)")
                         .accessibilityIdentifier("native.noncash.archived")
                 } else if let first = position.firstDate.flatMap(NativeFinancialDay.display),
                     let last = NativeFinancialDay.display(day)

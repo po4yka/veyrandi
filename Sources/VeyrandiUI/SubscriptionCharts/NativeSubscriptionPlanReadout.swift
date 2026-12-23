@@ -25,24 +25,25 @@
         func charges(_ count: Int) -> String { localizer("\(count) charges") }
 
         func monthName(_ start: FinancialDate) -> String {
-            NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).locale(locale)) ?? ""
+            NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).shown(in: locale)) ?? ""
         }
 
         func monthTitle(_ start: FinancialDate) -> String {
-            NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).year().locale(locale)) ?? ""
+            NativeFinancialDay.display(start)?.formatted(.dateTime.month(.wide).year().shown(in: locale)) ?? ""
         }
 
         func monthMark(_ start: FinancialDate) -> String {
-            let abbreviated = NativeFinancialDay.display(start)?.formatted(.dateTime.month(.abbreviated).locale(locale))
+            let abbreviated = NativeFinancialDay.display(start)?.formatted(
+                .dateTime.month(.abbreviated).shown(in: locale))
             return String((abbreviated ?? "").replacingOccurrences(of: ".", with: "").prefix(3))
         }
 
         func day(_ date: FinancialDate) -> String {
-            NativeFinancialDay.display(date)?.formatted(.dateTime.day().month().locale(locale)) ?? ""
+            NativeFinancialDay.display(date)?.formatted(.dateTime.day().month().shown(in: locale)) ?? ""
         }
 
         func fullDay(_ date: FinancialDate) -> String {
-            NativeFinancialDay.display(date)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+            NativeFinancialDay.display(date)?.formatted(.dateTime.day().month(.wide).year().shown(in: locale)) ?? ""
         }
 
         func planEnds(_ date: FinancialDate, cancelled: Bool) -> String {
@@ -52,7 +53,7 @@
         }
 
         func range(_ plan: NativeSubscriptionPlan) -> String {
-            let style = Date.IntervalFormatStyle(locale: locale).month(.wide).year()
+            let style = Date.IntervalFormatStyle(locale: locale, calendar: locale.calendar).month(.wide).year()
             let opening = NativeFinancialDay.display(plan.window.start)
             let closing = NativeFinancialDay.display(plan.window.end)
             return opening.flatMap { first in closing.map { style.format(first..<$0) } } ?? ""

@@ -44,15 +44,15 @@
         }
 
         func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
         }
 
         func dayAndMonth(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month()) ?? ""
         }
 
         func spokenDayAndMonth(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.wide)) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month(.wide)) ?? ""
         }
 
         func sources(_ rate: NativeMissingRate) -> String {
@@ -60,7 +60,7 @@
         }
 
         func instant(_ value: Date) -> String {
-            value.formatted(.dateTime.locale(locale).day().month().hour().minute())
+            value.formatted(.dateTime.shown(in: locale).day().month().hour().minute())
         }
     }
 
