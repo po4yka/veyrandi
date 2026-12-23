@@ -147,7 +147,7 @@
                                     question: item.record.prepared.request.conversation.question
                                 )
                                 .lineLimit(2)
-                                let until = item.until.formatted(.dateTime.day().month().year().locale(locale))
+                                let until = item.until.formatted(.dateTime.day().month().year().shown(in: locale))
                                 Text.shell("Deleted for good after \(until)")
                                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
@@ -277,7 +277,7 @@
             let prepared = record.prepared
             let window = prepared.spending.window.current
             func day(_ value: FinancialDate) -> String {
-                NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
             }
             var lines = [
                 say("Veyrandi analysis run"),

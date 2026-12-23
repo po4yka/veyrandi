@@ -223,7 +223,7 @@
         private func date(_ label: LocalizedStringKey, _ day: FinancialDate) -> some View {
             LabeledContent {
                 if let date = NativeFinancialDay.display(day) {
-                    Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day())).foregroundStyle(
+                    Text(verbatim: date.formatted(.dateTime.shown(in: locale).year().month().day())).foregroundStyle(
                         Color.primary)
                 }
             } label: {

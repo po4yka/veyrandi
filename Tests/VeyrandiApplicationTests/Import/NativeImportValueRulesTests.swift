@@ -12,7 +12,7 @@ struct NativeImportValueRulesTests {
         #expect(try NativeImportValues.amount("-1,234", decimalSeparator: ".") == ExactDecimal("-1234"))
         #expect(try NativeImportValues.amount("1 234,5", decimalSeparator: ",") == ExactDecimal("1234.5"))
         #expect(try NativeImportValues.amount("(1'234.50)", decimalSeparator: ".") == ExactDecimal("-1234.50"))
-        for (text, separator) in [("12,50", "."), ("12.50", ","), ("1,23,456", "."), ("1.5,25", "."), ("1,2345", ".")] {
+        for (text, separator) in [("12,50", "."), ("12.50", ","), ("1,23,45", "."), ("1.5,25", "."), ("1,2345", ".")] {
             #expect(throws: DomainValidationError.invalidValue("import amount"), "\(text)") {
                 try NativeImportValues.amount(text, decimalSeparator: separator)
             }

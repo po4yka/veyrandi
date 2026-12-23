@@ -41,7 +41,7 @@
         func actualLabel(_ actual: Actual) -> String {
             let date =
                 NativeFinancialDay.display(actual.event.dates.financialDate)?.formatted(
-                    .dateTime.locale(inputLocale).year().month().day()) ?? ""
+                    .dateTime.shown(in: inputLocale).year().month().day()) ?? ""
             return hidden ? date : date + " · " + Localizer(locale: inputLocale).money(actual.component.amount)
         }
     }

@@ -90,7 +90,7 @@
         ) -> (subtitle: String, rows: [Row]) {
             let text = Localizer(locale: locale)
             func day(_ date: FinancialDate) -> String {
-                NativeFinancialDay.display(date).map { $0.formatted(.dateTime.locale(locale).day().month().year()) }
+                NativeFinancialDay.display(date).map { $0.formatted(.dateTime.shown(in: locale).day().month().year()) }
                     ?? ""
             }
             var rows = [
@@ -163,7 +163,7 @@
             let text = Localizer(locale: locale)
             let day =
                 NativeFinancialDay.display(event.dates.financialDate)
-                .map { $0.formatted(.dateTime.locale(locale).day().month().year()) } ?? ""
+                .map { $0.formatted(.dateTime.shown(in: locale).day().month().year()) } ?? ""
             var rows: [Row] = []
             for movement in event.movements {
                 let unit = book.units.first { $0.id == movement.accountUnit.id }

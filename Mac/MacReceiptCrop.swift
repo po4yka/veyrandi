@@ -18,6 +18,7 @@ struct MacReceiptCrop: View {
                             .offset(x: proxy.size.width * crop.left, y: proxy.size.height * crop.top)
                     }
                 }
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 12) {
                 Text("Receipt area").font(Font.allo(.body, weight: .medium))
