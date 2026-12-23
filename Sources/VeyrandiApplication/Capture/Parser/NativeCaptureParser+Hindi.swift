@@ -4,7 +4,7 @@ import VeyrandiCore
 extension NativeCaptureParser {
     static let hindiDailySpending =
         #"(?<![\p{L}\p{M}])(?:के लिए|खर्च (?:किए|किया|हुए|हुआ)|भुगतान किया|दिए|दिया|भरे|भरा|खरीदा|ख़रीदा|"#
-        + #"लगभग|करीब|क़रीब|लगे|लगा|पर|में|को)(?![\p{L}\p{M}])"#
+        + #"दूँगा|दूंगा|दूँगी|दूंगी|देना है|लगभग|करीब|क़रीब|लगे|लगा|पर|में|को)(?![\p{L}\p{M}])"#
     static let hindiTotalWords = hindiWholeWord("कुल योग|कुल राशि|कुल|देय राशि|भुगतान राशि")
     static let hindiInvoiceWords = hindiWholeWord("बिल|चालान|इनवॉइस|देय तिथि")
     static let hindiBalanceWords = hindiWholeWord("बैलेंस|शेष राशि|उपलब्ध राशि|उपलब्ध शेष|शेष")

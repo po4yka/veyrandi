@@ -16,7 +16,7 @@ extension NativeCaptureParser {
 
     private static let rupeeMarks = ["Rs.", "Rs", "RS.", "RS", "rs.", "rs", "रु.", "रु", "रू.", "रू"]
 
-    private static let rupeeHomes: Set<String> = ["INR", "NPR", "PKR", "LKR", "MUR", "SCR"]
+    static let rupeeHomes: Set<String> = ["INR", "NPR", "PKR", "LKR", "MUR", "SCR"]
     private static let rupeeWords: Set<String> = ["rs", "रु", "रू", "रुपये", "रुपए", "रुपया", "रुपयों", "रूपये", "रूपए"]
 
     private static let chineseCurrencies: [(word: String, code: String)] = [

@@ -34,6 +34,18 @@ struct NativeImportHindiTests {
         #expect(NativeImportValues.dateFormats(for: ["01/03/26"]) == ["dd/MM/yy"])
     }
 
+    @Test func rupeeMarksFitOnlyRupeeAccounts() throws {
+        let dollars = try Currency(code: "USD")
+        let rupees = try Currency(code: "INR")
+        let nepal = try Currency(code: "NPR")
+        for text in ["₹500", "Rs. 500", "INR 500", "rs500"] {
+            #expect(!NativeImportValues.marksFit(text, currency: dollars))
+            #expect(NativeImportValues.marksFit(text, currency: rupees))
+        }
+        #expect(NativeImportValues.marksFit("Rs 500", currency: nepal))
+        #expect(!NativeImportValues.marksFit("INR 500", currency: nepal))
+    }
+
     @Test func hindiRepeatAndAccountWords() {
         #expect(NativeImportRepeat(word: "हर महीने") == .monthly)
         #expect(NativeImportAccountTypes.type("बचत खाता") == .savings)

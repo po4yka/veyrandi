@@ -1348,7 +1348,7 @@ An account name with more than one open match SHALL require an explicit mapping 
 - **THEN** the row stays unavailable for commit until the person chooses its destination
 
 ### Requirement: Bank import amount grouping
-A bank import SHALL reject an amount with invalid digit grouping.
+A bank import SHALL reject an amount with invalid digit grouping. Groups of three digits and Indian grouping with a comma (1,50,000) are valid.
 
 #### Scenario: Two trailing digits after a group mark
 - **WHEN** the amount is `-12 50` and the decimal mark is a full stop

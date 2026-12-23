@@ -41,6 +41,9 @@ public enum NativeImportValues {
         return negative ? decimal.negated() : decimal
     }
 
+    private static let indianRupeeMark = #"(?i)₹|(?<![a-z])INR(?![a-z])"#
+    private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
+
     static func plainAmount(_ text: String) -> String {
         NativeEastAsianText.halfwidth(text)
             .replacing("\u{FF0B}", with: "+")
@@ -49,7 +52,8 @@ public enum NativeImportValues {
             .replacing("\u{FF09}", with: ")")
             .replacing("\u{FFE5}", with: "")
             .replacing("¥", with: "")
-            .replacing(#/₹|(?<![A-Za-z])(?:Rs\.?|INR)(?![A-Za-z])/#.ignoresCase(), with: "")
+            .replacingOccurrences(of: indianRupeeMark, with: "", options: .regularExpression)
+            .replacingOccurrences(of: anyRupeeMark, with: "", options: .regularExpression)
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
@@ -57,7 +61,10 @@ public enum NativeImportValues {
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
-        if text.contains("₹") { return currency.code == "INR" }
+        if text.range(of: indianRupeeMark, options: .regularExpression) != nil { return currency.code == "INR" }
+        if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
+            return NativeCaptureParser.rupeeHomes.contains(currency.code)
+        }
         if text.contains("円") { return currency.code == "JPY" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
