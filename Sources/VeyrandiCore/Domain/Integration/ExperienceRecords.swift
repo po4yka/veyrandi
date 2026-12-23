@@ -1,7 +1,29 @@
 public import Foundation
 
 public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
-    case english = "en", russian = "ru"
+    case english = "en", russian = "ru", latinAmericanSpanish = "es-419", brazilianPortuguese = "pt-BR"
+    case french = "fr", german = "de", italian = "it", turkish = "tr", japanese = "ja", korean = "ko"
+    case simplifiedChinese = "zh-Hans", traditionalChinese = "zh-Hant"
+
+    public var locale: Locale { Locale(identifier: rawValue) }
+
+    public var nativeName: String {
+        let name = locale.localizedString(forIdentifier: rawValue) ?? rawValue
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
+    public init(matching locale: Locale) {
+        let language = locale.language
+        self =
+            Self.allCases.first {
+                let candidate = $0.locale.language
+                return candidate.languageCode == language.languageCode && candidate.script == language.script
+            } ?? .english
+    }
+
+    public static func available(in localizations: [String]) -> [Self] {
+        allCases.filter { localizations.contains($0.rawValue) }
+    }
 }
 
 public struct CalendarPreferences: Hashable, Sendable {

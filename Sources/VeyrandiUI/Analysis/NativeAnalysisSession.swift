@@ -28,7 +28,7 @@ public final class NativeAnalysisSession {
     private let service: NativeAnalysisService
     private var active: Task<NativeAnalysisDelivery, any Error>?
     private var scope: SpaceID?
-    private(set) var language: NativeAnalysisLanguage?
+    private(set) var language: AppLanguage?
 
     private let now: @Sendable () -> Date
 
@@ -38,7 +38,7 @@ public final class NativeAnalysisSession {
     }
 
     @discardableResult
-    public func load(spaceID: SpaceID, language: NativeAnalysisLanguage) async -> Bool {
+    public func load(spaceID: SpaceID, language: AppLanguage) async -> Bool {
         guard !isLoading, !isRunning else { return false }
         isLoading = true
         defer { isLoading = false }

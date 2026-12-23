@@ -24,7 +24,7 @@ execution, and validation. Detailed research and source samples remain ignored.
 
 ## Accepted product decisions
 
-The [product decisions](../product-decisions.md) select EN/RU and the complete
+The [product decisions](../product-decisions.md) select the languages of F-083 and the complete
 catalog as the target. Localized action titles and parameters must cover both
 languages. There is no operator service to execute workflows while devices are
 unavailable. Scheduling and external delivery remain best effort through supported

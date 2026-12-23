@@ -1,22 +1,18 @@
 public import Foundation
 public import VeyrandiCore
 
-public enum NativeInterfaceLanguage: String, CaseIterable, Hashable, Sendable {
-    case system, english, russian
-}
-
 public enum NativeWeekStart: String, CaseIterable, Hashable, Sendable {
     case system, monday, sunday
 }
 
 public struct NativeInterfacePreferences: Hashable, Sendable {
-    public let language: NativeInterfaceLanguage
+    public let language: AppLanguage?
     public let regionCode: String?
     public let weekStart: NativeWeekStart
     public let revision: Revision
 
     public init(
-        language: NativeInterfaceLanguage = .system, regionCode: String? = nil, weekStart: NativeWeekStart = .system,
+        language: AppLanguage? = nil, regionCode: String? = nil, weekStart: NativeWeekStart = .system,
         revision: Revision = .initial
     ) throws {
         let normalized = regionCode?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -36,7 +32,7 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
         .map(\.identifier).filter { $0.utf8.count == 2 }.sorted()
 
     public func displayLocale(overriding system: Locale) -> Locale {
-        guard language != .system || regionCode != nil || weekStart != .system else { return system }
+        guard language != nil || regionCode != nil || weekStart != .system else { return system }
         var components = Locale.Components(identifier: system.identifier)
         components.region = regionCode.map { Locale.Region($0) } ?? system.region
         components.calendar = system.calendar.identifier
@@ -46,10 +42,8 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
         case .monday: components.firstDayOfWeek = .monday
         case .sunday: components.firstDayOfWeek = .sunday
         }
-        switch language {
-        case .system: break
-        case .english: components.languageComponents = Locale.Language.Components(languageCode: "en")
-        case .russian: components.languageComponents = Locale.Language.Components(languageCode: "ru")
+        if let language {
+            components.languageComponents = Locale.Language.Components(identifier: language.rawValue)
         }
         return Locale(components: components)
     }

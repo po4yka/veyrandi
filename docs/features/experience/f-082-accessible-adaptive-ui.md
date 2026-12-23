@@ -21,7 +21,7 @@ Make the planned financial flows usable with assistive technology and different 
 
 ## Dependencies, defaults and gates
 
-First release supports iPhone and iPad with EN/RU. Select checks for the changed layout, labels, input, or motion through the [accessibility skill](../../../.agents/skills/ios-accessibility/SKILL.md); routine edits need no full device or settings matrix. Screenshots do not prove interaction. New controls need deployment availability checks; no companion target is added.
+First release supports iPhone and iPad with the languages of F-083. Select checks for the changed layout, labels, input, or motion through the [accessibility skill](../../../.agents/skills/ios-accessibility/SKILL.md); routine edits need no full device or settings matrix. Screenshots do not prove interaction. New controls need deployment availability checks; no companion target is added.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

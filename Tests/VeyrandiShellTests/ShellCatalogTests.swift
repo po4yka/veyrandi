@@ -51,8 +51,6 @@ struct ShellCatalogTests {
             ("Price options", "Варианты цены"),
             ("Schedule options", "Настройки расписания"),
             ("Enter a positive quantity.", "Введите количество больше нуля."),
-            ("English", "Английский"),
-            ("Russian", "Русский"),
             ("Check again", "Проверить ещё раз"),
             ("Question", "Вопрос"),
             ("Check save status", "Проверить статус сохранения"),

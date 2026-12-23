@@ -6,7 +6,7 @@
     struct NativeAnalysisConsentChoices {
         let units: Set<EntityID<AccountUnit>>
         let cutoff: FinancialDate
-        let language: NativeAnalysisLanguage
+        let language: AppLanguage
         let model: NativeAnalysisModelInfo
         let spending: NativeSpendingRequest
         let instant: Date

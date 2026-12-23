@@ -1,6 +1,7 @@
 import Observation
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiPresentation
 
@@ -139,9 +140,10 @@ struct MacDisplaySettings: View {
                                 Task { await session.apply(language: language, regionCode: value.regionCode) }
                             })
                     ) {
-                        Text("System setting").tag(NativeInterfaceLanguage.system)
-                        Text(verbatim: "English").tag(NativeInterfaceLanguage.english)
-                        Text(verbatim: "Русский").tag(NativeInterfaceLanguage.russian)
+                        Text("System setting").tag(AppLanguage?.none)
+                        ForEach(AppLanguage.available(in: Bundle.main.localizations), id: \.self) { language in
+                            Text(verbatim: language.nativeName).tag(Optional(language))
+                        }
                     }.accessibilityIdentifier("macLanguage")
                     region(session, value)
                     Picker(

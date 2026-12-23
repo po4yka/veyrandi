@@ -6,11 +6,11 @@
 
     enum NativePortfolioText {
         static func percent(_ fraction: ExactDecimal, locale: Locale) -> String {
-            (fraction.decimalValue * 100).formatted(.number.locale(locale).precision(.fractionLength(0...4))) + "%"
+            OverviewPresentation.percentage(fraction.decimalValue * 100, locale: locale, digits: 0...4)
         }
         static func percent(_ fraction: ExactRational, locale: Locale) -> String {
             guard let value = NativePercentFraction.roundedPercent(fraction) else { return "—" }
-            return value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...1))) + "%"
+            return OverviewPresentation.percentage(value.decimalValue, locale: locale, digits: 0...1)
         }
     }
 #endif

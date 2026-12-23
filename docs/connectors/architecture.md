@@ -44,7 +44,7 @@ Proposed metadata fields are requirements for the future manifest validator:
 | Operations | Limits, page bounds, checkpoint strategy, revocation support, credential validation, disable policy and troubleshooting |
 | Economics | Data terms, required account tier, disclosed fees, and backend requirement |
 
-The [product decisions](../product-decisions.md) select EN/RU and EU, US, RF
+The [product decisions](../product-decisions.md) select the languages of F-083 and EU, US, RF
 and Georgia as target markets. A manifest must state actual source eligibility
 within each market, not infer it from the app language. A route needing an
 operator backend stays unavailable; providers must support the reviewed direct

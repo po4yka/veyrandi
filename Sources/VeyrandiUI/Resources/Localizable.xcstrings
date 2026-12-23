@@ -3855,7 +3855,6 @@
         }
       }
     },
-
     "Choose at least one weekday." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9272,25 +9271,25 @@
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u044b %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                  "value" : "Не учтены %lld черновика"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u043e\u0432"
+                  "value" : "Не учтено %lld черновиков"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0451\u043d %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a"
+                  "value" : "Не учтён %lld черновик"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\u041d\u0435 \u0443\u0447\u0442\u0435\u043d\u043e %lld \u0447\u0435\u0440\u043d\u043e\u0432\u0438\u043a\u0430"
+                  "value" : "Не учтено %lld черновика"
                 }
               }
             }
@@ -19830,7 +19829,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u0421\u043f\u0438\u0441\u0430\u043d\u0438\u044f \u0437\u0430\u043f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u044b \u0434\u043e %@."
+            "value" : "Списания запланированы до %@."
           }
         }
       }
@@ -27456,24 +27455,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заканчивается %@"
-          }
-        }
-      }
-    },
-    "English" : {
-      "comment" : "English language option for on-device analysis",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Английский"
           }
         }
       }
@@ -41994,7 +41975,6 @@
         }
       }
     },
-
     "On track" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -45579,7 +45559,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u0412 \u043f\u043b\u0430\u043d\u0435 \u0434\u043e %@"
+            "value" : "В плане до %@"
           }
         }
       }
@@ -52486,24 +52466,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Созданные им запуски останутся в истории анализа."
-          }
-        }
-      }
-    },
-    "Russian" : {
-      "comment" : "Russian language option for on-device analysis",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Русский"
           }
         }
       }
