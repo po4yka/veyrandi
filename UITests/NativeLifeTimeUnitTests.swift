@@ -154,13 +154,9 @@ final class NativeLifeTimeUnitTests: XCTestCase {
 
     func testThePurchaseCheckShowsTheLifeTimeWithNoQuestion() {
         let app = launch(payRate: true)
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let check = app.buttons["native.purchases.check"]
-        lifeReveal(check, in: app)
-        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
-        lifeType("Headphones", into: app.textFields["native.purchases.check.name"], in: app)
-        lifeType("1440", into: app.textFields["native.purchases.check.price"], in: app)
+        checkPurchase("1440", in: app)
         let result = app.staticTexts["9 work days of your life"]
+        revealInSheet(result, in: app)
         XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(result.label, "9 work days of your life")
         XCTAssertFalse(text("Was it worth the time?", in: app).exists)
