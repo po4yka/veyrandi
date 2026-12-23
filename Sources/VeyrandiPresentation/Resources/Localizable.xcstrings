@@ -57,6 +57,12 @@
             "value" : "Примерно %@"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ประมาณ %@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Суммы скрыты"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนจำนวนเงินอยู่"
           }
         },
         "tr" : {
@@ -208,6 +220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Недоступно"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูล"
           }
         },
         "tr" : {

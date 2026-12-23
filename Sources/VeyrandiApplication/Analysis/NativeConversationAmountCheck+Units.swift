@@ -1,6 +1,6 @@
 extension NativeConversationAmountCheck {
     static func kind(of unit: String, count: Int) -> Counted? {
-        if let entry = unspacedUnits.first(where: { unit.hasPrefix($0.0) }) { return entry.1 }
+        if let entry = (unspacedUnits + thaiUnits).first(where: { unit.hasPrefix($0.0) }) { return entry.1 }
         if let kind = countedWords[unit] { return kind }
         if let kind = turkishForms[unit] { return kind }
         if let entry = units[unit], count == 1 { return entry.kind }

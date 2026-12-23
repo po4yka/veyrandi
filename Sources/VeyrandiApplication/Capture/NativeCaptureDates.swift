@@ -36,6 +36,7 @@ extension NativeCaptureParser {
         addEastAsianDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
+        addThaiDates(add)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
@@ -43,12 +44,17 @@ extension NativeCaptureParser {
     }
 
     private static func addNumericDates(_ add: DateRule, reading: Reading) {
+        let buddhist = reading.language == "th" || reading.homeCurrency == "THB"
+        @Sendable func full(_ year: String) -> String {
+            guard year.count == 2 else { return year }
+            return buddhist ? NativeThaiText.year(year).map(String.init) ?? year : "20" + year
+        }
         add(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])"#) { parts, _ in
-            day(parts[3].count == 2 ? "20" + parts[3] : parts[3], parts[2], parts[1])
+            day(full(parts[3]), parts[2], parts[1])
         }
         let monthFirst = reading.monthFirst
         add(#"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])"#) { parts, _ in
-            let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
+            let year = full(parts[3])
             return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
         add(
@@ -151,6 +157,22 @@ extension NativeCaptureParser {
         }
     }
 
+    private static func addThaiDates(_ add: DateRule) {
+        let notMoney = #"(?![\d.,]|\s*(?:บาท|฿|บ\.))"#
+        add(
+            #"(?<![\d.])(\d{1,2})\s*("# + NativeThaiText.monthNames + #")(?:\s*(?:พ\.ศ\.|ค\.ศ\.)?\s*"#
+                + #"((?:19|20)\d{2}|25[4-9]\d|[67]\d)"# + notMoney + ")?"
+        ) { parts, today in
+            guard let month = NativeThaiText.month(parts[2]).map(String.init) else { return nil }
+            if let year = NativeThaiText.year(parts[3]) { return day(String(year), month, parts[1]) }
+            if let date = day(String(today.year), month, parts[1]), date <= today { return date }
+            return day(String(today.year - 1), month, parts[1])
+        }
+        for (words, days) in NativeThaiText.relativeDays {
+            add(words) { _, today in shifted(today, days: days) }
+        }
+    }
+
     private static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
@@ -164,7 +186,7 @@ extension NativeCaptureParser {
             let month = Int(NativeEastAsianText.halfwidth(month)),
             let day = Int(NativeEastAsianText.halfwidth(day))
         else { return nil }
-        return FinancialDate(checkedYear: year, month: month, day: day)
+        return FinancialDate(checkedYear: NativeThaiText.commonEra(year), month: month, day: day)
     }
 }
 

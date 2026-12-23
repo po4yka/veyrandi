@@ -58,6 +58,12 @@
             "value" : "${applicationName} сколько осталось в бюджете"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบที่เหลือใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} проверить покупку"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบการซื้อด้วย ${applicationName}"
           }
         },
         "tr" : {
@@ -212,6 +224,12 @@
             "value" : "${applicationName} найти записи"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหารายการด้วย ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -287,6 +305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый расход"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายจ่ายใหม่ใน ${applicationName}"
           }
         },
         "tr" : {
@@ -366,6 +390,12 @@
             "value" : "${applicationName} новый доход"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายรับใหม่ใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -441,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый перевод"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โอนเงินใหม่ใน ${applicationName}"
           }
         },
         "tr" : {
@@ -520,6 +556,12 @@
             "value" : "${applicationName} список покупок"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการซื้อของใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} расходы по категории ${category}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การใช้จ่ายหมวด ${category} ใน ${applicationName}"
           }
         },
         "tr" : {
@@ -674,6 +722,12 @@
             "value" : "${applicationName} число подписок"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำนวนการสมัครสมาชิกใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -749,6 +803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы по категории в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การใช้จ่ายตามหมวดหมู่ใน ${applicationName}"
           }
         },
         "tr" : {
@@ -828,6 +888,12 @@
             "value" : "Проверить покупку в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบการซื้อใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหารายการการเงินใน ${applicationName}"
           }
         },
         "tr" : {
@@ -982,6 +1054,12 @@
             "value" : "Сколько у меня подписок в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฉันมีการสมัครสมาชิกกี่รายการใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1057,6 +1135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько денег осталось в бюджете в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบประมาณเหลือเท่าไรใน ${applicationName}"
           }
         },
         "tr" : {
@@ -1136,6 +1220,12 @@
             "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เดือนนี้ฉันใช้ไปเท่าไรกับ ${category} ใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายการซื้อของใน ${applicationName}"
           }
         },
         "tr" : {
@@ -1290,6 +1386,12 @@
             "value" : "Записать перевод в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการโอนเงินใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกรายจ่ายใน ${applicationName}"
           }
         },
         "tr" : {
@@ -1444,6 +1552,12 @@
             "value" : "Записать доход в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกรายรับใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1519,6 +1633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบที่เหลือของฉันใน ${applicationName} คือเท่าไร"
           }
         },
         "tr" : {
@@ -1598,6 +1718,12 @@
             "value" : "Когда срок платежа ${payment} в ${applicationName}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment} ครบกำหนดเมื่อไรใน ${applicationName}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +1799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${payment} ครบกำหนดเมื่อไร"
           }
         },
         "tr" : {

@@ -3,7 +3,7 @@ import VeyrandiCore
 
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
-        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₩": "KRW", "￦": "KRW",
+        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₩": "KRW", "￦": "KRW", "฿": "THB",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -117,7 +117,8 @@ extension NativeCaptureParser {
     ) -> (end: String.Index, code: String)? {
         let tail = text[start...]
         func end(_ word: String) -> String.Index { text.index(start, offsetBy: word.count) }
-        if let named = (chineseCurrencies + japaneseCurrencies).first(where: { tail.hasPrefix($0.word) }) {
+        let names = chineseCurrencies + japaneseCurrencies + NativeThaiText.currencies
+        if let named = names.first(where: { tail.hasPrefix($0.word) }) {
             return (end(named.word), named.code)
         }
         guard let word = ["块钱", "塊錢", "元", "圓", "块", "塊"].first(where: { tail.hasPrefix($0) }) else { return nil }

@@ -59,6 +59,12 @@
             "value" : "Конверт «%@»"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซอง %@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
             "value" : "%1$@ со счёта %2$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ จาก %2$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ч"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ชม."
           }
         },
         "tr" : {
@@ -401,6 +419,18 @@
             }
           }
         },
+        "th" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ จะครบกำหนดในอีก %2$lld วัน"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "variations" : {
             "plural" : {
@@ -503,6 +533,12 @@
             "value" : "Завтра платёж: %@"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ครบกำหนดพรุ่งนี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ мин"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ นาที"
           }
         },
         "tr" : {
@@ -659,6 +701,12 @@
             "value" : "%@ раб. дн."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ วันทำงาน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -734,6 +782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
           }
         },
         "tr" : {
@@ -813,6 +867,12 @@
             "value" : "Покупка ждёт вопроса «Стоило того?»."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีการซื้อที่พร้อมให้ประเมินว่า “คุ้มไหม”"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -888,6 +948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупка готова к решению."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีการซื้อที่พร้อมให้ตัดสินใจ"
           }
         },
         "tr" : {
@@ -967,6 +1033,12 @@
             "value" : "Срок возврата заканчивается через 2 дня."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระยะเวลาคืนสินค้าจะสิ้นสุดในอีก 2 วัน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1042,6 +1114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня последний день гарантии."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีการรับประกันที่สิ้นสุดวันนี้"
           }
         },
         "tr" : {
@@ -1121,6 +1199,12 @@
             "value" : "Суммы скрыты."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนจำนวนเงินอยู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1196,6 +1280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конверт превысил лимит."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีซองที่เกินขีดจำกัด"
           }
         },
         "tr" : {
@@ -1276,6 +1366,12 @@
             "value" : "Бюджет"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบประมาณ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1352,6 +1448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ежедневное напоминание"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เตือนให้จดทุกวัน"
           }
         },
         "tr" : {
@@ -1432,6 +1534,12 @@
             "value" : "Осталось дней: ≈%@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันที่เหลือ: ≈%@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1510,6 +1618,12 @@
             "value" : "Осталось дней: ≈%1$@. Расходы за %2$@: %3$@ вашей жизни, на %4$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันที่เหลือ: ≈%1$@ การใช้จ่ายช่วง %2$@: %3$@ ในชีวิตของคุณ ข้อมูล ณ %4$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +1699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дней до конца гарантии: %lld."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำนวนวันก่อนการรับประกันสิ้นสุด: %lld"
           }
         },
         "tr" : {
@@ -1773,6 +1893,18 @@
             }
           }
         },
+        "th" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ครบกำหนดในอีก %lld วัน"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "variations" : {
             "plural" : {
@@ -1875,6 +2007,12 @@
             "value" : "Срок завтра."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ครบกำหนดพรุ่งนี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Со счёта %@. Суммы скрыты."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก %@ ซ่อนจำนวนเงินอยู่"
           }
         },
         "tr" : {
@@ -2031,6 +2175,12 @@
             "value" : "Прошлый месяц готов."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สรุปเดือนที่แล้วพร้อมแล้ว"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2107,6 +2257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время жизни"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวลาชีวิต"
           }
         },
         "tr" : {
@@ -2187,6 +2343,12 @@
             "value" : "Обзор месяца"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทบทวนรายเดือน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2262,6 +2424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы проверить сегодняшние записи."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Veyrandi เพื่อตรวจสอบรายการของวันนี้"
           }
         },
         "tr" : {
@@ -2342,6 +2510,12 @@
             "value" : "Перерасход %@ в этом периоде."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เกินงบ %@ ในงวดนี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2418,6 +2592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Плановый платёж"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงินตามแผน"
           }
         },
         "tr" : {
@@ -2498,6 +2678,12 @@
             "value" : "Проверка покупки"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ประเมินการซื้อ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2574,6 +2760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок возврата"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระยะเวลาคืนสินค้า"
           }
         },
         "tr" : {
@@ -2654,6 +2846,12 @@
             "value" : "Ожидание закончилось"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิ้นสุดการรอ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2730,6 +2928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гарантия"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรับประกัน"
           }
         },
         "tr" : {

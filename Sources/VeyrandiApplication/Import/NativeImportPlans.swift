@@ -115,36 +115,37 @@ enum NativeImportAccountTypes {
             "cuenta corriente", "debito", "banco", "compte courant", "banque", "conto corrente", "corrente", "banca",
             "conta corrente",
             "은행", "입출금", "입출금통장", "보통예금", "체크", "储蓄卡", "借记卡", "银行卡",
-            "銀行", "活期存款", "支票帳戶", "普通", "普通預金", "当座",
+            "銀行", "活期存款", "支票帳戶", "普通", "普通預金", "当座", "ธนาคาร", "บัญชีธนาคาร", "กระแสรายวัน",
+            "บัตรเดบิต",
         ],
         .cash: [
             "wallet", "наличные", "bargeld", "brieftasche",
             "efectivo", "especes", "portefeuille", "contanti", "portafoglio", "carteira", "dinheiro",
-            "현금", "지갑", "现金", "钱包", "現金", "錢包", "財布",
+            "현금", "지갑", "现金", "钱包", "現金", "錢包", "財布", "เงินสด", "กระเป๋าเงิน",
         ],
         .savings: [
             "saving", "savings account", "сберегательный", "накопительный", "sparkonto", "tagesgeld",
             "ahorro", "ahorros", "cuenta de ahorro", "epargne", "livret", "risparmio", "conto di risparmio",
             "poupanca",
-            "저축", "적금", "储蓄账户", "儲蓄", "儲蓄帳戶", "貯蓄", "貯蓄預金",
+            "저축", "적금", "储蓄账户", "儲蓄", "儲蓄帳戶", "貯蓄", "貯蓄預金", "ออมทรัพย์", "บัญชีออมทรัพย์",
         ],
         .deposit: [
             "term deposit", "вклад", "депозит", "festgeld",
             "deposito", "plazo fijo", "depot a terme", "compte a terme", "conto deposito", "cdb", "deposito a prazo",
-            "예금", "정기예금", "定期存款", "定存", "定期預金", "定期",
+            "예금", "정기예금", "定期存款", "定存", "定期預金", "定期", "ฝากประจำ", "บัญชีเงินฝากประจำ",
         ],
         .credit: [
             "card", "credit card", "ccard", "creditline", "credit line", "кредитная карта", "кредит", "kreditkarte",
             "kredit",
             "tarjeta de credito", "credito", "tarjeta", "carte", "carte de credit", "carta di credito", "cartao",
             "cartao de credito",
-            "신용카드", "대출", "信用卡", "クレジットカード", "カード",
+            "신용카드", "대출", "信用卡", "クレジットカード", "カード", "บัตรเครดิต", "สินเชื่อ",
         ],
         .investment: [
             "brokerage", "invst", "инвестиционный", "брокерский", "depot", "wertpapierdepot",
             "inversion", "inversiones", "compte-titres", "compte titres", "investimento", "titoli", "investimentos",
             "corretora",
-            "투자", "증권", "投资账户", "证券账户", "證券", "投資", "証券",
+            "투자", "증권", "投资账户", "证券账户", "證券", "投資", "証券", "การลงทุน", "กองทุน", "หุ้น",
         ],
     ]
 

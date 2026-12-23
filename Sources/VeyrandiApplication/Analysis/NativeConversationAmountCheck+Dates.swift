@@ -21,6 +21,7 @@ extension NativeConversationAmountCheck {
         let plain = String(text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])/#, with: " "))
         return joiningSpanishDates(plain)
             .replacingOccurrences(of: monthAndDay, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: thaiDates, with: " ", options: .regularExpression)
             .replacing(#/一番|一部|一方|一時|十分(?![钱錢之])/#, with: " ")
     }
 

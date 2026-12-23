@@ -82,6 +82,9 @@ struct NativeConversationAmountTests {
         "五〇〇元。", "三万元。", "壹佰元。", "三圓。", "花了一元。", "兩天。",
         "Foram catorze.", "Foram catorze compras.", "Fueron centenares.", "Sono quarantadue.",
         "Ellide kaldı.", "Harcama elliydi.", "Una quarantina di spese.",
+        "ใช้ไปสองพัน", "จ่ายไปพันห้า", "ใช้ไปเป็นพัน", "ราคาห้าเยน", "ยอดใช้จ่ายเดือนกันยายน 2500",
+        "ประมาณหลายหมื่น", "ห้าร้อยกว่า", "จ่ายไปร้อยบาท", "ใช้ไปหลักแสน", "ซื้อสามครั้ง", "ใช้ไป 5000",
+        "จ่าย ฿50",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let record = try await answer(text)
@@ -121,6 +124,12 @@ struct NativeConversationAmountTests {
         (.english, "The ellipse shows it."),
         (.english, "Spending in 2026 an outlier."),
         (.english, "Elliot joined the quarantine after the centenary."),
+        (.thai, "ความสัมพันธ์ของหมวดหมู่และบทบาทของร้านค้า"),
+        (.thai, "มีหลายพันธุ์ไม้และร้อยละของการใช้จ่ายเพิ่มขึ้น"),
+        (.thai, "รายจ่ายเพิ่มขึ้นตั้งแต่วันที่ 1 กันยายน 2569"),
+        (.thai, "รายจ่ายในเดือนกันยายน พ.ศ. 2569 สูงขึ้น"),
+        (.thai, "หมวดหมู่หนึ่งในนั้นเพิ่มขึ้นใน 2 สัปดาห์"),
+        (.thai, "การใช้จ่ายของหนึ่งเดือนเป็นพันธมิตรกับบาทหลวง"),
     ])
     func wordsThatOnlyResembleAmountsPass(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)

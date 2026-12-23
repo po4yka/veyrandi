@@ -19,6 +19,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "monthly", "every month", "each month", "ежемесячно", "каждый месяц", "monatlich", "jeden monat",
             "mensual", "mensualmente", "cada mes", "mensuel", "chaque mois", "tous les mois",
             "ogni mese", "mensile", "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
+            "ทุกเดือน", "รายเดือน",
         ],
         .quarterly: [
             "quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал",

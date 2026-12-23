@@ -32,12 +32,13 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
+            + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น"
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
-        let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
+        let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
         let before =
             [
-                "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
+                "(?<!尾号|卡号|单号|尾号：|卡号：|单号：|เลขที่|เลขที่ |เลขท้าย|เลขท้าย )(?:(?<![[",
                 letters,
                 #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
                 afterTotal,
@@ -76,7 +77,9 @@ extension NativeCaptureParser {
 
     private static func continuesWord(_ rest: Substring, home: String?, inKanaText: Bool) -> Bool {
         guard let next = rest.first else { return false }
-        if NativeEastAsianText.joinsWords(next) || counters.contains(next) { return true }
+        if NativeEastAsianText.joinsWords(next) || counters.contains(next) || NativeThaiText.isCounted(rest) {
+            return true
+        }
         guard next.isLetter, inKanaText || home == "JPY" else { return false }
         return !["で", "に", "を", "の", "だった", "でした", "使", "払", "支払"].contains { rest.hasPrefix($0) }
     }

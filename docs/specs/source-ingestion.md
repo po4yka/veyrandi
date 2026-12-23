@@ -104,6 +104,14 @@ The capture rules and the bank file import SHALL read Traditional Chinese text w
 - **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
 - **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03
 
+### Requirement: Thai input
+
+The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits, with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
+
+#### Scenario: A Thai sentence with a Buddhist year
+- **WHEN** the text "12ก.ย.69 กาแฟ 2 แก้ว 90 บาท" is captured in a Thailand locale
+- **THEN** the draft has the name "กาแฟ", the amount 90 in THB, and the date 2026-09-12
+
 ### Requirement: Document capture feedback
 
 Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.

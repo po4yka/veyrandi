@@ -104,6 +104,7 @@
             switch encoding {
             case .windows1250: .shell("Central European (Windows-1250)")
             case .gb18030: Text(verbatim: "GB18030")
+            case .windows874: Text(verbatim: "Windows-874 (TIS-620)")
             case .windows1251: .shell("Cyrillic (Windows-1251)")
             case .windows1252: .shell("Western (Windows-1252)")
             case .windows1253: .shell("Greek (Windows-1253)")

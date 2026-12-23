@@ -50,12 +50,14 @@ public enum NativeImportValues {
             .replacing("¥", with: "")
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
-            .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/\s*(?:[円元]|บาท)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing("฿", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
         if text.contains("円") { return currency.code == "JPY" }
+        if text.contains("฿") || text.contains("บาท") { return currency.code == "THB" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
     }
@@ -75,7 +77,8 @@ public enum NativeImportValues {
     }
 
     static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
-        let value = NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = NativeThaiText.westernDate(
+            NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
             ?? westernDate(value).flatMap { parsed($0, formatter: formatter) }
