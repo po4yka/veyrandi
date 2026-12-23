@@ -22,7 +22,7 @@
         }
 
         static func date(_ day: FinancialDate, locale: Locale) -> String {
-            NativeFinancialDay.display(day)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+            NativeFinancialDay.display(day)?.formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
         }
 
         static func status(isCurrent: Bool, isSaved: Bool = false, locale: Locale) -> String {

@@ -318,7 +318,7 @@
             if case .anchored(let amount) = value.balance.basis,
                 let date = NativeFinancialDay.display(value.balance.cutoff)
             {
-                let day = date.formatted(.dateTime.year().month().day().locale(locale))
+                let day = date.formatted(.dateTime.year().month().day().shown(in: locale))
                 Text.shell("Balance on \(day), \(localizer.money(amount))").monospacedDigit()
             }
             lifecycle(value.opening.metadata.state)

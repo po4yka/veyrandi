@@ -111,7 +111,7 @@ struct HeroFigureViewTests {
 func heroTracksDigitsOnly() throws {
     let money = try Money("-234.50", currency: Currency(code: "EUR"))
     let parts = HeroFigure.parts(for: .amount(money), locale: Fixture.russian)
-    let styled = HeroFigure.styled(parts, size: .lead, scale: 1)
+    let styled = HeroFigure.styled(parts, size: .lead, scale: 1, locale: Locale(identifier: "en"))
     var tracked = "", untracked = ""
     for run in styled.runs {
         let text = String(styled[run.range].characters)

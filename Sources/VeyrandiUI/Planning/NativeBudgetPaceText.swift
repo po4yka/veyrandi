@@ -29,7 +29,7 @@
                 return left(figure, locale: locale, spoken: isSpoken)
             }
             let localizer = Localizer(locale: locale)
-            let day = date.formatted(.dateTime.month(isSpoken ? .wide : .abbreviated).day().locale(locale))
+            let day = date.formatted(.dateTime.month(isSpoken ? .wide : .abbreviated).day().shown(in: locale))
             return localizer.sentence(
                 localizer("\(phrase(figure, locale: locale, spoken: isSpoken)) left until \(day)"))
         }
@@ -90,7 +90,7 @@
             guard let spent = pace.spent, let limit = pace.limit else { return localizer("Unavailable") }
             let day = pace.days.last?.day ?? pace.period.end
             let date =
-                NativeFinancialDay.display(day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+                NativeFinancialDay.display(day)?.formatted(.dateTime.day().month(.wide).year().shown(in: locale)) ?? ""
             let amount = phrase(spent, locale: locale, spoken: true)
             let total = phrase(limit, locale: locale, spoken: true)
             let sentence = localizer("Spent \(amount) of the \(total) limit through \(date)")

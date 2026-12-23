@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -22,6 +23,40 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .korean: .init(refused: ["두 건이 있었어요.", "달러로 냈어요."], counted: "3일 동안 지출이 늘었어요."),
     .simplifiedChinese: .init(refused: ["花了三百。", "用美元支付。"], counted: "支出在 3 天内增加。"),
     .traditionalChinese: .init(refused: ["花了兩天。", "以日圓支付。"], counted: "支出在 3 天內增加。"),
+    .arabic: .init(
+        refused: [
+            "كان عشرين.", "دفعت بالدولار.", "دفعت ٧٠.", "كانت خمسة وعشرين.", "أنفقت ثلاثة آلاف.",
+            "كانت خمسمئة.", "أنفقت بألفين.",
+        ],
+        counted: "ارتفع الإنفاق خلال 3 أيام."),
+    .indonesian: .init(
+        refused: [
+            "Jumlahnya dua ratus.", "Dibayar dalam rupiah.", "Sekitar 2 juta.", "Totalnya seribu.",
+            "Habis tujuh puluh ribu.",
+        ],
+        counted: "Naik selama 3 hari."),
+    .hindi: .init(
+        refused: ["यह बीस था।", "रुपये में भुगतान।", "खर्च पच्चीस रहा।", "करीब दो लाख खर्च हुए।", "खर्च ५००० रहा।"],
+        counted: "खर्च 3 दिन में बढ़ा।"),
+    .vietnamese: .init(
+        refused: [
+            "Đó là hai mươi.", "Trả bằng đồng.", "Tốn năm trăm.", "Khoảng 70 nghìn.",
+            "Tốn mỗi ngày 20 đô.", "Mỗi tháng 5 tỷ.", "Tốn mỗi ngày 20.", "Tốn năm\u{00A0}trăm.", "Tốn năm  trăm.",
+            "Trả bằng đồng.".decomposedStringWithCanonicalMapping,
+        ],
+        counted: "Đồng thời, chi tiêu tháng 9 năm 2026 tăng 3 ngày; hai tài khoản không đổi theo tỷ giá."),
+    .thai: .init(refused: ["ใช้ไปยี่สิบ", "จ่ายเป็นบาท"], counted: "รายจ่ายเพิ่มขึ้นใน 3 วัน"),
+    .polish: .init(
+        refused: [
+            "To było dwadzieścia.", "Zapłacono w złotych.", "Wydano około pięćset.", "To kilka tysięcy.",
+            "Zostało pięćdziesiąt.", "Wydano piętnaście na jedzenie.", "Wydano 50 na jedzenie.",
+        ], counted: "W ten sposób wydatki rosły przez 3 dni."),
+    .ukrainian: .init(
+        refused: ["Це було двадцять.", "Сплачено в гривнях.", "Вийшло пʼятдесят.", "Це дев’ять тисяч."],
+        counted: "Витрати сім’ї зростали 3 дні."),
+    .dutch: .init(
+        refused: ["Het was twintig.", "Betaald in dollars.", "Het waren er vijfentwintig.", "Ongeveer tweehonderd."],
+        counted: "De uitgaven stegen in 3 dagen."),
 ]
 
 struct NativeConversationAmountTests {
@@ -74,6 +109,10 @@ struct NativeConversationAmountTests {
         "五〇〇元。", "三万元。", "壹佰元。", "三圓。", "花了一元。", "兩天。",
         "Foram catorze.", "Foram catorze compras.", "Fueron centenares.", "Sono quarantadue.",
         "Ellide kaldı.", "Harcama elliydi.", "Una quarantina di spese.",
+        "ใช้ไปสองพัน", "จ่ายไปพันห้า", "ใช้ไปเป็นพัน", "ราคาห้าเยน", "ยอดใช้จ่ายเดือนกันยายน 2500",
+        "ยอดใช้จ่ายเดือนกันยายน 2560",
+        "ประมาณหลายหมื่น", "ห้าร้อยกว่า", "จ่ายไปร้อยบาท", "ใช้ไปหลักแสน", "ซื้อสามครั้ง", "ใช้ไป 5000",
+        "จ่าย ฿50",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let record = try await answer(text)
@@ -113,6 +152,13 @@ struct NativeConversationAmountTests {
         (.english, "The ellipse shows it."),
         (.english, "Spending in 2026 an outlier."),
         (.english, "Elliot joined the quarantine after the centenary."),
+        (.english, "Your contribution is familiar."),
+        (.thai, "ความสัมพันธ์ของหมวดหมู่และบทบาทของร้านค้า"),
+        (.thai, "มีหลายพันธุ์ไม้และร้อยละของการใช้จ่ายเพิ่มขึ้น"),
+        (.thai, "รายจ่ายเพิ่มขึ้นตั้งแต่วันที่ 1 กันยายน 2569"),
+        (.thai, "รายจ่ายในเดือนกันยายน พ.ศ. 2569 สูงขึ้น"),
+        (.thai, "หมวดหมู่หนึ่งในนั้นเพิ่มขึ้นใน 2 สัปดาห์"),
+        (.thai, "การใช้จ่ายของหนึ่งเดือนเป็นพันธมิตรกับบาทหลวง"),
     ])
     func wordsThatOnlyResembleAmountsPass(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)
@@ -174,7 +220,11 @@ struct NativeConversationAmountTests {
         (.korean, "이천의 주유비가 늘었어요."), (.korean, "백조의 호수 공연 티켓이 있어요."), (.korean, "오늘은 이만."),
         (.korean, "지출 구조를 확인하세요."), (.korean, "천만의 말씀이에요."), (.korean, "만일의 경우에 대비하세요."),
         (.english, "You booked a grand tour of the city."), (.turkish, "Add-on abonelikleri arttı."),
-        (.english, "Spending on food rose."), (.turkish, "Harcama önceki aya göre arttı."),
+        (.english, "Spending on food rose."), (.dutch, "Ten opzichte van vorige maand zijn de uitgaven gestegen."),
+        (.dutch, "Je gaf vooral binnen de categorie eten meer uit."),
+        (.dutch, "In onze analyse stegen de uitgaven."), (.dutch, "Dit zijn onontkoombare kosten."),
+        (.dutch, "De contributie steeg sinds maart."), (.english, "Spending on pond supplies rose."),
+        (.french, "Nul doute que les dépenses ont augmenté."), (.turkish, "Harcama önceki aya göre arttı."),
     ])
     func anOrdinaryWordIsNotAnAmount(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)

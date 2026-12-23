@@ -43,7 +43,7 @@ public enum NativeCaptureParser {
 
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
         var input = input
-        input.text = NativeEastAsianText.halfwidth(input.text)
+        input.text = NativeEastAsianText.halfwidth(input.text).precomposedStringWithCanonicalMapping
         return switch input.source {
         case .text, .voice: parseSentences(input)
         case .receipt, .document: statementRows(input) ?? parseDocument(input)
