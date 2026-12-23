@@ -95,7 +95,7 @@
                     .disabled(saving)
                     .accessibilityIdentifier("native.life.item.purchase.unlink")
                 } else {
-                    Text.shell("No proof of purchase.")
+                    LumenWords("No proof of purchase.")
                     Button {
                         sheet = .purchase
                     } label: {
@@ -108,7 +108,7 @@
                     NativeWorkHoursRow(price: amount, job: job, day: today)
                 }
             } header: {
-                Text.shell("Proof of purchase")
+                LumenWords("Proof of purchase")
             }
         }
 
@@ -154,7 +154,7 @@
                 }
                 .accessibilityElement(children: .combine)
             }
-            Text(verbatim: warranty.conditions)
+            LumenWords(verbatim: warranty.conditions)
             if let days = warranty.reminderDaysBefore {
                 Text.shell("Reminder \(days) days before the end")
                     .accessibilityIdentifier("native.life.item.warranty.reminder")
@@ -177,7 +177,7 @@
                         }
                     }
                 } label: {
-                    Text.shell(item.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(item.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.item.archive").nativeWriteControl()
@@ -230,7 +230,7 @@
         @State private var hasAcquired = false
         @State var acquired: Date
         @State private var job: EntityID<Job>?
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
 
         init(session: NativeLifeSession, existing: NativeOwnedItem?, now: Date) {
             self.session = session

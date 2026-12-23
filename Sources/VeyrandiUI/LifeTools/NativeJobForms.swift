@@ -13,7 +13,7 @@
         @Environment(\.dismiss) var dismiss
         @State private var name = ""
         @State var currency: Currency?
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
 
         private func draftValues() -> [AnyHashable] {
             [name, currency as AnyHashable]
@@ -83,7 +83,7 @@
         @State var overtime = ""
         @State private var deduction = ""
         @State private var referenceHours = ""
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
 
         init(session: NativeLifeSession, job: NativeJob, existing: NativeJobTerms?, now: Date) {
             self.session = session

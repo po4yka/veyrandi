@@ -174,7 +174,7 @@
         private func row(_ name: String, archived: Bool, route: ShellRoute) -> some View {
             NavigationLink(value: route) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: name)
+                    LumenWords(verbatim: name)
                     if archived {
                         Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
