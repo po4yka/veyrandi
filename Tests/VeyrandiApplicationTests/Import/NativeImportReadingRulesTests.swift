@@ -34,6 +34,18 @@ struct NativeImportReadingRulesTests {
         #expect(russian.sheets[0].rows[0][2] == "Кофейня")
     }
 
+    @Test func portugueseHeadersAreGuessed() throws {
+        let data = Data("Data;Valor;Descrição;Categoria;Conta;Favorecido\n01/10/2026;-12,50;a;b;c;d\n".utf8)
+        let columns = NativeImportSettings.suggested(for: try NativeImportFile.open(data, fileName: "a.csv"))
+            .columns
+        #expect(columns[.date] == "Data")
+        #expect(columns[.amount] == "Valor")
+        #expect(columns[.note] == "Descrição")
+        #expect(columns[.category] == "Categoria")
+        #expect(columns[.account] == "Conta")
+        #expect(columns[.payee] == "Favorecido")
+    }
+
     @Test("The bytes give the character sets that the person can choose, the most likely first")
     func characterSetChoices() throws {
         let western = try #require("Zürich, café, señor, naïve\n".data(using: .windowsCP1252))

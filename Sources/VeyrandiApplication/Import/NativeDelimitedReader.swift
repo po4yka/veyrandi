@@ -94,20 +94,32 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "tipo de conta"]),
+        (
+            .date,
+            ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum", "data"]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "valor", "quantia"]),
+        (.currency, ["currency", "ccy", "валюта", "moeda"]),
+        (.account, ["account", "счет", "счёт", "konto", "conta"]),
+        (.group, ["group", "category group", "группа", "grupo"]),
+        (.category, ["category", "категория", "kategorie", "categoria"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент", "favorecido", "beneficiario",
+                "estabelecimento",
+            ]
+        ),
+        (
+            .repeat,
+            ["repeat", "repeats", "frequency", "повтор", "периодичность", "repeticao", "frequencia", "periodicidade"]
+        ),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "observacao", "observacoes", "descricao", "historico", "detalhes", "anotacao",
             ]
         ),
     ]

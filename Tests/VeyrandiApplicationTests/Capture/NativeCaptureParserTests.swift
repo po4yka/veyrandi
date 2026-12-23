@@ -78,6 +78,35 @@ struct NativeCaptureParserTests {
         #expect(result.items[1].date == (try FinancialDate(year: 2026, month: 9, day: 23)))
     }
 
+    @Test func portugueseSentenceReadsDecimalCommaRealsAndRelativeDays() throws {
+        let result = NativeCaptureParser.parse(
+            try input("café 4,50 e almoço R$ 12 ontem, táxi 30 reais anteontem", locale: "pt_BR"))
+        #expect(result.items.map(\.name) == ["café", "almoço", "táxi"])
+        #expect(try result.items.map(\.amount) == [decimal("4.50"), decimal("12"), decimal("30")])
+        #expect(result.items.map(\.currencyCode) == [nil, "BRL", "BRL"])
+        #expect(try result.items.map(\.date) == [day(), day(9, 23), day(9, 22)])
+    }
+
+    @Test(arguments: [
+        ("aluguel 700 todo mês", NativeCaptureRepeat.monthly), ("academia 30 semanalmente", .weekly),
+        ("seguro 400 por ano", .yearly),
+    ])
+    func portugueseRepeatWordsBecomeARule(text: String, rule: NativeCaptureRepeat) throws {
+        let item = try #require(NativeCaptureParser.parse(try input(text, locale: "pt_BR")).items.first)
+        #expect(item.repeatRule == rule)
+        #expect(item.name == String(text.prefix { $0 != " " }))
+    }
+
+    @Test func portugueseWrittenDateAndGroupedSalaryAreRead() throws {
+        let item = try #require(
+            NativeCaptureParser.parse(try input("salário R$2.400,00 em 12 de março de 2026", locale: "pt_BR"))
+                .items.first)
+        #expect(item.kind == .income)
+        #expect(item.amount == (try decimal("2400.00")))
+        #expect(item.currencyCode == "BRL")
+        #expect(item.date == (try day(3, 12)))
+    }
+
     @Test func incomeWithCodeAndGroupingIsIncome() throws {
         let item = try #require(NativeCaptureParser.parse(try input("salary 2,400.00 EUR")).items.first)
         #expect(item.kind == .income)

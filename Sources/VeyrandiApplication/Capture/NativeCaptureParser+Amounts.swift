@@ -6,7 +6,7 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате|valor|soma|a pagar):)"#
         let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         let regex = regex(pattern)
@@ -97,6 +97,7 @@ extension NativeCaptureParser {
         if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
         guard cursor > text.startIndex else { return nil }
         let symbolIndex = text.index(before: cursor)
+        if let real = dollarPrefix(at: symbolIndex, in: text) { return real }
         if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
         let word = text[..<cursor].reversed().prefix { $0.isLetter }
         guard word.count == 3 else { return nil }
@@ -104,6 +105,13 @@ extension NativeCaptureParser {
         let code = String(text[start..<cursor])
         guard isCode(code, home: home) else { return nil }
         return (start, code)
+    }
+
+    private static func dollarPrefix(at index: String.Index, in text: String) -> (start: String.Index, code: String)? {
+        guard text[index] == "$" else { return nil }
+        let letters = String(text[..<index].reversed().prefix { $0.isLetter }.reversed())
+        guard let code = ["R": "BRL", "US": "USD"][letters] else { return nil }
+        return (text.index(index, offsetBy: -letters.count), code)
     }
 
     private static func currencyAfter(
@@ -137,12 +145,13 @@ extension NativeCaptureParser {
     }
 
     private static func currencyWord(_ word: String) -> String? {
-        if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
+        if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf", "brl"].contains(word) { return word.uppercased() }
         if ["euro", "euros", "евро"].contains(word) { return "EUR" }
-        if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
+        if ["dollar", "dollars", "dólar", "dólares", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
         if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
+        if ["real", "reais"].contains(word) { return "BRL" }
         if ["lari", "лари"].contains(word) { return "GEL" }
-        if ["pound", "pounds"].contains(word) { return "GBP" }
+        if ["pound", "pounds", "libra", "libras"].contains(word) { return "GBP" }
         if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
         if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
         return nil
