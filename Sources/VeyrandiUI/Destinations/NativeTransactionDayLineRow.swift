@@ -97,7 +97,7 @@
             guard dates.start != dates.end, let from = NativeFinancialDay.display(dates.start),
                 let until = NativeFinancialDay.display(dates.end)
             else { return text.label(dates.start, today: today) }
-            return (from..<until).formatted(.interval.day().month(.abbreviated).locale(locale))
+            return (from..<until).formatted(.interval.day().month(.abbreviated).shown(in: locale))
         }
 
         private var spoken: String {

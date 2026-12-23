@@ -78,7 +78,7 @@
 
         private var name: String {
             NativeFinancialDay.display(state.entry)?
-                .formatted(.dateTime.year().month(.abbreviated).locale(locale)) ?? ""
+                .formatted(.dateTime.shown(in: locale).year().month(.abbreviated)) ?? ""
         }
 
         private func step(to nearest: NativeEmptyMonthState.Neighbor) -> some View {

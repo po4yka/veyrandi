@@ -4,7 +4,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiIntegrations
+@testable import VeyrandiIntegrations
 
 struct OnDeviceCaptureExtractorBoundaryTests {
     private func input(_ text: String) throws -> NativeCaptureInput {
@@ -55,6 +55,16 @@ struct CaptureDocumentBoundaryTests {
         defer { try? FileManager.default.removeItem(at: url) }
         try data.write(to: url)
         return try await VisionCaptureTextRecognizer().read(fileAt: url)
+    }
+
+    @Test(arguments: [
+        (["ar-EG", "en-GE"], ["ar-SA", "en-US", "ru-RU"]), (["ka-GE", "ru-GE"], ["ru-RU", "en-US"]),
+        (["zh-Hant-HK"], ["zh-Hant", "en-US", "ru-RU"]),
+    ])
+    func recognitionStartsWithThePreferredLanguages(preferred: [String], expected: [String]) {
+        let supported = ["en-US", "zh-Hans", "zh-Hant", "ru-RU", "ar-SA"].map(Locale.Language.init(identifier:))
+        let chosen = VisionCaptureTextRecognizer.languages(preferred: preferred, supported: supported)
+        #expect(chosen == expected.map(Locale.Language.init(identifier:)))
     }
 
     @Test func aPDFBeyondThePageLimitIsRejectedBeforeRecognition() async throws {
