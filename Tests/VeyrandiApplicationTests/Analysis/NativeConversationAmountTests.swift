@@ -126,6 +126,7 @@ struct NativeConversationAmountTests {
         (.english, "The ellipse shows it."),
         (.english, "Spending in 2026 an outlier."),
         (.english, "Elliot joined the quarantine after the centenary."),
+        (.english, "Your contribution is familiar."),
     ])
     func wordsThatOnlyResembleAmountsPass(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)

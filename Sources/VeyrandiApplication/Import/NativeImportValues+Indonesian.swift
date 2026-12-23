@@ -10,7 +10,7 @@ extension NativeImportValues {
         var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacing(#/(?i)\b(?:rp\.?|idr)\s*/#, with: "")
             .replacing(#/,-$/#, with: "")
-        guard let mark = value.firstMatch(of: #/(?i)\s*(?<![a-z])(db|cr)$/#) else { return value }
+        guard let mark = value.firstMatch(of: #/(?i)\s*(db|cr)$/#) else { return value }
         let debit = mark.1.lowercased() == "db"
         value.removeSubrange(mark.range)
         return debit ? "-" + value : value
