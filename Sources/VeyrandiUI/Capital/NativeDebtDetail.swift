@@ -238,7 +238,7 @@
         }
 
         private func format(_ date: Date) -> String {
-            date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+            date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale))
         }
 
         private func settlements(_ source: DebtPlan) -> some View {

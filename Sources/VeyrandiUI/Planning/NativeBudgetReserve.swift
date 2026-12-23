@@ -90,7 +90,8 @@
             guard !hidden else { return localizer("Amounts are hidden") }
             guard let day else { return NativeBudgetPaceText.summary(pace, locale: locale) }
             let date =
-                NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+                NativeFinancialDay.display(day.day)?.formatted(.dateTime.day().month(.wide).year().shown(in: locale))
+                ?? ""
             if let today = ledger?.financialDay(referenceDate),
                 let times = figures.block({ basis in
                     guard let time = basis.budget(pace, today: today, after: day) else { return nil }
@@ -174,7 +175,7 @@
 
         private func date(_ day: FinancialDate) -> Text {
             guard let date = NativeFinancialDay.display(day) else { return Text(verbatim: "") }
-            return Text(date, format: .dateTime.day().month().locale(locale))
+            return Text(date, format: .dateTime.day().month().shown(in: locale))
         }
     }
 
@@ -212,7 +213,8 @@
             if !hidden, let spending = day.spendingFigure {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     if let date = NativeFinancialDay.display(day.day) {
-                        Text(date, format: .dateTime.day().month(.wide).locale(locale)).foregroundStyle(Color.primary)
+                        Text(date, format: .dateTime.day().month(.wide).shown(in: locale)).foregroundStyle(
+                            Color.primary)
                     }
                     Spacer(minLength: 8)
                     Text.shell("Spent").foregroundStyle(Lumen.secondaryInk)

@@ -191,7 +191,7 @@
             if let relative = NativeUpcomingDay.relative(item.date, today: today, locale: locale) {
                 LumenDueChip(text: relative, near: today.map { (0...1).contains($0.days(to: item.date)) } ?? false)
             } else if let date = NativeFinancialDay.display(item.date) {
-                LumenDueChip(text: date.formatted(.dateTime.locale(locale).weekday().day().month()))
+                LumenDueChip(text: date.formatted(.dateTime.shown(in: locale).weekday().day().month()))
             }
         }
     }

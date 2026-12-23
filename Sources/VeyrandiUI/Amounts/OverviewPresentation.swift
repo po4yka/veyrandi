@@ -71,7 +71,9 @@
             guard let first = NativeFinancialDay.display(period.start),
                 let last = NativeFinancialDay.display(period.end)
             else { return Localizer(locale: locale)("Unavailable") }
-            return Date.IntervalFormatStyle(date: .abbreviated, time: .omitted, locale: locale).format(first..<last)
+            return Date.IntervalFormatStyle(
+                date: .abbreviated, time: .omitted, locale: locale, calendar: locale.calendar
+            ).format(first..<last)
         }
 
         static func scope(_ range: FinancialDateRange, currency: Currency, time: Bool, locale: Locale) -> String {

@@ -133,6 +133,12 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let fill = Rectangle().fill(.blue.gradient)",
             "let fill = Rectangle().fill(.conicGradient(colors: [.red, .blue], center: .center))",
         ],
+        "native_date_calendar": [
+            "let day = date.formatted(.dateTime.locale(locale).day().month())",
+            "let day = date.formatted(.dateTime.day().month(.wide).locale(locale))",
+            "let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))",
+            "let days = (from..<until).formatted(.interval.day().locale(locale))",
+        ],
         "native_color_literal": [
             "let ink = Color(red: 0.1, green: 0.2, blue: 0.3)",
             "let ink = Color(.sRGB, red: 0.1, green: 0.2, blue: 0.3)",
@@ -200,6 +206,8 @@ class NativeDesignRuleTests(unittest.TestCase):
         ],
     }
     CLEAN = [
+        "let day = date.formatted(.dateTime.day().month().shown(in: locale))",
+        "let sum = value.formatted(.number.precision(.fractionLength(2)).locale(locale))",
         "let mask = Color.clear.mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }",
         "let mask = Color.clear.mask {\n    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)\n}",
         "let ink = Color(uiColor: .systemBackground)",

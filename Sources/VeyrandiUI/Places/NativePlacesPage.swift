@@ -235,7 +235,7 @@
 
         static func day(_ date: FinancialDate, locale: Locale) -> String {
             NativeFinancialDay.display(date)?.formatted(
-                Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+                Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: locale.calendar))
                 ?? Localizer(locale: locale)("Unavailable")
         }
     }

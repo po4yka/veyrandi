@@ -284,7 +284,7 @@
                 gridlinePositions: []
             ) { offset in
                 valued.first { Double(first?.days(to: $0.day) ?? 0) == offset }?.day.accessibleDate
-                    .formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+                    .formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(
                 title: Localizer(locale: locale)("Value"), range: (values.min() ?? 0)...(values.max() ?? 0),
