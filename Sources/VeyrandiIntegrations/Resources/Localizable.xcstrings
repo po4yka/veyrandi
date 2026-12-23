@@ -35,6 +35,12 @@
             "value" : "Enveloppe %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amplop %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
             "value" : "%1$@ depuis le compte %2$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dari %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j"
           }
         },
         "it" : {
@@ -420,6 +438,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ : échéance dans %2$lld jours"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ jatuh tempo dalam %2$lld hari"
                 }
               }
             }
@@ -671,6 +701,12 @@
             "value" : "%@ : échéance demain"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jatuh tempo besok"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -771,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mnt"
           }
         },
         "it" : {
@@ -875,6 +917,12 @@
             "value" : "%@ j trav."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ HK"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -971,6 +1019,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1077,6 +1131,12 @@
             "value" : "Un achat attend la question « Cela en valait-il la peine ? »."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada pembelian yang siap dinilai “Apakah sepadan?”."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1176,6 +1236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat attend votre décision."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada pembelian yang siap diputuskan."
           }
         },
         "it" : {
@@ -1279,6 +1345,12 @@
             "value" : "Un délai de retour se termine dans 2 jours."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa pengembalian berakhir dalam 2 hari."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1378,6 +1450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une garantie se termine aujourd’hui."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebuah garansi berakhir hari ini."
           }
         },
         "it" : {
@@ -1481,6 +1559,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah disembunyikan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1580,6 +1664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une enveloppe a dépassé son plafond."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebuah amplop melebihi batasnya."
           }
         },
         "it" : {
@@ -1684,6 +1774,12 @@
             "value" : "Budget"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1784,6 +1880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie quotidienne"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pencatatan harian"
           }
         },
         "it" : {
@@ -1888,6 +1990,12 @@
             "value" : "Jours restants : ≈%@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa hari: ≈%@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1990,6 +2098,12 @@
             "value" : "Jours restants : ≈%1$@. Dépenses pour %2$@ : %3$@ de votre vie, au %4$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa hari: ≈%@. Pengeluaran %@: %@ dari hidup Anda, per %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2089,6 +2203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours avant la fin d’une garantie : %lld."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari hingga garansi berakhir: %lld."
           }
         },
         "it" : {
@@ -2272,6 +2392,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Échéance dans %lld jours."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Jatuh tempo dalam %lld hari."
                 }
               }
             }
@@ -2523,6 +2655,12 @@
             "value" : "Échéance demain."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatuh tempo besok."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2623,6 +2761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis le compte %@. Les montants sont masqués."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari %@. Jumlah disembunyikan."
           }
         },
         "it" : {
@@ -2727,6 +2871,12 @@
             "value" : "Le mois dernier est prêt."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan lalu sudah siap."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2827,6 +2977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktu hidup"
           }
         },
         "it" : {
@@ -2931,6 +3087,12 @@
             "value" : "Bilan mensuel"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinjauan bulanan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3030,6 +3192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour vérifier les opérations du jour."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi untuk meninjau catatan hari ini."
           }
         },
         "it" : {
@@ -3134,6 +3302,12 @@
             "value" : "Dépassement de %@ sur cette période."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebih %@ pada periode ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3234,6 +3408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement prévu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran terencana"
           }
         },
         "it" : {
@@ -3338,6 +3518,12 @@
             "value" : "Bilan d’achat"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulasan pembelian"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3438,6 +3624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Délai de retour"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa pengembalian"
           }
         },
         "it" : {
@@ -3542,6 +3734,12 @@
             "value" : "Fin de l’attente"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa tunggu berakhir"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3642,6 +3840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garantie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garansi"
           }
         },
         "it" : {

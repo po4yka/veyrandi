@@ -67,7 +67,8 @@ extension NativeImportSettings {
         guard word.first.map(NativeEastAsianText.isUnspaced) != true, word != "valuta" else { return false }
         let parts = heading.split { !$0.isLetter }.map(String.init)
         let dates = ["date", "fecha", "data", "تاريخ"]
-        if target != .date, heading.contains("datum") || parts.contains(where: dates.contains) {
+        let dated = heading.contains("datum") || heading.contains("tanggal")
+        if target != .date, dated || parts.contains(where: dates.contains) {
             return false
         }
         return ["nom", "jour", "data", "conta", "grup", "rekening"].contains(word)

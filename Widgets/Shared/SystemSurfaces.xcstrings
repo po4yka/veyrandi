@@ -35,6 +35,12 @@
             "value" : "%@ j. trav."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ HK"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -134,6 +140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld cochés"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dari %2$lld dicentang"
           }
         },
         "it" : {
@@ -237,6 +249,12 @@
             "value" : "Liste de courses"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daftar belanja"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +355,12 @@
             "value" : "Mise à jour requise"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perlu diperbarui"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -434,6 +458,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -541,6 +571,12 @@
             "value" : "%@ par mois"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per bulan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -641,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa %@"
           }
         },
         "it" : {
@@ -745,6 +787,12 @@
             "value" : "Reste %1$@ · %2$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sisa %1$@ · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ sur %2$@ prévus"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dari rencana %2$@"
           }
         },
         "it" : {
@@ -949,6 +1003,12 @@
             "value" : "Dépassement %1$@ · %2$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lebih %1$@ · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ prévus"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rencana %@"
           }
         },
         "it" : {
@@ -1153,6 +1219,12 @@
             "value" : "%1$@ depuis le %2$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sejak %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1327,12 @@
             "value" : "%@ ce mois-ci, montants masqués"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bulan ini, jumlah disembunyikan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1352,6 +1430,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1459,6 +1543,12 @@
             "value" : "%@ · prévu"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · direncanakan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1561,6 +1651,12 @@
             "value" : "%@ · renouvellement"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · diperpanjang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1658,6 +1754,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -1765,6 +1867,12 @@
             "value" : "%1$@, %2$@ par mois, %3$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ per bulan, %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1867,6 +1975,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa kategori"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1964,6 +2078,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -2071,6 +2191,12 @@
             "value" : "%1$@, %2$@, encore %3$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, sisa %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2171,6 +2297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, encore %3$@, montants masqués"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, sisa %3$@, jumlah disembunyikan"
           }
         },
         "it" : {
@@ -2275,6 +2407,12 @@
             "value" : "%1$@, %2$@, montants masqués"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, jumlah disembunyikan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2375,6 +2513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ %4$@ au %5$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ per %5$@"
           }
         },
         "it" : {
@@ -2479,6 +2623,12 @@
             "value" : "%1$@, %2$@ : %3$@ %4$@ aux taux du %5$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ dengan kurs %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2579,6 +2729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ au %4$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ per %4$@"
           }
         },
         "it" : {
@@ -2683,6 +2839,12 @@
             "value" : "%1$@, %2$@ : %3$@ au %4$@, %5$@ depuis le %6$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ per %4$@, %5$@ sejak %6$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2783,6 +2945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ prévus dans les 14 prochains jours"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ direncanakan dalam 14 hari ke depan"
           }
         },
         "it" : {
@@ -2887,6 +3055,12 @@
             "value" : "%1$@, %2$@ : %3$@ prévus jusqu’au %4$@, %5$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ direncanakan sampai %4$@, %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2987,6 +3161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa"
           }
         },
         "it" : {
@@ -3091,6 +3271,12 @@
             "value" : "%1$@, %2$@ : %3$@, %4$@, %5$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3191,6 +3377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@, montants masqués"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, jumlah disembunyikan"
           }
         },
         "it" : {
@@ -3295,6 +3487,12 @@
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: selisih %3$@ di %4$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3395,6 +3593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@, revenus %5$@, dépenses %6$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: selisih %3$@ di %4$@, pemasukan %5$@, pengeluaran %6$@"
           }
         },
         "it" : {
@@ -3499,6 +3703,12 @@
             "value" : "%1$@, %2$@ : dépassement de %3$@ en %4$@, encore %5$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: lebih %3$@ di %4$@, sisa %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3599,6 +3809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépassement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebih"
           }
         },
         "it" : {
@@ -3703,6 +3919,12 @@
             "value" : "Ce qu’il reste du budget principal."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa anggaran utama."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3803,6 +4025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, montants masqués"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, jumlah disembunyikan"
           }
         },
         "it" : {
@@ -3907,6 +4135,12 @@
             "value" : "%@, chargement"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, memuat"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4007,6 +4241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, verrouillé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, terkunci"
           }
         },
         "it" : {
@@ -4111,6 +4351,12 @@
             "value" : "%@, rien de prévu dans les 14 prochains jours"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, tidak ada rencana dalam 14 hari ke depan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4211,6 +4457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, dépassement de %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, lebih %2$@ di %3$@, sisa %4$@"
           }
         },
         "it" : {
@@ -4315,6 +4567,12 @@
             "value" : "%1$@ : %2$@, %3$@, %4$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4415,6 +4673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ ; prochain le %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; berikutnya %3$@"
           }
         },
         "it" : {
@@ -4519,6 +4783,12 @@
             "value" : "%1$@ ; %2$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4619,6 +4889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ ; la plus grosse catégorie est %2$@, %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; kategori terbesar %2$@, %3$@"
           }
         },
         "it" : {
@@ -4802,6 +5078,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rekening"
                 }
               }
             }
@@ -5137,6 +5425,18 @@
             }
           }
         },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategori"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -5383,6 +5683,12 @@
             "value" : "%lld j"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hr"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5564,6 +5870,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hari"
                 }
               }
             }
@@ -5899,6 +6217,18 @@
             }
           }
         },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "sisa %lld hari"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -6224,6 +6554,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours avant le début"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hari lagi mulai"
                 }
               }
             }
@@ -6559,6 +6901,18 @@
             }
           }
         },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld amplop lebih"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -6884,6 +7238,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld paiements"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
                 }
               }
             }
@@ -7262,6 +7628,28 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg comptes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dari %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rekening"
                     }
                   }
                 }
@@ -7759,6 +8147,28 @@
             }
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dari %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg amplop"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8249,6 +8659,28 @@
             }
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dari %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8689,6 +9121,18 @@
             }
           }
         },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld direncanakan minggu ini"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -9019,6 +9463,18 @@
             }
           }
         },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kurs tidak ada"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -9265,6 +9721,12 @@
             "value" : "%lld affichés"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ditampilkan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9446,6 +9908,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld abonnements"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld langganan"
                 }
               }
             }
@@ -9697,6 +10171,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9797,6 +10277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekening"
           }
         },
         "it" : {
@@ -9901,6 +10387,12 @@
             "value" : "Comptes"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekening"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10001,6 +10493,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une saisie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tambah entri"
           }
         },
         "it" : {
@@ -10105,6 +10603,12 @@
             "value" : "Au-dessus du rythme régulier de %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di atas laju merata sebesar %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10205,6 +10709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En avance sur le rythme"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di atas laju"
           }
         },
         "it" : {
@@ -10309,6 +10819,12 @@
             "value" : "En avance sur le rythme de %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di atas laju sebesar %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10409,6 +10925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah disembunyikan"
           }
         },
         "it" : {
@@ -10513,6 +11035,12 @@
             "value" : "Budget"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10613,6 +11141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran %@"
           }
         },
         "it" : {
@@ -10717,6 +11251,12 @@
             "value" : "Budget · %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10817,6 +11357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flux de trésorerie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arus kas"
           }
         },
         "it" : {
@@ -10921,6 +11467,12 @@
             "value" : "Jour %lld"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11021,6 +11573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %1$lld sur %2$lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari ke-%1$lld dari %2$lld"
           }
         },
         "it" : {
@@ -11125,6 +11683,12 @@
             "value" : "Jours avant votre prochain voyage."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari menuju perjalanan berikutnya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11225,6 +11789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Différence"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selisih"
           }
         },
         "it" : {
@@ -11329,6 +11899,12 @@
             "value" : "Estimation"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkiraan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11429,6 +12005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépense"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengeluaran"
           }
         },
         "it" : {
@@ -11533,6 +12115,12 @@
             "value" : "Revenu"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemasukan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11633,6 +12221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomplet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum lengkap"
           }
         },
         "it" : {
@@ -11737,6 +12331,12 @@
             "value" : "Mois dernier"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan lalu"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11837,6 +12437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batas"
           }
         },
         "it" : {
@@ -11941,6 +12547,12 @@
             "value" : "Chargement"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memuat"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12041,6 +12653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouillé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terkunci"
           }
         },
         "it" : {
@@ -12145,6 +12763,12 @@
             "value" : "Patrimoine net"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kekayaan bersih"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12245,6 +12869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patrimoine net du jour et sa variation ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kekayaan bersih hari ini dan perubahannya bulan ini."
           }
         },
         "it" : {
@@ -12349,6 +12979,12 @@
             "value" : "14 prochains jours"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 hari ke depan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12449,6 +13085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivant : %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berikutnya: %@"
           }
         },
         "it" : {
@@ -12553,6 +13195,12 @@
             "value" : "Aucun compte"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada rekening"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12653,6 +13301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun budget"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa anggaran"
           }
         },
         "it" : {
@@ -12757,6 +13411,12 @@
             "value" : "Aucune devise choisie"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mata uang belum dipilih"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12857,6 +13517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de données"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada data"
           }
         },
         "it" : {
@@ -12961,6 +13627,12 @@
             "value" : "Aucun taux"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa kurs"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13061,6 +13733,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune opération pour l’instant"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada catatan"
           }
         },
         "it" : {
@@ -13165,6 +13843,12 @@
             "value" : "Pas encore d’espace"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada ruang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13265,6 +13949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun voyage prévu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada rencana perjalanan"
           }
         },
         "it" : {
@@ -13369,6 +14059,12 @@
             "value" : "Non disponible"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak tersedia"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13469,6 +14165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de prévu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada rencana"
           }
         },
         "it" : {
@@ -13573,6 +14275,12 @@
             "value" : "Ouvrez Veyrandi"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13673,6 +14381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour actualiser"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi untuk memperbarui"
           }
         },
         "it" : {
@@ -13777,6 +14491,12 @@
             "value" : "Ouvrir pour déverrouiller"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka untuk membuka kunci"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13877,6 +14597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir pour voir"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka untuk melihat"
           }
         },
         "it" : {
@@ -13981,6 +14707,12 @@
             "value" : "Ouvre une nouvelle saisie dans Veyrandi."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka entri baru di Veyrandi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14081,6 +14813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lainnya"
           }
         },
         "it" : {
@@ -14185,6 +14923,12 @@
             "value" : "Dépassement %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebih %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14285,6 +15029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, reste %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, sisa %2$@ di %3$@, %4$@ lagi"
           }
         },
         "it" : {
@@ -14389,6 +15139,12 @@
             "value" : "Période"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14489,6 +15245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direncanakan"
           }
         },
         "it" : {
@@ -14593,6 +15355,12 @@
             "value" : "Paiements prévus dans les 14 prochains jours."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran terencana dalam 14 hari ke depan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14693,6 +15461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu jusqu’au %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direncanakan sampai %@"
           }
         },
         "it" : {
@@ -14797,6 +15571,12 @@
             "value" : "Taux du %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurs per %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14897,6 +15677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses « %1$@ » ce mois-ci de %2$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembalian dana melebihi pengeluaran di %1$@ bulan ini sebesar %2$@"
           }
         },
         "it" : {
@@ -15001,6 +15787,12 @@
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembalian dana melebihi pengeluaran %1$@ bulan ini sebesar %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15101,6 +15893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembalian dana melebihi pengeluaran bulan ini sebesar %@"
           }
         },
         "it" : {
@@ -15205,6 +16003,12 @@
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembalian dana melebihi pengeluaran bulan ini sebesar %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15305,6 +16109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : reste %3$@ en %4$@, encore %5$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: sisa %3$@ di %4$@, %5$@ lagi"
           }
         },
         "it" : {
@@ -15409,6 +16219,12 @@
             "value" : "Espace"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15509,6 +16325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépensé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terpakai"
           }
         },
         "it" : {
@@ -15613,6 +16435,12 @@
             "value" : "Dépensé sur le prévu"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terpakai dari rencana"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15713,6 +16541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La différence du mois, avec les revenus et les dépenses."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selisih bulan ini, dengan pemasukan dan pengeluaran."
           }
         },
         "it" : {
@@ -15817,6 +16651,12 @@
             "value" : "Le total de vos comptes."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total rekening Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15917,6 +16757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce mois-ci"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan ini"
           }
         },
         "it" : {
@@ -16021,6 +16867,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari ini"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16121,6 +16973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voyage"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjalanan"
           }
         },
         "it" : {
@@ -16225,6 +17083,12 @@
             "value" : "Voyage terminé"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perjalanan selesai"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16325,6 +17189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, Reste, %2$@, %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, Sisa, %2$@, %3$@"
           }
         },
         "it" : {
@@ -16429,6 +17299,12 @@
             "value" : "À venir"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendatang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16531,6 +17407,12 @@
             "value" : "Mis à jour à %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diperbarui %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16628,6 +17510,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -16734,6 +17622,12 @@
             "value" : "Budget du week-end"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran akhir pekan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16834,6 +17728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Totaux des dépenses par semaine"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total pengeluaran mingguan"
           }
         },
         "it" : {
@@ -16938,6 +17838,12 @@
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengeluaran Anda %1$@ untuk %2$@ bulan ini"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17038,6 +17944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda mengeluarkan %1$@ untuk %2$@ bulan ini."
           }
         },
         "it" : {
@@ -17142,6 +18054,12 @@
             "value" : "Vous avez dépensé %@ ce mois-ci"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengeluaran Anda %@ bulan ini"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17242,6 +18160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %@ ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengeluaran Anda %@ bulan ini."
           }
         },
         "it" : {
@@ -17346,6 +18270,12 @@
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada pengeluaran untuk %@ bulan ini"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17446,6 +18376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada pengeluaran untuk %@ bulan ini."
           }
         },
         "it" : {
@@ -17550,6 +18486,12 @@
             "value" : "environ %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17652,6 +18594,12 @@
             "value" : "au-dessus du rythme régulier de %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "di atas laju merata sebesar %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17752,6 +18700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "montants masqués"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jumlah disembunyikan"
           }
         },
         "it" : {
@@ -17935,6 +18889,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "sur %lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "di %lld rekening"
                 }
               }
             }
@@ -18186,6 +19152,12 @@
             "value" : "revenus"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pemasukan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18286,6 +19258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "total incomplet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total belum lengkap"
           }
         },
         "it" : {
@@ -18390,6 +19368,12 @@
             "value" : "verrouillé"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terkunci"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18490,6 +19474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "moins %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minus %@"
           }
         },
         "it" : {
@@ -18594,6 +19584,12 @@
             "value" : "aucun taux"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tidak ada kurs"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18694,6 +19690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "indisponible"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tidak tersedia"
           }
         },
         "it" : {
@@ -18798,6 +19800,12 @@
             "value" : "sur %@ prévus"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dari rencana %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18895,6 +19903,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "plus %@"
@@ -19002,6 +20016,12 @@
             "value" : "les 14 prochains jours"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 hari ke depan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19102,6 +20122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aujourd’hui"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hari ini"
           }
         },
         "it" : {
@@ -19285,6 +20311,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "totaux hebdomadaires des dépenses, revenus sur %lld semaines"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "total mingguan pengeluaran tercatat, pemasukan dalam %lld minggu"
                 }
               }
             }
@@ -19536,6 +20574,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@ depuis %4$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dari %2$@ jatuh tempo pada %3$@ dari %4$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19636,6 +20680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sebesar %2$@ jatuh tempo pada %3$@."
           }
         },
         "it" : {
@@ -19740,6 +20790,12 @@
             "value" : "%1$@ : à payer le %2$@ depuis %3$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jatuh tempo pada %2$@ dari %3$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19840,6 +20896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jatuh tempo pada %2$@."
           }
         },
         "it" : {
@@ -19944,6 +21006,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada %@ yang jatuh tempo dalam 14 hari ke depan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20044,6 +21112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jatuh tempo pada %2$@"
           }
         },
         "it" : {
@@ -20148,6 +21222,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dari %2$@ jatuh tempo pada %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20248,6 +21328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waktu hidup"
           }
         },
         "it" : {
@@ -20352,6 +21438,12 @@
             "value" : "Le décompte des jours et le temps de travail de ce mois."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitungan hari dan waktu kerja bulan ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20452,6 +21544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : ≈%@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa hari: ≈%@"
           }
         },
         "it" : {
@@ -20556,6 +21654,12 @@
             "value" : "Dépensé ce mois-ci : %@ de votre vie, %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terpakai bulan ini: %@ dari hidup Anda, %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20656,6 +21760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, au %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, per %@"
           }
         },
         "it" : {
@@ -20760,6 +21870,12 @@
             "value" : "Ce mois-ci : %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulan ini: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20860,6 +21976,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "jours restants"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hari tersisa"
           }
         },
         "it" : {
@@ -20964,6 +22086,12 @@
             "value" : "Au %@"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21064,6 +22192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, désactivé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dimatikan"
           }
         },
         "it" : {
@@ -21168,6 +22302,12 @@
             "value" : "Activez dans Veyrandi"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan di Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21268,6 +22408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimatikan"
           }
         },
         "it" : {
@@ -21372,6 +22518,12 @@
             "value" : "Activez dans Veyrandi : Faits personnels, Estimation du temps de vie."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan di Veyrandi: Fakta pribadi, Perkiraan waktu hidup."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21472,6 +22624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mnt"
           }
         },
         "it" : {
@@ -21576,6 +22734,12 @@
             "value" : "%@ h"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21678,6 +22842,12 @@
             "value" : "%@ j"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hr"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21778,6 +22948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : environ %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa hari: sekitar %@"
           }
         },
         "it" : {

@@ -34,7 +34,7 @@ extension NativeCaptureParser {
             + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
             + "razem|do zapłaty|łącznie|"
-            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
+            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + ukrainianTotals
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
@@ -42,7 +42,7 @@ extension NativeCaptureParser {
             [
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
                 letters,
-                #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|"#,
+                #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -55,11 +55,12 @@ extension NativeCaptureParser {
     ) -> (match: AmountMatch, weighs: Bool)? {
         guard let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
             let number = ExactDecimal(exactly: canonical),
-            let plain = scaled(number, at: range, in: text, home: reading.homeCurrency),
-            !isWeight(after: plain.end, in: text)
+            let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
-        let grouped = dutchScaled(multiplied(plain, in: text), in: text)
+        let local = dutchScaled(multiplied(plain, in: text), in: text)
+        let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
         guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
+        guard !isWeight(after: end, in: text) else { return nil }
         let home = reading.homeCurrency
         var suffix = currencyAfter(end, in: text, home: home, language: reading.language)
         if let grosze = polishGrosze(

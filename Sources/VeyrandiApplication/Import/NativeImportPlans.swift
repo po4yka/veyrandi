@@ -117,14 +117,14 @@ enum NativeImportAccountTypes {
             "rachunek rozliczeniowy", "konto osobiste", "betaalrekening", "zichtrekening",
             "은행", "입출금", "입출금통장", "보통예금", "체크", "储蓄卡", "借记卡", "银行卡",
             "銀行", "活期存款", "支票帳戶", "普通", "普通預金", "当座",
-            "جاري", "حساب جاري", "بنك", "مصرف",
+            "جاري", "حساب جاري", "بنك", "مصرف", "rekening", "rekening giro", "giro", "tabungan",
         ],
         .cash: [
             "wallet", "наличные", "готівка", "гаманець", "bargeld", "brieftasche",
             "efectivo", "especes", "portefeuille", "contanti", "portafoglio", "carteira", "dinheiro",
             "gotówka", "portfel", "contant", "contant geld", "portemonnee", "cash", "현금", "지갑", "现金", "钱包", "現金",
             "錢包", "財布",
-            "نقد", "نقدي", "محفظة",
+            "نقد", "نقدي", "محفظة", "tunai", "kas", "dompet",
         ],
         .savings: [
             "saving", "savings account", "сберегательный", "накопительный", "sparkonto", "tagesgeld",
@@ -148,7 +148,7 @@ enum NativeImportAccountTypes {
             "cartao de credito",
             "karta kredytowa", "karta", "kredyt", "creditcard", "kredietkaart",
             "신용카드", "대출", "信用卡", "クレジットカード", "カード",
-            "بطاقة", "بطاقة ائتمان", "بطاقة ائتمانية", "ائتمان", "قرض",
+            "بطاقة", "بطاقة ائتمان", "بطاقة ائتمانية", "ائتمان", "قرض", "kartu kredit", "paylater",
         ],
         .investment: [
             "brokerage", "invst", "инвестиционный", "брокерский",
@@ -156,7 +156,7 @@ enum NativeImportAccountTypes {
             "inversion", "inversiones", "compte-titres", "compte titres", "investimento", "titoli", "investimentos",
             "corretora", "rachunek maklerski", "inwestycje", "beleggingsrekening", "effectenrekening",
             "투자", "증권", "投资账户", "证券账户", "證券", "投資", "証券",
-            "استثمار", "محفظة استثمارية", "أسهم",
+            "استثمار", "محفظة استثمارية", "أسهم", "investasi", "reksa dana", "saham",
         ],
     ]
 

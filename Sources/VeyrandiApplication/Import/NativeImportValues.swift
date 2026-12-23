@@ -42,7 +42,7 @@ public enum NativeImportValues {
     }
 
     static func plainAmount(_ text: String) -> String {
-        NativeEastAsianText.halfwidth(text)
+        indonesianAmount(NativeEastAsianText.halfwidth(text))
             .replacing("\u{FF0B}", with: "+")
             .replacing("\u{FF0C}", with: ",")
             .replacing("\u{FF08}", with: "(")
@@ -83,7 +83,7 @@ public enum NativeImportValues {
         let value = NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
-            ?? westernDate(value).flatMap { parsed($0, formatter: formatter) }
+            ?? (westernDate(value) ?? indonesianDate(value)).flatMap { parsed($0, formatter: formatter) }
     }
 
     private static func parsed(_ value: String, formatter: DateFormatter) -> FinancialDate? {
@@ -113,6 +113,7 @@ public enum NativeImportValues {
     }
 
     public static func decimalSeparator(for values: [String]) -> String {
+        if values.contains(where: hasIndonesianGroups) { return "," }
         var commas = 0
         var stops = 0
         for value in values.map(plainAmount) {

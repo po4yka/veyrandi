@@ -35,6 +35,12 @@
             "value" : "Veyrandi"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +137,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -237,6 +249,12 @@
             "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri struk memotret struk atau tagihan. Foto dibaca di perangkat ini. Anda dapat memilih untuk menyimpannya bersama catatan. Penyiapan sinkronisasi membaca kode QR dari kit pemulihan. Teks yang dibaca dari struk dikirim ke penyedia AI hanya lewat jalur cloud yang Anda pilih."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -336,6 +354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillez vos données protégées Veyrandi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka kunci data Veyrandi Anda yang terlindungi."
           }
         },
         "it" : {
@@ -439,6 +463,12 @@
             "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi menyimpan tempat dan posisinya di peta bersama catatan. Apple Maps menerima posisi Anda untuk memberi nama tempat saat ini. Peta Tempat dapat menampilkan lokasi Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -538,6 +568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri suara mendengarkan saat Anda merekam. Audio tetap di perangkat ini dan tidak disimpan. Teks ucapan Anda dikirim ke penyedia AI hanya lewat jalur cloud yang Anda pilih."
           }
         },
         "it" : {
@@ -641,6 +677,12 @@
             "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri suara mengubah ucapan Anda menjadi teks di perangkat ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -740,6 +782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi membaca data tidur Anda untuk menghitung porsi suatu biaya dalam jam terjaga Anda. Hanya rata-ratanya yang disimpan di memori, dan tidak ada data Kesehatan yang disimpan atau dikirim."
           }
         },
         "it" : {

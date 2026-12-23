@@ -106,23 +106,27 @@ extension NativeCaptureParser {
         let words: [(spaced: String, unspaced: String?, days: Int)] = [
             (
                 "today|vandaag|vanmorgen|vanochtend|vanmiddag|vanavond|"
-                    + "сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0
+                    + "сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün|"
+                    + "hari ini|tadi(?! malam)(?: pagi| siang| sore)?", "今天|今日(?!头条)|本日", 0
             ),
             (
                 "day before yesterday|eergisteren|позавчера|позавчора|vorgestern|avant-hier|l['’]altro ieri|"
                     + "ieri l['’]altro|"
-                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün",
+                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün|"
+                    + "kemarin dulu|kemarin lusa",
                 "(?<!大)前天|一昨日|おととい", -2
             ),
             (
                 "yesterday|gisteren|gisterochtend|gistermiddag|gisteravond|gisterenavond|gisterenochtend|gistermorgen|"
-                    + "вчера|вчора|учора|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1
+                    + "вчера|вчора|учора|gestern|ieri|ontem|ayer|dün|"
+                    + "kemarin(?: pagi| siang| sore| malam)?|tadi malam|semalam" + hier,
+                "昨天|昨日|昨晚|きのう", -1
             ),
-            ("overmorgen|depois de amanhã|pasado mañana", "后天", 2),
+            ("overmorgen|depois de amanhã|pasado mañana|lusa", "后天", 2),
             (
                 "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )(?<!deze )(?<!elke )(?<!goede )morgen|"
                     + "morgenochtend|morgenmiddag|morgenavond|demain|domani|amanhã|"
-                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n",
+                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n|besok",
                 "明天|明日(?!葉)", 1
             ),
         ]
@@ -215,7 +219,8 @@ extension NativeCaptureParser {
         ],
         [
             "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
-            "november", "december",
+            "november", "december", "maret", "agustus",
+            "desember",
         ],
     ]
 
@@ -232,6 +237,7 @@ extension NativeCaptureParser {
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if ["jän", "jänner", "mrz", "mrt"].contains(lowered) { return lowered.hasPrefix("m") ? 3 : 1 }
+        if ["agt", "ags"].contains(lowered) { return 8 }
         for names in monthNames + ukrainianMonthNames {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }

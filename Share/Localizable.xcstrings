@@ -33,6 +33,12 @@
             "value" : "Impossible de lire tous les éléments partagés. Rien n’a été enregistré."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat membaca semua item yang dibagikan. Tidak ada yang disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer le message."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tidak dapat disimpan."
           }
         },
         "it" : {
@@ -233,6 +245,12 @@
             "value" : "Réessayer"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba lagi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batal"
           }
         },
         "it" : {
@@ -434,6 +458,12 @@
             "value" : "Terminé"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’a été enregistré. Partagez un texte contenant un montant."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang disimpan. Bagikan teks yang berisi jumlah."
           }
         },
         "it" : {
@@ -636,6 +672,12 @@
             "value" : "La fin du texte partagé était trop longue pour être lue."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akhir teks yang dibagikan terlalu panjang untuk dibaca."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disimpan untuk ditinjau di Veyrandi."
           }
         },
         "it" : {

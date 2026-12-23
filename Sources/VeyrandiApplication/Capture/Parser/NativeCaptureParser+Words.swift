@@ -8,7 +8,7 @@ extension NativeCaptureParser {
                 + "regularly|from time to time|every few weeks|регулярно|время от времени|regelmäßig|ab und zu|"
                 + "régulièrement|de temps en temps|regolarmente|di tanto in tanto|ogni tanto|regularmente|"
                 + "de vez em quando|de vez en cuando|cada pocas semanas|düzenl[iİı] olarak|ara s[iİı]ra|zaman zaman|"
-                + #"정기적으로|가끔|때때로|(?:\d+|두|세|네) ?(?:주|달|개월|년|일)마다|\d{1,2}월마다|"#
+                + #"kadang-kadang|sesekali|secara berkala|정기적으로|가끔|때때로|(?:\d+|두|세|네) ?(?:주|달|개월|년|일)마다|\d{1,2}월마다|"#
                 + "بانتظام|أحيان(?:ًا|اً|ا)|من وقت لآخر|" + ukrainianUnclearRepeat,
             "不定期|偶尔|偶爾|时不时|定期的に|定期(?!存款|券|預金|的)|ときどき", .unclear
         ),
@@ -19,7 +19,8 @@ extension NativeCaptureParser {
                 "mensuel(?:le)?(?:ment)?|par mois|ogni mese|mensilmente|mensile|",
                 #"al mese(?!\s+scorso)|una volta al mese|todo mês|todos os meses|cada mês|mensalmente|mensal|"#,
                 "por mês|ao mês|cada mes|mensual|mensualmente|al mes|por mes|todos los meses|",
-                "elke maand|iedere maand|maandelijks|per maand|",
+                "elke maand|iedere maand|maandelijks|per maand|setiap bulan|tiap bulan|per bulan|bulanan|",
+                "sebulan sekali|",
                 "her ay|ayl[iİı]k|ayda(?: b[iİı]r)?|매달|매월|달마다|월마다|한 ?달에 한 ?번|",
                 "كل شهر|شهري(?:ًا|اً|ا)|",
                 ukrainianMonthly,
@@ -31,7 +32,8 @@ extension NativeCaptureParser {
                 + "every week|each week|weekly|каждую неделю|еженедельно|wöchentlich|jede woche|pro woche|"
                 + "chaque semaine|toutes les semaines|hebdomadaire(?:ment)?|par semaine|ogni settimana|"
                 + "settimanalmente|settimanale|toda semana|todas as semanas|cada semana|semanalmente|semanal|"
-                + "por semana|todas las semanas|her hafta|haftal[iİı]k|매주|주마다|كل أسبوع|أسبوعي(?:ًا|اً|ا)|"
+                + "por semana|todas las semanas|setiap minggu|tiap minggu|per minggu|mingguan|"
+                + "her hafta|haftal[iİı]k|매주|주마다|كل أسبوع|أسبوعي(?:ًا|اً|ا)|"
                 + ukrainianWeekly,
             "每个星期|每星期|每个周|每周|每個?(?:週|周|星期|禮拜)|毎週", .weekly
         ),
@@ -40,7 +42,8 @@ extension NativeCaptureParser {
                 + "every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
                 + "chaque année|tous les ans|annuel(?:le)?(?:ment)?|par an|ogni anno|annualmente|annuale|"
                 + "all['’]anno|todo ano|todos os anos|cada ano|anualmente|anual|por ano|cada año|"
-                + "todos los años|al año|her y[iİı]l|y[iİı]ll[iİı]k|매년|해마다|كل سنة|كل عام|سنوي(?:ًا|اً|ا)|"
+                + "todos los años|al año|setiap tahun|tiap tahun|per tahun|tahunan|her y[iİı]l|y[iİı]ll[iİı]k|매년|"
+                + "해마다|كل سنة|كل عام|سنوي(?:ًا|اً|ا)|"
                 + ukrainianYearly,
             "每年|毎年", .yearly
         ),
@@ -71,7 +74,7 @@ extension NativeCaptureParser {
         let shortJoiners = [
             "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
             "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
-            "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#,
+            "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#, "id": "|dan|lalu|terus|kemudian",
         ]
         .merging(ukrainianJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
@@ -111,7 +114,7 @@ extension NativeCaptureParser {
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
                 polishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
-                "importe|monto|suma|toplam|tutar|ödenecek|",
+                "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|",
                 #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액|"#,
                 #"(?:ال)?إجمالي(?: المستحق)?|المجموع|المبلغ (?:الإجمالي|المستحق))(?!\p{L})"#,
                 #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額"#,
@@ -129,6 +132,7 @@ extension NativeCaptureParser {
                 polishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
+                "tagihan|faktur|jatuh tempo|",
                 #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액|"#
                     + #"(?:ال)?فاتورة(?! (?:ال)?(?:ضريبية|مبسطة))|تاريخ الاستحقاق|المبلغ المستحق)(?!\p{L})"#,
                 "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求",
@@ -155,6 +159,7 @@ extension NativeCaptureParser {
         let localWords = [
             "fr": "(?<!amazon )(?<!video )primes?(?! (?:rib|video|member))|", "tr": "pr[iİı]m|",
             "nl": "salaris|loon|inkomsten|ontvangen|teruggave|terugbetaling|uitkering|vakantiegeld|",
+            "id": #"gaji\p{L}*|pemasukan|pendapatan|terima|diterima|menerima|thr|cashback|pengembalian dana|"#,
         ]
         return matches(
             [
@@ -218,6 +223,7 @@ extension NativeCaptureParser {
         let shortWords = [
             "es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez", "pl": polishFillerWords,
             "nl": "|voor|bij|op|aan|ik|heb|kost|kostte|kocht|betaalde",
+            "id": "|di|ke|untuk|buat|bayar|beli|seharga|sekitar|habis|tanggal|tgl",
         ]
         .merging(ukrainianShortWords) { first, _ in first }
         let filler =

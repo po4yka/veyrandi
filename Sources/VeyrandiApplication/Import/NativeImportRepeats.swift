@@ -10,7 +10,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "dagelijks", "elke dag", "diario", "diariamente", "cada día", "quotidien", "chaque jour", "tous les jours",
             "ogni giorno", "giornaliero",
             "щодня", "щодень", "кожен день", "quotidiano", "diário", "todo dia", "매일", "每天", "每日", "毎日",
-            "يوميًا", "كل يوم",
+            "يوميًا", "كل يوم", "harian", "setiap hari", "tiap hari",
         ],
         .weekly: [
             "weekly", "wekelijks", "elke week", "every week", "each week", "еженедельно", "каждую неделю",
@@ -18,7 +18,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "semanal", "semanalmente", "cada semana", "hebdomadaire", "chaque semaine", "toutes les semaines",
             "ogni settimana", "settimanale",
             "щотижня", "щотижнево", "кожен тиждень", "toda semana", "co tydzień", "tygodniowo", "매주", "每週", "每周", "毎週",
-            "أسبوعيًا", "كل أسبوع",
+            "أسبوعيًا", "كل أسبوع", "mingguan", "setiap minggu", "tiap minggu",
         ],
         .monthly: [
             "monthly", "maandelijks", "elke maand", "every month", "each month", "ежемесячно", "каждый месяц",
@@ -27,7 +27,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "ogni mese", "mensile",
             "щомісяця", "щомісячно", "кожен місяць", "co miesiąc", "miesięcznie",
             "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
-            "شهريًا", "كل شهر",
+            "شهريًا", "كل شهر", "bulanan", "setiap bulan", "tiap bulan",
         ],
         .quarterly: [
             "quarterly", "per kwartaal", "elk kwartaal", "every quarter", "each quarter", "ежеквартально",
@@ -36,7 +36,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "trimestral", "trimestralmente", "cada trimestre", "trimestriel", "chaque trimestre",
             "ogni trimestre", "trimestrale", "щокварталу", "щоквартально", "co kwartał", "kwartalnie", "매분기", "분기마다",
             "每季", "四半期ごと",
-            "ربع سنوي", "كل ربع سنة", "كل ثلاثة أشهر",
+            "ربع سنوي", "كل ربع سنة", "كل ثلاثة أشهر", "triwulanan", "setiap triwulan",
         ],
         .yearly: [
             "yearly", "jaarlijks", "elk jaar", "annual", "annually", "every year", "each year", "ежегодно",
@@ -46,7 +46,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "щороку", "щорічно", "кожен рік",
             "todo ano", "co roku", "co rok", "rocznie",
             "매년", "每年", "毎年",
-            "سنويًا", "كل سنة", "كل عام",
+            "سنويًا", "كل سنة", "كل عام", "tahunan", "setiap tahun", "tiap tahun",
         ],
     ]
 
