@@ -5992,23 +5992,6 @@
         }
       }
     },
-    "Dollar sign" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dollar sign"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Со знаком доллара"
-          }
-        }
-      }
-    },
     "Earnings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6196,19 +6179,19 @@
         }
       }
     },
-    "No sign" : {
+    "Coin behind glass" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No sign"
+            "value" : "Coin behind glass"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без знака"
+            "value" : "Монета за стеклом"
           }
         }
       }
