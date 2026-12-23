@@ -65,6 +65,12 @@
             "value" : "%@ zarfı"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phong bì %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
             "value" : "%1$@ — %2$@ hesabından."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ từ %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ sa"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ giờ"
           }
         },
         "zh-Hans" : {
@@ -419,6 +437,18 @@
             }
           }
         },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ đến hạn sau %2$lld ngày"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -509,6 +539,12 @@
             "value" : "%@: ödeme yarın"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đến hạn vào ngày mai"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -585,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dk"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ phút"
           }
         },
         "zh-Hans" : {
@@ -665,6 +707,12 @@
             "value" : "%@ iş g."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ngày công"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +785,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -819,6 +873,12 @@
             "value" : "Bir alışveriş “Değdi mi?” sorusu için hazır."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một khoản mua đang chờ câu hỏi “Có đáng không?”."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -894,6 +954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir alışveriş için karar zamanı."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một khoản mua đã sẵn sàng để quyết định."
           }
         },
         "zh-Hans" : {
@@ -973,6 +1039,12 @@
             "value" : "Bir iade süresi 2 gün içinde bitiyor."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời hạn trả hàng kết thúc sau 2 ngày."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1048,6 +1120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir garanti bugün bitiyor."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một bảo hành hết hạn hôm nay."
           }
         },
         "zh-Hans" : {
@@ -1127,6 +1205,12 @@
             "value" : "Tutarlar gizli."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số tiền đang ẩn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1202,6 +1286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir zarf limitini aştı."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một phong bì đã vượt hạn mức."
           }
         },
         "zh-Hans" : {
@@ -1282,6 +1372,12 @@
             "value" : "Bütçe"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1358,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlük kayıt"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhắc ghi hằng ngày"
           }
         },
         "zh-Hans" : {
@@ -1438,6 +1540,12 @@
             "value" : "Kalan gün: ≈%@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày còn lại: ≈%@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1516,6 +1624,12 @@
             "value" : "Kalan gün: ≈%1$@. %2$@ harcaması: ömrünüzün %3$@ kadarı, %4$@ itibarıyla."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày còn lại: ≈%1$@. Chi tiêu cho %2$@: %3$@ đời bạn, tính đến %4$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,6 +1705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garanti bitimine kalan gün: %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày đến khi hết bảo hành: %lld."
           }
         },
         "zh-Hans" : {
@@ -1791,6 +1911,18 @@
             }
           }
         },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Đến hạn sau %lld ngày."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -1881,6 +2013,12 @@
             "value" : "Ödeme yarın."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến hạn vào ngày mai."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1957,6 +2095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ödeme hesabı: %@. Tutarlar gizli."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %@. Số tiền đang ẩn."
           }
         },
         "zh-Hans" : {
@@ -2037,6 +2181,12 @@
             "value" : "Geçen ayın özeti hazır."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng kết tháng trước đã sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ömür süresi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian sống"
           }
         },
         "zh-Hans" : {
@@ -2193,6 +2349,12 @@
             "value" : "Aylık değerlendirme"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng kết tháng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2268,6 +2430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü kayıtları gözden geçirmek için Veyrandi’yi açın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Veyrandi để xem lại bản ghi hôm nay."
           }
         },
         "zh-Hans" : {
@@ -2348,6 +2516,12 @@
             "value" : "Bu dönemde limit aşımı: %@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vượt %@ trong kỳ này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2424,6 +2598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planlı ödeme"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoản thanh toán đã lên kế hoạch"
           }
         },
         "zh-Hans" : {
@@ -2504,6 +2684,12 @@
             "value" : "Alışveriş değerlendirmesi"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh giá khoản mua"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2580,6 +2766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İade süresi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hạn trả hàng"
           }
         },
         "zh-Hans" : {
@@ -2660,6 +2852,12 @@
             "value" : "Bekleme bitti"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã hết thời gian chờ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2736,6 +2934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garanti"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bảo hành"
           }
         },
         "zh-Hans" : {

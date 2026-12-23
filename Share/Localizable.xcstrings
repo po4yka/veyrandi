@@ -63,6 +63,12 @@
             "value" : "Paylaşılan öğelerin tümü okunamadı. Hiçbir şey kaydedilmedi."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc hết mục được chia sẻ. Chưa lưu gì."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesaj kaydedilemedi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu tin nhắn."
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "Yeniden dene"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
           }
         },
         "zh-Hans" : {
@@ -368,6 +392,12 @@
             "value" : "Bitti"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiçbir şey kaydedilmedi. Tutar içeren bir metin paylaşın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa lưu gì. Hãy chia sẻ văn bản có số tiền."
           }
         },
         "zh-Hans" : {
@@ -522,6 +558,12 @@
             "value" : "Paylaşılan metnin sonu okunamayacak kadar uzundu."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần cuối văn bản chia sẻ quá dài nên không đọc được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İnceleme için Veyrandi’ye kaydedildi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu để xem lại trong Veyrandi."
           }
         },
         "zh-Hans" : {

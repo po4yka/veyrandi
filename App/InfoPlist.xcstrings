@@ -65,6 +65,12 @@
             "value" : "Veyrandi"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -219,6 +231,12 @@
             "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập biên lai bằng cách chụp ảnh biên lai hoặc hóa đơn. Ảnh được đọc trên thiết bị này. Bạn có thể chọn lưu ảnh cùng bản ghi. Khi thiết lập đồng bộ, ứng dụng đọc mã QR của bộ khôi phục. Văn bản đọc từ biên lai chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -294,6 +312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Korunan Veyrandi verilerinizin kilidini açın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khóa dữ liệu Veyrandi được bảo vệ của bạn."
           }
         },
         "zh-Hans" : {
@@ -373,6 +397,12 @@
             "value" : "Veyrandi, yeri ve haritadaki konumunu kayıtla birlikte saklar. Geçerli yerin adını bulmak için konumunuz Apple Haritalar’a gönderilir. Yerler haritası bulunduğunuz yeri gösterebilir."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lưu địa điểm và vị trí trên bản đồ cùng bản ghi. Apple Maps nhận vị trí của bạn để đặt tên địa điểm hiện tại. Bản đồ Địa điểm có thể hiển thị nơi bạn đang ở."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói sẽ nghe trong khi bạn ghi âm. Âm thanh ở lại trên thiết bị này và không được lưu. Văn bản lời nói của bạn chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
           }
         },
         "zh-Hans" : {
@@ -527,6 +563,12 @@
             "value" : "Sesle giriş, konuşmanızı bu aygıtta metne dönüştürür."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói chuyển lời nói thành văn bản trên thiết bị này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -602,6 +644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi, bir masrafın uyanık geçen saatlerinize düşen payını hesaplamak için uyku verilerinizi okur. Bellekte yalnızca bir ortalama tutar; Sağlık verilerini saklamaz ve göndermez."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi đọc dữ liệu giấc ngủ để tính phần chi phí theo giờ bạn thức. Ứng dụng chỉ giữ giá trị trung bình trong bộ nhớ, không lưu hay gửi dữ liệu Sức khỏe."
           }
         },
         "zh-Hans" : {
