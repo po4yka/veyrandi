@@ -26,6 +26,7 @@ No icon was inspected on a physical device. [Open points](open-points.md) lists 
 | Learn why the primary icon is a glass coin and what each round of it found | [History of the primary icon](history-primary.md) |
 | Learn what the search for alternate icons tried and why the Spindle was picked | [Exploration of the alternate icons](history-alternates.md) |
 | Check if an idea was tried before, or what readers see in a form | [Catalogue of readings and rejected ideas](readings.md) |
+| Learn what outside icon references teach, or compare an icon with them and with system icons in numbers | [Study of the icon references](reference-study.md) |
 | Find what is not verified, not decided, or kept in reserve | [Open points](open-points.md) |
 
 For a new icon task, read [Owner rules in force](owner-rules.md), [Working method](method.md), and [Catalogue of readings and rejected ideas](readings.md) first. Read the other files when the task reaches their subject.
