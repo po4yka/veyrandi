@@ -198,7 +198,7 @@
                 LabeledContent {
                     Text(
                         verbatim: NativeFinancialDay.display(period.start)?.formatted(
-                            .dateTime.day().month().locale(locale)) ?? ""
+                            .dateTime.day().month().shown(in: locale)) ?? ""
                     ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Current period from")

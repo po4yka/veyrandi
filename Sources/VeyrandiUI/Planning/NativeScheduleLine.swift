@@ -68,7 +68,7 @@
         private func day(_ point: NativeSchedulePoint, compact: Bool) -> some View {
             let full = NativeRepeatingPaymentText(locale: locale, hidden: false).date(point.day)
             let short = NativeFinancialDay.display(point.day)?.formatted(
-                .dateTime.locale(locale).day().month(.twoDigits).year(.twoDigits))
+                .dateTime.shown(in: locale).day().month(.twoDigits).year(.twoDigits))
             return Text(verbatim: compact ? short ?? full : full).accessibilityLabel(Text(verbatim: full))
         }
 

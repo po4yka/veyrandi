@@ -31,6 +31,7 @@
                     }
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
         }
     }
 #endif

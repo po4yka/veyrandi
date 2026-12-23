@@ -148,14 +148,14 @@
         }
 
         private func paragraph(_ text: Text) -> some View {
-            text.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+            text.tracking(VeyrandiTypography.tracking(.summary, scale: scale, locale: locale))
                 .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
 
         private func month(_ date: FinancialDate) -> String {
             NativeFinancialDay.display(date)?.formatted(
-                Date.FormatStyle(date: .omitted, time: .omitted).month(.wide).year().locale(locale)) ?? ""
+                Date.FormatStyle(date: .omitted, time: .omitted).month(.wide).year().shown(in: locale)) ?? ""
         }
 
         private func strategyName(_ value: RetainedDebtPayoffStrategy) -> String {
