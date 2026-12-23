@@ -58,13 +58,13 @@
                 ],
                 movingLayer: 2, traveller: NativeLiechtensteinScene.bus),
             "FR": NativeCountryScene(
-                layers: [NativeFranceScene.roofs, NativeFranceScene.tower, NativeFranceScene.bridge],
+                layers: [NativeFranceScene.city, NativeFranceScene.tower, NativeFranceScene.river],
                 movingLayer: 2, traveller: NativeFranceScene.balloon),
             "LU": NativeCountryScene(
                 layers: [NativeLuxembourgScene.town, NativeLuxembourgScene.bridge, NativeLuxembourgScene.valley],
                 movingLayer: 1, traveller: NativeLuxembourgScene.tram),
             "MC": NativeCountryScene(
-                layers: [NativeMonacoScene.massif, NativeMonacoScene.museum, NativeMonacoScene.road],
+                layers: [NativeMonacoScene.bay, NativeMonacoScene.museum, NativeMonacoScene.road],
                 movingLayer: 2, traveller: NativeMonacoScene.car),
             "ES": NativeCountryScene(
                 layers: [NativeSpainScene.sierra, NativeSpainScene.aqueduct, NativeSpainScene.plaza],
