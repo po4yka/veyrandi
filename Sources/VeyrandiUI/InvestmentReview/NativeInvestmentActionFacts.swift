@@ -174,7 +174,7 @@
         @ViewBuilder private func title(_ action: CorporateAction) -> some View {
             let date =
                 NativeFinancialDay.display(action.date)?.formatted(
-                    .dateTime.day().month().year().locale(locale)) ?? ""
+                    .dateTime.day().month().year().shown(in: locale)) ?? ""
             switch action.kind {
             case .split: Text.shell("\(date) · Stock split")
             case .quantityAdjustment: Text.shell("\(date) · Quantity correction")

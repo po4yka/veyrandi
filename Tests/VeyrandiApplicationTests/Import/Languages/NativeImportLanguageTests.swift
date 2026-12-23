@@ -111,9 +111,9 @@ struct NativeImportMergedRuleTests {
     }
 
     @Test(arguments: [
-        ("日付,摘要,出金,入金\n2026-10-01,昼食,1200,\n", ImportExpenseSign.positive),
+        ("日付,摘要,出金,入金\n2026-10-01,昼食,1200,\n", ImportExpenseSign.negative),
         ("利用日,利用店名,利用金額（円）\n2026-10-01,店,1200\n2026-10-02,店,-300\n", .positive),
-        ("거래일자,적요,출금액,입금액\n2026-10-01,점심,1200,\n", .positive),
+        ("거래일자,적요,출금액,입금액\n2026-10-01,점심,1200,\n", .negative),
         ("거래일자,적요,출금액(원)\n2026-10-01,점심,1200\n", .positive),
         ("거래일자,적요,출금액\n2026-10-01,점심,-1200\n", .negative),
         ("利用日,利用店名,利用金額\n2026-10-01,店,-1200\n2026-10-02,店,-800\n2026-10-03,店,300\n", .negative),
@@ -122,6 +122,56 @@ struct NativeImportMergedRuleTests {
     func aWithdrawalOrChargeColumnHoldsExpenses(text: String, sign: ImportExpenseSign) throws {
         let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
         #expect(NativeImportSettings.suggested(for: file).expenseSign == sign)
+    }
+
+    @Test(arguments: [
+        ("Data", "Obciążenia", "Uznania"), ("Ngày", "Ghi nợ", "Ghi có"), ("तारीख", "निकासी", "जमा"),
+        ("Txn Date", "Withdrawal Amt.", "Deposit Amt."), ("วันที่", "ถอนเงิน", "ฝากเงิน"), ("التاريخ", "مدين", "دائن"),
+        ("거래일자", "출금액(원)", "입금액(원)"), ("日付", "出金", "入金"), ("Tanggal", "Debet", "Kredit"),
+    ])
+    func separateColumnsBecomeOneSignedAmount(date: String, spent: String, received: String) throws {
+        let text = "\(date),\(spent),\(received)\n2026-10-01,1200,\n2026-10-02,0.00,300\n2026-10-03,-50,\n"
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
+        let settings = NativeImportSettings.suggested(for: file)
+        let amount = try #require(settings.columns[.amount])
+        #expect(amount == "\(spent) / \(received)")
+        #expect(settings.expenseSign == .negative)
+        #expect(file.table.sheets[0].column(amount) == ["-1200", "300", "-50"])
+    }
+
+    @Test(arguments: [
+        "Date,Amount,Debit,Credit\n2026-05-03,500.00,6010,1000\n", "Date,Amount,Debit / Credit\n2026-05-03,500.00,D\n",
+        "Date,Transaction Amount,Debit,Credit\n2026-05-03,500.00,6010,1000\n",
+    ])
+    func anAmountColumnStaysBesideAccountCodesOrMarks(text: String) throws {
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
+        #expect(NativeImportSettings.suggested(for: file).columns[.amount]?.hasSuffix("Amount") == true)
+    }
+
+    @Test func aMarkedWithdrawalGetsOneMinusSign() {
+        let rows = [["+100.00", ""], ["100,00 DB", ""], ["(5.00)", ""]]
+        let signed = NativeTableHeaders.normalized(rows, headers: ["Debit", "Credit"]).1
+        #expect(signed.map(\.last) == ["-100.00", "-100,00", "(5.00)"])
+    }
+
+    @Test(arguments: [
+        (" 1200", "-1200"), ("₹ 1,200.00", "-1200"), ("Rs. 1,200", "-1200"), ("¥ 1200", "-1200"),
+        ("฿ 1,200", "-1200"), ("0.50", "-0.5"),
+    ])
+    func aWithdrawalWithASpaceOrACurrencyMarkIsRead(cell: String, value: String) throws {
+        let row = try #require(NativeTableHeaders.normalized([[cell, ""]], headers: ["Debit", "Credit"]).1.first)
+        let read = try NativeImportValues.amount(#require(row.last), decimalSeparator: ".")
+        #expect(try read == ExactDecimal(value))
+    }
+
+    @Test func aRowWithBothAWithdrawalAndADepositHasNoJoinedAmount() {
+        let signed = NativeTableHeaders.normalized([["100", "40"]], headers: ["Debit", "Credit"]).1
+        #expect(signed.map(\.last) == [""])
+    }
+
+    @Test func dashedDatesProposeTheirOwnFormatAndTheOtherOrder() {
+        #expect(NativeImportValues.dateFormats(for: ["03-05-2026"]).prefix(2) == ["dd-MM-yyyy", "MM-dd-yyyy"])
+        #expect(NativeImportValues.dateFormats(for: ["13/09/2026"]).first == "dd/MM/yyyy")
     }
 
     @Test func aWalletRowWithAnExtraCellKeepsItsCurrency() throws {
