@@ -1,5 +1,6 @@
 ---
 paths:
+  - App/VeyrandiCoinBars.icon
   - App/VeyrandiCoin.icon
   - App/VeyrandiCoinPlain.icon
   - App/VeyrandiSpindle.icon
@@ -29,7 +30,7 @@ The iPhone and iPad application SHALL use one primary app icon that the owner se
 
 - **WHEN** the owner selects a new artwork, with or without a character
 - **THEN** the application target holds one primary icon document with that artwork
-- **AND** the installed application does not contain the former artwork
+- **AND** the installed application contains the former artwork only when this specification names it as an alternate icon
 
 ### Requirement: Native icon appearances
 
@@ -69,23 +70,38 @@ System captures MUST state runtime, device, wallpaper, tint, brightness, and siz
 - **AND** only isolated icon crops are published
 - **AND** the owner's 2026-10-20 acceptance excludes photographic wallpaper and final restoration verification for this delivery, while the review retains both as unverified
 
-### Requirement: Glass coin artwork
+### Requirement: Coin behind glass artwork
 
-The primary icon SHALL show one translucent glass coin with a raised dollar sign on a field of thin threads. The coin SHALL be the main element. The sign SHALL be quieter than the coin. The icon document SHALL keep the threads, the coin body, the rim, and the sign as separate layers, each with a light, a dark, and a monochrome drawing.
+The primary icon SHALL show one round coin with a narrow raised rim and no sign, behind three clear vertical glass bars at its right side. Each bar SHALL refract the coin and show the same slice of it. The mark SHALL be blue on the light system field and near white on the dark system field. The icon document SHALL hold one group with a light, a dark, and a monochrome picture.
 
 #### Scenario: Inspect the installed artwork
 
 - **WHEN** the six native appearances are exported from the installed icon document
+- **THEN** each export shows the coin and the three glass bars
+- **AND** no export shows a sign, a letter, or a digit
+
+#### Scenario: Compare the primary icon with the picked drawing
+
+- **WHEN** the Default and Dark exports at 180 px and at 60 px are set beside the picture that the owner chose from
+- **THEN** the coin, the count and the position of the bars, and the colours are those of the picked drawing
+- **AND** the permitted differences are only the width of the rim, the place of the slices in the bars, and the smoothness of the edges
+
+### Requirement: Icon with the dollar sign
+
+The iPhone and iPad application SHALL offer an alternate app icon that shows one translucent glass coin with a raised dollar sign on a field of thin threads. The coin SHALL be the main element. The sign SHALL be quieter than the coin. The icon document SHALL keep the threads, the coin body, the rim, and the sign as separate layers, each with a light, a dark, and a monochrome drawing.
+
+#### Scenario: Inspect the artwork with the dollar sign
+
+- **WHEN** the six native appearances are exported from the icon document with the dollar sign
 - **THEN** each export shows the coin, its sign, and the threads
-- **AND** no export shows a part of a former artwork
 
 ### Requirement: Alternate icon with no sign
 
-The iPhone and iPad application SHALL offer an alternate app icon: the glass coin of the primary icon with no sign. Its icon document SHALL keep the threads, the coin body, and the rim of the primary icon document with no change. The primary icon SHALL be the icon of a new installation. The Mac application SHALL have the primary icon only.
+The iPhone and iPad application SHALL offer an alternate app icon: the glass coin of the icon with the dollar sign, with no sign. Its icon document SHALL keep the threads, the coin body, and the rim of that icon document with no change. The primary icon SHALL be the icon of a new installation. The Mac application SHALL have the primary icon only.
 
-#### Scenario: Inspect the alternate artwork
+#### Scenario: Inspect the artwork with no sign
 
-- **WHEN** the six native appearances are exported from the alternate icon document
+- **WHEN** the six native appearances are exported from the icon document with no sign
 - **THEN** each export shows the coin and the threads
 - **AND** no export shows a sign on the coin
 
@@ -99,7 +115,13 @@ The iPhone and iPad application SHALL offer an alternate app icon: the glass coi
 
 Appearance settings SHALL list the primary icon and each alternate icon, each with a preview and a name, and SHALL mark the icon that the system shows for the application. A selection SHALL change the icon through the system. The mark SHALL follow the state of the system and not a stored preference of the application.
 
-#### Scenario: Select the alternate icon
+#### Scenario: Select the icon with the dollar sign
+
+- **WHEN** a person selects the icon with the dollar sign in Appearance settings
+- **THEN** the Home Screen shows the glass coin with the dollar sign
+- **AND** Settings marks that icon as selected, also for an assistive technology
+
+#### Scenario: Select the icon with no sign
 
 - **WHEN** a person selects the icon with no sign in Appearance settings
 - **THEN** the Home Screen shows the coin with no sign
@@ -113,8 +135,8 @@ Appearance settings SHALL list the primary icon and each alternate icon, each wi
 
 #### Scenario: Return to the primary icon
 
-- **WHEN** a person selects the icon with the dollar sign after an alternate icon
-- **THEN** the Home Screen shows the coin with the dollar sign
+- **WHEN** a person selects the coin behind glass after an alternate icon
+- **THEN** the Home Screen shows the coin behind the glass bars
 - **AND** Settings marks that icon as selected
 
 #### Scenario: Start the application again

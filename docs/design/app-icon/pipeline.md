@@ -4,11 +4,12 @@ This section describes what the repository holds for app icons, how the app choo
 
 Kinds of statement in this section: a rule or fact of the repository (checked against the files on 2026-12-06), a tool fact, an owner decision (quoted), and an inference of the coordinator (marked as such). Research artefacts under `.local-output/icon-research` are local files outside Git. They can be absent. This section names them but does not depend on them.
 
-## The three icons
+## The icons
 
 | Icon | Document | Enum case | Preview image set | Role |
 | --- | --- | --- | --- | --- |
-| Glass coin | `App/VeyrandiCoin.icon` | `dollarSign` | `AppIconDollarSign` | Primary icon. A new installation shows it. The Mac app has this icon only. |
+| Coin behind glass | `App/VeyrandiCoinBars.icon` | `coinBars` | `AppIconCoinBars` | Primary icon since 2026-12-23. A new installation shows it. The Mac app has this icon only. A round coin with no sign behind three clear glass bars. |
+| Glass coin | `App/VeyrandiCoin.icon` | `dollarSign` | `AppIconDollarSign` | Alternate icon. The primary icon from 2026-12-05 to 2026-12-23. |
 | Plain coin | `App/VeyrandiCoinPlain.icon` | `noSign` | `AppIconNoSign` | Alternate icon. The same coin with no sign. |
 | Spindle | `App/VeyrandiSpindle.icon` | `spindle` | `AppIconSpindle` | Alternate icon. Eleven fine threads that spread and gather again. No glass body. |
 
@@ -16,21 +17,22 @@ Kinds of statement in this section: a rule or fact of the repository (checked ag
 - Plain coin: the owner added it on 2026-12-05 as a second icon that a person selects. The primary icon stayed the coin with the sign. This reversed the owner decision of 2026-10-05 that the first release has one icon. The monochrome-first half of the 2026-10-05 decision stays.
 - Spindle: the owner picked the sketch no. 6 on 2026-12-06 and said: "Мне нравится этот концепт и реализация. Заведи sub-session для её доведения до продовой реализации." (I like this concept and its realization; start a sub-session to bring it to production.) The owner sent the image of the sketch in its colour treatment (violet and azure threads, teal lit end). The image is kept locally as `spindle/owner-pick.jpg` in the research folder. The coordinator matched it to `new-abstract/sk/swell-LA.svg` and `swell-DA.svg` (the function `swell` of `new-abstract/sketch.py`), which is candidate C08 of the blind evaluation of 2026-12-06. This is an inference of the coordinator. The message is about the Spindle and not about the lens. Just before it, the coordinator had advised a hybrid named "Гребень сквозь стекло" (crest through glass), and the owner picked the Spindle drawing instead. The reasons of the owner are not recorded. The flat lens of the time session (build 8, `new-time/lens.icon`) is a candidate in reserve only: it was handed over, the owner never requested it, and it is not installed. The rules about colour variants and the lit end are in [Owner rules in force](owner-rules.md).
 - The decision to offer the Spindle as a third selectable icon, with nothing replaced, is the default of the coordinating session. The decision log of 2026-12-06 says so. Only the pick of the drawing is an owner decision. The name Spindle, the row order in Settings and the structure "third selectable icon, nothing replaced" are defaults of the coordinating session. Do not cite them as an owner ruling.
-- Row order in Settings: dollar sign, no sign, spindle. This order is a default of the coordinating session and comes from the design of the Spindle change.
+- Coin behind glass: the owner selected it on 2026-12-23 ("Доводи 3Г и 4Г", then "Сделай 3Г основной"). The mark is a rendered picture and not a set of SVG layers; see "Rendered glass" in [Drawing technique](technique.md). The renderer and its source are in the local folder `.local-output/icon-research/rendered-glass/final/source` only, so a clean checkout cannot draw the pictures again.
+- Row order in Settings: coin behind glass, dollar sign, no sign, spindle. The primary icon is first. This order, the row name "Coin behind glass" and the decision to keep the Glass coin as an alternate icon are defaults of the session.
 
 ## File map
 
 | Path | What it holds |
 | --- | --- |
-| `App/VeyrandiCoin.icon`, `App/VeyrandiCoinPlain.icon`, `App/VeyrandiSpindle.icon` | The three documents. Each has `icon.json` and `Assets/*.svg`. |
-| `project.yml` | At the time of writing, line 76: `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin` for the Mac target. Line 60: the Mac target lists `- path: App/VeyrandiCoin.icon` as a source. At the time of writing, lines 135 and 136: the iOS target (`Veyrandi`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin` and `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiCoinPlain VeyrandiSpindle`. |
+| `App/VeyrandiCoinBars.icon`, `App/VeyrandiCoin.icon`, `App/VeyrandiCoinPlain.icon`, `App/VeyrandiSpindle.icon` | The four documents. Each has `icon.json` and `Assets/`. The primary icon has three PNG pictures of 1024 px; the other icons have SVG layers. |
+| `project.yml` | The Mac target (`VeyrandiMac`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars` and lists `- path: App/VeyrandiCoinBars.icon` as a source. The iOS target (`Veyrandi`) sets `ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars` and `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiCoin VeyrandiCoinPlain VeyrandiSpindle`. |
 | `Veyrandi.xcodeproj` | Generated. Run `mise exec -- python3 tools/verify-project.py --write` after a change to `project.yml`. |
-| `tools/ci-source.py` | The Mac source list names `App/VeyrandiCoin.icon`. A new primary icon name needs a change here. The alternate icons are not in this list because the Mac app has none. |
+| `tools/ci-source.py` | The Mac source list names `App/VeyrandiCoinBars.icon`. A new primary icon name needs a change here. The alternate icons are not in this list because the Mac app has none. |
 | `Sources/VeyrandiUI/Preferences/NativeAppIcon.swift` | Enum `NativeAppIcon` (`alternateName`, `previewName`), protocol `NativeAppIconSystem`, and `NativeAppIconSession`. |
-| `Sources/VeyrandiUI/Preferences/NativeAppearanceSettings.swift` | The icon section and the icon rows of Appearance settings. A private extension of `NativeAppIcon` gives each row its name key (`Dollar sign`, `No sign`, `Spindle`). This file is iOS only. |
+| `Sources/VeyrandiUI/Preferences/NativeAppearanceSettings.swift` | The icon section and the icon rows of Appearance settings. A private extension of `NativeAppIcon` gives each row its name key (`Coin behind glass`, `Dollar sign`, `No sign`, `Spindle`). This file is iOS only. |
 | `App/NativeAppIconComposition.swift` | Wraps `UIApplication` behind `NativeAppIconSystem`. Gives no session when `supportsAlternateIcons` is false. |
 | `App/NativeAppView.swift` | Puts the session in the environment (`nativeAppIconSession`). |
-| `Sources/VeyrandiUI/Resources/AppIcons.xcassets` | The preview image sets `AppIconDollarSign`, `AppIconNoSign` and `AppIconSpindle`. Each set holds `<Name>@2x.png`, `<Name>@3x.png` and `Contents.json`. |
+| `Sources/VeyrandiUI/Resources/AppIcons.xcassets` | The preview image sets `AppIconCoinBars`, `AppIconDollarSign`, `AppIconNoSign` and `AppIconSpindle`. Each set holds `<Name>@2x.png`, `<Name>@3x.png` and `Contents.json`. |
 | `Sources/VeyrandiUI/Resources/Localizable.xcstrings` | The English and Russian strings of the row names and of the failure text `The app icon did not change. Try again.` The Russian name of the Spindle is "Веретено". |
 | `Tests/VeyrandiShellTests/NativeAppIconSessionTests.swift` | Six Swift Testing tests of the session (see [Checks](#checks)). |
 | `UITests/NativePreferenceRestartTests.swift` | The UI test `testAppIconChoiceChangesTheIconAndSurvivesRestart`. |
@@ -40,7 +42,7 @@ Kinds of statement in this section: a rule or fact of the repository (checked ag
 | Git history | The earlier changes of the icon work (see [Flow for an icon change](#flow-for-an-icon-change)). |
 | `docs/design/spec/03-information-architecture.md`, `docs/design/spec/12-setup-spaces-and-privacy.md`, `docs/design/decision-log.md`, `docs/features/experience/f-080-appearance-options.md` | Documents that state the owner decisions about icons. |
 
-Facts about the three documents, read from the files on 2026-12-06:
+Facts about the coin and Spindle documents, read from the files on 2026-12-06. `VeyrandiCoinBars.icon` has the field, the platform list and the opacity pattern of the Spindle document, one group (`01-mark`), and PNG pictures in place of SVG layers:
 
 - `VeyrandiCoin.icon/icon.json` and `VeyrandiCoinPlain.icon/icon.json` are byte-identical (6374 bytes). Each lists four groups, topmost first: `04-glyph`, `03-rim`, `02-coin`, `01-threads`. Each group has three layers: `-mono`, `-D`, `-L`.
 - Only `02-coin-D` and `02-coin-L` have `glass` true. All other layers of the coin documents have `glass` false. Specular is off in every group. The group `02-coin` has a neutral shadow of opacity 0.28; the other groups have no shadow.
@@ -60,7 +62,8 @@ The contract is [docs/specs/application-icon.md](../../specs/application-icon.md
 | Native icon appearances | Native Default, Dark, Clear Light, Clear Dark, Tinted Light and Tinted Dark for the primary icon and each alternate icon. No cut and no extra highlight from a layer boundary across a continuous shape. |
 | Readable tonal and optical hierarchy | Recognizable silhouettes at small sizes. Optical placement is checked at small sizes and stays consistent across appearances. |
 | Traceable system appearance acceptance | A system capture states runtime, device, wallpaper, tint, brightness and size where they apply. A real system surface and a static export stay apart. Physical acceptance is claimed only for a connected signed iPhone that someone inspected. |
-| Glass coin artwork | One translucent glass coin with a raised dollar sign on thin threads. The coin is the main element. The sign is quieter. The document keeps threads, coin body, rim and sign as separate layers, each with a light, a dark and a monochrome drawing. |
+| Coin behind glass artwork | One round coin with a narrow raised rim and no sign, behind three clear glass bars at its right side. Each bar refracts the coin and shows the same slice. Blue on the light field, near white on the dark field. One group with a light, a dark and a monochrome picture. |
+| Icon with the dollar sign | One translucent glass coin with a raised dollar sign on thin threads. The coin is the main element. The sign is quieter. The document keeps threads, coin body, rim and sign as separate layers, each with a light, a dark and a monochrome drawing. |
 | Alternate icon with no sign | The Plain coin keeps threads, body and rim with no change. The primary icon is the icon of a new installation. The Mac app has the primary icon only. The built iOS bundle holds each icon in the light, the dark and the tintable appearance. |
 | Icon choice in Settings | Appearance settings list each icon with a preview and a name. They mark the icon that the system shows. The mark follows the system, not a stored preference. The mark is also exposed to assistive technology. A refusal keeps the mark on the system icon and states that the app icon did not change. When the system does not allow a change, Settings show no choice. |
 | Spindle icon | A bundle of "about ten" fine threads that spreads in the middle and gathers again, on the system field. No glass body and no other element. One thread group with light, dark and monochrome drawing. Three lit threads at the upper right end in a small teal head. Outer threads are violet and inner threads are azure. The bundle has the same extent in the Tinted appearances. A comparison at 180 px and 60 px with the owner-picked picture shows the same silhouette, thread count, curve, colours and teal end. The permitted differences are thread weight, fade length and softness, lit-end size and form, and optical centring and scale. |
@@ -74,16 +77,16 @@ The contract is [docs/specs/application-icon.md](../../specs/application-icon.md
 The system holds the selection. The app stores no preference.
 
 1. `NativeAppIconSession` is `@MainActor` and `@Observable`. It reads `UIApplication.alternateIconName` through `NativeAppIconSystem` at start and after each attempt.
-2. `NativeAppIcon.alternateName` maps `dollarSign` to `nil`, `noSign` to `VeyrandiCoinPlain` and `spindle` to `VeyrandiSpindle`. The session finds the icon whose `alternateName` equals the system name. An unknown system name gives `icon` nil. No row has the mark, and each row still sends its request.
+2. `NativeAppIcon.alternateName` maps `coinBars` to `nil`, `dollarSign` to `VeyrandiCoin`, `noSign` to `VeyrandiCoinPlain` and `spindle` to `VeyrandiSpindle`. The session finds the icon whose `alternateName` equals the system name. An unknown system name gives `icon` nil. No row has the mark, and each row still sends its request.
 3. `select(_:)` ignores a call while a change runs (`isChanging`). It clears `failed`. It sends no request when the icon is already the system icon. Else it calls `setAlternateIconName` and sets `failed` on an error. Then it reads the system name again.
 4. The system shows its own confirmation alert. The app adds no confirmation.
 5. `NativeAppIconComposition.shared` is nil when `UIApplication.shared.supportsAlternateIcons` is false. Then the environment holds no session and Appearance settings show no icon section.
-6. A row shows the preview image (`previewName`, hidden from VoiceOver), the name, and a checkmark image (hidden from VoiceOver) for the selected icon. The row has the selected trait. A failure shows the text "The app icon did not change. Try again." with the identifier `native.settings.appIconFailure` and posts an accessibility announcement. The row identifiers are `native.settings.appIcon.dollarSign`, `.noSign` and `.spindle`.
+6. A row shows the preview image (`previewName`, hidden from VoiceOver), the name, and a checkmark image (hidden from VoiceOver) for the selected icon. The row has the selected trait. A failure shows the text "The app icon did not change. Try again." with the identifier `native.settings.appIconFailure` and posts an accessibility announcement. The row identifiers are `native.settings.appIcon.coinBars`, `.dollarSign`, `.noSign` and `.spindle`.
 7. The Mac app has no icon choice. The design of the icon choice states that AppKit has no API that changes the icon of an installed app, and that `NSApplication.applicationIconImage` changes the Dock icon only while the app runs. The design rejected it because it behaves in another way. The platform list of `UIApplication.setAlternateIconName` was not verified against Apple documentation for this guide. Whether the owner wants the Spindle in the Mac app is not decided. At present the answer is no.
 
 Tool facts and traps that shaped this design:
 
-- The app cannot read a compiled alternate icon at run time. `UIImage(named:)` with the icon name aborts the process with a UIKit assertion (reported in the design of the change `add-app-icon-choice`, which is archived). The bundle holds a loose fallback image only for the primary icon (`VeyrandiCoin60x60@2x.png`), and has no `CFBundleIconFiles` entry for an alternate icon. For this reason the preview images are separate image sets, a second copy of the artwork.
+- The app cannot read a compiled alternate icon at run time. `UIImage(named:)` with the icon name aborts the process with a UIKit assertion (reported in the design of the change `add-app-icon-choice`, which is archived). The bundle holds a loose fallback image only for the primary icon (`VeyrandiCoinBars60x60@2x.png`), and has no `CFBundleIconFiles` entry for an alternate icon. For this reason the preview images are separate image sets, a second copy of the artwork.
 - The project uses `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` with an explicit name list. It does not use `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS`. An explicit list lets a rule check the exact set. Xcode writes `CFBundleAlternateIcons` from the setting. The document name is the name that the system uses for the alternate icon.
 - The row preview is always the Default (light) rendition. It does not follow Dark, Clear, Tinted or the dark mode of the app. This is an accepted trade-off. The row identifies the icon, and the Home Screen shows the final rendering.
 - Design review of the choice found four faults that were fixed: an unknown system icon name had marked "Dollar sign" and the tap sent no request (now `icon` is nil; test `unknownIconOfTheSystemGivesWayToASelection`); the failure text stayed after the person left the page (each selection clears it); VoiceOver read the checkmark image and missed the failure (the checkmark is hidden, the row has the selected trait, and a failure posts an announcement); the UI test found the alert button by the English text "OK" (it now uses the first alert button).
@@ -123,11 +126,11 @@ Case A, art change with the same name:
 
 Case B, new primary icon with a new name (the steps of the Glass coin change):
 
-1. Add `App/<New>.icon` and remove the old document in the same commit.
+1. Add `App/<New>.icon`. Remove the old document in the same commit, or keep it as an alternate icon: then add its name to the alternate list and to `alternateName`, and give the `nil` name to the new case.
 2. Change `ASSETCATALOG_COMPILER_APPICON_NAME` in the iOS target and in the Mac target of `project.yml`. Change the Mac source entry `- path: App/<Old>.icon` too.
 3. Change `tools/ci-source.py` and every message that names the old document.
 4. Run `mise exec -- python3 tools/verify-project.py --write`, then `mise exec -- python3 tools/verify-project.py`.
-5. Run `rg "<Old>"`. The result must be empty, except in dated history records.
+5. Run `rg "<Old>"`. If the old document is removed, the result must be empty, except in dated history records.
 6. Update `docs/design/spec/03-information-architecture.md` and `docs/design/decision-log.md`.
 7. The rule `app-icon-set` does not check the primary icon name and does not read `xcconfig` files. Nothing else guards the primary name, so check the built `Info.plist` (see [Checks](#checks)).
 
@@ -167,9 +170,9 @@ Run these checks for an icon change. Report each with the command, the exit code
 | Screen text | `python3 tools/screen_text_lint.py --check` | The new row text and the Russian strings pass the screen text rules. |
 | Session tests | `swift test ... -Xswiftc -warnings-as-errors --filter NativeAppIconSession` | The session logic and that each icon has its preview image set. CI builds with warnings as errors, so build with that flag before a push. |
 | iOS build | `./tools/build.sh` (waits for a build gate slot; run it in the background and read the log tail) | The app and the icon documents compile in the iOS target. A build proves compilation, not UI behaviour. |
-| UI test | `./tools/test-ios.sh ui VeyrandiUITests/NativePreferenceRestartTests/testAppIconChoiceChangesTheIconAndSurvivesRestart` | With the real system API, a selection changes the icon and survives a restart. The test selects no sign, restarts, expects the mark, does the same for the Spindle, then returns to the dollar sign. It accepts the system alert through the first alert button of the app or of SpringBoard. |
+| UI test | `./tools/test-ios.sh ui VeyrandiUITests/NativePreferenceRestartTests/testAppIconChoiceChangesTheIconAndSurvivesRestart` | With the real system API, a selection changes the icon and survives a restart. The test selects the dollar sign, restarts, expects the mark, does the same for no sign and the Spindle, then returns to the primary icon. It accepts the system alert through the first alert button of the app or of SpringBoard. |
 | Whitespace | `git diff --check` | No whitespace faults. |
-| Built plist | read `Info.plist` of the built app | `CFBundlePrimaryIcon` name is `VeyrandiCoin`, and `CFBundleAlternateIcons` lists `VeyrandiCoinPlain` and `VeyrandiSpindle`. |
+| Built plist | read `Info.plist` of the built app | `CFBundlePrimaryIcon` name is `VeyrandiCoinBars`, and `CFBundleAlternateIcons` lists `VeyrandiCoin`, `VeyrandiCoinPlain` and `VeyrandiSpindle`. |
 | Built catalog | `xcrun assetutil --info Assets.car` | The icon entries exist. The coin change listed 43 entries (four layer groups in light, dark and tintable appearances, and twelve vector layers). |
 
 The six tests of `NativeAppIconSessionTests` are `startShowsTheIconOfTheSystem`, `eachIconHasItsPreviewImageSet`, `selectionChangesTheIconOfTheSystem`, `currentIconNeedsNoRequest`, `unknownIconOfTheSystemGivesWayToASelection` and `refusedChangeKeepsTheIconOfTheSystem`. A reader of the research notes can see "5 tests" in one item. The file holds six. The file wins.

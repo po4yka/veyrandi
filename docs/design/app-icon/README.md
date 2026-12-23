@@ -1,6 +1,6 @@
 # App icon documentation
 
-This directory holds the rules, the tools, the technique, the method, and the history of the Veyrandi app icons. Read it before you draw, change, add, or review an app icon. It records the work of 2026-10 to 2026-12-06, so that the next task does not repeat a rejected idea or a known dead end.
+This directory holds the rules, the tools, the technique, the method, and the history of the Veyrandi app icons. Read it before you draw, change, add, or review an app icon. It records the work of 2026-10 to 2026-12-23, so that the next task does not repeat a rejected idea or a known dead end.
 
 [DESIGN.md](../../../DESIGN.md) owns design decisions. The contract [application-icon](../../specs/application-icon.md) owns the required behavior of the icons. This directory explains how to do the work and why the icons are the way they are. When this directory and the contract disagree, the contract wins, and the difference is a fault of this directory.
 
@@ -8,7 +8,8 @@ This directory holds the rules, the tools, the technique, the method, and the hi
 
 | Icon | Document | Role | Selected by the owner |
 | --- | --- | --- | --- |
-| Glass coin | `App/VeyrandiCoin.icon` | Primary icon: a glass coin with a raised dollar sign on thin threads | 2026-12-05 |
+| Coin behind glass | `App/VeyrandiCoinBars.icon` | Primary icon: a round coin with no sign behind three clear glass bars | 2026-12-23 |
+| Glass coin | `App/VeyrandiCoin.icon` | Alternate icon: a glass coin with a raised dollar sign on thin threads. It was the primary icon until 2026-12-23 | 2026-12-05 |
 | Plain coin | `App/VeyrandiCoinPlain.icon` | Alternate icon: the same coin with no sign | 2026-12-05 |
 | Spindle | `App/VeyrandiSpindle.icon` | Alternate icon: a bundle of 11 thin threads that spreads and gathers again, with no glass body (the contract says "about ten") | 2026-12-06 (the drawing only; the structure of three icons is a default of the coordinating session) |
 
@@ -23,7 +24,7 @@ No icon was inspected on a physical device. [Open points](open-points.md) lists 
 | Write or change `icon.json`, prepare SVG layers, render with `ictool`, find the cause of a render fault | [Apple rules, Icon Composer and the renderer](icon-composer.md) |
 | Draw threads, a coin, a sign, or a ground; select widths, counts, and colours; prepare the Dark and monochrome layers | [Drawing technique](technique.md) |
 | Plan a round, write a brief, make comparison sheets, run blind readers and judges, run parallel sessions | [Working method](method.md) |
-| Learn why the primary icon is a glass coin and what each round of it found | [History of the primary icon](history-primary.md) |
+| Learn how the primary icon changed and what each round of the glass coin found | [History of the primary icon](history-primary.md) |
 | Learn what the search for alternate icons tried and why the Spindle was picked | [Exploration of the alternate icons](history-alternates.md) |
 | Check if an idea was tried before, or what readers see in a form | [Catalogue of readings and rejected ideas](readings.md) |
 | Learn what outside icon references teach, or compare an icon with them and with system icons in numbers | [Study of the icon references](reference-study.md) |

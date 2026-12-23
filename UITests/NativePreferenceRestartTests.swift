@@ -95,14 +95,16 @@ final class NativePreferenceRestartTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)
-        if !reveal("native.settings.appIcon.dollarSign", in: app).isSelected {
-            chooseIcon("dollarSign", in: app)
+        if !reveal("native.settings.appIcon.coinBars", in: app).isSelected {
+            chooseIcon("coinBars", in: app)
         }
         XCTAssertFalse(reveal("native.settings.appIcon.noSign", in: app).isSelected)
 
-        for (icon, label) in [("noSign", "the icon with no sign"), ("spindle", "the spindle")] {
+        for (icon, label) in [
+            ("dollarSign", "the dollar sign"), ("noSign", "the icon with no sign"), ("spindle", "the spindle"),
+        ] {
             chooseIcon(icon, in: app)
-            XCTAssertFalse(reveal("native.settings.appIcon.dollarSign", in: app).isSelected)
+            XCTAssertFalse(reveal("native.settings.appIcon.coinBars", in: app).isSelected)
             let screen = XCTAttachment(screenshot: app.screenshot())
             screen.name = "Appearance settings with \(label) selected"
             screen.lifetime = .keepAlways; add(screen)
@@ -116,7 +118,7 @@ final class NativePreferenceRestartTests: XCTestCase {
                 "Settings must mark the icon that the system shows after a restart.")
         }
 
-        chooseIcon("dollarSign", in: app)
+        chooseIcon("coinBars", in: app)
         XCTAssertFalse(reveal("native.settings.appIcon.spindle", in: app).isSelected)
     }
 

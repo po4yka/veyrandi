@@ -230,7 +230,7 @@ The stair step at 60 and 87 px on diagonal threads and thread ends was never ful
 
 ## Coin geometry
 
-The Glass coin is the primary icon. The Plain coin is the same coin with no sign. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The shipped geometry is in the documents in `App/`; the research does not record which values were finally built.
+The Glass coin was the primary icon until 2026-12-23 and is now an alternate icon. The Plain coin is the same coin with no sign. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The shipped geometry is in the documents in `App/`; the research does not record which values were finally built.
 
 ### Owner decisions on the coin
 

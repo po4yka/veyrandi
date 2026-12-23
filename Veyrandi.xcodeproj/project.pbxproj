@@ -322,6 +322,7 @@
 		27D6E13EDA9969278014B1B5 /* NativeSyncRemovalResumeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57C8672CA8192F1F7EB504DA /* NativeSyncRemovalResumeTests.swift */; };
 		2818ADF9DE85402BFBD6E5E9 /* NativeSetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D400A2F9D37C6F44A93036BC /* NativeSetupTests.swift */; };
 		2824B3906270D894728FC4A6 /* NativeTransactionDayLineDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C04853FDF23CF606152D839 /* NativeTransactionDayLineDataTests.swift */; };
+		28503E87A954D41D67CE5C05 /* VeyrandiCoinBars.icon in Resources */ = {isa = PBXBuildFile; fileRef = 7669F6E89CF62EBC217A56D5 /* VeyrandiCoinBars.icon */; };
 		285F47C1FD17037D19E89C0E /* EvidenceMatchingBindingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B150F19D0EC6463D0C06A6B4 /* EvidenceMatchingBindingTests.swift */; };
 		287451A16A997F052266CF81 /* NativeSubscriptionRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BDE32E7F123A7D79DD8F68F /* NativeSubscriptionRecoveryTests.swift */; };
 		28885E8A6EA1E231022281E3 /* VeyrandiPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 578F41E95FF151C3E58518B0 /* VeyrandiPresentation */; };
@@ -1373,6 +1374,7 @@
 		B131EB51617736E005212C1A /* NativeBudgetPaceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEDDE23BE3B18DC051CA1ED /* NativeBudgetPaceTests.swift */; };
 		B1362A49F01DBB89CD90BC26 /* NativeAgentReadToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 133441443651FA8A2574E615 /* NativeAgentReadToolsTests.swift */; };
 		B14E6A203F671C802FA3E1DA /* NativeAutomaticBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35036EFC6395DDC74827C6A0 /* NativeAutomaticBackupTests.swift */; };
+		B1857ACFFF10EFC051CB44EC /* VeyrandiCoinBars.icon in Resources */ = {isa = PBXBuildFile; fileRef = 7669F6E89CF62EBC217A56D5 /* VeyrandiCoinBars.icon */; };
 		B1A3B523C6079A9E23E7A218 /* ShellStateNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A270E5416A61D9880850B6 /* ShellStateNavigationTests.swift */; };
 		B1AE6137BE6E52302F47B065 /* NativeAIRoutesBehaviorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 187CE2E2FD856DE6948EB6BE /* NativeAIRoutesBehaviorTests.swift */; };
 		B1BDA12EF549677350EDDD7F /* NativeCaptureFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A70EE216C9E5DE1CE2F2C47 /* NativeCaptureFixture.swift */; };
@@ -1822,7 +1824,6 @@
 		EE1B20B4AB86787119AE8F9F /* CalculationExecutionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACF93E1FC13F55FE8E10347A /* CalculationExecutionTests.swift */; };
 		EE34E8C07AC889F4441182A2 /* MacJournalNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCAF4E43BC618D5D13B32D77 /* MacJournalNames.swift */; };
 		EE5473F9ED985851B44A606F /* NativeEntryCategoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A5D4AAD9E0E765217BFE92 /* NativeEntryCategoryTests.swift */; };
-		EE5B99C23FF5BFD4C764BA0C /* VeyrandiCoin.icon in Resources */ = {isa = PBXBuildFile; fileRef = 4C83CAD85AAE3D8FAA3D2027 /* VeyrandiCoin.icon */; };
 		EE618B276C925A08BC2354A5 /* NativeGoalAssignmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B050C72C044F4C58EDFD9E7 /* NativeGoalAssignmentTests.swift */; };
 		EE660BC91DDF5B1B9997F62F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D6099E89573B76BC8D99DFB7 /* PrivacyInfo.xcprivacy */; };
 		EEA34A291700D6ADA1BB1C89 /* NativeLongevityFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3428F607E0370675A5A71E /* NativeLongevityFixture.swift */; };
@@ -2845,6 +2846,7 @@
 		7610F87C3C120B299BAA8CB9 /* NativePlanningDraftSafetyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlanningDraftSafetyTests.swift; sourceTree = "<group>"; };
 		76394060ED586206706B3A07 /* MacEntryInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacEntryInput.swift; sourceTree = "<group>"; };
 		7651502A58E7BFCCDDF709C3 /* NativeBudgetWarningNotificationCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBudgetWarningNotificationCodecTests.swift; sourceTree = "<group>"; };
+		7669F6E89CF62EBC217A56D5 /* VeyrandiCoinBars.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = VeyrandiCoinBars.icon; sourceTree = "<group>"; };
 		7673596080F583C93FDB1768 /* NativeEntrySessionStartTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeEntrySessionStartTests.swift; sourceTree = "<group>"; };
 		7675820077CC852D51F55F8C /* NativeTemplateRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTemplateRepositoryTests.swift; sourceTree = "<group>"; };
 		76A06F80A0BA22E7ED6C53FA /* NativeBudgetEnvelopeFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBudgetEnvelopeFixture.swift; sourceTree = "<group>"; };
@@ -4424,6 +4426,7 @@
 				44898275E37C65B231A78266 /* Veyrandi.entitlements */,
 				95081B0E1C84B63EEBBD8F03 /* VeyrandiApp.swift */,
 				4C83CAD85AAE3D8FAA3D2027 /* VeyrandiCoin.icon */,
+				7669F6E89CF62EBC217A56D5 /* VeyrandiCoinBars.icon */,
 				9C4562A8CB4E61403124CDFE /* VeyrandiCoinPlain.icon */,
 				00F2A43FC949D5283EF44126 /* VeyrandiSpindle.icon */,
 				068861B083753788482142CB /* Purchases */,
@@ -7433,7 +7436,7 @@
 				06058181C2534AE32C261597 /* Localizable.xcstrings in Resources */,
 				765DC4664B586DED2B591936 /* PrivacyInfo.xcprivacy in Resources */,
 				8AD7FD0A7FA84CC97EBEFA61 /* SystemSurfaces.xcstrings in Resources */,
-				EE5B99C23FF5BFD4C764BA0C /* VeyrandiCoin.icon in Resources */,
+				28503E87A954D41D67CE5C05 /* VeyrandiCoinBars.icon in Resources */,
 				317544E23DD3930215D9BAA4 /* connect-agent.sh in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -7485,6 +7488,7 @@
 				EE660BC91DDF5B1B9997F62F /* PrivacyInfo.xcprivacy in Resources */,
 				FFFF5261C8DB19A2511A1E88 /* SystemSurfaces.xcstrings in Resources */,
 				30B9F29CDBF389519397C286 /* VeyrandiCoin.icon in Resources */,
+				B1857ACFFF10EFC051CB44EC /* VeyrandiCoinBars.icon in Resources */,
 				2986302A9B76BD8F2F5A653A /* VeyrandiCoinPlain.icon in Resources */,
 				9B1FFD17FCBFA7ED81B8A1F9 /* VeyrandiSpindle.icon in Resources */,
 			);
@@ -9543,7 +9547,7 @@
 		059A9DF9C929DC6B7FD09254 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoinBars;
 				CODE_SIGN_ENTITLEMENTS = "$(VEYRANDI_MAC_ENTITLEMENTS)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = YES;
@@ -9832,8 +9836,8 @@
 		4215EF484B9269DC314D13EF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoinPlain VeyrandiSpindle";
-				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoin VeyrandiCoinPlain VeyrandiSpindle";
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoinBars;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -9996,7 +10000,7 @@
 		69F7B648ADA7BCA8D2342A3E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoinBars;
 				CODE_SIGN_ENTITLEMENTS = "$(VEYRANDI_MAC_ENTITLEMENTS)";
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_APP_SANDBOX = YES;
@@ -10409,8 +10413,8 @@
 		F92527D8EC85361174FCBAEE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoinPlain VeyrandiSpindle";
-				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoin;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "VeyrandiCoin VeyrandiCoinPlain VeyrandiSpindle";
+				ASSETCATALOG_COMPILER_APPICON_NAME = VeyrandiCoinBars;
 				CODE_SIGN_ENTITLEMENTS = App/Veyrandi.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;

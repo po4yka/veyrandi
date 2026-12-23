@@ -5,7 +5,8 @@ import VeyrandiUI
 @MainActor
 struct NativeAppIconSessionTests {
     @Test func startShowsTheIconOfTheSystem() {
-        #expect(NativeAppIconSession(system: AppIconTestSystem()).icon == .dollarSign)
+        #expect(NativeAppIconSession(system: AppIconTestSystem()).icon == .coinBars)
+        #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiCoin")).icon == .dollarSign)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiCoinPlain")).icon == .noSign)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "VeyrandiSpindle")).icon == .spindle)
         #expect(NativeAppIconSession(system: AppIconTestSystem(name: "Unknown")).icon == nil)
@@ -32,9 +33,12 @@ struct NativeAppIconSessionTests {
         #expect(system.alternateIconName == "VeyrandiSpindle")
         #expect(session.icon == .spindle)
         await session.select(.dollarSign)
-        #expect(system.alternateIconName == nil)
+        #expect(system.alternateIconName == "VeyrandiCoin")
         #expect(session.icon == .dollarSign)
-        #expect(system.requests == ["VeyrandiCoinPlain", "VeyrandiSpindle", nil])
+        await session.select(.coinBars)
+        #expect(system.alternateIconName == nil)
+        #expect(session.icon == .coinBars)
+        #expect(system.requests == ["VeyrandiCoinPlain", "VeyrandiSpindle", "VeyrandiCoin", nil])
         #expect(!session.failed)
         #expect(!session.isChanging)
     }
@@ -49,9 +53,9 @@ struct NativeAppIconSessionTests {
     @Test func unknownIconOfTheSystemGivesWayToASelection() async {
         let system = AppIconTestSystem(name: "Unknown")
         let session = NativeAppIconSession(system: system)
-        await session.select(.dollarSign)
+        await session.select(.coinBars)
         #expect(system.requests == [nil])
-        #expect(session.icon == .dollarSign)
+        #expect(session.icon == .coinBars)
     }
 
     @Test func refusedChangeKeepsTheIconOfTheSystem() async {
@@ -59,9 +63,9 @@ struct NativeAppIconSessionTests {
         let session = NativeAppIconSession(system: system)
         system.refuses = true
         await session.select(.noSign)
-        #expect(session.icon == .dollarSign)
+        #expect(session.icon == .coinBars)
         #expect(session.failed)
-        await session.select(.dollarSign)
+        await session.select(.coinBars)
         #expect(!session.failed)
         #expect(system.requests == ["VeyrandiCoinPlain"])
         system.refuses = false

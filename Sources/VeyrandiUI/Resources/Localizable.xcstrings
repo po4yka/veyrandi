@@ -6196,6 +6196,23 @@
         }
       }
     },
+    "Coin behind glass" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coin behind glass"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Монета за стеклом"
+          }
+        }
+      }
+    },
     "No sign" : {
       "extractionState" : "manual",
       "localizations" : {

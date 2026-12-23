@@ -134,6 +134,7 @@
     private extension NativeAppIcon {
         var name: LocalizedStringKey {
             switch self {
+            case .coinBars: "Coin behind glass"
             case .dollarSign: "Dollar sign"
             case .noSign: "No sign"
             case .spindle: "Spindle"
