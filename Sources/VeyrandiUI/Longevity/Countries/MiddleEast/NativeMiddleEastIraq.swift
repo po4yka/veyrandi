@@ -96,10 +96,9 @@
                 let tip = 31.6 + Double(index) * 3, rise = -19 + Double(index % 2) * 2.6
                 place.middleEastMold([
                     (
-                        ink.middleEastSand.base,
+                        clay.shade,
                         [
-                            (tip - 2, rise + 2.4), (tip + 0.4, rise - 2.6), (tip + 2.8, rise - 3.4),
-                            (tip + 0.8, rise + 1.6),
+                            (tip - 1.8, rise + 3), (tip - 0.6, rise - 0.6), (tip + 2, rise - 3), (tip + 0.6, rise + 1),
                         ]
                     )
                 ])

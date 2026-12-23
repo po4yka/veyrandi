@@ -45,8 +45,10 @@
         ) {
             let (knee, foot) = limb.joints(step)
             let thigh = limb.width.x / 2, joint = limb.width.y / 2, ankle = limb.width.z / 2
-            fill(.middleEastTaper(knee, foot, joint, ankle), with: .color(shin ?? color))
-            fill(.middleEastTaper(limb.hip, knee, thigh, joint), with: .color(color))
+            var upper = Path.middleEastTaper(limb.hip, knee, thigh, joint)
+            let lower = Path.middleEastTaper(knee, foot, joint, ankle)
+            if let shin { fill(lower, with: .color(shin)) } else { upper.addPath(lower) }
+            fill(upper, with: .color(color))
             let toe = foot + (knee - foot) * 0.13
             fill(
                 .polygon([

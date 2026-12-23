@@ -130,33 +130,48 @@
         }
 
         private static func paw(_ context: GraphicsContext, _ ink: NativeCountryInk) {
-            let tone = ink.middleEastSand
-            context.middleEastMold([
-                (tone.shade, [(-9, 0), (-9.6, -14), (-7, -23), (0, -26), (7, -23), (9.6, -14), (9, 0)]),
-                (tone.base, [(-8.6, -4), (-8.6, -15), (-6, -21.6), (0, -24), (3.4, -20), (3, -8), (0, -4)]),
+
+            let tone = ink.middleEastSand, clay = ink.middleEastClay
+            context.middleEastPaint([
+                (clay.shade, [(-11.2, 0), (-10.4, -17), (-7, -21.8), (7.6, -21.8), (10.6, -17), (11.2, 0)]),
+                (tone.light, [(-10.4, -8), (-9.4, -17), (-6.6, -20.6), (7, -20.6), (9.8, -17), (10.4, -8)]),
+                (tone.shade, [(4, -20.6), (7, -20.6), (9.8, -17), (10.4, -8), (5.6, -8)]),
             ])
-            for toe in [-6.2, 0.0, 6.2] {
-                let left = toe - 3.2, right = toe + 3.2
+            for toe in [-7.2, 0.0, 7.2] {
                 context.middleEastMold([
                     (
                         tone.dark,
                         [
-                            (left - 0.5, 0), (left - 0.6, -7), (toe - 1.6, -13), (toe + 1.6, -13), (right + 0.6, -7),
-                            (right + 0.5, 0),
+                            (toe - 4, -3), (toe - 4.2, -11), (toe - 2, -14.6), (toe + 2, -14.6), (toe + 4.2, -11),
+                            (toe + 4, -3),
                         ]
                     ),
                     (
                         tone.base,
-                        [(left, 0), (left, -6.6), (toe - 1.4, -12), (toe + 1.4, -12), (right, -6.6), (right, 0)]
+                        [
+                            (toe - 3.4, -3.2), (toe - 3.5, -10.6), (toe - 1.6, -13.8), (toe + 1.6, -13.8),
+                            (toe + 3, -10.6), (toe + 2.6, -3.2),
+                        ]
                     ),
                     (
                         tone.light,
-                        [(left + 0.5, -4), (left + 0.6, -7.4), (toe - 0.8, -11), (toe + 0.8, -9.6), (toe - 1, -7)]
+                        [(toe - 2.8, -8), (toe - 2.4, -11.6), (toe - 0.6, -13), (toe + 0.8, -11.6), (toe - 1, -9.4)]
                     ),
                 ])
-                context.middleEastPaint([
-                    (ink.pale, [(toe - 2.2, -6.2), (toe, -7.6), (toe + 0.6, 0.6), (toe - 0.6, 0.6)]),
-                    (ink.slope, [(toe, -7.6), (toe + 2.2, -6.2), (toe + 0.6, 0.6)]),
+                context.middleEastMold([
+                    (
+                        ink.pale,
+                        [
+                            (toe - 2.6, -5.4), (toe, -7), (toe + 2.6, -5.4), (toe + 1.8, -1.4), (toe + 0.2, 1.4),
+                            (toe - 1.6, -1.6),
+                        ]
+                    )
+                ])
+                context.middleEastMold([
+                    (
+                        ink.slope,
+                        [(toe + 0.8, -6), (toe + 2.6, -5.4), (toe + 1.8, -1.4), (toe + 0.2, 1.4), (toe + 0.6, -2)]
+                    )
                 ])
             }
         }

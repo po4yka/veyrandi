@@ -54,7 +54,6 @@
                     (rock.dark, [(124, 111), (142, 108), (166, 110), (192, 107), (220, 109), (222, 128), (124, 128)])
                 ])
                 inner.middleEastMold([(rock.dark, [(96, 112), (106, 109), (118, 112), (118, 128), (94, 128)])])
-                pockets(inner, rock)
             }
             context.fill(gap.subtracting(gap.offsetBy(dx: -4.4, dy: 0)).intersection(shape), with: .color(rock.dark))
         }
@@ -122,23 +121,6 @@
                 (114, 136), (113, 118), (110, 100), (111, 82), (116, 70), (122, 65), (127, 71), (128, 86), (125, 102),
                 (128, 118), (130, 136),
             ])
-        }
-
-        private static func pockets(_ inner: GraphicsContext, _ rock: NativeMiddleEastTone) {
-            for (left, top, width) in [
-                (146.0, 60.0, 7.0), (158.0, 71.0, 9.0), (178.0, 53.0, 8.0), (186.0, 80.0, 9.0), (150.0, 90.0, 7.0),
-                (174.0, 93.0, 8.0), (100.0, 70.0, 5.0), (142.0, 42.0, 7.0), (168.0, 34.0, 8.0),
-            ] {
-                inner.middleEastMold([
-                    (
-                        rock.dark,
-                        [
-                            (left, top), (left + width * 0.4, top - 1.6), (left + width, top - 0.4),
-                            (left + width * 0.7, top + 1.6), (left + 1, top + 1.4),
-                        ]
-                    )
-                ])
-            }
         }
     }
 

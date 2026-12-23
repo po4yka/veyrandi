@@ -90,7 +90,7 @@
         }
 
         static func boat(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let left = 10 + 32 * travel
+            let left = 8 + 29 * travel
             context.middleEastWake([left + 3, 128], travel: travel, ink)
             var place = context.middleEastPlaced(left, 128 + sin(travel * 12) * 0.5)
             place.rotate(by: .degrees(sin(travel * 12 + 0.8) * 1.6))
@@ -98,19 +98,6 @@
             place.middleEastLine(ink.middleEastClay.dark, 1.1, [(28.4, -14), (12, -28)])
             for end in [(48.6, -15.0), (4.0, -9.0)] { place.middleEastLine(ink.ridge, 0.7, [(28.6, -34), end]) }
 
-            place.middleEastMold([
-                (
-                    ink.accent,
-                    [
-                        (28.4, -15.4), (23, -21), (16, -26.4), (11, -29.6), (10.4, -27.6), (15, -23), (20, -17.6),
-                        (26.6, -12.6),
-                    ]
-                )
-            ])
-            place.middleEastPaint([
-                (ink.roof, [(22, -21.6), (23.6, -20.4), (21.4, -17.2), (20, -18.4)]),
-                (ink.roof, [(16.6, -26.4), (18.2, -25), (16, -21.8), (14.6, -23.2)]),
-            ])
             place.middleEastPaint([
                 (ink.pale, [(9, -19), (21, -19), (22, -6), (8, -6)]),
                 (ink.mid, [(7.4, -21), (22.6, -21), (22.6, -18.4), (7.4, -18.4)]),

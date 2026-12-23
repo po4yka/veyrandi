@@ -37,13 +37,10 @@
 
         static let ruins: NativeCountryDrawing = { context, ink in
             let tone = ink.middleEastSand
-            for (left, tall) in [(87.0, 27.0), (98.0, 34.0)] {
+            for (left, tall) in [(86.0, 20.0), (99.0, 33.0)] {
                 column(context.middleEastPlaced(left, 124), height: tall, tone)
             }
-            context.middleEastPaint([
-                (tone.light, [(82, 97), (102, 88), (103, 91), (82.6, 100)]),
-                (tone.shade, [(82.6, 100), (103, 91), (103, 92.6), (83, 101.6)]),
-            ])
+
             context.middleEastMold([
                 (tone.base, [(14, 138), (40, 125.4), (72, 121.4), (120, 125.6), (168, 126), (236, 121), (244, 138)]),
                 (tone.light, [(30, 133), (52, 125), (80, 122.6), (108, 126), (84, 127.6), (56, 129.6)]),

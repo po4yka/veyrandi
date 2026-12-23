@@ -44,8 +44,8 @@
         static let sand: NativeCountryDrawing = { context, ink in
             let sand = ink.middleEastSand, green = ink.middleEastGreen
             context.middleEastSwell(sand.shade, [[88, 127.4, 26], [130, 128.4, 28], [172, 127.6, 26]], height: 1.2)
-            tea(context.middleEastPlaced(112, 128), ink)
-            for (center, size) in [(209.0, 1.0), (217.0, 0.8), (80.0, 0.7)] {
+            tea(context.middleEastPlaced(90, 128.4), ink)
+            for (center, size) in [(209.0, 1.0), (217.0, 0.8), (62.0, 0.6)] {
                 let place = context.middleEastPlaced(center, 129.6, scale: size)
                 place.middleEastPaint([
                     (
@@ -72,62 +72,72 @@
         }
 
         private static func interior(_ context: GraphicsContext, _ ink: NativeCountryInk) {
-            let clay = ink.middleEastClay
-            context.middleEastPaint([
-                (clay.dark, [(124, 122), (127, 106), (146, 97), (178, 95), (203, 105), (208, 121)])
-            ])
-            for (index, left) in stride(from: 128.0, to: 204, by: 6.4).enumerated() {
-                let color = [clay.shade, clay.base, ink.middleEastSand.base, clay.base][index % 4]
-                context.middleEastBoxes(color, [[left, 106, 4.6, 13]])
+
+            let clay = ink.middleEastClay, sand = ink.middleEastSand
+            context.middleEastPaint([(ink.deep, [(130, 123), (140, 106), (194, 105), (202, 121)])])
+            for (index, left) in stride(from: 139.0, to: 192, by: 6).enumerated() {
+                context.middleEastBoxes([clay.shade, clay.dark][index % 2], [[left, 109, 6, 11]])
             }
+            context.middleEastBoxes(sand.shade, [[139, 112.6, 54, 1.4]])
             context.middleEastPaint([
-                (clay.base, [(126, 119), (206, 118), (212, 124), (118, 125)]),
-                (ink.accent, [(124, 120.6), (208, 119.6), (209.6, 121.4), (122, 122.4)]),
+                (clay.base, [(134, 119.4), (198, 118.6), (206, 124.6), (124, 125.6)]),
+                (ink.accent, [(132, 120.8), (200, 120), (201.4, 121.8), (130, 122.6)]),
             ])
-            for left in stride(from: 126.0, to: 204, by: 9) {
+            for left in stride(from: 131.0, to: 196, by: 9) {
                 context.middleEastPaint([
-                    (ink.pale, [(left + 2, 122.8), (left + 4.4, 121.6), (left + 6.8, 122.6), (left + 4.4, 123.8)])
+                    (ink.pale, [(left + 2, 124), (left + 4.4, 122.9), (left + 6.8, 123.8), (left + 4.4, 125)])
                 ])
             }
-            for post in [146.0, 178.0] {
-                context.middleEastBoxes(ink.middleEastSand.dark, [[post - 0.9, 94, 1.8, 29]])
-            }
             context.middleEastMold([
-                (ink.leaf, [(186, 119.4), (186.6, 114.6), (192, 113.6), (198, 114.6), (198.6, 119.4)]),
-                (ink.accent, [(190, 115), (190.6, 111), (195, 110.4), (199.6, 111.4), (200, 115)]),
+                (ink.leaf, [(176, 120), (176.4, 115.6), (182, 114.6), (188, 115.6), (188.6, 120)]),
+                (ink.accent, [(180, 116), (180.6, 112.2), (185, 111.6), (189, 112.4), (189.6, 116)]),
+                (ink.roof, [(148, 120.4), (148.4, 116.4), (153, 115.6), (158, 116.4), (158.4, 120.4)]),
             ])
         }
 
         private static func roof(_ context: GraphicsContext, _ ink: NativeCountryInk) {
-            let wool = ink.deep.mix(with: ink.roof, by: 0.3), stripe = ink.middleEastSand.base
-            let cloth = Path { path in
-                path.move(to: CGPoint(x: 116, y: 113))
-                path.addQuadCurve(to: CGPoint(x: 146, y: 89), control: CGPoint(x: 134, y: 101))
-                path.addQuadCurve(to: CGPoint(x: 178, y: 86), control: CGPoint(x: 162, y: 96))
-                path.addQuadCurve(to: CGPoint(x: 214, y: 111), control: CGPoint(x: 192, y: 101))
-                path.addQuadCurve(to: CGPoint(x: 178, y: 104), control: CGPoint(x: 196, y: 104))
-                path.addQuadCurve(to: CGPoint(x: 146, y: 105.6), control: CGPoint(x: 162, y: 108))
-                path.addQuadCurve(to: CGPoint(x: 116, y: 113), control: CGPoint(x: 132, y: 106))
-            }
-            context.middleEastInside(cloth, wool) { inner in
-                inner.middleEastLine(
-                    stripe, 1.3, [(114, 111), (130, 103), (146, 96), (162, 99.6), (178, 94), (196, 101), (216, 109)])
-                inner.middleEastLine(
-                    ink.roof, 1.2,
-                    [(114, 113), (130, 106), (146, 100.4), (162, 103.4), (178, 98.6), (196, 103.6), (216, 111)])
-                inner.middleEastMold([
-                    (ink.ridge, [(147, 88), (156, 92), (162, 95), (158, 97), (150, 94)]),
-                    (ink.ridge, [(179, 85), (190, 93), (200, 100), (192, 99), (183, 93)]),
-                ])
+
+            let wool = ink.deep.mix(with: ink.roof, by: 0.3), fold = ink.deep.mix(with: ink.roof, by: 0.12)
+            for (foot, tip) in [((156.0, 100.0), (172.0, 77.0)), ((178.0, 100.0), (161.0, 78.0))] {
+                context.middleEastLine(ink.middleEastSand.dark, 1.7, [foot, tip])
             }
             for (start, end) in [
-                ((117.0, 112.4), (103.0, 122.0)), ((213.0, 110.6), (222.0, 118.0)), ((122.0, 110.0), (112.0, 125.0)),
+                ((116.0, 119.0), (102.0, 125.0)), ((218.0, 116.0), (224.0, 121.0)), ((141.0, 106.4), (122.0, 127.0)),
             ] {
-                context.middleEastLine(ink.ridge, 0.7, [start, end])
-                context.middleEastLine(ink.deep, 1.3, [(end.0 - 0.8, end.1 - 1.6), (end.0 + 0.6, end.1 + 1)])
+                context.middleEastLine(ink.ridge, 0.8, [start, end])
+                context.middleEastLine(
+                    ink.middleEastSand.dark, 1.2, [(end.0 - 0.5, end.1 - 1.4), (end.0 + 0.4, end.1 + 1)])
             }
-            for post in [146.0, 178.0] {
-                context.middleEastBoxes(ink.middleEastSand.dark, [[post - 0.8, post < 160 ? 86 : 83, 1.6, 4]])
+            let cloth = Path { path in
+                path.move(to: CGPoint(x: 111, y: 123))
+                path.addQuadCurve(to: CGPoint(x: 162, y: 84), control: CGPoint(x: 143, y: 106))
+                path.addQuadCurve(to: CGPoint(x: 171, y: 84), control: CGPoint(x: 166.5, y: 81.6))
+                path.addQuadCurve(to: CGPoint(x: 223, y: 119), control: CGPoint(x: 190, y: 105))
+                path.addLine(to: CGPoint(x: 203, y: 121.6))
+                path.addQuadCurve(to: CGPoint(x: 193, y: 105.6), control: CGPoint(x: 200, y: 112))
+                path.addQuadCurve(to: CGPoint(x: 141, y: 106.4), control: CGPoint(x: 167, y: 111.6))
+                path.addQuadCurve(to: CGPoint(x: 129, y: 123.6), control: CGPoint(x: 133, y: 114))
+                path.closeSubpath()
+            }
+            let stripe = ink.middleEastSand.base
+            context.middleEastInside(cloth, wool) { inner in
+                inner.middleEastPaint([
+                    (fold, [(170, 80), (182, 100), (186, 112), (204, 124), (230, 124), (190, 98)]),
+                    (fold, [(160, 82), (140, 100), (118, 126), (126, 126), (146, 104)]),
+                ])
+                for (tip, foot) in [
+                    ((164.0, 82.0), (156.0, 112.0)), ((168.0, 82.0), (174.0, 112.0)), ((166.0, 82.0), (166.0, 112.0)),
+                ] {
+                    inner.middleEastLine(ink.ridge, 0.9, [tip, foot])
+                }
+                inner.middleEastLine(
+                    stripe, 1.5,
+                    [(121, 126), (131, 111), (140, 102.6), (166, 107), (193, 101.6), (203, 111), (212, 124)])
+                inner.middleEastLine(
+                    ink.roof, 1.3, [(116, 126), (128, 109), (141, 99), (166, 103), (192, 98), (206, 109), (219, 124)])
+            }
+            for post in [141.0, 193.0] {
+                context.middleEastBoxes(ink.middleEastSand.dark, [[post - 0.8, 105, 1.6, 18]])
             }
         }
 

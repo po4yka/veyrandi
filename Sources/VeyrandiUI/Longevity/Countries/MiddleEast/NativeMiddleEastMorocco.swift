@@ -25,18 +25,18 @@
         }
 
         static let ksar: NativeCountryDrawing = { context, ink in
-            let clay = ink.middleEastClay
+            let clay = ink.middleEastClay, sand = ink.middleEastSand
             let hill = Path.middleEastSmooth([
                 (72, 140), (92, 116), (110, 96), (128, 76), (146, 54), (160, 38), (174, 34), (190, 44), (206, 60),
                 (234, 76), (240, 140),
             ])
-            context.middleEastInside(hill, clay.shade) { inner in
+            context.middleEastInside(hill, sand.light) { inner in
                 inner.middleEastPaint([
-                    (clay.dark, [(168, 30), (176, 50), (170, 74), (190, 140), (240, 140), (240, 60), (196, 40)])
+                    (sand.shade, [(168, 30), (176, 50), (170, 74), (190, 140), (240, 140), (240, 60), (196, 40)])
                 ])
                 for (left, top) in [(140.0, 66.0), (152.0, 52.0), (196.0, 60.0), (126.0, 84.0)] {
                     inner.middleEastMold([
-                        (clay.base, [(left, top), (left + 7, top - 4), (left + 12, top), (left + 6, top + 3)])
+                        (sand.base, [(left, top), (left + 7, top - 4), (left + 12, top), (left + 6, top + 3)])
                     ])
                 }
             }

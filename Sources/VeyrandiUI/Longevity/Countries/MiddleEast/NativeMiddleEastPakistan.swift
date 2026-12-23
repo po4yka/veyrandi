@@ -136,9 +136,13 @@
             var body = place
             body.translateBy(x: 0, y: bounce)
             body.middleEastBoxes(ink.deep, [[3, -8, 52, 3.4]])
+            var chains = Path()
             for left in stride(from: 4.0, to: 56, by: 2.6) {
-                body.middleEastLine(ink.stone, 0.7, [(left, -5), (left + sin(roll * 2 + left) * 0.7, -1.4)])
+                chains.move(to: CGPoint(x: left, y: -5))
+                chains.addLine(to: CGPoint(x: left + sin(roll * 2 + left) * 0.7, y: -1.4))
             }
+            body.stroke(chains, with: .color(ink.stone), style: StrokeStyle(lineWidth: 0.7, lineCap: .round))
+            cargo(body, ink)
             bed(body, ink)
             cab(body, ink)
             for center in [11.0, 21.6, 49] {
@@ -160,25 +164,51 @@
                 (ink.accent, [(0, -33), (40, -33), (39.4, -30.6), (0.6, -30.6)]),
                 (ink.middleEastClay.shade, [(1, -10.6), (39, -10.6), (39, -8), (1, -8)]),
             ])
-            var panels = Path(), petals = Path(), cores = Path(), arches = Path()
+            var panels = Path(), petals = Path(), cores = Path(), gems = Path()
             for index in 0..<4 {
                 let left = 2.4 + Double(index) * 9.2
                 panels.addRect(CGRect(x: left, y: -29.4, width: 8, height: 9.4))
-                arches.addPath(.middleEastArch([left, -18.8, 8, 7.4], rise: 3))
+                gems.addPath(.polygon([(left, -14.6), (left + 4, -18.6), (left + 8, -14.6), (left + 4, -11.2)]))
                 for step in 0..<4 {
                     let angle = Double(step) * .pi / 2 + .pi / 4
                     petals.addEllipse(
                         in: CGRect(
-                            x: left + 4 + cos(angle) * 2 - 1.4, y: -24.7 + sin(angle) * 2 - 1.4, width: 2.8, height: 2.8
-                        ))
+                            x: left + 4 + cos(angle) * 2 - 1.5, y: -24.7 + sin(angle) * 2 - 1.5, width: 3, height: 3))
                 }
                 cores.addEllipse(in: CGRect(x: left + 3, y: -25.7, width: 2, height: 2))
-                cores.addRect(CGRect(x: left + 3.2, y: -16, width: 1.6, height: 4.6))
+                cores.addEllipse(in: CGRect(x: left + 2.9, y: -16, width: 2.2, height: 2.2))
             }
-            body.fill(panels, with: .color(ink.pale))
-            body.fill(arches, with: .color(ink.leaf))
-            body.fill(petals, with: .color(ink.mid))
+            body.fill(panels, with: .color(ink.leaf))
+            body.fill(gems, with: .color(ink.pale))
+            body.fill(petals, with: .color(ink.pale))
             body.fill(cores, with: .color(ink.accent))
+        }
+
+        private static func cargo(_ body: GraphicsContext, _ ink: NativeCountryInk) {
+            let sack = ink.middleEastSand
+            for (left, base, width) in [
+                (4.0, -32.6, 12.0), (15.0, -32.6, 12.0), (26.0, -32.6, 11.0), (9.0, -37.0, 12.0), (20.0, -37.0, 11.0),
+            ] {
+                body.middleEastMold([
+                    (
+                        sack.base,
+                        [
+                            (left, base), (left - 0.6, base - 3), (left + 2, base - 5.4),
+                            (left + width - 2, base - 5.4), (left + width + 0.6, base - 3), (left + width, base),
+                        ]
+                    ),
+                    (
+                        sack.shade,
+                        [
+                            (left + width * 0.4, base), (left + width * 0.6, base - 2.4),
+                            (left + width + 0.4, base - 3), (left + width, base),
+                        ]
+                    ),
+                ])
+            }
+            for left in [13.0, 27] {
+                body.middleEastLine(sack.dark, 0.9, [(left - 4, -32), (left, -42), (left + 5, -32)])
+            }
         }
 
         private static func cab(_ body: GraphicsContext, _ ink: NativeCountryInk) {
@@ -190,22 +220,20 @@
                 (ink.pale, [(42, -11), (50, -11), (50, -8), (42, -8)]),
                 (ink.roof, [(55, -10), (59, -10), (59, -5.4), (55, -5.4)]),
             ])
-            body.middleEastMold([
+            body.middleEastPaint([
                 (
                     ink.accent,
                     [
-                        (40, -25.6), (39, -31), (40, -38), (45, -42), (51, -43), (57.6, -40), (60.6, -34), (57, -29),
-                        (54, -25.6),
+                        (39, -25.6), (38, -43), (42, -46.4), (46, -43.4), (50.6, -47.6), (55, -43.8), (59.4, -46.4),
+                        (63.4, -42.6), (58.6, -30), (56, -25.6),
                     ]
-                )
+                ),
+                (ink.roof, [(41, -27.8), (40.4, -40.6), (60.6, -40.6), (56.8, -30.6), (54.8, -27.8)]),
+                (ink.leaf, [(42.4, -29.4), (42, -38.8), (58, -38.8), (55, -31.2), (54, -29.4)]),
+                (ink.pale, [(44, -34), (47, -37.4), (50, -34), (47, -30.6)]),
+                (ink.pale, [(50.4, -34), (53, -37), (55.6, -34), (53, -31)]),
             ])
-            body.middleEastMold([
-                (ink.roof, [(42, -28), (41.6, -36), (46, -39.4), (51, -40), (56, -37.4), (58, -33.6), (54, -28.6)])
-            ])
-            for (left, top) in [(45.0, -33.0), (49.6, -35.0), (54.0, -33.4)] {
-                body.disc(CGPoint(x: left, y: top), 1.9, ink.pale)
-                body.disc(CGPoint(x: left, y: top), 0.9, ink.mid)
-            }
+            for spot in [(47.0, -34.0), (53.0, -34.0)] { body.disc(CGPoint(x: spot.0, y: spot.1), 1.1, ink.accent) }
             body.disc(CGPoint(x: 57, y: -11.6), 1.3, ink.pale)
         }
     }

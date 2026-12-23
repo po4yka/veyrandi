@@ -132,7 +132,8 @@
         static func walk(
             _ context: GraphicsContext, _ ink: NativeCountryInk, _ gait: NativeMiddleEastGait, pied: Bool
         ) {
-            let coat = pied ? ink.pale : ink.middleEastClay.dark, patch = pied ? ink.ridge : ink.middleEastClay.shade,
+            let clay = ink.middleEastClay, coat = pied ? ink.middleEastSand.light : clay.dark,
+                patch = pied ? clay.dark : clay.shade,
                 far = coat.mix(with: ink.deep, by: 0.3)
             for (hip, offset, hind) in [(7.4, 0.5, true), (19.6, 0.75, false)] {
                 limb(context, ink, (hip, hind), gait.foot(offset), far)

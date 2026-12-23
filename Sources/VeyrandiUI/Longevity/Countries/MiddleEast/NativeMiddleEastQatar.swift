@@ -40,8 +40,8 @@
                 tuft(context.middleEastPlaced(center, 129.6, scale: size), ink)
             }
             context.middleEastMold([
-                (ink.ridge, [(166, 130), (168, 125.6), (173, 125), (178, 127), (180, 130)]),
-                (ink.slope, [(168, 128), (169.4, 126.2), (173, 125.6), (174, 127.4)]),
+                (tone.dark, [(166, 130), (168, 125.6), (173, 125), (178, 127), (180, 130)]),
+                (tone.shade, [(168, 128), (169.4, 126.2), (173, 125.6), (174, 127.4)]),
             ])
             context.ground(ink)
         }
