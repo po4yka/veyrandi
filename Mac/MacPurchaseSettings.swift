@@ -142,7 +142,7 @@ struct MacWaitTiers: View {
             LabeledContent("Reporting currency", value: context.request.currency.code)
             ForEach($rows) { $row in
                 HStack {
-                    TextField("From", text: $row.from)
+                    TextField("From amount", text: $row.from)
                     Stepper(value: $row.days, in: 1...365) {
                         LabeledContent("Days", value: row.days.formatted())
                     }

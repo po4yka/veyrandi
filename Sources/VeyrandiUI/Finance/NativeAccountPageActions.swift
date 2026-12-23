@@ -107,7 +107,7 @@
                     sheet = .unit
                 } label: {
                     Label {
-                        Text.shell("Add currency unit")
+                        Text.shell("Add account currency")
                     } icon: {
                         Image(systemName: "plus.circle")
                     }
@@ -176,7 +176,7 @@
             let common = ["EUR", "GEL", "RUB", "USD"]
             let all = (common + Currency.supportedCodes.filter { !common.contains($0) }).filter { !used.contains($0) }
             let query = search.trimmingCharacters(in: .whitespaces)
-            return query.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(query) }
+            return query.isEmpty ? all : all.filter { $0.containsInSearch(query) }
         }
 
         var body: some View {
@@ -199,7 +199,7 @@
                     }
                 }
                 .searchable(text: $search)
-                .lumenSheetTitle("Add currency unit")
+                .lumenSheetTitle("Add account currency")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

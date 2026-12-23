@@ -22,7 +22,7 @@ struct MacSpendingSummary: View {
                 HStack(spacing: 16) {
                     field("Estimated cost", totals.estimated)
                     field("Paid", totals.paid)
-                    field("Assigned", totals.assigned)
+                    field("Money set aside", totals.assigned)
                     field("Still to pay", totals.stillToPay)
                 }
                 if totals.partial { Text("Partial totals").font(Font.allo(.footnote)) }

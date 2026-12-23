@@ -451,7 +451,7 @@ private extension XCTestCase {
                 "The record page must keep the account and add the date: \(line)")
         }
         captureNativeHeader(summary, root: .transactions, in: app, name: "Opened matching native record")
-        let bar = app.navigationBars[russian ? "Операция" : "Record"]
+        let bar = app.navigationBars[russian ? "Запись" : "Record"]
         let back = bar.buttons.matching(
             NSPredicate(
                 format: "label IN %@", russian ? ["Операции", "Назад"] : ["Transactions", "Back"]))

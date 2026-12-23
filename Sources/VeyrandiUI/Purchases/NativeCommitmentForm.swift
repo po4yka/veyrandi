@@ -126,7 +126,7 @@
                     Button(role: .destructive) {
                         Task { await apply(rule: nil, paused: false) }
                     } label: {
-                        Text.shell("Delete commitment")
+                        Text.shell("Delete spending rule")
                     }
                 } footer: {
                     Text.shell("A pause or a delete applies after 48 hours.")

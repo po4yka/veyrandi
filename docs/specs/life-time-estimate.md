@@ -16,7 +16,6 @@ paths:
   - Sources/VeyrandiApplication/Resources/LifeTablesONS.json
   - tools/life_tables.py
   - Sources/VeyrandiUI/Longevity
-  - Sources/VeyrandiUI/Chrome/NativeUnitSwitch.swift
   - App/NativeLongevityComposition.swift
   - App/NativeMacLifeTimeComposition.swift
 ---
@@ -63,6 +62,33 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 - **THEN** the app removes the profile and its in-app estimate
 - **AND** no in-app screen shows a life-time estimate or a life-time share
 
+### Requirement: Country selection and its scene
+
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. Georgia, Russia, the United States and Germany SHALL each have their own scene; each other country SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+
+#### Scenario: Select a country
+
+- **WHEN** a person selects Georgia in the country list
+- **THEN** the form shows Georgia, and the scene of Georgia rises, plays one time, and stays
+- **AND** the profile does not change before Save
+
+#### Scenario: Save with no country
+
+- **WHEN** a person selects no country and selects Save
+- **THEN** the app saves no profile and asks for a country
+- **AND** the message leaves when the person changes an input
+
+#### Scenario: Open a form with a saved profile
+
+- **WHEN** a person opens the form of a saved profile, or returns to it from its detail
+- **THEN** the form shows the still scene of the saved country, and no scene plays
+
+#### Scenario: Reduced motion and large text
+
+- **WHEN** Reduce Motion or Low Power Mode is on
+- **THEN** a change of the country fades the old scene out and the new scene in, with no movement
+- **AND** at an accessibility text size the form shows no scene
+
 ### Requirement: Optional profile inputs
 
 The smoking status, the weekly alcohol band, the body-mass band, and the physical activity band SHALL be optional, and each SHALL have a "not stated" value. The app SHALL NOT request location, Health, or contacts permission for the profile.
@@ -73,36 +99,19 @@ The smoking status, the weekly alcohol band, the body-mass band, and the physica
 - **THEN** the smoking status is "not stated"
 - **AND** the app shows no permission request
 
-### Requirement: Profile offer of the life-time unit
+### Requirement: First-launch offer
 
-The app SHALL NOT offer the life-time profile at launch. When a person turns on the life-time unit with the display unit switch and has no profile, the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The life-time unit SHALL become selected before the offer opens, and no answer to the offer SHALL change the unit. The offer SHALL have a skip action and SHALL NOT ask for an optional input. Closing the offer without a save SHALL count as a skip. The full profile SHALL stay available in the personal facts area.
-
-#### Scenario: First launch
-
-- **WHEN** a person opens the app for the first time
-- **THEN** the app shows its first screen with no profile offer
-
-#### Scenario: First use of the life-time unit
-
-- **WHEN** a person with a default earning basis and no profile selects the life-time unit for the first time
-- **THEN** the life-time unit is selected
-- **AND** the app offers the minimal profile
-
-#### Scenario: First use without an earning basis
-
-- **WHEN** a person selects the life-time unit and saves the first earning basis in the selection that opens
-- **THEN** the app offers the minimal profile after that selection closes
-- **AND** closing the selection without a basis shows no offer
+At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. A change of the display unit SHALL NOT open the offer. The full profile SHALL stay available in the personal facts area.
 
 #### Scenario: Skip the offer
 
-- **WHEN** a person selects the skip action in the offer or swipes the offer away
-- **THEN** the app saves no profile and the life-time unit stays selected
-- **AND** the app does not show the offer again, also after a launch or a later change of the unit
+- **WHEN** a person selects the skip action in the first-launch offer
+- **THEN** the app saves no profile and continues to its first screen
+- **AND** the app does not show the offer again, also after a later launch or the first use of the life-time unit
 
 #### Scenario: Accept the offer
 
-- **WHEN** a person completes the offer with valid inputs
+- **WHEN** a person completes the first-launch offer with valid inputs
 - **THEN** the app saves the minimal profile with each optional input "not stated"
 
 ### Requirement: Device-only profile and restricted display values

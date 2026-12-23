@@ -166,7 +166,7 @@
         }
 
         private var language: AppLanguage {
-            locale.language.languageCode?.identifier == "ru" ? .russian : .english
+            AppLanguage(matching: locale)
         }
 
         private func reminderTime() -> ReminderTimeOfDay? {

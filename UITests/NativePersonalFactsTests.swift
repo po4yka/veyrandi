@@ -14,10 +14,11 @@ final class NativePersonalFactsTests: XCTestCase {
         XCTAssertEqual(
             Set(rows),
             [
-                "native.personalFacts.equivalents", "native.personalFacts.income", "native.personalFacts.longevity",
-                "native.personalFacts.saved", "native.personalFacts.sources", "native.personalFacts.timeRate",
+                "native.personalFacts.equivalents", "native.personalFacts.income", "native.personalFacts.independence",
+                "native.personalFacts.longevity", "native.personalFacts.saved", "native.personalFacts.sources",
+                "native.personalFacts.timeRate",
             ],
-            "The hub must show the equivalents, the time rate, the life-time estimate, and the statistics parts.")
+            "The hub must show the equivalents, the rate, independence, the life-time estimate, and the statistics.")
         equivalents.tap()
         XCTAssertTrue(app.navigationBars["Purchase decisions"].waitForExistence(timeout: shellTimeout))
         attach("Equivalents from Personal facts", app: app)

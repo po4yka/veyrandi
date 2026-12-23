@@ -99,7 +99,8 @@ final class NativeOverviewRecoveryTests: XCTestCase {
             visible: "€5,000.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
-            "native.goal.funded", spoken: "Funded, 3,000.00 euros", spokenValue: "3,000.00 euros", visible: "€3,000.00",
+            "native.goal.funded", spoken: "Money set aside, 3,000.00 euros", spokenValue: "3,000.00 euros",
+            visible: "€3,000.00",
             in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         app.buttons["native.goal.edit"].tap()
@@ -127,7 +128,8 @@ final class NativeOverviewRecoveryTests: XCTestCase {
             visible: "€3,001.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
-            "native.goal.funded", spoken: "Funded, 3,000.00 euros", spokenValue: "3,000.00 euros", visible: "€3,000.00",
+            "native.goal.funded", spoken: "Money set aside, 3,000.00 euros", spokenValue: "3,000.00 euros",
+            visible: "€3,000.00",
             in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         try assertNativeGoalReadout(
@@ -151,7 +153,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
     }
 
     private func revealGoalForInspection(_ heading: XCUIElement, in app: XCUIApplication) {
-        let footer = app.staticTexts["To go"].firstMatch
+        let footer = app.staticTexts["Left"].firstMatch
         revealNativeOverview(footer, in: app)
         let scroll = app.scrollViews["native.accounts"]
         let window = app.windows.firstMatch

@@ -93,7 +93,7 @@ struct MacLinkedRefund: View {
                         get: { share.part.category?.id },
                         set: { chosen.updateValue($0, forKey: share.id) })
                 ) {
-                    Text("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
+                    Text("No category").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(
                         book.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income },
                         id: \.id

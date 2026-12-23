@@ -49,7 +49,7 @@ funding, authority, or retention in a screen or adapter.
 | Deficits | Negative balances allowed; handle and explain them separately |
 | Corrections | Detailed history and correction reasons are optional |
 | Deletion | Recoverable trash for 30 days |
-| Languages and devices | EN and RU; iPhone and iPad in the first release |
+| Languages and devices | The twelve interface languages of [F-083](features/experience/f-083-locale-calendar-currency.md); iPhone and iPad in the first release |
 | Markets | EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections only; no application backend |
 | Sync protection | End-to-end encryption of financial contents is mandatory |
@@ -73,7 +73,7 @@ funding, authority, or retention in a screen or adapter.
 | Split purchase refund category (2026-11-08) | A refund of a split purchase has the same category shares as the purchase by default. The person can change them |
 | Transfer as a split part (2026-11-08) | A split part can be a transfer to another account of the same person. That part is not spending, and it moves money between the two accounts |
 | Subscription category (2026-11-08) | A subscription can store one expense category. Its mark, ring and title chip use the stored color of that category with the item glyph, and its page shows the category in Details. A subscription without a category keeps the neutral mark |
-| Merchant logos (2026-11-08) | No merchant logos in the first release. Each merchant and subscription uses its category tile and glyph. There is no logo source and no brand color |
+| Merchant logos (2026-11-08) | No merchant logos in the first release. Each merchant and subscription uses its category glyph. There is no logo source and no brand color |
 | Statistical sources (2026-11-11) | Several countries, each opt-in. The first release has Geostat for Georgia, Eurostat for the EU and the World Bank for Russia. The person turns each source on separately, as with the exchange-rate feeds. Each source needs a rights check before release |
 | Russia income source (2026-12-21) | The World Bank Poverty and Inequality Platform replaces Rosstat as the source for Russia, because Rosstat has no channel that the app can read. The app shows the World Bank as the source. Contract: [data sources](insights/data-sources.md) |
 | No app-funded AI route (2026-12-21) | Veyrandi does not pay for AI requests. A person pays the provider with an own API key or an own plan. This decision replaces each earlier statement that app-funded routes come later. Settings show no route that Veyrandi pays for |
@@ -132,8 +132,8 @@ or adapter to exist in the first implementation slice.
 ## Experience defaults
 
 Use the five destinations and personal per-space dashboard in DESIGN.md. Preserve
-native accessible controls and user names across language changes. Support EN and
-RU completely before a language-support claim. Use locale-aware entry with
+native accessible controls and user names across language changes. Support each
+language completely before a language-support claim. Use locale-aware entry with
 unambiguous currency codes; never infer currency from language or country alone.
 The device timezone is captured at creation. Travel or a locale change does not
 rewrite financial dates or recurrence ownership. Calendars expose a week-start

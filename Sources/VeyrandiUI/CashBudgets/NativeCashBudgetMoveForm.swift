@@ -66,12 +66,12 @@
             .onChange(of: hidden) { _, _ in
                 focused = false; typedAmount = false
             }
-            .alert(Text.shell("This funding is protected"), isPresented: $askProtected) {
+            .alert(Text.shell("This money is protected"), isPresented: $askProtected) {
                 Button(role: .destructive) {
                     input.confirmedProtectedRelease = true
                     save()
                 } label: {
-                    Text.shell("Move protected funding")
+                    Text.shell("Move protected money")
                 }
                 Button(role: .cancel) {
                 } label: {
@@ -100,7 +100,7 @@
                 if saved {
                     LumenForm {
                         Section {
-                            Text.shell("Funding moved").accessibilityIdentifier("native.budget.cash.move.saved")
+                            Text.shell("Money moved").accessibilityIdentifier("native.budget.cash.move.saved")
                         }
                         Section {
                             Button {
@@ -117,7 +117,7 @@
                     editor
                 }
             }
-            .lumenSheetTitle("Move assigned money")
+            .lumenSheetTitle("Move money set aside")
             .toolbar {
                 if !saved {
                     NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -166,7 +166,7 @@
                 Button {
                     confirm()
                 } label: {
-                    Text.shell(prepared == nil ? "Move assigned money" : "Retry original save")
+                    Text.shell(prepared == nil ? "Move money set aside" : "Retry original save")
                         .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
@@ -245,7 +245,8 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the funding use and current backing. Your entries remain available.")
+                        : "Check the amount you move and the amount left. Your entries remain available."
+                )
                 if failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }

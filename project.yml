@@ -99,7 +99,7 @@ targets:
       - Widgets/Shared/SystemSurfaces.xcstrings
       - Widgets/Shared/NativeFailureLogSink.swift
       - Widgets/Shared/SystemSurfaceSnapshotReader.swift
-      - path: App/VeyrandiCoin.icon
+      - path: App/VeyrandiCoinBars.icon
     dependencies:
       - target: VeyrandiMacWidgets
       - package: Veyrandi
@@ -121,7 +121,7 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_FILE: Mac/Info.plist
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
-        ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin
+        ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars
         VEYRANDI_MAC_ENTITLEMENTS: Mac/VeyrandiMac.entitlements
         CODE_SIGN_ENTITLEMENTS: $(VEYRANDI_MAC_ENTITLEMENTS)
         ENABLE_APP_SANDBOX: "YES"
@@ -235,8 +235,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi
         PRODUCT_NAME: Veyrandi
-        ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoin
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiCoinPlain VeyrandiSpindle
+        ASSETCATALOG_COMPILER_APPICON_NAME: VeyrandiCoinBars
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: VeyrandiSpindle
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"

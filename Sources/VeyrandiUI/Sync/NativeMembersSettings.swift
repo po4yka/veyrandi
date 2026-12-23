@@ -17,7 +17,7 @@
 
         static func rights(_ role: NativeSpaceRole) -> LocalizedStringKey {
             switch role {
-            case .owner: "Full control, including members and deletion of the space."
+            case .owner: "Full control, including managing members and deleting the space."
             case .editor: "Can add records and edit any record. Cannot invite or export."
             case .viewer: "Can read records. Cannot change them."
             }

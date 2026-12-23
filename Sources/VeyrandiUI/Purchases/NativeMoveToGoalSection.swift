@@ -52,7 +52,7 @@
             } header: {
                 Text.shell("Move to goal")
             } footer: {
-                Text.shell("The skipped price is an estimate. Only a confirmed goal funding counts as moved.")
+                Text.shell("The skipped price is an estimate. Only money you set aside for a goal and confirm counts.")
             }
         }
 

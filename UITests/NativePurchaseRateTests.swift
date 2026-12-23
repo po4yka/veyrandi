@@ -11,7 +11,7 @@ final class NativePurchaseRateTests: XCTestCase {
     func testRussianCheckNamesTheRateAndCalculatesAgainAfterSave() async {
         await checkFlow(
             language: ShellLaunch.russian, caption: "Недоступно: нет курса USD к EUR на 24 сентября",
-            editor: "Новый курс", pair: "USD к EUR", rate: "0,92", result: "Превышено на 243,27")
+            editor: "Новый курс", pair: "USD к EUR", rate: "0,92", result: "Перерасход 243,27")
     }
 
     func testCheckAtTheLargestTextSize() async {

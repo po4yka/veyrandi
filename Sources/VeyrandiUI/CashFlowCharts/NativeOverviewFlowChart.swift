@@ -237,7 +237,7 @@
                             node: node(index: index, color: OverviewColors.category(category)),
                             name: Text(
                                 verbatim: category.name
-                                    ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")),
+                                    ?? Localizer(locale: locale)(category.isOther ? "Other" : "No category")),
                             amount: LumenMoneyText(
                                 money: category.complete ? OverviewPresentation.money(category.amount) : nil,
                                 currency: currency, size: .row, estimated: category.isEstimated))

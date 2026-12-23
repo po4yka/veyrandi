@@ -9,7 +9,7 @@
         let records: [NativeDataDeliveryHistory]
         var body: some View {
             LumenList {
-                Text.shell("Retained evidence cannot resume a file or execute a financial change.")
+                Text.shell("Saved evidence cannot restart a file delivery or make a financial change.")
                 ForEach(Array(records.enumerated()), id: \.offset) { _, record in
                     Section {
                         Text(verbatim: record.identity.artifactID.uuidString).font(

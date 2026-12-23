@@ -7,7 +7,7 @@ review_by: 2027-06-22
 
 # SF Symbols
 
-> **Veyrandi override.** `docs/iconography.md` owns symbol choice: SF Symbols for navigation, commands, and system states; Lucide for categories and contexts.
+> **Veyrandi override.** `docs/iconography.md` owns symbol choice: the Veyrandi tab symbols for root destinations; SF Symbols for commands and system states; Lucide for categories and contexts.
 > Use no symbol gradient. DESIGN.md section 9 allows one gradient only, the light of the Lumen foundation, and only the design system draws it.
 > Motion follows `../ios-motion-design/SKILL.md` and DESIGN.md section 10. Use no decorative loops.
 

@@ -21,12 +21,12 @@ struct MacSubscriptionFields: View {
                 ForEach(SubscriptionCycle.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             Stepper(value: $fields.interval, in: 1...1000) {
-                LabeledContent("Interval", value: fields.interval.formatted())
+                LabeledContent("Repeat every", value: fields.interval.formatted())
             }
             schedule
             DisclosureGroup("Schedule options") {
-                date("Anchor date", $fields.anchor)
-                if fields.original == nil { date("Horizon end", $fields.horizonEnd) }
+                date("Start date", $fields.anchor)
+                if fields.original == nil { date("Repeat until", $fields.horizonEnd) }
                 Toggle("Fixed term", isOn: $fields.fixedTerm)
                 if fields.fixedTerm { date("Terms end", $fields.end) }
                 Picker("Time zone", selection: $fields.timeZoneIdentifier) {
@@ -50,7 +50,7 @@ struct MacSubscriptionFields: View {
             }
             if fields.applyFrom == .date { date("Date", $fields.start) }
         } else {
-            date("Start date", $fields.start)
+            date("Apply from", $fields.start)
                 .onChange(of: fields.start) { old, day in
                     if fields.anchor == old { fields.anchor = day }
                     if fields.scheduleDay == old.day { fields.scheduleDay = day.day }
@@ -107,7 +107,7 @@ struct MacSubscriptionFields: View {
             Text("Trial").tag(Optional(ServiceIntervalKind.trial))
             Text("Prepaid").tag(Optional(ServiceIntervalKind.prepaid))
             Text("Active").tag(Optional(ServiceIntervalKind.active))
-            Text("Grace").tag(Optional(ServiceIntervalKind.grace))
+            Text("Grace period").tag(Optional(ServiceIntervalKind.grace))
         }
         if fields.accessKind != nil {
             date("Access starts", $fields.accessStart)

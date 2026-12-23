@@ -78,7 +78,7 @@ these contracts instead of defining another ledger or fact calculator.
 
 ## Decisions and evidence limits
 
-The [product decisions](../product-decisions.md) select EN/RU, target markets
+The [product decisions](../product-decisions.md) select the languages of F-083, target markets
 EU/US/RF/Georgia, no operator backend, and user-funded services only
 (owner decision 2026-12-21). Preserve those decisions when selecting a model. Each route still
 needs native authorization, regional/language capability, provider policy,

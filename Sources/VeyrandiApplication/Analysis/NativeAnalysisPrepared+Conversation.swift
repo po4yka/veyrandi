@@ -70,7 +70,8 @@ public extension NativeAnalysisPrepared {
         }
         let values = conversationValues
         let checker = NativeConversationAmountCheck(
-            values: values, context: conversation, window: spending.window, forecast: spending.forecast)
+            values: values, context: conversation, window: spending.window, forecast: spending.forecast,
+            language: request.language)
         let sentences = try reply.sentences.map { try checker.sentence($0) }
         return .init(sentences: sentences, changes: try changes(reply.changes, context: conversation))
     }

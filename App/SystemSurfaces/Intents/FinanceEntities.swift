@@ -65,7 +65,7 @@ struct FinanceAccountQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [FinanceAccountEntity] {
-        accounts().filter { $0.name.localizedCaseInsensitiveContains(string) }
+        accounts().filter { $0.name.containsInSearch(string) }
     }
 
     func suggestedEntities() async throws -> [FinanceAccountEntity] { accounts() }
@@ -98,7 +98,7 @@ struct FinanceCategoryQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [FinanceCategoryEntity] {
-        categories().filter { $0.name.localizedCaseInsensitiveContains(string) }
+        categories().filter { $0.name.containsInSearch(string) }
     }
 
     func suggestedEntities() async throws -> [FinanceCategoryEntity] { categories() }

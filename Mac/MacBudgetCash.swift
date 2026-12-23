@@ -23,8 +23,8 @@ struct MacBudgetCash: View {
     @State private var preview: NativeCashBudgetMovePreview?
 
     private enum Action: String {
-        case reserve = "Reserve cash", release = "Release reserved cash", move = "Move reserved cash", consume =
-            "Use reserved cash"
+        case reserve = "Set aside money", release = "Free up money set aside", move = "Move money set aside", consume =
+            "Use money set aside"
     }
     private struct Actual {
         let event: LedgerEvent
@@ -47,7 +47,7 @@ struct MacBudgetCash: View {
         Section {
             Text(verbatim: budget.category.name)
             if run.isComplete {
-                LabeledContent("Available cash") { LumenMoneyText(money: run.unassigned, size: .row) }
+                LabeledContent("Available money") { LumenMoneyText(money: run.unassigned, size: .row) }
             } else {
                 Text(incomplete).accessibilityIdentifier("cashBlocked")
             }
@@ -56,7 +56,7 @@ struct MacBudgetCash: View {
             } else if let action {
                 editor(action)
             } else {
-                Button("Reserve cash") { begin(.reserve) }.disabled(!ledger.canSave || !run.isComplete)
+                Button("Set aside money") { begin(.reserve) }.disabled(!ledger.canSave || !run.isComplete)
                     .accessibilityIdentifier("reserveCash")
                 if period.definition.dates.contains(run.read.cutoff),
                     let suggested = NativeCashBudgetProposalInput.ifAvailable(
@@ -64,7 +64,7 @@ struct MacBudgetCash: View {
                         timeZoneIdentifier: TimeZone.current.identifier
                     ), !suggested.lines.isEmpty
                 {
-                    Button("Distribute available cash") { proposal = suggested }.disabled(!ledger.canSave)
+                    Button("Distribute available money") { proposal = suggested }.disabled(!ledger.canSave)
                 }
                 ForEach(available, id: \.id) { entry in
                     LabeledContent {
@@ -74,17 +74,17 @@ struct MacBudgetCash: View {
                     }
                     if entry.assignment.protected { Label("Protected", systemImage: "lock") }
                     Group {
-                        Button("Use reserved cash") { begin(.consume, entry) }.disabled(!run.isComplete)
-                        Button("Release reserved cash") { begin(.release, entry) }
+                        Button("Use money set aside") { begin(.consume, entry) }.disabled(!run.isComplete)
+                        Button("Free up money set aside") { begin(.release, entry) }
                             .disabled(!run.isComplete && !entry.assignment.protected)
                         if !destinations.isEmpty {
-                            Button("Move reserved cash") { begin(.move, entry) }.disabled(!run.isComplete)
+                            Button("Move money set aside") { begin(.move, entry) }.disabled(!run.isComplete)
                         }
                     }.disabled(!ledger.canSave)
                 }
             }
         } header: {
-            Text("Reserved cash")
+            Text("Money set aside")
         }
     }
 
@@ -96,17 +96,17 @@ struct MacBudgetCash: View {
         ).sorted().formatted(.list(type: .and).locale(locale))
         if !currencies.isEmpty {
             return """
-                You can’t reserve, use or move cash while you hold or reserve money in \(currencies). \
-                This budget counts \(currency.code) only.
+                You can’t set aside, use or move money while you have money or set-aside amounts in \
+                \(currencies). This budget counts \(currency.code) only.
                 """
         }
         let ineligible = run.gaps.contains { if case .ineligibleSource = $0 { true } else { false } }
         return ineligible
             ? """
-            You can’t reserve, use or move cash. \
-            An account with reserved cash is archived or not part of your available cash.
+            You can’t set aside, use or move money. An account with money set aside is archived or not part of \
+            your available money.
             """
-            : "You can’t reserve, use or move cash. Check the opening balances of your accounts."
+            : "You can’t set aside, use or move money. Check the opening balances of your accounts."
     }
 
     private func begin(_ choice: Action, _ item: FundingAllocation? = nil) {
@@ -135,7 +135,7 @@ struct MacBudgetCash: View {
             case .consume: expensePicker
             case .release: Text("The account balances will stay the same.")
             }
-            if requiresConfirmation { Toggle("Confirm release of protected money", isOn: $confirmed) }
+            if requiresConfirmation { Toggle("Confirm freeing up protected money", isOn: $confirmed) }
         }.disabled(review != nil)
         if let review {
             if let preview { effects(preview) }
@@ -160,7 +160,7 @@ extension MacBudgetCash {
     private var sourcePicker: some View {
         let names = MacJournalNames(read.ledger)
         return Picker("Source", selection: $source) {
-            Text("Available cash").tag(FundingSource.pool)
+            Text("Available money").tag(FundingSource.pool)
             ForEach(MacGoalTerms.sources(in: read.ledger, currency: currency), id: \.id) { unit in
                 Text(verbatim: names.accounts[unit.id] ?? unit.currency.code)
                     .tag(FundingSource.accountUnit(.init(spaceID: read.basis.spaceID, id: unit.id)))
@@ -228,7 +228,7 @@ extension MacBudgetCash {
         if let shortage = value.newShortfall {
             LabeledContent("Shortfall") { LumenMoneyText(money: shortage, size: .row) }
         }
-        if value.breachesMinimumReserve { Text("This move takes the balance below the minimum reserve.") }
+        if value.breachesMinimumReserve { Text("This move leaves less than the “Keep at least” amount.") }
         if value.backingShortage.isPositive {
             LabeledContent("Cash shortage") { LumenMoneyText(money: value.backingShortage, size: .row) }
         }
@@ -298,8 +298,8 @@ extension MacBudgetCash {
         switch error as? DomainValidationError {
         case .outOfRange? where choice == .reserve:
             run.shortage.isPositive
-                ? "Reserved cash is already more than your accounts hold."
-                : "There isn’t enough available cash for this amount."
+                ? "You have already set aside more than your accounts hold."
+                : "There isn’t enough available money for this amount."
         case .precisionLoss?: "Use fewer decimal places in Amount."
         case .conflict?: "The book changed. Reopen the editor."
         default: "The change could not be prepared. Reopen the editor and try again."

@@ -45,7 +45,7 @@ struct MacTrips: View {
 
     @ViewBuilder private func table(_ value: NativeOverviewState, read: FinancialEngineRead) -> some View {
         let trips = value.trips.filter {
-            (includeClosed || !$0.isClosed) && (search.isEmpty || $0.definition.name.localizedStandardContains(search))
+            (includeClosed || !$0.isClosed) && (search.isEmpty || $0.definition.name.containsInSearch(search))
         }.sorted { $0.definition.dates.start > $1.definition.dates.start }
         HStack {
             TextField("Search", text: $search).frame(maxWidth: 280)
@@ -197,7 +197,7 @@ struct MacTripDetail: View {
             if !transfers.isEmpty && !trip.isClosed {
                 Button("Mark as settled") { confirming = true }.disabled(!ledger.canSave)
                     .confirmationDialog(
-                        "Confirm these settlements without changing account balances?",
+                        "Confirm that everyone settled up, without changing account balances?",
                         isPresented: $confirming, presenting: transfers
                     ) { items in Button("Confirm") { settle(items) } }
             }

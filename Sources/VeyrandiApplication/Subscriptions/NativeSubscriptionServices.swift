@@ -32,7 +32,7 @@ public struct NativeSubscriptionService: Hashable, Sendable, Identifiable {
     public static func search(_ query: String) -> [Self] {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return all }
-        return all.filter { $0.name.range(of: text, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        return all.filter { $0.name.containsInSearch(text) }
     }
 
     public func schedule(firstCharge day: FinancialDate) -> RecurrenceSchedule {

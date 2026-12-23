@@ -27,7 +27,7 @@ An ambiguous currency symbol receives a code. Clipped layouts retain accessible 
 
 ## Selected defaults and activation gates
 
-First release languages are EN/RU and markets EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable; future languages/RTL require their own coverage.
+F-083 lists the first release languages. Markets are EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable; future languages/RTL require their own coverage.
 
 Follow [F-083](../../features/experience/f-083-locale-calendar-currency.md) and the
 [product baseline](../../product-decisions.md). Synthetic steps are acceptance

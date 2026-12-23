@@ -28,13 +28,13 @@ struct MacGoalTerms {
     func issue(currency: Currency, locale: Locale) -> Text? {
         if policy == .monthly,
             let found = MacFormIssue.amount(
-                monthly, in: Text("Monthly contribution"), currency: currency, locale: locale)
+                monthly, in: Text("Set aside each month"), currency: currency, locale: locale)
         {
             return found
         }
         guard !reserve.isEmpty else { return nil }
         return MacFormIssue.amount(
-            reserve, in: Text("Minimum reserve"), currency: currency, locale: locale, allowsZero: true)
+            reserve, in: Text("Keep at least"), currency: currency, locale: locale, allowsZero: true)
     }
 
     func apply(to input: inout NativeGoalInput, currency: Currency, end: FinancialDate, locale: Locale) throws {
@@ -62,7 +62,7 @@ struct MacGoalFields: View {
 
     var body: some View {
         let names = MacJournalNames(book)
-        Picker("Contribution plan", selection: $terms.policy) {
+        Picker("How to set aside", selection: $terms.policy) {
             Text("Manual").tag(MacGoalTerms.Policy.manual)
             Text("Deadline").tag(MacGoalTerms.Policy.deadline)
             Text("Monthly").tag(MacGoalTerms.Policy.monthly)
@@ -70,7 +70,7 @@ struct MacGoalFields: View {
         switch terms.policy {
         case .manual: EmptyView()
         case .deadline: DatePicker("Date", selection: $end, displayedComponents: .date)
-        case .monthly: TextField("Monthly contribution", text: $terms.monthly)
+        case .monthly: TextField("Set aside each month", text: $terms.monthly)
         }
         Picker("Linked account", selection: $terms.linked) {
             Text("None").tag(EntityID<AccountUnit>?.none)
@@ -78,6 +78,6 @@ struct MacGoalFields: View {
                 Text(verbatim: names.accounts[item.id] ?? item.currency.code).tag(Optional(item.id))
             }
         }
-        TextField("Minimum reserve", text: $terms.reserve)
+        TextField("Keep at least", text: $terms.reserve)
     }
 }

@@ -18,7 +18,7 @@
         }
 
         func displayName(_ locale: Locale) -> String {
-            name ?? Localizer(locale: locale)(isOther ? "Other" : "Uncategorized")
+            name ?? Localizer(locale: locale)(isOther ? "Other" : "No category")
         }
 
         var fraction: Double {
@@ -59,6 +59,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 24
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var selection: NativeOverviewCategoryKey?
         @State private var sweep = 0
@@ -133,7 +134,7 @@
                     VStack(spacing: 0) {
                         ForEach(Array(visible.enumerated()), id: \.element.selectionKey) { index, category in
                             if index > 0 {
-                                Divider().padding(.leading, textSize.isAccessibilitySize ? 0 : 52)
+                                Divider().padding(.leading, textSize.isAccessibilitySize ? 0 : markWidth + 12)
                                     .opacity(
                                         selection == category.selectionKey
                                             || selection == visible[index - 1].selectionKey ? 0 : 1)

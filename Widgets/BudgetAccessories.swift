@@ -74,7 +74,7 @@ struct BudgetAccessoryView: View {
                 Text(verbatim: amountLine).privacySensitive(page.isSensitive)
                 if facts.isOver {
                     Label {
-                        Text(verbatim: text("Over budget"))
+                        Text(verbatim: text("Over"))
                     } icon: {
                         Image(systemName: "exclamationmark.circle")
                     }
@@ -109,7 +109,7 @@ struct BudgetAccessoryView: View {
         if facts.isOver, let over = facts.overAmount {
             return text("\(name), over by \(text.spoken(over)) in \(month), \(daysPhrase) left")
         }
-        let base = text("\(name), \(text.spoken(remaining)) remaining in \(month), \(daysPhrase) left")
+        let base = text("\(name), \(text.spoken(remaining)) left in \(month), \(daysPhrase) to go")
         return facts.aheadSpoken.map { text.clauses([base, $0]) } ?? base
     }
 }

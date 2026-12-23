@@ -1,18 +1,20 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     struct NativeAnalysisReadinessSection: View {
         let session: NativeAnalysisSession
-        @Binding var language: NativeAnalysisLanguage
+        @Binding var language: AppLanguage
         let recover: (NativeAnalysisRecovery) -> Void
         var openRuns: (() -> Void)?
 
         private var languagePicker: some View {
             LumenPicker(selection: $language) {
-                Text.shell("English").tag(NativeAnalysisLanguage.english)
-                Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
+                ForEach(AppLanguage.available(in: Bundle.veyrandiUI.localizations), id: \.self) { language in
+                    Text(verbatim: language.nativeName).tag(language)
+                }
             } label: {
                 Text.shell("Analysis language")
             }
@@ -42,7 +44,7 @@
                     case .unavailable(let reason):
                         Text.shell(LocalizedStringKey(reason.readinessKey))
                             .accessibilityIdentifier("native.analysis.readiness")
-                        if reason == .unsupportedLanguage, language == .russian {
+                        if reason == .unsupportedLanguage, language != .english {
                             Button {
                                 language = .english
                             } label: {

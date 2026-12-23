@@ -10,7 +10,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                ForEach([NativeEntityMark.Form.tile, .ring, .disc, .lead], id: \.self) { form in
+                ForEach([NativeEntityMark.Form.row, .ring, .disc, .lead], id: \.self) { form in
                     HStack(spacing: 8) {
                         ForEach(Self.identities, id: \.self) { NativeEntityMark(identity: $0, form: form) }
                     }

@@ -1,5 +1,5 @@
 public import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
 public actor NativeAnalysisService {
     let repository: any LedgerRepository
@@ -17,7 +17,7 @@ public actor NativeAnalysisService {
         self.repository = repository; self.model = model; self.history = history; self.now = now
     }
 
-    public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+    public func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
         await model.readiness(language: language)
     }
 
@@ -113,7 +113,7 @@ public actor NativeAnalysisService {
             guard let reply = prior.selection?.reply else { return nil }
             return .init(
                 question: prior.prepared.request.conversation.question,
-                answer: reply.sentences.map(\.text).joined(separator: " "))
+                answer: reply.sentences.map(\.text).joinedSentences())
         }
         return context.with(thread: thread)
     }

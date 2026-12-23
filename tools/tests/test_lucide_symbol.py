@@ -1,4 +1,4 @@
-"""The Lucide symbol generator scales outlines into the SF Symbols template."""
+"""The symbol generator draws stroked 24-unit icons into the SF Symbols template."""
 import importlib.util
 import pathlib
 import subprocess
@@ -11,34 +11,72 @@ lucide_symbol = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lucide_symbol)
 
 
+def icon(content):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" stroke-width="2">{content}</svg>'
+
+
 class LucideSymbolTests(unittest.TestCase):
     def test_documented_command_writes_a_symbol_template(self):
         with tempfile.TemporaryDirectory() as directory:
-            source = pathlib.Path(directory) / "outlined.svg"
-            source.write_text('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0,0 L24,24 Z"/></svg>')
+            source = pathlib.Path(directory) / "icon.svg"
+            source.write_text(icon('<path d="M4 7h16"/>'))
             result = subprocess.run(
-                [str(ROOT / "tools/lucide_symbol.py"), str(source), "test"],
+                [str(ROOT / "tools/lucide_symbol.py"), "--thread", str(source), "Lucide test"],
                 capture_output=True, text=True, check=True, timeout=10,
             )
         self.assertIn("Template v.4.0", result.stdout)
-        self.assertIn("Lucide test", result.stdout)
-        self.assertIn('id="Regular-S"', result.stdout)
+        self.assertIn(">Lucide test<", result.stdout)
 
     def test_box_maps_to_the_cap_height_middle(self):
-        self.assertEqual(lucide_symbol.transform("M0,12 L24,0 Z"), "M 0.000 -35.230 L 86.400 -78.430 Z")
+        self.assertEqual(lucide_symbol.path_data([[(0, 12), (24, 0)]]), "M0.00 -35.23 L86.40 -78.43 Z")
 
-    def test_relative_commands_are_rejected(self):
-        with self.assertRaises(ValueError):
-            lucide_symbol.transform("M0,0 l1,1")
+    def test_unsupported_drawings_are_rejected(self):
+        for content in (
+            "", '<rect width="4" height="4"/>', '<g fill="none"><path d="M4 7h16"/></g>',
+            '<path transform="scale(2)" d="M4 7h16"/>', '<path fill="red" d="M4 7h16"/>',
+            '<path stroke="none" d="M4 7h16"/>', '<path d="M0 0 Q1 1 2 2"/>', '<path d="M0 0 C1 1 2 2"/>',
+            '<path d="M0 0 #4 4"/>', '<path d="M0 0 A2 2 0 0 7 4 4"/>',
+        ):
+            with self.subTest(content), self.assertRaises(ValueError):
+                lucide_symbol.template(icon(content), "test")
+
+    def test_packed_arc_flags_are_separate_values(self):
+        spaced = lucide_symbol.flatten("M3 12a9 9 0 0 1 9-9h2")
+        for packed in ("M3 12a9 9 0 019-9h2", "M3 12a9 9 0 0 19-9h2"):
+            self.assertEqual(lucide_symbol.flatten(packed), spaced)
 
     def test_template_has_three_variants_with_margins(self):
-        svg = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0,0 L24,24 Z"/></svg>'
-        text = lucide_symbol.template(svg, "test")
+        text = lucide_symbol.template(icon('<path d="M4 7h16"/>'), "test")
         for variant in ("Ultralight-S", "Regular-S", "Black-S"):
             self.assertIn(f'<g id="{variant}"', text)
             self.assertIn(f'id="left-margin-{variant}"', text)
             self.assertIn(f'id="right-margin-{variant}"', text)
-        self.assertIn("Template v.4.0", text)
+        self.assertNotIn("secondary", text)
+
+    def test_a_thread_has_a_strip_of_light_inside_the_line(self):
+        text = lucide_symbol.template(icon('<path d="M4 7h16"/>'), "test", thread=True)
+        self.assertEqual(text.count("hierarchical-0:primary"), 3)
+        self.assertEqual(text.count("hierarchical-1:secondary"), 3)
+        self.assertNotIn('d=""', text)
+
+    def test_a_line_parallel_to_the_light_keeps_its_strip(self):
+        drawing = lucide_symbol.elements(icon('<path d="m14 16-4-7"/>'))
+        _, strip = lucide_symbol.fields(drawing, True)
+        row = round((12.5 + lucide_symbol.MARGIN) / lucide_symbol.STEP) * lucide_symbol.SIDE
+        self.assertGreater(max(strip[row:row + lucide_symbol.SIDE]), 0)
+
+    def test_a_solid_shape_without_a_stroke_is_filled(self):
+        shape = '<path fill="currentColor" stroke-width="0" d="M8 8H16V16H8Z"/>'
+        body, _ = lucide_symbol.fields(lucide_symbol.elements(icon(shape)), False)
+        self.assertAlmostEqual(abs(sum(map(lucide_symbol.area, lucide_symbol.outline(body)))), 64, delta=0.5)
+
+    def test_the_tab_symbols_match_their_drawings(self):
+        symbols = ROOT / "Sources/VeyrandiPresentation/Resources/Symbols.xcassets"
+        for drawing in sorted((ROOT / "docs/design/tab-symbols").glob("*.svg")):
+            with self.subTest(drawing.stem):
+                symbol = symbols / f"{drawing.stem}.symbolset/{drawing.name}"
+                expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}")
+                self.assertEqual(symbol.read_text(), expected)
 
 
 if __name__ == "__main__":

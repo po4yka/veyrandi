@@ -103,10 +103,12 @@
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
             switch encoding {
             case .windows1250: .shell("Central European (Windows-1250)")
+            case .gb18030: Text(verbatim: "GB18030")
             case .windows1251: .shell("Cyrillic (Windows-1251)")
             case .windows1252: .shell("Western (Windows-1252)")
             case .windows1253: .shell("Greek (Windows-1253)")
             case .windows1257: .shell("Baltic (Windows-1257)")
+            case .shiftJIS: Text(verbatim: "Shift_JIS")
             case .utf8: Text(verbatim: "UTF-8")
             case .utf16: Text(verbatim: "UTF-16")
             }
@@ -138,7 +140,7 @@
                     Text.shell("Date format")
                 }
                 LumenPicker(selection: $session.settings.decimalSeparator) {
-                    Text.shell("Full stop: 1.50").tag(".")
+                    Text.shell("Period: 1.50").tag(".")
                     Text.shell("Comma: 1,50").tag(",")
                 } label: {
                     Text.shell("Decimal separator")

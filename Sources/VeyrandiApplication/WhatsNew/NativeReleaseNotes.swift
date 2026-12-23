@@ -24,7 +24,7 @@ public enum NativeReleaseNotes {
             symbol: "arrow.triangle.2.circlepath"),
         .init(
             titleKey: "Purchase decisions",
-            detailKey: "Keep a waiting list, review a purchase, and set a commitment before you buy.",
+            detailKey: "Keep a waiting list, review a purchase, and set a spending rule before you buy.",
             symbol: "cart"),
         .init(
             titleKey: "Converter and travel currency",

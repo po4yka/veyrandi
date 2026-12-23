@@ -70,7 +70,7 @@ struct MacRecordParts: View {
                     if let id = part.category?.id, let value = names.categories[id] {
                         Text(verbatim: value)
                     } else {
-                        Text("Uncategorized")
+                        Text("No category")
                     }
                     MacMoneyText(money: part.amount)
                     if let note = part.note { Text(verbatim: note).foregroundStyle(.secondary) }
@@ -168,7 +168,7 @@ private struct MacSplitEditor: View {
                     Button("Add part", systemImage: "plus") { parts.append(Part()) }
                         .disabled(parts.count >= NativeRecordSplit.maximumParts)
                     Spacer()
-                    LabeledContent("Remaining") { LumenMoneyText(money: remaining, size: .row) }.fixedSize()
+                    LabeledContent("Left") { LumenMoneyText(money: remaining, size: .row) }.fixedSize()
                 }
             }
             if ledger.read?.basis != read.basis {
@@ -199,8 +199,8 @@ private struct MacSplitEditor: View {
         return VStack {
             HStack {
                 TextField("Amount", text: part.amount).frame(width: 112).accessibilityIdentifier("partAmount\(order)")
-                Picker("Use", selection: part.target) {
-                    Text("Uncategorized").tag(Target.category(nil))
+                Picker("Category or account", selection: part.target) {
+                    Text("No category").tag(Target.category(nil))
                     ForEach(
                         book.catalog.categories.filter { $0.metadata.state.isActive && $0.applicability != .income },
                         id: \.id

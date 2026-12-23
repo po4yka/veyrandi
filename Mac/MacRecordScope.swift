@@ -23,7 +23,7 @@ struct MacShowRecords {
 extension NativeOverviewCategory {
     var macName: Text {
         if let name { return Text(verbatim: name) }
-        return isOther ? Text("Other") : Text("Uncategorized")
+        return isOther ? Text("Other") : Text("No category")
     }
 }
 

@@ -131,7 +131,7 @@ final class NativeLifeToolsTests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: shellTimeout)); window.tap()
         let spent = app.shellElement("native.life.window.spent")
         XCTAssertTrue(spent.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(spent.label.hasPrefix("Recorded spending"), spent.label)
+        XCTAssertTrue(spent.label.hasPrefix("Spent"), spent.label)
         lifeWaitLabel(spent, contains: "€43.27", "The window reads the expenses of 24 September.")
         lifeWaitLabel(
             app.shellElement("native.life.window.remaining"), contains: "€56.73",

@@ -96,7 +96,7 @@
                 LumenMoneyText(money: nil, time: time.difference.text)
                 VStack(alignment: .leading, spacing: 4) {
                     part("Income", text: time.income.shown, stacked: textSize.isAccessibilitySize)
-                    part("Expense", text: time.expense.shown, stacked: textSize.isAccessibilitySize)
+                    part("Spent", text: time.expense.shown, stacked: textSize.isAccessibilitySize)
                 }
                 .font(Font.allo(.footnote)).lineLimit(1)
             }
@@ -122,7 +122,7 @@
             VStack(alignment: .leading, spacing: 2) {
                 let localizer = Localizer(locale: locale)
                 part("Income", text: localizer.money(line.income, signed: false), stacked: stacked)
-                part("Expense", text: localizer.money(line.expense, signed: false), stacked: stacked)
+                part("Spent", text: localizer.money(line.expense, signed: false), stacked: stacked)
             }
             .font(Font.allo(.footnote)).lineLimit(1)
         }
@@ -159,7 +159,7 @@
                     [
                         localizer("Difference") + " " + localizer.spokenMoney(line.difference, signed: true),
                         localizer("Income") + " " + localizer.spokenMoney(line.income),
-                        localizer("Expense") + " " + localizer.spokenMoney(line.expense),
+                        localizer("Spent") + " " + localizer.spokenMoney(line.expense),
                     ].joined(separator: ", ")
                 }
             }

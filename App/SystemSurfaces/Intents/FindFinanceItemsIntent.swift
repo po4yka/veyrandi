@@ -20,10 +20,10 @@ struct FindFinanceItemsIntent: AppIntent {
     @Parameter(title: LocalizedStringResource("Text", table: "AppIntents"))
     var text: String?
 
-    @Parameter(title: LocalizedStringResource("From", table: "AppIntents"), kind: .date)
+    @Parameter(title: LocalizedStringResource("From date", table: "AppIntents"), kind: .date)
     var from: Date?
 
-    @Parameter(title: LocalizedStringResource("To", table: "AppIntents"), kind: .date)
+    @Parameter(title: LocalizedStringResource("Through", table: "AppIntents"), kind: .date)
     var through: Date?
 
     @Parameter(

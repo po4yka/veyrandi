@@ -102,7 +102,7 @@ private struct MacTermEditor: View {
                     case .cost: cost
                     case .stage: stage
                     }
-                    if failed { Text("Check the plan, linked payments and funding.") }
+                    if failed { Text("Check the plan, linked payments and the money set aside.") }
                 } else {
                     Text("The book changed. Close this window and try again.")
                 }

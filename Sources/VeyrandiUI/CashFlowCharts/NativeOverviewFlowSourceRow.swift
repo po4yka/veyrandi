@@ -20,7 +20,7 @@
                     Text(
                         verbatim: hidden
                             ? Localizer(locale: locale)("Category")
-                            : category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
+                            : category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "No category")
                     )
                     Spacer(minLength: 4)
                     OverviewAmount(

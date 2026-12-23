@@ -120,7 +120,7 @@
                 LabeledContent {
                     if let folder {
                         if state.amountsHidden {
-                            Text.shell("Hidden")
+                            Text.shell("Name hidden")
                         } else {
                             Text(verbatim: folder.lastPathComponent)
                         }

@@ -10,7 +10,8 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the funding use and current backing. Your entries remain available.")
+                        : "Check the amount you use and the amount left. Your entries remain available."
+                )
                 if prepared != nil || invalid, failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }
@@ -26,7 +27,7 @@
         var completion: some View {
             LumenForm {
                 Section {
-                    Text.shell(isRelease ? "Reservation released" : "Recorded spending matched")
+                    Text.shell(isRelease ? "Money freed up" : "Recorded spending matched")
                         .accessibilityIdentifier("native.budget.cash.use.saved")
                 }
                 Section {

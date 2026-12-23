@@ -77,7 +77,7 @@ private actor UnavailableAnalysisModel: NativeAnalysisModel {
     let reason: NativeAnalysisFailure
     private(set) var calls = 0
     init(_ reason: NativeAnalysisFailure) { self.reason = reason }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .unavailable(reason) }
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness { .unavailable(reason) }
     func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         calls += 1; throw NativeAnalysisFailure.generationFailed
     }
@@ -85,7 +85,7 @@ private actor UnavailableAnalysisModel: NativeAnalysisModel {
 
 private actor InvalidAnalysisModel: NativeAnalysisModel {
     private(set) var calls = 0
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled invalid output"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

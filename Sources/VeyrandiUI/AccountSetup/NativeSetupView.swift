@@ -25,8 +25,8 @@
             let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
             return Currency.supportedCodes.filter { code in
                 if term.isEmpty { return !common.contains(code) }
-                return code.localizedStandardContains(term)
-                    || locale.localizedString(forCurrencyCode: code)?.localizedStandardContains(term) == true
+                return code.containsInSearch(term)
+                    || locale.localizedString(forCurrencyCode: code)?.containsInSearch(term) == true
             }
         }
         @State private var accountStep = false

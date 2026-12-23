@@ -48,10 +48,10 @@ The whole value varies by plural. English uses `one` and `other`. Russian uses
       "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld records in %@" } }
     } } },
     "ru" : { "variations" : { "plural" : {
-      "one" :   { "stringUnit" : { "state" : "translated", "value" : "%lld операции в %@" } },
-      "few" :   { "stringUnit" : { "state" : "translated", "value" : "%lld операций в %@" } },
-      "many" :  { "stringUnit" : { "state" : "translated", "value" : "%lld операций в %@" } },
-      "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld операции в %@" } }
+      "one" :   { "stringUnit" : { "state" : "translated", "value" : "%lld записи в %@" } },
+      "few" :   { "stringUnit" : { "state" : "translated", "value" : "%lld записей в %@" } },
+      "many" :  { "stringUnit" : { "state" : "translated", "value" : "%lld записей в %@" } },
+      "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld записи в %@" } }
     } } }
   }
 }

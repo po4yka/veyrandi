@@ -6,14 +6,13 @@
 
     enum NativeAnalyticsText {
         static func name(
-            of scope: NativeAnalyticsScope, month name: (NativeStoryMonth) -> String, locale: Locale
+            of scope: NativeAnalyticsScope, month title: (NativeStoryMonth) -> String, locale: Locale
         ) -> String {
             guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
             switch scope.range {
             case .week: return OverviewPresentation.period(scope.period, locale: locale)
             case .month:
-                let month = NativeStoryMonth(containing: scope.period.start)
-                return "\(name(month)) \(month.year)"
+                return title(NativeStoryMonth(containing: scope.period.start))
             case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
             }
         }
@@ -43,7 +42,7 @@
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
             guard !comparison.change.value.isZero else {
-                let text = Localizer.endingOnce(localizer("Expense did not change from \(first) to \(second)."))
+                let text = Localizer.endingOnce(localizer("Spending did not change from \(first) to \(second)."))
                 return (text, text)
             }
             let rose = comparison.change.value.isPositive
@@ -54,8 +53,8 @@
             let text = { (amount: String) in
                 Localizer.endingOnce(
                     rose
-                        ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                        : localizer("Expense fell \(amount) from \(first) to \(second)."))
+                        ? localizer("Spending rose \(amount) from \(first) to \(second).")
+                        : localizer("Spending fell \(amount) from \(first) to \(second)."))
             }
             if let time { return (text(time.shown), text(time.spoken)) }
             guard comparison.estimates.change else { return (text(money), text(money)) }

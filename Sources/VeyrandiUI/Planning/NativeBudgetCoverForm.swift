@@ -66,7 +66,7 @@
         private var targetGone: Bool { ledger.financialRead != nil && target == nil }
 
         private static let invalidText: String.LocalizationValue =
-            "Select a source envelope and use a positive amount within the source envelope available limit."
+            "Select a source envelope and use a positive amount within its available limit."
 
         private var context: (plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead)? {
             guard let read = ledger.financialRead,
@@ -312,7 +312,7 @@
                     .accessibilityIdentifier("native.budget.cover.total")
                 }
                 Section {
-                    Text.shell("Nothing was saved. Confirm to change this period only.")
+                    Text.shell("Nothing is saved yet. Confirm to change this period only.")
                         .foregroundStyle(Lumen.secondaryInk)
                 }
             }

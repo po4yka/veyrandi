@@ -48,8 +48,8 @@
 
         var body: some View {
             NativeDebtReviewSheet(
-                title: isWaiver ? "Waive amount" : "Reverse repayment",
-                saved: isWaiver ? "Waiver saved" : "Repayment reversed", identifier: identifier,
+                title: isWaiver ? "Waive amount" : "Reverse entry",
+                saved: isWaiver ? "Waiver saved" : "Entry reversed", identifier: identifier,
                 canReview: canReview, prepare: prepare,
                 command: { .init(command: $0.command, expectedBasis: $0.expectedBasis) }, refusal: refusal,
                 onDiscard: {
@@ -135,10 +135,10 @@
 
         private func refusal(_ error: any Error) -> LocalizedStringKey? {
             switch error as? DomainValidationError {
-            case .some(.debtWaiverExceedsOutstanding): "Enter amounts within the outstanding debt."
+            case .some(.debtWaiverExceedsOutstanding): "Enter amounts no larger than what is left to repay."
             case .some(.debtSettlementUnavailable): "This entry is unavailable."
-            case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last settlement."
-            case .some(.invalidValue("debt waiver review")): "Use an open debt date on or before today."
+            case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last repayment or waived amount."
+            case .some(.invalidValue("debt waiver review")): "Use a date from the day the debt opened through today."
             default: nil
             }
         }

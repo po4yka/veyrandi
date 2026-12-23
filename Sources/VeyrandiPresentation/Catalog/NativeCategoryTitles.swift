@@ -24,7 +24,7 @@ extension CategoryIcon {
         case .shoppingBasket: "Basket"
         case .utensils: "Cutlery"
         case .bus: "Bus"
-        case .calendarSync: "Renewal"
+        case .refreshCw: "Renewal"
         case .heartPulse: "Health"
         case .receiptText: "Receipt"
         case .plane: "Plane"

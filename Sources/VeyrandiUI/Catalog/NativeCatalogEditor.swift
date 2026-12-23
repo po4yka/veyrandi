@@ -100,7 +100,7 @@
             }
             if invalid || submission?.failure != nil {
                 Text.shell(
-                    "Changes were not saved. Check the fields and current source. Your input is kept."
+                    "Changes were not saved. Check the fields and the current data. Your input is kept."
                 )
                 .accessibilityIdentifier("native.catalog.failure")
             }
@@ -152,8 +152,7 @@
             if name.count > 40 { return "Use 40 characters or fewer." }
             if source?.ledger.catalog.templates.contains(where: {
                 $0.id != route.template?.id
-                    && $0.name.compare(
-                        name, options: [.caseInsensitive], locale: .init(identifier: "en_US_POSIX")) == .orderedSame
+                    && $0.name.caseKey == name.caseKey
             }) == true {
                 return "The name is already used in this space."
             }

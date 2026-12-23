@@ -3,7 +3,7 @@ import Testing
 import VeyrandiApplication
 import VeyrandiCore
 
-private actor ConversationModel: NativeAnalysisModel {
+actor ConversationModel: NativeAnalysisModel {
     private(set) var prompts: [String] = []
     private let reply: @Sendable (NativeAnalysisPrepared?) -> NativeConversationReply
     private let onCall: (@Sendable () async -> Void)?
@@ -17,7 +17,7 @@ private actor ConversationModel: NativeAnalysisModel {
     func set(_ value: NativeAnalysisPrepared) { prepared = value }
     private var usage: NativeAIUsage?
     func report(_ value: NativeAIUsage) { usage = value }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
@@ -27,7 +27,7 @@ private actor ConversationModel: NativeAnalysisModel {
     }
 }
 
-private actor ConversationRepository: LedgerRepository {
+actor ConversationRepository: LedgerRepository {
     var value: FinancialEngineRead
     private(set) var commits = 0
     init(_ value: FinancialEngineRead) { self.value = value }
@@ -41,7 +41,7 @@ private actor ConversationRepository: LedgerRepository {
     }
 }
 
-private struct ConversationHarness {
+struct ConversationHarness {
     let fixture: SpendingFixture
     let model: ConversationModel
     let repository: ConversationRepository
@@ -70,10 +70,10 @@ private struct ConversationHarness {
 
     func ask(
         _ question: String = "Why did I spend more?", thread: EntityID<AIConversation>? = nil,
-        units: Set<EntityID<AccountUnit>>? = nil
+        units: Set<EntityID<AccountUnit>>? = nil, language: AppLanguage = .english
     ) async throws -> NativeAnalysisRecord {
         let prepared = try await service.prepare(
-            try fixture.request(units: units, conversation: question, thread: thread))
+            try fixture.request(units: units, conversation: question, thread: thread, language: language))
         await model.set(prepared)
         guard case .saved(let record, _) = try await service.perform(prepared) else {
             throw NativeAnalysisFailure.generationFailed
@@ -135,54 +135,6 @@ struct NativeConversationTests {
         let late = try await stale.ask()
         #expect(late.failure == .staleReview)
         #expect(late.usage?.chargeUSD == Decimal(string: "0.0042"))
-    }
-
-    @Test(arguments: [
-        "You spent 70.00 on groceries.", "You spent €70 on groceries.", "You spent seventy EUR on groceries.",
-        "Вы потратили ٧٠ на еду.", "Вы потратили тысячу рублей.", "It was two hundred dollars.",
-        "Это пять млн руб.", "Осталось полмиллиона.", "It was five hundred thousand.", "It costs 100 yen.",
-        "Paid in eur.", "Paid in GBP.", "It was half-million.",
-        "Groceries rose to {v999}.",
-        "You spent about fifty on food.", "It took three days.", "Потрачено около пятидесяти.", "Это заняло три дня.",
-        "You spent 50 on food.", "You spent 500 monthly.", "It rose by 20%.", "About 1,000 days.", "It was 0.5 days.",
-        "Потрачено 50 за 3 дня.", "It was v3 days.",
-        "There was a 1200 charge.", "Spending of 1500 may exceed it.", "Ушло 1500 разными покупками.",
-        "Оплачено 1500 платежом.", "It took 3 day.",
-        "There were 1200 charges.", "Было 1500 покупок.", "It took 900 days.", "Rose in 9 of 5 categories.",
-        "It rose in 1999.", "It rose on November 45.", "There were 2026 charges.",
-        "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
-        "There was a 2026 charge.",
-    ])
-    func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
-        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
-        let record = try await harness.ask()
-        #expect(record.state == .refused)
-        #expect(record.failure == .unverifiedAmount)
-        #expect(record.selection == nil)
-        #expect(record.answer == nil)
-    }
-
-    @Test func ordinaryWordsPass() async throws {
-        let harness = try ConversationHarness { _ in
-            .init(sentences: [
-                .init(text: "You should try to spend less on all recent centres in Europe.", evidence: [])
-            ])
-        }
-        #expect(try await harness.ask().state == .validated)
-    }
-
-    @Test(arguments: [
-        "Spending rose over 3 days in 2 categories since 2026-10-01.", "Рост за 3 дня в 2 категориях с 1 ноября.",
-        "This one is the largest of 2 records.", "Одна из 2 записей выше остальных.",
-        "1 of 2 categories rose in 24 hours.", "Было 2 платежа и 1 покупка.",
-        "Spending rose in 2026.", "Рост в сентябре 2026 года.", "It rose on September 1.",
-        "It rose on September 1, 2026.", "Рост в течение 3-х дней с 1-го сентября.", "Рост в сентябре 2026.",
-    ])
-    func countsAndPeriodsInDigitsPass(text: String) async throws {
-        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
-        let record = try await harness.ask()
-        #expect(record.state == .validated)
-        #expect(record.answer?.sentences.first?.parts == [.text(text)])
     }
 
     @Test func unknownCommitOutcomeClaimsNoResult() async throws {

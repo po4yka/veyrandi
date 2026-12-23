@@ -69,7 +69,7 @@ struct SpendingFixture {
     func request(
         units: Set<EntityID<AccountUnit>>? = nil, scope override: AnalysisScope? = nil,
         spending: NativeSpendingRequest = .init(), conversation asked: String = "Why did I spend more?",
-        thread: EntityID<AIConversation>? = nil, review: NativeAIReviewMark? = nil
+        thread: EntityID<AIConversation>? = nil, review: NativeAIReviewMark? = nil, language: AppLanguage = .english
     ) throws -> NativeAccountAnalysisRequest {
         let now = Date(), space = entry.space
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
@@ -91,7 +91,7 @@ struct SpendingFixture {
         return .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day,
+            selectedUnits: units ?? [entry.sourceUnit.id], cutoff: entry.day, language: language,
             spending: spending, conversation: .init(question: asked), review: review)
     }
 
@@ -114,7 +114,7 @@ actor SpendingRepository: LedgerRepository {
 
 actor SpendingModel: NativeAnalysisModel {
     private(set) var inputs: [NativeConversationInput] = []
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

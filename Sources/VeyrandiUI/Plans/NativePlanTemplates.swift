@@ -30,7 +30,7 @@
                     TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.plan.template.name")
                 } footer: {
-                    Text.shell("Dates, links, funding and history are not saved in a template.")
+                    Text.shell("Dates, links, money set aside and history are not saved in a template.")
                 }
             }
         }
@@ -38,7 +38,7 @@
         private func save() async -> Bool {
             guard let life else { return false }
             if life.book?.planTemplates.contains(where: {
-                $0.name.lowercased() == name.trimmingCharacters(in: .whitespaces).lowercased()
+                $0.name.caseKey == name.trimmingCharacters(in: .whitespaces).caseKey
             }) == true {
                 message = "A template with this name exists."
                 return false

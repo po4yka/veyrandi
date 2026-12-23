@@ -33,7 +33,7 @@ struct MacAskAI: View {
                     if let session {
                         MacAnalysisWorkspace(
                             session: session, read: read, request: request,
-                            initialLanguage: locale.language.languageCode == "ru" ? .russian : .english)
+                            initialLanguage: AppLanguage(matching: locale))
                     } else if failed {
                         VStack {
                             Text("Analysis history could not be opened.")
@@ -77,7 +77,7 @@ private struct MacAnalysisWorkspace: View {
     let session: NativeAnalysisSession
     let read: FinancialEngineRead
     let request: MacReport.Request
-    let initialLanguage: NativeAnalysisLanguage
+    let initialLanguage: AppLanguage
     @State private var scope = MacAnalysisScope()
     @State private var question = ""
     @State private var history = false

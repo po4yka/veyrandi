@@ -24,14 +24,14 @@ struct MacSpendingFunding: View {
     }
 
     var body: some View {
-        DisclosureGroup("Funding") {
+        DisclosureGroup("Money set aside") {
             VStack(alignment: .leading, spacing: 8) {
                 if let review {
-                    LabeledContent(releasing ? "Release" : "Reserve cash") {
+                    LabeledContent(releasing ? "Free up" : "Set aside money") {
                         LumenMoneyText(money: review.money, size: .row)
                     }
                     Text("The account balances will stay the same.").font(Font.allo(.footnote))
-                    if releasing { Toggle("Confirm release of protected money", isOn: $confirmed) }
+                    if releasing { Toggle("Confirm freeing up protected money", isOn: $confirmed) }
                     HStack {
                         Button("Edit") {
                             self.review = nil; confirmed = false; failed = false
@@ -42,9 +42,9 @@ struct MacSpendingFunding: View {
                     }
                     if !current(review) { Text("The book changed. Reopen the editor.") }
                 } else {
-                    Picker("Funding", selection: $releasing) {
-                        Text("Reserve cash").tag(false)
-                        Text("Release").tag(true)
+                    Picker("Money set aside", selection: $releasing) {
+                        Text("Set aside money").tag(false)
+                        Text("Free up").tag(true)
                     }.pickerStyle(.segmented).labelsHidden()
                     HStack {
                         TextField("Amount", text: $amount)
@@ -52,7 +52,7 @@ struct MacSpendingFunding: View {
                     }
                     Button("Review changes") { prepare() }.disabled(!ledger.canSave)
                 }
-                if failed { Text("Check the plan, linked payments and funding.") }
+                if failed { Text("Check the plan, linked payments and the money set aside.") }
             }.padding(.top, 8)
         }.disabled(saving || plan.archived)
     }
@@ -143,7 +143,7 @@ struct MacPlanStatusEditor: View {
                 Text("Payments and deposits stay on record. Cancelling reverses no charge.")
                 if !change.held.isEmpty {
                     HStack {
-                        Toggle("Release held money", isOn: $release)
+                        Toggle("Free up money set aside", isOn: $release)
                         Spacer()
                         VStack(alignment: .trailing) {
                             ForEach(change.held, id: \.currency) { held in
@@ -153,10 +153,10 @@ struct MacPlanStatusEditor: View {
                     }
                 }
             } else if change.plan.status == .cancelled || change.plan.status == .completed {
-                Text("Reopening creates no payment and assigns no money.")
+                Text("Reopening creates no payment and sets aside no money.")
             }
             if !current { Text("The book changed. Reopen the editor.") }
-            if failed { Text("Check the plan, linked payments and funding.") }
+            if failed { Text("Check the plan, linked payments and the money set aside.") }
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)

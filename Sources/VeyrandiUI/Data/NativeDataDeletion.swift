@@ -149,7 +149,7 @@
                 Text.shell("All records, budgets, goals, debts and financial history in this space are removed.")
                 Text.shell("Entry and planning drafts are removed.")
                 Text.shell("Analysis history, pending changes and imported source history are removed.")
-                Text.shell("Protected restore inputs for this space and its original restore receipts are retired.")
+                Text.shell("The protected restore data and restore records for this space are no longer used.")
                 Text.shell("Other spaces, personal settings and separately saved backups are kept.")
                 if !session.canReachCloudCopy { Text.shell("This removes data only from this device.") }
                 if session.unknown {

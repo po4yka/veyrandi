@@ -65,6 +65,8 @@ text only:
   another period selects it. The selected period is a menu with the current period
   and, for months, each month by year. At accessibility text sizes show the
   selected period as one menu. Keep the adjustment actions and the full name.
+- A full period name puts the month before the year. In Japanese, Korean, and
+  Chinese it uses the system order, with the year first.
 - The row draws no glow, gradient, or colored mark. The light behind the page is
   the one luminous element of a root.
 - The collapsed navigation bar shows the selected period as its subtitle, only
@@ -179,18 +181,18 @@ icon can be an abstract mark, an object, a character, or a combination of
 elements. The monochrome-first design of the decision of 2026-10-05 stays in
 force, with its own artwork palette.
 
-**Owner decision (2026-12-05):** the primary app icon of the iPhone, iPad, and Mac
-apps is a translucent glass coin with a raised dollar sign on a field of thin
-threads. It replaces Norn 04, the selection of 2026-10-17. The coin is the main
-element and the sign is quieter than the coin. The layered Icon Composer
-document `App/VeyrandiCoin.icon` is the source of the artwork.
+**Owner decision (2026-12-23):** the primary app icon of the iPhone, iPad, and Mac
+apps is a round coin with no sign behind three clear glass bars
+(`App/VeyrandiCoinBars.icon`). It is the icon of a new installation. It replaces
+the glass coin with the dollar sign, the selection of 2026-12-05. The bars refract
+the coin, and each bar shows the same slice of it. The mark is blue on the light
+system field and near white on the dark one.
 
-**Owner decision (2026-12-05):** the iPhone and iPad app offers one alternate app
-icon that the person selects: the same glass coin with no sign
-(`App/VeyrandiCoinPlain.icon`). The coin with the dollar sign stays the primary
-icon and the icon of a new installation. The App icon group of Appearance
-settings lists each icon with a preview and a name, and marks the icon
-that the system shows. The system holds the selection and shows its own alert
+**Owner decision (2026-12-05):** the person can select another app icon on iPhone
+and iPad. The glass coin with the dollar sign and the same coin with no sign are no
+longer in the app (owner decision, 2026-12-23), so the spindle is the only other icon.
+The App icon group of Appearance settings lists each icon with a preview and a
+name, and marks the icon that the system shows. The system holds the selection and shows its own alert
 after a change. The previews are exports of the icon documents in
 `Sources/VeyrandiUI/Resources/AppIcons.xcassets`; export them again when an
 artwork changes. The Mac app has the primary icon only, because macOS has no
@@ -198,12 +200,12 @@ alternate icon of an installed app. The check
 [`app-icon-set`](../../rules.md#repository-rules) keeps the build setting and the
 list of icons in the code equal.
 
-**Owner decision (2026-12-06):** the iPhone and iPad app offers a third app icon,
+**Owner decision (2026-12-06):** the iPhone and iPad app also offers
 the spindle (`App/VeyrandiSpindle.icon`): a short bundle of about ten fine
 threads that spreads in the middle and gathers again, on the system field, with
 violet outer threads, azure inner threads, and three lit threads that end in a
 small teal head. It has no glass body and no other element. The App icon group
-lists it after the coin with no sign. The owner answered, about slate ink or
+lists it after the primary icon. The owner answered, about slate ink or
 aurora colours: "Можно использовать разные варианты". About mint and green at the
 lit end of a thread (the question was whether the removal of mint and green
 applies to the lit end): "нет, для конца нити разрешено".

@@ -29,7 +29,7 @@ struct MacAccountCorrection: View {
             Toggle("Expires", isOn: $expires)
             if expires { DatePicker("Expiry date", selection: $expiry, displayedComponents: .date) }
             if account.type != .credit && account.type != .investment {
-                Toggle("Use for plan funding", isOn: $funding)
+                Toggle("Set aside for plans from this account", isOn: $funding)
             }
         }
         .disabled(review.ready)

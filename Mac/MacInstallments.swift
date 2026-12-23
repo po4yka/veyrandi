@@ -31,7 +31,7 @@ struct MacInstallmentFields: View {
                 LabeledContent("Payments", value: draft.count.formatted())
             }
             DatePicker("First payment", selection: $draft.first, displayedComponents: .date)
-            Picker("Interval", selection: $draft.interval) {
+            Picker("Repeat", selection: $draft.interval) {
                 Text("Weekly").tag(NativePartsInterval.week)
                 Text("Monthly").tag(NativePartsInterval.month)
             }
@@ -49,7 +49,7 @@ struct MacInstallmentResult: View {
         if let parts = check.parts {
             Section("Payment schedule") {
                 if case .value(let value) = parts {
-                    LabeledContent("Total paid") { MacMoneyText(money: value.totalPaid) }
+                    LabeledContent("Total to pay") { MacMoneyText(money: value.totalPaid) }
                         .accessibilityIdentifier("purchaseTotalPaid")
                     LabeledContent("Extra cost") { MacMoneyText(money: value.extraCost) }
                     ForEach(value.payments.indices, id: \.self) { index in

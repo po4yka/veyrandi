@@ -152,7 +152,7 @@
                 let category = part.category.flatMap { reference in
                     book.catalog.categories.first { $0.id == reference.id }?.name
                 }
-                let name = category ?? text("Uncategorized")
+                let name = category ?? text("No category")
                 return .init(label: name + (part.note.map { " · " + $0 } ?? ""), value: text.money(part.amount))
             }
         }

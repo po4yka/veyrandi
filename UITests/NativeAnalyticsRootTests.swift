@@ -286,7 +286,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
             "Hidden mode must hide the expense figure.")
         XCTAssertFalse(
             app.descendants(matching: .any).matching(
-                NSPredicate(format: "label CONTAINS %@", "Expense rose")
+                NSPredicate(format: "label CONTAINS %@", "Spending rose")
             ).firstMatch.exists)
     }
 

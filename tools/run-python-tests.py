@@ -22,7 +22,7 @@ PORTABLE = frozenset({
     "test_lucide_symbol", "test_merge_gate", "test_python_test_runner", "test_repository_rules",
     "test_screen_text_lint", "test_skill_integrity", "test_spec_checks", "test_skill_trigger_eval", "test_swift_comments",
     "test_swift_rules", "test_trip_live_activity_links", "test_verify_coverage",
-    "test_verify_test_results",
+    "test_verify_test_results", "test_xcstrings_language",
 })
 mode = sys.argv[1] if len(sys.argv) == 2 and sys.argv[1] in ("--portable", "--host") else None
 directory = (pathlib.Path(sys.argv[1]) if len(sys.argv) == 2 and not mode else pathlib.Path(__file__).parent / 'tests').resolve()

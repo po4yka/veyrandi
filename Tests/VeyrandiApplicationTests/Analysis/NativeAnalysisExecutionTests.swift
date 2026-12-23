@@ -36,7 +36,7 @@ actor ExecutionRepository: LedgerRepository {
 
 actor ExecutionModel: NativeAnalysisModel {
     private(set) var calls = 0
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled execution boundary"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

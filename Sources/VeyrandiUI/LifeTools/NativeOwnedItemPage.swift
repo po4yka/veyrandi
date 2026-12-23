@@ -253,7 +253,7 @@
                 TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
-                Toggle(isOn: $hasAcquired) { Text.shell("Has an acquired date") }
+                Toggle(isOn: $hasAcquired) { Text.shell("Has a purchase date") }
                 if hasAcquired {
                     DatePicker(selection: $acquired, displayedComponents: .date) { Text.shell("Acquired") }
                 }

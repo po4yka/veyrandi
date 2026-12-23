@@ -506,6 +506,21 @@ The owner selected the reading of the page "Compared with last month". Two Swift
 
 ## 2026-12-23
 
+The owner selected a new primary app icon: "Сделай 3Г основной". Drawing 3Г is a round coin with no sign behind three clear glass bars. It replaces the glass coin with the dollar sign in the iPhone, iPad, and Mac apps. The owner made the choice after the report that no blind reader took the mark for a finance app and that the coin with the dollar sign shows money most clearly. On the same day the owner removed the coin with the dollar sign and the coin with no sign from the app: "Удали иконки Dollar Sign и No Sign". The spindle is the only other icon that the person selects ([section 3](spec/03-information-architecture.md#system-surfaces)).
+
 Owner decision (2026-12-23): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It replaces the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).
 
 Owner decision (2026-12-23): at each text size, a sheet title that does not fit between the bar buttons takes its own row below them. Before, only the accessibility sizes had this row ([section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).
+
+The owner selected the glass thread for the category icons: one line of glass in the label color, 20 pt in a list row, with no tile and no category color. This replaces the tinted category tile of the rows. The owner also selected five flat Veyrandi symbols for the root destinations in place of SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles)). [Iconography](../iconography.md) owns the drawings and their pipeline.
+
+The owner selected local color for the country scenes, after a comparison with the colors of the palette in a
+prototype. The country card shows the scene in the profile offer and in Settings. No country is selected before the
+person selects one ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork), [requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-22): the app offers the life-time profile at the first launch. This replaces the decision of
+the same day to offer it at the first use of Time ([requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-23): the country scene stays in the card as a still picture after its animation, also when a
+saved profile opens. This replaces the rule that the scene leaves, which left an empty area in the card
+([section 10](spec/10-motion-and-feedback.md), [requirement](../specs/life-time-estimate.md)).

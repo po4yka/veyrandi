@@ -125,7 +125,7 @@ struct MacCapitalPositions: View {
                 return Row(
                     id: debt.id.rawValue, name: debt.definition.name,
                     source: values.first { $0.debtID == debt.id },
-                    caption: debt.definition.direction == .owed ? "Money I owe" : "Money owed to me")
+                    caption: debt.definition.direction == .owed ? "Money I owe" : "Owed to me")
             }
         case .holdings:
             return owners.holdings.compactMap { holding in

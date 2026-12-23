@@ -5,54 +5,27 @@ import VeyrandiCore
 enum NativeUpcomingDueNotificationCodec {
     static let base = "dev.po4yka.veyrandi.upcoming-due."
 
-    static func language(_ locale: Locale) -> AppLanguage {
-        locale.language.languageCode?.identifier == "ru" ? .russian : .english
-    }
-
-    static func title(
-        _ disclosure: SystemSurfaceDueReminder.Disclosure, language: AppLanguage, leadDays: Int = 1
-    ) -> String {
-        switch (disclosure, language) {
-        case (.monthlyReview, .english): "Monthly review"
-        case (.monthlyReview, .russian): "Обзор месяца"
-        case (.generic, .english): "Planned payment"
-        case (.generic, .russian): "Плановый платёж"
-        case (.shown(let name, _, _), .english), (.hidden(let name, _), .english):
-            "\(name) is due \(when(leadDays, language: .english))"
-        case (.shown(let name, _, _), .russian), (.hidden(let name, _), .russian):
-            "\(capitalized(when(leadDays, language: .russian))) платёж: \(name)"
+    static func title(_ disclosure: SystemSurfaceDueReminder.Disclosure, locale: Locale, leadDays: Int = 1) -> String {
+        let text = NativeNotificationText(locale: locale)
+        switch disclosure {
+        case .monthlyReview: return text("Monthly review")
+        case .generic: return text("Planned payment")
+        case .shown(let name, _, _), .hidden(let name, _):
+            return leadDays == 1 ? text("\(name) is due tomorrow") : text("\(name) is due in \(leadDays) days")
         }
     }
 
-    static func body(
-        _ disclosure: SystemSurfaceDueReminder.Disclosure, locale: Locale, leadDays: Int = 1
-    ) -> String {
-        let language = language(locale)
+    static func body(_ disclosure: SystemSurfaceDueReminder.Disclosure, locale: Locale, leadDays: Int = 1) -> String {
+        let text = NativeNotificationText(locale: locale)
         switch disclosure {
-        case .monthlyReview:
-            return language == .russian ? "Прошлый месяц готов." : "Last month is ready."
-        case .generic:
-            return due(leadDays, language: language)
+        case .monthlyReview: return text("Last month is ready.")
+        case .generic, .shown(_, nil, _):
+            return leadDays == 1 ? text("Due tomorrow.") : text("Due in \(leadDays) days.")
         case .shown(_, let amount?, let account):
             let value = money(amount, locale: locale)
-            switch (language, account) {
-            case (.english, let account?): return "\(value) from \(account)."
-            case (.russian, let account?): return "\(value) со счёта \(account)."
-            case (_, nil): return "\(value)."
-            }
-        case .shown(_, nil, _):
-            return due(leadDays, language: language)
+            return account.map { text("\(value) from \($0).") } ?? text("\(value).")
         case .hidden(_, let account):
-            return hidden(account: account, language: language)
-        }
-    }
-
-    private static func hidden(account: String?, language: AppLanguage) -> String {
-        switch (language, account) {
-        case (.english, let account?): "From \(account). Amounts are hidden."
-        case (.russian, let account?): "Со счёта \(account). Суммы скрыты."
-        case (.english, nil): "Amounts are hidden."
-        case (.russian, nil): "Суммы скрыты."
+            return account.map { text("From \($0). Amounts are hidden.") } ?? text("Amounts are hidden.")
         }
     }
 
@@ -142,22 +115,4 @@ enum NativeUpcomingDueNotificationCodec {
         guard identifier.hasPrefix(owner) else { return false }
         return namespace != nil || identifier.dropFirst(owner.count).hasPrefix("due.")
     }
-
-    private static func due(_ leadDays: Int, language: AppLanguage) -> String {
-        switch language {
-        case .english: "Due \(when(leadDays, language: language))."
-        case .russian: "Срок \(when(leadDays, language: language))."
-        }
-    }
-
-    private static func when(_ leadDays: Int, language: AppLanguage) -> String {
-        switch (leadDays, language) {
-        case (1, .english): "tomorrow"
-        case (1, .russian): "завтра"
-        case (_, .english): "in \(leadDays) days"
-        case (_, .russian): "через \(leadDays) дня"
-        }
-    }
-
-    private static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
 }

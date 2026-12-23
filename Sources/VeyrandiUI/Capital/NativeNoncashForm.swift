@@ -168,7 +168,7 @@
                             .tag(Optional(choice.id))
                     }
                 } label: {
-                    Text.shell("Same economic position")
+                    Text.shell("Same asset")
                 }
                 .accessibilityIdentifier("native.noncash.economic")
             }

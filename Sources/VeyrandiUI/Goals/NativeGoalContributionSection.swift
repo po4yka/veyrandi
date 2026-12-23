@@ -197,7 +197,7 @@
                     .disabled(unresolved != nil)
                     if let failure { Text.shell(failure).accessibilityIdentifier("native.goal.release.failure") }
                 }
-                .lumenSheetTitle(route.reversal ? "Cancel set aside" : "Free up money")
+                .lumenSheetTitle(route.reversal ? "Undo setting aside" : "Free up money")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -251,7 +251,7 @@
                 prepared = try NativeGoalReleasePreparation.prepare(
                     input, amount: amount, read: read, deviceID: ledger.deviceID, at: instant)
             } catch {
-                failure = "Check the amount, the protection, and the minimum reserve."
+                failure = "Check the amount, the protection, and the Keep at least amount."
                 return
             }
             await commit(prepared, at: instant)

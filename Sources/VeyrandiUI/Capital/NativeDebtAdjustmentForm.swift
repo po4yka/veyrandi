@@ -119,7 +119,7 @@
         private func refusal(_ error: any Error) -> LocalizedStringKey? {
             switch error as? DomainValidationError {
             case .some(.invalidValue("debt date")): "The date precedes the opening."
-            case .some(.debtBasisSettled): "Choose a date after the last settlement."
+            case .some(.debtBasisSettled): "Choose a date after the last repayment or waived amount."
             default: nil
             }
         }
@@ -135,8 +135,11 @@
                 if hidden {
                     Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else {
-                    Text(verbatim: NativeDebtRateInput.percentText(rate, localeIdentifier: locale.identifier) + " %")
-                        .monospacedDigit().foregroundStyle(Color.primary)
+                    Text(
+                        verbatim: OverviewPresentation.percentage(
+                            rate.decimalValue * 100, locale: locale, digits: 0...6)
+                    )
+                    .monospacedDigit().foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell("Annual rate").foregroundStyle(Color.primary)

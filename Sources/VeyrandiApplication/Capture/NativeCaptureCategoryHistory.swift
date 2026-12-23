@@ -31,6 +31,6 @@ struct NativeCaptureCategoryHistory {
     }
 
     private static func normalized(_ name: String) -> String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        name.trimmingCharacters(in: .whitespacesAndNewlines).caseKey
     }
 }

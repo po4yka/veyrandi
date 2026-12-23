@@ -96,7 +96,7 @@
         var body: some View {
             NativePlanEditor(
                 draft: draftValues,
-                title: "Assign money", message: message,
+                title: "Set aside money", message: message,
                 canSave: entered.map { $0.amount > .zero } == true && !ledger.isSaving, save: save
             ) {
                 if currency == nil {
@@ -107,11 +107,11 @@
                     ForEach(figures?.inactivePayments ?? []) {
                         NativeInactiveLinkRow(title: "Payment not counted", link: $0)
                     }
-                    row("Assigned", figures?.assigned, id: "assigned")
+                    row("Money set aside", figures?.assigned, id: "assigned")
                     row("Shortage", figures?.shortage, id: "shortage")
                     row("Available", unassigned, id: "available")
                     ForEach(balances, id: \.currency.code) { held in
-                        row("Held for this plan", held, id: "held")
+                        row("Set aside for this plan", held, id: "held")
                     }
                 }
                 fundingAction
@@ -121,8 +121,8 @@
         private var fundingAction: some View {
             Section {
                 Picker(selection: $releasing) {
-                    LumenWords("Assign").tag(false)
-                    LumenWords("Release").tag(true)
+                    LumenWords("Set aside").tag(false)
+                    LumenWords("Free up").tag(true)
                 } label: {
                     Text.shell("Action")
                 }
@@ -142,7 +142,7 @@
                     .onChange(of: currency) { _, _ in amount = "" }
             } footer: {
                 if !releasing, let entered, let left = figures?.stillToPay, entered.amount > left.amount {
-                    Text.shell("This is more than the plan needs. The extra stays reserved until you release it.")
+                    Text.shell("This is more than the plan needs. The extra stays set aside until you free it up.")
                         .accessibilityIdentifier("native.plan.funding.extra")
                 } else {
                     Text.shell("Expected income and credit are not counted.")
@@ -186,7 +186,8 @@
                             plan, amount: entered, source: .pool, read: read, context: context)
                     model.hold(prepared)
                 } catch DomainValidationError.outOfRange {
-                    message = releasing ? "That is more than the plan holds." : "That is more than is available."
+                    message =
+                        releasing ? "That is more than is set aside for the plan." : "That is more than is available."
                     return false
                 } catch {
                     message = "Enter a valid amount."

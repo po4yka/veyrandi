@@ -39,7 +39,7 @@
                 let spoken =
                     time?.parts[index]?.spoken
                     ?? OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
-                return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", " + spoken
+                return (part.name ?? Localizer(locale: locale)("No category")) + ", " + spoken
             }
             return
                 ([

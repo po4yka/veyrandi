@@ -100,7 +100,7 @@
                 }
             }
             if denominator.base == .freeHours { lines.append(text("life.timeUse.leisure")) }
-            return lines.joined(separator: " ")
+            return lines.joinedSentences()
         }
     }
 #endif

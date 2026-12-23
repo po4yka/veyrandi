@@ -208,7 +208,7 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the budget fields and current source. Your entries remain available.")
+                        : "Check the budget fields and the current data. Your entries remain available.")
                 if prepared != nil, failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }

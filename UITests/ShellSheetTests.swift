@@ -101,8 +101,14 @@ final class ShellSheetTests: XCTestCase {
 
     func testAvatarOpensSettingsOnEveryRoot() {
         let app = launchShell(ShellLaunch.english)
+        let skip = app.buttons["native.longevity.offer.skip"]
         let avatar = app.buttons["shell.toolbar.avatar"]
-        XCTAssertEqual(pollUntil(holding: 3) { avatar.exists && avatar.isHittable }, .completed)
+        let ready = pollUntil(holding: 3) { skip.exists || (avatar.exists && avatar.isHittable) }
+        XCTAssertEqual(ready, .completed)
+        if skip.exists {
+            skip.tap()
+            XCTAssertTrue(skip.waitForNonExistence(timeout: shellTimeout))
+        }
         assertAvatarSettings(in: app)
     }
 

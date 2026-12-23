@@ -150,7 +150,7 @@
                     DatePicker(selection: targetDay, displayedComponents: .date) { Text.shell("Date") }
                 }
             } footer: {
-                if route.copy != nil { Text.shell("Links, funding and payments are not copied.") }
+                if route.copy != nil { Text.shell("Links, money set aside and payments are not copied.") }
             }
         }
 

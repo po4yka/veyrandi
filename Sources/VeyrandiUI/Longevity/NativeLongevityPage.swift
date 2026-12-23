@@ -6,10 +6,10 @@
 
     struct NativeLongevityPage: View {
         let session: NativeLongevitySession
-        @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
+        @State private var selecting = false
         @State private var deleting = false
         @State private var saving = false
 
@@ -19,8 +19,11 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: profile, locale: locale) },
-                set: { draft = $0 })
+                get: { draft ?? NativeLongevityDraft(profile: profile) },
+                set: {
+                    if $0 != draft { invalid = nil }
+                    draft = $0
+                })
         }
 
         var body: some View {
@@ -31,7 +34,7 @@
                     profileForm
                 }
             }
-            .longevityChoiceFollowsCountry(fields, session: session)
+            .longevityCountry(fields, selecting: $selecting, session: session)
             .onChange(of: profile) {
                 draft = nil; invalid = nil
             }
@@ -47,7 +50,8 @@
                     NativeLongevityEstimateSection(session: session, today: today, now: now)
                 }
                 Section {
-                    NativeLongevityFields(draft: fields, session: session, invalid: invalid, showsSources: true)
+                    NativeLongevityFields(
+                        draft: fields, selecting: $selecting, session: session, invalid: invalid, showsSources: true)
                     Button {
                         saving = true
                         let submitted = fields.wrappedValue

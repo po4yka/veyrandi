@@ -1,11 +1,11 @@
 ---
 name: ios-localization
-description: Add, change, review, and test interface strings in Veyrandi with String Catalogs, for the English and Russian interfaces. Use when a change adds or edits visible text, a plural or count phrase, a sentence with styled spans, an Info.plist usage description, or a locale test.
+description: Add, change, review, and test interface strings in Veyrandi with String Catalogs, for each interface language. Use when a change adds or edits visible text, a plural or count phrase, a sentence with styled spans, an Info.plist usage description, or a locale test.
 ---
 
 # Veyrandi localization
 
-The first release has an English and a Russian interface (F-083). This skill
+F-083 lists the interface languages; `AppLanguage` has the same list. This skill
 states how strings move through the String Catalogs, the code, and the tests. It
 does not own the copy rules. These sources do:
 
@@ -32,6 +32,7 @@ Find every catalog with `rg --files -g '*.xcstrings'`. Each catalog belongs to o
 | Catalog | Target and holds | How a string finds its table |
 | --- | --- | --- |
 | `Sources/VeyrandiUI/Resources/Localizable.xcstrings` | `VeyrandiUI` package: all interface strings of the shared UI | Package resource (`.process("Resources")`, `defaultLocalization: "en"` in `Package.swift`). See [Load a string](#load-a-string) |
+| `Sources/VeyrandiIntegrations/Resources/Localizable.xcstrings` | `VeyrandiIntegrations` package: notification text | `NativeNotificationText` with the locale of the notification |
 | `App/InfoPlist.xcstrings` | App: Info.plist values such as the display name and usage descriptions | The system reads it for the app bundle. It declares `en` and `ru`. Without it, a Russian launch stays English |
 | `Widgets/InfoPlist.xcstrings` | Widget extension: Info.plist values | The system reads it for the widget bundle |
 | `Widgets/Shared/SystemSurfaces.xcstrings` | Widgets, Live Activity, and system surface text | `LocalizedStringResource(value, table: "SystemSurfaces", locale:, bundle: .main)` in `Widgets/Shared/SystemSurfaceText.swift`. Use `SystemSurfaceText`; a bare `Text` misses this table |
@@ -45,6 +46,8 @@ the English source text, for example `"Add transaction"`. Use an explicit dotted
 key only when two strings share one English format, as
 `label.hidden.period` does. Format details are in
 [catalog format](references/catalog-format.md).
+
+To add or complete a language, read [add an interface language](references/new-language.md).
 
 ## Load a string
 

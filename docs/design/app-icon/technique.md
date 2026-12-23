@@ -45,7 +45,7 @@ The research toolkit was a chain of scripts: `mark.py` (the build and the tinted
 
 ### Layer files and `icon.json`
 
-The documents in the repository show the production structure. `App/VeyrandiSpindle.icon` has one group, `01-threads`, with three layers. `App/VeyrandiCoin.icon` has four groups, top to bottom: `04-glyph`, `03-rim`, `02-coin`, `01-threads`. Each group has the three drawings (`-L`, `-D`, `-mono`) as three layers.
+Two documents with SVG layers show the structure. `App/VeyrandiSpindle.icon` has one group, `01-threads`, with three layers. The Glass coin `App/VeyrandiCoin.icon` (not in the app since 2026-12-23; the commit `164ef65ad` of `main` holds it) has four groups, top to bottom: `04-glyph`, `03-rim`, `02-coin`, `01-threads`. Each group has the three drawings (`-L`, `-D`, `-mono`) as three layers.
 
 | Group | Glass | Shadow | Translucency | Specular |
 | --- | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ The documents in the repository show the production structure. `App/VeyrandiSpin
 | Glass coin `01-threads`, `03-rim`, `04-glyph` | false | none | off | false |
 | Glass coin `02-coin` | true on `-L` and `-D`, false on `-mono` | neutral, opacity 0.28 | off | false |
 
-These values are in the documents in `App/` (checked in the repository on 2026-12-06). The Plain coin has the same four groups and no sign in `04-glyph` (see [the contract](../../specs/application-icon.md)). The Plain coin `04-glyph` files are 354 bytes each: they hold a gradient definition and no drawn path, so the layer set matches the Glass coin.
+These values come from the documents (checked in the repository on 2026-12-06). The Plain coin had the same four groups and no sign in `04-glyph`. The Plain coin `04-glyph` files are 354 bytes each: they hold a gradient definition and no drawn path, so the layer set matches the Glass coin.
 
 - Per-appearance ground: use a `fill-specializations` list with the default entry first and the dark entry `{appearance:"dark"}` second. This is the tested rule and the production form. The sample of 2026-12-04 paired a `fill` key with a dark-only specialization, and the engine ignores that pairing. The facts of the format are in [Apple rules, Icon Composer and the renderer](icon-composer.md). The production ground is a linear gradient in `display-p3`: light from `0.9725,0.9765,0.9882` to `0.9137,0.9216,0.9490`, dark from `0.0706,0.0824,0.1059` to `0.0275,0.0353,0.0510`. (tool fact, 2026-12-05; the pairing of 2026-12-04 is superseded)
 - Per-appearance visibility of a layer: use `opacity-specializations` on the layer. The first entry `{value:N}` is the default. Then add `{appearance:"dark",value:N}` and `{appearance:"tinted",value:N}`. Spindle: `threads-mono` is 0 / dark 0 / tinted 1, `threads-D` is 0 / dark 1 / tinted 0, `threads-L` is 1 / dark 0 / tinted 0.
@@ -111,7 +111,36 @@ These values are in the documents in `App/` (checked in the repository on 2026-1
 | Engine specular on a rim group | Made beads and a white pixel at 87 and 60 px. Specular off removes it | tool fact, 2026-12-05 |
 | Engine specular on a body group | A dark fringe at the coin edge in Clear. Specular off fixes it | tool fact, 2026-12-05 |
 
-An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers with `resvg`. Later marks use flat SVG layers with gradients and no blur. Use SVG.
+An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers with `resvg`. Later marks use flat SVG layers with gradients and no blur. Use SVG for a flat mark. For glass that bends a shape, use rendered glass.
+
+## Rendered glass
+
+Source of this section: the four rounds of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
+
+- Cause: Icon Composer draws no refraction from the document (`refractivity-*` and `blur-material` have no visible effect). A lens drawn by hand from gradients looks like a draft. The reference icons use rendered glass.
+- Method: a small deterministic ray tracer in Swift computes the glass (Snell refraction through a rounded bevel, a refractive index that changes with the wavelength, a small frost, a directional rim light from the top left). It writes 1024 px pictures. This is not an image model, so the ban on generated pixels does not apply.
+- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of 35 marks in four rounds with no seam.
+- Draw a thread as one line from edge to edge, and put the glass over it. Two drawings that meet at the rim read as disconnected (4 of 4 readers of the first V and S; 1 of 3 still says so for the joined V).
+- Let the bright shape touch the bevel. The bend and the colour fringe show only there. A shape that stays in the flat centre shows no glass.
+- Close the gaps between glass bars. A gap shows the raw shape behind the glass as a stray sliver.
+- Keep the dispersion low (0.10) where a long straight glass edge lies on a bright shape. A dispersion of 0.42 gives an orange line along the edge, and the reader of each of the two marks with such an edge called it a rendering artefact. A curved bevel can keep 0.34 to 0.42.
+- Do not cut a shape at a line to put one half over the glass. The shadow of the glass falls on one half only and leaves a seam. Fade the upper copy out round the crossing.
+- Keep the coin round where it goes under the first glass bar: use no `warp` for that bar, and let each next bar show the edge of the coin again. A warp of the first bar pulls the coin into an egg.
+- A plain disc behind bars reads as a plate. A relief on its face makes it a coin. Keep the relief clear of the first bar.
+- For the light version of the leaf, make the fill deeper (`#4038B4` to `#1C62B2`, alpha 0.90) and lower the reflection (`env` 0.24). The contrast at 29 px goes from 15.0 to 21.7, and the dark version does not change.
+- Repeat one slice in every bar: end the coin 0.028 (of a half tile) before the right side of the first bar and shift the sample point by whole bar widths. A coin that touches the side of a bar, or that a joint cuts, looks like a mistake.
+- A wide flat rim (15 percent of the radius) helps the plate reading. The finished coin has 13.5 percent; 11 percent looked like a button to the author.
+- Build a curve from at least 700 points. A curve of 40 segments leaves a hair at each joint on the convex side of a glass blade.
+- Where several blades meet at one lit point, lower the light of each blade near the point and dissolve the lower blades under the top one. Else the light adds up and makes a hard white step.
+- Use 160 samples for a finished picture. At 48 samples the edge of a coin behind glass looks dotted at 1024 px.
+- Make the bevel wide. A bevel of almost half the width of the glass, with a matching thickness, lets the bright shape melt inside the glass. A narrow bevel with a flat centre looks like a sticker. (finding, second round)
+- Let the bevel follow the local width of a tapered body. A constant bevel leaves a crease along the centre line and a tear in the shape behind it.
+- Keep the frost below 0.004 where two glass bodies overlap. A frost of 0.012 leaves visible grain at 40 samples for each pixel.
+- Give the glass body a colour of its own when it carries the meaning. Clear columns disappear at 29 px, and blue columns stay.
+- For Clear and Tinted, raise the middle tones of the lightness before it becomes the alpha (`-level 10%,96%,1.55`). It makes glass bodies easier to see in Tinted dark.
+- Contrast at 29 px (standard deviation of Lab lightness, Default then Dark): money sign 22.4 and 31.2, V 19.4 and 29.8, bars 25.7 and 36.1, leaf 20.0 and 27.9. The Glass coin has 10.6 and 15.5, the references 24.0 (median).
+- Contrast of the second round, same measure: V with two glass arms 16.5 and 23.6, V with a solid arm 23.2 and 33.3, V of threads 19.3 and 30.2, coin with rising columns 22.4 and 34.0, coin with two bars 27.1 and 40.0, coin with three bars 26.6 and 39.4, leaf 15.5 and 26.4.
+- Limits: the Tinted dark appearance stays dim, as in the current icons. No device check exists. The PNG layers get no live lighting from the system.
 
 ## Thread weight, count and pitch
 
@@ -201,7 +230,7 @@ The stair step at 60 and 87 px on diagonal threads and thread ends was never ful
 
 ## Coin geometry
 
-The Glass coin is the primary icon. The Plain coin is the same coin with no sign. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The shipped geometry is in the documents in `App/`; the research does not record which values were finally built.
+The Glass coin was the primary icon until 2026-12-23. The Plain coin is the same coin with no sign. The owner removed both from the app on 2026-12-23; the commit `164ef65ad` of `main` holds the documents. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The final geometry is in these documents; the research does not record which values were finally built.
 
 ### Owner decisions on the coin
 

@@ -96,7 +96,7 @@ struct NativeAnalysisServiceBranchTests {
 actor SwitchingRouteModel: NativeAnalysisModel {
     private var modelID = NativeAnalysisModelInfo.onDeviceModelID
     func switchRoute() { modelID = "controlled.other-model" }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(modelID: modelID, contextSize: 4096, runtime: "Controlled route"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

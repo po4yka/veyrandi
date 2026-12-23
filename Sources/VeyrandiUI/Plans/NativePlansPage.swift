@@ -256,11 +256,11 @@
                 Text.shell("Estimated total")
             }
             if !summary.paid.amount.isZero { summaryFigure("Paid", summary.paid) }
-            if !summary.assigned.amount.isZero { summaryFigure("Assigned", summary.assigned) }
+            if !summary.assigned.amount.isZero { summaryFigure("Money set aside", summary.assigned) }
             if !summary.stillToPay.amount.isZero { summaryFigure("Still to pay", summary.stillToPay) }
             if !summary.shortage.amount.isZero { summaryFigure("Shortage", summary.shortage) }
             if let exposure = summary.exposure, !exposure.amount.isZero {
-                summaryFigure("Refundable exposure", exposure)
+                summaryFigure("Deposits not yet returned", exposure)
             }
             Group {
                 if summary.partial {

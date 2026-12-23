@@ -20,7 +20,8 @@ files, rerun jobs, or change workflows.
    `./tools/build.sh`, or `./tools/test-ios.sh <lane> <Target/Class>` for the
    failed test classes.
 
-Return at most 40 lines:
+Return what the caller needs to reproduce and fix each failure, without raw log
+output:
 
 - Run ID, workflow, branch, commit, and the failed jobs and steps.
 - For each failure: the error text with `file:line` when present, the probable

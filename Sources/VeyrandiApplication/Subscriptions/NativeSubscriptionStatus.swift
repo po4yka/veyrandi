@@ -53,8 +53,8 @@ public enum NativeSubscriptionStatus {
     public static func groups(
         _ plans: [SubscriptionPlan], on day: FinancialDate, matching search: String = ""
     ) -> [(group: NativeSubscriptionGroup, plans: [SubscriptionPlan])] {
-        let text = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let found = plans.filter { text.isEmpty || $0.subscription.name.lowercased().contains(text) }
+        let text = search.trimmingCharacters(in: .whitespacesAndNewlines).caseKey
+        let found = plans.filter { text.isEmpty || $0.subscription.name.caseKey.contains(text) }
         return NativeSubscriptionGroup.allCases.compactMap { group in
             let members = found.filter { state($0, on: day).group == group }
                 .sorted { $0.subscription.name.localizedStandardCompare($1.subscription.name) == .orderedAscending }

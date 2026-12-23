@@ -36,13 +36,13 @@
             date(cutoff)
             switch use.kind {
             case .consumed(let component):
-                Text.shell("Consumed funding")
+                Text.shell("Used")
                 if let event = ledger.book?.events.first(where: { $0.components.contains { $0.id == component.id } }
                 ) {
                     NativeTransactionRow(event: event)
                 }
-            case .released: Text.shell("Release funding")
-            case .reassigned: Text.shell("Reassign funding")
+            case .released: Text.shell("Free up money")
+            case .reassigned: Text.shell("Move money set aside")
             }
         }
 

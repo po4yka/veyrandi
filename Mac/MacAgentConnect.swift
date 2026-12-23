@@ -7,7 +7,7 @@ struct MacAgentConnect: View {
     let issued: NativePersonalAPIIssued
 
     var body: some View {
-        Text("This token shows only now.")
+        Text("This token is shown only now.")
         Text(verbatim: issued.token).font(Font.allo(.body).monospacedDigit()).textSelection(.enabled)
             .accessibilityIdentifier("agentToken")
         if let script = Bundle.main.url(forResource: "connect-agent", withExtension: "sh") {

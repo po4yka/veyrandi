@@ -17,7 +17,7 @@
             .toolbarTitleDisplayMode(.inline)
             .task {
                 guard let session, !session.isRunning else { return }
-                let language = session.language ?? (locale.language.languageCode == .russian ? .russian : .english)
+                let language = session.language ?? AppLanguage(matching: locale)
                 await session.load(spaceID: ledger.spaceID, language: language)
             }
         }
@@ -242,8 +242,8 @@
 
         private static func categoryPeriod(_ kind: NativeConversationValueKind, say: Localizer) -> String {
             switch kind {
-            case .spendingCurrent: say("Spending in this period")
-            case .spendingPrevious: say("Spending in the previous period")
+            case .spendingCurrent: say("Spent in this period")
+            case .spendingPrevious: say("Spent in the previous period")
             default: say("Change in spending")
             }
         }
@@ -253,13 +253,13 @@
             let title: String =
                 switch value.kind {
                 case .workCost: say("Cost")
-                case .totalCurrent: say("Spending in this period")
-                case .totalPrevious: say("Spending in the previous period")
+                case .totalCurrent: say("Spent in this period")
+                case .totalPrevious: say("Spent in the previous period")
                 case .totalChange: say("Change in spending")
                 case .subscriptionYear: say("Subscriptions a year")
                 default: value.name.isEmpty ? say("Total") : value.name
                 }
-            let name = value.name.isEmpty ? say("Uncategorized") : value.name
+            let name = value.name.isEmpty ? say("No category") : value.name
             let label = value.kind.isCategory ? name + " · " + categoryPeriod(value.kind, say: say) : title
             let text = NativeAnalysisMoneyText(value.money, estimated: value.estimated, hidden: false, locale: locale)
             var lines = ["  · " + label + ": " + text.shown]

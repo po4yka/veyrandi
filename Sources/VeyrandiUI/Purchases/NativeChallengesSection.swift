@@ -160,7 +160,7 @@
                         payeesSection
                         tagsSection
                         if failed {
-                            Text.shell("Enter a name, choose a category, a payee, or a tag, and an allowance.")
+                            Text.shell("Enter a name, choose a category, payee, or tag, and enter an allowance.")
                         }
                     }
                 }

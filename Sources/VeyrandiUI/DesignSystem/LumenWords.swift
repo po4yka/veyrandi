@@ -8,20 +8,29 @@
         }
 
         private let content: Content
+        private let smallest: DynamicTypeSize?
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
-        init(_ key: String.LocalizationValue) { content = .key(key) }
-        init(verbatim text: String) { content = .verbatim(text) }
+        init(_ key: String.LocalizationValue) {
+            content = .key(key)
+            smallest = nil
+        }
+
+        init(verbatim text: String, smallest: DynamicTypeSize? = nil) {
+            content = .verbatim(text)
+            self.smallest = smallest
+        }
 
         var body: some View {
-            if textSize.isAccessibilitySize {
-                let words = text.split(separator: " ").joined(separator: "\n")
+            if textSize.isAccessibilitySize || smallest != nil {
+                let parts = smallest == nil ? text : text.replacing("-", with: "- ")
+                let words = parts.split(separator: " ").joined(separator: "\n")
                 ViewThatFits(in: .horizontal) {
-                    ForEach(Self.sizes(upTo: textSize), id: \.self) { size in
+                    ForEach(Self.sizes(from: smallest ?? .xxxLarge, upTo: textSize), id: \.self) { size in
                         LumenWordLayout {
                             Text(verbatim: text)
-                            Text(verbatim: words).hidden()
+                            Text(verbatim: words).lineLimit(nil).minimumScaleFactor(1).hidden()
                         }
                         .dynamicTypeSize(size)
                     }
@@ -38,8 +47,8 @@
             }
         }
 
-        static func sizes(upTo size: DynamicTypeSize) -> [DynamicTypeSize] {
-            DynamicTypeSize.allCases.filter { $0 >= .xxxLarge && $0 <= size }.reversed()
+        static func sizes(from smallest: DynamicTypeSize = .xxxLarge, upTo size: DynamicTypeSize) -> [DynamicTypeSize] {
+            DynamicTypeSize.allCases.filter { $0 >= min(smallest, size) && $0 <= size }.reversed()
         }
     }
 

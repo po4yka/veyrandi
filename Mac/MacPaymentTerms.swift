@@ -74,7 +74,7 @@ struct MacPaymentFields: View {
         }
         if terms.frequency != .once {
             Stepper(value: $terms.interval, in: 1...1000) {
-                LabeledContent("Interval", value: terms.interval.formatted())
+                LabeledContent("Repeat every", value: terms.interval.formatted())
             }
             if let first = MacFinancialDateText.localDay(start) {
                 options(first)

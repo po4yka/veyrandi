@@ -13,7 +13,7 @@ struct NativeSubscriptionCategoryTests {
         init() throws {
             fixture = try NativeLedgerFixture()
             let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
-            streaming = try .init(metadata: metadata, name: "Streaming", icon: .calendarSync, color: .subscriptions)
+            streaming = try .init(metadata: metadata, name: "Streaming", icon: .refreshCw, color: .subscriptions)
             salary = try .init(metadata: metadata, name: "Salary", applicability: .income, color: .health)
             base = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
                 .applying(

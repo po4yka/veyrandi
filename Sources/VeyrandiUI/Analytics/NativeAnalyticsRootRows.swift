@@ -25,7 +25,7 @@
                             if let largest = (hours?.contributions ?? comparison.contributions).first,
                                 let money = OverviewPresentation.money(largest.change)
                             {
-                                let name = largest.name ?? Localizer(locale: locale)("Uncategorized")
+                                let name = largest.name ?? Localizer(locale: locale)("No category")
                                 let amount = NativeAnalyticsText.amount(
                                     money, estimated: largest.estimates.change, signed: true, locale: locale)
                                 let time = hours?.contribution(largest)?[2].text
@@ -127,9 +127,9 @@
                     report.categories, hours: report.categories.map { $0.hours(in: hours.categories, among: []) }
                 )?.first
             {
-                return "\(top.category.name ?? text("Uncategorized")) \(top.time.shown)"
+                return "\(top.category.name ?? text("No category")) \(top.time.shown)"
             }
-            let name = first.name ?? text("Uncategorized")
+            let name = first.name ?? text("No category")
             return "\(name) \(NativeAnalyticsText.amount(money, estimated: first.isEstimated, locale: locale))"
         }
 

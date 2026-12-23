@@ -21,7 +21,7 @@ struct MacPurchaseDecisions: View {
                     Text("Waiting list").tag(1)
                     Text("Purchase reviews").tag(2)
                     Text("Earnings").tag(3)
-                    Text("Commitments").tag(4)
+                    Text("Spending rules").tag(4)
                     Text("Challenges").tag(5)
                     Text("Purchase patterns").tag(6)
                     Text("Purchase settings").tag(7)

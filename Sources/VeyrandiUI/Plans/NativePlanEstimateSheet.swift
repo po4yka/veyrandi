@@ -178,7 +178,11 @@
                 message = "Nothing changed."
                 return false
             } catch {
-                message = "Check the order: lowest, target, highest. Valid until is not before observed."
+                message =
+                    """
+                    Check the order: lowest, target, highest. \
+                    The valid-until date cannot be before the observation date.
+                    """
                 return false
             }
             message = nil

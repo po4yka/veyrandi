@@ -124,14 +124,14 @@ struct LifeTimeValuesView: View {
             Label {
                 Text(verbatim: text("Days left: \(days)"))
             } icon: {
-                Image(systemName: SurfaceBlock.lifeTime.symbol)
+                SurfaceBlock.lifeTime.image
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 0) {
                 Label {
                     Text(verbatim: text("Days left: \(days)"))
                 } icon: {
-                    Image(systemName: SurfaceBlock.lifeTime.symbol)
+                    SurfaceBlock.lifeTime.image
                 }
                 .font(VeyrandiTypography.allo(.body, weight: .medium))
                 .widgetAccentable()
@@ -181,14 +181,14 @@ struct LifeTimeOffView: View {
             Label {
                 Text(verbatim: text("Life time"))
             } icon: {
-                Image(systemName: SurfaceBlock.lifeTime.symbol)
+                SurfaceBlock.lifeTime.image
             }
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 0) {
                 Label {
                     Text(verbatim: text("Life time"))
                 } icon: {
-                    Image(systemName: SurfaceBlock.lifeTime.symbol)
+                    SurfaceBlock.lifeTime.image
                 }
                 .font(VeyrandiTypography.allo(.body, weight: .medium))
                 Text(verbatim: text("Turn on in Veyrandi")).lineLimit(2)

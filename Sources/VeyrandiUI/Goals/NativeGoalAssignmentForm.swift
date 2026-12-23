@@ -120,7 +120,7 @@
 
         private var sourcePicker: some View {
             LumenPicker(selection: $sourceKey) {
-                Text.shell("Choose funding source").tag(Optional<String>.none)
+                Text.shell("Choose a money source").tag(Optional<String>.none)
                 Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.goal.assignment.source.pool")
                 ForEach(eligibleUnits, id: \.id) { unit in
@@ -129,7 +129,7 @@
                         .accessibilityIdentifier("native.goal.assignment.source." + unit.id.rawValue.uuidString)
                 }
             } label: {
-                Text.shell("Funding source")
+                Text.shell("Money source")
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -221,7 +221,7 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the cash assignment and current backing. Your entries remain available.")
+                        : "Check the amount to set aside and the money available. Your entries remain available.")
                 if prepared != nil || invalid, failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }

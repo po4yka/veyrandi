@@ -121,8 +121,8 @@ Accessibility is part of every screen contract:
   longer than the English text.
 
 **Owner decision (2026-11-28):** each screen works in a right-to-left layout and
-with long text before a language needs it. The first release still has English and
-Russian (F-083); a new language enters with its translation.
+with long text before a language needs it. F-083 lists the languages of
+the first release; a new language enters with its translation.
 
 - Direction: use leading and trailing, never left and right. A symbol that points
   along the reading direction uses its `forward` or `backward` name, such as

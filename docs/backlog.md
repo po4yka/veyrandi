@@ -985,7 +985,7 @@ Each row below states its requirement. A row that the audit marks as a proposal 
 #### AN-30 Month story
 
 - The story shows a coverage proof: a fact bar of the days the records cover, labeled with the days and the month length, with the first and last day of the month at its ends.
-- "Source records" group: Income, Expense, and Difference for the month; the largest category with "{share} · Share of expense · largest category" (opens that category's records); "Week with the most expense" with its dates and amount; "Days covered" with the record count and days left; and "Cash flow" for the covered days (opens the Cash flow report).
+- "Source records" group: Income, Expense, and Difference for the month; the largest category with "{share} · Share of expense · largest category" (opens that category's records); "Week you spent the most" with its dates and amount; "Days covered" with the record count and days left; and "Cash flow" for the covered days (opens the Cash flow report).
 - A rate gap replaces the whole story with one line.
 
 #### AN-32 Saving-time and repeated-cost equivalents
@@ -1108,7 +1108,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 #### SE-32 Appearance: Haptics and App icon
 
 - A "Feedback" group with a "Haptics" switch. Footer: "Native control feedback follows the iPhone setting."
-- An "App icon" group: a choice between the primary icon "Dollar sign" and the alternate icon "No sign", each with a preview; the current icon has a mark (owner decision 2026-12-05, change `add-app-icon-choice`, in Git history). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
+- An "App icon" group: a choice between the primary icon "Coin behind glass" and the alternate icon "Spindle", each with a preview; the current icon has a mark (owner decisions 2026-12-05 and 2026-12-23). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
 
 #### SE-36 Settings rows under This space and You here
 
@@ -1128,9 +1128,6 @@ Each line is one feature of the Shortcuts and Siri hub.
 
 #### SY-6 Category glyph
 
-- Each category has a glyph. The category tile on every row that shows a recorded category is a 40 x 40 pt rounded rectangle (13 pt corner) filled with the category color mixed into the actual surface at 14% (22% in dark), with the glyph at 22 pt in the category color. The mark scales with Dynamic Type.
-- Income: the positive color on a 14% (22% dark) tile. Transfer, Uncategorized, and Other: a fill 3 tile with a label-color glyph.
-- A planned row uses a 40 pt circle with a 1.5 pt category-color ring, no fill, and the glyph. The record page uses a 56 pt tile with an 18 pt corner.
 - Widget rows show the category glyph, not a generic symbol.
 
 #### SY-15 iPad sheet kinds

@@ -11,8 +11,8 @@
         var source: LifeTableSource
         var basis: LifeTableBasis
 
-        init(profile: LongevityProfile?, locale: Locale) {
-            country = profile?.country ?? locale.region?.identifier ?? ""
+        init(profile: LongevityProfile?) {
+            country = profile?.country ?? ""
             birthYear = profile.map { String($0.birthYear) } ?? ""
             choice = profile?.choice ?? .combined
             source = profile?.source ?? .unitedNations
@@ -21,6 +21,7 @@
 
         @MainActor
         func save(in session: NativeLongevitySession, now: Date) async -> NativeLongevityInvalid? {
+            guard !country.isEmpty else { return .country }
             guard let year = Int(birthYear) else { return .birthYear }
             return await session.save(
                 LongevityProfile(country: country, birthYear: year, choice: choice, source: source, basis: basis),
@@ -39,17 +40,11 @@
 
     struct NativeLongevityFields: View {
         @Binding var draft: NativeLongevityDraft
+        @Binding var selecting: Bool
         let session: NativeLongevitySession
         let invalid: NativeLongevityInvalid?
         var showsSources = false
         @Environment(\.locale) private var locale
-
-        private var countries: [(code: String, name: String)] {
-            let text = Localizer(locale: locale)
-            return Locale.Region.isoRegions.map(\.identifier).filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
-                .map { (code: $0, name: text.country($0)) }
-                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        }
 
         private var choices: [LifeTableChoice] { session.model.choices(for: draft.country, source: draft.source) }
 
@@ -60,25 +55,7 @@
         }
 
         var body: some View {
-            Picker(selection: $draft.country) {
-                ForEach(countries, id: \.code) { country in
-                    Text(verbatim: country.name).tag(country.code)
-                }
-            } label: {
-                Text.shell("Country of residence")
-            }
-            .pickerStyle(.navigationLink)
-            .accessibilityIdentifier("native.longevity.country")
-            LabeledContent {
-                TextField(text: $draft.birthYear) { Text(verbatim: "") }
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .monospacedDigit()
-                    .accessibilityLabel(Text.shell("Birth year"))
-                    .accessibilityIdentifier("native.longevity.birthYear")
-            } label: {
-                Text.shell("Birth year")
-            }
+            NativeCountryCard(country: draft.country, birthYear: $draft.birthYear, selecting: $selecting)
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -126,12 +103,13 @@
     }
 
     extension View {
-        func longevityChoiceFollowsCountry(
-            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession
+        func longevityCountry(
+            _ draft: Binding<NativeLongevityDraft>, selecting: Binding<Bool>, session: NativeLongevitySession
         ) -> some View {
             onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
                 draft.wrappedValue.follow(session.model)
             }
+            .navigationDestination(isPresented: selecting) { NativeCountryList(country: draft.country) }
         }
     }
 #endif

@@ -121,7 +121,7 @@
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
                     VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("Expense").font(Font.allo(.subheadline))
+                        Text.shell("Spent").font(Font.allo(.subheadline))
                         LumenMoneyText(
                             money: OverviewPresentation.money(model.spending), currency: input?.currency,
                             estimated: model.estimated,

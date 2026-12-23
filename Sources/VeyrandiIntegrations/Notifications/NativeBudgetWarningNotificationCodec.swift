@@ -6,23 +6,20 @@ enum NativeBudgetWarningNotificationCodec {
     static let base = "dev.po4yka.veyrandi.budget-warning."
 
     static func title(_ disclosure: SystemSurfaceBudgetWarning.Disclosure, locale: Locale) -> String {
-        let language = NativeUpcomingDueNotificationCodec.language(locale)
-        switch (disclosure, language) {
-        case (.generic, .english): return "Budget"
-        case (.generic, .russian): return "Бюджет"
-        case (.shown(let envelope, _), .english): return "\(envelope) envelope"
-        case (.shown(let envelope, _), .russian): return "Конверт «\(envelope)»"
+        let text = NativeNotificationText(locale: locale)
+        switch disclosure {
+        case .generic: return text("Budget")
+        case .shown(let envelope, _): return text("\(envelope) envelope")
         }
     }
 
     static func body(_ disclosure: SystemSurfaceBudgetWarning.Disclosure, locale: Locale) -> String {
-        let language = NativeUpcomingDueNotificationCodec.language(locale)
+        let text = NativeNotificationText(locale: locale)
         switch disclosure {
-        case .generic:
-            return language == .russian ? "Конверт превысил лимит." : "An envelope is over its limit."
+        case .generic: return text("An envelope is over its limit.")
         case .shown(_, let over):
-            let value = NativeUpcomingDueNotificationCodec.money(.init(over), locale: locale)
-            return language == .russian ? "Перерасход \(value) в этом периоде." : "Over by \(value) in this period."
+            let amount = NativeUpcomingDueNotificationCodec.money(.init(over), locale: locale)
+            return text("Over by \(amount) in this period.")
         }
     }
 

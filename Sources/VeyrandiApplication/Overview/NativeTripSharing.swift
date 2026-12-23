@@ -37,7 +37,7 @@ public struct NativeTripSharing: Hashable, Sendable {
     public init(members: [String] = [], payers: [UUID: Int] = [:], settlements: [NativeTripSettlement] = []) throws {
         let names = members.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard names.count <= Self.maximumMembers, names.allSatisfy({ !$0.isEmpty && $0.count <= 80 }),
-            Set(names.map { $0.lowercased() }).count == names.count,
+            Set(names.map { $0.caseKey }).count == names.count,
             payers.values.allSatisfy({ $0 >= 0 && $0 < max(names.count, 1) }),
             settlements.allSatisfy({ $0.transfers.allSatisfy { $0.from < names.count && $0.recipient < names.count } })
         else { throw DomainValidationError.invalidValue("trip sharing") }

@@ -166,7 +166,7 @@ final class NativeSubscriptionTests: XCTestCase {
             _ = form.waitForNonExistence(timeout: 3)
         }
         XCTAssertFalse(
-            app.staticTexts["Check the subscription fields and current source. Your entries remain available."]
+            app.staticTexts["Check the subscription fields and the current data. Your entries remain available."]
                 .exists, "The review must accept an unchanged edit.")
         XCTAssertTrue(form.waitForNonExistence(timeout: shellTimeout), "The unchanged edit must save and close.")
     }

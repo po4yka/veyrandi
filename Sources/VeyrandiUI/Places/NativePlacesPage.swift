@@ -184,10 +184,7 @@
 
         var body: some View {
             VStack(spacing: 2) {
-                Image("tag", bundle: .presentation)
-                    .foregroundStyle(.white)
-                    .frame(width: 32, height: 32)
-                    .background(OverviewColors.category(place.category?.color), in: .circle)
+                NativeEntityMark(identity: place.category?.identity ?? .uncategorized, form: .disc, discSize: 32)
                     .overlay { if selected { Circle().stroke(Color.primary, lineWidth: 2) } }
                     .scaleEffect(selected ? 1.15 : 1)
                 if !hidden, let total = amount {

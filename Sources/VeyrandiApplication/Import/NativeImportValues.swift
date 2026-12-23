@@ -3,7 +3,7 @@ public import VeyrandiCore
 
 public enum NativeImportValues {
     public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
-        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var value = plainAmount(text)
         var negative = false
         if value.hasPrefix("("), value.hasSuffix(")") {
             value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
@@ -40,6 +40,26 @@ public enum NativeImportValues {
         return negative ? decimal.negated() : decimal
     }
 
+    static func plainAmount(_ text: String) -> String {
+        NativeEastAsianText.halfwidth(text)
+            .replacing("\u{FF0B}", with: "+")
+            .replacing("\u{FF0C}", with: ",")
+            .replacing("\u{FF08}", with: "(")
+            .replacing("\u{FF09}", with: ")")
+            .replacing("\u{FFE5}", with: "")
+            .replacing("¥", with: "")
+            .replacing("▲", with: "-")
+            .replacing("△", with: "-")
+            .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func marksFit(_ text: String, currency: Currency) -> Bool {
+        if text.contains("円") { return currency.code == "JPY" }
+        if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
+        return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
+    }
+
     public static func date(_ text: String, format: String) -> FinancialDate? {
         date(text, formatter: formatter(format))
     }
@@ -55,13 +75,27 @@ public enum NativeImportValues {
     }
 
     static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
-        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return nil }
+        return parsed(value, formatter: formatter)
+            ?? westernDate(value).flatMap { parsed($0, formatter: formatter) }
+    }
+
+    private static func parsed(_ value: String, formatter: DateFormatter) -> FinancialDate? {
         guard let date = formatter.date(from: value), let calendar = formatter.calendar else { return nil }
         let parts = calendar.dateComponents(in: formatter.timeZone, from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day, (1900...2200).contains(year)
         else { return nil }
         return FinancialDate(checkedYear: year, month: month, day: day)
+    }
+
+    private static func westernDate(_ value: String) -> String? {
+        let named = #/(?:民國\s?)?(\d{3,4})\s?年\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日?/#
+        let minguo = #/(1\d{2})[\/.](\d{1,2})[\/.](\d{1,2})/#
+        guard let match = value.wholeMatch(of: named) ?? value.wholeMatch(of: minguo),
+            let year = NativeEastAsianText.year(String(match.1))
+        else { return nil }
+        return "\(year)/\(match.2)/\(match.3)"
     }
 
     public static func dateFormats(for values: [String]) -> [String] {
@@ -116,6 +150,8 @@ public enum NativeImportValues {
 
     public static func key(_ text: String) -> String {
         plain(text).folding(
-            options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
+        )
+        .replacingOccurrences(of: "ı", with: "i")
     }
 }

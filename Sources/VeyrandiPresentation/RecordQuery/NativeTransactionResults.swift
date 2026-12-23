@@ -92,7 +92,7 @@ extension NativeTransactionQuery {
             if numeric { return matchesAmount(term, money: row.amount, locale: locale) }
             let fields = [row.name, terms.note ?? "", terms.category.flatMap { categoryNames[$0.id] } ?? ""]
             return fields.contains {
-                $0.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil
+                $0.containsInSearch(term)
             }
         }
     }

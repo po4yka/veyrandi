@@ -6,9 +6,10 @@
     public struct NativeLongevityOffer: View {
         let session: NativeLongevitySession
         let done: () -> Void
-        @Environment(\.locale) private var locale
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
+        @State private var selecting = false
+        @Environment(\.nativePalette) private var palette
 
         public init(session: NativeLongevitySession, done: @escaping () -> Void) {
             self.session = session
@@ -17,20 +18,27 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: nil, locale: locale) },
-                set: { draft = $0 })
+                get: { draft ?? NativeLongevityDraft(profile: nil) },
+                set: {
+                    if $0 != draft { invalid = nil }
+                    draft = $0
+                })
         }
 
         private var form: some View {
             LumenForm {
                 Section {
-                    Text.shell("life.offer")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Life-time estimate").font(Font.allo(.body, weight: .medium))
+                            .accessibilityAddTraits(.isHeader)
+                        Text.shell("life.offer")
+                    }
                 }
                 if session.model.storage == .unavailable {
                     NativeLongevityRetry(session: session)
                 } else {
                     Section {
-                        NativeLongevityFields(draft: fields, session: session, invalid: invalid)
+                        NativeLongevityFields(draft: fields, selecting: $selecting, session: session, invalid: invalid)
                     } footer: {
                         Text.shell("life.storage")
                     }
@@ -41,13 +49,13 @@
         public var body: some View {
             NavigationStack {
                 form
-                    .longevityChoiceFollowsCountry(fields, session: session)
+                    .longevityCountry(fields, selecting: $selecting, session: session)
                     .onChange(of: session.model.record.offerAnswered) {
                         if session.model.record.offerAnswered { done() }
                     }
-                    .interactiveDismissDisabled(draft != nil)
                     .accessibilityIdentifier("native.longevity.offer")
-                    .lumenSheetTitle("Life-time estimate")
+                    .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
+                    .toolbar(removing: .title)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
@@ -70,6 +78,7 @@
                         }
                     }
             }
+            .tint(ShellTint.color(for: palette))
         }
     }
 #endif

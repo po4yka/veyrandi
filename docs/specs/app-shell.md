@@ -32,7 +32,7 @@ Define the native application shell of Veyrandi. In this repository, the app she
 
 ### Requirement: Five root destinations
 
-The app SHALL provide exactly five root destinations in this order: Overview, Transactions, Planning, Capital, and Analytics. The Russian titles SHALL be Обзор, Операции, Планирование, Капитал, and Аналитика. Each destination SHALL have its own fixed symbol. Each symbol SHALL exist on the oldest supported iOS version. The app SHALL open on Overview. Add, Search, Ask AI, and Settings SHALL NOT be destinations.
+The app SHALL provide exactly five root destinations in this order: Overview, Transactions, Planning, Capital, and Analytics. The Russian titles SHALL be Обзор, Операции, Планирование, Капитал, and Аналитика. Each destination SHALL have its own fixed symbol, which the app holds in its resources as a custom symbol image. The app SHALL open on Overview. Add, Search, Ask AI, and Settings SHALL NOT be destinations.
 
 #### Scenario: English launch
 
@@ -50,8 +50,7 @@ The app SHALL provide exactly five root destinations in this order: Overview, Tr
 
 - **WHEN** the list of destinations is read
 - **THEN** it holds exactly the five destinations in the order above
-- **AND** no two destinations share a symbol
-- **AND** every symbol loads as a system image on iOS 26.5
+- **AND** every symbol loads from the app resources as a symbol image
 
 ### Requirement: One adaptive container
 
@@ -1120,6 +1119,7 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 - **THEN** each month reads as its full standalone name
 - **AND** the selected month and the last month of each year show their year in their caption
 - **AND** at an accessibility text size, the row reads the full month name and the year, for example "September 2026" or «Сентябрь 2026»
+- **AND** in Japanese, Korean, and Chinese the full name has the year first, for example "2026年9月"
 
 #### Scenario: No drawn marks
 
@@ -1544,7 +1544,7 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 
 ### Requirement: Upcoming payment marks on Overview
 
-An upcoming row on Overview SHALL show the identity mark that Planning shows for the same item. A planned item SHALL use the ring form. A recorded future operation SHALL use the tile form. Hidden amounts SHALL replace the mark with the neutral mark.
+An upcoming row on Overview SHALL show the identity mark that Planning shows for the same item. A planned item SHALL use the ring form. A recorded future operation SHALL use the row form, which has no ring. Hidden amounts SHALL replace the mark with the neutral mark.
 
 #### Scenario: Planned payment with a category
 

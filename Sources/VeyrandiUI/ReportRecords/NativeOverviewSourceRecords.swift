@@ -45,7 +45,7 @@
     extension SummaryChip {
         static func categoryTitle(_ id: UUID?, in book: LedgerBook?, locale: Locale) -> SummaryChip? {
             guard let id else {
-                return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
+                return .init(kind: .uncategorized, name: Localizer(locale: locale)("No category"))
             }
             guard let stored = book?.catalog.categories.first(where: { $0.id.rawValue == id }) else { return nil }
             return .init(

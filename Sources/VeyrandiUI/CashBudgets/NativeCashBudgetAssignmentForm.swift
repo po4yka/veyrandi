@@ -150,7 +150,7 @@
 
         private var sourcePicker: some View {
             LumenPicker(selection: $sourceKey) {
-                Text.shell("Choose funding source").tag(Optional<String>.none)
+                Text.shell("Choose a money source").tag(Optional<String>.none)
                 Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.budget.cash.assignment.source.pool")
                 ForEach(eligibleUnits, id: \.id) { unit in
@@ -159,7 +159,7 @@
                         .accessibilityIdentifier("native.budget.cash.assignment.source." + unit.id.rawValue.uuidString)
                 }
             } label: {
-                Text.shell("Funding source")
+                Text.shell("Money source")
             }
             .accessibilityIdentifier("native.budget.cash.assignment.source")
         }
@@ -173,11 +173,11 @@
                             guard !hidden || focused else { return }
                             typedAmount = true; amountText = value
                         })
-                ) { Text.shell("Assignment amount").foregroundStyle(Lumen.secondaryInk) }
+                ) { Text.shell("Amount to set aside").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.budget.cash.assignment.amount")
             } label: {
-                Text.shell("Assignment amount")
+                Text.shell("Amount to set aside")
             }
         }
 
@@ -189,7 +189,7 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the cash assignment and current backing. Your entries remain available.")
+                        : "Check the amount to set aside and the money available. Your entries remain available.")
                 if prepared != nil || invalid, failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }

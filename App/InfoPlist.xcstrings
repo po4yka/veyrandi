@@ -5,13 +5,73 @@
       "comment" : "The app name. It is the same in every language, so the file only declares the languages of the application bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -22,13 +82,73 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -39,16 +159,76 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Belegerfassung wird ein Beleg oder eine Rechnung fotografiert. Das Foto wird auf diesem Gerät gelesen. Du kannst wählen, es mit der Buchung aufzubewahren. Die Einrichtung der Synchronisierung liest den QR-Code eines Wiederherstellungskits. Der aus einem Beleg gelesene Text geht nur dann an einen KI-Anbieter, wenn du einen Cloud-Weg wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit. The text read from a receipt goes to an AI provider only on a cloud route that you choose."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para registrar un recibo, la app toma una foto de un recibo o una factura. La foto se lee en este dispositivo. Puedes guardarla con el registro. La configuración de la sincronización lee el código QR de un kit de recuperación. El texto leído de un recibo solo se envía a un proveedor de IA si eliges una ruta en la nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inserimento da scontrino fotografa uno scontrino o una bolletta. La foto viene letta su questo dispositivo. Puoi scegliere di conservarla con il movimento. La configurazione della sincronizzazione legge il codice QR di un kit di recupero. Il testo letto da uno scontrino va a un fornitore di IA solo se scegli un percorso cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシート入力では、レシートや請求書の写真を撮影します。写真はこのデバイス上で読み取られます。記録と一緒に保存することも選べます。同期の設定では、復旧キットのQRコードを読み取ります。レシートから読み取ったテキストがAIプロバイダに送られるのは、クラウド経由を選んだ場合のみです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영수증 입력은 영수증이나 청구서를 사진으로 찍어요. 사진은 이 기기에서 읽어요. 원하면 사진을 기록과 함께 보관할 수 있어요. 동기화 설정은 복구 키트의 QR 코드를 읽어요. 영수증에서 읽은 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O lançamento por recibo tira uma foto de um recibo ou de uma fatura. A foto é lida neste dispositivo. Você pode optar por guardá-la com o lançamento. A configuração da sincronização lê o código QR de um kit de recuperação. O texto lido de um recibo só vai para um provedor de IA em uma rota na nuvem escolhida por você."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ввод чека делает фото чека или счёта. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит поставщику ИИ, только если вы выбрали облачный маршрут."
+            "value" : "Чтобы внести чек, приложение фотографирует чек или счёт. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит провайдеру ИИ, только если вы выбрали облачный маршрут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收据录入需要拍摄收据或账单。照片在此设备上识别。你可以选择将其与记录一起保存。同步设置会读取恢复套件的二维码。仅当你选择云端路由时，从收据读取的文字才会发送给AI服务商。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收據輸入需要拍攝收據或帳單。照片在此裝置上辨識。你可以選擇將照片與紀錄一起保存。同步設定會讀取復原套件的 QR Code。從收據讀出的文字，只有在你選擇雲端處理方式時才會傳給 AI 供應商。"
           }
         }
       }
@@ -56,10 +236,52 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre deine geschützten Daten in Veyrandi."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock your protected Veyrandi data."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tus datos protegidos de Veyrandi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez vos données protégées Veyrandi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca i dati protetti di Veyrandi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護されたVeyrandiのデータのロックを解除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보호된 Veyrandi 데이터를 잠금 해제해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie seus dados protegidos do Veyrandi."
           }
         },
         "ru" : {
@@ -67,16 +289,76 @@
             "state" : "translated",
             "value" : "Разблокируйте защищённые данные Veyrandi."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korunan Veyrandi verilerinizin kilidini açın."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁受保护的Veyrandi数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解鎖受保護的 Veyrandi 資料。"
+          }
         }
       }
     },
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi sichert den Ort und seine Kartenposition mit der Buchung. Apple Karten erhält deine Position, um den aktuellen Ort zu benennen. Die Karte der Orte kann zeigen, wo du bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place. The Places map can show where you are."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi guarda el lugar y su posición en el mapa con el registro. Mapas de Apple recibe tu ubicación para nombrar el lugar actual. El mapa de Lugares puede mostrar dónde estás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi salva il luogo e la sua posizione sulla mappa con il movimento. Mappe di Apple riceve la tua posizione per dare un nome al luogo attuale. La mappa dei luoghi può mostrare dove sei."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiは場所と地図上の位置を記録と一緒に保存します。現在地の名称を取得するため、位置情報がAppleの「マップ」に送られます。場所の地図には現在地を表示できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi에서 장소와 지도 위치를 기록과 함께 저장해요. 현재 장소의 이름을 알아내려고 Apple 지도에 현재 위치를 보내요. 장소 지도에 현재 위치를 표시할 수 있어요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Veyrandi salva o local e a posição dele no mapa com o lançamento. O Mapas da Apple recebe sua posição para dar nome ao local atual. O mapa de Lugares pode mostrar onde você está."
           }
         },
         "ru" : {
@@ -84,16 +366,76 @@
             "state" : "translated",
             "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Apple Maps получает ваше положение, чтобы назвать текущее место. Карта мест может показать, где вы находитесь."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi, yeri ve haritadaki konumunu kayıtla birlikte saklar. Geçerli yerin adını bulmak için konumunuz Apple Haritalar’a gönderilir. Yerler haritası bulunduğunuz yeri gösterebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi会将地点及其地图位置与记录一起保存。Apple地图会接收你的位置，以便为当前地点命名。地点地图可以显示你所在的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi 會將地點及其地圖位置與紀錄一起儲存。Apple 地圖會接收你的位置，以命名目前地點。「地點」地圖可顯示你所在的位置。"
+          }
         }
       }
     },
     "NSMicrophoneUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracheingabe hört zu, während du aufnimmst. Der Ton bleibt auf diesem Gerät und wird nicht gespeichert. Der Text deiner Sprache geht nur dann an einen KI-Anbieter, wenn du einen Cloud-Weg wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice entry listens while you record. Audio stays on this device and is not stored. The text of your speech goes to an AI provider only on a cloud route that you choose."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada por voz escucha mientras grabas. El audio permanece en este dispositivo y no se almacena. El texto de lo que dices solo se envía a un proveedor de IA si eliges una ruta en la nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inserimento vocale ascolta mentre registri. L’audio resta su questo dispositivo e non viene conservato. Il testo di ciò che dici va a un fornitore di IA solo se scegli un percorso cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力は録音中に音声を聞き取ります。音声はこのデバイスから外に出ず、保存もされません。話した内容のテキストがAIプロバイダに送られるのは、クラウド経由を選んだ場合のみです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성 입력은 녹음하는 동안 소리를 들어요. 오디오는 이 기기에만 있고 저장하지 않아요. 말한 내용의 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada por voz escuta enquanto você grava. O áudio fica neste dispositivo e não é armazenado. O texto da sua fala só vai para um provedor de IA em uma rota na nuvem escolhida por você."
           }
         },
         "ru" : {
@@ -101,16 +443,76 @@
             "state" : "translated",
             "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется. Текст вашей речи уходит поставщику ИИ, только если вы выбрали облачный маршрут."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音录入在录音时聆听。音频留在此设备上，不会存储。仅当你选择云端路由时，语音的文字内容才会发送给AI服务商。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語音輸入在你錄音時聆聽。音訊只留在此裝置上，不會儲存。只有在你選擇雲端處理方式時，語音文字才會傳給 AI 供應商。"
+          }
         }
       }
     },
     "NSSpeechRecognitionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracheingabe wandelt deine Sprache auf diesem Gerät in Text um."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice entry turns your speech into text on this device."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada por voz convierte lo que dices en texto en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inserimento vocale trasforma la tua voce in testo su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力は、このデバイス上で音声をテキストに変換します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성 입력은 이 기기에서 말을 텍스트로 바꿔요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada por voz transforma sua fala em texto neste dispositivo."
           }
         },
         "ru" : {
@@ -118,22 +520,100 @@
             "state" : "translated",
             "value" : "Голосовой ввод превращает речь в текст на этом устройстве."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle giriş, konuşmanızı bu aygıtta metne dönüştürür."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语音录入在此设备上将语音转为文字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語音輸入會在此裝置上將你的語音轉成文字。"
+          }
         }
       }
     },
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi liest deinen Schlaf, um den Anteil einer Ausgabe an deinen wachen Stunden zu berechnen. Die App hält nur einen Durchschnitt im Arbeitsspeicher und speichert oder sendet keine Health-Daten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lee tu sueño para calcular la parte de un costo en tus horas de vigilia. Solo mantiene un promedio en la memoria y no almacena ni envía datos de Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi legge il tuo sonno per calcolare la quota di un costo nelle tue ore di veglia. Tiene in memoria solo una media e non conserva né invia dati di Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiは睡眠データを読み取り、起きている時間のうち費用が占める割合を計算します。平均値のみをメモリ上に保持し、ヘルスケアのデータは保存も送信もしません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi에서 수면 데이터를 읽어 비용이 깨어 있는 시간 중 얼마를 차지하는지 계산해요. 평균값만 메모리에 유지하며 건강 데이터는 저장하거나 보내지 않아요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Veyrandi lê seu sono para calcular a parcela de um custo nas suas horas acordado. Ele mantém apenas uma média na memória e não armazena nem envia dados do Saúde."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi читает ваш сон, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
+            "value" : "Veyrandi читает данные о вашем сне, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi, bir masrafın uyanık geçen saatlerinize düşen payını hesaplamak için uyku verilerinizi okur. Bellekte yalnızca bir ortalama tutar; Sağlık verilerini saklamaz ve göndermez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi读取你的睡眠数据，用于计算一笔花费在清醒时间中所占的份额。它只在内存中保留一个平均值，不存储也不发送任何“健康”数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi 讀取你的睡眠資料，以計算一筆花費占清醒時間的比例。只在記憶體中保留平均值，不儲存也不傳送任何健康資料。"
           }
         }
       }

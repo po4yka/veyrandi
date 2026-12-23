@@ -51,7 +51,7 @@ stable. The roles are:
 | Track | `--track` | The empty track of a bar, a ring, or a strip |
 | Cover | `--cv-deep`, `--cv-mid`, `--cv-pale` | Context covers and artwork |
 | Status | `--pos`, `--warn`, `--neg` | Income, warnings, errors, and Over |
-| Identity | `--c-*` | Category glyphs, bars, rings, and strip segments |
+| Identity | `--c-*` | Category bars, rings, discs, strip segments, and widget glyphs |
 | On-identity | `--on-identity` | The glyph on a category disc |
 
 **System label colors.** `--label` is black in light appearance and white in dark
@@ -179,9 +179,10 @@ offers no free color picker. Uncategorized uses Apple system greys.
 | Uncategorized | `--c-uncat` | `#6C6C70` | `#A1A1A6` | `#48484A` | `#BCBCC0` |
 | Glyph on a category disc | `--on-identity` | `#FFFFFF` | `#1C1C1E` | `#FFFFFF` | `#000000` |
 
-A category has two color steps. The identity color serves its glyph, bar, ring, and
-strip segment. The tile color mixes the identity color into the actual surface at
-the tile mix. Tracks stay neutral. Text never uses a category color;
+A category has two color steps. The identity color serves its bar, ring, disc, and
+strip segment. The tile color of a calendar day mixes the identity color into the
+actual surface at the tile mix. A category icon in a row has the label color and no
+tile ([section 2](02-native-foundation-and-identity.md#icon-roles)). Tracks stay neutral. Text never uses a category color;
 category text uses the label color. When colors are near, the icon and the name
 keep the categories apart.
 
@@ -503,6 +504,19 @@ In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
 
+**Owner decision (2026-12-22):** a country scene uses local color. The land and the
+walls keep the cover colors of the palette. Roofs, plants, a landmark accent, and a
+moving vehicle have their own color; fog and birds keep a cover color. The colors are
+flat and give no financial meaning. The scene is in the country card of the life-time
+profile only, and it stays there while a country is selected (2026-12-23,
+[section 10](10-motion-and-feedback.md), Country selection).
+**Design defaults (2026-12-23):** the scene takes the trailing side of its row, so the
+country and the birth year have a caption above the value. Only this row has that
+layout; the other rows keep the label at the leading edge and the value at the
+trailing edge. The scene is 220 x 132 pt, and 1.4 times that size in a regular width.
+In dark appearance the dark parts are lighter, and the ground line uses the middle
+cover color, so that both stay visible on the card.
+
 **Owner direction (2026-10-16):** the selected Norn companion, design 04,
 has a narrow exception to the flat illustration rule. Keep the selected face,
 hair, hood, braid with white thread, linen tunic, and dark overdress. Soft matte
@@ -534,6 +548,7 @@ and 32 points. Use these layout values in Veyrandi's custom views:
 | List row padding | 12 pt vertical, 20 pt horizontal |
 | Navigation icon | 24 pt |
 | List row icon | 28 pt |
+| Category icon in a list row | 20 pt in a column 24 pt wide |
 | Button or call to action | 44 pt minimum height, 16 pt horizontal padding; the label has 4 pt horizontal padding and no gap between its text and its icon |
 
 - Native controls keep their own metrics: toolbars, tab bars, `List`, `Form`, and

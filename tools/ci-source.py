@@ -50,7 +50,7 @@ MAC_BUILD_INPUTS = (
     "Mac", "MacUITests", "Tests/VeyrandiMacTests", "project.yml", "Veyrandi.xcodeproj", "Package.swift", "Package.resolved",
     "Sources/VeyrandiCore", "Sources/VeyrandiApplication", "Sources/VeyrandiIntegrations",
     "Sources/VeyrandiPersistence", "Sources/VeyrandiMCP", "App/NativePersonalSyncComposition.swift",
-    "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoin.icon", "App/NativeMacLifeTimeComposition.swift",
+    "App/NativeSyncSyntheticScene.swift", "App/VeyrandiCoinBars.icon", "App/NativeMacLifeTimeComposition.swift",
     "App/SystemSurfaces/Intents", "App/SystemSurfaces/AppIntents.xcstrings", "App/SystemSurfaces/AppShortcuts.xcstrings",
     "Widgets", "Sources/VeyrandiPresentation", "Sources/VeyrandiUI/Attachments/NativeAttachmentImage.swift",
     "Sources/VeyrandiUI/Analysis/NativeAnalysisConsent.swift", "Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift",
