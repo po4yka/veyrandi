@@ -9,6 +9,12 @@
             "value" : "Could not read all shared items. Nothing was saved."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The message could not be saved."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지를 저장할 수 없어요."
           }
         },
         "ru" : {
@@ -41,6 +53,12 @@
             "value" : "Retry"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         },
         "ru" : {
@@ -74,6 +98,12 @@
             "value" : "Done"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing was saved. Share text with an amount."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
           }
         },
         "ru" : {
@@ -108,6 +144,12 @@
             "value" : "The end of the shared text was too long to read."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved for review in Veyrandi."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi에 검토용으로 저장했어요."
           }
         },
         "ru" : {
