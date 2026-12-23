@@ -33,7 +33,7 @@ extends life (2026-11-27).
 | Life-time estimate | Opt-in group estimate: a median with a 10th to 90th percentile range; "≈" on the day count; no date of death and no timer to the second ([section 7](docs/design/spec/07-reports-facts-and-ai-dialogue.md), 2026-11-27) |
 | Identity | Veyrandi, consistently throughout the project |
 | Devices | iPhone and iPad in the first release; the Mac app has its own interface and the same look and feel ([section 17](docs/design/spec/17-mac.md), 2026-12-14) |
-| Languages and markets | EN/RU; EU, US, Russia and Georgia |
+| Languages and markets | The languages of F-083; EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections; no application backend |
 | Cloud protection | Mandatory E2EE for financial synchronization |
 | Priority | Overall financial picture and cash flow |

@@ -3,7 +3,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct MacAnalysisScope {
-    var language: NativeAnalysisLanguage = .english
+    var language: AppLanguage = .english
     var units = Set<EntityID<AccountUnit>>()
     var period: NativeSpendingRequest.Period = .month
     var domains = Set<NativeConversationDomain>()
@@ -53,8 +53,9 @@ struct MacAnalysisOptions: View {
     private var readiness: some View {
         Section {
             Picker("Language", selection: $scope.language) {
-                Text("English").tag(NativeAnalysisLanguage.english)
-                Text("Russian").tag(NativeAnalysisLanguage.russian)
+                ForEach(AppLanguage.available(in: Bundle.main.localizations), id: \.self) { language in
+                    Text(verbatim: language.nativeName).tag(language)
+                }
             }
             .onChange(of: scope.language) {
                 session.startNewThread()

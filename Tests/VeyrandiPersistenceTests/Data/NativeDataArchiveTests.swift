@@ -130,7 +130,7 @@ struct NativeDataArchiveTests {
 }
 
 private actor ArchiveBoundaryModel: NativeAnalysisModel {
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled archive boundary"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

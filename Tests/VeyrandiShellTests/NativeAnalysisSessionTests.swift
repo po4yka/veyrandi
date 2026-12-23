@@ -202,7 +202,7 @@ private actor AnalysisSessionModel: NativeAnalysisModel {
     private var continuation: CheckedContinuation<Void, Never>?
     init(pause: Bool = false) { self.pause = pause }
     func release() { continuation?.resume(); continuation = nil }
-    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
         readinessCalls += 1
         if pauseReadiness {
             pauseReadiness = false

@@ -40,7 +40,7 @@ replace individual acceptance requirements.
 | Validation and its limits | [Testing guidance](testing.md), affected tests and change evidence |
 | Pre-release data policy | [AGENTS.md](../AGENTS.md) |
 
-The confirmed first release targets iPhone and iPad with EN/RU interfaces. Keep
+The confirmed first release targets iPhone and iPad with the interface languages of F-083. Keep
 the universal graph and adaptive layouts. The separate native Mac app in [Mac/](../Mac/)
 uses the same ledger commands and SwiftData repository. Both apps configure the sync
 engine in [NativePersonalSyncComposition.swift](../App/NativePersonalSyncComposition.swift).

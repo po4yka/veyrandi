@@ -62,8 +62,8 @@
                 if hidden { return Text.shell("The price changes on \(text.day(from)).") }
                 let percent =
                     point.percentChange.map { value in
-                        value.formatted(.number.locale(text.locale).sign(strategy: .always()))
-                            + (text.locale.language.languageCode == .russian ? "\u{202F}%" : "%")
+                        value.formatted(.percent.scale(1).locale(text.locale).sign(strategy: .always()))
+                            .replacingOccurrences(of: "\u{00A0}", with: "\u{202F}")
                     } ?? ""
                 let (before, after, day) = (text.money(old), text.money(new), text.day(from))
                 return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")

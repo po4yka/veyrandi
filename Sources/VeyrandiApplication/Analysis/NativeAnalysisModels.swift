@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiCore
 
-public enum NativeAnalysisLanguage: String, Hashable, Sendable { case english = "en_US", russian = "ru_RU" }
 public enum NativeAnalysisFailure: String, Error, Hashable, Sendable {
     case invalidScope, invalidConsent, staleReview, accessChanged, unsupportedLanguage
     case ineligible, disabled, resourcesNotReady, unknownUnavailable, capacityExceeded
@@ -57,13 +56,13 @@ public struct NativeAccountAnalysisRequest: Hashable, Sendable {
     public let authorization: RunAuthorizationRecords
     public let selectedUnits: Set<EntityID<AccountUnit>>
     public let cutoff: FinancialDate
-    public let language: NativeAnalysisLanguage
+    public let language: AppLanguage
     public let spending: NativeSpendingRequest
     public let conversation: NativeConversationRequest
     public let review: NativeAIReviewMark?
     public init(
         run: AnalysisRun, authorization: RunAuthorizationRecords, selectedUnits: Set<EntityID<AccountUnit>>,
-        cutoff: FinancialDate, language: NativeAnalysisLanguage = .english, spending: NativeSpendingRequest = .init(),
+        cutoff: FinancialDate, language: AppLanguage = .english, spending: NativeSpendingRequest = .init(),
         conversation: NativeConversationRequest, review: NativeAIReviewMark? = nil
     ) {
         self.conversation = conversation; self.review = review
@@ -136,7 +135,7 @@ public struct NativeAnalysisSelection: Hashable, Sendable {
 }
 
 public protocol NativeAnalysisModel: Sendable {
-    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness
+    func readiness(language: AppLanguage) async -> NativeAnalysisReadiness
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection
     func converse(
         _ input: NativeConversationInput,

@@ -28,4 +28,4 @@ Denied consent or cancellation sends no data. Partial delivery shows the created
 
 ## Decisions
 
-Only a verified direct user-authorized spreadsheet route without an operator secret is eligible. EN/RU content and explicit scope apply. Provider authentication, copy naming, duplicate policy, charts and partial-write recovery need adapter evidence before external use. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
+Only a verified direct user-authorized spreadsheet route without an operator secret is eligible. Content in the languages of F-083 and explicit scope apply. Provider authentication, copy naming, duplicate policy, charts and partial-write recovery need adapter evidence before external use. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

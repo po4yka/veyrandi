@@ -126,7 +126,7 @@
                         range
                         Spacer(minLength: 0)
                         steppers
-                        expandButton
+                        expandButton.fixedSize()
                     }
                 }
                 VStack(alignment: .leading, spacing: 8) {

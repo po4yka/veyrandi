@@ -5,7 +5,7 @@ import VeyrandiCore
 
 private actor BudgetModel: NativeAnalysisModel {
     private(set) var inputs: [NativeConversationInput] = []
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {
