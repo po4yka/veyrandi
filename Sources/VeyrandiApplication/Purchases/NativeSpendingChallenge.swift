@@ -167,12 +167,12 @@ public enum NativeChallenges {
         through cutoff: FinancialDate
     ) -> [FinancialDate] {
         let names = Set(
-            ledger.catalog.counterparties.filter { challenge.payees.contains($0.id) }.map { $0.name.lowercased() })
+            ledger.catalog.counterparties.filter { challenge.payees.contains($0.id) }.map { $0.name.caseKey })
         return captures.compactMap { capture in
             guard capture.state == .pending, let day = capture.day, day <= cutoff,
                 challenge.period.contains(day),
                 !challenge.categories.isEmpty || !challenge.tags.isEmpty
-                    || names.contains(capture.merchant.lowercased())
+                    || names.contains(capture.merchant.caseKey)
             else { return nil }
             return day
         }

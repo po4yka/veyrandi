@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 extension DifferenceCardContent {
@@ -43,7 +44,7 @@ extension DifferenceCardContent {
                 }
             }
             if summary.isHidden { hide(summary.currency) }
-            self.text = sentences.map { $0.string(text) }.joined(separator: " ")
+            self.text = sentences.map { $0.string(text) }.joinedSentences()
             chipTrailing = trailingPunctuation(text)
             caption = captionText(text)
             menu = menuActions(text, chip: chip, hidden: summary.isHidden)

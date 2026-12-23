@@ -113,7 +113,7 @@ public actor NativeAnalysisService {
             guard let reply = prior.selection?.reply else { return nil }
             return .init(
                 question: prior.prepared.request.conversation.question,
-                answer: reply.sentences.map(\.text).joined(separator: " "))
+                answer: reply.sentences.map(\.text).joinedSentences())
         }
         return context.with(thread: thread)
     }

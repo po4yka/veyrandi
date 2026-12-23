@@ -24,7 +24,7 @@ public enum NativeSubscriptionDiscoveryReview {
         let tracked = Set(ledger.planning.subscriptions.compactMap(\.subscription.counterparty?.id))
         let trackedNames = Set(
             ledger.planning.subscriptions.filter { $0.subscription.counterparty == nil }
-                .map { $0.subscription.name.lowercased() })
+                .map { $0.subscription.name.caseKey })
         let components = Dictionary(
             ledger.events.filter { $0.metadata.state.hasFinancialEffect }.flatMap { event in
                 event.components.map { ($0.id, (event.dates.financialDate, $0.amount)) }
@@ -32,7 +32,7 @@ public enum NativeSubscriptionDiscoveryReview {
         return (result.value ?? []).compactMap { candidate in
             guard !tracked.contains(candidate.pattern.merchant.id),
                 let payee = ledger.catalog.counterparties.first(where: { $0.id == candidate.pattern.merchant.id }),
-                !trackedNames.contains(payee.name.lowercased())
+                !trackedNames.contains(payee.name.caseKey)
             else { return nil }
             let charges = candidate.charges.compactMap { components[$0] }.sorted { $0.0 < $1.0 }
             guard let last = charges.last else { return nil }

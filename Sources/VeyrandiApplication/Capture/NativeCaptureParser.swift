@@ -18,26 +18,33 @@ public enum NativeCaptureParser {
         let monthFirst: Bool
         let spaceGroups: Bool
         let homeCurrency: String?
+        let language: String?
 
         static let voice = Self(decimalSeparator: nil, monthFirst: false, spaceGroups: false)
 
-        init(decimalSeparator: Character?, monthFirst: Bool, spaceGroups: Bool, homeCurrency: String? = nil) {
+        init(
+            decimalSeparator: Character?, monthFirst: Bool, spaceGroups: Bool, homeCurrency: String? = nil,
+            language: String? = nil
+        ) {
             self.decimalSeparator = decimalSeparator; self.monthFirst = monthFirst; self.spaceGroups = spaceGroups
-            self.homeCurrency = homeCurrency
+            self.homeCurrency = homeCurrency; self.language = language
         }
 
         init(_ input: NativeCaptureInput) {
             let locale = Locale(identifier: input.localeIdentifier)
             self.init(
                 decimalSeparator: locale.decimalSeparator?.first, monthFirst: locale.region == .unitedStates,
-                spaceGroups: input.source != .voice, homeCurrency: locale.currency?.identifier)
+                spaceGroups: input.source != .voice, homeCurrency: locale.currency?.identifier,
+                language: locale.language.languageCode?.identifier)
         }
     }
 
     public static let unknownCurrencyCode = "XXX"
 
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
-        switch input.source {
+        var input = input
+        input.text = NativeEastAsianText.halfwidth(input.text)
+        return switch input.source {
         case .text, .voice: parseSentences(input)
         case .receipt, .document: statementRows(input) ?? parseDocument(input)
         }
@@ -50,14 +57,16 @@ public enum NativeCaptureParser {
     }
 
     public static func heardAmountCount(in text: String) -> Int {
-        amounts(in: text, excluding: dateCandidates(in: text, reading: .voice).map(\.range), reading: .voice).count
+        let figures = NativeEastAsianText.halfwidth(text)
+        let dates = dateCandidates(in: figures, reading: .voice).map(\.range)
+        return amounts(in: figures, excluding: dates, reading: .voice).count
     }
 
     static func parseSentences(_ input: NativeCaptureInput) -> NativeCaptureResult {
         let reading = Reading(input)
         var items: [NativeCaptureItem] = []
         var notUnderstood: [String] = []
-        for segment in segments(of: input.text) {
+        for segment in segments(of: input.text, language: reading.language) {
             let quote = String(input.text[segment]).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !quote.isEmpty else { continue }
             let (repeated, repeatRule) = withoutRepeat(quote)
@@ -69,7 +78,8 @@ public enum NativeCaptureParser {
                 if balance == nil, quote.contains(where: \.isLetter) { notUnderstood.append(quote) }
                 continue
             }
-            let name = cleanName(values, removing: amounts.map(\.range) + dates.map(\.range))
+            let name = cleanName(
+                values, removing: amounts.map(\.range) + dates.map(\.range), language: reading.language)
             let single = amounts.count == 1 ? amounts[0] : nil
             let assumed = repeatRule == .yearly && dates.isEmpty
             let date =
@@ -80,50 +90,13 @@ public enum NativeCaptureParser {
             if assumed { issues.append(.assumedDate) }
             items.append(
                 .init(
-                    kind: isIncome(quote) ? .income : .expense, name: name, amount: single?.value,
+                    kind: isIncome(quote, language: reading.language) ? .income : .expense, name: name,
+                    amount: single?.value,
                     currencyCode: single?.currencyCode, date: date, quote: quote,
                     categoryHint: categoryHint(quote, names: input.categoryNames), repeatRule: repeatRule,
                     issues: issues))
         }
         return .init(items: items, notUnderstood: notUnderstood)
-    }
-
-    static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        let patterns: [(String, NativeCaptureRepeat)] = [
-            ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
-            (
-                "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
-                    + "|в месяц", .monthly
-            ),
-            ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
-            ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
-        ]
-        for (words, rule) in patterns {
-            let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
-            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
-            guard
-                let match = regex(pattern, caseInsensitive: true).firstMatch(
-                    in: quote, range: NSRange(quote.startIndex..., in: quote)),
-                let range = Range(match.range, in: quote)
-            else { continue }
-            return (quote.replacingCharacters(in: range, with: " "), rule)
-        }
-        return (quote, nil)
-    }
-
-    static func segments(of text: String) -> [Range<String.Index>] {
-        let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
-        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
-        let regex = regex(pattern, caseInsensitive: true)
-        var result: [Range<String.Index>] = []
-        var start = text.startIndex
-        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-            guard let range = Range(match.range, in: text) else { continue }
-            result.append(start..<range.lowerBound)
-            start = range.upperBound
-        }
-        result.append(start..<text.endIndex)
-        return result
     }
 
     static func parseDocument(_ input: NativeCaptureInput) -> NativeCaptureResult {
@@ -175,77 +148,6 @@ public enum NativeCaptureParser {
             currencyCode: chosen?.amount.currencyCode, date: date, quote: String(quote.prefix(200)),
             categoryHint: categoryHint(input.text, names: input.categoryNames), issues: issues)
         return .init(items: [item])
-    }
-
-    static func containsTotalWord(_ line: String) -> Bool {
-        matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
-            in: line)
-    }
-
-    private static func isInvoice(_ text: String) -> Bool {
-        matches(
-            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#,
-            in: text)
-    }
-
-    static func balanceStart(in text: String) -> String.Index? {
-        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
-        guard
-            let match = regex(pattern, caseInsensitive: true).firstMatch(
-                in: text, range: NSRange(text.startIndex..., in: text))
-        else { return nil }
-        return Range(match.range, in: text)?.lowerBound
-    }
-
-    static func isIncome(_ text: String) -> Bool {
-        matches(
-            #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
-            in: text)
-    }
-
-    static func categoryHint(_ text: String, names: [String]) -> String? {
-        let lowered = text.lowercased()
-        return names.first { name in
-            let key = name.lowercased()
-            guard !key.isEmpty, let range = lowered.range(of: key) else { return false }
-            let before = range.lowerBound == lowered.startIndex ? nil : lowered[lowered.index(before: range.lowerBound)]
-            let after = range.upperBound == lowered.endIndex ? nil : lowered[range.upperBound]
-            return before?.isLetter != true && after?.isLetter != true
-        }
-    }
-
-}
-
-extension NativeCaptureParser {
-    static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
-        var value = ""
-        var cursor = text.startIndex
-        for range in ranges.sorted(by: { $0.lowerBound < $1.lowerBound }) where range.lowerBound >= cursor {
-            value += text[cursor..<range.lowerBound] + " "
-            cursor = range.upperBound
-        }
-        value += text[cursor...]
-        let filler =
-            #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
-            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
-        value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
-            in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
-        let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return words.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces).union(.symbols))
-    }
-
-    static func matches(_ pattern: String, in text: String) -> Bool {
-        regex(pattern, caseInsensitive: true).firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
-    }
-
-    static func regex(_ pattern: String, caseInsensitive: Bool = false) -> NSRegularExpression {
-        do {
-            return try NSRegularExpression(pattern: pattern, options: caseInsensitive ? [.caseInsensitive] : [])
-        } catch {
-            preconditionFailure("capture pattern: \(error)")
-        }
     }
 }
 

@@ -5,11 +5,34 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
     case daily, weekly, monthly, quarterly, yearly
 
     private static let words: [Self: [String]] = [
-        .daily: ["daily", "every day", "each day", "ежедневно", "каждый день"],
-        .weekly: ["weekly", "every week", "each week", "еженедельно", "каждую неделю"],
-        .monthly: ["monthly", "every month", "each month", "ежемесячно", "каждый месяц"],
-        .quarterly: ["quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал"],
-        .yearly: ["yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год"],
+        .daily: [
+            "daily", "every day", "each day", "ежедневно", "каждый день", "täglich", "jeden tag",
+            "diario", "diariamente", "cada día", "quotidien", "chaque jour", "tous les jours",
+            "ogni giorno", "giornaliero", "quotidiano", "diário", "todo dia", "매일", "每天", "每日", "毎日",
+        ],
+        .weekly: [
+            "weekly", "every week", "each week", "еженедельно", "каждую неделю", "wöchentlich", "jede woche",
+            "semanal", "semanalmente", "cada semana", "hebdomadaire", "chaque semaine", "toutes les semaines",
+            "ogni settimana", "settimanale", "toda semana", "매주", "每週", "每周", "毎週",
+        ],
+        .monthly: [
+            "monthly", "every month", "each month", "ежемесячно", "каждый месяц", "monatlich", "jeden monat",
+            "mensual", "mensualmente", "cada mes", "mensuel", "chaque mois", "tous les mois",
+            "ogni mese", "mensile", "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
+        ],
+        .quarterly: [
+            "quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал",
+            "vierteljährlich", "quartalsweise", "jedes quartal",
+            "trimestral", "trimestralmente", "cada trimestre", "trimestriel", "chaque trimestre",
+            "ogni trimestre", "trimestrale", "매분기", "분기마다", "每季", "四半期ごと",
+        ],
+        .yearly: [
+            "yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год", "jährlich",
+            "jedes jahr",
+            "anual", "anualmente", "cada año", "annuel", "chaque annee", "tous les ans", "ogni anno", "annuale",
+            "todo ano",
+            "매년", "每年", "毎年",
+        ],
     ]
 
     public init?(word: String) {

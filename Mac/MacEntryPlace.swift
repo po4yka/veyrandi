@@ -28,8 +28,8 @@ struct MacEntryPlace: View {
     private var saved: [Place] {
         book.catalog.places.filter { place in
             place.metadata.state.isActive
-                && (query.isEmpty || place.name.localizedStandardContains(query)
-                    || place.address?.localizedStandardContains(query) == true)
+                && (query.isEmpty || place.name.containsInSearch(query)
+                    || place.address?.containsInSearch(query) == true)
         }
     }
 

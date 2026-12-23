@@ -103,7 +103,7 @@ public struct NativeTransactionQuery: Hashable, Sendable {
                     + splits.compactMap { $0.category.flatMap { categoryNames[$0.id] } }
                     + event.content.tagLinks.compactMap { tagNames[$0.tag.id] }
                 return fields.contains {
-                    $0.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil
+                    $0.containsInSearch(term)
                 }
             }
         }.sorted(by: Self.newestFirst)

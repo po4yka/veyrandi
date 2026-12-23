@@ -126,7 +126,7 @@ struct MacLifeTools: View {
 
     @ViewBuilder private func content(_ life: MacLife, read: FinancialEngineRead) -> some View {
         let rows = kind.rows(life.book).filter {
-            (archived || !$0.archived) && (search.isEmpty || $0.name.localizedStandardContains(search))
+            (archived || !$0.archived) && (search.isEmpty || $0.name.containsInSearch(search))
         }
         HStack {
             TextField("Search", text: $search).frame(maxWidth: 280)

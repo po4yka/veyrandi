@@ -17,7 +17,11 @@ extension NativeImportSettings {
             dateFormat: hints.dateFormat ?? fitting.first ?? "yyyy-MM-dd",
             decimalSeparator: hints.decimalSeparator ?? NativeImportValues.decimalSeparator(for: amounts),
             expenseSign: hints.expenseSign ?? .negative, target: target)
-        settings.ambiguousDateFormats = Set(fitting.map { $0.filter(\.isLetter) }).count > 1 ? fitting : []
+        let readings = fitting.map { format in
+            let formatter = NativeImportValues.formatter(format)
+            return dates.map { NativeImportValues.date($0, formatter: formatter) }
+        }
+        settings.ambiguousDateFormats = Set(readings).count > 1 ? fitting : []
         settings.encoding = file.table.encoding
         return settings
     }
@@ -25,12 +29,13 @@ extension NativeImportSettings {
     static func guessColumns(_ headers: [String]) -> [NativeImportTarget: String] {
         var result: [NativeImportTarget: String] = [:]
         var used: Set<String> = []
+        let german = headers.map(NativeImportValues.key).contains { $0.contains("buchung") || $0.contains("betrag") }
         for exact in [true, false] {
-            for (target, words) in NativeTableHeaders.words where result[target] == nil {
+            for (target, words) in NativeTableHeaders.keys where result[target] == nil {
                 let match = headers.first { header in
                     let key = NativeImportValues.key(header).trimmingCharacters(in: .whitespaces)
-                    return !used.contains(header)
-                        && words.contains { exact ? key == $0 : key.contains($0) }
+                    return !used.contains(header) && !(german && key == "valuta")
+                        && words.contains { exact ? isWhole($0, heading: key) : isPart($0, of: key, for: target) }
                 }
                 if let match {
                     result[target] = match
@@ -39,5 +44,20 @@ extension NativeImportSettings {
             }
         }
         return result
+    }
+
+    private static func isWhole(_ word: String, heading: String) -> Bool {
+        if heading == word { return true }
+        guard word.first.map(NativeEastAsianText.isUnspaced) == true else { return false }
+        return heading.replacing(#/\s*[(（][^)）]*[)）]$/#, with: "") == word
+    }
+
+    private static func isPart(_ word: String, of heading: String, for target: NativeImportTarget) -> Bool {
+        guard word.first.map(NativeEastAsianText.isUnspaced) != true, word != "valuta" else { return false }
+        let parts = heading.split { !$0.isLetter }.map(String.init)
+        if target != .date, heading.contains("datum") || parts.contains(where: ["date", "fecha", "data"].contains) {
+            return false
+        }
+        return ["nom", "jour", "data", "conta", "grup"].contains(word) ? parts.contains(word) : heading.contains(word)
     }
 }

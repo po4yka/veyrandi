@@ -10,3 +10,18 @@ public enum DomainText {
         return hidden ? nil : trimmed
     }
 }
+
+extension StringProtocol {
+    public var caseKey: String {
+        replacingOccurrences(of: "İ", with: "i").lowercased().replacingOccurrences(of: "ı", with: "i")
+    }
+
+    public var searchKey: String {
+        folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .replacingOccurrences(of: "ı", with: "i")
+    }
+
+    public func containsInSearch(_ term: some StringProtocol) -> Bool {
+        searchKey.range(of: term.searchKey) != nil
+    }
+}

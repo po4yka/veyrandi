@@ -3,6 +3,7 @@ import Foundation
 // swiftlint:disable:next unused_import
 import SwiftUI
 import VeyrandiApplication
+import VeyrandiCore
 
 struct UpcomingPaymentEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
@@ -25,7 +26,7 @@ struct UpcomingPaymentQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [UpcomingPaymentEntity] {
-        titles().filter { $0.id.localizedCaseInsensitiveContains(string) }
+        titles().filter { $0.id.containsInSearch(string) }
     }
 
     func suggestedEntities() async throws -> [UpcomingPaymentEntity] { titles() }

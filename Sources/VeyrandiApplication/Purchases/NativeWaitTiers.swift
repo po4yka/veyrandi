@@ -75,8 +75,8 @@ public enum NativeWaitDecisions {
                 guard try size.compared(to: tolerance) != .orderedDescending else { continue }
                 let payee = component.counterparty.flatMap { payees[$0.id] }
                 let category = event.content.classifications.first { $0.component.id == component.id }?.category?.id
-                let samePayee = !wait.payee.isEmpty && payee?.lowercased() == wait.payee.lowercased()
-                let sameName = event.content.annotations.note?.lowercased() == wait.name.lowercased()
+                let samePayee = !wait.payee.isEmpty && payee?.caseKey == wait.payee.caseKey
+                let sameName = event.content.annotations.note?.caseKey == wait.name.caseKey
                 guard (wait.category != nil && category == wait.category) || samePayee || sameName else { continue }
                 result.append(
                     .init(event: event.id, day: event.dates.financialDate, amount: component.amount, payee: payee))

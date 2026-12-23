@@ -6,42 +6,83 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
-        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
-        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
-        let regex = regex(pattern)
+        let regex = regex(amountPattern(integer: integer))
+        let korean = koreanAmounts(in: text, excluding: excluded, integer: integer, reading: reading)
+        let excluded = excluded + korean.map(\.range)
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
-                let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
-                let value = ExactDecimal(exactly: canonical)
+                result.last.map({ $0.range.upperBound <= range.lowerBound }) ?? true,
+                let found = amount(at: range, in: text, reading: reading)
             else { continue }
-            if isWeight(after: range.upperBound, in: text) { continue }
-            let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
-            if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
-            let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
-            if prefix == nil, range.lowerBound > text.startIndex,
-                text[text.index(before: range.lowerBound)].isLetter
-            {
-                continue
-            }
-            let lower = prefix?.start ?? range.lowerBound
-            let upper = suffix?.end ?? range.upperBound
-            if prefix == nil, isProductWeight(after: range.upperBound, in: text) { weights.append(result.count) }
-            result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
+            if found.weighs { weights.append(result.count) }
+            result.append(found.match)
         }
         let hasPrice = result.indices.contains { index in
             !weights.contains(index)
                 && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
         }
         if hasPrice { result = result.indices.filter { !weights.contains($0) }.map { result[$0] } }
-        return result
+        return (result + korean).sorted { $0.range.lowerBound < $1.range.lowerBound }
+    }
+
+    private static func amountPattern(integer: String) -> String {
+        let totals =
+            "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
+            + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
+            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+        let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
+        let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
+        let before =
+            [
+                "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
+                letters,
+                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
+                afterTotal,
+                ")",
+            ].joined()
+        return before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%]|[ \u00A0\u202F]%)"#
+    }
+
+    private static func amount(
+        at range: Range<String.Index>, in text: String, reading: Reading
+    ) -> (match: AmountMatch, weighs: Bool)? {
+        guard let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
+            let number = ExactDecimal(exactly: canonical),
+            let scaled = scaled(number, at: range, in: text, home: reading.homeCurrency),
+            !isWeight(after: scaled.end, in: text)
+        else { return nil }
+        let (value, end) = scaled
+        let home = reading.homeCurrency
+        let suffix = currencyAfter(end, in: text, home: home, language: reading.language)
+        let kana = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) }
+        if suffix == nil, continuesWord(text[end...], home: home, inKanaText: kana) { return nil }
+        let prefix = currencyBefore(range.lowerBound, in: text, home: home)
+        if prefix == nil, range.lowerBound > text.startIndex,
+            NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)])
+        {
+            return nil
+        }
+        let yenSign = prefix.map { text[$0.start] == "¥" || text[$0.start] == "￥" } ?? false
+        let code = yenSign ? suffix?.code ?? prefix?.code : prefix?.code ?? suffix?.code
+        let found = AmountMatch(
+            range: (prefix?.start ?? range.lowerBound)..<(suffix?.end ?? end), value: value, currencyCode: code)
+        return (found, prefix == nil && isProductWeight(after: end, in: text))
+    }
+
+    private static let counters = Set("个杯瓶份张件本只条位次天人斤月日号年点块塊公米度折個張號歲碗包盒雙臺台部筆週周點")
+
+    private static func continuesWord(_ rest: Substring, home: String?, inKanaText: Bool) -> Bool {
+        guard let next = rest.first else { return false }
+        if NativeEastAsianText.joinsWords(next) || counters.contains(next) { return true }
+        guard next.isLetter, inKanaText || home == "JPY" else { return false }
+        return !["で", "に", "を", "の", "だった", "でした", "使", "払", "支払"].contains { rest.hasPrefix($0) }
     }
 
     static func canonicalNumber(_ token: String, decimalSeparator: Character? = nil) -> String? {
-        let digits = token.filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
+        let digits = NativeEastAsianText.halfwidth(token).filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
         let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
         guard let last = separators.last else { return digits }
         let groups = digits.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "." || $0 == "," })
@@ -71,16 +112,8 @@ extension NativeCaptureParser {
         return decimal ? integer + "." + tail : integer
     }
 
-    private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
-    private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
-    private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
-
-    private static func isCode(_ word: String, home: String?) -> Bool {
-        word == word.uppercased() && isoCodes.contains(word) && (!wordCodes.contains(word) || word == home)
-    }
-
     private static func isWeight(after index: String.Index, in text: String) -> Bool {
-        matches(#"^[ \u00A0]?pounds?\s+of(?!\p{L})"#, in: String(text[index...].prefix(16)))
+        matches(#"^[ \u00A0]?(?:pounds?\s+of|libras?\s+de)(?!\p{L})"#, in: String(text[index...].prefix(16)))
     }
 
     private static func isProductWeight(after index: String.Index, in text: String) -> Bool {
@@ -89,63 +122,4 @@ extension NativeCaptureParser {
             #"^[ \u00A0]?pounds?[ \u00A0]+(?!(?:"# + words + #")(?!\p{L}))\p{L}"#,
             in: String(text[index...].prefix(24)))
     }
-
-    private static func currencyBefore(
-        _ index: String.Index, in text: String, home: String?
-    ) -> (start: String.Index, code: String)? {
-        var cursor = index
-        if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
-        guard cursor > text.startIndex else { return nil }
-        let symbolIndex = text.index(before: cursor)
-        if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
-        let word = text[..<cursor].reversed().prefix { $0.isLetter }
-        guard word.count == 3 else { return nil }
-        let start = text.index(cursor, offsetBy: -3)
-        let code = String(text[start..<cursor])
-        guard isCode(code, home: home) else { return nil }
-        return (start, code)
-    }
-
-    private static func currencyAfter(
-        _ index: String.Index, in text: String, home: String?
-    ) -> (end: String.Index, code: String)? {
-        var cursor = index
-        while cursor < text.endIndex, [" ", "\u{00A0}", "\u{202F}"].contains(text[cursor]) {
-            cursor = text.index(after: cursor)
-        }
-        guard cursor < text.endIndex else { return nil }
-        if let code = symbolCode(text[cursor]) { return (text.index(after: cursor), code) }
-        let word = text[cursor...].prefix { $0.isLetter }
-        guard !word.isEmpty else { return nil }
-        let code: String
-        if let known = currencyWord(word.lowercased()) {
-            code = known
-        } else if word.count == 3, isCode(String(word), home: home) {
-            code = String(word)
-        } else {
-            return nil
-        }
-        var end = word.endIndex
-        if end < text.endIndex, text[end] == "." { end = text.index(after: end) }
-        return (end, code)
-    }
-
-    private static func symbolCode(_ character: Character) -> String? {
-        if let code = symbols[character] { return code }
-        let currencySymbol = character.unicodeScalars.first?.properties.generalCategory == .currencySymbol
-        return currencySymbol ? unknownCurrencyCode : nil
-    }
-
-    private static func currencyWord(_ word: String) -> String? {
-        if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
-        if ["euro", "euros", "евро"].contains(word) { return "EUR" }
-        if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
-        if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
-        if ["lari", "лари"].contains(word) { return "GEL" }
-        if ["pound", "pounds"].contains(word) { return "GBP" }
-        if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
-        if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
-        return nil
-    }
-
 }

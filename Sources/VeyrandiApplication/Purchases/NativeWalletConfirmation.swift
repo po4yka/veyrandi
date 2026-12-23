@@ -20,8 +20,8 @@ public enum NativeWalletConfirmation {
             eventID: eventID(of: capture, in: book.spaceID), componentID: .init(), classificationID: .init(),
             feeID: .init(), sourceMovementID: .init(), destinationMovementID: .init(), feeMovementID: .init())
         draft.amountCurrency = capture.amount.currency
-        let merchant = capture.merchant.lowercased()
-        let payee = book.catalog.counterparties.first { $0.metadata.state.isActive && $0.name.lowercased() == merchant }
+        let merchant = capture.merchant.caseKey
+        let payee = book.catalog.counterparties.first { $0.metadata.state.isActive && $0.name.caseKey == merchant }
         if let payee {
             draft.counterparty = .init(spaceID: book.spaceID, id: payee.id)
         } else {
@@ -51,9 +51,9 @@ public enum NativeWalletConfirmation {
 
     public static func suggestedUnit(for capture: NativeWalletCapture, book: LedgerBook) -> AccountUnit? {
         let units = book.units.filter { $0.metadata.state.isActive && $0.currency == capture.amount.currency }
-        let card = capture.card.lowercased()
+        let card = capture.card.caseKey
         let named = units.first { unit in
-            book.accounts.first { $0.id == unit.account.id }?.name.lowercased() == card
+            book.accounts.first { $0.id == unit.account.id }?.name.caseKey == card
         }
         if !card.isEmpty, let named {
             return named

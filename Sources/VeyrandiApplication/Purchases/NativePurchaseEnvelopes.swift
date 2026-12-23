@@ -58,8 +58,8 @@ public enum NativePurchaseEnvelopes {
     }
 
     public static func payees(named name: String, in ledger: LedgerBook) -> Set<EntityID<Counterparty>> {
-        let name = name.lowercased()
-        return Set(ledger.catalog.counterparties.filter { $0.name.lowercased() == name }.map(\.id))
+        let name = name.caseKey
+        return Set(ledger.catalog.counterparties.filter { $0.name.caseKey == name }.map(\.id))
     }
 
     public static func category(forMerchant merchant: String, ledger: LedgerBook) -> EntityID<VeyrandiCore.Category>? {
