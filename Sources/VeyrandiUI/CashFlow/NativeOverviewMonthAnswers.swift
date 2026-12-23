@@ -176,7 +176,7 @@
                     ink: stressed ? OverviewColors(palette: palette).negative : .primary)
             }
             if let end = NativeFinancialDay.display(lead.pace.period.end) {
-                Text.shell("Until \(end.formatted(.dateTime.day().month().locale(locale)))")
+                Text.shell("Until \(end.formatted(.dateTime.day().month().shown(in: locale)))")
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }
         }

@@ -112,8 +112,9 @@
                 money("Target amount", source.target.definition.target, identifier: "native.goal.target", times: times)
                 if let date = deadlineDate(source) {
                     LabeledContent {
-                        Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day())).foregroundStyle(
-                            Color.primary)
+                        Text(verbatim: date.formatted(.dateTime.shown(in: locale).year().month().day()))
+                            .foregroundStyle(
+                                Color.primary)
                     } label: {
                         Text.shell("Goal deadline")
                     }

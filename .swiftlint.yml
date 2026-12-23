@@ -100,6 +100,13 @@ custom_rules:
     excluded: '/Sources/VeyrandiUI/DesignSystem/'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: 'DESIGN.md section 9, Palette and appearance: no gradients. Use a palette color; an alpha mask goes directly in .mask.'
+  native_date_calendar:
+    name: Native date calendar
+    regex: '(?:\.dateTime|\.interval|Date\.(?:Interval)?FormatStyle\([^\n]{0,80}\))(?:\s{0,60}\.\w+(?:\([^()\n]{0,40}\))?){0,8}?\s{0,60}\.locale\(|(?:\.formatted\(|AxisValueLabel\(format: )\s*\.dateTime(?![\s\S]{0,200}\.shown\(in:)'
+    included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
+    excluded: '/(Mac/Prototype/|Sources/VeyrandiUI/Ledger/NativeFinancialDay\.swift$)'
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: 'docs/specs/app-shell.md, Root period row: .locale keeps the calendar of the device. Use .shown(in:), or give the calendar of the locale.'
   native_color_literal:
     name: Native color literal
     regex: '\bColor\((?:\.sRGB|\.displayP3|red:|hue:|white:|hex:)|\bUIColor\((?:red:|hue:|white:|displayP3Red:)|#colorLiteral'

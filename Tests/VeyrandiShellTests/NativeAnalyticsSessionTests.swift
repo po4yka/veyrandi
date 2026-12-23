@@ -10,6 +10,7 @@ struct NativeAnalyticsSessionTests {
         @Test(arguments: [
             ("en_US", "September 2026"), ("ru_RU", "Сентябрь 2026"), ("pt_BR", "Setembro 2026"),
             ("ja_JP", "2026年9月"), ("ko_KR", "2026년 9월"), ("zh_CN", "2026年9月"),
+            ("vi_VN", "Tháng 9 năm 2026"),
             ("en_SA", "September 2026"), ("en_HU", "September 2026"),
         ])
         func theMonthRangeUsesTheMonthNamesOfTheOtherRoots(identifier: String, expected: String) throws {

@@ -305,10 +305,11 @@
     }
 
     private struct NativeStoryParagraph: ViewModifier {
+        @Environment(\.locale) private var locale
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
 
         func body(content: Content) -> some View {
-            content.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+            content.tracking(VeyrandiTypography.tracking(.summary, scale: scale, locale: locale))
                 .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }

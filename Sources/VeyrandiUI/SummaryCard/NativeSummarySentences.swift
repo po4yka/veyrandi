@@ -22,8 +22,9 @@
 
     private func day(_ date: FinancialDate, locale: Locale, ends: Bool = false) -> String {
         guard let shown = NativeFinancialDay.display(date) else { return "" }
-        let short = shown.formatted(.dateTime.day().month().locale(locale))
-        let text = ends && short.hasSuffix(".") ? shown.formatted(.dateTime.day().month(.wide).locale(locale)) : short
+        let short = shown.formatted(.dateTime.day().month().shown(in: locale))
+        let text =
+            ends && short.hasSuffix(".") ? shown.formatted(.dateTime.day().month(.wide).shown(in: locale)) : short
         return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 

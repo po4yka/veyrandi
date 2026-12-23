@@ -169,8 +169,8 @@
             let end = NativeFinancialDay.display(range.end)
             if let start, let end {
                 Text(
-                    verbatim: start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
-                        + end.formatted(.dateTime.locale(locale).year().month().day())
+                    verbatim: start.formatted(.dateTime.shown(in: locale).year().month().day()) + " – "
+                        + end.formatted(.dateTime.shown(in: locale).year().month().day())
                 ).foregroundStyle(Color.primary)
                     .accessibilityIdentifier("native.budget.period")
             }

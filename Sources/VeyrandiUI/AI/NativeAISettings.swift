@@ -215,7 +215,7 @@
                         Label {
                             Text.shell("Model provider")
                         } icon: {
-                            Image(systemName: "arrow.turn.down.right")
+                            Image(systemName: "arrow.turn.down.right").flipsForRightToLeftLayoutDirection(true)
                         }
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
