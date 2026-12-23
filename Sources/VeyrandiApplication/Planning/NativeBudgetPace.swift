@@ -278,6 +278,15 @@ extension NativeBudgetPace {
         return try BudgetEngine.dailySpending(input, period: period, context: context, current: read.basis)
     }
 
+    static func countedComponents(
+        plan: BudgetPlan, period: BudgetPeriod, read: FinancialEngineRead, today: FinancialDate,
+        rates: [ExchangeRateBasis]
+    ) throws -> Set<EntityID<EventComponent>> {
+        let (input, context) = try engine(plan: plan, read: read, today: today, rates: rates)
+        let slices = try BudgetEngine.dailySlices(input, period: period, context: context, current: read.basis)
+        return Set((slices.value ?? []).map(\.component.id))
+    }
+
     static func lifeParts(
         plan: BudgetPlan, period: BudgetPeriod,
         at source: (read: FinancialEngineRead, today: FinancialDate, rates: [ExchangeRateBasis]),

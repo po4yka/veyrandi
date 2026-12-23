@@ -20,7 +20,7 @@ This capability defines the surface layers of a screen on iPhone and iPad: the n
 
 ### Requirement: Opaque content surface
 
-A content card and a list section SHALL have the opaque card color, with the edge line of the design system. The surface SHALL NOT show the light through it, SHALL NOT have a color wash of its subject, SHALL have no shadow, and SHALL NOT contain a second card surface.
+A content card and a list section SHALL have the opaque card color, with the edge line of the design system. The surface SHALL NOT show the light through it, SHALL NOT have a color wash of its subject, SHALL have no shadow, and SHALL NOT contain a second card surface. The card of the entry form MAY have a lighter edge line in light appearance, because its sheet has no other card. Increase Contrast SHALL keep the plain edge there.
 
 #### Scenario: Card below the hero light
 

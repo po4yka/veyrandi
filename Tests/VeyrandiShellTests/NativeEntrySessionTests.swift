@@ -102,7 +102,8 @@ actor EntryTestDraftStore: NativeEntryDraftStore {
     }
     func remove(id: UUID, spaceID: SpaceID) throws {
         guard !failing else { throw EntryTestFailure.storage }
-        guard values[id]?.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
+        guard let value = values[id] else { return }
+        guard value.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         values.removeValue(forKey: id)
     }
 }
@@ -764,7 +765,7 @@ actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     }
 }
 
-private actor EntryReadFailureStore: NativeEntryDraftStore {
+actor EntryReadFailureStore: NativeEntryDraftStore {
     let base: EntryTestDraftStore
     private var readsFail = false
     init(base: EntryTestDraftStore) { self.base = base }

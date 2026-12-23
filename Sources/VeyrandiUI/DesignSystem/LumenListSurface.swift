@@ -19,11 +19,16 @@
         var joinsBelow: Bool { self == .middle || self == .first }
     }
 
+    extension EnvironmentValues {
+        @Entry var lumenQuietRowEdge = false
+    }
+
     private struct LumenRowSurface: View {
         let place: LumenRowPlace
         let radius: CGFloat
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.lumenQuietRowEdge) private var quiet
 
         private static let overlap: CGFloat = 48
 
@@ -35,7 +40,7 @@
                 if contrast == .increased {
                     shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
                 } else {
-                    let top = Color.primary.opacity(place.joinsAbove ? 0.05 : (light ? 0.10 : 0.20))
+                    let top = Color.primary.opacity(place.joinsAbove ? 0.05 : (light ? (quiet ? 0.05 : 0.10) : 0.20))
                     shape.strokeBorder(
                         LinearGradient(
                             colors: [top, Color.primary.opacity(0.05)], startPoint: .top, endPoint: .bottom),

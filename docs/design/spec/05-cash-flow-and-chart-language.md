@@ -306,8 +306,8 @@ records and indicate missing or stale valuation/rate inputs.
   week start of the book. A past day with no item has no tile fill and no action. Its number
   keeps the secondary ink. Show a day total only for multiple payments, also in the
   month grid list.
-- **Proposal (2026-12-22, to be confirmed by the owner):** the payments below the
-  week, on the Upcoming page, and in the Planned month are one card. The day number and the
+- **Owner decision (2026-12-23):** the payments below the week, on the
+  Upcoming page, and in the Planned month are one card. The day number and the
   short weekday are at the leading edge, and the payments of the day are beside them.
   A day with no payment takes no space. This replaces the card per day, and the date
   below the amount on the Upcoming page. The collapse of the decision below stays.
