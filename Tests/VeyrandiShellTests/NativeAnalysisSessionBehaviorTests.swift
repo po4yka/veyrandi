@@ -469,7 +469,7 @@ private actor AnalysisBehaviorModel: NativeAnalysisModel {
         continuation?.resume()
         continuation = nil
     }
-    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
         readinessCalls += 1
         if pauseReadiness {
             pauseReadiness = false

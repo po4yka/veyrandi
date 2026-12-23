@@ -14,7 +14,7 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var locale
-        @State private var chosenLanguage: NativeAnalysisLanguage?
+        @State private var chosenLanguage: AppLanguage?
         @State var draft = ""
         @State var sentQuestion = ""
         @State var period = NativeSpendingPeriodChoice.month
@@ -34,11 +34,11 @@
         @FocusState var composing: Bool
         @Environment(\.nativeRecordUndoBannerHeight) private var undoHeight
 
-        var language: NativeAnalysisLanguage {
-            chosenLanguage ?? session?.language ?? (locale.language.languageCode == .russian ? .russian : .english)
+        var language: AppLanguage {
+            chosenLanguage ?? session?.language ?? AppLanguage(matching: locale)
         }
 
-        private var languageChoice: Binding<NativeAnalysisLanguage> {
+        private var languageChoice: Binding<AppLanguage> {
             Binding(get: { language }, set: { chosenLanguage = $0 })
         }
 

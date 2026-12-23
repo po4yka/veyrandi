@@ -415,7 +415,7 @@
     },
     "ios-localization": {
       "files_sha256": {
-        "SKILL.md": "a0a2fee3430fc22f6fcaea5c86fbbd98a7ef74739378d681d36d68a50cc7ee9b",
+        "SKILL.md": "48df88da3570b9e06ed3776bf68198220e42532cd58b4e04a3d318ec6a863e35",
         "references/catalog-format.md": "67de25bafaadc6c14b683d64e70605d49ab6f990c3b2be0bd63737a56e745300",
         "references/new-language.md": "f737971d252b962aa22c020bba379fec3d58d5a4ff3b226cc7f501d8926040ac",
         "references/review-and-testing.md": "1c8f1c62d34d8366a18412494c89e789f0449129b88ffd7242eafddf1df050e0"
@@ -425,7 +425,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "1a3d3b4331c4312fff0a001cb722b8f01a3d234e6cfd6edbad1ec3dfa320ea70"
+      "tree_sha256": "44fdfbb6acabb340023df28fe777d664a82b36ca5d6e679e61eeda5c257bf30c"
     },
     "ios-mapkit": {
       "files_sha256": {

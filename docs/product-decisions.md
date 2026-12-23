@@ -49,7 +49,7 @@ funding, authority, or retention in a screen or adapter.
 | Deficits | Negative balances allowed; handle and explain them separately |
 | Corrections | Detailed history and correction reasons are optional |
 | Deletion | Recoverable trash for 30 days |
-| Languages and devices | EN and RU; iPhone and iPad in the first release |
+| Languages and devices | The twelve interface languages of [F-083](features/experience/f-083-locale-calendar-currency.md); iPhone and iPad in the first release |
 | Markets | EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections only; no application backend |
 | Sync protection | End-to-end encryption of financial contents is mandatory |
@@ -132,8 +132,8 @@ or adapter to exist in the first implementation slice.
 ## Experience defaults
 
 Use the five destinations and personal per-space dashboard in DESIGN.md. Preserve
-native accessible controls and user names across language changes. Support EN and
-RU completely before a language-support claim. Use locale-aware entry with
+native accessible controls and user names across language changes. Support each
+language completely before a language-support claim. Use locale-aware entry with
 unambiguous currency codes; never infer currency from language or country alone.
 The device timezone is captured at creation. Travel or a locale change does not
 rewrite financial dates or recurrence ownership. Calendars expose a week-start

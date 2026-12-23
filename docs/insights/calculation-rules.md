@@ -1,6 +1,6 @@
 # Financial fact calculation rules
 
-The [product baseline](../product-decisions.md) selects EN/RU, EU/US/Russia/Georgia
+The [product baseline](../product-decisions.md) selects the languages of F-083, EU/US/Russia/Georgia
 as target markets, protected local fact/profile snapshots and direct bounded
 retrieval without an application backend. The target markets do not prove source
 coverage. Source-specific terms, transformations, cadence and retention require

@@ -1,9 +1,9 @@
 public import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
 public struct NativeConversationInput: Hashable, Sendable {
     public let question: String
-    public let language: NativeAnalysisLanguage
+    public let language: AppLanguage
     public let context: NativeConversationContext
     public let values: [NativeConversationValue]
     public let window: NativeSpendingWindow
