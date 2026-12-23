@@ -30,7 +30,8 @@ You run Veyrandi iOS tests and report the result. You do not edit files.
    `xcrun xcresulttool get test-results tests --path <xcresult>` when the
    summary does not name the failed tests.
 
-Return at most 40 lines:
+Return what the caller needs to act on the result, without raw `xcodebuild` or
+`xcresult` output:
 
 - Lane, filters or `--full`, Simulator name and runtime, exit status, and the
   `.xcresult` path.
