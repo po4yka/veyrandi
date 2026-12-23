@@ -6,14 +6,13 @@
 
     enum NativeAnalyticsText {
         static func name(
-            of scope: NativeAnalyticsScope, month name: (NativeStoryMonth) -> String, locale: Locale
+            of scope: NativeAnalyticsScope, month title: (NativeStoryMonth) -> String, locale: Locale
         ) -> String {
             guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
             switch scope.range {
             case .week: return OverviewPresentation.period(scope.period, locale: locale)
             case .month:
-                let month = NativeStoryMonth(containing: scope.period.start)
-                return "\(name(month)) \(month.year)"
+                return title(NativeStoryMonth(containing: scope.period.start))
             case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
             }
         }

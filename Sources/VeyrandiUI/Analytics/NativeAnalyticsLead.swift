@@ -300,8 +300,9 @@
 
         private func items(for scopes: [NativeAnalyticsScope]) -> [RootPeriodItem] {
             let monthName = RootMonthRow.names(in: locale)
+            let monthTitle = RootMonthRow.titles(in: locale)
             return scopes.enumerated().map { offset, scope in
-                let full = NativeAnalyticsText.name(of: scope, month: monthName, locale: locale)
+                let full = NativeAnalyticsText.name(of: scope, month: monthTitle, locale: locale)
                 guard scope.range == .month else {
                     return RootPeriodItem(id: offset, name: full, selectedCaption: "", spokenLabel: full)
                 }

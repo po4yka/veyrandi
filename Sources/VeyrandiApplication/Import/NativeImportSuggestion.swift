@@ -12,11 +12,12 @@ extension NativeImportSettings {
         let dates = columns[.date].map(table.column) ?? []
         let amounts = columns[.amount].map(table.column) ?? []
         let fitting = hints.dateFormat == nil ? NativeImportValues.dateFormats(for: dates) : []
+        let spending = isSpending(columns[.amount], amounts: amounts)
         var settings = Self(
             sheet: index, columns: columns,
             dateFormat: hints.dateFormat ?? fitting.first ?? "yyyy-MM-dd",
             decimalSeparator: hints.decimalSeparator ?? NativeImportValues.decimalSeparator(for: amounts),
-            expenseSign: hints.expenseSign ?? .negative, target: target)
+            expenseSign: hints.expenseSign ?? (spending ? .positive : .negative), target: target)
         let readings = fitting.map { format in
             let formatter = NativeImportValues.formatter(format)
             return dates.map { NativeImportValues.date($0, formatter: formatter) }
@@ -24,6 +25,15 @@ extension NativeImportSettings {
         settings.ambiguousDateFormats = Set(readings).count > 1 ? fitting : []
         settings.encoding = file.table.encoding
         return settings
+    }
+
+    private static func isSpending(_ header: String?, amounts: [String]) -> Bool {
+        guard let header else { return false }
+        let key = NativeImportValues.key(header).replacing(#/\s*[(（][^)）]*[)）]\s*$/#, with: "")
+        guard NativeTableHeaders.spending.contains(key.trimmingCharacters(in: .whitespaces)) else { return false }
+        let values = amounts.map(NativeImportValues.plainAmount).filter { $0.contains(where: "123456789".contains) }
+        let negative = values.filter { $0.contains(where: "-−(".contains) }
+        return negative.count * 2 <= values.count
     }
 
     static func guessColumns(_ headers: [String]) -> [NativeImportTarget: String] {
