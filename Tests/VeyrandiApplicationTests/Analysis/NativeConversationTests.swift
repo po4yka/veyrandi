@@ -152,6 +152,10 @@ struct NativeConversationTests {
         "It rose in 1999.", "It rose on November 45.", "There were 2026 charges.",
         "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
         "There was a 2026 charge.",
+        "식비로 50을 썼어요.", "오십달러를 썼어요.", "오천 엔이에요.", "식비오천원이에요.", "삼만오천여 원이에요.",
+        "커피에 12 월요일에 썼어요.",
+        "커피에 3 주로 썼어요.", "식비로 오만 썼어요.", "9월 30 일반 지출이에요.", "7만 원을 썼어요.", "오천 원이에요.", "수백만 원이에요.", "70달러였어요.",
+        "1500건이 있었어요.", "두 건이 있었어요.", "900일 걸렸어요.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
@@ -177,6 +181,8 @@ struct NativeConversationTests {
         "1 of 2 categories rose in 24 hours.", "Было 2 платежа и 1 покупка.",
         "Spending rose in 2026.", "Рост в сентябре 2026 года.", "It rose on September 1.",
         "It rose on September 1, 2026.", "Рост в течение 3-х дней с 1-го сентября.", "Рост в сентябре 2026.",
+        "3일 동안 2개 카테고리에서 지출이 늘었어요.", "2026-10-01부터 늘었어요.", "9월 1일에 늘었어요.",
+        "2026년 9월에 늘었어요.", "12월23일부터 2건이 있었어요.", "회원 지원 병원 사원", "식비가 두 번째로 커요.", "1주일 동안 2건이었습니다.",
     ])
     func countsAndPeriodsInDigitsPass(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }

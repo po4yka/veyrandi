@@ -17,7 +17,7 @@ struct NativeConversationAmountCheck {
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
         "доллар",
     ]
-    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
+    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин", "달러", "유로", "위안", "파운드"]
     private static let numberWords: Set<String> = [
         "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
         "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
@@ -157,6 +157,7 @@ struct NativeConversationAmountCheck {
 
     private func containsAmount(_ text: Substring) -> Bool {
         if text.contains("}") || containsUncountedNumber(text) { return true }
+        if NativeCaptureParser.matches(Self.koreanNumberWords, in: String(text)) { return true }
         if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
         return text.split(whereSeparator: { !$0.isLetter }).contains { word in
             let lower = word.lowercased()
@@ -167,13 +168,20 @@ struct NativeConversationAmountCheck {
         }
     }
 
+}
+
+extension NativeConversationAmountCheck {
     private func containsUncountedNumber(_ text: Substring) -> Bool {
-        let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
+        let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])/#, with: " ")
         var rest = Substring(plain)
         while let start = rest.firstIndex(where: \.isNumber) {
             let digits = rest[start...].prefix(while: \.isNumber)
             var tail = rest[digits.endIndex...]
-            if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
+            if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-",
+                !Self.startsHangul(tail.dropFirst())
+            {
+                tail = tail.dropFirst()
+            }
             var unit = tail.prefix(while: \.isLetter).lowercased()
             let afterUnit = tail.dropFirst(unit.count)
             if rest[digits.endIndex...].first == "-", Self.numberEndings.contains(unit), afterUnit.first == " " {
@@ -182,7 +190,10 @@ struct NativeConversationAmountCheck {
             }
             let before = plain[..<start]
             let joined = before.last?.isLetter == true
-            guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII), let count = Int(digits) else { return true }
+            guard !joined || (before.last == "월" && Self.isWord("일", unit)),
+                digits.count <= 4, digits.allSatisfy(\.isASCII),
+                let count = Int(digits)
+            else { return true }
             let kind = Self.kind(of: unit, count: count)
             let lead = String(
                 before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
@@ -191,24 +202,40 @@ struct NativeConversationAmountCheck {
             let dated = Self.yearLeads.contains(lead) || Self.months.contains(lead)
             let year =
                 digits.count == 4 && years.contains(count)
-                && (Self.yearWords.contains(unit) || (kind == nil && dated))
+                && (Self.yearWords.contains(unit) || unit.hasPrefix("년") || (kind == nil && dated))
             let previous = String(
                 before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
             )
             .lowercased()
-            let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
+            let day =
+                (1...31).contains(count)
+                && (Self.months.contains(unit) || Self.months.contains(previous)
+                    || (Self.isWord("일", unit) && previous.hasSuffix("월")))
+            let month = (1...12).contains(count) && Self.isWord("월", unit)
             let counted = kind.map { count <= limits[$0, default: 0] } ?? false
-            guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
+            guard year || month || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
                 return true
             }
             rest = tail
         }
         return false
     }
-
 }
 
 extension NativeConversationAmountCheck {
+    private static let koreanNumberWords =
+        #"(?:(?:[일이삼사오육칠팔구수몇]+[십백천만억조]|[십백천만억조]{2})[일이삼사오육칠팔구십백천만억조]*|"#
+        + #"(?<!\p{sc=Hangul})[수몇]?[일이삼사오육칠팔구]*[십백천만억조])여?[\s\u00A0]?"#
+        + #"(?:원(?!래|인)|달러|유로|엔|위안|루블|라리|센트|파운드)|"#
+        + #"(?<!\p{sc=Hangul})[이삼사오육칠팔구수몇][십백천만억]+(?= ?(?:썼|지출|들었|나갔))|"#
+        + #"(?<!\p{sc=Hangul})(?:두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무) ?(?:건|개|번|달|주|배|곳|시간|카테고리)"#
+        + #"(?=(?:간|이나|이|가|을|를|은|는|의|에|도|만|로|와|과)?(?!\p{sc=Hangul}))"#
+    private static let koreanUnits: [(String, Counted)] = [
+        ("개월", .month), ("시간", .hour), ("주일", .week), ("달", .month), ("일", .day), ("주", .week),
+        ("년", .year), ("건", .record),
+        ("개", .record), ("번", .record), ("회", .record), ("곳", .record),
+    ]
+
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
         guard unit == "of" || unit == "из" else { return false }
         let tail = rest.drop(while: { $0 == " " })
@@ -219,9 +246,27 @@ extension NativeConversationAmountCheck {
         return whole <= limits[kind, default: 0]
     }
 
+    private static func startsHangul(_ text: Substring) -> Bool {
+        text.unicodeScalars.first.map { (0xAC00...0xD7A3).contains($0.value) } ?? false
+    }
+
+    private static func isWord(_ word: String, _ unit: String) -> Bool {
+        guard unit.hasPrefix(word) else { return false }
+        let ending = String(unit.dropFirst(word.count))
+        let particle = "^(?:\(NativeCaptureParser.koreanParticles))$"
+        return ending.isEmpty || NativeCaptureParser.matches(particle, in: ending)
+    }
+
     private static func kind(of unit: String, count: Int) -> Counted? {
         if let entry = units[unit] { return count == 1 ? entry.kind : nil }
         if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }
+        let korean = koreanUnits.first { word, _ in
+            guard unit.hasPrefix(word) else { return false }
+            let ending = String(unit.dropFirst(word.count))
+            let endings = "^(?:간|째|치)?(?:\(NativeCaptureParser.koreanParticles))?$"
+            return ending.isEmpty || NativeCaptureParser.matches(endings, in: ending)
+        }
+        if let korean { return korean.1 }
         guard countedForms.contains(unit) else { return nil }
         return countedStarts.first { unit.hasPrefix($0.0) }?.1 ?? .record
     }

@@ -94,20 +94,32 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "계좌 유형", "계좌 종류"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
+                "날짜", "일자", "거래일", "거래일자", "거래일시", "이용일", "이용일자", "승인일자",
+            ]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "금액", "출금액", "출금금액", "거래금액", "이용금액", "승인금액", "결제금액"]),
+        (.currency, ["currency", "ccy", "валюта", "통화"]),
+        (.account, ["account", "счет", "счёт", "konto", "계좌", "계좌명"]),
+        (.group, ["group", "category group", "группа", "그룹"]),
+        (.category, ["category", "категория", "kategorie", "카테고리", "분류"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент",
+                "거래처", "가맹점", "가맹점명", "이용처", "받는 곳",
+            ]
+        ),
+        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность", "반복", "주기"]),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "메모", "비고", "적요", "내용", "설명",
             ]
         ),
     ]

@@ -90,13 +90,16 @@ public enum NativeCaptureParser {
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
         let patterns: [(String, NativeCaptureRepeat)] = [
-            ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
+            (
+                "regularly|from time to time|every few weeks|регулярно|время от времени|정기적으로|가끔|때때로|"
+                    + "(?:\\d+|두|세|네) ?(?:주|달|개월|년|일)마다|\\d{1,2}월마다", .unclear
+            ),
             (
                 "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
-                    + "|в месяц", .monthly
+                    + "|в месяц|매달|매월|달마다|월마다|한 ?달에 한 ?번", .monthly
             ),
-            ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
-            ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
+            ("every week|each week|weekly|каждую неделю|еженедельно|매주|주마다", .weekly),
+            ("every year|each year|yearly|annually|ежегодно|каждый год|매년|해마다", .yearly),
         ]
         for (words, rule) in patterns {
             let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
@@ -113,7 +116,7 @@ public enum NativeCaptureParser {
 
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
-        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
+        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс|그리고)(?=\s)"#
         let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
@@ -177,20 +180,27 @@ public enum NativeCaptureParser {
         return .init(items: [item])
     }
 
+}
+
+extension NativeCaptureParser {
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
+            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#
+                + #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액)(?!\p{L})"#,
             in: line)
     }
 
     private static func isInvoice(_ text: String) -> Bool {
         matches(
-            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#,
+            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#
+                + #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액)(?!\p{L})"#,
             in: text)
     }
 
     static func balanceStart(in text: String) -> String.Index? {
-        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
+        let pattern =
+            #"(?<!\p{L})(balance|available|остаток|баланс|доступно|"#
+            + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?)(?!\p{L})"#
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(
                 in: text, range: NSRange(text.startIndex..., in: text))
@@ -201,7 +211,9 @@ public enum NativeCaptureParser {
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
+                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*|"#
+                + #"(?:월급|급여|수입|입금|환불|보너스|상여금)(?:이|은|는|을|를|도)?(?:됨|됐\p{L}*|되었\p{L}*|받\p{L}*|들어\p{L}*)?|"#
+                + #"용돈(?:을)? ?받\p{L}*)(?!\p{L})"#,
             in: text)
     }
 
@@ -212,13 +224,18 @@ public enum NativeCaptureParser {
             guard !key.isEmpty, let range = lowered.range(of: key) else { return false }
             let before = range.lowerBound == lowered.startIndex ? nil : lowered[lowered.index(before: range.lowerBound)]
             let after = range.upperBound == lowered.endIndex ? nil : lowered[range.upperBound]
-            return before?.isLetter != true && after?.isLetter != true
+            let ending = String(lowered[range.upperBound...].prefix { $0.isLetter })
+            guard before?.isLetter != true else { return false }
+            return after?.isLetter != true || key.count > 1 && matches("^(?:\(koreanParticles))$", in: ending)
         }
     }
-
 }
 
 extension NativeCaptureParser {
+    static let koreanParticles =
+        "이었습니다|이었어요|이었다|였어요|였다|이에요|예요|이요|이야|입니다|이랑|하고|이고|이며|인데|이나|밖에|짜리|어치|"
+        + "에는|에서|으로|부터|까지|동안|정도|은|는|이|가|을|를|의|에|로|도|만|씩|쯤|와|과|랑|요"
+
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -229,7 +246,10 @@ extension NativeCaptureParser {
         value += text[cursor...]
         let filler =
             #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
-            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
+            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около|"#
+            + #"썼어요?|썼다|썼습니다|샀어요?|샀다|샀습니다|냈어요?|냈다|냈습니다|"#
+            + #"(?:결제|지출)(?:했어요?|했다|했습니다)?|정도|쯤)(?!\p{L})"#
+            + #"|(?<=\p{sc=Hangul}{2})(?:에서|에|를|(?<!마|가|노)을)(?!\p{L})"#
         value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
             in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
