@@ -59,11 +59,11 @@
                     title: "Avoided cost", value: summary?.avoidedCost, identifier: "native.life.habit.cost",
                     estimated: true, time: avoidedTime(summary))
                 if let missing = summary?.slotsWithoutEstimate, missing > 0 {
-                    Text.shell("Without the usual cost, the avoided cost is unknown.")
+                    LumenWords("Without the usual cost, the avoided cost is unknown.")
                         .accessibilityIdentifier("native.life.habit.cost.gap")
                 }
             } footer: {
-                Text.shell("An estimate. No money moves and no goal is funded.")
+                LumenWords("An estimate. No money moves and no goal is funded.")
             }
         }
 
@@ -78,12 +78,12 @@
             })?.first?.text
         }
 
-        private func count(_ title: LocalizedStringKey, _ value: Int?, id: String) -> some View {
+        private func count(_ title: String.LocalizationValue, _ value: Int?, id: String) -> some View {
             LabeledContent {
                 Text(verbatim: value.map { $0.formatted(.number.locale(locale)) } ?? "\u{2014}").monospacedDigit()
                     .foregroundStyle(Lumen.secondaryInk)
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(id)
@@ -98,7 +98,7 @@
                         sheet = .slot(slot)
                     } label: {
                         LabeledContent {
-                            Text.shell(Self.title(habit.outcome(on: slot))).foregroundStyle(Lumen.secondaryInk)
+                            LumenWords(Self.title(habit.outcome(on: slot))).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text(verbatim: NativeLifeFormat.day(slot))
                         }
@@ -120,7 +120,7 @@
             }
         }
 
-        static func title(_ outcome: NativeHabitOutcome?) -> LocalizedStringKey {
+        static func title(_ outcome: NativeHabitOutcome?) -> String.LocalizationValue {
             switch outcome {
             case nil: "Not recorded"
             case .avoided: "Avoided"
@@ -175,7 +175,7 @@
                         }
                     }
                 } label: {
-                    Text.shell(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.habit.archive").nativeWriteControl()

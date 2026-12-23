@@ -139,6 +139,33 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Weekend budget with recorded spending", in: app)
     }
 
+    func testLargestRussianTextKeepsDatesAndItemNamesInsideTheCard() {
+        let app = launchShell(
+            ShellLaunch.russian + ShellLaunch.largestText
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        lifeTap(app.buttons["native.life.new.list"], in: app)
+        lifeType("Weekly shop", into: app.textFields["native.life.list.name"], in: app)
+        lifeTap(app.buttons["native.life.list.save"], in: app)
+        lifeTap(lifeRow("native.life.list.row.", containing: "Weekly shop", in: app), in: app)
+        lifeReveal(app.buttons["native.life.item.add"], in: app)
+        addItem("Электрочайник", price: "12490", in: app)
+        let item = lifeRow("native.life.item.", containing: "Электрочайник", in: app)
+        lifeReveal(item, in: app)
+        XCTAssertLessThan(item.frame.height, 260, "The name, the quantity, and the price take one line each.")
+        lifeRetain("Shopping item at the largest text size", in: app)
+        lifeBack(in: app)
+
+        lifeReveal(app.buttons["native.life.new.window"], in: app)
+        lifeTap(app.buttons["native.life.new.window"], in: app)
+        let date = app.datePickers.firstMatch.buttons.firstMatch
+        XCTAssertTrue(date.waitForExistence(timeout: shellTimeout))
+        let card = app.windows.firstMatch.frame.insetBy(dx: 16, dy: 0)
+        XCTAssertGreaterThanOrEqual(date.frame.minX, card.minX, "The date must start inside the card.")
+        XCTAssertLessThanOrEqual(date.frame.maxX, card.maxX, "The date must end inside the card.")
+        lifeRetain("Weekend dates at the largest text size", in: app)
+    }
+
     private func addItem(_ name: String, price: String?, in app: XCUIApplication) {
         lifeTap(app.buttons["native.life.item.add"], in: app)
         lifeType(name, into: app.textFields["native.life.item.name"], in: app)

@@ -22,7 +22,7 @@
         @State var busy = false
         @State var saved = false
         @State var unknown = false
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
         @State private var loaded = false
         @AccessibilityFocusState private var outcomeFocused: Bool
 
@@ -43,7 +43,7 @@
                         if let prepared { reviewRows(prepared) }
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                        LumenWords(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($outcomeFocused)
                             .accessibilityIdentifier("native.life.checkout.error")
                     }
@@ -217,7 +217,7 @@
             }
         }
 
-        static func message(_ failure: NativeShoppingCheckoutFlow.InputError) -> LocalizedStringKey {
+        static func message(_ failure: NativeShoppingCheckoutFlow.InputError) -> String.LocalizationValue {
             switch failure {
             case .alreadyRecorded: "This purchase is already recorded. Open its expense."
             case .futureDate: "A receipt cannot be in the future."

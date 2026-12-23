@@ -118,6 +118,45 @@ struct NativeOverviewSampleDatasetTests {
         #expect(repeated.read == editedRead)
         #expect(repeated.state == accepted)
     }
+
+    @Test(
+        "Each complete earlier month has income, usual expenses, and a month end that agrees with its records",
+        arguments: [
+            (
+                7, 31, "2025", "175", "11555.25",
+                ["754.3", "314.4", "244.5", "103", "239.46", "317.5", "51.84"]
+            ),
+            (
+                8, 31, "1989.78", "210.22", "11778.47",
+                ["748.2", "297.6", "209.2", "77.5", "580.94", "24.5", "51.84"]
+            ),
+        ])
+    func earlierMonthsAreComplete(
+        month: Int, lastDay: Int, spending: String, savings: String, assets: String, categories: [String]
+    ) async throws {
+        let scope = NativeOverviewScope(ownerID: .init(), spaceID: .init())
+        let sample = try NativeOverviewSampleDataset(scope: scope, deviceID: UUID())
+        let seeded = try await sample.seed(
+            repository: OverviewSampleRepository(scope: scope), overviewStore: OverviewSampleStore())
+        let end = try FinancialDate(year: 2026, month: month, day: lastDay)
+        let query = try NativeOverviewQuery(
+            period: .init(start: .init(year: 2026, month: month, day: 1), end: end), today: sample.referenceDate,
+            reportingCurrency: .eur, rates: sample.manualRates().map(\.basis),
+            valuationInstant: sample.referenceInstant, timeZone: .gmt)
+        let snapshot = try NativeOverviewProjection.calculate(read: seeded.read, query: query)
+        let report = try #require(snapshot.report.value)
+        #expect(report.totals.income.value == ExactRational(try ExactDecimal("2200")))
+        #expect(report.totals.netSpending.value == ExactRational(try ExactDecimal(spending)))
+        #expect(report.totals.savings.value == ExactRational(try ExactDecimal(savings)))
+        let names = ["Housing", "Groceries", "Eating out", "Transport", "Travel", "Health", "Subscriptions"]
+        let totals = try NativeOverviewProjection.categories(report: report, book: seeded.read.ledger)
+        for (name, amount) in zip(names, categories) {
+            let total = try #require(totals.first { $0.name == name })
+            #expect(total.amount.value == ExactRational(try ExactDecimal(amount)), "\(name)")
+        }
+        let saved = try #require(seeded.read.ledger.capital.snapshots.first { $0.date == end })
+        #expect(saved.assets == (try Money(assets, currency: .eur)))
+    }
 }
 
 actor OverviewSampleRepository: LedgerRepository {

@@ -188,28 +188,16 @@
                     pendingCaption
                 }
                 ForEach(agenda.groups) { group in
-                    VStack(spacing: 0) {
-                        if group.items.count > 1, let total = text.total(group) {
-                            Text(verbatim: text.shortDate(group.date) + " · " + total)
-                                .font(Font.allo(.footnote, weight: .medium)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk
-                                )
-                                .accessibilityAddTraits(.isHeader)
-                                .accessibilityLabel(
-                                    Text(verbatim: text.date(group.date) + ", " + (text.spokenTotal(group) ?? total))
-                                )
-                                .padding(.vertical, 8)
-                        }
-                        ForEach(group.items) { item in
-                            NativeUpcomingRow(
-                                item: item, today: today, text: text,
-                                showsDivider: item.id != group.items.first?.id
-                                    || (group.items.count == 1 && group.date != agenda.groups.first?.date)
-                            ) { open(item) }
-                        }
+                    NativePlannedDayRow(
+                        day: group, showsMonth: group.startsMonth(in: agenda.groups, after: today), today: today,
+                        text: text,
+                        identifier: "native.upcoming", focus: $focused, open: open
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12)
+                    .overlay(alignment: .top) {
+                        if group.date != agenda.groups.first?.date { Divider() }
                     }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityFocused($focused, equals: group.date)
                     .id(AgendaRow(date: group.date))
                 }
             }

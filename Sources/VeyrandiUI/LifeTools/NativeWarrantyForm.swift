@@ -17,7 +17,7 @@
         @State var conditions = ""
         @State private var remind = false
         @State var days = 30
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
 
         init(session: NativeLifeSession, item: NativeOwnedItem, now: Date) {
             self.session = session

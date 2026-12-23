@@ -51,6 +51,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case investment(root: RootDestination, spaceID: UUID, positionID: UUID)
     case noncash(root: RootDestination, spaceID: UUID, positionID: UUID)
     case portfolio(root: RootDestination, spaceID: UUID)
+    case capitalSnapshots(spaceID: UUID)
     case lifeTools(root: RootDestination, spaceID: UUID)
     case shoppingList(root: RootDestination, spaceID: UUID, listID: UUID)
     case weekendWindow(root: RootDestination, spaceID: UUID, windowID: UUID)
@@ -67,6 +68,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case .analytics: .analytics
         case .overview: .overview
         case .planningOverview, .upcoming: .planning
+        case .capitalSnapshots: .capital
         case let .accountUnit(root, _, _): root
         case let .transactionEvent(root, _, _): root
         case let .calendar(root, _): root

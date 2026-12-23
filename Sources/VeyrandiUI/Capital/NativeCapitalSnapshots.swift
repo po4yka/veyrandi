@@ -6,11 +6,10 @@
     import VeyrandiPresentation
 
     struct NativeCapitalSnapshots: View {
+        static let shortCount = 3
         let snapshot: NativeOverviewSnapshot?
         let failed: Bool
         @Environment(NativeLedgerSession.self) private var ledger
-
-        private var saved: [CapitalSnapshot] { Self.saved(in: ledger.book) }
 
         static func saved(in book: LedgerBook?) -> [CapitalSnapshot] {
             guard let book else { return [] }
@@ -28,10 +27,15 @@
         }
 
         var body: some View {
+            let saved = Self.saved(in: ledger.book)
             if !saved.isEmpty || failed {
                 Section {
-                    ForEach(saved, id: \.id) { value in
-                        NativeCapitalSnapshotRow(snapshot: value, stale: stale(value)).lumenRowID(value.id)
+                    NativeCapitalSnapshotRows(values: Array(saved.prefix(Self.shortCount)), snapshot: snapshot)
+                    if saved.count > Self.shortCount {
+                        NavigationLink(value: ShellRoute.capitalSnapshots(spaceID: ledger.spaceID.rawValue)) {
+                            Text.shell("Show all")
+                        }
+                        .accessibilityIdentifier("native.capital.snapshots.all")
                     }
                     if failed {
                         Text.shell("Changes were not saved").accessibilityIdentifier("native.capital.snapshot.failure")
@@ -40,6 +44,15 @@
                     Text.shell("Snapshots").foregroundStyle(Lumen.secondaryInk)
                 }
             }
+        }
+    }
+
+    struct NativeCapitalSnapshotRows: View {
+        let values: [CapitalSnapshot]
+        let snapshot: NativeOverviewSnapshot?
+
+        var body: some View {
+            ForEach(values, id: \.id) { NativeCapitalSnapshotRow(snapshot: $0, stale: stale($0)) }
         }
 
         private func stale(_ value: CapitalSnapshot) -> Bool {
