@@ -5,16 +5,16 @@
                 layers: [NativeArgentinaScene.massif, NativeArgentinaScene.glacier, NativeArgentinaScene.lake],
                 movingLayer: 0, traveller: NativeArgentinaScene.condor),
             "BO": NativeCountryScene(
-                layers: [NativeBoliviaScene.illimani, NativeBoliviaScene.island, NativeBoliviaScene.lake],
+                layers: [NativeBoliviaScene.cordillera, NativeBoliviaScene.island, NativeBoliviaScene.lake],
                 movingLayer: 2, traveller: NativeBoliviaScene.reedBoat),
             "BR": NativeCountryScene(
-                layers: [NativeBrazilScene.hills, NativeBrazilScene.sugarloaf, NativeBrazilScene.promenade],
-                movingLayer: 1, traveller: NativeBrazilScene.glider),
+                layers: [NativeBrazilScene.bay, NativeBrazilScene.sugarloaf, NativeBrazilScene.promenade],
+                movingLayer: 1, traveller: NativeBrazilScene.cableCar),
             "BZ": NativeCountryScene(
-                layers: [NativeBelizeScene.sea, NativeBelizeScene.caye, NativeBelizeScene.reef],
-                movingLayer: 1, traveller: NativeBelizeScene.sloop),
+                layers: [NativeBelizeScene.sea, NativeBelizeScene.hole, NativeBelizeScene.caye],
+                movingLayer: 2, traveller: NativeBelizeScene.sloop),
             "CA": NativeCountryScene(
-                layers: [NativeCanadaScene.cape, NativeCanadaScene.chateau, NativeCanadaScene.lowerTown],
+                layers: [NativeCanadaScene.chateau, NativeCanadaScene.cape, NativeCanadaScene.lowerTown],
                 movingLayer: 1, traveller: NativeCanadaScene.geese),
             "CL": NativeCountryScene(
                 layers: [NativeChileScene.andes, NativeChileScene.houses, NativeChileScene.harbor],
@@ -27,9 +27,9 @@
                 movingLayer: 1, traveller: NativeCostaRicaScene.morpho),
             "EC": NativeCountryScene(
                 layers: [NativeEcuadorScene.ocean, NativeEcuadorScene.pinnacle, NativeEcuadorScene.lava],
-                movingLayer: 2, traveller: NativeEcuadorScene.tortoise),
+                movingLayer: 1, traveller: NativeEcuadorScene.tortoise),
             "FK": NativeCountryScene(
-                layers: [NativeFalklandsScene.hills, NativeFalklandsScene.settlement, NativeFalklandsScene.shore],
+                layers: [NativeFalklandsScene.hills, NativeFalklandsScene.whalebone, NativeFalklandsScene.shore],
                 movingLayer: 2, traveller: NativeFalklandsScene.penguins),
             "GF": NativeCountryScene(
                 layers: [NativeGuianaScene.forest, NativeGuianaScene.kapok, NativeGuianaScene.river],
@@ -41,17 +41,17 @@
                 layers: [NativeGuyanaScene.trees, NativeGuyanaScene.market, NativeGuyanaScene.wharf],
                 movingLayer: 2, traveller: NativeGuyanaScene.riverTaxi),
             "HN": NativeCountryScene(
-                layers: [NativeHondurasScene.hills, NativeHondurasScene.acropolis, NativeHondurasScene.court],
-                movingLayer: 1, traveller: NativeHondurasScene.macaws),
+                layers: [NativeHondurasScene.forest, NativeHondurasScene.ballCourt, NativeHondurasScene.court],
+                movingLayer: 0, traveller: NativeHondurasScene.macaws),
             "MX": NativeCountryScene(
-                layers: [NativeMexicoScene.hill, NativeMexicoScene.pyramid, NativeMexicoScene.garden],
-                movingLayer: 1, traveller: NativeMexicoScene.balloon),
+                layers: [NativeMexicoScene.hill, NativeMexicoScene.pyramid, NativeMexicoScene.avenue],
+                movingLayer: 0, traveller: NativeMexicoScene.balloon),
             "NI": NativeCountryScene(
-                layers: [NativeNicaraguaScene.ometepe, NativeNicaraguaScene.village, NativeNicaraguaScene.lake],
-                movingLayer: 2, traveller: NativeNicaraguaScene.ferry),
+                layers: [NativeNicaraguaScene.mombacho, NativeNicaraguaScene.cathedral, NativeNicaraguaScene.front],
+                movingLayer: 0, traveller: NativeNicaraguaScene.carriage),
             "PA": NativeCountryScene(
-                layers: [NativePanamaScene.hills, NativePanamaScene.lock, NativePanamaScene.gates],
-                movingLayer: 2, traveller: NativePanamaScene.ship),
+                layers: [NativePanamaScene.hills, NativePanamaScene.controlHouse, NativePanamaScene.lock],
+                movingLayer: 1, traveller: NativePanamaScene.ship),
             "PE": NativeCountryScene(
                 layers: [NativePeruScene.peaks, NativePeruScene.citadel, NativePeruScene.terraces],
                 movingLayer: 2, traveller: NativePeruScene.llama),
@@ -59,10 +59,10 @@
                 layers: [NativeSaintPierreScene.hills, NativeSaintPierreScene.town, NativeSaintPierreScene.port],
                 movingLayer: 2, traveller: NativeSaintPierreScene.dory),
             "PY": NativeCountryScene(
-                layers: [NativeParaguayScene.plain, NativeParaguayScene.mission, NativeParaguayScene.lapacho],
-                movingLayer: 2, traveller: NativeParaguayScene.oxCart),
+                layers: [NativeParaguayScene.plain, NativeParaguayScene.mission, NativeParaguayScene.yard],
+                movingLayer: 1, traveller: NativeParaguayScene.oxCart),
             "SR": NativeCountryScene(
-                layers: [NativeSurinameScene.cathedral, NativeSurinameScene.houses, NativeSurinameScene.green],
+                layers: [NativeSurinameScene.green, NativeSurinameScene.cathedral, NativeSurinameScene.houses],
                 movingLayer: 1, traveller: NativeSurinameScene.ibises),
             "SV": NativeCountryScene(
                 layers: [NativeSalvadorScene.coast, NativeSalvadorScene.stack, NativeSalvadorScene.surf],
