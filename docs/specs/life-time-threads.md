@@ -2,6 +2,7 @@
 paths:
   - Sources/VeyrandiApplication/Life/NativeOwnedItemTime.swift
   - Sources/VeyrandiApplication/Planning/NativePromisedTime.swift
+  - Sources/VeyrandiUI/Analytics/NativeWorkDaysPage.swift
   - Sources/VeyrandiUI/Threads
 ---
 # life-time-threads Specification

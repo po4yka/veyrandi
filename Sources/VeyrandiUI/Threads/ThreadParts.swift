@@ -113,6 +113,7 @@
                 ForEach(shown.indices, id: \.self) { index in
                     let item = shown[index]
                     GeometryReader { proxy in
+                        let width = proxy.size.width
                         VStack(alignment: item.alignment, spacing: 0) {
                             if let value = item.value { Text(verbatim: value.shown).foregroundStyle(Color.primary) }
                             Text(verbatim: item.text)
@@ -123,8 +124,8 @@
                             Text(verbatim: [item.text, item.value?.spoken].compactMap(\.self).joined(separator: ", "))
                         )
                         .alignmentGuide(.leading) { label in
-                            let room = max(proxy.size.width - label.width, 0)
-                            return -min(max(proxy.size.width * item.place - label.width / 2, 0), room)
+                            let room = max(width - label.width, 0)
+                            return -min(max(width * item.place - label.width / 2, 0), room)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
