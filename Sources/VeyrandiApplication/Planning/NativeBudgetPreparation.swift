@@ -202,12 +202,12 @@ public enum NativeBudgetPreparation {
         _ input: NativeBudgetInput, read: FinancialEngineRead, at instant: Date
     ) throws -> [VeyrandiCore.Category] {
         let taken = Set(
-            read.ledger.catalog.categories.filter { $0.metadata.state.isActive }.map { $0.name.lowercased() })
+            read.ledger.catalog.categories.filter { $0.metadata.state.isActive }.map { $0.name.caseKey })
         var names: Set<String> = []
         return try input.envelopes.compactMap { envelope in
             guard let typed = envelope.newCategoryName else { return nil }
-            guard let name = DomainText.label(typed, maximumLength: 80), !taken.contains(name.lowercased()),
-                names.insert(name.lowercased()).inserted,
+            guard let name = DomainText.label(typed, maximumLength: 80), !taken.contains(name.caseKey),
+                names.insert(name.caseKey).inserted,
                 !read.ledger.catalog.categories.contains(where: { $0.id == envelope.categoryID })
             else { throw DomainValidationError.invalidValue("envelope category name") }
             return try .init(

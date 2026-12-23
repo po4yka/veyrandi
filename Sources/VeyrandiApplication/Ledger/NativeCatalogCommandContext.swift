@@ -49,7 +49,7 @@ struct NativeCatalogCommandContext {
         }
         guard
             !others.contains(where: {
-                $0.compare(name, options: [.caseInsensitive], locale: .init(identifier: "en_US_POSIX")) == .orderedSame
+                $0.caseKey == name.caseKey
             })
         else { throw DomainValidationError.conflict }
     }

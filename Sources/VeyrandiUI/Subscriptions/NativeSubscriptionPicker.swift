@@ -80,7 +80,7 @@
         private var trackedNames: Set<String> {
             Set(
                 (ledger.book?.planning.subscriptions ?? []).filter { $0.subscription.metadata.state.isActive }
-                    .map { $0.subscription.name.lowercased() })
+                    .map { $0.subscription.name.caseKey })
         }
 
         private func serviceRow(_ service: NativeSubscriptionService) -> some View {
@@ -88,7 +88,7 @@
                 choose(.service(service, name: Localizer(locale: locale)(String.LocalizationValue(service.name))))
             } label: {
                 LabeledContent {
-                    if trackedNames.contains(service.name.lowercased()) { Text.shell("Added") }
+                    if trackedNames.contains(service.name.caseKey) { Text.shell("Added") }
                 } label: {
                     Label {
                         VStack(alignment: .leading) {

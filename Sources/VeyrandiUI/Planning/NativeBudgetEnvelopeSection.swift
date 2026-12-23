@@ -105,7 +105,7 @@
 
         private var takenNames: Set<String> {
             let saved = ledger.book?.catalog.categories.filter { $0.metadata.state.isActive }.map(\.name) ?? []
-            return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.lowercased() })
+            return Set((saved + envelopes.compactMap(\.newCategoryName)).map { $0.caseKey })
         }
 
         private func name(_ category: EntityID<VeyrandiCore.Category>) -> String {
@@ -146,8 +146,8 @@
 
         private var typedName: String? {
             let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, name.count <= 80, !taken.contains(name.lowercased()),
-                !options.contains(where: { $0.name.lowercased() == name.lowercased() })
+            guard !name.isEmpty, name.count <= 80, !taken.contains(name.caseKey),
+                !options.contains(where: { $0.name.caseKey == name.caseKey })
             else { return nil }
             return name
         }

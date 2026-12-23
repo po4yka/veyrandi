@@ -94,20 +94,29 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "hesap turu"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum", "tarih",
+                "islem tarihi",
+            ]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "tutar", "miktar", "islem tutari"]),
+        (.currency, ["currency", "ccy", "валюта", "para birimi", "doviz"]),
+        (.account, ["account", "счет", "счёт", "konto", "hesap", "hesap adi"]),
+        (.group, ["group", "category group", "группа", "grup", "kategori grubu"]),
+        (.category, ["category", "категория", "kategorie", "kategori"]),
+        (
+            .payee,
+            ["payee", "merchant", "name", "counterparty", "получатель", "контрагент", "alici", "satici", "isyeri"]
+        ),
+        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность", "tekrar", "siklik"]),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "aciklama",
             ]
         ),
     ]

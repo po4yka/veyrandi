@@ -82,11 +82,11 @@ public enum NativePlanDiscovery {
         } catch {
             return []
         }
-        let query = fold(search.trimmingCharacters(in: .whitespacesAndNewlines), locale: locale)
+        let query = fold(search.trimmingCharacters(in: .whitespacesAndNewlines))
         return book.plans.filter { plan in
             view.contains(plan.kind) && filters.matches(plan)
                 && (query.isEmpty
-                    || [plan.name, plan.note ?? ""].contains { fold($0, locale: locale).contains(query) })
+                    || [plan.name, plan.note ?? ""].contains { fold($0).contains(query) })
         }
         .sorted { lhs, rhs in
             let cancelled = (lhs.status == .cancelled, rhs.status == .cancelled)
@@ -101,7 +101,7 @@ public enum NativePlanDiscovery {
         }
     }
 
-    static func fold(_ text: String, locale: Locale) -> String {
-        text.precomposedStringWithCompatibilityMapping.lowercased(with: locale)
+    private static func fold(_ text: String) -> String {
+        text.precomposedStringWithCompatibilityMapping.caseKey
     }
 }

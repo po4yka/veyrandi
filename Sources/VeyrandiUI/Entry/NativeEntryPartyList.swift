@@ -28,7 +28,7 @@
                 } else {
                     let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
                     if term.isEmpty { row(nil) }
-                    ForEach(parties.filter { term.isEmpty || $0.name.localizedStandardContains(term) }, id: \.id) {
+                    ForEach(parties.filter { term.isEmpty || $0.name.containsInSearch(term) }, id: \.id) {
                         row($0)
                     }
                     if writable {

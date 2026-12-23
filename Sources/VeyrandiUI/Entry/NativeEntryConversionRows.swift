@@ -96,7 +96,7 @@
             let common = [account.code] + ["EUR", "GEL", "RUB", "USD"].filter { $0 != account.code }
             let all = common + Currency.supportedCodes.filter { !common.contains($0) }
             let query = search.trimmingCharacters(in: .whitespaces)
-            return query.isEmpty ? all : all.filter { $0.localizedCaseInsensitiveContains(query) }
+            return query.isEmpty ? all : all.filter { $0.containsInSearch(query) }
         }
 
         var body: some View {

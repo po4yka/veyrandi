@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     struct NativeCountryCard: View {
@@ -130,7 +131,7 @@
 
         private var shown: [(code: String, name: String)] {
             let query = query.trimmingCharacters(in: .whitespaces)
-            return query.isEmpty ? countries : countries.filter { $0.name.localizedStandardContains(query) }
+            return query.isEmpty ? countries : countries.filter { $0.name.containsInSearch(query) }
         }
 
         var body: some View {

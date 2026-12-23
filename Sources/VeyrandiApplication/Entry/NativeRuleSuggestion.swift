@@ -63,9 +63,7 @@ public enum NativeRuleSuggestion: Hashable, Sendable {
         case .counterparty(let reference): draft.counterparty == reference
         case .purpose(let value): draft.purpose == value
         case .textContains(let text):
-            payee?.name.range(
-                of: text, options: [.caseInsensitive, .diacriticInsensitive], locale: .init(identifier: "en_US_POSIX"))
-                != nil
+            payee?.name.containsInSearch(text) == true
         }
     }
 

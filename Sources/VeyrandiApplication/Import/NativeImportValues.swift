@@ -116,6 +116,8 @@ public enum NativeImportValues {
 
     public static func key(_ text: String) -> String {
         plain(text).folding(
-            options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
+        )
+        .replacingOccurrences(of: "ı", with: "i")
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiCore
 import VeyrandiPresentation
 
 enum NativeTimeZoneName {
@@ -10,8 +11,8 @@ enum NativeTimeZoneName {
 
     static func matches(_ identifier: String, name: String, query: String) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces)
-        return query.isEmpty || name.localizedStandardContains(query)
-            || identifier.replacingOccurrences(of: "_", with: " ").localizedStandardContains(query)
+        return query.isEmpty || name.containsInSearch(query)
+            || identifier.replacingOccurrences(of: "_", with: " ").containsInSearch(query)
     }
 }
 

@@ -6,8 +6,8 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
-        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате|toplam|tutar|ödenecek):)"#
+        let before = #"(?:(?<![\p{L}\d.,:/*•%])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         let regex = regex(pattern)
         var result: [AmountMatch] = []
@@ -71,7 +71,9 @@ extension NativeCaptureParser {
         return decimal ? integer + "." + tail : integer
     }
 
-    private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
+    private static let symbols: [Character: String] = [
+        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY",
+    ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
 
@@ -99,6 +101,7 @@ extension NativeCaptureParser {
         let symbolIndex = text.index(before: cursor)
         if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
         let word = text[..<cursor].reversed().prefix { $0.isLetter }
+        if String(word.reversed()) == "TL" { return (text.index(cursor, offsetBy: -2), "TRY") }
         guard word.count == 3 else { return nil }
         let start = text.index(cursor, offsetBy: -3)
         let code = String(text[start..<cursor])
@@ -118,7 +121,7 @@ extension NativeCaptureParser {
         let word = text[cursor...].prefix { $0.isLetter }
         guard !word.isEmpty else { return nil }
         let code: String
-        if let known = currencyWord(word.lowercased()) {
+        if let known = currencyWord(word.caseKey, home: home) {
             code = known
         } else if word.count == 3, isCode(String(word), home: home) {
             code = String(word)
@@ -136,14 +139,15 @@ extension NativeCaptureParser {
         return currencySymbol ? unknownCurrencyCode : nil
     }
 
-    private static func currencyWord(_ word: String) -> String? {
+    private static func currencyWord(_ word: String, home: String?) -> String? {
         if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
-        if ["euro", "euros", "евро"].contains(word) { return "EUR" }
-        if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
+        if ["euro", "euros", "евро", "avro"].contains(word) { return "EUR" }
+        if ["dollar", "dollars", "доллар", "доллара", "долларов", "dolar"].contains(word) { return "USD" }
         if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
         if ["lari", "лари"].contains(word) { return "GEL" }
-        if ["pound", "pounds"].contains(word) { return "GBP" }
+        if ["pound", "pounds", "sterlin"].contains(word) { return "GBP" }
         if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
+        if word == "tl" || word == "lira" && home == "TRY" { return "TRY" }
         if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
         return nil
     }

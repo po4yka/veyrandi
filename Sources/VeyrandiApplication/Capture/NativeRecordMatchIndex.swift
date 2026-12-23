@@ -15,7 +15,7 @@ struct NativeRecordMatchIndex {
         let name: String
 
         init?(date: FinancialDate, amount: Money, isIncome: Bool, name: String) {
-            let key = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let key = name.trimmingCharacters(in: .whitespacesAndNewlines).caseKey
             guard !key.isEmpty else { return nil }
             self.date = date; self.amount = amount; self.isIncome = isIncome; self.name = key
         }
