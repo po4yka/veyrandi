@@ -56,7 +56,7 @@
                 Text.shell("Amounts are hidden")
             } else {
                 let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
-                let matches = categories.filter { term.isEmpty || $0.name.localizedStandardContains(term) }
+                let matches = categories.filter { term.isEmpty || $0.name.containsInSearch(term) }
                 if term.isEmpty { row(nil) }
                 if matches.isEmpty, !term.isEmpty { Text.shell("No matching categories") }
                 ForEach(matches.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }, id: \.id) {

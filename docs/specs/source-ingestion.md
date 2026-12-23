@@ -96,6 +96,14 @@ Shared capture SHALL preserve complete amount tokens and SHALL import each messa
 - **THEN** the app reads the amount with the original locale and formats the draft with the current locale
 - **AND** a failed parse or draft write leaves the request in the queue
 
+### Requirement: Traditional Chinese input
+
+The capture rules and the bank file import SHALL read Traditional Chinese text with no spaces between words, with full-width digits, with dates in 年月日 form or in Minguo years, with the amount words 元, 塊, 千, 萬 and 億 and, in capture, the marks NT$ and HK$, and with Chinese column, account type and repeat words. In a Taiwan or Hong Kong locale, "$" and 元 mean the currency of the locale.
+
+#### Scenario: A sentence with no spaces
+- **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
+- **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03
+
 ### Requirement: Document capture feedback
 
 Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.
@@ -114,6 +122,31 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **WHEN** the app finds no text in an image or a document
 - **THEN** the page gives the reason and a button that opens the entry form
 - **AND** the reason goes away when the person chooses another image
+
+### Requirement: Japanese capture text
+Capture from text, voice, receipts and documents SHALL read Japanese amounts with 円, ¥, full-width digits, 万 and 千, dates with 年月日 and 令和, and words beside an amount with no space. A number directly before another Japanese word SHALL be an amount only when a currency word, a particle or a payment verb follows it.
+
+#### Scenario: A yen amount in a sentence
+- **WHEN** a person enters "昨日ランチ800円"
+- **THEN** the draft holds 800 JPY with the date of the day before
+
+#### Scenario: A counter is not an amount
+- **WHEN** a person enters "りんご3つ500円"
+- **THEN** the draft holds 500 JPY
+
+### Requirement: A wrong amount is worse than no amount
+Capture SHALL refuse the whole of a number with multiplier characters that it does not understand completely. It SHALL NOT read a part of that number as an amount.
+
+#### Scenario: A compound number that is not read
+- **WHEN** a person enters "1万2百円" or "1亿2000万元"
+- **THEN** capture makes no draft with an amount
+
+### Requirement: Words of one language stay in that language
+The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+
+#### Scenario: An English letter is not a joining word
+- **WHEN** a person enters "vitamin e pills 5" in an English locale
+- **THEN** capture makes one draft
 
 ### Requirement: No statement row is lost in silence
 Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.

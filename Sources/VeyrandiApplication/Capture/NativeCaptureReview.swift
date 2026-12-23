@@ -33,10 +33,10 @@ public enum NativeCaptureReview {
         let used = NativeCaptureCategoryHistory(book: book)
         return result.items.map { item in
             var card = NativeCaptureCard(item: item)
-            let hint = item.categoryHint?.lowercased()
+            let hint = item.categoryHint?.caseKey
             let choices = categories(for: item.kind, in: book)
             let last = used.category(named: item.name, isIncome: item.kind == .income)
-            if let category = choices.first(where: { $0.name.lowercased() == hint })
+            if let category = choices.first(where: { $0.name.caseKey == hint })
                 ?? choices.first(where: { $0.id == last })
             {
                 card.category = .init(spaceID: book.spaceID, id: category.id)

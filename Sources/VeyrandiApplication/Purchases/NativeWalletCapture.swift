@@ -36,15 +36,15 @@ public struct NativeWalletCapture: Hashable, Sendable, Identifiable {
     public static func identity(amount: Money, merchant: String, card: String, at instant: Date) -> String {
         let minute = Int((instant.timeIntervalSince1970 / 60).rounded(.down))
         let parts: [String] = [
-            amount.currency.code, amount.amount.canonicalString, merchant.lowercased(), card.lowercased(),
+            amount.currency.code, amount.amount.canonicalString, merchant.caseKey, card.caseKey,
             String(minute),
         ]
         return parts.joined(separator: "|")
     }
 
     public func isRepeat(of other: Self) -> Bool {
-        amount == other.amount && merchant.lowercased() == other.merchant.lowercased()
-            && card.lowercased() == other.card.lowercased()
+        amount == other.amount && merchant.caseKey == other.merchant.caseKey
+            && card.caseKey == other.card.caseKey
             && abs(capturedAt.timeIntervalSince(other.capturedAt)) < 60
     }
 

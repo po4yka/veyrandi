@@ -18,8 +18,9 @@ public enum NativeDelimitedReader {
         guard first.count > 1, NativeTableHeaders.nameDate(first) || looksLikeTable(rows, width: first.count)
         else { throw NativeBankFileError.notATable }
         let width = headless ? rows.map(\.count).max() ?? first.count : first.count
-        let headers = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
-        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: rows)
+        let named = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
+        let (headers, signed) = NativeTableHeaders.signedByDirection(rows, headers: named)
+        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: signed)
         return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }
 
@@ -89,65 +90,5 @@ public enum NativeDelimitedReader {
             records.append(record)
         }
         return records
-    }
-}
-
-enum NativeTableHeaders {
-    static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета", "kontotyp", "kontoart"]),
-        (
-            .date,
-            [
-                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
-                "buchungstag", "buchungsdatum", "wertstellung", "valutadatum",
-            ]
-        ),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта", "wahrung"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа", "gruppe"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (
-            .payee,
-            [
-                "payee", "merchant", "name", "counterparty", "получатель", "контрагент", "empfanger", "beguenstigter",
-                "begunstigter", "zahlungsbeteiligter", "zahlungspflichtiger", "auftraggeber",
-            ]
-        ),
-        (
-            .repeat,
-            [
-                "repeat", "repeats", "frequency", "повтор", "периодичность", "wiederholung", "turnus",
-            ]
-        ),
-        (
-            .note,
-            [
-                "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание", "verwendungszweck", "buchungstext", "beschreibung", "notiz",
-            ]
-        ),
-    ]
-
-    static func nameDate(_ cells: [String]) -> Bool {
-        words.contains { target, words in
-            target == .date
-                && cells.contains { words.contains(NativeImportValues.key($0).trimmingCharacters(in: .whitespaces)) }
-        }
-    }
-
-    static func names(_ cells: [String]) -> [String] {
-        var seen: Set<String> = []
-        return cells.enumerated().map { index, cell in
-            let base = cell.trimmingCharacters(in: .whitespacesAndNewlines)
-            var name = base.isEmpty ? "Column \(index + 1)" : base
-            var suffix = 2
-            while seen.contains(name) {
-                name = "\(base.isEmpty ? "Column \(index + 1)" : base) \(suffix)"
-                suffix += 1
-            }
-            seen.insert(name)
-            return name
-        }
     }
 }

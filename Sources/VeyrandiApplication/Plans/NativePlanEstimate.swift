@@ -119,7 +119,7 @@ public enum NativePlanTemplates {
         guard let name = DomainText.label(name, maximumLength: 80) else {
             throw DomainValidationError.invalidValue("template name")
         }
-        guard !book.planTemplates.contains(where: { $0.name.lowercased() == name.lowercased() }) else {
+        guard !book.planTemplates.contains(where: { $0.name.caseKey == name.caseKey }) else {
             throw Failure.nameTaken
         }
         book.planTemplates.append(

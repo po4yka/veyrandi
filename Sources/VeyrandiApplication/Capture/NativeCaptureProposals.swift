@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiCore
 
 public struct NativeCaptureProposal: Hashable, Sendable, Decodable {
     public let quote: String
@@ -34,7 +35,7 @@ public enum NativeCaptureProposals {
     ) -> NativeCaptureResult {
         var result = baseline
         let document = (input.source == .receipt || input.source == .document) && baseline.items.count == 1
-        let valid = proposals.filter { !$0.quote.isEmpty && input.text.localizedStandardContains($0.quote) }
+        let valid = proposals.filter { !$0.quote.isEmpty && input.text.containsInSearch($0.quote) }
         for index in result.items.indices {
             let item = result.items[index]
             let others = baseline.items.filter { $0.id != item.id }.map(\.quote)
@@ -43,19 +44,19 @@ public enum NativeCaptureProposals {
                 ? valid.first
                 : valid.first { proposal in
                     let overlaps =
-                        proposal.quote.localizedStandardContains(item.quote)
-                        || item.quote.localizedStandardContains(proposal.quote)
-                    return overlaps && !others.contains { proposal.quote.localizedStandardContains($0) }
+                        proposal.quote.containsInSearch(item.quote)
+                        || item.quote.containsInSearch(proposal.quote)
+                    return overlaps && !others.contains { proposal.quote.containsInSearch($0) }
                 }
             guard let proposal else { continue }
             let scope = document ? input.text : item.quote
             let name = proposal.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !name.isEmpty, !name.contains(where: \.isNumber), scope.localizedStandardContains(name) {
+            if !name.isEmpty, !name.contains(where: \.isNumber), scope.containsInSearch(name) {
                 result.items[index].name = name
             }
             if !document, proposal.isIncome { result.items[index].kind = .income }
             if let category = input.categoryNames.first(where: {
-                $0.compare(proposal.category, options: .caseInsensitive) == .orderedSame
+                $0.caseKey == proposal.category.caseKey
             }) {
                 result.items[index].categoryHint = category
             }

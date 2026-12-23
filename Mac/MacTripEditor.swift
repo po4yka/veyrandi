@@ -91,7 +91,7 @@ struct MacTripEditor: View {
         let choices = book.events.filter {
             $0.metadata.state.hasFinancialEffect
                 && (!assigned.contains($0.id.rawValue) || links.contains($0.id.rawValue))
-                && (search.isEmpty || NativeSourceRecords.title(of: $0, in: book).localizedStandardContains(search))
+                && (search.isEmpty || NativeSourceRecords.title(of: $0, in: book).containsInSearch(search))
         }.sorted { $0.dates.financialDate > $1.dates.financialDate }
         return VStack {
             TextField("Search", text: $search)

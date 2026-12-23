@@ -46,7 +46,7 @@
         private var places: [Place] { ledger.book?.catalog.places.filter(\.metadata.state.isActive) ?? [] }
         private var query: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
         private var matches: [Place] {
-            places.filter { "\($0.name) \($0.address ?? "")".localizedStandardContains(query) }
+            places.filter { "\($0.name) \($0.address ?? "")".containsInSearch(query) }
         }
 
         var body: some View {

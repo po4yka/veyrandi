@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     struct NativeAIModelPicker: View {
@@ -13,7 +14,7 @@
             let all = catalog?.models ?? []
             guard !query.isEmpty else { return all }
             return all.filter {
-                $0.id.localizedCaseInsensitiveContains(query) || $0.displayName.localizedCaseInsensitiveContains(query)
+                $0.id.containsInSearch(query) || $0.displayName.containsInSearch(query)
             }
         }
 

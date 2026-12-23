@@ -24,7 +24,8 @@ extension NativeImportEvaluation {
             issues.append(.amount)
         }
         if let signed, signed.isZero { issues.append(.amount) }
-        let code = cell(.currency, index).uppercased()
+        let written = cell(.currency, index).uppercased()
+        let code = written == "TL" || written == "₺" ? "TRY" : written
         let currency = code.isEmpty ? nil : Currency(isoCode: code)
         if !code.isEmpty, currency == nil { issues.append(.currency) }
         let account = cell(.account, index)
@@ -103,7 +104,7 @@ extension NativeImportEvaluation {
         let income = isIncome(draft)
         let purpose: ComponentPurpose = file.lines[draft.id]?.isRefund == true ? .refund : income ? .income : .expense
         let resolved = account(draft, plans: plans)
-        if let issue = resolved.issue { issues.append(issue) }
+        if let issue = resolved.issue ?? markIssue(draft.index, currency: resolved.currency) { issues.append(issue) }
         let transfer = transfer(draft, from: resolved, plans: plans)
         if let issue = transfer.issue { issues.append(issue) }
         let other: NativeImportAccountRef? = if case .account(let ref)? = transfer.value { ref } else { nil }
@@ -138,6 +139,11 @@ extension NativeImportEvaluation {
             category: category.ref,
             counterparty: counterparty.map { .init(spaceID: book.spaceID, id: $0.id) }, note: note,
             repeatNotRecognized: repeatNotRecognized(draft.index))
+    }
+
+    private func markIssue(_ index: Int, currency: Currency?) -> NativeImportIssue? {
+        guard let currency, !NativeImportValues.marksFit(cell(.amount, index), currency: currency) else { return nil }
+        return .currency
     }
 
     private func nameMatch(

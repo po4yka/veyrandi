@@ -72,7 +72,7 @@ public struct NativeAutomationCatalog: Hashable, Sendable, Codable {
         let matches = items.filter { item in
             guard item.kind == filter.kind else { return false }
             if item.kind == .due, let date = item.date, date < today ?? day { return false }
-            if let text = filter.text, !text.isEmpty, !item.name.localizedCaseInsensitiveContains(text) {
+            if let text = filter.text, !text.isEmpty, !item.name.containsInSearch(text) {
                 return false
             }
             if filter.from != nil || filter.through != nil {

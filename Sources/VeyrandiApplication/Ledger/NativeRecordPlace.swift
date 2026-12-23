@@ -91,7 +91,7 @@ public enum NativeRecordPlace {
             return places.first { $0.name == name && $0.location == result.location }.map(reference)
         }
         if let current, places.contains(where: { $0.id == current.id && $0.name == name }) { return current }
-        let same = places.filter { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }
+        let same = places.filter { $0.name.caseKey == name.caseKey }
         return same.count == 1 ? same.first.map(reference) : nil
     }
 }

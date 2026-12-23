@@ -20,6 +20,8 @@ struct NativeCaptureParserTests {
         ("rent 700 every month", NativeCaptureRepeat.monthly), ("rent 700/month", .monthly),
         ("аренда 700 каждый месяц", .monthly), ("gym 30 weekly", .weekly), ("уборка 30 еженедельно", .weekly),
         ("insurance 400 every year", .yearly), ("страховка 400 ежегодно", .yearly), ("rent 700 regularly", .unclear),
+        ("loyer 700 tous les mois", .monthly), ("ménage 30 chaque semaine", .weekly),
+        ("assurance 400 par an", .yearly),
         ("Miete 700 monatlich", .monthly), ("Putzen 30 jede Woche", .weekly), ("Versicherung 400 jährlich", .yearly),
     ])
     func repeatWordsBecomeARuleAndLeaveTheNameAndAmount(text: String, rule: NativeCaptureRepeat) throws {
