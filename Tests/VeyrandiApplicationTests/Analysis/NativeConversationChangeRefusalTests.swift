@@ -8,7 +8,7 @@ private actor ChangeModel: NativeAnalysisModel {
     init(change: @escaping @Sendable (NativeConversationInput) -> NativeConversationReply.Change) {
         self.change = change
     }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

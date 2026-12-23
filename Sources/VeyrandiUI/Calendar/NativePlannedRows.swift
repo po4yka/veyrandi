@@ -68,6 +68,7 @@
                         today: today,
                         text: text, focus: focus, open: open
                     )
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     .lumenRowID(group.date)
                 }
             }

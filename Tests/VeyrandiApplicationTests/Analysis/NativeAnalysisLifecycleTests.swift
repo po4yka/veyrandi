@@ -101,7 +101,7 @@ actor PausedAnalysisModel: NativeAnalysisModel {
     private(set) var calls = 0
     private var started: CheckedContinuation<Void, Never>?
     private var completion: CheckedContinuation<NativeAnalysisSelection, Never>?
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled delayed completion"))
     }
     func converse(_ input: NativeConversationInput) async -> NativeAnalysisSelection {

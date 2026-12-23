@@ -1,10 +1,11 @@
 import Foundation
 import FoundationModels
 public import VeyrandiApplication
+public import VeyrandiCore
 
 public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
     public init() {}
-    public func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    public func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         let model = SystemLanguageModel.default
         switch model.availability {
         case .available:

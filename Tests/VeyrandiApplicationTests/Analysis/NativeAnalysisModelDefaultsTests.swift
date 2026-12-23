@@ -1,8 +1,9 @@
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 private struct MinimalAnalysisModel: NativeAnalysisModel {
-    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness { .unavailable(.disabled) }
+    func readiness(language: AppLanguage) async -> NativeAnalysisReadiness { .unavailable(.disabled) }
 
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.disabled

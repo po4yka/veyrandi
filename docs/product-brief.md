@@ -63,7 +63,7 @@ market-data dependency, bank connection, AI SDK, credentials, or cloud service.
 
 The [product decision baseline](product-decisions.md) records the owner answers
 and selected defaults for the complete catalog. The first release targets iPhone
-and iPad, with EN and RU interfaces and EU, US, Russia and Georgia as target
+and iPad, with the interface languages of F-083 and EU, US, Russia and Georgia as target
 markets. Markets do not establish live provider or statistical coverage.
 
 The first local stage covers accounts, editable opening balances, manual

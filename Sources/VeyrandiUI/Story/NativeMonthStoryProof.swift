@@ -109,8 +109,9 @@
 
         private var value: String {
             categories.compactMap { category in
-                guard let percent = category.compactPercent?.canonicalString else { return nil }
-                return "\(category.name ?? Localizer(locale: locale)("No category")) \(percent)%"
+                guard let value = category.compactPercent else { return nil }
+                let percent = OverviewPresentation.percentage(value, locale: locale, compact: true)
+                return "\(category.name ?? Localizer(locale: locale)("No category")) \(percent)"
             }
             .joined(separator: ", ")
         }
