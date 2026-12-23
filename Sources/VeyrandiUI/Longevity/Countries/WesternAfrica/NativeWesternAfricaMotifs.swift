@@ -112,19 +112,5 @@
             local.scaleBy(x: scale, y: scale)
             return local
         }
-
-        func westAfricaLegs(
-            _ color: Color, _ hips: [(Double, Double, Double)], width: Double, reach: Double, _ travel: Double
-        ) {
-            for (center, top, phase) in hips {
-                let foot = center + reach * sin(travel * 10 * .pi + phase)
-                westAfricaShape(
-                    color,
-                    [
-                        (center - width * 0.6, top), (center + width * 0.6, top), (foot + width * 0.42, 0),
-                        (foot - width * 0.42, 0),
-                    ])
-            }
-        }
     }
 #endif

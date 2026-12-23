@@ -3,85 +3,177 @@
 
     enum NativeGhanaScene {
         static let town: NativeCountryDrawing = { context, ink in
-            context.sun(CGPoint(x: 96, y: 58), radius: 15, ink)
-            context.westAfricaShape(ink.mid, [(52, 124), (76, 104), (220, 104), (220, 132)])
             context.westAfricaCurve(
-                ink.ridge, [(86, 136), (98, 108), (116, 98), (150, 95), (190, 93), (236, 92), (236, 138)])
-            for (left, top, width) in [(168.0, 70.0, 26.0), (197.0, 62.0, 26.0)] {
-                let frame = CGRect(x: left, y: top, width: width, height: 100 - top)
-                context.wall(frame, ink)
-                context.hip(frame, height: 8, ink.roof)
-                context.windows(
-                    CGRect(x: left + 1, y: top + 3, width: width - 2, height: 10), columns: 4, rows: 1, ink.deep)
-                context.westAfricaBox(ink.mid, left - 1, top + 14, width + 2, 1.6)
-                context.arches(
-                    CGRect(x: left + 1, y: top + 18, width: width - 2, height: 82 - top), count: 3, ink.ridge)
+                ink.westAfricaSandShade,
+                [(46, 133), (64, 118), (84, 108), (108, 102), (150, 98), (226, 94), (226, 133)])
+            for (left, top, width, height) in [(84.0, 84.0, 24.0, 28.0), (106, 74, 24, 36), (196, 62, 26, 44)] {
+                context.westAfricaBox(ink.westAfricaSand, left, top, width, height)
+                context.westAfricaBox(ink.westAfricaSandShade, left + width * 0.72, top, width * 0.28, height)
+                for row in 0..<Int(height / 13) {
+                    context.westAfricaBoxes(
+                        ink.ridge,
+                        (0..<3).map {
+                            .westAfrica(left + 2.6 + Double($0) * width * 0.31, top + 5 + Double(row) * 11, 3.4, 5.4)
+                        })
+                }
+                context.westAfricaShape(
+                    ink.roof,
+                    [
+                        (left - 2, top + 0.6), (left + 4, top - 7), (left + width - 4, top - 7),
+                        (left + width + 2, top + 0.6),
+                    ])
+                context.westAfricaShape(
+                    ink.westAfricaClayShade,
+                    [
+                        (left + width * 0.7, top + 0.6), (left + width * 0.66, top - 7), (left + width - 4, top - 7),
+                        (left + width + 2, top + 0.6),
+                    ])
             }
+            context.westAfricaPalm(78, base: 114, height: 50, lean: -5, ink)
+            context.westAfricaPalm(196, base: 100, height: 66, lean: 5, ink)
         }
 
         static let lighthouse: NativeCountryDrawing = { context, ink in
-            let foot = 100.0, top = 32.0, bands = 7
-            for band in 0..<bands {
-                let start = Double(band) / Double(bands), end = Double(band + 1) / Double(bands)
-                let high = top + (foot - top) * start, low = top + (foot - top) * end
-                let upper = 6.4 + 5 * start, lower = 6.4 + 5 * end
-                let red = band.isMultiple(of: 2)
-                context.westAfricaShape(
-                    red ? ink.roof : ink.pale,
-                    [(144 - upper, high), (144 + upper, high), (144 + lower, low), (144 - lower, low)])
-                context.westAfricaShape(
-                    red ? ink.westAfricaClayShade : ink.stone,
-                    [(144 + upper * 0.3, high), (144 + upper, high), (144 + lower, low), (144 + lower * 0.3, low)])
+            tower(context, ink)
+            context.westAfricaBox(ink.pale, 160, 76, 50, 36)
+            context.westAfricaBox(ink.stone, 200, 76, 20, 36)
+            for top in [80.4, 96] {
+                context.westAfricaBoxes(ink.deep, (0..<5).map { .westAfrica(164 + Double($0) * 7.4, top, 4, 8.4) })
+                context.westAfricaBoxes(ink.leaf, (0..<5).map { .westAfrica(164 + Double($0) * 7.4, top, 1.2, 8.4) })
+                context.westAfricaBoxes(ink.ground, [.westAfrica(203, top, 4, 8.4), .westAfrica(211, top, 4, 8.4)])
             }
-            for level in [47.0, 66.0, 86.0] { context.westAfricaBox(ink.deep, 141.6, level, 3, 5) }
-            context.westAfricaBox(ink.deep, 135, 29.6, 18, 2.8)
-            for post in 0..<6 { context.westAfricaBox(ink.deep, 135 + Double(post) * 3.44, 25.4, 0.8, 5) }
-            context.westAfricaBox(ink.deep, 135, 25, 18, 0.9)
-            context.westAfricaBox(ink.accent, 139.4, 19.6, 9.2, 10)
-            for bar in [139.0, 143.6, 148.2] { context.westAfricaBox(ink.deep, bar, 19.6, 0.9, 10) }
-            context.dome(144, base: 20, width: 12.6, height: 7.4, ink.roof)
-            context.westAfricaBox(ink.deep, 143.6, 8, 0.9, 6)
-            let cottage = CGRect(x: 112, y: 86, width: 21, height: 15)
-            context.wall(cottage, ink)
-            context.gable(cottage, height: 8, ink.roof)
-            context.windows(CGRect(x: 113, y: 89, width: 19, height: 8), columns: 3, rows: 1, ink.deep)
+            context.westAfricaBox(ink.slope, 158.6, 91, 61.4, 1.7)
+            context.westAfricaBox(ink.roof, 160, 108, 60, 7)
+            context.westAfricaShape(ink.roof, [(155, 77), (166, 64), (206, 64), (220, 74), (220, 77)])
+            context.westAfricaShape(ink.westAfricaClayShade, [(199, 77), (193, 64), (206, 64), (220, 74), (220, 77)])
+            context.westAfricaBoxes(
+                ink.westAfricaClay, [.westAfrica(166, 63.4, 40, 1.6), .westAfrica(160.6, 70.4, 36, 0.8)])
+            context.westAfricaBox(ink.pale, 104, 99, 30, 16)
+            context.westAfricaBox(ink.roof, 104, 111, 30, 4)
+            context.westAfricaBoxes(
+                ink.deep, [.westAfrica(108, 102, 4, 6), .westAfrica(116, 102, 5, 13), .westAfrica(125, 102, 4, 6)])
+            context.westAfricaShape(ink.roof, [(100, 100), (106, 91), (132, 91), (138, 100)])
+            context.westAfricaShape(ink.westAfricaClay, [(106, 91), (132, 91), (133, 92.6), (105, 92.6)])
+        }
+
+        private static func tower(_ context: GraphicsContext, _ ink: NativeCountryInk) {
+            func half(_ top: Double) -> Double { 7.6 + (top - 34) * 0.052 }
+            func section(_ top: Double, _ base: Double, _ light: Color, _ shade: Color) {
+                context.westAfricaShape(
+                    light,
+                    [
+                        (148 - half(top), top), (148 + half(top), top), (148 + half(base), base),
+                        (148 - half(base), base),
+                    ])
+                context.westAfricaShape(
+                    shade,
+                    [
+                        (148 + half(top) * 0.3, top), (148 + half(top), top), (148 + half(base), base),
+                        (148 + half(base) * 0.3, base),
+                    ])
+            }
+            section(34, 56, ink.pale, ink.stone)
+            section(56, 80, ink.roof, ink.westAfricaClayShade)
+            section(80, 106, ink.pale, ink.stone)
+            section(106, 116, ink.roof, ink.westAfricaClayShade)
+            context.westAfricaBoxes(
+                ink.slope,
+                [
+                    .westAfrica(148 - half(55), 55, half(55) * 2, 1.2),
+                    .westAfrica(148 - half(80), 79.6, half(80) * 2, 1.2),
+                ])
+            for (top, color) in [(41.0, ink.deep), (64, ink.ground), (86, ink.deep)] {
+                context.westAfricaBoxes(color, [.westAfrica(142.6, top, 3, 6.4), .westAfrica(151.4, top + 4, 2.6, 6)])
+            }
+            context.westAfricaLancets(ink.westAfricaThatchShade, [.westAfrica(143.4, 101, 7.4, 15)], pointed: false)
+            context.westAfricaShape(ink.roof, [(136.6, 31), (159.4, 31), (156, 36.6), (140, 36.6)])
+            context.westAfricaBoxes(
+                ink.roof,
+                (0..<8).map { .westAfrica(136.8 + Double($0) * 3.1, 25.4, 0.9, 6) } + [.westAfrica(136, 25, 24, 1.2)])
+            context.westAfricaBox(ink.haze, 142.4, 18, 11.2, 13)
+            context.westAfricaBox(ink.accent, 145.6, 20.4, 4.8, 8)
+            context.westAfricaBoxes(
+                ink.deep, [.westAfrica(142, 18, 1, 13), .westAfrica(147.6, 18, 0.9, 13), .westAfrica(153, 18, 1, 13)])
+            context.westAfricaCurve(ink.roof, [(140, 19), (142, 14), (148, 10.6), (154, 14), (156, 19), (148, 19.6)])
+            context.westAfricaCurve(ink.westAfricaClayShade, [(149, 19), (150, 11.6), (154, 14), (156, 19)])
+            context.westAfricaBox(ink.roof, 147.3, 6, 1.4, 6)
+            context.westAfricaDots(ink.roof, [(148, 8.6, 1.5)])
         }
 
         static let beach: NativeCountryDrawing = { context, ink in
-            context.westAfricaCurve(ink.haze, [(84, 134), (108, 110), (140, 104), (180, 103), (236, 102), (236, 136)])
-            context.palm(206, base: 112, height: 44, lean: -5, ink)
-            for (left, base, tint) in [(178.0, 114.0, 0), (152.0, 113.0, 1)] {
-                hull(context.westAfricaLocal(left, base, scale: 0.6), ink, tint == 0 ? ink.roof : ink.leaf)
+            context.westAfricaCurve(
+                ink.ridge, [(56, 133), (70, 120), (90, 114.6), (120, 113.6), (160, 114.4), (226, 113), (226, 133)])
+            for (left, top, width) in [
+                (82.0, 115.0, 9.0), (100, 114.6, 10), (124, 115, 12), (150, 115.4, 10), (176, 115, 12),
+                (204, 114.4, 10),
+            ] {
+                context.westAfricaCurve(
+                    ink.mid,
+                    [(left, top + 4), (left + 2, top + 0.6), (left + width, top + 0.4), (left + width + 1, top + 3.4)])
             }
             context.westAfricaCurve(
-                ink.mid, [(28, 140), (46, 118), (92, 117), (140, 119), (190, 116), (236, 117), (236, 142)])
-            for (left, top, width) in [(152.0, 123.0, 18.0), (190.0, 121.0, 14.0), (178.0, 126.0, 12.0)] {
-                context.westAfricaBox(ink.pale, left, top, width, 0.9)
-            }
+                ink.mid, [(22, 135), (44, 126), (76, 121.4), (110, 120.4), (150, 121), (226, 119.4), (226, 136)])
+            context.westAfricaCurve(
+                ink.pale,
+                [
+                    (60, 123.6), (80, 120.8), (112, 119.8), (150, 120.4), (226, 118.8), (226, 120.8), (150, 122.6),
+                    (112, 121.8), (82, 122.6),
+                ])
+            context.westAfricaBoxes(
+                ink.slope, [.westAfrica(128, 125, 18, 1), .westAfrica(168, 124, 24, 1), .westAfrica(150, 127.4, 16, 1)])
+            let moored = context.westAfricaLocal(176, 127, scale: 0.8)
+            hull(moored, ink, (ink.leaf, ink.westAfricaForest))
             context.ground(ink)
         }
 
-        private static func hull(_ local: GraphicsContext, _ ink: NativeCountryInk, _ paint: Color) {
-            let shape = Path.westAfricaCurve([
-                (0, -15), (6, -9.6), (18, -7.4), (32, -7), (46, -8.4), (55, -15), (52, -6), (44, 0.4), (10, 0.4),
-                (3, -5),
-            ])
-            local.fill(shape, with: .color(paint))
-            var clipped = local
-            clipped.clip(to: shape)
-            clipped.westAfricaBox(ink.deep, -2, -1.8, 60, 4)
-            clipped.westAfricaTeeth(ink.pale, CGRect(x: 7, y: -5.8, width: 40, height: 4), count: 8)
+        private static func hull(_ boat: GraphicsContext, _ ink: NativeCountryInk, _ paint: (Color, Color)) {
+            boat.westAfricaCurve(
+                ink.westAfricaThatchShade,
+                [(-1, -11), (10, -7), (28, -6.4), (44, -8), (55, -14), (48, -5), (28, -3), (8, -4)])
+            boat.westAfricaShape(
+                paint.0,
+                [
+                    (-1.6, -10.4), (8, -6.6), (28, -5.4), (46, -7.4), (56, -14.4), (51, -4), (44, 0.6), (10, 0.6),
+                    (3, -3),
+                ])
+            boat.westAfricaShape(paint.1, [(3, -3), (28, -1.6), (51, -4), (44, 0.6), (10, 0.6)])
+            for index in 0..<6 {
+                let left = 8 + Double(index) * 6.2, drop = abs(Double(index) - 2.6) * 0.3
+                boat.westAfricaShape(
+                    index.isMultiple(of: 2) ? ink.pale : ink.accent,
+                    [
+                        (left, -3.2 - drop), (left + 2.4, -5.2 - drop), (left + 4.8, -3.2 - drop),
+                        (left + 2.4, -1.8 - drop),
+                    ])
+            }
         }
 
-        static func canoe(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let local = context.westAfricaLocal(36 + 62 * travel, 127 + 0.7 * sin(travel * 10 * .pi))
-            for (left, tint) in [
-                (15.0, ink.westAfricaThatchShade), (24.0, ink.leaf), (33.0, ink.westAfricaThatchShade),
-            ] {
-                local.westAfricaShape(tint, [(left - 1, -13), (left + 8, -13), (left + 7, -6), (left, -6)])
-                local.westAfricaBox(ink.pale, left - 1, -13, 9, 1.4)
+        static let canoe: NativeCountryTravel = { context, ink, travel in
+            let bob = sin(travel * 6 * .pi)
+            var boat = context.westAfricaLocal(9 + 57 * travel, 127.6 + bob * 0.7)
+            boat.rotate(by: .degrees(bob * 1.4))
+            boat.westAfricaLine(ink.westAfricaThatchShade, 1.3, [(17, -5), (17, -27)])
+            boat.westAfricaLine(ink.westAfricaThatchShade, 1.3, [(39, -7), (39, -25)])
+            boat.westAfricaLine(ink.westAfricaThatch, 1.1, [(14, -24.6), (42, -23)])
+            boat.westAfricaCurve(
+                ink.stone,
+                [
+                    (17, -24.6), (22, -23.6), (26, -24), (30, -23), (34, -23.6), (37, -23), (35, -13), (30, -10.6),
+                    (25, -12.6), (20, -11),
+                ])
+            for index in 0..<4 {
+                let left = 19 + Double(index) * 4.2
+                boat.westAfricaLine(ink.ridge, 0.8, [(left, -23), (left + 2, -17), (left + 1, -12)])
             }
-            hull(local, ink, ink.accent)
+            boat.westAfricaDots(
+                ink.accent, [(19.6, -11, 1.5), (24.4, -12, 1.5), (29.6, -10.4, 1.5), (34.6, -12.6, 1.5)])
+            hull(boat, ink, (ink.roof, ink.westAfricaClayShade))
+            boat.westAfricaBox(ink.ground, -4.6, -12.6, 4, 5)
+            boat.westAfricaBox(ink.ground, -3.4, -8, 1.5, 8)
+            let foam = context.westAfricaLocal(9 + 57 * travel, 128)
+            foam.westAfricaCurve(ink.pale, [(43, 0.6), (50, -4.6), (56, -3), (60, 0.6)])
+            foam.westAfricaCurve(ink.pale, [(-9 - bob, 0.6), (-4, -2.4), (6, -1), (12, 0.6)])
+            foam.westAfricaBox(ink.pale, 8, -0.4, 36, 1)
         }
     }
 #endif

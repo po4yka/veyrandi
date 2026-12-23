@@ -4,101 +4,197 @@
     enum NativeTogoScene {
         static let hills: NativeCountryDrawing = { context, ink in
             context.westAfricaCurve(
-                ink.slope, [(46, 142), (74, 104), (100, 86), (130, 80), (160, 66), (192, 60), (236, 66), (236, 142)])
-            for (center, height, width) in [(204.0, 88.0, 46.0), (112.0, 58.0, 30.0)] {
-                context.westAfricaBox(ink.deep, center - 2, 126 - height * 0.6, 4, height * 0.6)
-                for (across, down, share) in [(-0.62, 0.24, 0.66), (-0.04, 0.28, 0.66), (-0.36, 0.0, 0.76)] {
-                    context.westAfricaOval(
-                        ink.leaf, center + width * across, 126 - height + width * down, width * share, width * 0.58)
-                }
+                ink.slope,
+                [
+                    (36, 136), (60, 110), (78, 92), (92, 78), (104, 70), (118, 74), (132, 66), (148, 56), (166, 60),
+                    (186, 52), (206, 54), (226, 46), (226, 130),
+                ])
+            context.westAfricaCurve(
+                ink.stone, [(92, 78), (104, 70), (118, 74), (112, 88), (98, 104), (84, 112), (76, 104), (84, 90)])
+            context.westAfricaCurve(
+                ink.westAfricaMeadow, [(42, 135), (72, 114), (104, 106), (160, 100), (226, 98), (226, 131)])
+            context.westAfricaFoliage(ink, [(70, 114, 5), (80, 110, 6), (90, 106, 6), (100, 104, 5)])
+            context.westAfricaCurve(
+                ink.mid,
+                [
+                    (188, 124), (192, 104), (190, 82), (190, 62), (194, 48), (190, 34), (186, 26), (190, 26), (197, 40),
+                    (203, 46), (209, 38), (214, 24), (218, 24), (215, 44), (222, 60), (226, 90), (226, 124),
+                ])
+            context.westAfricaCurve(
+                ink.ridge, [(206, 124), (209, 92), (206, 66), (211, 50), (222, 60), (226, 90), (226, 124)])
+            context.westAfricaLine(ink.mid, 2, [(193, 44), (182, 38), (174, 28)])
+            context.westAfricaFoliage(
+                ink,
+                [(172, 24, 7), (184, 18, 8), (197, 24, 6), (214, 16, 8), (223, 24, 7), (180, 34, 5), (204, 34, 5)])
+        }
+
+        static let takienta: NativeCountryDrawing = { context, ink in
+            tower(context, ink, CGRect(x: 137, y: 58, width: 22, height: 22))
+            hat(context, ink, CGRect(x: 131, y: 38, width: 34, height: 24))
+            context.westAfricaCurve(
+                ink.westAfricaClayShade,
+                [
+                    (112, 132), (113, 100), (115, 77), (122, 73), (132, 75), (140, 71), (150, 69), (160, 71), (168, 75),
+                    (178, 73), (184, 78), (186, 104), (187, 132),
+                ])
+            context.westAfricaCurve(
+                ink.roof,
+                [
+                    (112, 132), (113, 100), (115, 77), (122, 73), (132, 75), (140, 71), (150, 69), (159, 71), (163, 92),
+                    (164, 132),
+                ])
+            for knob in [128.0, 140, 150, 160, 172] {
+                context.westAfricaCurve(ink.roof, [(knob - 2, 76), (knob, 66), (knob + 2, 76)])
+            }
+            for ring in 0..<7 {
+                let top = 81 + Double(ring) * 7
+                context.westAfricaLine(ink.westAfricaClay, 0.8, [(114.6, top), (138, top + 1.4), (162, top + 0.4)])
+                context.westAfricaLine(ink.roof, 0.8, [(164.6, top + 0.4), (176, top + 1), (185, top)])
+            }
+            context.westAfricaBoxes(
+                ink.westAfricaThatchShade, (0..<6).map { .westAfrica(126 + Double($0) * 8.6, 77.4, 2.2, 1.8) })
+            tower(context, ink, CGRect(x: 100, y: 76, width: 25, height: 54))
+            hat(context, ink, CGRect(x: 93, y: 54, width: 39, height: 27))
+            tower(context, ink, CGRect(x: 175, y: 72, width: 27, height: 58))
+            hat(context, ink, CGRect(x: 168, y: 47, width: 41, height: 30))
+            context.westAfricaCurve(ink.westAfricaClay, [(139, 132), (140, 104), (150, 99), (160, 104), (161, 132)])
+            context.westAfricaCurve(ink.ground, [(143, 134), (143.6, 108), (150, 103.4), (156.4, 108), (157, 134)])
+            context.westAfricaCurve(
+                ink.westAfricaThatchShade, [(133, 104), (138, 96), (150, 90), (162, 96), (167, 104), (150, 107)])
+            context.westAfricaCurve(
+                ink.westAfricaThatch, [(133, 103), (138, 95.4), (150, 90), (154, 96), (152, 104.6), (142, 105)])
+            ladder(context, ink)
+        }
+
+        private static func tower(_ context: GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect) {
+            let left = frame.minX, right = frame.maxX, top = frame.minY, base = frame.maxY, height = frame.height
+            context.westAfricaCurve(
+                ink.westAfricaClayShade,
+                [
+                    (left + 2, top), (right - 2, top), (right, top + height * 0.4), (right + 1, base),
+                    (left - 1, base), (left, top + height * 0.4),
+                ])
+            context.westAfricaCurve(
+                ink.roof,
+                [
+                    (left + 2, top), (left + frame.width * 0.66, top), (left + frame.width * 0.7, top + height * 0.5),
+                    (left + frame.width * 0.66, base), (left - 1, base), (left, top + height * 0.4),
+                ])
+            if height > 30 {
+                context.westAfricaCurve(
+                    ink.westAfricaClay,
+                    [
+                        (left + 3, top + 3), (left + 6, top + 3), (left + 7, top + height * 0.5), (left + 5, base - 2),
+                        (left + 1, base - 2), (left + 1.6, top + height * 0.45),
+                    ])
+            }
+            for ring in 1..<max(2, Int(height / 7.4)) {
+                let line = top + Double(ring) * 7.4
+                context.westAfricaLine(
+                    ink.westAfricaClay, 0.8,
+                    [(left + 1, line), (left + frame.width * 0.36, line + 1.4), (left + frame.width * 0.68, line)])
             }
         }
 
-        static let tower: NativeCountryDrawing = { context, ink in
-            context.westAfricaCurve(ink.mid, [(66, 142), (100, 122), (150, 116), (236, 114), (236, 142)])
-            turret(context, ink, CGRect(x: 157, y: 58, width: 22, height: 40), cone: 28)
-            context.westAfricaShape(ink.westAfricaClay, [(144, 132), (146, 82), (190, 82), (192, 132)])
-            context.westAfricaShape(ink.roof, [(146, 82), (190, 82), (190.4, 87), (145.8, 87)])
-            for beam in 0..<5 {
-                context.westAfricaBox(ink.westAfricaThatchShade, 150 + Double(beam) * 8, 88.4, 2.4, 2.4)
+        private static func hat(_ context: GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect) {
+            let middle = frame.midX, half = frame.width / 2, low = frame.maxY, high = frame.minY
+            var straw = Path(), shade = Path()
+            for index in 0..<10 {
+                let left = frame.minX + Double(index) * frame.width / 10, tail = index.isMultiple(of: 2) ? 2.4 : 0.8
+                let blade = [
+                    (left, low - 3), (left + frame.width / 10, low - 3), (left + frame.width / 14, low + tail),
+                    (left + 0.6, low + tail),
+                ]
+                if index < 6 { straw.addPath(.polygon(blade)) } else { shade.addPath(.polygon(blade)) }
             }
-            for line in 0..<4 {
-                context.westAfricaBox(ink.roof, 147, 95 + Double(line) * 8.6, 43, 1)
-            }
-            turret(context, ink, CGRect(x: 124, y: 74, width: 25, height: 58), cone: 32)
-            turret(context, ink, CGRect(x: 186, y: 70, width: 27, height: 62), cone: 34)
-            var door = Path(ellipseIn: CGRect(x: 159, y: 100, width: 18, height: 18))
-            door.addRect(CGRect(x: 159, y: 109, width: 18, height: 23))
-            context.fill(door, with: .color(ink.westAfricaClayShade))
-            var opening = Path(ellipseIn: CGRect(x: 162, y: 104, width: 12, height: 12))
-            opening.addRect(CGRect(x: 162, y: 110, width: 12, height: 22))
-            context.fill(opening, with: .color(ink.deep))
-        }
-
-        private static func turret(
-            _ context: GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect, cone: Double
-        ) {
-            let left = frame.minX, right = frame.maxX, top = frame.minY, base = frame.maxY, width = frame.width
-            let shape = Path.polygon([
-                (left + 1.4, top), (right - 1.4, top), (right, top + frame.height * 0.4), (right + 1.4, base),
-                (left - 1.4, base), (left, top + frame.height * 0.4),
-            ])
-            context.fill(shape, with: .color(ink.roof))
-            var clipped = context
-            clipped.clip(to: shape)
-            clipped.westAfricaBox(ink.westAfricaClayShade, left + width * 0.66, top, width, frame.height)
-            for line in 0..<Int(frame.height / 8) {
-                clipped.westAfricaBox(ink.westAfricaClay, left - 2, top + 7 + Double(line) * 8, width * 0.66 + 2, 1)
-            }
-            context.westAfricaOval(ink.deep, left + width * 0.36, top + frame.height * 0.3, 4.4, 5)
-            let middle = frame.midX
+            context.fill(straw, with: .color(ink.westAfricaThatch))
+            context.fill(shade, with: .color(ink.westAfricaThatchShade))
+            context.westAfricaCurve(
+                ink.westAfricaThatchShade,
+                [
+                    (frame.minX, low - 2), (middle - half * 0.62, low - frame.height * 0.5), (middle - 2, high + 2),
+                    (middle + 2, high + 2), (middle + half * 0.62, low - frame.height * 0.5), (frame.maxX, low - 2),
+                    (middle, low),
+                ])
             context.westAfricaCurve(
                 ink.westAfricaThatch,
                 [
-                    (left - 5, top + 3), (left + width * 0.2, top - cone * 0.46), (middle, top - cone),
-                    (right - width * 0.2, top - cone * 0.46), (right + 5, top + 3), (middle, top + 4.6),
+                    (frame.minX, low - 2), (middle - half * 0.62, low - frame.height * 0.5), (middle - 2, high + 2),
+                    (middle + 0.6, high + 2), (middle + half * 0.2, low - frame.height * 0.5),
+                    (middle + half * 0.24, low - 0.6),
+                    (middle - half * 0.4, low - 0.4),
                 ])
-            context.westAfricaShape(
+            for (reach, drop) in [(0.36, 0.42), (0.6, 0.66)] {
+                context.westAfricaLine(
+                    ink.westAfricaThatchShade, 0.9,
+                    [
+                        (middle - half * reach, high + frame.height * drop),
+                        (middle - half * 0.1, high + frame.height * (drop + 0.07)),
+                        (middle + half * reach * 0.36, high + frame.height * (drop + 0.03)),
+                    ])
+            }
+            context.westAfricaBox(ink.westAfricaThatchShade, middle - 1, high - 2, 2, 5)
+        }
+
+        private static func ladder(_ context: GraphicsContext, _ ink: NativeCountryInk) {
+            context.westAfricaLine(ink.westAfricaThatch, 2.6, [(172.6, 128), (165.4, 76)])
+            context.westAfricaLine(ink.westAfricaThatch, 1.6, [(166, 80), (162.6, 72)])
+            context.westAfricaBoxes(
                 ink.westAfricaThatchShade,
-                [
-                    (middle, top - cone), (right - width * 0.2, top - cone * 0.46), (right + 4.6, top + 3),
-                    (middle + 4, top + 4.2),
-                ])
+                (0..<7).map { .westAfrica(165.2 + Double($0) * 0.96, 82 + Double($0) * 6.6, 3.4, 1.4) })
         }
 
         static let yard: NativeCountryDrawing = { context, ink in
-            context.westAfricaLine(ink.westAfricaThatch, 2.6, [(178, 129), (184, 84)])
-            for step in 0..<5 {
-                context.westAfricaBox(ink.deep, 177 + Double(step) * 1.1, 121 - Double(step) * 8, 4, 1.2)
+            context.westAfricaCurve(
+                ink.westAfricaSandShade, [(34, 133), (60, 126), (110, 124.6), (170, 125.4), (226, 123), (226, 136)])
+            for (center, height) in [(128.0, 13.0), (134.6, 8), (208, 11)] {
+                context.westAfricaCurve(
+                    ink.westAfricaClayShade,
+                    [
+                        (center - 4, 130), (center - 2.6, 129 - height * 0.6), (center, 129 - height),
+                        (center + 2.6, 129 - height * 0.6), (center + 4, 130),
+                    ])
+                context.westAfricaCurve(
+                    ink.westAfricaClay,
+                    [
+                        (center - 3.6, 130), (center - 2.2, 129 - height * 0.6), (center - 0.4, 130 - height),
+                        (center, 129 - height * 0.5), (center - 0.6, 130),
+                    ])
             }
-            for (left, width) in [(110.0, 12.0), (206.0, 16.0)] {
-                context.westAfricaOval(ink.leaf, left, 130 - width * 0.7, width, width)
-            }
+            context.westAfricaGrass(ink.leaf, [(92, 129.6, 7), (99, 130, 5), (214, 130, 7)])
             context.ground(ink)
         }
 
-        static func guineaFowl(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            for (index, bird) in [(18.0, 0.86), (36.0, 1.0), (58.0, 1.12)].enumerated() {
-                let pace = travel + Double(index) * 0.06, hop = abs(sin(pace * 10 * .pi)) * 0.8
-                let local = context.westAfricaLocal(bird.0 + 32 * travel, 129, scale: bird.1)
-                local.westAfricaLegs(ink.accent, [(8, -5, 0.5), (10.6, -5, 2.6)], width: 1.2, reach: 2.2, pace)
-                let body = local.westAfricaLocal(0, -hop)
-                body.westAfricaCurve(
-                    ink.ridge,
-                    [
-                        (-1, -6), (3, -11), (9, -13.6), (14, -13), (16.6, -17), (18.6, -17), (18, -11), (14, -5.6),
-                        (8, -4), (2, -4.4),
-                    ])
-                for (left, top) in [
-                    (3.0, -8.4), (6.0, -10.6), (6.6, -7.2), (9.6, -11.6), (10.0, -8.4), (13.0, -10.4), (12.6, -7.0),
-                ] {
-                    body.disc(CGPoint(x: left, y: top), 0.7, ink.pale)
-                }
-                body.disc(CGPoint(x: 18, y: -18), 2.1, ink.pale)
-                body.westAfricaShape(ink.roof, [(16.6, -19.6), (17.6, -22.4), (19.4, -19.6)])
-                body.westAfricaShape(ink.accent, [(19.6, -18.8), (22.4, -17.4), (19.6, -16.8)])
-                body.westAfricaOval(ink.roof, 18.4, -16.6, 1.6, 2.2)
+        static let guineaFowl: NativeCountryTravel = { context, ink, travel in
+            for (left, size, shift) in [(6.0, 0.8, 0.02), (24, 0.92, 0.05), (45, 1.06, 0.0)] {
+                fowl(context.westAfricaLocal(left + 54 * travel, 129, scale: size), ink, travel + shift)
             }
+        }
+
+        private static func fowl(_ bird: GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
+            bird.westAfricaWalk(
+                ink.accent, hoof: ink.westAfricaThatchShade, [(9, -6, 2.3), (11.4, -6, -0.9)], width: 1.4, travel)
+            bird.westAfricaCurve(
+                ink.deep,
+                [
+                    (-1.4, -4.6), (0.6, -9), (5, -13.4), (11, -14.6), (15.4, -13.6), (17.6, -16.6), (19, -20),
+                    (20.8, -19.4),
+                    (20.4, -14.6), (18, -8.4), (13, -5), (6, -4.4),
+                ])
+            bird.westAfricaCurve(ink.ridge, [(0, -6), (4, -11), (10, -12.6), (13, -10), (9, -6.4), (3, -5.2)])
+            bird.westAfricaDots(
+                ink.pale,
+                [
+                    (3.4, -8.4, 0.7), (6, -10.8, 0.7), (6, -7, 0.7), (8.8, -8.8, 0.7), (9.4, -11.8, 0.7),
+                    (11.6, -7, 0.7),
+                    (12, -9.8, 0.7), (13, -12.6, 0.7), (14.6, -8.4, 0.7), (15.4, -11.2, 0.7), (1.6, -5.8, 0.6),
+                    (17, -13, 0.6),
+                ])
+            bird.westAfricaCurve(ink.haze, [(18, -18), (19.2, -21.4), (21.6, -21.4), (22.8, -19.4), (21, -17.2)])
+            bird.westAfricaShape(ink.roof, [(18.6, -20.8), (19, -24), (21.4, -21.2)])
+            bird.westAfricaShape(ink.accent, [(22.2, -20.6), (25.2, -18.6), (22, -18.2)])
+            bird.westAfricaOval(ink.roof, 21.2, -18.2, 1.8, 2.8)
+            bird.westAfricaDots(ink.ground, [(21.2, -19.8, 0.5)])
         }
     }
 #endif
