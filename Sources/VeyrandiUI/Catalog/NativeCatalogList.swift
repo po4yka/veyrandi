@@ -53,12 +53,22 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.catalog.category.new").nativeWriteControl()
             } header: {
-                HStack {
-                    Text.shell("Categories").foregroundStyle(Color.primary)
-                    Spacer()
-                    if !hidden, (ledger.book?.catalog.categories.count ?? 0) > 1 {
-                        EditButton().buttonStyle(.actionCapsule)
+                let title = Text.shell("Categories").foregroundStyle(Color.primary)
+                if !hidden, (ledger.book?.catalog.categories.count ?? 0) > 1 {
+                    let edit = EditButton().buttonStyle(.actionCapsule)
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            title
+                            Spacer()
+                            edit
+                        }
+                        VStack(alignment: .leading) {
+                            title
+                            edit
+                        }
                     }
+                } else {
+                    title
                 }
             }
 
