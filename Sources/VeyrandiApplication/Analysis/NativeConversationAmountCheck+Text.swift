@@ -16,6 +16,7 @@ extension NativeConversationAmountCheck {
         NativeCaptureParser.matches(Self.koreanNumberWords, in: String(text))
             || NativeCaptureParser.matches(Self.koreanPlainNumber, in: String(text))
             || language == .turkish && NativeCaptureParser.matches(Self.turkishTen, in: String(text))
+            || language == .vietnamese && NativeCaptureParser.matches(Self.vietnameseAmountPhrase, in: String(text))
             || text.contains(Self.englishThousand)
             || [Self.hanMoney, Self.hanNumber, Self.hanRun, Self.hanPrice].contains { text.contains($0) }
     }

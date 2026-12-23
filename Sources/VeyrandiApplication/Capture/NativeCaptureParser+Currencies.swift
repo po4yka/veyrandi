@@ -3,7 +3,7 @@ import VeyrandiCore
 
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
-        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₩": "KRW", "￦": "KRW",
+        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₩": "KRW", "￦": "KRW", "₫": "VND",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -29,7 +29,7 @@ extension NativeCaptureParser {
         "EUR": ["eur", "euro", "euros", "евро", "avro"],
         "USD": [
             "usd", "dollar", "dollars", "dollaro", "dollari", "доллар", "доллара", "долларов", "dólar", "dólares",
-            "dolar", "dolares",
+            "dolar", "dolares", "đô",
         ],
         "RUB": ["rub", "руб", "рубль", "рубля", "рублей", "р", "rouble", "roubles", "rublo", "rubli", "rubel"],
         "GEL": ["gel", "lari", "лари"],
@@ -38,6 +38,7 @@ extension NativeCaptureParser {
         "CHF": ["chf", "franken"],
         "TRY": ["tl"],
         "KRW": ["krw"],
+        "VND": ["vnd", "vnđ", "đ", "đồng"],
         "PEN": ["sol", "soles"],
         "BOB": ["boliviano", "bolivianos"],
         "PYG": ["guaraní", "guaraníes"],

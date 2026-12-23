@@ -100,6 +100,8 @@ Shared capture SHALL preserve complete amount tokens and SHALL import each messa
 
 The capture rules and the bank file import SHALL read Traditional Chinese text with no spaces between words, with full-width digits, with dates in 年月日 form or in Minguo years, with the amount words 元, 塊, 千, 萬 and 億 and, in capture, the marks NT$ and HK$, and with Chinese column, account type and repeat words. In a Taiwan or Hong Kong locale, "$" and 元 mean the currency of the locale.
 
+The capture rules and the bank file import SHALL read Vietnamese text, in composed or decomposed Unicode. Capture SHALL read a period as the thousands mark, the scale words k, nghìn, ngàn, triệu, tr and tỷ (also without tone marks), the joined forms such as 1tr5 and "1 triệu rưỡi", the marks đ, ₫ and VND, the word đô for US dollars, dates such as "24 tháng 9" and "ngày 24/9", and the words for today, yesterday and the day before. A day and a month with no year SHALL be the latest such day that is not after today; a bare form such as 24/9 SHALL be a date only with the Vietnamese language or with VND as the home currency. A month or a year after tháng or năm is part of the name, not an amount. A number written in words is not read as an amount. The import SHALL read Vietnamese column names with or without tone marks, the đ, ₫ and VND marks of an amount, and SHALL treat đ as d when it compares names.
+
 #### Scenario: A sentence with no spaces
 - **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
 - **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03

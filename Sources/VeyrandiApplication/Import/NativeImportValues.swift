@@ -51,10 +51,12 @@ public enum NativeImportValues {
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/(?i)\s*(?:₫|đ|vnđ|vnd)(?=\s*[)\-]?\s*$)/#, with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
+        if text.contains("₫") || text.contains("đ") { return currency.code == "VND" }
         if text.contains("円") { return currency.code == "JPY" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
@@ -153,5 +155,6 @@ public enum NativeImportValues {
             options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
         )
         .replacingOccurrences(of: "ı", with: "i")
+        .replacingOccurrences(of: "đ", with: "d")
     }
 }

@@ -25,7 +25,9 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .arabic: .init(refused: ["كان عشرين.", "دفعت بالدولار.", "دفعت ٧٠."], counted: "ارتفع الإنفاق خلال 3 أيام."),
     .indonesian: .init(refused: ["Jumlahnya dua ratus.", "Dibayar dalam rupiah."], counted: "Naik selama 3 hari."),
     .hindi: .init(refused: ["यह बीस था।", "रुपये में भुगतान।"], counted: "खर्च 3 दिन में बढ़ा।"),
-    .vietnamese: .init(refused: ["Đó là hai mươi.", "Trả bằng đồng."], counted: "Chi tiêu tăng trong 3 ngày."),
+    .vietnamese: .init(
+        refused: ["Đó là hai mươi.", "Trả bằng đồng.", "Tốn năm trăm.", "Khoảng 70 nghìn."],
+        counted: "Đồng thời, chi tiêu tháng 9 năm 2026 tăng 3 ngày; hai tài khoản không đổi theo tỷ giá."),
     .thai: .init(refused: ["ใช้ไปยี่สิบ", "จ่ายเป็นบาท"], counted: "รายจ่ายเพิ่มขึ้นใน 3 วัน"),
     .polish: .init(refused: ["To było dwadzieścia.", "Zapłacono w złotych."], counted: "Wydatki rosły przez 3 dni."),
     .ukrainian: .init(refused: ["Це було двадцять.", "Сплачено в гривнях."], counted: "Витрати зростали 3 дні."),

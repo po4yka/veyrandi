@@ -117,13 +117,14 @@
 
         static func titles(in locale: Locale) -> (NativeStoryMonth) -> String {
             let name = names(in: locale)
-            guard ["ja", "ko", "zh"].contains(locale.language.languageCode?.identifier) else {
+            guard ["ja", "ko", "vi", "zh"].contains(locale.language.languageCode?.identifier) else {
                 return { "\(name($0)) \($0.year)" }
             }
             let style = Date.FormatStyle(locale: locale, calendar: Calendar(identifier: .gregorian)).month(.wide).year()
             return { month in
                 let day = FinancialDate(checkedYear: month.year, month: month.month, day: 1)
-                return day.flatMap(NativeFinancialDay.display)?.formatted(style) ?? "\(month.year) \(name(month))"
+                let title = day.flatMap(NativeFinancialDay.display)?.formatted(style) ?? "\(month.year) \(name(month))"
+                return title.prefix(1).uppercased(with: locale) + title.dropFirst()
             }
         }
 
