@@ -67,16 +67,18 @@
         var weekRange: String {
             guard let first = NativeFinancialDay.display(weekPeriod.start),
                 let last = NativeFinancialDay.display(weekPeriod.end),
-                Calendar.current.component(.year, from: first) == Calendar.current.component(.year, from: last)
+                Calendar(identifier: .gregorian).component(.year, from: first)
+                    == Calendar(identifier: .gregorian).component(.year, from: last)
             else { return OverviewPresentation.period(weekPeriod, locale: locale) }
-            return Date.IntervalFormatStyle(locale: locale).month(.abbreviated).day().format(first..<last)
+            return Date.IntervalFormatStyle(locale: locale, calendar: locale.calendar).month(.abbreviated).day().format(
+                first..<last)
         }
 
         @ViewBuilder var nextPayment: some View {
             if let next = nextDebtPayment, let date = NativeFinancialDay.display(next.date) {
                 let time = figures.text(next.amount, on: snapshot.query.today, as: .cost, estimated: false)
                 let amount = time?.shown ?? Localizer(locale: locale).money(next.amount)
-                let day = date.formatted(.dateTime.locale(locale).day().month())
+                let day = date.formatted(.dateTime.shown(in: locale).day().month())
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "calendar").foregroundStyle(Lumen.tint(palette))
                         .accessibilityHidden(true)

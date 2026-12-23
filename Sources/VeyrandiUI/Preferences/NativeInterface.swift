@@ -18,9 +18,12 @@
         @Environment(\.locale) private var systemLocale
 
         func body(content: Content) -> some View {
+            let system = systemLocale.withFinancialMonths
+            let locale = session?.value?.displayLocale(overriding: system) ?? system
             content
                 .environment(\.nativeInterfaceSession, session)
-                .environment(\.locale, session?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+                .environment(\.locale, locale)
+                .environment(\.calendar, locale.calendar)
         }
     }
 

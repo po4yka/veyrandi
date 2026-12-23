@@ -5,6 +5,12 @@
       "comment" : "The app name. It is the same in every language, so the file only declares the languages of the application bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,6 +35,18 @@
             "value" : "Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +65,18 @@
             "value" : "Veyrandi"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,7 +89,25 @@
             "value" : "Veyrandi"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -82,6 +130,12 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106,6 +160,18 @@
             "value" : "Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -124,6 +190,18 @@
             "value" : "Veyrandi"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,7 +214,25 @@
             "value" : "Veyrandi"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -159,6 +255,12 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في إدخال الإيصالات تُلتقط صورة لإيصال أو فاتورة. تُقرأ الصورة على هذا الجهاز. يمكنك اختيار الاحتفاظ بها مع السجل. يقرأ إعداد المزامنة رمز QR الخاص بمجموعة الاستعادة. لا يُرسل النص المقروء من الإيصال إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +285,18 @@
             "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रसीद एंट्री में रसीद या बिल की फ़ोटो ली जाती है। फ़ोटो इसी डिवाइस पर पढ़ी जाती है। चाहें तो इसे रिकॉर्ड के साथ रखा जा सकता है। सिंक सेटअप में रिकवरी किट का QR कोड पढ़ा जाता है। रसीद से पढ़ा गया टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri struk memotret struk atau tagihan. Foto dibaca di perangkat ini. Anda dapat memilih untuk menyimpannya bersama catatan. Penyiapan sinkronisasi membaca kode QR dari kit pemulihan. Teks yang dibaca dari struk dikirim ke penyedia AI hanya lewat jalur cloud yang Anda pilih."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +315,18 @@
             "value" : "영수증 입력은 영수증이나 청구서를 사진으로 찍어요. 사진은 이 기기에서 읽어요. 원하면 사진을 기록과 함께 보관할 수 있어요. 동기화 설정은 복구 키트의 QR 코드를 읽어요. 영수증에서 읽은 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij het invoeren van een bon wordt een foto van een bon of rekening gemaakt. De foto wordt op dit apparaat gelezen. Je kunt de foto bij de transactie bewaren. Bij het instellen van de synchronisatie wordt de QR-code van een herstelpakket gelezen. De tekst van een bon gaat alleen naar een AI-aanbieder via een cloudroute die je zelf kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy wprowadzaniu paragonu aplikacja robi zdjęcie paragonu lub rachunku. Zdjęcie jest odczytywane na tym urządzeniu. Możesz zachować je razem z transakcją. Konfiguracja synchronizacji odczytuje kod QR zestawu odzyskiwania. Tekst odczytany z paragonu trafia do dostawcy AI tylko w wybranym przez ciebie trybie chmurowym."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,10 +339,28 @@
             "value" : "Чтобы внести чек, приложение фотографирует чек или счёт. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит провайдеру ИИ, только если вы выбрали облачный маршрут."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การเพิ่มจากใบเสร็จจะถ่ายรูปใบเสร็จหรือบิล รูปจะถูกอ่านบนเครื่องนี้ คุณเลือกเก็บรูปไว้กับรายการได้ การตั้งค่าซิงค์จะอ่านคิวอาร์โค้ดของชุดกู้คืน ข้อความที่อ่านจากใบเสร็จจะส่งไปยังผู้ให้บริการ AI เฉพาะเส้นทางคลาวด์ที่คุณเลือกเท่านั้น"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час введення чека робиться фото чека або рахунка. Фото читається на цьому пристрої. Ви можете зберегти його разом із записом. Налаштування синхронізації зчитує QR-код набору відновлення. Текст, прочитаний із чека, надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập biên lai bằng cách chụp ảnh biên lai hoặc hóa đơn. Ảnh được đọc trên thiết bị này. Bạn có thể chọn lưu ảnh cùng bản ghi. Khi thiết lập đồng bộ, ứng dụng đọc mã QR của bộ khôi phục. Văn bản đọc từ biên lai chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
           }
         },
         "zh-Hans" : {
@@ -236,6 +380,12 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء قفل بيانات Veyrandi المحمية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -260,6 +410,18 @@
             "value" : "Déverrouillez vos données protégées Veyrandi."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपना सुरक्षित Veyrandi डेटा अनलॉक करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka kunci data Veyrandi Anda yang terlindungi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -278,6 +440,18 @@
             "value" : "보호된 Veyrandi 데이터를 잠금 해제해요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontgrendel je beveiligde Veyrandi-gegevens."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokuj chronione dane Veyrandi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,10 +464,28 @@
             "value" : "Разблокируйте защищённые данные Veyrandi."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปลดล็อกข้อมูล Veyrandi ที่ได้รับการปกป้องของคุณ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Korunan Veyrandi verilerinizin kilidini açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розблокуйте свої захищені дані Veyrandi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khóa dữ liệu Veyrandi được bảo vệ của bạn."
           }
         },
         "zh-Hans" : {
@@ -313,6 +505,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ Veyrandi المكان وموقعه على الخريطة مع السجل. تتلقى خرائط Apple موقعك لتسمية المكان الحالي. ويمكن لخريطة الأماكن إظهار مكانك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +535,18 @@
             "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi रिकॉर्ड के साथ जगह और नक्शे पर उसकी स्थिति सेव करता है। मौजूदा जगह का नाम पता करने के लिए Apple Maps को आपकी लोकेशन मिलती है। जगहों के नक्शे पर आपकी मौजूदा स्थिति दिखाई जा सकती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi menyimpan tempat dan posisinya di peta bersama catatan. Apple Maps menerima posisi Anda untuk memberi nama tempat saat ini. Peta Tempat dapat menampilkan lokasi Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -355,6 +565,18 @@
             "value" : "Veyrandi에서 장소와 지도 위치를 기록과 함께 저장해요. 현재 장소의 이름을 알아내려고 Apple 지도에 현재 위치를 보내요. 장소 지도에 현재 위치를 표시할 수 있어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi bewaart de plek en de positie op de kaart bij de transactie. Apple Kaarten ontvangt je positie om de huidige plek te benoemen. De kaart Plaatsen kan tonen waar je bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi zapisuje miejsce i jego pozycję na mapie razem z transakcją. Apple Maps otrzymuje twoje położenie, aby podać nazwę bieżącego miejsca. Mapa miejsc może pokazywać, gdzie jesteś."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -367,10 +589,28 @@
             "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Apple Maps получает ваше положение, чтобы назвать текущее место. Карта мест может показать, где вы находитесь."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi บันทึกสถานที่และตำแหน่งบนแผนที่ไว้กับรายการ แผนที่ของ Apple จะได้รับตำแหน่งของคุณเพื่อระบุชื่อสถานที่ปัจจุบัน แผนที่สถานที่แสดงได้ว่าคุณอยู่ที่ไหน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi, yeri ve haritadaki konumunu kayıtla birlikte saklar. Geçerli yerin adını bulmak için konumunuz Apple Haritalar’a gönderilir. Yerler haritası bulunduğunuz yeri gösterebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi зберігає разом із записом місце та його позицію на карті. Apple Maps отримує ваше місцеперебування, щоб назвати поточне місце. Карта місць може показувати, де ви."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lưu địa điểm và vị trí trên bản đồ cùng bản ghi. Apple Maps nhận vị trí của bạn để đặt tên địa điểm hiện tại. Bản đồ Địa điểm có thể hiển thị nơi bạn đang ở."
           }
         },
         "zh-Hans" : {
@@ -390,6 +630,12 @@
     "NSMicrophoneUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستمع الإدخال الصوتي أثناء التسجيل. يبقى الصوت على هذا الجهاز ولا يُخزّن. لا يُرسل نص كلامك إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +660,18 @@
             "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड करते समय वॉइस एंट्री सुनती है। ऑडियो इसी डिवाइस पर रहता है और सेव नहीं होता। आपकी आवाज़ का टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri suara mendengarkan saat Anda merekam. Audio tetap di perangkat ini dan tidak disimpan. Teks ucapan Anda dikirim ke penyedia AI hanya lewat jalur cloud yang Anda pilih."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -432,6 +690,18 @@
             "value" : "음성 입력은 녹음하는 동안 소리를 들어요. 오디오는 이 기기에만 있고 저장하지 않아요. 말한 내용의 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spraakinvoer luistert terwijl je opneemt. Het geluid blijft op dit apparaat en wordt niet bewaard. De tekst van wat je zegt gaat alleen naar een AI-aanbieder via een cloudroute die je zelf kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadzanie głosowe słucha, gdy trwa nagrywanie. Dźwięk pozostaje na tym urządzeniu i nie jest przechowywany. Tekst twojej wypowiedzi trafia do dostawcy AI tylko w wybranym przez ciebie trybie chmurowym."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,10 +714,28 @@
             "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется. Текст вашей речи уходит поставщику ИИ, только если вы выбрали облачный маршрут."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การเพิ่มด้วยเสียงจะฟังขณะที่คุณอัดเสียง เสียงจะอยู่บนเครื่องนี้และไม่ถูกเก็บ ข้อความจากคำพูดของคุณจะส่งไปยังผู้ให้บริการ AI เฉพาะเส้นทางคลาวด์ที่คุณเลือกเท่านั้น"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове введення слухає, поки ви записуєте. Аудіо залишається на цьому пристрої й не зберігається. Текст вашого мовлення надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói sẽ nghe trong khi bạn ghi âm. Âm thanh ở lại trên thiết bị này và không được lưu. Văn bản lời nói của bạn chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
           }
         },
         "zh-Hans" : {
@@ -467,6 +755,12 @@
     "NSSpeechRecognitionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحوّل الإدخال الصوتي كلامك إلى نص على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +785,18 @@
             "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वॉइस एंट्री इसी डिवाइस पर आपकी आवाज़ को टेक्स्ट में बदलती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri suara mengubah ucapan Anda menjadi teks di perangkat ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +815,18 @@
             "value" : "음성 입력은 이 기기에서 말을 텍스트로 바꿔요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spraakinvoer zet je spraak op dit apparaat om in tekst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadzanie głosowe zamienia mowę na tekst na tym urządzeniu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,10 +839,28 @@
             "value" : "Голосовой ввод превращает речь в текст на этом устройстве."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การเพิ่มด้วยเสียงจะแปลงคำพูดของคุณเป็นข้อความบนเครื่องนี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesle giriş, konuşmanızı bu aygıtta metne dönüştürür."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове введення перетворює ваше мовлення на текст на цьому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói chuyển lời nói thành văn bản trên thiết bị này."
           }
         },
         "zh-Hans" : {
@@ -544,6 +880,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ Veyrandi بيانات نومك لحساب حصة التكلفة من ساعات يقظتك. يحتفظ بالمتوسط فقط في الذاكرة، ولا يخزّن أي بيانات من “صحتي” ولا يرسلها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -568,6 +910,18 @@
             "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जागने के घंटों में किसी कीमत का हिस्सा निकालने के लिए Veyrandi आपका नींद का डेटा पढ़ता है। यह सिर्फ़ एक औसत मेमोरी में रखता है और कोई हेल्थ डेटा न सेव करता है, न भेजता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi membaca data tidur Anda untuk menghitung porsi suatu biaya dalam jam terjaga Anda. Hanya rata-ratanya yang disimpan di memori, dan tidak ada data Kesehatan yang disimpan atau dikirim."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -586,6 +940,18 @@
             "value" : "Veyrandi에서 수면 데이터를 읽어 비용이 깨어 있는 시간 중 얼마를 차지하는지 계산해요. 평균값만 메모리에 유지하며 건강 데이터는 저장하거나 보내지 않아요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi leest je slaapgegevens om te berekenen welk deel van je wakkere uren een uitgave kost. Alleen een gemiddelde blijft in het geheugen; gezondheidsgegevens worden niet bewaard of verstuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi odczytuje dane o twoim śnie, aby obliczać udział kosztu w godzinach czuwania. Aplikacja trzyma w pamięci tylko średnią i nie przechowuje ani nie wysyła danych z aplikacji Zdrowie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -598,10 +964,28 @@
             "value" : "Veyrandi читает данные о вашем сне, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi อ่านข้อมูลการนอนของคุณเพื่อคำนวณสัดส่วนของค่าใช้จ่ายเทียบกับชั่วโมงที่คุณตื่น แอปเก็บเพียงค่าเฉลี่ยไว้ในหน่วยความจำ และไม่เก็บหรือส่งข้อมูลสุขภาพใด ๆ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi, bir masrafın uyanık geçen saatlerinize düşen payını hesaplamak için uyku verilerinizi okur. Bellekte yalnızca bir ortalama tutar; Sağlık verilerini saklamaz ve göndermez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi читає ваш сон, щоб обчислити частку вартості в годинах неспання. Він тримає в пам’яті лише середнє й не зберігає та не надсилає даних Здоров’я."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi đọc dữ liệu giấc ngủ để tính phần chi phí theo giờ bạn thức. Ứng dụng chỉ giữ giá trị trung bình trong bộ nhớ, không lưu hay gửi dữ liệu Sức khỏe."
           }
         },
         "zh-Hans" : {
