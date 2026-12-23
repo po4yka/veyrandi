@@ -135,7 +135,7 @@
         }
 
         private func restore(_ entry: LedgerTrashEntry) async {
-            if await NativeTrashRestore.atOnce(entry, ledger: ledger) {
+            if await NativeTrashRestore.atOnce(entry, at: ledger.now(), ledger: ledger) {
                 restorations += 1
                 NativeTrashRestore.announce(locale)
             } else {
@@ -181,11 +181,10 @@
     }
 
     @MainActor enum NativeTrashRestore {
-        static func atOnce(_ entry: LedgerTrashEntry, ledger: NativeLedgerSession) async -> Bool {
+        static func atOnce(_ entry: LedgerTrashEntry, at instant: Date, ledger: NativeLedgerSession) async -> Bool {
             guard entry.priorEvents.count + entry.snapshots.count == 1, !ledger.isSaving, !ledger.isLoading,
                 let read = ledger.financialRead
             else { return false }
-            let instant = ledger.now()
             guard
                 let command = NativeRecordActions.restoreIfAvailable(
                     .init(spaceID: ledger.spaceID, id: entry.group.id), book: read.ledger, deviceID: ledger.deviceID,
@@ -272,7 +271,7 @@
 
         private func restore(_ shown: LedgerTrashEntry) async {
             departing = shown
-            if await NativeTrashRestore.atOnce(shown, ledger: ledger) {
+            if await NativeTrashRestore.atOnce(shown, at: ledger.now(), ledger: ledger) {
                 restored = true
                 NativeTrashRestore.announce(locale)
                 dismiss()
