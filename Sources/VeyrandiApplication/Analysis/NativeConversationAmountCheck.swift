@@ -171,6 +171,7 @@ extension NativeConversationAmountCheck {
         guard let whole = Int(digits), count <= whole else { return false }
         let word = tail.dropFirst(digits.count).drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter)
         guard let kind = Self.kind(of: word.lowercased(), count: whole) else { return false }
+        if unit == "sur", ![.category, .account, .subscription, .budget, .plan].contains(kind) { return false }
         return whole <= limits[kind, default: 0]
     }
 
