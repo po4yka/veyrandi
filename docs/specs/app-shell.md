@@ -314,7 +314,7 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 #### Scenario: Close on every page
 
 - **WHEN** the user opens any page or sheet from Settings
-- **THEN** the page has a Close button that closes Settings
+- **THEN** the page has one Close button, and it closes Settings
 
 #### Scenario: Focus after Close
 

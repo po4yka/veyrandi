@@ -46,7 +46,6 @@
             }
             .accessibilityIdentifier("native.connections")
             .navigationTitle(Text.shell("Connections")).toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
             .task { await purchases?.receiveWalletPayments() }
         }
 
