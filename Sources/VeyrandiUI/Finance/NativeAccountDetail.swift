@@ -107,12 +107,11 @@
                     NativeBalanceHistorySection(
                         balance: balance, currency: unit.currency, today: today,
                         opening: book.openings.first { $0.accountUnit.id == unit.id },
-                        states: states(account),
-                        checks: book.reconciliations.count { $0.accountUnit.id == unit.id }, load: balanceHistory)
+                        states: states(account), load: balanceHistory)
                     if account?.metadata.state.isActive == true {
                         NativeAccountRecordsSection(
-                            book: book, unit: unit, deficit: balance.flatMap { $0.isNegative ? $0.negated() : nil },
-                            add: $add)
+                            book: book, unit: unit,
+                            deficit: balance.flatMap { $0.isNegative && !hidden ? $0.negated() : nil }, add: $add)
                     }
                 }
                 .lumenListRows()
@@ -162,12 +161,13 @@
                 return
             }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
+            let checks = book.reconciliations.count { $0.accountUnit.id == unit.id }
             let result = await offMainActor { () -> NativeBalanceHistoryLoad in
                 guard let history = NativeBalanceHistory.makeIfAvailable(book: book, unit: reference, today: today)
                 else {
                     return .unavailable
                 }
-                return .loaded(history)
+                return .loaded(history, checks: checks)
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == key.basis else { return }
             balanceHistory = result

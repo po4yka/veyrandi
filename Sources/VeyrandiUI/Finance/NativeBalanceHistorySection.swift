@@ -5,7 +5,7 @@
     import VeyrandiPresentation
 
     enum NativeBalanceHistoryLoad {
-        case loaded(NativeBalanceHistory)
+        case loaded(NativeBalanceHistory, checks: Int)
         case unavailable
     }
 
@@ -15,7 +15,6 @@
         let today: FinancialDate?
         let opening: AccountOpening?
         var states: [String] = []
-        var checks = 0
         let load: NativeBalanceHistoryLoad?
         @State private var drawn: NativeBalanceHistoryPlot?
         @State private var old: NativeBalanceLevel?
@@ -37,7 +36,11 @@
         }
 
         private var history: NativeBalanceHistory? {
-            if case .loaded(let history)? = load { history } else { nil }
+            if case .loaded(let history, _)? = load { history } else { nil }
+        }
+
+        private var checks: Int {
+            if case .loaded(_, let checks)? = load { checks } else { 0 }
         }
 
         private var selected: NativeBalanceHistoryPoint? {
@@ -143,11 +146,13 @@
             let plot = await offMainActor { NativeBalanceHistoryPlot(history, figures: figures) }
             guard !Task.isCancelled else { return }
             let isChecked = checks > seenChecks ?? checks
-            guard let drawn, let plot, drawn.showsTime == plot.showsTime, !hidden else {
+            guard let drawn, let plot, !hidden, drawn.showsTime == plot.showsTime,
+                drawn.points.last?.day == plot.points.last?.day, drawn.history != plot.history || isChecked
+            else {
                 show(plot)
                 return
             }
-            guard plot != drawn || isChecked, cover?.isCovered != true else { return }
+            guard cover?.isCovered != true else { return }
             guard !reduceMotion else {
                 withAnimation(Motion.settle(Motion.reduced)) { show(plot) }
                 return

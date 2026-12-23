@@ -180,8 +180,10 @@ Balance with the date, the balance as a hero figure of the Capital tab, and the
 balance level. The balance level is a step line from the opening date to today in
 the currency of the unit. It has one slot of equal width for each day. The line
 SHALL change only on a day with a record or a reconciliation difference, in the
-middle of the slot of that day, and SHALL stay level between those days. An
-account without records SHALL show one level line at half height. The scale of the
+middle of the slot of that day, and SHALL stay level between those days. In the
+life-time unit the line shows the stored time at the rate of each day, so a new
+rate also changes the line. An account without records SHALL show one level line:
+at half height, or below the zero line when the balance is negative. The scale of the
 line SHALL be at least 2 percent of the largest balance, so that a small record
 makes a small bend. The line has no amount axis, because the figure, the rows
 below it, and the scrub show the exact amounts.
@@ -210,7 +212,7 @@ comparison uses money, also when the page shows time. The earlier months SHALL b
 period with the end dot. A balance below zero SHALL show the zero line. A balance
 that the app cannot calculate SHALL show the word Unavailable and no line.
 Hidden amounts SHALL keep a flat track and the opening date, and hide the line,
-the amounts, the Deficit state, and the Lowest balance row.
+the amounts, the Deficit state, the Lowest balance row, and Cover with a transfer.
 
 #### Scenario: One month of balances
 
@@ -229,7 +231,7 @@ sheet covers the page, the line SHALL bend once from the old line to the new lin
 over the long duration. The bend starts at the first changed day and moves to both
 ends, and the changed digits of the figure roll at the same time. A reconciliation
 with no difference SHALL draw one ring from the end dot. The first display of the
-page SHALL have no motion. With Reduce Motion the old line SHALL fade to the new
+page, a new day, a new rate, another unit, and another language SHALL have no motion. With Reduce Motion the old line SHALL fade to the new
 line in the reduced duration, and the new figure SHALL show at once, with no ring. A touch hold on the line SHALL show the balance
 and the date of the day below the finger, and a release SHALL return the figure
 and the date to today. The date SHALL always be the day of the balance that the

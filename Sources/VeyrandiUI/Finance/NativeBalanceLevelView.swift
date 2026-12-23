@@ -126,7 +126,7 @@
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .environment(\.layoutDirection, .leftToRight)
                 .contentShape(.rect)
-                .gesture(scrub(width: geometry.size.width))
+                .gesture(scrub(in: area))
             }
             .frame(height: min(max(height, 96), 180))
             .nativeScrubHaptic(selection)
@@ -183,12 +183,12 @@
             .allowsHitTesting(false)
         }
 
-        private func scrub(width: CGFloat) -> some Gesture {
+        private func scrub(in area: CGRect) -> some Gesture {
             LongPressGesture(minimumDuration: 0.25)
                 .sequenced(before: DragGesture(minimumDistance: 0))
                 .updating($held) { value, state, _ in
-                    guard case .second(true, let drag?) = value, width > 0 else { return }
-                    let part = min(max(drag.location.x / width, 0), 1)
+                    guard case .second(true, let drag?) = value, area.width > 0 else { return }
+                    let part = min(max((drag.location.x - area.minX) / area.width, 0), 1)
                     state = direction == .rightToLeft ? 1 - part : part
                 }
         }
@@ -211,7 +211,7 @@
         private func step(_ way: AccessibilityAdjustmentDirection) {
             guard !hidden, let level = plot?.level else { return }
             let stops = Set([0, level.days - 1] + level.steps.dropFirst().map { level.day(at: $0.place) }).sorted()
-            let now = spokenDay ?? level.days
+            let now = spokenDay ?? level.days - 1
             spokenDay =
                 way == .increment ? stops.first { $0 > now } ?? spokenDay : stops.last { $0 < now } ?? spokenDay
         }

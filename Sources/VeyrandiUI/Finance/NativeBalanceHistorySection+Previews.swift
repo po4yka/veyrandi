@@ -61,7 +61,7 @@
             List {
                 NativeBalanceHistorySection(
                     balance: preview.history.latest?.balance, currency: .eur, today: preview.history.latest?.day,
-                    opening: preview.opening, load: isAvailable ? .loaded(preview.history) : .unavailable)
+                    opening: preview.opening, load: isAvailable ? .loaded(preview.history, checks: 0) : .unavailable)
             }
         }
     }
