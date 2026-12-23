@@ -15,7 +15,7 @@ struct NativeConversationAmountCheck {
     ]
     private static let wordParts = [
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар", "美元", "欧元", "日元", "韩元", "加元", "澳元", "港元", "港币", "人民币", "卢布", "英镑",
+        "доллар", "美元", "欧元", "日元", "韩元", "加元", "澳元", "港元", "港币", "人民币", "卢布", "英镑", "日圆", "泰铢", "台币", "美金", "瑞郎", "新币",
     ]
     private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
     private static let numberWords: Set<String> = [
@@ -205,7 +205,7 @@ extension NativeConversationAmountCheck {
     private func containsAmount(_ text: Substring) -> Bool {
         if text.contains("}") || containsUncountedNumber(text) { return true }
         if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
-        if text.firstMatch(of: #/[一二两三四五六七八九十百千万亿几数零壹贰叁肆伍陆柒捌玖拾佰仟][十百千万亿拾佰仟](?![月日号不别])/#) != nil
+        if text.firstMatch(of: #/(?!千万[不别])[一二两三四五六七八九十百千万亿几数零壹贰叁肆伍陆柒捌玖拾佰仟][十百千万亿拾佰仟]|[零〇一二两三四五六七八九]{3}/#) != nil
             || text.firstMatch(of: #/[0-9一二两三四五六七八九十百千万亿几数半] ?[块元圆](?!旦)|百分之|[叁肆伍陆柒捌玖拾佰仟]/#) != nil
         {
             return true

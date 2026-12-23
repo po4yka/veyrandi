@@ -37,7 +37,6 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
     }
 
     private func replaceNow(_ requests: [NativeWarrantyReminderRequest]) async -> Bool {
-        let russian = locale.language.languageCode?.identifier == "ru"
         let planned = requests.map { request in
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = timeZone
@@ -46,16 +45,16 @@ public actor UserNotificationsWarrantyReminderCenter: NativeWarrantyReminderSche
                 day: request.day.day, hour: UserNotificationsPurchaseReminderCenter.fireHour, minute: 0)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let content = UNMutableNotificationContent()
-            content.title = russian ? "Гарантия" : "Warranty"
-            content.body = Self.body(daysLeft: request.daysLeft, russian: russian)
+            content.title = NativeNotificationText(locale: locale)("Warranty")
+            content.body = Self.body(daysLeft: request.daysLeft, locale: locale)
             content.sound = .default
             return UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger)
         }
         return await NativePendingReminders.replace(planned, for: .warranty, prefix: Self.prefix)
     }
 
-    static func body(daysLeft: Int, russian: Bool) -> String {
-        if daysLeft == 0 { return russian ? "Сегодня последний день гарантии." : "A warranty ends today." }
-        return russian ? "Дней до конца гарантии: \(daysLeft)." : "Days until a warranty ends: \(daysLeft)."
+    static func body(daysLeft: Int, locale: Locale) -> String {
+        let text = NativeNotificationText(locale: locale)
+        return daysLeft == 0 ? text("A warranty ends today.") : text("Days until a warranty ends: \(daysLeft).")
     }
 }

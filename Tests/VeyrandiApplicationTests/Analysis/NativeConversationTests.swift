@@ -17,7 +17,7 @@ private actor ConversationModel: NativeAnalysisModel {
     func set(_ value: NativeAnalysisPrepared) { prepared = value }
     private var usage: NativeAIUsage?
     func report(_ value: NativeAIUsage) { usage = value }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
@@ -164,14 +164,14 @@ struct NativeConversationTests {
 
     @Test(arguments: [
         "大约花了三百元。", "花了35笔钱。", "多花了五百。", "花了2万。", "花了五十块。", "大约八十五。", "省了二十。", "几百块。",
-        "数万。", "百分之三十。",
+        "数万。", "百分之三十。", "花了三百不到。", "三百日圆。", "花了三五〇。",
     ])
     func aChineseAmountInTextIsRefused(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
         #expect(try await harness.ask().failure == .unverifiedAmount)
     }
 
-    @Test(arguments: ["你可以减少一些外出就餐。", "从1月开始记录。", "2笔记录需要核对。", "元旦前后开支较多。"])
+    @Test(arguments: ["你可以减少一些外出就餐。", "从1月开始记录。", "2笔记录需要核对。", "元旦前后开支较多。", "千万不要超支。"])
     func ordinaryChineseSentencesPass(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
         #expect(try await harness.ask().state == .validated)

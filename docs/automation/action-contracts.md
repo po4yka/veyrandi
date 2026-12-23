@@ -39,7 +39,7 @@ or fail/defer explicitly; optional values do not authorize guessed defaults.
 
 Useful composition is capture → normalize → validate → inspect → save → query.
 Defaults can come from a reviewed profile; picker visibility is not authorization.
-EN and RU titles, parameter summaries and results are required; regional provider
+Titles, parameter summaries and results in each language of F-083 are required; regional provider
 availability still depends on the selected source. A reviewed profile can select
 a device-local default, but cannot distribute credentials or key grants through
 Shortcuts. Mandatory encrypted sync does not authorize publishing finance data

@@ -17,7 +17,7 @@
             .toolbarTitleDisplayMode(.inline)
             .task {
                 guard let session, !session.isRunning else { return }
-                let language = session.language ?? (locale.language.languageCode == .russian ? .russian : .english)
+                let language = session.language ?? AppLanguage(matching: locale)
                 await session.load(spaceID: ledger.spaceID, language: language)
             }
         }
