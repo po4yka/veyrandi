@@ -45,7 +45,7 @@ struct NativeAITokenCountTests {
         let http = try AnthropicMessagesAdapter().countRequest(request, key: "sk-ant-5678")
         #expect(http?.url.absoluteString == "https://api.anthropic.com/v1/messages/count_tokens")
         #expect(http?.headers["x-api-key"] == "sk-ant-5678")
-        #expect(http?.headers["anthropic-version"] == "2023-06-01")
+        #expect(http?.headers["anthropic-version"] == "2026-10-21")
         let sent = try body(http)
         #expect(sent["system"] as? String == request.instructions)
         #expect(sent["output_config"] != nil)
