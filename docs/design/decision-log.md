@@ -526,3 +526,5 @@ saved profile opens. This replaces the rule that the scene leaves, which left an
 Owner decision (2026-12-23): each supported country has its own scene, in the style of the first four. A supported
 country is a country with a life table ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork),
 [requirement](../specs/life-time-estimate.md)).
+
+The owner asked for a renewal calendar that explains itself, in place of twelve gray tiles and a legend of five lines. Each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).

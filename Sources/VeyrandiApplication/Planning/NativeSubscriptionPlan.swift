@@ -41,13 +41,13 @@ public struct NativeSubscriptionPriceChange: Hashable, Sendable {
 public struct NativeSubscriptionPlanRow: Hashable, Sendable, Identifiable {
     public let subscriptionID: EntityID<Subscription>
     public let name: String
-    public let total: Money
-    public let chargeCount: Int
+    public internal(set) var total: Money
+    public internal(set) var chargeCount: Int
     public let firstCharge: FinancialDate?
     public let lastCharge: FinancialDate?
-    public let share: ExactRational?
-    public let percent: Int?
-    public let charges: [NativeSubscriptionCharge]
+    public internal(set) var share: ExactRational?
+    public internal(set) var percent: Int?
+    public internal(set) var charges: [NativeSubscriptionCharge]
     public let priceChanges: [NativeSubscriptionPriceChange]
     public let endsOn: FinancialDate?
     public let hasGap: Bool

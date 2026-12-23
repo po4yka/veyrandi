@@ -91,8 +91,8 @@ final class NativeChartTests: XCTestCase {
         assertPlanByMonth(in: app)
         assertPlanBySubscription(in: app)
         assertCalendarSelection(in: app)
-        assertChargeStream(in: app)
         assertWhatIf(in: app)
+        assertChargeStream(in: app)
         assertPlanRows(in: app)
     }
 
@@ -262,6 +262,7 @@ extension NativeChartTests {
         let clear = app.buttons["Clear selection"]
         reveal(clear, in: app)
         clear.tap()
+        reveal(readout, in: app, upward: true)
         waitUntil("Clearing the selection restores the readout at rest.") { readout.label.contains("Largest") }
     }
 
@@ -271,10 +272,15 @@ extension NativeChartTests {
         let first = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(first.exists, "The calendar needs month tiles.")
         let tile = app.buttons[first.identifier]
+        XCTAssertTrue(tile.label.contains("Music"), "By subscription names the largest: \(tile.label)")
+        XCTAssertTrue(tile.label.contains("1 charge"), "Tile label: \(tile.label)")
         attach(app, "Renewal calendar", hierarchy: false)
         tile.tap()
         reveal(tile, in: app)
         XCTAssertTrue(tile.isSelected, "A tile selects its month.")
+        XCTAssertTrue(tile.label.contains("3 charges"), "Tile label: \(tile.label)")
+        let largest = tile.value as? String ?? ""
+        XCTAssertTrue(largest.contains("Largest charge: Music"), "Tile value: \(largest)")
         let readout = app.shellElement("native.chart.subscriptionPlan.readout")
         reveal(readout, in: app, upward: true)
         XCTAssertTrue(readout.label.contains("Planned amount"), "Readout label: \(readout.label)")
@@ -304,7 +310,11 @@ extension NativeChartTests {
         let toggle = toggles.firstMatch
         reveal(toggle, in: app)
         setShellSwitch(toggle, to: "0")
-        reveal(whatIf, in: app, upward: true)
+        let prefix = "native.chart.renewalCalendar.tile."
+        let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix)).firstMatch
+        reveal(tile, in: app, upward: true)
+        waitUntil("The calendar drops the charges of the subscription.") { tile.label.contains("2 charges") }
+        reveal(whatIf, in: app)
         waitUntil("Switching a subscription off headlines the saving.") {
             let headline = whatIf.value as? String ?? ""
             return headline.hasPrefix("Save ") && headline.contains("in 12 months")
@@ -345,9 +355,9 @@ extension NativeChartTests {
     private func assertHiddenSections(in app: XCUIApplication) {
         let sections: [(name: String, charts: [String])] = [
             ("Renewal calendar", ["native.chart.renewalCalendar"]),
+            ("What if", ["native.chart.whatIf"]),
             ("Charge stream", ["native.chart.chargeStream"]),
             ("Share of the month", []),
-            ("What if", ["native.chart.whatIf"]),
         ]
         for section in sections {
             let header = app.staticTexts[section.name].firstMatch

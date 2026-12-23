@@ -338,9 +338,9 @@ The subscription detail SHALL show the price of the subscription over time as a 
 
 ### Requirement: Subscription cost views
 
-The Subscription costs page SHALL show, under the plan, a renewal calendar, a
-charge stream, share tracks, a month or 12 months switch for the rows, and a
-what-if. Hidden amounts SHALL hide every view and the switch and SHALL keep the
+The Subscription costs page SHALL show, under the plan and in this order, a
+renewal calendar, a what-if, a charge stream, share tracks, and a month or 12
+months switch for the rows. Hidden amounts SHALL hide every view and the switch and SHALL keep the
 view names.
 
 #### Scenario: Hidden amounts on the costs page
@@ -350,15 +350,56 @@ view names.
 
 ### Requirement: Subscription renewal calendar
 
-The renewal calendar SHALL have 12 month tiles with the month, its whole amount,
-a dot per charge and a larger dot for a charge at least 60 percent of the
-largest planned charge, and a bold month more than 15 percent above the average
-month. A calendar tile SHALL select its month in the plan.
+The renewal calendar SHALL show the 12 months of the plan. Each month SHALL have
+its name, its whole amount, and a hairline ring with one disc for each charge.
+The area of a disc SHALL follow the amount of the charge on one scale for the
+year, and a small or free charge SHALL keep a visible bead. The discs of a month
+SHALL not overlap and SHALL stay inside the ring. The discs SHALL use the planned
+stripes and the ink outline of the plan. The amount of a month more than 15
+percent above the average month SHALL be stronger. The calendar SHALL have no
+legend.
 
 #### Scenario: Renewal calendar
 
 - **WHEN** October has a charge of EUR 23.91 and two charges of EUR 9.99 and EUR 2.99 in a plan whose other months hold EUR 12.98
-- **THEN** the October tile shows EUR 37, three dots of which one is large, and is bold, and tapping it selects October in the plan
+- **THEN** the October ring holds three discs, the disc of EUR 23.91 is the largest of the year, and the amount EUR 37 is stronger than the other amounts
+
+#### Scenario: One large yearly charge
+
+- **WHEN** a plan has a yearly charge of EUR 1,200 and a monthly charge of EUR 2.99
+- **THEN** the month of the yearly charge shows one large disc, and the monthly charge shows as a bead in each month
+
+#### Scenario: VoiceOver reads a month
+
+- **WHEN** VoiceOver focuses October
+- **THEN** it reads the month, the planned amount, the count of charges, the largest charge with its name and amount, and that the month is above the average month
+- **AND** in By subscription it reads the name of the subscription first and does not repeat it as the largest charge
+
+### Requirement: Subscription plan and calendar connection
+
+The renewal calendar SHALL follow the plan and SHALL be directly under it. A month
+that the person selects in the plan or in the calendar SHALL be selected in the
+two: its highlight moves to the month, its discs fill with ink and show the first
+letter of the subscription, and the other discs dim. By subscription SHALL show
+the charges and the amounts of the subscription in the readout and SHALL reduce
+each other disc to a bead; the calendar title SHALL name that subscription. A tap
+on a month SHALL return the plan to By month. The charges of the selection and
+Clear selection SHALL be under the calendar, so a selection does not move it.
+
+#### Scenario: Month selected in the calendar
+
+- **WHEN** By subscription is shown and the person taps October in the calendar
+- **THEN** the plan shows By month with October selected, each disc returns to its size, and the charges of October show under the calendar
+
+#### Scenario: Switch to By subscription
+
+- **WHEN** the person switches the plan to By subscription and Music streaming is the largest
+- **THEN** the calendar title names Music streaming, its disc stays in each month that it charges, and each month shows the amount of Music streaming
+
+#### Scenario: Month with no charge
+
+- **WHEN** a plan has only a yearly charge in February and the person selects October
+- **THEN** October is selected in the plan and in the calendar with a zero amount, and only Clear selection shows under the calendar
 
 ### Requirement: Subscription charge stream and shares
 
@@ -380,12 +421,22 @@ when its base is zero or unavailable.
 The what-if SHALL have a switch per subscription, on by default, and SHALL
 compare the current plan with the plan without the switched-off subscriptions
 as two bars, the what-if bar outlined, with the saving in 12 months and a month.
-The what-if SHALL write nothing and SHALL reset when the page closes.
+The plan chart, its readout, and the renewal calendar SHALL show the plan without
+the switched-off subscriptions on the scale of the full plan, and the readout and
+the calendar title SHALL say What if. The 12-month total and the rows SHALL keep
+the current plan. The what-if SHALL write nothing and SHALL reset when the page
+closes.
 
 #### Scenario: What-if
 
 - **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
 - **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+- **AND** the plan chart and the calendar reshape together from the old to the new values, and the discs of that subscription shrink to nothing
+
+#### Scenario: Every subscription is switched off
+
+- **WHEN** the person switches off every subscription with By subscription shown and nothing selected
+- **THEN** the readout shows a zero average month with What if, no subscription is called the largest, and each ring of the calendar is empty
 
 ### Requirement: Overview tile chart corrections
 

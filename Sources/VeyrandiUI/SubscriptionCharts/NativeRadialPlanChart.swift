@@ -26,12 +26,13 @@
         let currency: Currency?
         let title: String
         let summary: String
+        var scale: Double?
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
         @State private var width: CGFloat = 0
 
-        private var largest: Double { items.map(\.value).max() ?? 0 }
+        private var largest: Double { scale ?? items.map(\.value).max() ?? 0 }
 
         private var fractions: NativeRadialFractions {
             let top = NativeRadialPlanGeometry.ringTop(largest: largest)

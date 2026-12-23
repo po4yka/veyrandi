@@ -80,7 +80,7 @@
     struct NativeSubscriptionCostsData: Sendable {
         let plan: NativeSubscriptionPlan
         let share: NativeSubscriptionMonthShare?
-        let calendar: NativeSubscriptionCalendar?
+        let clusters: [NativeChargeCluster]
         let stream: NativeSubscriptionStream?
         let today: FinancialDate
 
@@ -88,7 +88,14 @@
             self.plan = plan
             self.today = today
             self.share = share
-            calendar = try NativeSubscriptionCalendar.make(plan: plan)
+            clusters = NativeChargeCluster.make(
+                plan.months.map { month in
+                    month.charges.map {
+                        .init(
+                            id: $0.id, subscriptionID: $0.subscriptionID, name: $0.name,
+                            amount: OverviewPresentation.geometry($0.amount))
+                    }
+                })
             stream = try NativeSubscriptionStream.make(plan: plan)
         }
     }
@@ -121,6 +128,23 @@
         }
     }
 
+    private struct NativeSubscriptionShownPlan {
+        let plan: NativeSubscriptionPlan
+        let excluded: Set<EntityID<Subscription>>
+
+        init(of full: NativeSubscriptionPlan, without switchedOff: Set<EntityID<Subscription>>) {
+            let off = switchedOff.intersection(full.rows.map(\.id))
+            do {
+                plan = try full.without(off)
+                excluded = off
+            } catch {
+                NativeFailureLog.record("subscription what-if plan", error)
+                plan = full
+                excluded = []
+            }
+        }
+    }
+
     struct NativeSubscriptionCostsContent: View {
         let data: NativeSubscriptionCostsData
         let scope: NativeSubscriptionCostsScope
@@ -150,30 +174,28 @@
         }
 
         var body: some View {
+            let shown = NativeSubscriptionShownPlan(of: plan, without: excluded)
+            let row = shown.plan.rows.first { $0.subscriptionID.rawValue.uuidString == subscription }
             List {
                 Group {
                     Section {
-                        lead.listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        lead(shown).listRowBackground(Color.clear).listRowSeparator(.hidden)
                             .listRowInsets(.init(top: 8, leading: 0, bottom: 8, trailing: 0))
                     }
-                    if !hidden, mode == .month, let selected = month.flatMap(plan.month), !selected.charges.isEmpty {
-                        Section {
-                            NativeSubscriptionMonthCharges(month: selected, scope: scope, today: data.today)
-                        } header: {
-                            Text(verbatim: text.localized("Charges in \(text.monthName(selected.start))"))
-                                .foregroundStyle(OverviewColors.secondaryLabel)
-                        }
-                    }
-                    if !hidden, mode == .subscription, let selected = selectedRow {
-                        Section {
-                            NavigationLink(value: scope.route(to: selected.subscriptionID)) {
-                                Text(verbatim: text.localized("Open \(selected.name)"))
+                    if !hidden, plan.isComplete, plan.hasPlottedCharges {
+                        NativeSubscriptionCalendarSection(
+                            data: data, shown: shown.plan, focus: focus(row, in: shown.plan), month: month,
+                            excluded: shown.excluded, select: selectMonth)
+                        if hasSelection {
+                            NativeSubscriptionSelectionSection(
+                                month: month.flatMap(shown.plan.month), row: row, scope: scope, today: data.today
+                            ) {
+                                month = nil
+                                subscription = nil
                             }
-                            .accessibilityIdentifier("native.chart.subscriptionPlan.open")
                         }
                     }
-                    NativeSubscriptionCostViews(
-                        data: data, selectedMonth: month, selectMonth: selectMonth, excluded: $excluded)
+                    NativeSubscriptionCostViews(data: data, excluded: $excluded)
                     rowsSection
                     NativeSubscriptionTypeSection(plan: plan)
                     if !plan.otherCurrency.isEmpty {
@@ -210,12 +232,19 @@
             }
         }
 
+        private func focus(
+            _ row: NativeSubscriptionPlanRow?, in shown: NativeSubscriptionPlan
+        ) -> NativeSubscriptionPlanRow? {
+            guard mode == .subscription, plan.radial == .available else { return nil }
+            return row ?? shown.largestRow
+        }
+
         private func selectMonth(_ key: String) {
             mode = .month
             month = month == key ? nil : key
         }
 
-        private var lead: some View {
+        private func lead(_ shown: NativeSubscriptionShownPlan) -> some View {
             VStack(alignment: .leading, spacing: 16) {
                 header.padding(.horizontal, Self.inset)
                 if hidden {
@@ -228,7 +257,7 @@
                         .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                         .padding(.horizontal, Self.inset)
                 } else if plan.hasPlottedCharges {
-                    chart
+                    chart(shown)
                 }
                 if let ask {
                     NativeAskAboutButton(scope: ask, subject: "Subscriptions a year").padding(.horizontal, Self.inset)
@@ -271,7 +300,7 @@
             return text.localized("No planned charges in \(code)")
         }
 
-        private var chart: some View {
+        private func chart(_ shown: NativeSubscriptionShownPlan) -> some View {
             VStack(alignment: .leading, spacing: 16) {
                 NativeSubscriptionPlanModeControl(mode: $mode).padding(.horizontal, Self.inset)
                 VStack(alignment: .leading, spacing: 16) {
@@ -281,19 +310,11 @@
                             .padding(.horizontal, Self.inset)
                     } else {
                         NativeSubscriptionPlanReadout(
-                            plan: plan, mode: mode, month: month, subscription: subscription, today: data.today
+                            plan: shown.plan, mode: mode, month: month, subscription: subscription,
+                            today: data.today, whatIf: !shown.excluded.isEmpty
                         )
                         .padding(.horizontal, Self.inset)
-                        plot
-                        if hasSelection {
-                            Button {
-                                month = nil
-                                subscription = nil
-                            } label: {
-                                Text.shell("Clear selection")
-                            }
-                            .buttonStyle(.actionCapsule).padding(.horizontal, Self.inset)
-                        }
+                        plot(shown)
                     }
                 }
                 .id(mode)
@@ -306,28 +327,34 @@
             mode == .month ? month != nil : subscription != nil
         }
 
-        private var selectedRow: NativeSubscriptionPlanRow? {
-            plan.rows.first { $0.subscriptionID.rawValue.uuidString == subscription }
-        }
-
-        @ViewBuilder private var plot: some View {
+        @ViewBuilder private func plot(_ shown: NativeSubscriptionShownPlan) -> some View {
+            let summary =
+                (shown.excluded.isEmpty ? "" : text.localized("What if") + ". ")
+                + text.summary(shown.plan, mode: mode)
             switch mode {
             case .month:
                 NativeRadialPlanChart(
-                    items: monthItems, selection: $month, smooth: true, currency: plan.currency,
-                    title: text.localized("Planned cost by month"), summary: text.summary(plan, mode: mode))
+                    items: shown.plan.radialMonthItems(text: text), selection: $month, smooth: true,
+                    currency: plan.currency,
+                    title: text.localized("Planned cost by month"), summary: summary,
+                    scale: plan.months.map { OverviewPresentation.geometry($0.total) }.max())
             case .subscription:
                 NativeRadialPlanChart(
-                    items: subscriptionItems, selection: $subscription, smooth: false, currency: plan.currency,
-                    title: text.localized("Planned 12-month cost of each subscription"),
-                    summary: text.summary(plan, mode: mode))
+                    items: shown.plan.radialRowItems(in: plan.rows, text: text), selection: $subscription,
+                    smooth: false,
+                    currency: plan.currency,
+                    title: text.localized("Planned 12-month cost of each subscription"), summary: summary,
+                    scale: plan.rows.map { OverviewPresentation.geometry($0.total) }.max())
             }
         }
+    }
 
-        private var monthItems: [NativeRadialPlanItem] { plan.radialMonthItems(text: text) }
-
-        private var subscriptionItems: [NativeRadialPlanItem] {
-            plan.rows.map { row in
+    extension NativeSubscriptionPlan {
+        fileprivate func radialRowItems(
+            in order: [NativeSubscriptionPlanRow], text: NativeSubscriptionPlanText
+        ) -> [NativeRadialPlanItem] {
+            let own = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0) })
+            return order.map { own[$0.id] ?? $0 }.map { row in
                 .init(
                     id: row.subscriptionID.rawValue.uuidString, value: OverviewPresentation.geometry(row.total),
                     mark: .initial(String(row.name.prefix(1))), name: row.name,
