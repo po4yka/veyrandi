@@ -78,6 +78,7 @@
                     }
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false).accessibilityHidden(true)
         }
 

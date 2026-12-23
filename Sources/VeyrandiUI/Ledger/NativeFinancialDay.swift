@@ -19,6 +19,22 @@
         }
     }
 
+    extension Date.FormatStyle {
+        func shown(in locale: Locale) -> Self {
+            var style = self.locale(locale)
+            style.calendar = locale.withFinancialMonths.calendar
+            return style
+        }
+    }
+
+    extension Date.IntervalFormatStyle {
+        func shown(in locale: Locale) -> Self {
+            var style = self.locale(locale)
+            style.calendar = locale.withFinancialMonths.calendar
+            return style
+        }
+    }
+
     extension NativeLedgerSession {
         func financialDay(_ reference: Date?) -> FinancialDate? { NativeFinancialDay.from(instant(reference)) }
     }

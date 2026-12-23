@@ -59,7 +59,7 @@
             return hidden ? all.sorted { $0.date < $1.date } : all
         }
         private var monthName: String {
-            cost.month.displayDate(in: .current)?.formatted(.dateTime.locale(locale).month(.wide)) ?? ""
+            cost.month.displayDate(in: .current)?.formatted(.dateTime.shown(in: locale).month(.wide)) ?? ""
         }
 
         var body: some View {

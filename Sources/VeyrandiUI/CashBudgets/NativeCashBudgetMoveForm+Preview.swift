@@ -53,8 +53,8 @@
         func periodTitle(_ range: FinancialDateRange) -> String {
             guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
             else { return "" }
-            return start.formatted(.dateTime.locale(inputLocale).year().month().day()) + " – "
-                + end.formatted(.dateTime.locale(inputLocale).year().month().day())
+            return start.formatted(.dateTime.shown(in: inputLocale).year().month().day()) + " – "
+                + end.formatted(.dateTime.shown(in: inputLocale).year().month().day())
         }
     }
 

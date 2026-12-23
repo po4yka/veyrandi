@@ -1,7 +1,8 @@
 public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
-    case utf8, utf16, gb18030, shiftJIS, windows1250, windows1251, windows1252, windows1253, windows1257
+    case utf8, utf16, gb18030, shiftJIS, iso88592, iso88596
+    case windows874, windows1250, windows1251, windows1252, windows1253, windows1256, windows1257
 
     var encoding: String.Encoding {
         switch self {
@@ -15,14 +16,27 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
                     CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
+        case .iso88592: .isoLatin2
         case .windows1250: .windowsCP1250
         case .windows1251: .windowsCP1251
         case .windows1252: .windowsCP1252
         case .windows1253: .windowsCP1253
+        case .windows1256:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.windowsArabic.rawValue)))
+        case .iso88596:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.isoLatinArabic.rawValue)))
         case .windows1257:
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
                     CFStringEncoding(CFStringEncodings.windowsBalticRim.rawValue)))
+        case .windows874:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.dosThai.rawValue)))
         }
     }
 
@@ -31,12 +45,18 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             return utf16.text(data) == nil ? [] : [.utf16]
         }
         if utf8.text(data) != nil { return [.utf8] }
-        let eastAsian: [Self] = looksChinese(data) ? [.gb18030] : looksJapanese(data) ? [.shiftJIS] : []
+        let eastAsian: [Self] =
+            looksChinese(data)
+            ? [.gb18030] : looksJapanese(data) ? [.shiftJIS] : looksThai(data) ? [.windows874] : []
         let latin: [Self] =
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
         let script: [Self] = looksGreek(data) ? [.windows1253, .windows1251] : [.windows1251, .windows1253]
-        return (eastAsian + (looksLikeWords(data) ? script + latin : latin + script)).filter { $0.text(data) != nil }
+        let arabic = [Self.windows1256, .iso88596].filter { looksArabic(data, as: $0) }
+        let polish: [Self] = looksLatin2(data) ? [.iso88592] : []
+        let others = looksLikeWords(data) ? script + latin : latin + script
+        let unnamed = [Self.windows1256, .iso88596].filter { !arabic.contains($0) }
+        return (eastAsian + arabic + polish + others + unnamed).filter { $0.text(data) != nil }
     }
 
     private static func looksChinese(_ data: Data) -> Bool {
@@ -44,10 +64,21 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
         return ["金额", "日期", "交易", "账户", "支出", "收入", "备注", "余额", "账单", "时间"].contains(where: text.contains)
     }
 
+    private static func looksThai(_ data: Data) -> Bool {
+        guard let text = windows874.text(data) else { return false }
+        return ["วันที่", "จำนวนเงิน", "รายการ", "บัญชี", "คงเหลือ", "ถอน", "ฝาก"].contains(where: text.contains)
+    }
+
     private static func looksJapanese(_ data: Data) -> Bool {
         guard let text = shiftJIS.text(data) else { return false }
         if ["日付", "金額", "残高", "利用日", "取引日", "年月日", "摘要", "出金"].contains(where: text.contains) { return true }
         return text.matches(of: #/[\u3041-\u30FF]{2}/#).count >= 2
+    }
+
+    private static func looksArabic(_ data: Data, as candidate: Self) -> Bool {
+        guard let text = candidate.text(data) else { return false }
+        let columns = ["تاريخ", "مبلغ", "الرصيد", "الوصف", "الحساب", "العملة", "البيان"]
+        return columns.contains(where: text.contains)
     }
 
     static func looksLikeWords(_ data: Data) -> Bool {
@@ -91,6 +122,18 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             }
         }
         return false
+    }
+
+    static func looksLatin2(_ data: Data) -> Bool {
+        func isSmallLetter(_ byte: UInt8) -> Bool { (0x61...0x7A).contains(byte) }
+        let bytes = [UInt8](data)
+        guard !bytes.contains(where: (0x80...0x9F).contains) else { return false }
+        return bytes.indices.contains { index in
+            guard bytes[index] == 0xB1 || bytes[index] == 0xB6 else { return false }
+            let before = index > 0 ? bytes[index - 1] : 0
+            let after = index + 1 < bytes.count ? bytes[index + 1] : 0
+            return isSmallLetter(before) || before >= 0xC0 || isSmallLetter(after)
+        }
     }
 
     static func unmarkedWide(_ data: Data) -> String.Encoding? {

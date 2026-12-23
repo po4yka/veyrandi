@@ -100,9 +100,31 @@ Shared capture SHALL preserve complete amount tokens and SHALL import each messa
 
 The capture rules and the bank file import SHALL read Traditional Chinese text with no spaces between words, with full-width digits, with dates in 年月日 form or in Minguo years, with the amount words 元, 塊, 千, 萬 and 億 and, in capture, the marks NT$ and HK$, and with Chinese column, account type and repeat words. In a Taiwan or Hong Kong locale, "$" and 元 mean the currency of the locale.
 
+The capture rules and the bank file import SHALL read Vietnamese text, in composed or decomposed Unicode. Capture SHALL read a period as the thousands mark, the scale words k, nghìn, ngàn, triệu, tr and tỷ (also without tone marks), the joined forms such as 1tr5 and "1 triệu rưỡi", the marks đ, ₫ and VND, the word đô for US dollars, dates such as "24 tháng 9" and "ngày 24/9", and the words for today, yesterday and the day before. A day and a month with no year SHALL be the latest such day that is not after today; a bare form such as 24/9 SHALL be a date only with the Vietnamese language or with VND as the home currency. A month or a year after tháng or năm is part of the name, not an amount. A number written in words is not read as an amount. The import SHALL read Vietnamese column names with or without tone marks, the đ, ₫ and VND marks of an amount, and SHALL treat đ as d when it compares names.
+
 #### Scenario: A sentence with no spaces
 - **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
 - **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03
+
+### Requirement: Dutch input
+
+The capture rules SHALL read Dutch relative days, month names, dates with dashes, amounts with ",-", the multipliers duizend, mln and mld, and Dutch repeat, income, total and invoice words. The bank file import SHALL read the column, account type and repeat words of Dutch and Belgian bank files and dates in the form yyyyMMdd. A column "Af Bij" SHALL give the sign of the amount.
+
+#### Scenario: A Dutch sentence
+- **WHEN** a person enters "koffie € 12,50 eergisteren" in a Dutch locale
+- **THEN** the draft has the name "koffie", the amount 12.50 in EUR, and the date two days before today
+
+#### Scenario: A file with a column "Af Bij"
+- **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
+- **THEN** the row is an expense of 12.50
+
+### Requirement: Thai input
+
+The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
+
+#### Scenario: A Thai sentence with a Buddhist year
+- **WHEN** the text "12ก.ย.69 กาแฟ 2 แก้ว 90 บาท" is captured in a Thailand locale
+- **THEN** the draft has the name "กาแฟ", the amount 90 in THB, and the date 2026-09-12
 
 ### Requirement: Document capture feedback
 
@@ -123,6 +145,17 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **THEN** the page gives the reason and a button that opens the entry form
 - **AND** the reason goes away when the person chooses another image
 
+### Requirement: Recognition follows the languages of the person
+
+Text recognition of an image or a scanned page SHALL use the preferred languages of the device that the recognizer supports, in their order, and then English and Russian. A preferred language that the recognizer does not support SHALL NOT stop the recognition.
+
+#### Scenario: A receipt in Arabic
+
+- **GIVEN** a device with Arabic (Egypt) and English as its preferred languages
+- **WHEN** the person adds a photo of a receipt
+- **THEN** the recognizer reads Arabic, English, and Russian text, in this order
+- Test: `OnDeviceCaptureExtractorBoundaryTests.recognitionStartsWithThePreferredLanguages`
+
 ### Requirement: Japanese capture text
 Capture from text, voice, receipts and documents SHALL read Japanese amounts with 円, ¥, full-width digits, 万 and 千, dates with 年月日 and 令和, and words beside an amount with no space. A number directly before another Japanese word SHALL be an amount only when a currency word, a particle or a payment verb follows it.
 
@@ -134,6 +167,27 @@ Capture from text, voice, receipts and documents SHALL read Japanese amounts wit
 - **WHEN** a person enters "りんご3つ500円"
 - **THEN** the draft holds 500 JPY
 
+### Requirement: Polish capture text
+Capture from text, voice, receipts and documents SHALL read Polish dates with a month name in the genitive or short form and with a `r.` or `roku` year mark, the days dzisiaj, dziś, wczoraj, przedwczoraj, jutro and pojutrze, amounts with `tys.`, `mln` and `mld`, the currency words of the złoty, and grosze as hundredths of a złoty. In a Polish locale `gr` SHALL mean grosze. A scaled number that goes on in words SHALL give no amount.
+
+#### Scenario: Złoty and grosze in a sentence
+- **WHEN** a person enters "kawa 12 zł 50 gr wczoraj"
+- **THEN** the draft holds 12.50 PLN with the date of the day before
+- Test: `NativeCapturePolishTests.polishDatesAmountsAndCurrencyWords`
+
+### Requirement: Hindi capture text
+Capture SHALL read Hindi text with ₹, Rs, रु and रुपये as INR when the home currency is not another rupee, Devanagari digits, Indian digit grouping, the units सौ, हज़ार, लाख and करोड़ and their Latin forms, and dates with Hindi month names. आज is today. कल and परसों SHALL mean a past day, unless the sentence speaks about the future.
+
+#### Scenario: An amount in lakh
+- **WHEN** a person enters "किराया 1 लाख 50 हज़ार कल"
+- **THEN** the draft holds 150000 with the date of the day before
+- Test: `NativeCaptureHindiTests.indianGroupingAndUnitWords`
+
+#### Scenario: Tomorrow in a future sentence
+- **WHEN** a person enters "चाय 50 रुपये कल दूँगा"
+- **THEN** the draft holds 50 INR with the date of the day after
+- Test: `NativeCaptureHindiTests.datesRupeesAndDevanagariDigits`
+
 ### Requirement: A wrong amount is worse than no amount
 Capture SHALL refuse the whole of a number with multiplier characters that it does not understand completely. It SHALL NOT read a part of that number as an amount.
 
@@ -141,12 +195,46 @@ Capture SHALL refuse the whole of a number with multiplier characters that it do
 - **WHEN** a person enters "1万2百円" or "1亿2000万元"
 - **THEN** capture makes no draft with an amount
 
+### Requirement: Ukrainian amounts and dates
+Capture SHALL read Ukrainian dates with month names, the words for today, yesterday, the day before yesterday and tomorrow, hryvnia words, "грн" and "₴" as UAH, the multipliers "тис.", "млн" and "млрд", and kopiykas after a hryvnia amount.
+
+#### Scenario: Hryvnias and kopiykas
+- **WHEN** a person enters "кава 12 грн 50 коп. вчора" in a Ukrainian locale
+- **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
+
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
 - **THEN** capture makes one draft
+
+### Requirement: Arabic entry text is read
+The capture parser SHALL read Arabic-Indic digits with the separators `٫` and `٬`, the Arabic names of the Gregorian months in their Egyptian, Gulf, Levantine and Maghreb forms, the Arabic words for relative days and repeats, `ألف` and `مليون` after a number, and Arabic currency words and abbreviations. A currency word that several countries share SHALL take the currency of the region when that region uses the word, and no known currency otherwise, except that `دولار` is US dollars and `يورو` is euros.
+
+#### Scenario: Arabic amount, currency and date
+- **GIVEN** a device with Arabic (Saudi Arabia) as its locale
+- **WHEN** the person enters `قهوة ٢٥ ريال أمس`
+- **THEN** the draft holds 25 SAR with the date of the day before and the name `قهوة`
+- Test: `NativeCaptureArabicTests.amountsAndCurrenciesAreRead`
+- Test: `NativeCaptureArabicTests.datesAreRead`
+
+#### Scenario: Arabic bank file
+- **WHEN** the person imports a CSV file with Arabic column names in Windows-1256 or ISO-8859-6 bytes
+- **THEN** the map step shows the text and proposes the columns
+- Test: `NativeImportArabicTests.arabicEncodingsAreDetected`
+- Test: `NativeImportArabicTests.columnAccountAndRepeatWords`
+
+### Requirement: Indonesian amounts, dates and bank files
+Capture SHALL read the rupiah signs "Rp" and "IDR", the units "rb", "ribu", "jt", "juta", "miliar", "milyar" and "triliun", the Indonesian month names and relative days, and the Indonesian words for a repeat. Bank import SHALL map Indonesian column names, read "Rp", "DB" and "CR" in an amount, join separate "Debet" and "Kredit" columns into one signed amount, read a period as a thousands separator when a value shows it, and read Indonesian month names in a date.
+
+#### Scenario: A rupiah amount in a sentence
+- **WHEN** a person enters "kopi 50rb kemarin" in an Indonesian locale
+- **THEN** the draft holds 50,000 with the date of the day before
+
+#### Scenario: A debit mark in a bank file
+- **WHEN** a bank file has the amount "50,000.00 DB"
+- **THEN** import reads an amount of 50,000 that leaves the account
 
 ### Requirement: No statement row is lost in silence
 Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.

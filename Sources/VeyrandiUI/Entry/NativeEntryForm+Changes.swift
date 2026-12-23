@@ -115,7 +115,7 @@
             if !hidden, let draft = entry.draft, let old = draft.original?.dates.financialDate,
                 draft.date != old, let date = NativeFinancialDay.display(old)
             {
-                let value = date.formatted(.dateTime.locale(locale).year().month().day())
+                let value = date.formatted(.dateTime.shown(in: locale).year().month().day())
                 NativeEntryPriorValue(value: value, field: "date") {
                     entry.updateInput { $0.date = old }
                 }

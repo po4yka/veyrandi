@@ -88,7 +88,7 @@ enum NativeWorkbookGrid {
         let body = texts[(headerIndex + 1)...].filter { row in
             row.cells.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
-        let (headers, rows) = NativeTableHeaders.signedByDirection(
+        let (headers, rows) = NativeTableHeaders.normalized(
             body.map(\.cells), headers: NativeTableHeaders.names(texts[headerIndex].cells))
         do {
             return try NativeBankFileSheet(

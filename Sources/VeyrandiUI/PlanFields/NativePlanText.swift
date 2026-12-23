@@ -98,7 +98,7 @@
         }
 
         static func day(_ value: FinancialDate, locale: Locale) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
         }
 
         static func input(_ value: Money, locale: Locale) -> String {

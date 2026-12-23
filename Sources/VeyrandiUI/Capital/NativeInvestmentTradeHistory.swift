@@ -69,7 +69,7 @@
         @ViewBuilder private func title(_ trade: Trade) -> some View {
             let date =
                 NativeFinancialDay.display(trade.terms.date)?.formatted(
-                    Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)) ?? ""
+                    Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale)) ?? ""
             if hidden {
                 Text(verbatim: date)
             } else if trade.terms.side == .buy {

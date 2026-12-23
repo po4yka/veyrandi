@@ -118,7 +118,7 @@
                             Text.shell("Price not set")
                         }
                     } label: {
-                        Text(verbatim: revision.changedAt.formatted(.dateTime.day().month().year().locale(locale)))
+                        Text(verbatim: revision.changedAt.formatted(.dateTime.day().month().year().shown(in: locale)))
                         if let reason = revision.reason { Text(verbatim: reason) }
                     }
                     .accessibilityElement(children: .combine)

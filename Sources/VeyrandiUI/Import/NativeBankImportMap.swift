@@ -100,17 +100,20 @@
             }
         }
 
+        private static let standardNames: [NativeTextEncoding: String] = [
+            .utf8: "UTF-8", .utf16: "UTF-16", .gb18030: "GB18030", .shiftJIS: "Shift_JIS",
+            .windows1256: "Windows-1256", .iso88592: "ISO-8859-2",
+            .iso88596: "ISO-8859-6", .windows874: "Windows-874 (TIS-620)",
+        ]
+
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
             switch encoding {
             case .windows1250: .shell("Central European (Windows-1250)")
-            case .gb18030: Text(verbatim: "GB18030")
             case .windows1251: .shell("Cyrillic (Windows-1251)")
             case .windows1252: .shell("Western (Windows-1252)")
             case .windows1253: .shell("Greek (Windows-1253)")
             case .windows1257: .shell("Baltic (Windows-1257)")
-            case .shiftJIS: Text(verbatim: "Shift_JIS")
-            case .utf8: Text(verbatim: "UTF-8")
-            case .utf16: Text(verbatim: "UTF-16")
+            default: Text(verbatim: standardNames[encoding] ?? encoding.rawValue)
             }
         }
 

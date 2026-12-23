@@ -8,6 +8,7 @@
         let session: NativeAISettingsSession
         let provider: NativeAIProvider
         @State private var query = ""
+        @Environment(\.locale) private var locale
 
         private var catalog: NativeAIModelCatalog? { session.catalogs[provider] }
         private var models: [NativeAIModelDescriptor] {
@@ -32,7 +33,9 @@
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         if let catalog {
-                            Text.shell("Updated \(catalog.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                            let time = catalog.fetchedAt.formatted(
+                                Date.FormatStyle(date: .abbreviated, time: .shortened).shown(in: locale))
+                            Text.shell("Updated \(time)")
                             if catalog.isStale(at: session.now()) { Text.shell("This list is more than a week old.") }
                         } else {
                             Text.shell("The model list is not loaded yet.")

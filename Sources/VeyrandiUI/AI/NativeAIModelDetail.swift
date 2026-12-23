@@ -8,6 +8,7 @@
         let provider: NativeAIProvider
         let model: NativeAIModelDescriptor
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.locale) private var locale
 
         private var selected: Bool { session.preferences.models[provider] == model.id }
         private var catalog: NativeAIModelCatalog? { session.catalogs[provider] }
@@ -52,7 +53,9 @@
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if let catalog {
-                        Text.shell("Updated \(catalog.fetchedAt.formatted(date: .abbreviated, time: .shortened))")
+                        let time = catalog.fetchedAt.formatted(
+                            Date.FormatStyle(date: .abbreviated, time: .shortened).shown(in: locale))
+                        Text.shell("Updated \(time)")
                     }
                     Text.shell("A listed model can still be unavailable to your account.")
                 }

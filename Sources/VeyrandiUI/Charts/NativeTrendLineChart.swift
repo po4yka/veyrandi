@@ -209,7 +209,8 @@
 
         private var xAxis: some AxisContent {
             AxisMarks(values: axisDays.compactMap(\.chartDate)) { _ in
-                AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(OverviewColors.secondaryLabel)
+                AxisValueLabel(format: .dateTime.shown(in: locale).day().month()).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             }
         }
 
@@ -236,6 +237,7 @@
                                     .combined(with: .opacity))
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
             .animation(
                 hidden ? nil : Motion.settle(reduceMotion ? Motion.reduced : Motion.fast),
                 value: selectedPoint == nil
@@ -283,7 +285,7 @@
                 gridlinePositions: []
             ) { offset in
                 valued.first { Double(first?.days(to: $0.day) ?? 0) == offset }?.day.accessibleDate
-                    .formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+                    .formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(
                 title: Localizer(locale: locale)("Value"), range: (values.min() ?? 0)...(values.max() ?? 0),
