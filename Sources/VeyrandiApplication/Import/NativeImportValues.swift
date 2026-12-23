@@ -3,7 +3,7 @@ public import VeyrandiCore
 
 public enum NativeImportValues {
     public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
-        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var value = NativeCaptureParser.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
         var negative = false
         if value.hasPrefix("("), value.hasSuffix(")") {
             value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)

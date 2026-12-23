@@ -15,7 +15,7 @@ struct NativeConversationAmountCheck {
     ]
     private static let wordParts = [
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар",
+        "доллар", "美元", "欧元", "日元", "韩元", "加元", "澳元", "港元", "港币", "人民币", "卢布", "英镑",
     ]
     private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
     private static let numberWords: Set<String> = [
@@ -155,23 +155,11 @@ struct NativeConversationAmountCheck {
         parts.append(.text(String(text)))
     }
 
-    private func containsAmount(_ text: Substring) -> Bool {
-        if text.contains("}") || containsUncountedNumber(text) { return true }
-        if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
-        return text.split(whereSeparator: { !$0.isLetter }).contains { word in
-            let lower = word.lowercased()
-            return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
-                || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
-                || Self.wordStarts.contains { lower.hasPrefix($0) } || Self.numberWords.contains(lower)
-                || Self.numberStarts.contains { lower.hasPrefix($0) }
-        }
-    }
-
     private func containsUncountedNumber(_ text: Substring) -> Bool {
         let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
         var rest = Substring(plain)
-        while let start = rest.firstIndex(where: \.isNumber) {
-            let digits = rest[start...].prefix(while: \.isNumber)
+        while let start = rest.firstIndex(where: { $0.isNumber && !$0.isUnspacedScript }) {
+            let digits = rest[start...].prefix(while: { $0.isNumber && !$0.isUnspacedScript })
             var tail = rest[digits.endIndex...]
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
             var unit = tail.prefix(while: \.isLetter).lowercased()
@@ -181,8 +169,13 @@ struct NativeConversationAmountCheck {
                 unit = tail.prefix(while: \.isLetter).lowercased()
             }
             let before = plain[..<start]
-            let joined = before.last?.isLetter == true
+            let joined = before.last?.isSpacedLetter == true
             guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII), let count = Int(digits) else { return true }
+            if tail.first?.isUnspacedScript == true {
+                guard isChineseCount(count, digits: digits.count, tail: tail) else { return true }
+                rest = tail
+                continue
+            }
             let kind = Self.kind(of: unit, count: count)
             let lead = String(
                 before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
@@ -209,6 +202,23 @@ struct NativeConversationAmountCheck {
 }
 
 extension NativeConversationAmountCheck {
+    private func containsAmount(_ text: Substring) -> Bool {
+        if text.contains("}") || containsUncountedNumber(text) { return true }
+        if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
+        if text.firstMatch(of: #/[一二两三四五六七八九十百千万亿几数零壹贰叁肆伍陆柒捌玖拾佰仟][十百千万亿拾佰仟](?![月日号不别])/#) != nil
+            || text.firstMatch(of: #/[0-9一二两三四五六七八九十百千万亿几数半] ?[块元圆](?!旦)|百分之|[叁肆伍陆柒捌玖拾佰仟]/#) != nil
+        {
+            return true
+        }
+        return text.split(whereSeparator: { !$0.isLetter }).contains { word in
+            let lower = word.lowercased()
+            return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
+                || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
+                || Self.wordStarts.contains { lower.hasPrefix($0) } || Self.numberWords.contains(lower)
+                || Self.numberStarts.contains { lower.hasPrefix($0) }
+        }
+    }
+
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
         guard unit == "of" || unit == "из" else { return false }
         let tail = rest.drop(while: { $0 == " " })
@@ -217,6 +227,21 @@ extension NativeConversationAmountCheck {
         let word = tail.dropFirst(digits.count).drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter)
         guard let kind = Self.kind(of: word.lowercased(), count: whole) else { return false }
         return whole <= limits[kind, default: 0]
+    }
+
+    private static let chineseUnits: [(String, Counted)] = [
+        ("天", .day), ("周", .week), ("个星期", .week), ("个月", .month), ("年", .year), ("小时", .hour),
+        ("个小时", .hour), ("笔", .record), ("条", .record), ("次", .record), ("个分类", .category),
+        ("个账户", .account), ("个订阅", .subscription), ("项订阅", .subscription), ("个预算", .budget),
+        ("个计划", .plan), ("项计划", .plan),
+    ]
+
+    private func isChineseCount(_ count: Int, digits: Int, tail: Substring) -> Bool {
+        if tail.hasPrefix("年"), digits == 4 { return years.contains(count) }
+        if tail.hasPrefix("月") { return (1...12).contains(count) }
+        if tail.hasPrefix("日") || tail.hasPrefix("号") { return (1...31).contains(count) }
+        guard let unit = Self.chineseUnits.first(where: { tail.hasPrefix($0.0) }) else { return false }
+        return count <= limits[unit.1, default: 0]
     }
 
     private static func kind(of unit: String, count: Int) -> Counted? {

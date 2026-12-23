@@ -18,8 +18,9 @@ public enum NativeDelimitedReader {
         guard first.count > 1, NativeTableHeaders.nameDate(first) || looksLikeTable(rows, width: first.count)
         else { throw NativeBankFileError.notATable }
         let width = headless ? rows.map(\.count).max() ?? first.count : first.count
-        let headers = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
-        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: rows)
+        let named = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
+        let (headers, signed) = NativeTableHeaders.signedByDirection(rows, headers: named)
+        let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: signed)
         return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }
 
@@ -94,23 +95,47 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
+        (.accountType, ["account type", "тип счета", "账户类型"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum", "日期",
+                "交易日期", "交易时间", "记账日期",
+            ]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "金额", "交易金额", "金额(元)", "金额（元）"]),
+        (.currency, ["currency", "ccy", "валюта", "币种", "货币"]),
+        (.account, ["account", "счет", "счёт", "konto", "账户", "支付方式", "收/付款方式"]),
+        (.group, ["group", "category group", "группа", "分类组"]),
+        (.category, ["category", "категория", "kategorie", "分类", "类别", "交易分类"]),
+        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент", "交易对方", "对方户名", "商户名称"]),
         (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "备注", "摘要", "商品说明", "商品",
             ]
         ),
     ]
+
+    static func signedByDirection(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
+        guard let direction = headers.firstIndex(of: "收/支"),
+            let amount = headers.firstIndex(where: { ["金额", "金额(元)", "金额（元）", "交易金额"].contains($0) })
+        else { return (headers, rows) }
+        let currency = headers.contains { ["币种", "货币"].contains($0) } ? [] : ["CNY"]
+        let signed = rows.map { row in
+            var row = row + Array(repeating: "", count: max(0, headers.count - row.count))
+            let value = row[amount].filter { !"¥￥".contains($0) }
+            switch row[direction].trimmingCharacters(in: .whitespaces) {
+            case "支出": row[amount] = "-" + value
+            case "收入": row[amount] = value
+            default: row[amount] = ""
+            }
+            return row + currency
+        }
+        return (headers + currency.map { _ in "币种" }, signed)
+    }
 
     static func nameDate(_ cells: [String]) -> Bool {
         words.contains { target, words in

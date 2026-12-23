@@ -162,6 +162,21 @@ struct NativeConversationTests {
         #expect(record.answer == nil)
     }
 
+    @Test(arguments: [
+        "大约花了三百元。", "花了35笔钱。", "多花了五百。", "花了2万。", "花了五十块。", "大约八十五。", "省了二十。", "几百块。",
+        "数万。", "百分之三十。",
+    ])
+    func aChineseAmountInTextIsRefused(text: String) async throws {
+        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
+        #expect(try await harness.ask().failure == .unverifiedAmount)
+    }
+
+    @Test(arguments: ["你可以减少一些外出就餐。", "从1月开始记录。", "2笔记录需要核对。", "元旦前后开支较多。"])
+    func ordinaryChineseSentencesPass(text: String) async throws {
+        let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
+        #expect(try await harness.ask().state == .validated)
+    }
+
     @Test func ordinaryWordsPass() async throws {
         let harness = try ConversationHarness { _ in
             .init(sentences: [

@@ -31,6 +31,15 @@ extension NativeCaptureParser {
         add(#"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)"#) { parts, _ in
             day(parts[1], parts[2], parts[3])
         }
+        add(#"(?<!\d)((?:19|20)\d{2})年\s*(\d{1,2})月\s*(\d{1,2})[日号]?(?!\d)"#) { parts, _ in
+            day(parts[1], parts[2], parts[3])
+        }
+        add(#"(?<![\d.])((?:19|20)\d{2})([/.])(\d{1,2})\2(\d{1,2})(?![\d.])"#) { parts, _ in
+            day(parts[1], parts[3], parts[4])
+        }
+        add(#"(?<!\d)(\d{1,2})月(\d{1,2})[日号]"#) { parts, today in
+            day(String(today.year), parts[1], parts[2])
+        }
         add(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])"#) { parts, _ in
             day(parts[3].count == 2 ? "20" + parts[3] : parts[3], parts[2], parts[1])
         }
@@ -45,11 +54,13 @@ extension NativeCaptureParser {
         add(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
             month(parts[1]).flatMap { day(parts[3], String($0), parts[2]) }
         }
-        add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
-        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in shifted(today, days: -2) }
-        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
-        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
-        let reference = FinancialDate(checkedYear: 2001, month: 1, day: 1)
+        add(#"(?<!\p{L})(today|сегодня)(?!\p{L})|今天|今日(?!头条)"#) { _, today in today }
+        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})|(?<!大)前天"#) { _, today in shifted(today, days: -2) }
+        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})|昨天|昨日"#) { _, today in shifted(today, days: -1) }
+        add("大前天") { _, today in shifted(today, days: -3) }
+        add("后天") { _, today in shifted(today, days: 2) }
+        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})|明天"#) { _, today in shifted(today, days: 1) }
+        let reference = FinancialDate(checkedYear: 2000, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
             .sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
@@ -63,7 +74,8 @@ extension NativeCaptureParser {
     }
 
     private static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
-        guard let year = Int(year), let month = Int(month), let day = Int(day) else { return nil }
+        guard let year = Int(halfwidth(year)), let month = Int(halfwidth(month)), let day = Int(halfwidth(day))
+        else { return nil }
         return FinancialDate(checkedYear: year, month: month, day: day)
     }
 

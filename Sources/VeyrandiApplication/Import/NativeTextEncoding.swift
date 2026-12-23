@@ -1,12 +1,16 @@
 public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
-    case utf8, utf16, windows1250, windows1251, windows1252, windows1253, windows1257
+    case utf8, utf16, gb18030, windows1250, windows1251, windows1252, windows1253, windows1257
 
     var encoding: String.Encoding {
         switch self {
         case .utf8: .utf8
         case .utf16: .utf16
+        case .gb18030:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
         case .windows1250: .windowsCP1250
         case .windows1251: .windowsCP1251
         case .windows1252: .windowsCP1252
@@ -23,11 +27,17 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             return utf16.text(data) == nil ? [] : [.utf16]
         }
         if utf8.text(data) != nil { return [.utf8] }
+        if looksChinese(data) { return [.gb18030, .windows1252] }
         let latin: [Self] =
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
         let script: [Self] = looksGreek(data) ? [.windows1253, .windows1251] : [.windows1251, .windows1253]
         return (looksLikeWords(data) ? script + latin : latin + script).filter { $0.text(data) != nil }
+    }
+
+    private static func looksChinese(_ data: Data) -> Bool {
+        guard let text = gb18030.text(data) else { return false }
+        return ["金额", "日期", "交易", "账户", "支出", "收入", "备注", "余额", "账单", "时间"].contains { text.contains($0) }
     }
 
     static func looksLikeWords(_ data: Data) -> Bool {
