@@ -305,7 +305,7 @@ Hidden mode hides these views and keeps the names.
 
 One striped pattern at 135 degrees in the series color for planned and estimated
 bars and areas, and a dashed line after a today divider (DESIGN.md section 5). Use
-`NativePlannedStripes` in `Sources/VeyrandiUI/Charts/NativeChartStyle.swift`. As a view,
+`NativePlannedStripes` in `Sources/VeyrandiUI/Charts/NativeShareTrack.swift`. As a view,
 put it in an overlay and clip it with the shape of the part. For a Swift Charts mark, use
 `NativePlannedStripes.paint(color:colorScheme:displayScale:)`, which returns a cached
 `ImagePaint` for the appearance of the chart. `NativeChargeStream` is a user of it. Do
@@ -318,13 +318,16 @@ Each planned value keeps the word Planned or Estimate in its text.
 These views in `Sources/VeyrandiUI/` draw the decided forms. Read one before you add a
 similar chart:
 
-- Over time and Flow: `Overview/NativeOverviewDailyChart.swift`,
-  `Overview/NativeOverviewFlowChart.swift`.
+- Over time and Flow: `CashFlowCharts/NativeOverviewDailyChart.swift`,
+  `CashFlowCharts/NativeOverviewFlowChart.swift`.
 - Budget pace and envelope bars: `Planning/NativeBudgetPaceChart.swift`,
   `Planning/NativeBudgetPacePlot.swift`, `Planning/NativeBudgetBar.swift`.
-- Net worth and the capital bar: `Overview/NativeNetWorthHistoryChart.swift`,
-  `Overview/NativeCapitalBalanceBar.swift`, `Overview/NativeCapitalTileCharts.swift`.
-- Overview tiles: `Overview/NativeOverviewTile.swift`, `Overview/NativeOverviewTileChart.swift`.
-- Subscriptions: `Planning/NativeRadialPlanChart.swift`, `Planning/NativeChargeStream.swift`,
-  `Planning/NativeRenewalCalendar.swift`, `Planning/NativeSubscriptionWhatIf.swift`.
+- Net worth and the capital bar: `NetWorth/NativeNetWorthHistoryChart.swift`,
+  `OverviewTiles/NativeCapitalBalanceBar.swift`, `OverviewTiles/NativeCapitalTileCharts.swift`.
+- Overview tiles: `OverviewTiles/NativeOverviewTile.swift`,
+  `OverviewTiles/NativeOverviewTileChart.swift`.
+- Subscriptions: `SubscriptionCharts/NativeRadialPlanChart.swift`,
+  `SubscriptionCharts/NativeChargeStream.swift`,
+  `SubscriptionCharts/NativeRenewalCalendar.swift`,
+  `SubscriptionCosts/NativeSubscriptionWhatIf.swift`.
 - Trend lines: `Charts/NativeTrendLineChart.swift`.
