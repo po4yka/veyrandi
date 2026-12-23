@@ -62,7 +62,7 @@
 
         static func whale(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             let pen = NativeCaribbeanPen(context: context, ink: ink).moved(
-                72 + 54 * travel, 125 + sin((1 - travel) * 9))
+                70 + 38 * travel, 125 + sin((1 - travel) * 9))
             let spout = 3 * sin((1 - travel) * 16)
             pen.line(ink.haze, 2, [(13, -13), (12.6, -22), (7, -27 - spout), (3, -23 - spout)])
             pen.line(ink.haze, 2, [(14, -13), (14.4, -22), (20, -27 - spout), (24, -23 - spout)])

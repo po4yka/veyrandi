@@ -89,19 +89,6 @@
         static let shore = NativeCaribbeanPen.layer { pen, ink in
             pen.tower(ink.accent, ink.caribbeanCoral, CGRect(x: 146, y: 64, width: 10, height: 52), taper: 2.2)
             pen.shape(ink.accent, [(148.2, 64), (151, 59), (153.8, 64)])
-            for (left, width) in [(166.0, 22.0), (196.0, 22.0)] {
-                pen.shape(
-                    ink.caribbeanSand,
-                    [(left, 118), (left, 105), (left + width / 2, 97), (left + width, 105), (left + width, 118)])
-                pen.shape(
-                    ink.ridge,
-                    [
-                        (left - 2, 106.5), (left + width / 2, 97.4), (left + width + 2, 106.5),
-                        (left + width + 2, 103.4),
-                        (left + width / 2, 94), (left - 2, 103.4),
-                    ])
-                pen.box(ink.deep, left + width / 2 - 2.2, 109, 4.4, 9)
-            }
             pen.shape(ink.ridge, [(34, 120), (44, 116.4), (220, 116.4), (220, 120)])
         }
 
