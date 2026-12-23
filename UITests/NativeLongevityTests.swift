@@ -149,16 +149,6 @@ final class NativeLongevityTests: XCTestCase {
         attach("Life table attribution in About", app: app)
     }
 
-    private func checkPurchase(_ price: String, in app: XCUIApplication) {
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let check = app.buttons["native.purchases.check"]
-        lifeReveal(check, in: app)
-        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
-        lifeType("Synthetic purchase", into: app.textFields["native.purchases.check.name"], in: app)
-        lifeType(price, into: app.textFields["native.purchases.check.price"], in: app)
-        app.buttons["native.purchases.check.price.done"].tap()
-    }
-
     private func assertNoShare(under time: XCUIElement, in app: XCUIApplication, _ message: String) {
         revealInSheet(app.staticTexts["Similar purchases in 90 days"], in: app)
         XCTAssertTrue(time.exists, "The Time row must stay on the screen with the last detail.")

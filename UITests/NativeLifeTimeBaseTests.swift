@@ -41,15 +41,6 @@ final class NativeLifeTimeBaseTests: XCTestCase {
         add(attachment)
     }
 
-    private func checkPurchase(_ price: String, in app: XCUIApplication) {
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let check = app.buttons["native.purchases.check"]
-        lifeReveal(check, in: app)
-        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
-        lifeType("Synthetic purchase", into: app.textFields["native.purchases.check.name"], in: app)
-        lifeType(price, into: app.textFields["native.purchases.check.price"], in: app)
-    }
-
     func testTheDefaultBaseIsAllHours() {
         let app = launchShell(arguments(["-native-test-life-profile", "DE", "1990"]))
         openLongevity(in: app)
@@ -67,6 +58,7 @@ final class NativeLifeTimeBaseTests: XCTestCase {
             ]))
         checkPurchase("87660", in: app)
         let share = element("native.lifeShare", in: app)
+        revealInSheet(share, in: app)
         XCTAssertTrue(share.waitForExistence(timeout: shellTimeout), "A large cost must show its life-time share.")
         XCTAssertTrue(share.label.contains("Share of remaining waking time"), share.label)
         attach("Purchase check with the waking share", app: app)

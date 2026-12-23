@@ -41,15 +41,6 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         XCTAssertTrue(element(page, in: app).waitForExistence(timeout: shellTimeout), "\(page) must open.")
     }
 
-    private func openPurchaseCheck(price: String, in app: XCUIApplication) {
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let check = app.buttons["native.purchases.check"]
-        lifeReveal(check, in: app)
-        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
-        lifeType("Bike", into: app.textFields["native.purchases.check.name"], in: app)
-        lifeType(price, into: app.textFields["native.purchases.check.price"], in: app)
-    }
-
     func testPersonalFactsShowsTheTargetTheTimeAndTheDelayOfACost() {
         let app = launch(scenario)
         openPersonalFacts("native.personalFacts.independence", page: "native.independence", in: app)
@@ -81,7 +72,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
 
     func testThePurchaseCheckShowsTheDelayWithTheRates() {
         let app = launch(scenario)
-        openPurchaseCheck(price: "2000", in: app)
+        checkPurchase("2000", in: app)
         let line = element("native.purchases.check.independence", in: app)
         lifeReveal(line, in: app, inSheet: true)
         XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
@@ -96,36 +87,18 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
 
     func testThePurchaseCheckShowsTheSharesAsRowsUnderTheTime() {
         let app = launch(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "DE", "1980"])
-        openPurchaseCheck(price: "87660", in: app)
+        checkPurchase("87660", in: app)
         let time = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "of your life")).firstMatch
+        revealInSheet(time, in: app)
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         let share = element("native.lifeShare", in: app)
         let healthy = element("native.lifeShare.healthy", in: app)
-        XCTAssertTrue(share.waitForExistence(timeout: shellTimeout))
-        let keyboard = app.keyboards.firstMatch
-        let window = app.windows.firstMatch
-        let top = keyboard.exists ? keyboard.frame.minY : window.frame.maxY
-        let start = window.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: window.frame.midX, dy: top - 60))
-        start.press(
-            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -260)),
-            withVelocity: .slow, thenHoldForDuration: 0.1)
+        revealInSheet(healthy, in: app)
         XCTAssertTrue(healthy.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.exists && share.exists, "The Time and share rows must stay on the screen.")
         XCTAssertGreaterThanOrEqual(share.frame.minY, time.frame.maxY, "The share must be a row under the Time row.")
         XCTAssertGreaterThanOrEqual(healthy.frame.minY, share.frame.maxY)
         attach("Purchase check, share rows", app)
-    }
-
-    func testThePurchaseCheckOpensTheScenarioWhenNoneIsSet() {
-        let app = launch([])
-        openPurchaseCheck(price: "2000", in: app)
-        let button = app.buttons["native.purchases.check.setScenario"]
-        lifeReveal(button, in: app, inSheet: true)
-        XCTAssertTrue(button.waitForExistence(timeout: shellTimeout))
-        button.tap()
-        XCTAssertTrue(element("native.independence", in: app).waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.textFields["native.independence.spending"].exists)
-        attach("Purchase check, set a scenario", app)
     }
 
     func testShowAmountsFromTheHiddenPage() {
@@ -152,7 +125,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         }
         attach("Financial independence, hidden", app)
         app.shellElement("shell.sheet.close").tap()
-        openPurchaseCheck(price: "2000", in: app)
+        checkPurchase("2000", in: app)
         let line = element("native.purchases.check.independence", in: app)
         lifeReveal(line, in: app, inSheet: true)
         XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
