@@ -4,8 +4,6 @@
     struct PromiseMark: ThreadDrawing {
         private static let pitch: CGFloat = 4.4
         private static let edge: CGFloat = 5
-        private static let trail: CGFloat = 9
-        private static let dashes = 3
 
         let thread: PromiseThread
         let released: Bool
@@ -27,21 +25,14 @@
                     if let end = thread.end, end <= Double(run.months.upperBound), end > Double(run.months.lowerBound) {
                         far = inset + CGFloat(end) * step
                         knotted = index
-                    } else if run.months.upperBound < thread.months.count {
+                    } else if run.months.upperBound < thread.months.count,
+                        thread.months[run.months.upperBound] <= Double(index)
+                    {
                         far -= frame.weight * 1.5
                     }
-                    let base = released ? 0.2 : frame.strength(0.75) * (0.45 + 0.55 * run.strength)
-                    let open = thread.continues(run)
-                    let solid = open ? far - Self.trail * CGFloat(Self.dashes) : far
+                    let strength = released ? 0.5 : frame.plain ? 0.7 + 0.3 * run.strength : 0.5 + 0.3 * run.strength
                     frame.stroke(
-                        line(near...max(solid, near + 1), at: level), frame.ink.opacity(base), in: &context)
-                    for dash in 0..<(open ? Self.dashes : 0) {
-                        let start = solid + Self.trail * (CGFloat(dash) + 0.55)
-                        let part = Double(Self.dashes - dash) / Double(Self.dashes + 1)
-                        frame.stroke(
-                            line(start...(start + Self.trail * 0.45), at: level), frame.ink.opacity(base * part),
-                            in: &context)
-                    }
+                        line(near...max(far, near + 1), at: level), frame.ink.opacity(strength), in: &context)
                 }
             }
             if let end = thread.end {
@@ -51,7 +42,7 @@
                     height: CGFloat(knotted) * Self.pitch * scale + side)
                 context.fill(
                     Path(roundedRect: knot, cornerRadius: side / 2),
-                    with: .color(released ? frame.ink.opacity(0.35) : frame.tint))
+                    with: .color(frame.ink.opacity(released ? 0.5 : 1)))
             }
         }
 

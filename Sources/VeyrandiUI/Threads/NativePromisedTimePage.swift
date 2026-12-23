@@ -8,13 +8,11 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            if let planning = ledger.book?.planning,
-                !planning.repeatingPayments.isEmpty || !planning.subscriptions.isEmpty
-            {
+            if let book = ledger.book, NativePromisedTime.hasSource(in: book) {
                 NavigationLink(value: ShellRoute.promisedTime(root: .planning, spaceID: ledger.spaceID.rawValue)) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text.shell("Promised time")
-                        Text.shell("Next 12 months").font(Font.allo(.footnote))
+                        Text.shell("Next 12 months, planned").font(Font.allo(.footnote))
                             .foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
@@ -30,15 +28,23 @@
             let lifeTime: NativeLifeTime?
         }
 
+        private enum Load {
+            case loading
+            case ready(NativePromisedTime)
+            case unavailable
+        }
+
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
-        @State private var loaded: (key: Key, time: NativePromisedTime?)?
-        @State private var released: NativePromise.ID?
+        @State private var state = Load.loading
+        @State private var released: Set<NativePromise.ID> = []
         @State private var payment: NativeRepeatingPaymentRoute?
         @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
@@ -54,14 +60,12 @@
                         Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
                     } else if lifeTime == nil {
                         ThreadRateRow()
-                    } else if let loaded, loaded.key == key {
-                        if let time = loaded.time {
-                            content(time)
-                        } else {
-                            Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
-                        }
                     } else {
-                        ProgressView()
+                        switch state {
+                        case .loading: ProgressView()
+                        case .ready(let time): content(time)
+                        case .unavailable: Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
+                        }
                     }
                 }
             }
@@ -72,17 +76,24 @@
         }
 
         private func load() async {
-            let key = key
-            guard let read = ledger.financialRead, let today = key.today, let lifeTime else { return }
+            guard let lifeTime else {
+                state = .loading
+                return
+            }
+            guard let read = ledger.financialRead, let today = key.today else {
+                state = .unavailable
+                return
+            }
             do {
                 let time = try await offMainActor {
                     try NativePromisedTime.make(in: read.ledger, today: today, lifeTime: lifeTime)
                 }
                 guard !Task.isCancelled else { return }
-                loaded = (key, time)
+                state = .ready(time)
             } catch {
                 guard !Task.isCancelled else { return }
-                loaded = (key, nil)
+                NativeFailureLog.record("promised time", error)
+                state = .unavailable
             }
         }
 
@@ -90,93 +101,120 @@
             if time.promises.isEmpty {
                 Text.shell("No planned costs in the next 12 months.").foregroundStyle(Lumen.secondaryInk)
             } else {
-                let chosen = time.promises.first { $0.id == released }
-                readout(time, chosen).padding(.vertical, 8).listRowSeparator(.hidden)
+                let inWorkDays = NativeLifeTime.countsInWorkDays([time.hours()])
                 let unit = PromiseThread.unit(most: time.promises.flatMap(days).max() ?? 0)
-                ThreadAxis(labels: labels(time.months)).listRowSeparator(.hidden)
+                readout(time, inWorkDays).padding(.vertical, 8).listRowSeparator(.hidden)
+                VStack(alignment: .leading, spacing: 8) {
+                    if let line = figures.line(of: unit) { ThreadLegend(text: line) }
+                    ThreadAxis(labels: labels(time.months))
+                }
+                .listRowSeparator(.hidden)
                 ForEach(time.promises) { promise in
-                    lane(promise, months: time.months, unit: unit)
-                        .listRowSeparator(.hidden)
-                    if promise.id == released { opening(promise) }
+                    lane(promise, months: time.months, unit: unit, inWorkDays).listRowSeparator(.hidden)
                 }
             }
         }
 
-        private func readout(_ time: NativePromisedTime, _ chosen: NativePromise?) -> some View {
-            let estimated = time.promises.contains { $0.isEstimate && $0.id != chosen?.id }
-            let total = figure(time.hours(without: chosen?.id), estimated: estimated)
-            let excluded = chosen.map { text("Excluded: \($0.name)") }
-            var details = excluded.map { [FigureWords(shown: $0, spoken: $0)] } ?? []
-            if let total, let load = time.load(without: chosen?.id) {
-                let average = NativeLifeTime.share(total.hours, of: load.count)
-                if let average = figure(average, estimated: estimated) {
-                    details.append(words(average.phrase) { text("Average a month: \($0)") })
+        private func readout(_ time: NativePromisedTime, _ inWorkDays: Bool) -> some View {
+            let kept = time.kept(released)
+            let estimated = kept.contains(where: \.isEstimate)
+            let total = time.hours(without: released)
+            let out = time.promises.filter { released.contains($0.id) }.map(\.name)
+            var details: [FigureWords] = []
+            if !out.isEmpty {
+                let names = text("life.notCounted \(out.formatted(.list(type: .and).locale(locale)))")
+                details.append(.init(shown: names, spoken: names))
+            }
+            if let total, let load = time.load(without: released) {
+                if let average = figures.workTime(
+                    NativeLifeTime.share(total, of: load.count), estimated: estimated, inWorkDays: inWorkDays)
+                {
+                    details.append(average.phrase.mapped { text("Average a month: \($0)") })
                 }
-                if chosen == nil, let most = largest(load, estimated: estimated) {
-                    let month = month(time.months[most.index], .wide)
-                    details.append(words(most.time.phrase) { text("Largest in \(month): \($0)") })
+                if out.isEmpty, let most = largest(load, in: time.months, of: kept, inWorkDays) {
+                    details.append(most)
                 }
             }
             return ThreadReadout(
-                label: text("Next 12 months"),
-                figure: total?.text ?? (shown: text("Unavailable"), spoken: text("Unavailable")), details: details)
+                label: text("Next 12 months, planned"), figure: shown(total, estimated: estimated, inWorkDays),
+                details: details)
         }
 
-        private func largest(_ load: [ExactRational], estimated: Bool) -> (index: Int, time: FigureTime)? {
+        private func shown(
+            _ hours: ExactRational?, estimated: Bool, _ inWorkDays: Bool
+        ) -> (shown: String, spoken: String) {
+            figures.workTime(hours, estimated: estimated, inWorkDays: inWorkDays)?.text
+                ?? (shown: text("Unavailable"), spoken: text("Unavailable"))
+        }
+
+        private func largest(
+            _ load: [ExactRational], in months: [FinancialDate], of promises: [NativePromise], _ inWorkDays: Bool
+        ) -> FigureWords? {
             let days = load.map { OverviewChartGeometry.number($0) ?? 0 }
             guard let most = days.max(), let index = days.firstIndex(of: most),
                 load.count(where: { $0 == load[index] }) == 1
             else { return nil }
-            return figure(load[index], estimated: estimated).map { (index, $0) }
+            let estimated = promises.contains { $0.isEstimate && $0.months?[index].isZero == false }
+            let month = month(months[index], .wide)
+            return figures.workTime(load[index], estimated: estimated, inWorkDays: inWorkDays)?.phrase
+                .mapped { text("Largest in \(month): \($0)") }
         }
 
-        private func lane(_ promise: NativePromise, months: [FinancialDate], unit: Double) -> some View {
+        private func lane(
+            _ promise: NativePromise, months: [FinancialDate], unit: Double, _ inWorkDays: Bool
+        ) -> some View {
+            let isReleased = released.contains(promise.id)
             let mark = PromiseMark(
                 thread: .init(months: days(promise).map { $0 / unit }, end: end(promise, months: months)),
-                released: promise.id == released, scale: scale)
-            let value =
-                figures.workTime(promise.hours, estimated: promise.isEstimate)
-                ?? (shown: text("Unavailable"), spoken: text("Unavailable"))
-            return ThreadRow(
-                name: promise.name, note: promise.id == released ? text("Not counted") : note(promise), value: value,
-                dim: promise.id == released, selected: false
-            ) {
-                released = released == promise.id ? nil : promise.id
-            } below: {
+                released: isReleased, scale: scale)
+            let counted = Binding {
+                !isReleased
+            } set: {
+                if $0 { released.remove(promise.id) } else { released.insert(promise.id) }
+            }
+            return VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .top, spacing: 0) {
+                    ThreadCheck(label: text("Count \(promise.name) in the total"), isOn: counted)
+                        .accessibilityIdentifier("native.promisedTime.count.\(promise.id.uuid.uuidString)")
+                    ThreadRow(
+                        name: promise.name, note: note(promise),
+                        value: shown(promise.hours, estimated: promise.isEstimate, inWorkDays),
+                        summary: summary(promise, months, inWorkDays), dim: isReleased
+                    ) {
+                        open(promise)
+                    }
+                    .accessibilityIdentifier("native.promisedTime.promise.\(promise.id.uuid.uuidString)")
+                }
                 if promise.months != nil { ThreadMark(drawing: mark, height: mark.height) }
             }
-            .accessibilityIdentifier("native.promisedTime.promise.\(promise.id.uuid.uuidString)")
         }
 
-        @ViewBuilder private func opening(_ promise: NativePromise) -> some View {
-            Group {
-                switch promise.id {
-                case .payment(let id):
-                    Button {
-                        payment = .init(id: id)
-                    } label: {
-                        Text.shell("Open \(promise.name)")
-                    }
-                case .subscription(let id):
-                    NavigationLink(
-                        value: ShellRoute.subscription(
-                            root: root, spaceID: ledger.spaceID.rawValue, ownerID: id.rawValue)
-                    ) {
-                        Text.shell("Open \(promise.name)")
-                    }
-                }
-            }
-            .accessibilityIdentifier("native.promisedTime.open")
-        }
-
-        private func figure(_ hours: ExactRational?, estimated: Bool) -> FigureTime? {
-            hours.flatMap {
-                figures.inTime.times([
-                    FigureEntry(hours: $0, money: $0.isZero ? .zero : .one, as: .level, estimated: estimated)
-                ])?.first
+        private func open(_ promise: NativePromise) {
+            switch promise.id {
+            case .payment(let id): payment = .init(id: id)
+            case .subscription(let id):
+                shell.open(.subscription(root: root, spaceID: ledger.spaceID.rawValue, ownerID: id.rawValue))
             }
         }
 
+        private func summary(
+            _ promise: NativePromise, _ months: [FinancialDate], _ inWorkDays: Bool
+        ) -> String? {
+            guard promise.onlyDate == nil, let load = promise.months else { return nil }
+            let paid = months.indices.filter { !load[$0].isZero }
+            var parts: [String] = []
+            if paid.count < months.count {
+                parts.append(paid.map { month(months[$0], .wide) }.formatted(.list(type: .and).locale(locale)))
+            }
+            if paid.count > 1, let most = largest(load, in: months, of: [promise], inWorkDays) {
+                parts.append(most.spoken)
+            }
+            if promise.end == nil { parts.append(text("No end date")) }
+            return parts.isEmpty ? nil : parts.joined(separator: ", ")
+        }
+    }
+
+    extension NativePromisedTimePage {
         private func days(_ promise: NativePromise) -> [Double] {
             (promise.months ?? []).map { (OverviewChartGeometry.number($0) ?? 0) / 8 }
         }
@@ -185,21 +223,22 @@
             guard case .last(let last) = promise.end, let index = months.lastIndex(where: { $0 <= last }),
                 let paid = promise.months?.lastIndex(where: { !$0.isZero })
             else { return nil }
-            let length = index + 1 < months.count ? months[index].days(to: months[index + 1]) : 31
-            return min(Double(index) + min(Double(last.day) / Double(length), 1), Double(paid + 1))
+            return min(Double(index) + Double(last.day) / Double(months[index].daysInMonth), Double(paid + 1))
         }
 
         private func note(_ promise: NativePromise) -> String? {
-            if let only = promise.onlyDate { return day(only) }
+            if let only = promise.onlyDate { return NativePlanText.day(only, locale: locale) }
             return switch promise.end {
-            case .last(let last): text("Until \(day(last))")
-            case .planned(let last): text("Planned until \(day(last))")
+            case .last(let last): text("Until \(NativePlanText.day(last, locale: locale))")
+            case .planned(let last): text("Planned until \(NativePlanText.day(last, locale: locale))")
             case nil: nil
             }
         }
 
         private func labels(_ months: [FinancialDate]) -> [ThreadAxisLabel] {
-            stride(from: 0, to: months.count, by: 3).map {
+            let shown =
+                textSize.isAccessibilitySize ? [0, months.count - 1] : Array(stride(from: 0, to: months.count, by: 3))
+            return shown.map {
                 .init(place: (Double($0) + 0.5) / Double(months.count), text: month(months[$0], .abbreviated))
             }
         }
@@ -208,15 +247,6 @@
             guard let date = NativeFinancialDay.display(day) else { return "" }
             return date.formatted(
                 Date.FormatStyle(locale: locale, calendar: Calendar(identifier: .gregorian)).month(width))
-        }
-
-        private func day(_ day: FinancialDate) -> String {
-            NativeFinancialDay.display(day)?.formatted(
-                .dateTime.day().month(.abbreviated).year().locale(locale)) ?? ""
-        }
-
-        private func words(_ words: FigureWords, in sentence: (String) -> String) -> FigureWords {
-            .init(shown: sentence(words.shown), spoken: sentence(words.spoken))
         }
     }
 #endif

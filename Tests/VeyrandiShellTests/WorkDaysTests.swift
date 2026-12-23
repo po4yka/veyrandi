@@ -36,6 +36,26 @@
             try #require(value.flatMap(OverviewChartGeometry.number))
         }
 
+        private func report(
+            _ full: NativeAnalyticsReport, parts: [NativeLifeTimePart], incomeComplete: Bool = true
+        ) -> NativeAnalyticsReport {
+            NativeAnalyticsReport(
+                covered: full.covered, income: full.income, expense: full.expense, difference: full.difference,
+                categories: full.categories, accounts: full.accounts, rows: full.rows, days: full.days,
+                averageDailySpending: full.averageDailySpending, incomeEvents: full.incomeEvents,
+                rowsAreDays: full.rowsAreDays, comparison: full.comparison, estimate: full.estimate, gaps: full.gaps,
+                missingRateRows: full.missingRateRows,
+                life: .init(parts: parts, incomeComplete: incomeComplete, expenseComplete: true),
+                holdsImported: full.holdsImported)
+        }
+
+        private func income(_ hours: ExactRational, in full: NativeAnalyticsReport) throws -> NativeAnalyticsReport {
+            let earned = try NativeLifeTimePart(
+                kind: .income, amount: hours.multiplied(by: ExactRational(ExactDecimal("20"))), currency: .eur,
+                date: full.covered.start)
+            return report(full, parts: full.life.parts.filter { $0.kind != .income } + [earned])
+        }
+
         @Test("The passes add up to the cost and the income of the report at one rate")
         func totals() async throws {
             let report = try await report()
@@ -61,24 +81,62 @@
         func incomeWithoutBasis() async throws {
             let full = try await report()
             let known = try #require(WorkDays(full, try figures()))
-            let report = NativeAnalyticsReport(
-                covered: full.covered, income: full.income, expense: full.expense, difference: full.difference,
-                categories: full.categories, accounts: full.accounts, rows: full.rows, days: full.days,
-                averageDailySpending: full.averageDailySpending, incomeEvents: full.incomeEvents,
-                rowsAreDays: full.rowsAreDays, comparison: full.comparison, estimate: full.estimate, gaps: full.gaps,
-                missingRateRows: full.missingRateRows,
-                life: .init(parts: full.life.parts, incomeComplete: false, expenseComplete: true),
-                holdsImported: full.holdsImported)
+            let report = report(full, parts: full.life.parts, incomeComplete: false)
             let work = try #require(WorkDays(report, try figures()))
             #expect(work.earned == nil && work.difference == nil && !work.isDeficit)
-            #expect(work.spent.shown == known.spent.shown)
+            #expect(work.spent.text == known.spent.text)
             #expect(work.thread.earned == nil)
         }
 
-        @Test("The page shows time in the money unit and nothing in hidden mode")
+        @Test("Less income time than cost time is a deficit, also when the money has a surplus")
+        func deficit() async throws {
+            let full = try await report()
+            let short = try income(ExactRational(ExactDecimal("8")), in: full)
+            let work = try #require(WorkDays(short, try figures()))
+            #expect(work.isDeficit && work.thread.left == 0 && work.thread.coveredDay == nil)
+            #expect(abs(try #require(work.thread.earned) - 1) < 1e-5)
+            #expect(work.thread.length == work.thread.spent)
+            #expect(work.difference?.text.shown.hasPrefix("-") == false)
+            let money = try #require(full.difference?.value)
+            #expect(work.differenceAmount == (money.isNegative ? full.difference : nil))
+        }
+
+        @Test("A difference under one minute has no row and no thread")
+        func evenPeriod() async throws {
+            let full = try await report()
+            let known = try #require(NativeAnalyticsHours.of(full, try figures())?.expense)
+            let even = try income(known.adding(ExactRational(ExactDecimal("0.01"))), in: full)
+            let work = try #require(WorkDays(even, try figures()))
+            #expect(work.difference == nil && !work.isDeficit)
+            #expect(work.thread.left == 0 && work.earned != nil)
+        }
+
+        @Test("A category with more refunds than costs keeps the rows and makes the costs one part")
+        func refundedCategory() async throws {
+            let full = try await report()
+            let known = try #require(WorkDays(full, try figures()))
+            let least = try #require(
+                known.parts.last { if case .category = $0.category.selectionKey { true } else { false } })
+            guard case .category(let id) = least.category.selectionKey else { return }
+            let other = known.parts.first { $0.category.selectionKey == .other }?.days ?? 0
+            let refund = NativeLifeTimePart(
+                kind: .refund, amount: ExactRational(ExactDecimal(integer: Int64((least.days + other) * 160) + 10)),
+                currency: .eur, date: full.covered.start, category: id)
+            let work = try #require(WorkDays(report(full, parts: full.life.parts + [refund]), try figures()))
+            #expect(work.parts.count > 1 && !work.isSplit)
+            #expect(work.thread.parts.count == 1 && work.choices.first == .cost(nil))
+            #expect(work.thread.spent < known.thread.spent)
+        }
+
+        @Test("The page shows work days in the money unit and nothing in hidden mode")
         func units() async throws {
             let report = try await report()
-            #expect(WorkDays(report, try figures())?.spent.shown.isEmpty == false)
+            let work = try #require(WorkDays(report, try figures()))
+            for time in [work.spent, work.earned, work.difference].compactMap(\.self) {
+                #expect(time.phrase.shown.contains("work day"), "\(time.phrase.shown)")
+            }
+            #expect(work.parts.allSatisfy { $0.time.spoken.contains("work day") || $0.time.spoken.contains("minute") })
+            #expect(work.line == "One line: 1 work day")
             #expect(WorkDays(report, try figures(hidden: true)) == nil)
         }
 

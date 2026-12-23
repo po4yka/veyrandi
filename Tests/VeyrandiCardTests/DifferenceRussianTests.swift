@@ -34,7 +34,7 @@ struct DifferenceRussianTests {
         #expect(content.caption == "Разница\u{00A0}· \(content.period)\u{00A0}· период не завершён")
         #expect(
             content.menu.map(\.title) == [
-                "Открыть движение денег", "Открыть «Жильё»", "Показать списком", "Скрыть суммы",
+                "Открыть движение денег", "Открыть Жильё", "Показать списком", "Скрыть суммы",
             ])
         #expect(
             content.accessibilityLabel.hasPrefix(

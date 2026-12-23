@@ -34,11 +34,11 @@ public struct NativePromisedTime: Hashable, Sendable {
     public let months: [FinancialDate]
     public let promises: [NativePromise]
 
-    public func hours(without released: NativePromise.ID? = nil) -> ExactRational? {
+    public func hours(without released: Set<NativePromise.ID> = []) -> ExactRational? {
         Self.sum(kept(released).map(\.hours))
     }
 
-    public func load(without released: NativePromise.ID? = nil) -> [ExactRational]? {
+    public func load(without released: Set<NativePromise.ID> = []) -> [ExactRational]? {
         let kept = kept(released).map(\.months)
         var load: [ExactRational] = []
         for index in months.indices {
@@ -48,10 +48,18 @@ public struct NativePromisedTime: Hashable, Sendable {
         return load
     }
 
-    private func kept(_ released: NativePromise.ID?) -> [NativePromise] { promises.filter { $0.id != released } }
+    public func kept(_ released: Set<NativePromise.ID>) -> [NativePromise] {
+        promises.filter { !released.contains($0.id) }
+    }
 
     static func sum(_ parts: [ExactRational?]) -> ExactRational? {
         parts.reduce(ExactRational?.some(.zero)) { NativeLifeTime.sum($0, $1) }
+    }
+
+    public static func hasSource(in book: LedgerBook) -> Bool {
+        book.planning.repeatingPayments.contains {
+            $0.payment.metadata.state.isActive && $0.payment.direction == .payable
+        } || book.planning.subscriptions.contains { $0.subscription.metadata.state.isActive }
     }
 
     public static func make(
@@ -63,11 +71,12 @@ public struct NativePromisedTime: Hashable, Sendable {
             !$0.isIncome && $0.amount?.isZero != true
         }
         let ends = try ends(in: book, window: window)
+        let currency = lifeTime.rate(on: today)?.currency
         let promises = Dictionary(grouping: costs) { NativePromise.Source($0.source) }.compactMap { id, items in
             items.first.map { first in
                 NativePromise(
-                    id: id, name: first.name, dates: items.map(\.date), end: ends[id],
-                    isEstimate: items.contains(where: \.isEstimate),
+                    id: id, name: first.name, dates: items.map(\.date), end: end(ends[id], after: items),
+                    isEstimate: items.contains { $0.isEstimate || $0.amount?.currency != currency },
                     months: hours(items, months: months, today: today, lifeTime: lifeTime))
             }
         }
@@ -103,6 +112,11 @@ public struct NativePromisedTime: Hashable, Sendable {
                 expansion.cancelled ? .last(expansion.end) : .planned(expansion.end)
         }
         return ends
+    }
+
+    private static func end(_ end: NativePromise.End?, after items: [NativePlannedItem]) -> NativePromise.End? {
+        guard case .last(let day)? = end, let paid = items.map(\.date).max() else { return end }
+        return .last(max(day, paid))
     }
 
     private static func precedes(_ left: NativePromise, _ right: NativePromise) throws -> Bool {

@@ -200,7 +200,7 @@ struct FigureRenderer: Hashable, Sendable {
         for entry in entries {
             guard let value = entry.figure.time(in: basis), NativeLifeTime.follows(value.hours, entry.money) != nil
             else { return nil }
-            let time = FigureTime(value, entry, text)
+            let time = FigureTime(entry.inWorkDays ? value.inWorkDays : value, entry, text)
             if time.isZero, entry.money.map({ !$0.isZero }) ?? false { return nil }
             times.append(time)
         }

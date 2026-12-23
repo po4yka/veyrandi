@@ -51,7 +51,9 @@
                     case .window: NativeWeekendWindowForm(session: life, existing: nil, now: ledger.now())
                     case .job: NativeJobForm(session: life, existing: nil)
                     case .habit: NativeHabitForm(session: life, existing: nil, now: ledger.now())
-                    case .item: NativeOwnedItemForm(session: life, existing: nil, now: ledger.now())
+                    case .item:
+                        NativeOwnedItemForm(
+                            session: life, existing: nil, now: ledger.instant(referenceDate))
                     }
                 }
             }
@@ -150,11 +152,11 @@
         private func ownedSection(_ book: NativeLifeBook) -> some View {
             let items = book.ownedItems.filter { visible($0.archived) }
             let times = times(items)
-            let most = times.values.compactMap { ThingThread($0)?.today }.max() ?? 0
+            let strands = ThingThread.strands(times)
             return Section {
                 createButton("New owned item", kind: .item)
                 ForEach(items) { item in
-                    ownedRow(item, time: times[item.id], most: most)
+                    ownedRow(item, time: times[item.id], strands: strands[item.id])
                         .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
                 }
             } header: {
@@ -172,7 +174,7 @@
             }
         }
 
-        private func ownedRow(_ item: NativeOwnedItem, time: NativeOwnedItemTime?, most: Double) -> some View {
+        private func ownedRow(_ item: NativeOwnedItem, time: NativeOwnedItemTime?, strands: Int?) -> some View {
             NavigationLink(value: ShellRoute.ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -187,7 +189,7 @@
                         }
                     }
                     Spacer(minLength: 0)
-                    if let time, !textSize.isAccessibilitySize { NativeOwnedItemStrand(time: time, most: most) }
+                    if let strands, !textSize.isAccessibilitySize { NativeOwnedItemStrand(count: strands) }
                 }
             }
         }

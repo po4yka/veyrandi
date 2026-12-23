@@ -8,16 +8,19 @@
         let positive: Color
         let negative: Color
         let plain: Bool
-        let line: CGFloat
+        let colorless: Bool
+        var line: CGFloat
 
         var weight: CGFloat { line + (plain ? 0.6 : 0) }
 
         func strength(_ base: Double) -> Double { plain ? 1 : base }
 
-        func stroke(_ path: Path, _ color: Color, in context: inout GraphicsContext) {
+        func stroke(_ path: Path, _ color: Color, dashed: Bool = false, in context: inout GraphicsContext) {
             context.stroke(
                 path, with: .color(color),
-                style: StrokeStyle(lineWidth: weight, lineCap: plain ? .butt : .round, lineJoin: .round))
+                style: StrokeStyle(
+                    lineWidth: weight, lineJoin: .round,
+                    dash: dashed ? [weight * 3, weight * 2] : []))
         }
 
         func dot(at point: CGPoint, _ color: Color, in context: inout GraphicsContext) {
@@ -35,6 +38,7 @@
     struct ThreadMark<Drawing: ThreadDrawing>: View {
         let drawing: Drawing
         let height: CGFloat
+        @Environment(\.accessibilityDifferentiateWithoutColor) private var colorless
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
         @Environment(\.nativePalette) private var palette
@@ -43,7 +47,8 @@
         var body: some View {
             let frame = ThreadFrame(
                 ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), positive: Lumen.income,
-                negative: Lumen.overspend, plain: contrast == .increased, line: line)
+                negative: Lumen.overspend, plain: contrast == .increased, colorless: colorless,
+                line: line)
             Canvas { @Sendable [drawing] context, size in
                 guard size.width > 0 else { return }
                 drawing.draw(in: frame, &context, size)
@@ -56,22 +61,21 @@
 
     struct ThreadScrub: ViewModifier {
         @Binding var selection: Int?
-        let holds: Bool
-        let index: (Double) -> Int?
-        @State private var extent: CGFloat = 0
+        let index: (UnitPoint) -> Int?
+        @State private var extent = CGSize.zero
         @Environment(\.layoutDirection) private var direction
 
         func body(content: Content) -> some View {
             content
                 .contentShape(.rect)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.width
+                .onGeometryChange(for: CGSize.self) {
+                    $0.size
                 } action: {
                     extent = $0
                 }
                 .gesture(
                     SpatialTapGesture().onEnded {
-                        let tapped = index(at: $0.location.x)
+                        let tapped = index(at: $0.location)
                         selection = tapped == selection ? nil : tapped
                     }
                     .exclusively(
@@ -79,26 +83,25 @@
                             .sequenced(before: DragGesture(minimumDistance: 0))
                             .onChanged { value in
                                 guard case .second(true, let drag?) = value else { return }
-                                selection = index(at: drag.location.x)
+                                selection = index(at: drag.location)
                             }
-                            .onEnded { _ in if !holds { selection = nil } }
                     )
                 )
                 .nativeScrubHaptic(selection)
         }
 
-        private func index(at offset: CGFloat) -> Int? {
-            guard extent > 0 else { return nil }
-            let place = min(max(offset / extent, 0), 1)
-            return index(Double(direction == .rightToLeft ? 1 - place : place))
+        private func index(at point: CGPoint) -> Int? {
+            guard extent.width > 0, extent.height > 0 else { return nil }
+            let place = min(max(point.x / extent.width, 0), 1)
+            return index(
+                UnitPoint(
+                    x: direction == .rightToLeft ? 1 - place : place, y: min(max(point.y / extent.height, 0), 1)))
         }
     }
 
     extension View {
-        func threadScrub(
-            _ selection: Binding<Int?>, holds: Bool = false, index: @escaping (Double) -> Int?
-        ) -> some View {
-            modifier(ThreadScrub(selection: selection, holds: holds, index: index))
+        func threadScrub(_ selection: Binding<Int?>, index: @escaping (UnitPoint) -> Int?) -> some View {
+            modifier(ThreadScrub(selection: selection, index: index))
         }
     }
 #endif

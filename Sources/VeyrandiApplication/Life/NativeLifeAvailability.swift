@@ -74,7 +74,7 @@ extension NativeOwnedItems {
 
 extension NativeOwnedItemTime {
     public static func makeIfAvailable(
-        _ item: NativeOwnedItem, ledger: LedgerBook, today: FinancialDate, lifeTime: NativeLifeTime
+        _ item: NativeOwnedItem, ledger: LedgerBook, today: FinancialDate, lifeTime: NativeLifeTime?
     ) -> NativeOwnedItemTime? {
         do { return try make(item, ledger: ledger, today: today, lifeTime: lifeTime) } catch { return nil }
     }

@@ -30,6 +30,19 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
         }
     }
 
+    private init(hours: ExactRational, unit: NativeLifeTimeUnit, number: ExactDecimal) {
+        self.hours = hours
+        self.unit = unit
+        self.number = number
+    }
+
+    public var inWorkDays: NativeLifeTimeValue {
+        guard let days = NativeLifeTime.share(hours, of: 8)?.quantizedValueIfRepresentable(using: .tenths),
+            !days.isZero
+        else { return self }
+        return .init(hours: hours, unit: .days, number: days)
+    }
+
     public static let workDay = ExactRational(ExactDecimal(integer: 8))
 
     public static func shown(_ hours: ExactRational?) -> NativeLifeTimeValue? {

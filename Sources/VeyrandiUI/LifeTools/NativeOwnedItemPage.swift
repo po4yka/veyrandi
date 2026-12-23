@@ -12,8 +12,6 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
-        @Environment(\.nativeLifeTime) private var lifeTime
-        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
@@ -26,9 +24,10 @@
         var body: some View {
             LumenList {
                 if let item, let today {
-                    threadSection(item, today: today)
+                    NativeOwnedItemTimeSection(item: item, today: today) { sheet = .edit }
                     detailsSection(item)
                     purchaseSection(item, today: today)
+                    NativeOwnedItemRateSection(item: item, today: today)
                     warrantySection(item, today: today)
                     NativeTransactionAttachments(owner: .ownedItem(itemID), now: ledger.now) { removal = $0 }
                     actionsSection(item)
@@ -41,7 +40,9 @@
             .sheet(item: $sheet) { kind in
                 if let life, let item {
                     switch kind {
-                    case .edit: NativeOwnedItemForm(session: life, existing: item, now: ledger.now())
+                    case .edit:
+                        NativeOwnedItemForm(
+                            session: life, existing: item, now: ledger.instant(referenceDate))
                     case .warranty: NativeWarrantyForm(session: life, item: item, now: ledger.now())
                     case .purchase: NativeOwnedPurchasePicker(session: life, item: item)
                     }
@@ -49,24 +50,6 @@
             }
             .nativeAttachmentRemovalQuestion($removal, note: "The item does not change.")
             .nativeLifeWriteFailure($retry, session: life)
-        }
-
-        @ViewBuilder private func threadSection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
-            if !hidden, let ledger = ledger.book, NativeOwnedItems.purchase(item, ledger: ledger) != nil {
-                if let lifeTime {
-                    if let time = NativeOwnedItemTime.makeIfAvailable(
-                        item, ledger: ledger, today: today, lifeTime: lifeTime)
-                    {
-                        Section { NativeOwnedItemThread(time: time) }
-                    } else if NativeOwnedItems.endsBeforePurchase(item, ledger: ledger) {
-                        Section {
-                            Text.shell("The last day is before the purchase date.").foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
-                } else {
-                    Section { ThreadRateRow() }
-                }
-            }
         }
 
         private func detailsSection(_ item: NativeOwnedItem) -> some View {
@@ -148,7 +131,7 @@
             return Section {
                 if let warranty = item.warranty {
                     NativeWarrantyStatusText(summary: summary)
-                    warrantyDetails(warranty)
+                    warrantyDetails(warranty, reminds: item.lastDay == nil)
                 } else {
                     Text.shell("Warranty terms are not stated.")
                         .accessibilityIdentifier("native.life.item.warranty.status")
@@ -168,7 +151,7 @@
         }
 
         @ViewBuilder
-        private func warrantyDetails(_ warranty: NativeWarranty) -> some View {
+        private func warrantyDetails(_ warranty: NativeWarranty, reminds: Bool) -> some View {
             LabeledContent {
                 Text(verbatim: NativeLifeFormat.day(warranty.starts)).foregroundStyle(Lumen.secondaryInk)
             } label: {
@@ -184,7 +167,7 @@
                 .accessibilityElement(children: .combine)
             }
             LumenWords(verbatim: warranty.conditions)
-            if let days = warranty.reminderDaysBefore {
+            if reminds, let days = warranty.reminderDaysBefore {
                 Text.shell("Reminder \(days) days before the end")
                     .accessibilityIdentifier("native.life.item.warranty.reminder")
             }
@@ -252,6 +235,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         let session: NativeLifeSession
         let existing: NativeOwnedItem?
+        private let now: Date
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) var dismiss
         @State private var name = ""
@@ -266,6 +250,7 @@
         init(session: NativeLifeSession, existing: NativeOwnedItem?, now: Date) {
             self.session = session
             self.existing = existing
+            self.now = now
             _acquired = State(initialValue: now)
             _last = State(initialValue: now)
         }
@@ -289,10 +274,16 @@
                 if hasAcquired {
                     DatePicker(selection: $acquired, displayedComponents: .date) { Text.shell("Acquired") }
                 }
-                Toggle(isOn: $hasEnded) { Text.shell("I no longer have it") }
-                    .accessibilityIdentifier("native.life.item.ended")
+                if existing != nil {
+                    Toggle(isOn: $hasEnded) { Text.shell("I no longer have it") }
+                        .accessibilityIdentifier("native.life.item.ended")
+                }
                 if hasEnded {
-                    DatePicker(selection: $last, displayedComponents: .date) { Text.shell("Last day") }
+                    let first = hasAcquired ? min(acquired, now) : .distantPast
+                    DatePicker(selection: $last, in: first...now, displayedComponents: .date) {
+                        Text.shell("Last day")
+                    }
+                    .accessibilityIdentifier("native.life.item.lastDay")
                 }
                 Picker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
@@ -328,7 +319,7 @@
             let day = hasAcquired ? NativeFinancialDay.from(acquired) : nil
             let end = hasEnded ? NativeFinancialDay.from(last) : nil
             if let day, let end, end < day {
-                error = "The end is before the start."
+                error = "The last day is before the purchase date."
                 return
             }
             if var item = existing, let book = ledger.book {

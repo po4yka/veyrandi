@@ -21,10 +21,17 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
-    private func promise(_ app: XCUIApplication) -> XCUIElement {
+    private func promise(_ app: XCUIApplication, _ index: Int = 0) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.promisedTime.promise."))
-            .firstMatch
+            .element(boundBy: index)
     }
+
+    private func counted(_ app: XCUIApplication, _ index: Int = 0) -> XCUIElement {
+        app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.promisedTime.count."))
+            .element(boundBy: index)
+    }
+
+    private func total(_ app: XCUIApplication) -> XCUIElement { readout(app, contains: "Next 12 months, planned") }
 
     func testAWorkDayOfThePeriodNamesItsCategory() {
         let app = launch()
@@ -33,13 +40,22 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         XCTAssertTrue(part.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(readout(app, contains: "Earned: ").exists)
         lifeRetain("Work days", in: app)
+        let category = String(part.label.prefix { $0 != "," })
+        let selected = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "\(category), ")).firstMatch
+        XCTAssertFalse(category.isEmpty || selected.exists)
         part.tap()
-        XCTAssertTrue(readout(app, contains: "Days 1 to ").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(selected.waitForExistence(timeout: shellTimeout), category)
         XCTAssertTrue(part.isSelected)
         lifeRetain("Work days, one category", in: app)
+        lifeTap(app.buttons["native.workDays.records"], in: app)
+        XCTAssertTrue(app.navigationBars[category].waitForExistence(timeout: shellTimeout))
+        lifeRetain("Work days, records of a category", in: app)
+        lifeBack(in: app)
+        XCTAssertTrue(part.waitForExistence(timeout: shellTimeout))
         part.tap()
         XCTAssertTrue(readout(app, contains: "Earned: ").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(part.isSelected)
+        XCTAssertFalse(app.buttons["native.workDays.records"].exists)
     }
 
     func testThePagesAskForARateWhenThereIsNone() {
@@ -47,22 +63,35 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         openWorkDays(app)
         XCTAssertTrue(app.buttons["native.threads.setRate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.workDays.part.0"].exists)
+        lifeRetain("Work days, no rate", in: app)
+        openPlanningLink("native.planning.promisedTime", page: "native.planning.promisedTime.page", in: app)
+        XCTAssertTrue(app.buttons["native.threads.setRate"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(total(app).exists || promise(app).exists)
     }
 
     func testAPromiseLeavesTheTotalAndOpensItsRecord() {
         let app = launch()
         openPlanningLink("native.planning.promisedTime", page: "native.planning.promisedTime.page", in: app)
-        let promise = self.promise(app)
+        let promise = self.promise(app), counted = self.counted(app)
         XCTAssertTrue(promise.waitForExistence(timeout: shellTimeout))
+        let whole = total(app).label, name = String(promise.label.prefix { $0 != "," })
+        XCTAssertEqual(counted.label, "Count \(name) in the total")
         lifeRetain("Promised time", in: app)
-        promise.tap()
-        XCTAssertTrue(readout(app, contains: "Excluded: ").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(promise.label.contains("Not counted"))
-        lifeRetain("Promised time, one excluded", in: app)
-        let open = app.buttons["native.promisedTime.open"]
-        lifeTap(open, in: app)
+        lifeTap(counted, in: app)
+        lifeWaitLabel(total(app), contains: "Not counted: \(name)", "The total must name the excluded promise.")
+        lifeTap(self.counted(app, 1), in: app)
+        lifeWaitLabel(total(app), contains: "Not counted: \(name) and ", "Two promises can be excluded.")
+        lifeRetain("Promised time, two excluded", in: app)
+        lifeTap(self.counted(app, 1), in: app)
+        lifeTap(counted, in: app)
+        lifeWaitLabel(total(app), contains: whole, "The total must come back when each promise counts.")
+
+        lifeTap(promise, in: app)
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR value == %@", name, name))
+                .firstMatch.waitForExistence(timeout: shellTimeout))
         let covered = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { !open.exists || !open.isHittable } },
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { !promise.exists || !promise.isHittable } },
             object: nil)
         XCTAssertEqual(XCTWaiter.wait(for: [covered], timeout: shellTimeout), .completed)
         lifeRetain("Promised time, its record", in: app)
@@ -74,6 +103,7 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         lifeReveal(app.buttons["native.life.new.item"], in: app)
         lifeTap(app.buttons["native.life.new.item"], in: app)
         lifeType("Synthetic kettle", into: app.textFields["native.life.item.name"], in: app, inSheet: true)
+        XCTAssertFalse(app.switches["native.life.item.ended"].exists, "A new item has no last day.")
         lifeTap(app.buttons["native.life.item.save"], in: app, inSheet: true)
         let row = lifeRow("native.life.item.row.", containing: "Synthetic kettle", in: app)
         lifeReveal(row, in: app)
@@ -86,7 +116,8 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         let source = app.buttons.matching(identifier: "native.life.source.row").element(boundBy: 3)
         lifeTap(source, in: app, inSheet: true)
         XCTAssertTrue(thread.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(readout(app, contains: "with you").exists)
+        let value = app.shellElement("native.life.item.thread.value")
+        XCTAssertTrue((value.value as? String)?.contains("with you") == true, "\(value.value ?? "")")
         lifeRetain("Thing", in: app)
 
         let edit = app.buttons["native.life.item.edit"]
@@ -96,7 +127,12 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         lifeReveal(ended, in: app, inSheet: true)
         ended.switches.firstMatch.tap()
         lifeTap(app.buttons["native.life.item.save"], in: app, inSheet: true)
-        XCTAssertTrue(readout(app, contains: "Last day").waitForExistence(timeout: shellTimeout))
+        let ownership = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", "it was with you"), object: value)
+        XCTAssertEqual(XCTWaiter.wait(for: [ownership], timeout: shellTimeout), .completed)
+        let last = readout(app, contains: "Last day")
+        lifeReveal(last, in: app)
+        XCTAssertTrue(last.exists, "The details must show the last day.")
         lifeRetain("Thing with a last day", in: app)
         lifeBack(in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))

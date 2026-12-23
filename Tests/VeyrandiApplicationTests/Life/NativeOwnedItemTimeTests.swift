@@ -26,10 +26,11 @@ struct NativeOwnedItemTimeTests {
             item, ledger: book ?? fixture.book([purchase]), today: fixture.day.adding(days: days), lifeTime: lifeTime)
     }
 
-    private func refunded(_ amount: String) throws -> LedgerBook {
+    private func refunded(_ amount: String, after days: Int = 0) throws -> LedgerBook {
         let book = try fixture.book([purchase])
         let command = try NativePurchaseRefund.prepare(
-            of: purchase, amount: fixture.eur(amount), on: fixture.day, read: fixture.base.read(book),
+            of: purchase, amount: fixture.eur(amount), on: fixture.day.adding(days: days),
+            read: fixture.base.read(book),
             stamp: (fixture.device, fixture.later))
         return try book.applying(command, at: fixture.later).book
     }
@@ -62,6 +63,39 @@ struct NativeOwnedItemTimeTests {
         #expect(part.hours == (try hours("40")))
         #expect(part.amount == (try fixture.eur("400")))
         #expect(try time(item, after: 0, in: refunded("600")) == nil)
+    }
+
+    @Test func aRefundCountsFromItsOwnDate() throws {
+        let book = try refunded("200", after: 5)
+        #expect(try time(item, after: 4, in: book)?.hours == (try hours("60")))
+        #expect(try time(item, after: 5, in: book)?.hours == (try hours("40")))
+    }
+
+    @Test func theTimeUsesTheRateOfThePurchaseDate() throws {
+        let raise = try fixture.day.adding(days: 1)
+        let terms = try [("10", fixture.day.adding(days: -30)), ("20", raise)].map { pay, start in
+            NativeJobTerms(
+                starts: start,
+                definition: try PayDefinition(basis: .hourly(fixture.eur(pay)), adjustments: PayAdjustments()))
+        }
+        let job = NativeJob(name: "Cafe", currency: .eur, terms: terms, createdAt: fixture.base.instant)
+        let time = try NativeOwnedItemTime.make(
+            item, ledger: fixture.book([purchase]), today: fixture.day.adding(days: 30),
+            lifeTime: NativeLifeTime(settings: .init(payJob: job.id), jobs: [job], rates: nil))
+        #expect(time?.hours == (try hours("60")))
+        #expect(time?.isEstimate == false)
+    }
+
+    @Test func aPurchaseWithNoRateKeepsItsDaysAndHasNoTime() throws {
+        let none = try NativeOwnedItemTime.make(
+            item, ledger: fixture.book([purchase]), today: fixture.day.adding(days: 3), lifeTime: nil)
+        #expect(none?.days == 4)
+        #expect(none?.hours == nil && none?.today == nil)
+        let dollars = try NativeOwnedItemTime.make(
+            item, ledger: fixture.book([purchase]), today: fixture.day.adding(days: 3),
+            lifeTime: NativeLifeTime(
+                settings: .init(payPerHour: Money("10", currency: .usd)), jobs: [], rates: nil))
+        #expect(dollars?.hours == nil && dollars?.isEstimate == true)
     }
 
     @Test func anItemWithoutAPurchaseHasNoTime() throws {

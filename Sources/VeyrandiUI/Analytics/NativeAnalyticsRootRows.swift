@@ -116,9 +116,9 @@
                 money, estimated: report.estimate.difference, signed: true, locale: locale)
         }
 
-        private var workDays: String? {
+        private var workDays: (shown: String, spoken: String)? {
             guard figures.showsTime, let report else { return nil }
-            return WorkDays(report, figures)?.spent.shown
+            return WorkDays.spent(report, figures)?.text
         }
 
         private var leader: String? {
@@ -141,17 +141,18 @@
         var body: some View {
             row("Cash flow", detail: difference, route: .cashFlow, id: "cashFlow")
             row("Categories", detail: leader, route: .categories, id: "categories")
-            row("Work days", detail: workDays, route: .workDays, id: "workDays")
+            row("Work days", detail: workDays?.shown, spoken: workDays?.spoken, route: .workDays, id: "workDays")
         }
 
         private func row(
-            _ title: LocalizedStringKey, detail: String?, route: AnalyticsRoute, id: String
+            _ title: LocalizedStringKey, detail: String?, spoken: String? = nil, route: AnalyticsRoute, id: String
         ) -> some View {
             NavigationLink(value: ShellRoute.analytics(route)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.shell(title)
                     if let detail {
                         Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                            .accessibilityLabel(Text(verbatim: spoken ?? detail))
                     }
                 }
             }

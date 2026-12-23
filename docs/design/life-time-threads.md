@@ -2,7 +2,7 @@
 
 Status: a dated design record, not a rule. [life-time-threads](../specs/life-time-threads.md) owns the behavior. The three marks started as DEBUG prototypes in the Lumen lab (commit `5914aa516`). The owner then asked to finish all three ideas. They are in the app on real data, and the prototypes are removed.
 
-One rule joins the three marks: a thread is always a real quantity. In a month, one pass of the thread is one work day. In a promise, one thread is one work day each month, and it ends where the promise ends. In a thing, the bundle is as thick as the work time for each day.
+One rule joins the three marks: a thread is a line with a stated unit. In a month, one pass of the line is one work day. In a promise, one thread is one work day in a month, and it ends where the promise ends. In a thing, the unit is the figure above the mark: the bundle narrows as the work time for each day falls, and the count of its strands is not a quantity. The page writes the unit below the mark ("One line: 1 work day").
 
 All work time comes from [life-time-display](../specs/life-time-display.md): one work day is 8 hours, a record uses the earning basis of its date, and a planned amount uses the basis of the calculation date. The marks add no new conversion.
 
@@ -30,13 +30,14 @@ Built: `wound`.
 Calculation:
 
 - Costs = the expense hours of the month ÷ 8, by category, with refunds subtracted. The groups are the four largest categories and Other, as in the Categories strip.
-- Earned = the income hours of the month ÷ 8. The mark has as many passes as the larger of the two values.
-- "From day N you work for yourself": N is the number of whole cost days plus 1. It depends on the total only, not on the order of the categories.
+- Earned = the income hours of the month ÷ 8. The mark has as many passes as the larger of the two values. The line is continuous; a dot shows where a category starts.
+- "Costs covered: work day N": N is the cost days, rounded up. It depends on the total only, not on the order of the categories.
+- A category has no day numbers. The order of the categories on the line is a rank, not a calendar.
 - Above 62 days, one pass is one or more whole work weeks, so the mark has 62 passes or fewer and stays readable.
 
 | Case | Behavior |
 | --- | --- |
-| Costs are more than income | The days above the income have the overspend color, and the sentence states the difference |
+| Costs are more than income | A tick shows where the earnings stop, the rest of the line is dashed when color is not enough, and a line with a symbol states the deficit |
 | No income is recorded | Only the cost days show, with the reason. This is also the current month before the salary |
 | Hidden amounts | No mark and no figure. The page says that amounts are hidden, so it gives no hint |
 | No earning basis | No mark. The page opens the hourly rate |
@@ -56,10 +57,10 @@ Built: `lanes`.
 
 Calculation:
 
-- Each promise adds its payments of the 12 calendar months after the current month, ÷ 8 hours. A promise with no end runs to the edge and fades. A knot shows a real end only: a last day, or a cancelled subscription. A subscription whose plan only stops early says "Planned until", fades at its last month with a cost, and has no knot. A single payment shows in its month only.
+- Each promise adds its payments of the 12 calendar months after the current month, ÷ 8 hours. A promise with no end is a solid line to the edge. A knot shows a real end only: a last day, or a cancelled subscription. A subscription whose plan only stops early says "Planned until" and has no knot. A single payment shows in its month only.
 - A lane has one thread for each work day of a month. A part of a day is a lighter thread. Above 24 work days in a month, one thread is one or more work weeks for all lanes.
-- A tap on a row excludes it from the total and changes no record.
-- An amount that is an estimate has "≈", and so has the total.
+- A checkmark excludes a row from the total and changes no record. More than one row can be excluded. A tap on the row opens its record.
+- An amount that is an estimate, or that has another currency than the hourly rate, has "≈", and so has the total.
 
 The source is the planned calendar, which has repeating payments and subscriptions. Installment plans and debt payments are not in the total: the app cannot tell if a repeating payment is the same payment, and it must not count one payment two times.
 
@@ -72,9 +73,9 @@ This page has one form. The price, the date, and the current value are fixed, so
 Calculation:
 
 - Minutes for each day = the work time of the purchase ÷ the days with the thing. The day of purchase is day 1.
-- The bundle has a logarithmic thickness: full at the price on day 1, one thread at 1 minute a day or less. On a linear scale, all of the change is in the first week and the rest is a flat line.
-- The time axis has a square-root scale, so the first month and the later years are both readable. The faint part goes to two times the current age, and to day 30 for a new thing.
-- In the list, each thing has the same scale, so the thickness of two things can be compared.
+- The bundle has a logarithmic thickness: full at the price on day 1, one line at 1 minute a day or less. On a linear scale, all of the change is in the first week and the rest is a flat line. A thickness that is half as large is therefore not half of the work time, so the axis has the values of day 1, day 30, day 365, and its last day.
+- The time axis has a square-root scale, so the first month and the later years are both readable. The dashed part after today goes to two times the current age, and to day 30 for a new thing.
+- In the list, each thing has the same scale, so the thickness of two things can be compared. When all strands are equal, they say nothing and the list does not show them.
 
 | Case | Behavior |
 | --- | --- |
@@ -88,10 +89,18 @@ Calculation:
 
 | English | Russian |
 | --- | --- |
-| From day 13 you work for yourself | С 13-го дня вы работаете на себя |
+| Costs covered: work day 13 | Расходы покрыты: рабочий день 13 |
+| Earned, not spent | Заработано, не потрачено |
+| One line: 1 work day | Одна линия: 1 рабочий день |
 | Promised time | Обещанное время |
-| Excluded: Car loan | Исключено: Автокредит |
-| Work time a day | Рабочее время на день |
-| I no longer have it | Вещи у меня больше нет |
+| Not counted: Car loan | Не учитывается: Автокредит |
+| Work time a day | Время работы за день с вещью |
+| I no longer have it | Больше не у меня |
+
+The first form said "From day 13 you work for yourself". In Russian and in English the sentence also means to be self-employed, and a day number of a month reads as a date.
 
 A sentence with a name or an amount has a colon form in place of a case ending, so it is correct in each of the 12 languages.
+
+## Review of 2026-12-23
+
+A review of the first version changed these points. The line had a gap at each category, so a category near a turn looked like two costs. The unit of a pass changed from a day to a week with no text. A list had hours and work days next to each other. An excluded promise had no visible control. The current rules are above.

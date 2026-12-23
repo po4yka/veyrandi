@@ -10,19 +10,21 @@
         let selected: Int?
 
         func draw(in frame: ThreadFrame, _ context: inout GraphicsContext, _ size: CGSize) {
+            var frame = frame
+            let pitch = size.width / CGFloat(thread.passes)
+            if frame.weight > pitch * 0.4 { frame.line = pitch * 0.4 - (frame.weight - frame.line) }
             let winding = Winding(
                 passes: thread.passes, pass: thread.pass, size: size, inset: frame.weight * 2)
-            let gap = 0.03 * thread.pass
             let earned = thread.earned ?? thread.length
-            for (index, span) in thread.spans.enumerated() where span.upperBound - span.lowerBound > gap * 2 {
+            for (index, span) in thread.spans.enumerated() where span.lowerBound < span.upperBound {
                 let own = index == thread.parts.count
                 let color = own ? frame.positive : colors[index]
                 let chosen = selected == index
                 let rest = own ? 1 : frame.strength(0.75)
-                let strength = selected == nil ? rest : chosen ? 1 : frame.plain ? 0.45 : 0.25
+                let strength = selected == nil ? rest : chosen ? 1 : frame.plain ? 0.5 : 0.35
                 let ink = own ? frame.positive : chosen ? color ?? frame.ink : frame.ink
-                let start = span.lowerBound == 0 ? 0 : span.lowerBound + gap
-                let end = span.upperBound >= thread.length ? thread.length : span.upperBound - gap
+                let start = span.lowerBound
+                let end = span.upperBound
                 if start < earned {
                     frame.stroke(
                         winding.path(from: start, to: min(end, earned)), ink.opacity(strength), in: &context)
@@ -30,11 +32,22 @@
                 if end > earned {
                     frame.stroke(
                         winding.path(from: max(start, earned), to: end),
-                        (chosen ? ink : frame.negative).opacity(selected == nil ? 1 : strength), in: &context)
+                        (chosen ? ink : frame.negative).opacity(selected == nil ? 1 : strength),
+                        dashed: frame.colorless, in: &context)
                 }
                 if let color, selected == nil || chosen {
                     frame.dot(at: winding.point(at: span.lowerBound), color, in: &context)
                 }
+            }
+            if earned < thread.length {
+                let stop = winding.point(at: earned)
+                let side = frame.weight * 4
+                context.fill(
+                    Path(
+                        roundedRect: CGRect(
+                            x: stop.x - side, y: stop.y - frame.weight, width: side * 2, height: frame.weight * 2),
+                        cornerRadius: frame.weight),
+                    with: .color(frame.negative))
             }
         }
 
@@ -63,9 +76,10 @@
 
             func path(from start: Double, to end: Double) -> Path {
                 var path = Path()
-                path.move(to: point(at: start))
+                let first = start / pass
                 let last = end / pass
-                var index = min(Int(start / pass), passes - 1)
+                var index = max(Int(first.rounded(.up)) - 1, 0)
+                path.move(to: point(index, CGFloat(first - Double(index))))
                 while Double(index) < last {
                     path.addLine(to: point(index, CGFloat(min(last - Double(index), 1))))
                     if Double(index + 1) < last {
