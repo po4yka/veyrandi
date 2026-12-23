@@ -225,11 +225,14 @@ final class NativeWaitCommitmentTests: XCTestCase {
         let save = app.buttons["native.purchases.commitment.save"]
         XCTAssertFalse(save.isEnabled, "An unchanged rule has nothing to save.")
         amount.tap()
-        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: ".00".count))
+        let delete = app.keys.matching(NSPredicate(format: "label ==[c] %@", "delete")).firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: shellTimeout))
+        for _ in ".00" { delete.tap() }
         XCTAssertTrue(waitForValue("30", of: amount))
         XCTAssertFalse(save.isEnabled, "The same limit in another form is not a change.")
         XCTAssertFalse(text("This change is", in: app).exists)
-        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "30".count) + "60")
+        for _ in "30" { delete.tap() }
+        amount.typeText("60")
         XCTAssertTrue(text("This change is less strict", in: app).waitForExistence(timeout: shellTimeout))
         retain("Cap, raise in the form", in: app)
         save.tap()
