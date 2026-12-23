@@ -51,7 +51,7 @@
                     text.fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Image(systemName: "slider.horizontal.3").foregroundStyle(.tint)
-                        .accessibilityLabel(Text.shell("AI analysis"))
+                        .accessibilityLabel(Text.shell("Details"))
                 }
                 .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                 .frame(minHeight: 44)
@@ -97,7 +97,7 @@
                             .accessibilityIdentifier("native.analysis.authorityCaption")
                     }
                 }
-                .navigationTitle(Text.shell("AI analysis"))
+                .navigationTitle(Text.shell("Details"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {

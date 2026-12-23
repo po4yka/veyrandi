@@ -39,7 +39,7 @@ extension NativeAskAISuggestionText {
                     if !asked {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up").font(Font.allo(.footnote, weight: .medium))
-                            .foregroundStyle(awake ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
+                            .foregroundStyle(.tint).opacity(awake ? 1 : 0)
                             .accessibilityHidden(true)
                     }
                 }

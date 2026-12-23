@@ -20,6 +20,7 @@
         let session: NativeAnalysisSession
         let content: AskAIOpeningContent
         let conversing: Bool
+        let moves: Bool
         let asked: AskAIAsked?
         let language: AppLanguage
         let say: Localizer
@@ -31,7 +32,6 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @State private var known = false
 
         private static var gap: CGFloat { 20 }
         private static var questionGap: CGFloat { 50 }
@@ -54,11 +54,11 @@
                     if asked.card == nil {
                         AskAIQuestionBubble(question: asked.question)
                             .accessibilityIdentifier("native.analysis.asked")
-                            .padding(.horizontal, 20).padding(.top, lead)
+                            .padding(.horizontal, 16).padding(.top, lead)
                             .transition(.opacity)
                     }
                     AskAIThinking(session: session, arrive: arrive) { AskAIOrbSlot() }
-                        .padding(.horizontal, 20).padding(.vertical, 12)
+                        .padding(.horizontal, 16).padding(.vertical, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Lumen.card, in: .rect(cornerRadius: Lumen.cardRadius, style: .continuous))
                         .overlay { LumenVeilEdge() }
@@ -68,15 +68,13 @@
             }
             .askAIOrb(
                 AskAIOrb(
-                    awake: blocked == nil, moves: moves, thinking: asked != nil, running: !session.stopRequested),
+                    awake: blocked == nil, moves: moves && !reduceMotion, thinking: asked != nil,
+                    running: !session.stopRequested),
                 shown: session.readiness != nil
             )
             .animation(asked != nil && !reduceMotion ? Motion.settle() : nil, value: asked?.run)
-            .animation(moves ? Motion.settle() : nil, value: blocked)
-            .onChange(of: session.readiness != nil, initial: true) { known = $1 }
         }
 
-        private var moves: Bool { known && !reduceMotion }
         private var lead: CGFloat { asked == nil ? 0 : Self.questionGap - Self.gap }
 
         private var header: some View {
@@ -94,15 +92,26 @@
         @ViewBuilder private var main: some View {
             switch content {
             case .scopeOnly: EmptyView()
-            case .noAccounts: Text.shell("Choose at least one account.").padding(.horizontal, 20)
+            case .noAccounts:
+                VStack(alignment: .leading, spacing: 8) {
+                    LumenWords("Choose at least one account.")
+                    Button {
+                        actions.recover(.changeContext)
+                    } label: {
+                        LumenWords("Change the data scope")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.analysis.noAccounts")
+                }
+                .padding(.horizontal, 20)
             case .noRecords:
                 if asked == nil {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("No records yet.").accessibilityIdentifier("native.analysis.noRecords")
+                        LumenWords("No records yet.").accessibilityIdentifier("native.analysis.noRecords")
                         Button {
                             shell.present(.add, from: "native.analysis.addRecord")
                         } label: {
-                            Text.shell("Add a record")
+                            LumenWords("Add a record")
                         }
                         .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.analysis.addRecord")
@@ -116,9 +125,9 @@
                         if asked == nil || asked?.card == index {
                             AskAIQuestionCard(
                                 index: index, suggestion: question, say: say, enabled: enabled,
-                                awake: awake, moves: known, asked: asked != nil
+                                awake: awake, moves: moves, asked: asked != nil
                             ) { choose(index, question) }
-                            .padding(.horizontal, asked == nil ? 0 : 20)
+                            .padding(.horizontal, asked == nil ? 0 : 16)
                             .transition(
                                 .asymmetric(
                                     insertion: .opacity,
@@ -147,11 +156,11 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell(LocalizedStringKey(reason.readinessKey))
+                LumenWords(String.LocalizationValue(reason.readinessKey))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native.analysis.readiness")
                 if reason.statesRoutePromise, session.recovery == nil {
-                    Text.shell("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
+                    LumenWords("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { ways }
@@ -164,7 +173,7 @@
 
         @ViewBuilder private var ways: some View {
             if reason == .unsupportedLanguage, language != .english {
-                Button(action: actions.tryEnglish) { Text.shell("Try English") }
+                Button(action: actions.tryEnglish) { LumenWords("Try English") }
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.analysis.tryEnglish")
             }

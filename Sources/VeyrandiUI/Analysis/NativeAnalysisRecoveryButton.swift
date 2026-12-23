@@ -13,13 +13,13 @@
             Button {
                 action(recovery)
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.analysis.recovery.\(identifier)")
         }
 
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             switch recovery {
             case .tryAgain: "Retry"
             case .reviewAgain: "Review and try again"

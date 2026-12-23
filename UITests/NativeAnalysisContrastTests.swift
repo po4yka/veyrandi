@@ -26,9 +26,10 @@ final class NativeAnalysisContrastTests: XCTestCase {
         openAnalysisDetails(app)
         for identifier in ["native.analysis.modelRuntime", "native.analysis.authorityCaption"] {
             let text = app.shellElement(identifier)
-            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
-            for _ in 0..<8 where !(text.exists && visible.contains(text.frame)) { app.swipeUp(velocity: .slow) }
-            try assertContrast(text, in: app)
+            let sheet = app.windows.firstMatch.frame.divided(atDistance: 100, from: .minYEdge).remainder
+            for _ in 0..<8 where !(text.exists && sheet.contains(text.frame)) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(sheet.contains(text.frame), "Measure complete visible text.")
+            try measureContrast(text)
         }
         app.buttons["native.analysis.route.done"].tap()
         askNativeQuestion("How much is left?", in: app)
@@ -121,6 +122,10 @@ final class NativeAnalysisContrastTests: XCTestCase {
 
     private func assertContrast(_ text: XCUIElement, in app: XCUIApplication) throws {
         show(text, in: app)
+        try measureContrast(text)
+    }
+
+    private func measureContrast(_ text: XCUIElement) throws {
         let screenshot = text.screenshot()
         let capture = XCTAttachment(screenshot: screenshot)
         capture.name = "Read-only analysis contrast · \(text.identifier)"

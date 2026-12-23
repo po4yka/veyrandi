@@ -96,7 +96,8 @@ a card has the action, one time, near the figure that it asks about.
 **Design default:** the start of Ask AI is an invitation to ask. From the top it has
 the Thinking Orb at 64 points beside the scope, and the example questions, each on its
 own card in the summary font. The composer carries one line with the place of
-processing. On the device route this line also names the model language. On a cloud
+processing. The question is the lead of this page, so it uses the summary style and not
+the body style. On the device route this line also names the model language. On a cloud
 route it states the recipient in full before the first question, and becomes the names
 of the provider and the model after it. On a cloud route that is not ready it names the
 language only and claims no recipient. A tap on the line opens the details: the model,
@@ -112,16 +113,17 @@ question; it offers to add a record.
 the page there. The preview never opens as a sheet on a sheet.
 
 **Design default:** the orb is the one drawing of the page, and only an event moves it.
-The opening of the page has no motion. Each change plays once, ends in the Lumen
-duration or less, and uses the settle curve:
+The opening of the page has no motion. Each change plays once and uses the settle curve:
 
 - The state of the model changes: the particles rise from the flat line to the orb, or
-  lie down, and the example questions change their ink and language in order.
+  lie down, in the Lumen duration. The example questions change their ink and language
+  in order, and show the send arrow only when the model can answer.
 - A question starts: the tapped example becomes the question bubble, the other questions
   leave, and the orb moves below the bubble and weaves while the run is active. The
   asked question stays visible during the run.
 - The first text of the answer arrives: the particles travel to the lines of the text,
-  and each line shows as its particles land. VoiceOver gets the whole text at once.
+  and each line shows as its particles land. The arrival uses the long duration, because
+  it must not hold back an answer. VoiceOver gets the whole text at once.
 
 With Reduce Motion each state shows at once with a static orb, and the answer fades in
 over the reduced duration.

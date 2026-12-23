@@ -33,6 +33,8 @@
         @State var askedCard: Int?
         @State private var voiceSheet = false
         @State var runsOpen = false
+        @State var known = false
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeCaptureServices) private var capture
         @Environment(\.dynamicTypeSize) var textSize
         @FocusState var composing: Bool
@@ -163,6 +165,8 @@
                     Text.shell("Analysis could not be opened.").lumenOpenRows()
                 }
             }
+            .animation(known && !reduceMotion ? Motion.settle() : nil, value: ready)
+            .onChange(of: session?.readiness != nil, initial: true) { known = $1 }
         }
 
     }

@@ -68,13 +68,16 @@ enum AskAIOrbShape {
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
-            if thinking {
-                ThinkingOrb(state: .weaving, isActive: running).transition(.identity)
-            } else {
-                AskAIRestingOrb(rise: awake ? 1 : 0, time: reduceMotion ? OrbGeometry.representativeTime : 0)
-                    .animation(moves ? Motion.lumen : nil, value: awake)
-                    .transition(.identity)
+            ZStack {
+                if thinking {
+                    ThinkingOrb(state: .weaving, isActive: running).transition(.identity)
+                } else {
+                    AskAIRestingOrb(rise: awake ? 1 : 0, time: reduceMotion ? OrbGeometry.representativeTime : 0)
+                        .animation(moves ? Motion.lumen : nil, value: awake)
+                        .transition(.identity)
+                }
             }
+            .geometryGroup()
         }
     }
 
@@ -117,7 +120,7 @@ enum AskAIOrbShape {
                 GeometryReader { proxy in
                     if shown, let place {
                         let frame = proxy[place]
-                        orb.geometryGroup().position(x: frame.midX, y: frame.midY)
+                        orb.position(x: frame.midX, y: frame.midY)
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight)
@@ -141,7 +144,7 @@ enum AskAIOrbShape {
                 )
                 .onAppear {
                     guard let begin, progress == nil else { return }
-                    withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen) {
+                    withAnimation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long)) {
                         progress = 1
                     }
                     begin()

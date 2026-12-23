@@ -29,7 +29,8 @@
         func opening(_ session: NativeAnalysisSession) -> some View {
             Section {
                 AskAIOpening(
-                    session: session, content: openingContent(session), conversing: !records.isEmpty, asked: pending,
+                    session: session, content: openingContent(session), conversing: !records.isEmpty,
+                    moves: known, asked: pending,
                     language: language, say: say,
                     actions: .init(recover: recover, tryEnglish: { chosenLanguage = .english }),
                     choose: ask, arrive: provisionalArrival
@@ -63,7 +64,7 @@
                 period: chosen, currency: preferences?.reportingCurrency, rates: preferences?.activeRates ?? [])
             return .questions(
                 NativeAskAISuggestions.compute(read: read, units: units, cutoff: cutoff, spending: spending),
-                enabled: ready && !busy && !needsReveal, awake: (ready || session.readiness == nil) && !needsReveal)
+                enabled: ready && !busy && !needsReveal, awake: ready && !needsReveal)
         }
 
         private func ask(_ index: Int, _ suggestion: NativeAskAISuggestion) {
@@ -93,7 +94,7 @@
         }
 
         @ViewBuilder var pathLine: some View {
-            if session?.readiness != nil {
+            if session != nil, session?.readiness != .unavailable(.analysisOff) {
                 AskAIPathLine(
                     path: AskAIPath(session?.readiness), language: language, brief: pending != nil || !records.isEmpty
                 ) { routeDetails = true }
@@ -153,6 +154,7 @@
                             Image(systemName: "clock.arrow.circlepath")
                         }
                     }
+                    .tint(Color.primary)
                     .accessibilityIdentifier("native.analysis.runs")
                 }
             }
@@ -167,6 +169,7 @@
                             Image(systemName: "square.and.pencil")
                         }
                     }
+                    .tint(Color.primary)
                     .disabled(busy)
                     .accessibilityIdentifier("native.analysis.newThread")
                 }
