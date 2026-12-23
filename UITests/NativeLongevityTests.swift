@@ -472,6 +472,14 @@ extension NativeLongevityTests {
         let invalid = element("native.longevity.invalid", in: app)
         XCTAssertTrue(invalid.waitForExistence(timeout: shellTimeout), "Save with no country must ask for it.")
         XCTAssertEqual(invalid.label, "Select a country.")
+        let row = app.buttons["native.longevity.country"]
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.frame.width * 0.85, dy: row.frame.midY)).tap()
+        XCTAssertTrue(
+            app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout),
+            "A tap in the free part of the card must open the country list.")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         lifeCountry("GE", in: app)
         XCTAssertTrue(element("native.longevity.country", in: app).label.contains("Georgia"))
         XCTAssertFalse(invalid.exists, "A selection must remove the message.")

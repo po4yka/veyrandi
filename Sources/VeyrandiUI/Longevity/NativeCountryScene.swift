@@ -5,15 +5,18 @@
 
     struct NativeCountryInk: Sendable {
         let deep: Color
+        let ground: Color
         let mid: Color
         let pale: Color
         let roof: Color
         let leaf: Color
         let accent: Color
 
-        init(palette: NativePalette) {
-            deep = NativeContextCoverColor.deep.color(palette)
+        init(palette: NativePalette, dark: Bool) {
+            let cover = NativeContextCoverColor.deep.color(palette)
             mid = NativeContextCoverColor.mid.color(palette)
+            deep = dark ? cover.mix(with: mid, by: 0.4) : cover
+            ground = dark ? mid : cover
             pale = NativeContextCoverColor.pale.color(palette)
             roof = Color.orange.mix(with: .red, by: 0.5).mix(with: mid, by: 0.4)
             leaf = Color.green.mix(with: deep, by: 0.5)
@@ -55,11 +58,10 @@
             }
         }
 
-        var movingLayer: Int? {
+        var movingLayer: Int {
             switch self {
-            case .georgia, .russia: 1
-            case .germany: 2
-            case .unitedStates, .neutral: nil
+            case .georgia, .russia, .unitedStates: 1
+            case .germany, .neutral: 2
             }
         }
     }
@@ -116,17 +118,14 @@
                 ZStack {
                     ForEach(Array(scene.layers.enumerated()), id: \.offset) { index, draw in
                         NativeCountryLayer(ink: ink, draw: draw)
-                            .offset(y: raised || still ? 0 : geometry.size.height)
-                            .animation(rise(index), value: raised)
+                            .animation(rise(index)) { $0.offset(y: raised || still ? 0 : geometry.size.height) }
                     }
                     NativeCountryTraveller(scene: scene, ink: ink, travel: still ? 0.6 : travel)
-                        .offset(y: raised || still || scene.movingLayer == nil ? 0 : geometry.size.height)
-                        .animation(rise(scene.movingLayer ?? 0), value: raised)
-                        .opacity(raised || scene.movingLayer != nil ? 1 : 0)
-                        .animation(still ? nil : Motion.fade, value: raised)
+                        .animation(rise(scene.movingLayer)) {
+                            $0.offset(y: raised || still ? 0 : geometry.size.height)
+                        }
                 }
-                .opacity(raised || !still ? 1 : 0)
-                .animation(still ? Motion.settle(Motion.reduced) : nil, value: raised)
+                .animation(still ? Motion.settle(Motion.reduced) : nil) { $0.opacity(raised || !still ? 1 : 0) }
             }
             .clipped()
             .allowsHitTesting(false)
@@ -218,7 +217,7 @@
             house(&context, ink, CGRect(x: 118, y: 103, width: 34, height: 29), floors: 1)
             house(&context, ink, CGRect(x: 159, y: 92, width: 26, height: 40), floors: 2)
             house(&context, ink, CGRect(x: 192, y: 104, width: 25, height: 28), floors: 1)
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         private static func house(
@@ -291,7 +290,7 @@
             context.fill(.box(172, 114, 24, 18), with: .color(ink.pale))
             context.fill(.polygon([(169, 114), (184, 102), (199, 114)]), with: .color(ink.roof))
             context.fill(.box(181, 121, 6, 11), with: .color(ink.deep))
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         static func birds(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {

@@ -63,7 +63,7 @@
             ] {
                 context.fill(.box(left, top, width, 0.9), with: .color(ink.pale))
             }
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         static func boat(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
@@ -136,7 +136,7 @@
             for (left, top, width) in [(54.0, 123.0, 18.0), (112.0, 121.0, 22.0), (138.0, 125.0, 12.0)] {
                 context.fill(.box(left, top, width, 0.9), with: .color(ink.pale))
             }
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         static func fog(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
@@ -199,7 +199,7 @@
                 arch.addEllipse(in: CGRect(x: left, y: 114.5, width: 13, height: 13))
                 context.fill(arch, with: .color(ink.deep))
             }
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         static func train(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {

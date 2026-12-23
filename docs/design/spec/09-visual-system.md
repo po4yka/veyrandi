@@ -505,10 +505,17 @@ use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
 
 **Owner decision (2026-12-22):** a country scene uses local color. The land and the
-walls keep the cover colors of the palette. Roofs, plants, and the one moving
-object have their own color. The colors are flat and give no financial meaning. The
-scene is in the country card of the life-time profile only
-([section 10](10-motion-and-feedback.md), Country selection).
+walls keep the cover colors of the palette. Roofs, plants, a landmark accent, and a
+moving vehicle have their own color; fog and birds keep a cover color. The colors are
+flat and give no financial meaning. The scene is in the country card of the life-time
+profile only, and it stays there while a country is selected (2026-12-23,
+[section 10](10-motion-and-feedback.md), Country selection).
+**Design defaults (2026-12-23):** the scene takes the trailing side of its row, so the
+country and the birth year have a caption above the value. Only this row has that
+layout; the other rows keep the label at the leading edge and the value at the
+trailing edge. The scene is 220 x 132 pt, and 1.4 times that size in a regular width.
+In dark appearance the dark parts are lighter, and the ground line uses the middle
+cover color, so that both stay visible on the card.
 
 **Owner direction (2026-10-16):** the selected Norn companion, design 04,
 has a narrow exception to the flat illustration rule. Keep the selected face,
