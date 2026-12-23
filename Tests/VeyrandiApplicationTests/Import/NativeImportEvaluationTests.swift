@@ -59,6 +59,24 @@ struct NativeImportEvaluationTests {
         }
     }
 
+    @Test("German bank columns are proposed from a Windows-1252 file")
+    func germanHeaders() throws {
+        let text = """
+            Buchungstag;Zahlungsempfänger;Verwendungszweck;Betrag;Währung;Kategorie
+            01.10.2026;Bäckerei;Brötchen;-1.234,56;EUR;Essen
+            """
+        let data = try #require(text.data(using: .windowsCP1252))
+        let file = try NativeImportFile.open(data, fileName: "umsaetze.csv")
+        let settings = NativeImportSettings.suggested(for: file)
+        #expect(
+            settings.columns == [
+                .date: "Buchungstag", .payee: "Zahlungsempfänger", .note: "Verwendungszweck", .amount: "Betrag",
+                .currency: "Währung", .category: "Kategorie",
+            ])
+        #expect(settings.dateFormat == "dd.MM.yyyy")
+        #expect(settings.decimalSeparator == ",")
+    }
+
     @Test("Rows map to existing and planned accounts, new groups, and new categories")
     func evaluation() throws {
         let context = try Self.context()

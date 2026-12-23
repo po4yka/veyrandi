@@ -94,20 +94,37 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
+        (.accountType, ["account type", "тип счета", "kontotyp", "kontoart"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
+                "buchungstag", "buchungsdatum", "wertstellung", "valutadatum",
+            ]
+        ),
         (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
+        (.currency, ["currency", "ccy", "валюта", "wahrung"]),
         (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
+        (.group, ["group", "category group", "группа", "gruppe"]),
         (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент", "empfanger", "beguenstigter",
+                "begunstigter", "zahlungsbeteiligter", "zahlungspflichtiger", "auftraggeber",
+            ]
+        ),
+        (
+            .repeat,
+            [
+                "repeat", "repeats", "frequency", "повтор", "периодичность", "wiederholung", "turnus",
+            ]
+        ),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "verwendungszweck", "buchungstext", "beschreibung", "notiz",
             ]
         ),
     ]

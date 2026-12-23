@@ -60,7 +60,9 @@ extension NativeCaptureParser {
         let weekday =
             #"(?<!\p{L})(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?(?!\p{L})|"#
             + #"(?<!\p{L})(пн|вт|ср|чт|пт|сб|вс|понедельник|вторник|среда|четверг|пятница|"#
-            + #"суббота|воскресенье)(?!\p{L})"#
+            + #"суббота|воскресенье)(?!\p{L})|"#
+            + #"(?<!\p{L})(mo|di|mi|do|fr|sa|so|montag|dienstag|mittwoch|donnerstag|freitag|samstag|"#
+            + #"sonnabend|sonntag)(?!\p{L})"#
         var headings: [Int: FinancialDate?] = [:]
         for (index, line) in lines.enumerated() {
             let whole = dates(in: line, today: today, reading: reading).isEmpty ? line + " \(today.year)" : line
@@ -87,7 +89,9 @@ extension NativeCaptureParser {
         let found = dates(in: line, today: today, reading: reading).map(\.range)
         let amounts = amounts(in: line, excluding: found, reading: reading)
         let rest = cleanName(line, removing: found)
-        let summary = #"(?<!\p{L})(spent|available|received|потрачено|доступно|расходы|доходы)(?!\p{L})"#
+        let summary =
+            #"(?<!\p{L})(spent|available|received|потрачено|доступно|расходы|доходы|"#
+            + #"ausgegeben|verfügbar|ausgaben|einnahmen)(?!\p{L})"#
         return (showsCents(rest) || amounts.contains { $0.currencyCode != nil })
             && rest.contains(where: \.isLetter) && !containsTotalWord(line) && !containsBalanceWord(line)
             && !matches(summary, in: line)
@@ -101,7 +105,9 @@ extension NativeCaptureParser {
         matches(
             #"(?<!\p{L})(statement|transactions|(opening|closing) balance|account activity|"#
                 + #"выписк\p{L}*|операци[ий]|движени\p{L}+ (по|средств)|"#
-                + #"(входящий|исходящий) остаток)(?!\p{L})"#, in: text)
+                + #"(входящий|исходящий) остаток|"#
+                + #"kontoauszug|umsätze|umsatzübersicht|(anfangs|end)saldo|"#
+                + #"(alter|neuer) (saldo|kontostand))(?!\p{L})"#, in: text)
     }
 
     private static func bill(
@@ -135,13 +141,16 @@ extension NativeCaptureParser {
             #"(?<!\p{L})(grand|total|amount|due|to|pay|sum|balance|opening|closing|as|of|"#
             + #"brought|carried|forward|at|on|from|for|statement|date|period|printed|"#
             + #"итого?|к|оплате|всего|сумма|остаток|баланс|на|начало|конец|начальный|конечный|"#
-            + #"выписка|выписки|дата|период|за|с|по|от)(?!\p{L})"#
+            + #"выписка|выписки|дата|период|за|с|по|от|summe|gesamt|gesamtbetrag|betrag|zu|zahlen|saldo|"#
+            + #"kontostand|alter|neuer|am|vom|bis|datum|zeitraum|kontoauszug)(?!\p{L})"#
         let rest = regex(words, caseInsensitive: true).stringByReplacingMatches(
             in: name, range: NSRange(name.startIndex..., in: name), withTemplate: "")
         return !rest.contains(where: \.isLetter)
     }
 
     private static func containsBalanceWord(_ line: String) -> Bool {
-        matches(#"(?<!\p{L})(balance|opening|closing|остаток|баланс)(?!\p{L})"#, in: line)
+        matches(
+            #"(?<!\p{L})(balance|opening|closing|остаток|баланс|"#
+                + #"saldo|kontostand|anfangssaldo|endsaldo)(?!\p{L})"#, in: line)
     }
 }
