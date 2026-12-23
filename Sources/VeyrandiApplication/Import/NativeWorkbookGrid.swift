@@ -88,10 +88,11 @@ enum NativeWorkbookGrid {
         let body = texts[(headerIndex + 1)...].filter { row in
             row.cells.contains { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
+        let (headers, rows) = NativeTableHeaders.signedByDirection(
+            body.map(\.cells), headers: NativeTableHeaders.names(texts[headerIndex].cells))
         do {
             return try NativeBankFileSheet(
-                name: name, headers: NativeTableHeaders.names(texts[headerIndex].cells),
-                rows: body.map(\.cells), rowIDs: body.map { "\(name) row \($0.number + 1)" })
+                name: name, headers: headers, rows: rows, rowIDs: body.map { "\(name) row \($0.number + 1)" })
         } catch {
             NativeFailureLog.record("workbook sheet", error)
             return nil

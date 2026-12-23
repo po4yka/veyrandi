@@ -152,6 +152,34 @@ struct NativeConversationAmountTests {
         #expect(record.answer?.sentences.first?.parts == [.text(text)])
     }
 
+    @Test(arguments: [
+        (AppLanguage.italian, "Hai speso ventimila."), (.italian, "Hai speso undicimila."),
+        (.italian, "Hai speso duemilacinquecento."), (.italian, "Hai speso centoventi."),
+        (.italian, "Hai speso trecentocinquanta."), (.korean, "지출은 오십만이었습니다."),
+        (.korean, "지출 총액은 백만입니다."), (.korean, "삼만 오천입니다"), (.korean, "식비로 삼만을 사용했습니다."),
+        (.korean, "식비 합계: 이십만."), (.korean, "식비는 오십만 이상이에요."), (.korean, "식비는 삼만까지 늘었어요."),
+        (.korean, "식비는 천오백입니다."), (.korean, "식비는 백이십만입니다."), (.korean, "지출은 이만입니다."),
+        (.italian, "Hai speso centuno."), (.italian, "Hai speso trecentottanta."),
+        (.english, "You spent a few grand on travel."), (.turkish, "Toplam on harcadın."),
+        (.french, "Il y en a septante."),
+        (.brazilianPortuguese, "Foram dezasseis."), (.english, "You spent half a grand."),
+    ])
+    func aCompoundNumberIsAnAmount(language: AppLanguage, text: String) async throws {
+        #expect(try await answer(text, language: language).state != .validated)
+    }
+
+    @Test(arguments: [
+        (AppLanguage.italian, "La spesa dei trasporti è salita."), (.korean, "이번 달 식비만 늘었어요."),
+        (.korean, "이 카테고리의 지출이 천천히 늘었어요."), (.english, "The undue rise is a grand total of 3 days."),
+        (.korean, "이천의 주유비가 늘었어요."), (.korean, "백조의 호수 공연 티켓이 있어요."), (.korean, "오늘은 이만."),
+        (.korean, "지출 구조를 확인하세요."), (.korean, "천만의 말씀이에요."), (.korean, "만일의 경우에 대비하세요."),
+        (.english, "You booked a grand tour of the city."), (.turkish, "Add-on abonelikleri arttı."),
+        (.english, "Spending on food rose."), (.turkish, "Harcama önceki aya göre arttı."),
+    ])
+    func anOrdinaryWordIsNotAnAmount(language: AppLanguage, text: String) async throws {
+        #expect(try await answer(text, language: language).state == .validated)
+    }
+
     private func answer(_ text: String, language: AppLanguage = .english) async throws -> NativeAnalysisRecord {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
         return try await harness.ask(language: language)

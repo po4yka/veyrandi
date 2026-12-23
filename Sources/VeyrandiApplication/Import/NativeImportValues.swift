@@ -40,7 +40,7 @@ public enum NativeImportValues {
         return negative ? decimal.negated() : decimal
     }
 
-    private static func plainAmount(_ text: String) -> String {
+    static func plainAmount(_ text: String) -> String {
         NativeEastAsianText.halfwidth(text)
             .replacing("\u{FF0B}", with: "+")
             .replacing("\u{FF0C}", with: ",")
@@ -55,7 +55,8 @@ public enum NativeImportValues {
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
-        if text.contains(where: "¥￥円".contains) { return ["JPY", "CNY"].contains(currency.code) }
+        if text.contains("円") { return currency.code == "JPY" }
+        if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
     }
 

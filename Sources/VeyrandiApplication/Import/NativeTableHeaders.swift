@@ -114,6 +114,11 @@ enum NativeTableHeaders {
 
     static let keys = words.map { target, words in (target, words.map(NativeImportValues.key)) }
 
+    static let spending = [
+        "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
+        "お支払金額", "お支払い金額", "支払い金額",
+    ].map(NativeImportValues.key)
+
     private static let walletAmounts = ["金额", "金额(元)", "金额（元）", "交易金额"]
 
     static func signedByDirection(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
@@ -124,7 +129,7 @@ enum NativeTableHeaders {
         let named = headers.contains { currencies.contains(NativeImportValues.key($0)) }
         let added = named ? [] : ["CNY"]
         let signed = rows.map { row in
-            var row = row + Array(repeating: "", count: max(0, headers.count - row.count))
+            var row = Array(row.prefix(headers.count)) + Array(repeating: "", count: max(0, headers.count - row.count))
             let value = named ? row[amount] : row[amount].replacing(#/[¥￥]/#, with: "")
             switch row[direction].trimmingCharacters(in: .whitespaces) {
             case "支出": row[amount] = "-" + value

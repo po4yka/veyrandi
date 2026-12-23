@@ -7,13 +7,17 @@ import VeyrandiCore
 @MainActor
 struct NativeAnalyticsSessionTests {
     #if os(iOS)
-        @Test(arguments: [("en_US", "September 2026"), ("ru_RU", "Сентябрь 2026")])
+        @Test(arguments: [
+            ("en_US", "September 2026"), ("ru_RU", "Сентябрь 2026"), ("pt_BR", "Setembro 2026"),
+            ("ja_JP", "2026年9月"), ("ko_KR", "2026년 9월"), ("zh_CN", "2026年9月"),
+            ("en_SA", "September 2026"), ("en_HU", "September 2026"),
+        ])
         func theMonthRangeUsesTheMonthNamesOfTheOtherRoots(identifier: String, expected: String) throws {
             let locale = Locale(identifier: identifier)
             let day = try FinancialDate(year: 2026, month: 9, day: 22)
             let scope = try NativeAnalyticsScope(range: .month, containing: day, firstWeekday: 1)
             #expect(
-                NativeAnalyticsText.name(of: scope, month: RootMonthRow.names(in: locale), locale: locale) == expected)
+                NativeAnalyticsText.name(of: scope, month: RootMonthRow.titles(in: locale), locale: locale) == expected)
         }
     #endif
 
