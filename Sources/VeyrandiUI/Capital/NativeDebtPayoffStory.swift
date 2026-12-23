@@ -148,7 +148,7 @@
         }
 
         private func paragraph(_ text: Text) -> some View {
-            text.tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+            text.tracking(VeyrandiTypography.tracking(.summary, scale: scale, locale: locale))
                 .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }

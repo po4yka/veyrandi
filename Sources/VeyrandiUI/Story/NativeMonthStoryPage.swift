@@ -89,10 +89,11 @@
 
     struct NativeStoryLine: View {
         let key: LocalizedStringKey
+        @Environment(\.locale) private var locale
         @ScaledMetric(relativeTo: .title2) private var scale: CGFloat = 1
 
         var body: some View {
-            Text.shell(key).tracking(VeyrandiTypography.tracking(.summary, scale: scale))
+            Text.shell(key).tracking(VeyrandiTypography.tracking(.summary, scale: scale, locale: locale))
                 .font(VeyrandiTypography.font(.summary)).foregroundStyle(Lumen.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
