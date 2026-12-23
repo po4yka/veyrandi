@@ -22,36 +22,20 @@
         func day(_ value: FinancialDate) -> String {
             NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
         }
-    }
 
-    struct NativeSubscriptionDecisionSection: View {
-        let points: [SubscriptionDecisionPoint]
-        let accounts: [Account]
-        let today: FinancialDate?
-        @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        @Figures private var figures
-
-        var body: some View {
-            Section {
-                if points.isEmpty { Text.shell("Nothing to decide in the next 60 days.") }
-                ForEach(Array(points.enumerated()), id: \.offset) { _, point in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: point.name).font(Font.allo(.body, weight: .medium))
-                        sentence(point).font(Font.allo(.subheadline))
-                        Text.shell("Decide by \(text.day(point.decideBy))").font(Font.allo(.footnote)).foregroundStyle(
-                            Lumen.secondaryInk)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            } header: {
-                Text.shell("Decide in the next 60 days")
-            }
+        func shortDay(_ value: FinancialDate) -> String {
+            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.abbreviated)) ?? ""
         }
 
-        private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden, figures: figures) }
+        func days(_ values: [FinancialDate]) -> String {
+            values.map(shortDay).formatted(.list(type: .and).locale(locale))
+        }
 
-        private func sentence(_ point: SubscriptionDecisionPoint) -> Text {
+        private func phrase(_ value: String.LocalizationValue) -> Text {
+            Text(verbatim: Localizer(locale: locale)(value))
+        }
+
+        func sentence(_ point: SubscriptionDecisionPoint, accounts: [Account], today: FinancialDate) -> Text {
             switch point.kind {
             case .trialEnds: return Text.shell("The free trial ends and paid charges start.")
             case .termEnds: return Text.shell("The prepaid or fixed term ends.")
@@ -59,24 +43,25 @@
                 let name = accounts.first { $0.id == id }?.name ?? ""
                 return Text.shell("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
-                if hidden { return Text.shell("The price changes on \(text.day(from)).") }
+                if hidden { return phrase("The price changes on \(day(from)).") }
                 let percent =
                     point.percentChange.map { value in
-                        value.formatted(.percent.scale(1).locale(text.locale).sign(strategy: .always()))
+                        value.formatted(.percent.scale(1).locale(locale).sign(strategy: .always()))
                             .replacingOccurrences(of: "\u{00A0}", with: "\u{202F}")
                     } ?? ""
-                let (before, after, day) = (text.money(old), text.money(new), text.day(from))
-                return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")
-            case .largeRenewal(let charge, let day):
-                if hidden || charge == nil { return Text.shell("The plan renews on \(text.day(day)).") }
-                let cost = text.cost(charge, on: today)
-                return Text.shell("The plan renews for \(cost) on \(text.day(day)).")
+                let (before, after, start) = (money(old), money(new), day(from))
+                return phrase("The price changes from \(before) to \(after) (\(percent)) on \(start).")
+            case .largeRenewal(let charge, let slot):
+                if hidden || charge == nil { return phrase("The plan renews on \(day(slot)).") }
+                let price = cost(charge, on: today)
+                return phrase("The plan renews for \(price) on \(day(slot)).")
             }
         }
     }
 
     struct NativeSubscriptionChargeCheckSection: View {
         let checks: [SubscriptionChargeCheck]
+        let names: NativeSubscriptionNames
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
@@ -85,11 +70,16 @@
             if !checks.isEmpty {
                 Section {
                     ForEach(Array(checks.enumerated()), id: \.offset) { _, check in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: check.name).font(Font.allo(.body, weight: .medium))
-                            Text.shell("Expected on \(text.day(check.slot))")
-                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            result(check.result).font(Font.allo(.subheadline))
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: symbol(check.result)).foregroundStyle(Lumen.secondaryInk)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: names.name(check.subscription, check.name))
+                                    .font(Font.allo(.body, weight: .medium))
+                                result(check.result).font(Font.allo(.subheadline))
+                                Text.shell("Expected on \(text.day(check.slot))")
+                                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                            }
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -104,6 +94,16 @@
         }
 
         private var text: NativeSubscriptionReviewText { .init(locale: locale, hidden: hidden, figures: figures) }
+
+        private func symbol(_ value: SubscriptionChargeCheckResult) -> String {
+            switch value {
+            case .matched: "checkmark.circle"
+            case .amountDiffers: "exclamationmark.circle"
+            case .multiple: "questionmark.circle"
+            case .waiting: "clock"
+            case .notFound: "minus.circle"
+            }
+        }
 
         private func result(_ value: SubscriptionChargeCheckResult) -> Text {
             switch value {

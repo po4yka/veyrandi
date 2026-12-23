@@ -36,6 +36,11 @@ the decisions here. Each entry names the file that holds the code.
 
 - RefreshKey lists every input of refresh. The plan arrives after the book, so the generation alone would leave an old plan. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionTypeSection.swift`)
 
+### VeyrandiUI: Subscription review
+
+- One ForEach draws the beads of both threads above the whole card. A bead keeps its identity when an answer changes its thread, so a changed answer or an interruption moves the same bead back. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionBeads.swift`)
+- The page does not reload for a new book while it saves an answer. The save changes the book before it returns, and that reload would replace the model with no animation. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewPage.swift`)
+
 ### VeyrandiUI: Subscription discovery
 
 - Discovery reads the whole ledger. It runs once for each accepted book and dismissal, not on each draw. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionFoundReview.swift`)
