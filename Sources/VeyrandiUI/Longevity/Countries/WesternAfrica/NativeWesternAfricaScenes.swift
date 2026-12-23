@@ -3,7 +3,7 @@
         static let westernAfrica: [String: NativeCountryScene] = [
             "AO": NativeCountryScene(
                 layers: [NativeAngolaScene.falls, NativeAngolaScene.pool, NativeAngolaScene.bank], movingLayer: 2,
-                traveller: NativeAngolaScene.sable),
+                traveller: NativeAngolaScene.antelope),
             "BF": NativeCountryScene(
                 layers: [NativeBurkinaFasoScene.baobab, NativeBurkinaFasoScene.houses, NativeBurkinaFasoScene.yard],
                 movingLayer: 2, traveller: NativeBurkinaFasoScene.cart),
@@ -21,8 +21,8 @@
                 ], movingLayer: 2, traveller: NativeCentralAfricanRepublicScene.elephant),
             "CG": NativeCountryScene(
                 layers: [
-                    NativeCongoBrazzavilleScene.plateau, NativeCongoBrazzavilleScene.cliffs,
-                    NativeCongoBrazzavilleScene.jungle,
+                    NativeCongoBrazzavilleScene.park, NativeCongoBrazzavilleScene.basilica,
+                    NativeCongoBrazzavilleScene.garden,
                 ], movingLayer: 1, traveller: NativeCongoBrazzavilleScene.parrots),
             "CI": NativeCountryScene(
                 layers: [NativeIvoryCoastScene.tooth, NativeIvoryCoastScene.bridge, NativeIvoryCoastScene.trees],
@@ -37,8 +37,8 @@
                 movingLayer: 2,
                 traveller: NativeCapeVerdeScene.turtle),
             "GA": NativeCountryScene(
-                layers: [NativeGabonScene.hills, NativeGabonScene.river, NativeGabonScene.railway], movingLayer: 2,
-                traveller: NativeGabonScene.train),
+                layers: [NativeGabonScene.forest, NativeGabonScene.hospital, NativeGabonScene.river], movingLayer: 2,
+                traveller: NativeGabonScene.mandrill),
             "GH": NativeCountryScene(
                 layers: [NativeGhanaScene.town, NativeGhanaScene.lighthouse, NativeGhanaScene.beach], movingLayer: 2,
                 traveller: NativeGhanaScene.canoe),
@@ -51,14 +51,14 @@
             "GQ": NativeCountryScene(
                 layers: [
                     NativeEquatorialGuineaScene.peak, NativeEquatorialGuineaScene.cathedral,
-                    NativeEquatorialGuineaScene.harbour,
+                    NativeEquatorialGuineaScene.square,
                 ], movingLayer: 2,
-                traveller: NativeEquatorialGuineaScene.boat),
+                traveller: NativeEquatorialGuineaScene.frog),
             "GW": NativeCountryScene(
                 layers: [
-                    NativeGuineaBissauScene.island, NativeGuineaBissauScene.hut, NativeGuineaBissauScene.mangroves,
+                    NativeGuineaBissauScene.kapok, NativeGuineaBissauScene.hall, NativeGuineaBissauScene.square,
                 ], movingLayer: 2,
-                traveller: NativeGuineaBissauScene.dolphin),
+                traveller: NativeGuineaBissauScene.cranes),
             "LR": NativeCountryScene(
                 layers: [NativeLiberiaScene.cape, NativeLiberiaScene.house, NativeLiberiaScene.garden], movingLayer: 2,
                 traveller: NativeLiberiaScene.hippo),
@@ -66,9 +66,9 @@
                 layers: [NativeMaliScene.town, NativeMaliScene.mosque, NativeMaliScene.river], movingLayer: 2,
                 traveller: NativeMaliScene.pinasse),
             "MR": NativeCountryScene(
-                layers: [NativeMauritaniaScene.monolith, NativeMauritaniaScene.dunes, NativeMauritaniaScene.track],
+                layers: [NativeMauritaniaScene.dunes, NativeMauritaniaScene.minaret, NativeMauritaniaScene.wall],
                 movingLayer: 2,
-                traveller: NativeMauritaniaScene.oreTrain),
+                traveller: NativeMauritaniaScene.fennec),
             "NE": NativeCountryScene(
                 layers: [NativeNigerScene.mountains, NativeNigerScene.mosque, NativeNigerScene.square], movingLayer: 2,
                 traveller: NativeNigerScene.caravan),
@@ -81,7 +81,7 @@
                 traveller: NativeSaintHelenaScene.tortoise),
             "SL": NativeCountryScene(
                 layers: [
-                    NativeSierraLeoneScene.hills, NativeSierraLeoneScene.cottonTree, NativeSierraLeoneScene.houses,
+                    NativeSierraLeoneScene.hills, NativeSierraLeoneScene.cathedral, NativeSierraLeoneScene.street,
                 ], movingLayer: 2,
                 traveller: NativeSierraLeoneScene.keke),
             "SN": NativeCountryScene(
@@ -90,12 +90,12 @@
             "ST": NativeCountryScene(
                 layers: [NativeSaoTomeScene.needle, NativeSaoTomeScene.rainforest, NativeSaoTomeScene.shore],
                 movingLayer: 2,
-                traveller: NativeSaoTomeScene.canoe),
+                traveller: NativeSaoTomeScene.dolphins),
             "TD": NativeCountryScene(
                 layers: [NativeChadScene.desert, NativeChadScene.arch, NativeChadScene.sand], movingLayer: 2,
                 traveller: NativeChadScene.oryx),
             "TG": NativeCountryScene(
-                layers: [NativeTogoScene.hills, NativeTogoScene.tower, NativeTogoScene.yard], movingLayer: 2,
+                layers: [NativeTogoScene.hills, NativeTogoScene.takienta, NativeTogoScene.yard], movingLayer: 2,
                 traveller: NativeTogoScene.guineaFowl),
         ]
     }

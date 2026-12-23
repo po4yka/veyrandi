@@ -3,96 +3,132 @@
 
     enum NativeChadScene {
         static let desert: NativeCountryDrawing = { context, ink in
-            context.sun(CGPoint(x: 146, y: 78), radius: 14, ink)
-            for (left, top, width) in [(56.0, 96.0, 22.0), (118.0, 98.0, 26.0), (150.0, 90.0, 24.0)] {
+            context.sun(CGPoint(x: 152, y: 66), radius: 12, ink)
+            context.westAfricaCurve(
+                ink.westAfricaSand,
+                [(36, 134), (58, 117), (82, 107), (110, 104), (140, 100), (170, 100), (226, 98), (226, 134)])
+            for (left, top) in [(140.0, 92.0), (150, 95), (159, 90)] {
                 context.westAfricaShape(
-                    ink.slope,
+                    ink.westAfricaClay,
                     [
-                        (left - 5, 128), (left, top + 8), (left + 3, top), (left + width - 4, top + 1),
-                        (left + width, top + 10), (left + width + 6, 128),
+                        (left, 106), (left + 0.8, top + 2), (left + 2, top), (left + 6, top), (left + 7, top + 3),
+                        (left + 8, 106),
                     ])
+                context.westAfricaShape(
+                    ink.roof, [(left + 5, 106), (left + 5, top), (left + 6, top), (left + 7, top + 3), (left + 8, 106)])
             }
         }
 
         static let arch: NativeCountryDrawing = { context, ink in
-            let outer: [(Double, Double)] = [
-                (80, 134), (86, 110), (83, 90), (88, 68), (92, 46), (100, 30), (114, 20), (138, 13), (164, 12),
-                (190, 17),
-                (212, 16), (236, 24), (236, 134),
-            ]
-            let hole: [(Double, Double)] = [
-                (108, 138), (112, 112), (109, 92), (114, 70), (124, 52), (140, 41), (156, 43), (168, 58), (174, 80),
-                (173, 104), (180, 138),
-            ]
-            var shape = Path.westAfricaCurve(outer)
-            shape.addPath(.westAfricaCurve(hole))
-            context.fill(shape, with: .color(ink.roof), style: FillStyle(eoFill: true))
-            var clipped = context
-            clipped.clip(to: shape, style: FillStyle(eoFill: true))
-            clipped.westAfricaCurve(
-                ink.westAfricaClayShade,
-                [(150, 40), (160, 34), (176, 50), (186, 76), (186, 104), (196, 138), (170, 138), (166, 90), (164, 60)])
-            clipped.westAfricaCurve(
-                ink.westAfricaClayShade,
-                [(212, 10), (206, 40), (214, 74), (206, 104), (214, 138), (240, 138), (240, 10)])
-            for (level, drift) in [(27.0, 2.0), (50.0, -2.0), (72.0, 2.0), (92.0, -1.0), (110.0, 2.0)] {
-                clipped.westAfricaShape(
-                    ink.westAfricaClay,
-                    [
-                        (76, level + drift), (112, level), (150, level - drift), (194, level + drift), (206, level),
-                        (206, level + 2), (190, level + drift + 2.6), (150, level - drift + 2.2), (112, level + 2.8),
-                        (76, level + drift + 2),
-                    ])
-            }
-            for points in [
-                [(98.0, 40.0), (96.0, 60.0), (92.0, 82.0)], [(192.0, 30.0), (194.0, 48.0), (190.0, 64.0)],
-                [(98.0, 84.0), (98.0, 104.0), (94.0, 122.0)],
+            var stone = context
+            stone.clip(to: .polygon(outline))
+            strata(stone, ink)
+            for crack in [
+                [(116.0, 30.0), (114, 44), (116, 58), (113, 72)], [(120, 80), (118, 96), (120, 110)],
+                [(192, 42), (194, 60), (191, 76), (194, 96)], [(148, 16), (146, 24), (149, 29)],
             ] {
-                clipped.westAfricaLine(ink.westAfricaClayShade, 1.6, points)
+                context.westAfricaLine(ink.westAfricaHide, 0.9, crack)
+            }
+            context.westAfricaCurve(
+                ink.westAfricaHide,
+                [
+                    (168, 122), (172, 105), (169.6, 88), (171.6, 72), (166, 57), (158, 46), (149, 41), (158, 43),
+                    (170, 55), (175, 72), (173.4, 88), (176, 104), (175, 122),
+                ])
+        }
+
+        private static let outline: [(Double, Double)] = [
+            (103, 122), (107, 100), (106, 84), (109, 66), (107, 52), (111, 40), (110, 31), (117, 22), (128, 17),
+            (142, 13), (160, 11), (178, 12),
+            (196, 10), (210, 14), (220, 13), (220, 122), (171, 122), (174, 104), (171, 88), (173, 72), (168, 56),
+            (160, 45), (149, 40), (140, 43), (134, 53),
+            (133, 68), (135, 84), (132, 100), (135, 122),
+        ]
+
+        private static func strata(_ stone: GraphicsContext, _ ink: NativeCountryInk) {
+            let lit = ink.roof, dark = ink.westAfricaClayShade
+            stone.westAfricaBox(dark, 98, 6, 126, 118)
+            stone.westAfricaShape(
+                lit,
+                [
+                    (98, 124), (98, 6), (182, 6), (186, 16), (179, 26), (166, 31), (150, 30), (138, 33), (128, 42),
+                    (125, 56), (126, 72), (124, 90),
+                    (126, 106), (124, 124),
+                ])
+            stone.westAfricaShape(
+                lit,
+                [
+                    (180, 124), (183, 104), (179, 88), (182, 70), (178, 52), (184, 40), (196, 34), (208, 38), (206, 56),
+                    (210, 74), (206, 92), (210, 124),
+                ])
+            for (top, right) in [
+                (28.0, 224.0), (40, 132), (52, 128), (64, 126.4), (77, 126.6), (91, 125), (104, 126.6), (115, 125.6),
+            ] {
+                stone.westAfricaLine(
+                    ink.westAfricaClay, 1.3, [(96, top - 0.6), ((96 + right) / 2, top + 1.2), (right, top - 0.8)])
+            }
+            for (top, left) in [(42.0, 178.0), (54, 178.6), (66, 180.6), (80, 180.4), (94, 180), (108, 182.4)] {
+                stone.westAfricaLine(dark, 1.4, [(left, top), ((left + 220) / 2, top + 1.6), (226, top)])
+                stone.westAfricaLine(
+                    ink.westAfricaClay, 0.9, [(left + 2, top + 3), ((left + 208) / 2, top + 4.4), (207, top + 3.4)])
             }
         }
 
         static let sand: NativeCountryDrawing = { context, ink in
             context.westAfricaCurve(
-                ink.haze, [(26, 142), (62, 122), (104, 116), (140, 121), (180, 115), (236, 112), (236, 142)])
+                ink.westAfricaSandShade,
+                [(24, 135), (50, 126), (84, 120), (120, 118.6), (160, 116.4), (196, 119), (226, 116), (226, 136)])
             context.westAfricaCurve(
-                ink.stone, [(104, 116), (116, 119), (112, 125), (126, 132), (166, 132), (138, 121)])
-            for (left, base) in [(150.0, 127.0), (176.0, 124.0), (200.0, 128.0), (210.0, 122.0)] {
-                for blade in 0..<5 {
-                    let shift = Double(blade) - 2
-                    context.westAfricaShape(
-                        ink.leaf,
-                        [
-                            (left - 0.8 + shift, base), (left + shift * 2.4, base - 8 + abs(shift)),
-                            (left + 0.8 + shift, base),
-                        ])
-                }
+                ink.westAfricaSand, [(70, 135), (110, 124.4), (150, 122), (190, 125), (226, 122), (226, 136)])
+            for (left, base, size) in [(128.0, 123.0, 1.0), (140, 124.4, 0.6), (184, 122, 0.8), (208, 127, 1.2)] {
+                let block = context.westAfricaLocal(left, base, scale: size)
+                block.westAfricaShape(ink.westAfricaClayShade, [(-7, 1), (-6, -5), (-1, -8), (5, -6), (8, 1)])
+                block.westAfricaShape(ink.westAfricaClay, [(-7, 1), (-6, -5), (-1, -8), (0.6, -3), (0, 1)])
             }
+            context.westAfricaLine(ink.westAfricaThatchShade, 1.8, [(164, 124), (163, 114), (166, 106)])
+            context.westAfricaLine(ink.westAfricaThatchShade, 1.1, [(163.4, 114), (158, 107)])
+            context.westAfricaFoliage(ink, [(157, 105, 4.6), (166, 102, 5), (173, 106, 4)])
+            context.westAfricaGrass(ink.westAfricaMeadow, [(116, 129.6, 6), (150, 130, 5), (192, 130, 6)])
             context.ground(ink)
         }
 
-        static func oryx(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let local = context.westAfricaLocal(22 + 34 * travel, 129, scale: 1.08)
-            local.westAfricaLegs(ink.slope, [(6, -12, 2.4), (23, -12, 0.7)], width: 2.2, reach: 2.6, travel)
-            local.westAfricaLegs(ink.stone, [(3, -13, 0.4), (25, -13, 2.9)], width: 2.5, reach: 2.6, travel)
-            local.westAfricaCurve(
-                ink.stone,
+        static let oryx: NativeCountryTravel = { context, ink, travel in
+            let oryx = context.westAfricaLocal(11 + 42 * travel, 129, scale: 1.04)
+            let coat = ink.pale, shade = ink.stone, rust = ink.westAfricaClayShade
+            oryx.westAfricaLine(shade, 1.1, [(3, -22), (0.8, -17), (1, -12)])
+            oryx.westAfricaOval(ink.westAfricaHide, -0.6, -12.6, 2.6, 5)
+            oryx.westAfricaWalk(shade, hoof: ink.ground, [(9, -13.6, 2.4), (28.4, -14, -0.9)], width: 2.5, travel)
+            oryx.westAfricaCurve(
+                coat,
                 [
-                    (0.4, -17), (5, -20.6), (15, -20), (23, -21.6), (27, -20), (27, -12.6), (20, -10.4), (10, -10),
-                    (2, -11),
+                    (2, -20), (3.4, -24.6), (9, -26), (17, -25.6), (24, -27.4), (29, -29), (33, -32.6), (36, -33),
+                    (36, -28), (33, -21), (29, -14.6),
+                    (21, -13), (12, -13.6), (6, -13.4), (2.6, -16),
                 ])
-            local.westAfricaCurve(
-                ink.westAfricaThatchShade,
+            oryx.westAfricaCurve(shade, [(7, -14.4), (14, -15.4), (24, -15), (28, -15.4), (21, -12.6), (12, -13)])
+            oryx.westAfricaCurve(
+                rust,
                 [
-                    (18, -20.6), (24, -23.4), (28.4, -29), (33.4, -28), (33.4, -23.6), (29.4, -17.4), (26, -11.6),
-                    (20.6, -13),
+                    (24, -26.6), (29, -29), (33, -32.6), (36, -33), (36, -28), (33, -21), (29, -14.6), (25.4, -15),
+                    (24, -20),
                 ])
-            local.westAfricaCurve(
-                ink.pale, [(29.4, -28.6), (32.6, -29.8), (39.4, -24.6), (38.2, -22.8), (33.4, -23.6), (30.4, -25.4)])
-            local.westAfricaShape(ink.westAfricaThatchShade, [(33, -28.2), (36, -26.4), (34.4, -24)])
-            local.westAfricaLine(ink.deep, 1.5, [(31, -29), (28, -37), (21, -43.4), (12, -46)])
-            local.westAfricaShape(ink.stone, [(29.6, -28), (26.4, -30.4), (28.6, -26.6)])
-            local.westAfricaLine(ink.deep, 1, [(0.6, -17), (-1.4, -13), (-1, -8)])
+            oryx.westAfricaWalk(coat, hoof: ink.ground, [(6, -17, -0.8), (26.8, -16.6, 0.8)], width: 3, travel)
+            for (shift, color) in [(1.6, ink.westAfricaHide), (0.0, ink.deep)] {
+                oryx.westAfricaCurve(
+                    color,
+                    [
+                        (34 + shift, -35), (32 + shift, -43), (26 + shift, -49.6), (17 + shift, -53.6),
+                        (9 + shift, -54.4), (17 + shift, -52.2), (24.6 + shift, -47.8),
+                        (29.8 + shift, -42), (32 + shift, -35),
+                    ])
+            }
+            oryx.westAfricaCurve(coat, [(32.4, -33), (28.6, -35.4), (26.8, -34.8), (30, -32)])
+            oryx.westAfricaCurve(
+                coat, [(32.6, -35.4), (36, -36.4), (40, -32), (44, -26.4), (42.4, -24.6), (38, -26), (34, -29)])
+            oryx.westAfricaCurve(rust, [(35.6, -35.4), (37.4, -34.6), (39, -29.6), (37.6, -27), (36.4, -30)])
+            oryx.westAfricaShape(rust, [(38.4, -33), (40.4, -31), (43, -27.4), (41.6, -28)])
+            oryx.westAfricaOval(ink.westAfricaHide, 42, -27, 2, 2.2)
+            oryx.westAfricaDots(ink.ground, [(37.2, -32.4, 0.8)])
         }
     }
 #endif
