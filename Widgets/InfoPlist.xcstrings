@@ -5,6 +5,12 @@
       "comment" : "The name of the widget extension. It is the same in every language, so the file only declares the languages of the extension bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,6 +35,18 @@
             "value" : "Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +65,18 @@
             "value" : "Veyrandi"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,7 +89,25 @@
             "value" : "Veyrandi"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -82,6 +130,12 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106,6 +160,18 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -124,6 +190,18 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -136,7 +214,25 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VeyrandiWidgets"

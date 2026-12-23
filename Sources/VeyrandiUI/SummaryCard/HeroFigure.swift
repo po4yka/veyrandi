@@ -52,11 +52,14 @@ public struct HeroFigure: View {
     }
 
     public var body: some View {
-        Text(Self.styled(Self.parts(for: value, locale: locale, signed: signed), size: size, scale: scale))
-            .lineLimit(1)
-            .minimumScaleFactor(0.3)
-            .fixedSize(horizontal: false, vertical: true)
-            .contentTransition(roll)
+        Text(
+            Self.styled(
+                Self.parts(for: value, locale: locale, signed: signed), size: size, scale: scale, locale: locale)
+        )
+        .lineLimit(1)
+        .minimumScaleFactor(0.3)
+        .fixedSize(horizontal: false, vertical: true)
+        .contentTransition(roll)
     }
 
     private var roll: ContentTransition {
@@ -69,11 +72,11 @@ public struct HeroFigure: View {
         return NativeChartValue.plotted(money)
     }
 
-    static func styled(_ parts: AttributedString, size: Size, scale: CGFloat) -> AttributedString {
+    static func styled(_ parts: AttributedString, size: Size, scale: CGFloat, locale: Locale) -> AttributedString {
         let style: VeyrandiTypography.Style = size == .lead ? .heroLead : .hero
         let figure = VeyrandiTypography.font(style).monospacedDigit()
         let symbol = VeyrandiTypography.font(size == .lead ? .heroLeadSymbol : .heroSymbol)
-        let tracking = VeyrandiTypography.tracking(style, scale: scale)
+        let tracking = VeyrandiTypography.tracking(style, scale: scale, locale: locale)
         var styled = parts
         for (role, range) in parts.runs[HeroRoleAttribute.self] {
             styled[range].font = role == .symbol ? symbol : figure

@@ -13,7 +13,7 @@
             case .week: return OverviewPresentation.period(scope.period, locale: locale)
             case .month:
                 return title(NativeStoryMonth(containing: scope.period.start))
-            case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
+            case .year: return first.formatted(Date.FormatStyle(locale: locale, calendar: locale.calendar).year())
             }
         }
 

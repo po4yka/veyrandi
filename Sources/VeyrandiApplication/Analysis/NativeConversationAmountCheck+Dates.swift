@@ -10,30 +10,39 @@ extension NativeConversationAmountCheck {
         "agosto", "settembre", "ottobre", "dicembre", "janeiro", "fevereiro", "março", "abril", "maio", "junho",
         "julho", "setembro", "outubro", "novembro", "dezembro", "enero", "febrero", "mayo", "junio", "julio",
         "septiembre", "setiembre", "octubre", "noviembre", "diciembre", "ocak", "şubat", "mart", "nisan", "mayis",
-        "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik",
+        "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik", "يناير", "فبراير", "مارس", "أبريل",
+        "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "كانون", "شباط",
+        "آذار", "نيسان", "أيار", "حزيران", "تموز", "أيلول", "تشرين", "januari", "februari", "maart", "mei",
+        "augustus",
+    ]
+    static let polishMonths: Set<String> = [
+        "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
+        "października", "listopada", "grudnia",
     ]
     static let germanMonths: Set<String> = [
         "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
     ]
     static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
 
-    static func withoutDates(_ text: Substring) -> String {
+    func withoutDates(_ text: Substring) -> String {
         let plain = String(text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])/#, with: " "))
-        return joiningSpanishDates(plain)
-            .replacingOccurrences(of: monthAndDay, with: " ", options: .regularExpression)
+        return Self.joiningSpanishDates(plain)
+            .replacingOccurrences(of: Self.monthAndDay, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: Self.thaiDates(years), with: " ", options: .regularExpression)
             .replacing(#/一番|一部|一方|一時|十分(?![钱錢之])/#, with: " ")
     }
 
     func isYear(_ unit: String, kind: Counted?, before: Substring, after: Substring) -> Bool {
         if Self.yearWords.contains(unit) || unit == "an" && language == .french { return true }
-        if unit.hasPrefix("년") || unit.hasPrefix("年") { return true }
+        if unit.hasPrefix("년") || unit.hasPrefix("年") || unit == "में" && language == .hindi { return true }
         guard kind == nil || unit == "an" else { return false }
         let lead = String(
             before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                 .reversed()
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
-        return Self.isTurkishYearSuffix(after) || Self.yearLeads.contains(named) || Self.months.contains(named)
+        let words = [Self.yearLeads, Self.months, Self.polishMonths, Self.hindiYearWords, Self.hindiMonths]
+        return Self.isTurkishYearSuffix(after) || words.contains { $0.contains(named) }
     }
 
     func isDate(_ count: Int, unit: String, before: Substring, tail: Substring) -> Bool {
@@ -41,9 +50,10 @@ extension NativeConversationAmountCheck {
             before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
-        let named = Self.months.contains(month) || Self.germanMonths.contains(month)
+        let months = [Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths]
+        let named = months.contains { $0.contains(month) }
         let day =
-            named || previous != "mai" && Self.months.contains(previous)
+            named || previous != "mai" && Self.months.contains(previous) || Self.hindiMonths.contains(previous)
             || Self.isEastAsianDay(unit, previous: previous)
         if (1...31).contains(count), day { return true }
         return (1...12).contains(count) && (Self.isKoreanWord("월", unit) || unit.hasPrefix("月"))
@@ -64,14 +74,19 @@ extension NativeConversationAmountCheck {
 extension NativeConversationAmountCheck {
     private static let yearWords: Set<String> = [
         "год", "года", "году", "годом", "годе", "year", "jahr", "jahre", "jahres", "anno", "année", "ano", "año",
-        "yil", "yili", "yilda", "yilinda",
+        "yil", "yili", "yilda", "yilinda", "rok", "roku", "rokiem",
     ]
     private static let yearLeads: Set<String> = [
         "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
         "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
         "im", "seit", "jahr", "januar", "februar", "märz", "juni", "juli", "oktober", "dezember",
-        "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año", "yil",
+        "sinds", "vanaf", "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año",
+        "yil", "في", "منذ",
+        "حتى", "عام", "سنة", "w", "od",
+        "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku",
+        "listopadzie", "grudniu", "roku", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec",
+        "sierpień", "wrzesień", "październik", "listopad", "grudzień",
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

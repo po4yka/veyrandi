@@ -56,6 +56,7 @@ Local-book and export source selection SHALL show distinct localized neutral ord
 
 ### Requirement: Empty native export scope stays editable
 A person SHALL be able to select a local book after deselecting all export books while disclosure is permitted and the session is idle. Empty scope SHALL disable every creation command. Changing selection SHALL NOT capture or dispatch a file.
+
 #### Scenario: The final book is deselected
 - **WHEN** an idle person deselects the final book
 - **THEN** the scope switch remains enabled and creation commands remain disabled
@@ -63,6 +64,7 @@ A person SHALL be able to select a local book after deselecting all export books
 
 ### Requirement: Unconfirmed export outcome has an accurate recovery explanation
 A native export whose delivery outcome cannot be recorded SHALL explain that file delivery is unconfirmed and direct the person to check the original file. It SHALL NOT claim a permission or lock failure from an outcome-recording failure. It SHALL preserve original artifact identity and bytes and SHALL NOT recapture or deliver automatically.
+
 #### Scenario: Delivery outcome write fails
 - **WHEN** outcome retention fails before save or after save with a lost acknowledgment
 - **THEN** the UI explains the unconfirmed delivery and retains Check original file

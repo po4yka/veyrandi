@@ -90,7 +90,7 @@
                         .accessibilityLabel(
                             Text(
                                 NativeFinancialDay.display(point.day) ?? .distantPast,
-                                format: .dateTime.day().month().year().locale(locale))
+                                format: .dateTime.day().month().year().shown(in: locale))
                         )
                         .accessibilityValue(Text(verbatim: point.spoken))
                 }
@@ -187,7 +187,7 @@
                         if date == todayDate {
                             Text.shell("Today")
                         } else {
-                            Text(date, format: .dateTime.day().month().locale(locale))
+                            Text(date, format: .dateTime.day().month().shown(in: locale))
                         }
                     }
                 }
@@ -244,7 +244,7 @@
                 gridlinePositions: []
             ) { offset in
                 start.addingDaysIfInRange(Int(offset)).flatMap(NativeFinancialDay.display)?
-                    .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                    .formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
             }
             let unit = axis?.unitName(locale: locale) ?? pace.currency.code
             let yAxis = AXNumericDataAxisDescriptor(
