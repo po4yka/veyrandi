@@ -1,6 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 public struct CloudCaptureExtractor: NativeCaptureExtractor {
     let service: any NativeAIService

@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 public actor FoundationModelsAnalysisModel: NativeAnalysisModel {
     public init() {}
