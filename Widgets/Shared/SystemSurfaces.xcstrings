@@ -1341,25 +1341,25 @@
                   "one" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg счёта"
+                      "value" : "%arg конверта"
                     }
                   },
                   "few" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg счетов"
+                      "value" : "%arg конвертов"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg счетов"
+                      "value" : "%arg конвертов"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
                       "state" : "translated",
-                      "value" : "%arg счёта"
+                      "value" : "%arg конверта"
                     }
                   }
                 }
