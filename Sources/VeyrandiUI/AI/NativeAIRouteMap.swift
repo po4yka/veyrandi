@@ -146,6 +146,7 @@
 
         private func place(_ name: Text, _ side: TextAlignment) -> some View {
             name.multilineTextAlignment(side).lineLimit(2).minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(
                     maxWidth: .infinity, alignment: side == .leading ? .leading : side == .center ? .center : .trailing
                 )
