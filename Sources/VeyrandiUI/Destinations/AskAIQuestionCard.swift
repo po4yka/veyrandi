@@ -46,12 +46,13 @@ extension NativeAskAISuggestionText {
                 .padding(.horizontal, asked ? 12 : 20).padding(.vertical, asked ? 8 : 16)
                 .background {
                     RoundedRectangle(
-                        cornerRadius: asked ? AskAIQuestionBubble.radius : Lumen.cardRadius, style: .continuous
+                        cornerRadius: asked ? NativeConversationQuestionBubble.radius : Lumen.cardRadius,
+                        style: .continuous
                     )
                     .fill(asked ? Color(.tertiarySystemFill) : Lumen.card)
                 }
                 .overlay { LumenVeilEdge().opacity(asked ? 0 : 1) }
-                .contentShape(.rect(cornerRadius: asked ? AskAIQuestionBubble.radius : Lumen.cardRadius))
+                .contentShape(.rect(cornerRadius: asked ? NativeConversationQuestionBubble.radius : Lumen.cardRadius))
             }
             .buttonStyle(.lumenPress)
             .disabled(!enabled && !asked)

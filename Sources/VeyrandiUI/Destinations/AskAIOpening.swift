@@ -53,7 +53,7 @@
                 if asked == nil || asked?.card != nil { main.padding(.top, lead) }
                 if let asked, !conversing {
                     if asked.card == nil {
-                        AskAIQuestionBubble(question: asked.question)
+                        NativeConversationQuestionBubble(question: asked.question)
                             .accessibilityIdentifier("native.analysis.asked")
                             .padding(.horizontal, 16).padding(.top, lead)
                             .transition(.opacity)
@@ -190,18 +190,6 @@
             if let recovery {
                 NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: actions.recover)
             }
-        }
-    }
-
-    struct AskAIQuestionBubble: View {
-        static let radius: CGFloat = 20
-        let question: String
-
-        var body: some View {
-            NativeConversationQuestionText(question: question)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: Self.radius, style: .continuous))
-                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 #endif

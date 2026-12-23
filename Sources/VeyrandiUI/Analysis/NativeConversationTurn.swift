@@ -25,7 +25,7 @@
         private var runID: String { record.prepared.request.run.id.rawValue.uuidString }
 
         var body: some View {
-            AskAIQuestionBubble(question: record.prepared.request.conversation.question)
+            NativeConversationQuestionBubble(question: record.prepared.request.conversation.question)
                 .lumenOpenRows()
                 .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
             if let answer = record.answer {
@@ -112,6 +112,18 @@
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
             if hidden { Text.shell("Question hidden") } else { Text(verbatim: question) }
+        }
+    }
+
+    struct NativeConversationQuestionBubble: View {
+        static let radius: CGFloat = 20
+        let question: String
+
+        var body: some View {
+            NativeConversationQuestionText(question: question)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: Self.radius, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
