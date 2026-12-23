@@ -1777,11 +1777,27 @@ The native app SHALL ask "Was it worth it?" 14 days after an expense that a wait
 - **THEN** it shows the answer count and no rate
 
 ### Requirement: Native commitments and challenges
-The screens SHALL name a commitment a spending rule, and the list SHALL say what a rule is and how it differs from a budget. A cap that is over SHALL show the amount over in the color of a negative value. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
+The screens SHALL name a commitment a spending rule. With no rule, the list SHALL show the two kinds of a rule, a category cap and a wait before buying, as two choices, each with the mark that a rule of this kind has; a choice SHALL open the form with its kind. With a rule, the list SHALL have one command to add a rule. The list SHALL show no explanation paragraph.
+
+A cap SHALL show a thread with the spending of its period, the forecast as dashes, and a post at the limit. A cap that is over SHALL show the part after the post and the amount over, with its symbol, in the color of a negative value. A wait rule SHALL show its days as ticks and SHALL name the open wait at or above its amount that ends first, with its days left. An open wait in another currency with no rate SHALL not be in the rule. Hidden amounts SHALL show an empty thread and no wait.
+
+A pending change SHALL show the new rule, Paused, or Deleted, the hours that remain, its effective time, a ruler of 48 hours that fills as time passes, and Cancel change. The rule in force SHALL stay above it, and a higher cap SHALL show as a dashed part after the post. A mark SHALL move only after a selection, an edit, or a saved change, and not when a screen opens. The form of a rule SHALL show the ruler after the first edit: a stricter change stays at the start and applies at once; a less strict change moves to the end of the 48 hours, and the confirm button SHALL be Schedule change. A delete SHALL ask for a confirmation that states the 48 hours. The form of a new rule SHALL state that a looser rule, a pause, or a delete applies after 48 hours. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
 
 #### Scenario: Raised cap
 - **WHEN** a weekly cap of 100.00 is raised to 150.00 on 2026-10-13 at 14:00
 - **THEN** 100.00 stays in force until 2026-10-15 at 14:00 unless the change is cancelled
+
+#### Scenario: Raise a cap that is over
+- **WHEN** 40.00 of a cap of 30.00 is spent and the person raises the cap to 60.00
+- **THEN** the form shows the ruler with the change at the end of the 48 hours and the button Schedule change
+- **AND** the list still shows over by 10.00 and shows 48 hours before the change
+- **AND** Cancel change removes the pending change and keeps the cap of 30.00
+- Test: `NativeWaitCommitmentTests.testRaisedCapStaysOverUntilTheDelayEndsAndCanBeCancelled`
+
+#### Scenario: A purchase waits under a rule
+- **WHEN** a rule asks for a wait at or above 200.00 and open waits of 200.00, 900.00 and 199.99 exist
+- **THEN** the rule has the waits of 200.00 and 900.00, the first to end first
+- Test: `NativeCommitmentProgressTests.waiting`
 
 ### Requirement: Native Wallet capture review
 A Wallet payment from the Shortcuts action SHALL be a draft that is in no total. A repeat of the same payment SHALL be one draft. A confirmation SHALL add one expense through the entry path; a rejection SHALL change no record.

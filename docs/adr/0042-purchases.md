@@ -187,6 +187,9 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Purchase commitments
 
 - A stricter change applies at once. A raise, a shorter wait, a pause, or a delete waits 48 hours and can be cancelled. A commitment never blocks an entry. (`Sources/VeyrandiUI/Purchases/NativeCommitmentsSection.swift`)
+- The section opens the form for a new rule itself, because the kind comes from the tapped choice and the sheet of the page has no kind. (`Sources/VeyrandiUI/Purchases/NativeCommitmentsSection.swift`)
+- The ruler unrolls only when the change is not older than 5 seconds. A later first view shows the final state. (`Sources/VeyrandiUI/Purchases/NativeCommitmentPendingRow.swift`)
+- The form applies the edit to a copy of the commitment and reads its pending change. The rule for a less strict change stays in one place. (`Sources/VeyrandiUI/Purchases/NativeCommitmentForm.swift`)
 
 ### VeyrandiUI: Purchase decisions
 
