@@ -2,7 +2,7 @@ import VeyrandiCore
 
 extension NativeConversationAmountCheck {
     func containsUncountedNumber(_ text: Substring) -> Bool {
-        var rest = Substring(Self.withoutDates(text))
+        var rest = Substring(withoutDates(text))
         while let start = rest.firstIndex(where: Self.isDigit) {
             let digits = rest[start...].prefix(while: Self.isDigit)
             let after = rest[digits.endIndex...]

@@ -62,7 +62,7 @@
                     let monthName = name(month)
                     return RootPeriodItem(
                         id: offset, name: monthName, caption: caption(month, result: result),
-                        selectedCaption: String(month.year),
+                        selectedCaption: Self.year(month.year, in: locale),
                         spokenLabel: [title(month), result]
                             .compactMap { $0 }.joined(separator: ", "))
                 },
@@ -89,7 +89,7 @@
                                 Text(verbatim: name(month)).tag(month)
                             }
                         } label: {
-                            Text(verbatim: String(year))
+                            Text(verbatim: Self.year(year, in: locale))
                         }
                         .pickerStyle(.menu)
                     }
@@ -115,21 +115,29 @@
             return { symbols[$0.month - 1] }
         }
 
+        static func year(_ year: Int, in locale: Locale) -> String {
+            String(locale.calendar.identifier == .buddhist ? year + 543 : year)
+        }
+
         static func titles(in locale: Locale) -> (NativeStoryMonth) -> String {
             let name = names(in: locale)
             guard ["ja", "ko", "vi", "zh"].contains(locale.language.languageCode?.identifier) else {
-                return { "\(name($0)) \($0.year)" }
+                return { "\(name($0)) \(year($0.year, in: locale))" }
             }
-            let style = Date.FormatStyle(locale: locale, calendar: Calendar(identifier: .gregorian)).month(.wide).year()
+            let buddhist = locale.calendar.identifier == .buddhist
+            let calendar = Calendar(identifier: buddhist ? .buddhist : .gregorian)
+            let style = Date.FormatStyle(locale: locale, calendar: calendar).month(.wide).year()
             return { month in
                 let day = FinancialDate(checkedYear: month.year, month: month.month, day: 1)
-                let title = day.flatMap(NativeFinancialDay.display)?.formatted(style) ?? "\(month.year) \(name(month))"
+                let title =
+                    day.flatMap(NativeFinancialDay.display)?.formatted(style)
+                    ?? "\(year(month.year, in: locale)) \(name(month))"
                 return title.prefix(1).uppercased(with: locale) + title.dropFirst()
             }
         }
 
         private func caption(_ month: NativeStoryMonth, result: String?) -> String? {
-            let year = String(month.year)
+            let year = Self.year(month.year, in: locale)
             let text = [month.month == 12 ? year : nil, result].compactMap { $0 }
                 .joined(separator: " · ")
             return text.isEmpty ? nil : text

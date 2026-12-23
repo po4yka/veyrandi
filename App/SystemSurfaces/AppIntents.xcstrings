@@ -82,6 +82,12 @@
             "value" : "Без категории"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีหมวดหมู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายการซื้อของ"
           }
         },
         "tr" : {
@@ -308,6 +320,12 @@
             "value" : "Открывает самый новый открытый список покупок."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายการซื้อของล่าสุดที่ยังเปิดอยู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -420,6 +438,12 @@
             "value" : "Сообщение слишком длинное. В начале сообщения сумма не найдена. Ничего не сохранено."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความยาวเกินไป ไม่พบจำนวนเงินในส่วนที่อ่าน ไม่มีการบันทึกใด ๆ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -530,6 +554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для проверки в Veyrandi сохранено только начало сообщения. Операция не подтверждена."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกเฉพาะช่วงต้นของข้อความไว้ตรวจสอบใน Veyrandi ยังไม่ยืนยัน"
           }
         },
         "tr" : {
@@ -645,6 +675,12 @@
             "value" : "%1$@ в день · Не хватает %2$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันละ %1$@ · ขาดอีก %2$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -756,6 +792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · %5$@ в день · Не подтверждено"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ที่ %2$@ · เหลือ %3$@ ใน %4$@ · วันละ %5$@ · ยังไม่ยืนยัน"
           }
         },
         "tr" : {
@@ -871,6 +913,12 @@
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · Не подтверждено"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ที่ %2$@ · เหลือ %3$@ ใน %4$@ · ยังไม่ยืนยัน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -982,6 +1030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ в день."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันละ %1$@ → %2$@"
           }
         },
         "tr" : {
@@ -1097,6 +1151,12 @@
             "value" : "«%1$@»: осталось %2$@ · после покупки останется %3$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: เหลือ %2$@ · หลังซื้อเหลือ %3$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1208,6 +1268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%1$@»: осталось %2$@ · после покупки перерасход %3$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: เหลือ %2$@ · หลังซื้อเกินงบ %3$@"
           }
         },
         "tr" : {
@@ -1323,6 +1389,12 @@
             "value" : "Сумма недоступна. Ничего не сохранено."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีจำนวนเงิน ไม่มีการบันทึกใด ๆ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1434,6 +1506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลงบประมาณ"
           }
         },
         "tr" : {
@@ -1549,6 +1627,12 @@
             "value" : "Бюджет недоступен: выберите категорию."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลงบประมาณ: เลือกหมวดหมู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1660,6 +1744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен: нет курса %1$@ к %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลงบประมาณ: ไม่มีอัตราแลกเปลี่ยน %1$@ เป็น %2$@"
           }
         },
         "tr" : {
@@ -1775,6 +1865,12 @@
             "value" : "Бюджет недоступен: для этой категории нет бюджета."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีข้อมูลงบประมาณ: ไม่มีงบประมาณที่ครอบคลุมหมวดหมู่นี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1886,6 +1982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В Veyrandi: «Купить сейчас» или «Пропустить»."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกซื้อเลยหรือข้ามใน Veyrandi"
           }
         },
         "tr" : {
@@ -2001,6 +2103,12 @@
             "value" : "В Veyrandi: «Купить сейчас», «Ждать» или «Пропустить»."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกซื้อเลย รอ หรือข้ามใน Veyrandi"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2112,6 +2220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить покупку"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบการซื้อ"
           }
         },
         "tr" : {
@@ -2227,6 +2341,12 @@
             "value" : "Введите сумму в %@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กรอกจำนวนเงินเป็น %@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2338,6 +2458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает проверку покупки с товаром и ценой. Ничего не сохраняется, пока вы не решите."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการตรวจสอบการซื้อพร้อมสินค้าและราคา ไม่มีการบันทึกจนกว่าคุณจะตัดสินใจ"
           }
         },
         "tr" : {
@@ -2453,6 +2579,12 @@
             "value" : "Покупка"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สินค้า"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2564,6 +2696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цена"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคา"
           }
         },
         "tr" : {
@@ -2679,6 +2817,12 @@
             "value" : "Перерасход бюджета «%1$@»: %2$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ เกินงบ %2$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2790,6 +2934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В бюджете «%2$@» осталось %1$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เหลือ %1$@ ใน %2$@"
           }
         },
         "tr" : {
@@ -2905,6 +3055,12 @@
             "value" : "Счёт"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชี"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3016,6 +3172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счета"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชี"
           }
         },
         "tr" : {
@@ -3131,6 +3293,12 @@
             "value" : "Суммы скрыты."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซ่อนจำนวนเงินอยู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3242,6 +3410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Книга"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สมุดบัญชี"
           }
         },
         "tr" : {
@@ -3357,6 +3531,12 @@
             "value" : "Осталось в бюджете"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบที่เหลือ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3468,6 +3648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджеты"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งบประมาณ"
           }
         },
         "tr" : {
@@ -3583,6 +3769,12 @@
             "value" : "Категории"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หมวดหมู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3694,6 +3886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категория"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หมวดหมู่"
           }
         },
         "tr" : {
@@ -3809,6 +4007,12 @@
             "value" : "Расходы по категории"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การใช้จ่ายตามหมวดหมู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3920,6 +4124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите доступный счёт."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกบัญชีที่ใช้ได้"
           }
         },
         "tr" : {
@@ -4035,6 +4245,12 @@
             "value" : "Выберите доступную категорию."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เลือกหมวดหมู่ที่ใช้ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4146,6 +4362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันที่"
           }
         },
         "tr" : {
@@ -4261,6 +4483,12 @@
             "value" : "К оплате"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ครบกำหนด"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4372,6 +4600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите корректную сумму."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กรอกจำนวนเงินที่ถูกต้อง"
           }
         },
         "tr" : {
@@ -4487,6 +4721,12 @@
             "value" : "Финансовая запись"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการการเงิน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4598,6 +4838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип записи"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ประเภทรายการการเงิน"
           }
         },
         "tr" : {
@@ -4713,6 +4959,12 @@
             "value" : "Найти финансовые записи"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหารายการการเงิน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4824,6 +5076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Находит записи, счета, категории, бюджеты, цели, сервисы и предстоящие платежи. Ничего не меняет."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค้นหารายการ บัญชี หมวดหมู่ งบประมาณ เป้าหมาย บริการ หรือรายการครบกำหนด โดยไม่เปลี่ยนแปลงข้อมูลใด"
           }
         },
         "tr" : {
@@ -4939,6 +5197,12 @@
             "value" : "Найдено: %lld."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พบ %lld"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5050,6 +5314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найдено: %lld. Итого: %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พบ %lld รวม: %@"
           }
         },
         "tr" : {
@@ -5165,6 +5435,12 @@
             "value" : "Откуда"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5276,6 +5552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цели"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เป้าหมาย"
           }
         },
         "tr" : {
@@ -5391,6 +5673,12 @@
             "value" : "Тип"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ประเภทรายการ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5502,6 +5790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วงเงิน"
           }
         },
         "tr" : {
@@ -5617,6 +5911,12 @@
             "value" : "Название"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชื่อ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5728,6 +6028,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметка"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกช่วยจำ"
           }
         },
         "tr" : {
@@ -5843,6 +6149,12 @@
             "value" : "Ничего не найдено."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่พบข้อมูล"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5954,6 +6266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В последних записях ничего не найдено."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่พบข้อมูลในรายการล่าสุด"
           }
         },
         "tr" : {
@@ -6069,6 +6387,12 @@
             "value" : "Откройте эту книгу в Veyrandi и повторите. Блокировка приложения закрывает это действие."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดสมุดบัญชีนี้ใน Veyrandi แล้วลองอีกครั้ง การล็อกแอปปิดกั้นการทำงานนี้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6180,6 +6504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы посмотреть."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Veyrandi เพื่อดู"
           }
         },
         "tr" : {
@@ -6295,6 +6625,12 @@
             "value" : "Откройте Veyrandi, чтобы разблокировать."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Veyrandi เพื่อปลดล็อก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6406,6 +6742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает перевод в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการโอนเงินใน Veyrandi เพื่อตรวจสอบ คุณบันทึกในแอป"
           }
         },
         "tr" : {
@@ -6521,6 +6863,12 @@
             "value" : "Открывает расход в Veyrandi для проверки. Сохранить его нужно там."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายจ่ายใน Veyrandi เพื่อตรวจสอบ คุณบันทึกในแอป"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6632,6 +6980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает доход в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายรับใน Veyrandi เพื่อตรวจสอบ คุณบันทึกในแอป"
           }
         },
         "tr" : {
@@ -6747,6 +7101,12 @@
             "value" : "Запись"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6858,6 +7218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกรายจ่าย"
           }
         },
         "tr" : {
@@ -6973,6 +7339,12 @@
             "value" : "Записать доход"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกรายรับ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7084,6 +7456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать перевод"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการโอนเงิน"
           }
         },
         "tr" : {
@@ -7199,6 +7577,12 @@
             "value" : "Записи"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7310,6 +7694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เดือนนี้เงินคืนมากกว่าการใช้จ่ายใน %1$@ อยู่ %2$@"
           }
         },
         "tr" : {
@@ -7425,6 +7815,12 @@
             "value" : "Проверьте в Veyrandi. Пока не сохранено."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบใน Veyrandi ยังไม่ได้บันทึก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7536,6 +7932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сервисы"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บริการ"
           }
         },
         "tr" : {
@@ -7651,6 +8053,12 @@
             "value" : "Показаны первые: %lld. Есть ещё."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แสดง %lld รายการแรก ยังมีอีก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7762,6 +8170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Число подписок"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำนวนการสมัครสมาชิก"
           }
         },
         "tr" : {
@@ -7877,6 +8291,12 @@
             "value" : "Сообщает, сколько у вас активных подписок."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บอกจำนวนการสมัครสมาชิกที่ยังใช้งานอยู่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7988,6 +8408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сообщает, сколько вы потратили на категорию в этом месяце."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บอกว่าเดือนนี้คุณใช้จ่ายในหมวดหมู่หนึ่งไปเท่าไร"
           }
         },
         "tr" : {
@@ -8103,6 +8529,12 @@
             "value" : "Сообщает, сколько осталось в основном бюджете."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บอกจำนวนเงินที่เหลือในงบประมาณหลัก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8214,6 +8646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความ"
           }
         },
         "tr" : {
@@ -8329,6 +8767,12 @@
             "value" : "Итог неполный. Откройте Veyrandi, чтобы посмотреть."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยอดรวมไม่ครบ เปิด Veyrandi เพื่อดู"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8440,6 +8884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось подготовить запись. Ничего не сохранено."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เตรียมรายการนี้ไม่ได้ ไม่มีการบันทึกใด ๆ"
           }
         },
         "tr" : {
@@ -8555,6 +9005,12 @@
             "value" : "Куда"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถึง"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8666,6 +9122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С даты"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งแต่วันที่"
           }
         },
         "tr" : {
@@ -8781,6 +9243,12 @@
             "value" : "Используйте валюту счёта."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้สกุลเงินของบัญชี"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8894,6 +9362,12 @@
             "value" : "Какая цена?"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคาเท่าไร"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9005,6 +9479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Какая категория?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หมวดหมู่ไหน"
           }
         },
         "tr" : {
@@ -9306,6 +9786,18 @@
             }
           }
         },
+        "th" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "คุณมีการสมัครสมาชิกที่ใช้งานอยู่ %lld รายการ"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "variations" : {
             "plural" : {
@@ -9473,6 +9965,12 @@
             "value" : "Бюджета пока нет."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณยังไม่มีงบประมาณ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9584,6 +10082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เดือนนี้คุณใช้ไป %1$@ กับ %2$@"
           }
         },
         "tr" : {
@@ -9699,6 +10203,12 @@
             "value" : "В этом месяце в категории «%@» расходов нет."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เดือนนี้คุณไม่ได้ใช้จ่ายใน %@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9810,6 +10320,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать платёж Wallet"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการชำระเงินจาก Wallet"
           }
         },
         "tr" : {
@@ -9925,6 +10441,12 @@
             "value" : "Сохраняет платёж Wallet для проверки в Veyrandi. Он не подтверждён, пока вы его не проверите."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการชำระเงินจาก Wallet ไว้ตรวจสอบใน Veyrandi จะยังไม่ยืนยันจนกว่าคุณจะตรวจสอบ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10036,6 +10558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сумма"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำนวนเงิน"
           }
         },
         "tr" : {
@@ -10151,6 +10679,12 @@
             "value" : "Продавец"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ร้านค้า"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10262,6 +10796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Карта"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัตร"
           }
         },
         "tr" : {
@@ -10377,6 +10917,12 @@
             "value" : "Не удалось сохранить платёж."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการชำระเงินไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10488,6 +11034,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платёж сохранён для проверки. Не подтверждён."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกการชำระเงินไว้ตรวจสอบแล้ว ยังไม่ยืนยัน"
           }
         },
         "tr" : {
@@ -10603,6 +11155,12 @@
             "value" : "%1$@ в «%2$@» · Не подтверждено"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ที่ %2$@ · ยังไม่ยืนยัน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10714,6 +11272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предстоящий платёж"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงินที่จะมาถึง"
           }
         },
         "tr" : {
@@ -10829,6 +11393,12 @@
             "value" : "Срок платежа"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันครบกำหนดชำระ"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10940,6 +11510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сообщает, когда наступает срок предстоящего платежа."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บอกว่าการชำระเงินที่จะมาถึงครบกำหนดเมื่อไร"
           }
         },
         "tr" : {
@@ -11055,6 +11631,12 @@
             "value" : "Платёж"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงิน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11166,6 +11748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда срок платежа ${payment}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment} ครบกำหนดเมื่อไร"
           }
         },
         "tr" : {
@@ -11281,6 +11869,12 @@
             "value" : "В ближайшие 14 дней нет платежа «%@»."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีรายการชื่อ %@ ที่ครบกำหนดใน 14 วันข้างหน้า"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11392,6 +11986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ จำนวน %2$@ ครบกำหนดวันที่ %3$@"
           }
         },
         "tr" : {
@@ -11507,6 +12107,12 @@
             "value" : "%1$@: срок оплаты — %2$@."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ครบกำหนดวันที่ %2$@"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11618,6 +12224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать ${amount} со счёта ${account} в книге ${book}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึก ${amount} จาก ${account} ใน ${book}"
           }
         },
         "tr" : {
@@ -11733,6 +12345,12 @@
             "value" : "Записать ${amount} на счёт ${account} в книге ${book}"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึก ${amount} เข้า ${account} ใน ${book}"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11844,6 +12462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевести ${amount} со счёта ${source} на счёт ${destination} в книге ${book}"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โอน ${amount} จาก ${source} ไป ${destination} ใน ${book}"
           }
         },
         "tr" : {
@@ -11959,6 +12583,12 @@
             "value" : "По"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ถึงวันที่"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12070,6 +12700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi и попробуйте снова."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด Veyrandi แล้วลองอีกครั้ง"
           }
         },
         "tr" : {
@@ -12185,6 +12821,12 @@
             "value" : "Возвращает записи открытой книги за период в файле CSV."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งคืนรายการในช่วงเวลาหนึ่งของสมุดบัญชีที่เปิดอยู่เป็นไฟล์ CSV"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12296,6 +12938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавить расход по токену"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เพิ่มรายจ่ายด้วยโทเค็น"
           }
         },
         "tr" : {
@@ -12411,6 +13059,12 @@
             "value" : "Этот токен выдан для другой книги."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็นนี้เป็นของสมุดบัญชีอื่น"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12522,6 +13176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен отозван."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็นนี้ถูกเพิกถอนแล้ว"
           }
         },
         "tr" : {
@@ -12637,6 +13297,12 @@
             "value" : "Экспорт этой книги недоступен."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สมุดบัญชีนี้ส่งออกไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12748,6 +13414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспортировать записи"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งออกรายการ"
           }
         },
         "tr" : {
@@ -12863,6 +13535,12 @@
             "value" : "Этот токен не может добавлять записи."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็นนี้เพิ่มรายการไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12974,6 +13652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Находит платёж в тексте сообщения банка. Вы проверяете и сохраняете его в Veyrandi."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อ่านการชำระเงินจากข้อความของธนาคาร คุณตรวจสอบและบันทึกใน Veyrandi"
           }
         },
         "tr" : {
@@ -13089,6 +13773,12 @@
             "value" : "Не удалось сохранить сообщение."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกข้อความไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13200,6 +13890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает расход в Veyrandi для проверки. Нужен токен с правом добавления."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายจ่ายใน Veyrandi เพื่อตรวจสอบ ต้องใช้โทเค็นที่มีสิทธิ์เพิ่ม"
           }
         },
         "tr" : {
@@ -13315,6 +14011,12 @@
             "value" : "Токен недействителен."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็นนี้ไม่ถูกต้อง"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13426,6 +14128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сообщение"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความ"
           }
         },
         "tr" : {
@@ -13541,6 +14249,12 @@
             "value" : "Записать сообщение банка"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกข้อความธนาคาร"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13654,6 +14368,12 @@
             "value" : "Прочитать записи по токену"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อ่านรายการด้วยโทเค็น"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13765,6 +14485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็น"
           }
         },
         "tr" : {
@@ -14066,6 +14792,18 @@
             }
           }
         },
+        "th" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld รายการ"
+                }
+              }
+            }
+          }
+        },
         "tr" : {
           "variations" : {
             "plural" : {
@@ -14233,6 +14971,12 @@
             "value" : "Срок действия токена истёк."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทเค็นนี้หมดอายุแล้ว"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14344,6 +15088,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi. Не подтверждено."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกไว้ตรวจสอบใน Veyrandi แล้ว ยังไม่ยืนยัน"
           }
         },
         "tr" : {
@@ -14459,6 +15209,12 @@
             "value" : "Возвращает записи открытой книги за период в формате JSON. Нужен токен с правом чтения."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งคืนรายการในช่วงเวลาหนึ่งของสมุดบัญชีที่เปิดอยู่เป็น JSON ต้องใช้โทเค็นที่มีสิทธิ์อ่าน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14570,6 +15326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка готова в Veyrandi."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตรวจสอบของคุณพร้อมแล้วใน Veyrandi"
           }
         },
         "tr" : {

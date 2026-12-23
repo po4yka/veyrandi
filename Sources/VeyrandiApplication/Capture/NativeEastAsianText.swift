@@ -8,6 +8,7 @@ enum NativeEastAsianText {
             case 0xFFE5: result.append("\u{00A5}")
             case 0xFF04, 0xFF05, 0xFF0B, 0xFF0D...0xFF19, 0xFF21...0xFF3A, 0xFF41...0xFF5A:
                 result.append(Unicode.Scalar(scalar.value - 0xFEE0) ?? scalar)
+            case 0x0E50...0x0E59: result.append(Unicode.Scalar(scalar.value - 0x0E20) ?? scalar)
             default: result.append(scalar)
             }
         }
@@ -21,7 +22,7 @@ enum NativeEastAsianText {
     static func isUnspaced(_ character: Character) -> Bool {
         character.unicodeScalars.first.map { scalar in
             scalar.properties.isIdeographic || (0x3041...0x30FF).contains(scalar.value)
-                || (0xFF66...0xFF9F).contains(scalar.value)
+                || (0xFF66...0xFF9F).contains(scalar.value) || NativeThaiText.isThai(scalar)
         } ?? false
     }
 

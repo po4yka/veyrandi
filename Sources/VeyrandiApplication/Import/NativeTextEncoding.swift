@@ -2,7 +2,7 @@ public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
     case utf8, utf16, gb18030, shiftJIS, iso88592, iso88596
-    case windows1250, windows1251, windows1252, windows1253, windows1256, windows1257
+    case windows874, windows1250, windows1251, windows1252, windows1253, windows1256, windows1257
 
     var encoding: String.Encoding {
         switch self {
@@ -33,6 +33,10 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
                     CFStringEncoding(CFStringEncodings.windowsBalticRim.rawValue)))
+        case .windows874:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.dosThai.rawValue)))
         }
     }
 
@@ -41,7 +45,9 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             return utf16.text(data) == nil ? [] : [.utf16]
         }
         if utf8.text(data) != nil { return [.utf8] }
-        let eastAsian: [Self] = looksChinese(data) ? [.gb18030] : looksJapanese(data) ? [.shiftJIS] : []
+        let eastAsian: [Self] =
+            looksChinese(data)
+            ? [.gb18030] : looksJapanese(data) ? [.shiftJIS] : looksThai(data) ? [.windows874] : []
         let latin: [Self] =
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
@@ -56,6 +62,11 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
     private static func looksChinese(_ data: Data) -> Bool {
         guard let text = gb18030.text(data) else { return false }
         return ["金额", "日期", "交易", "账户", "支出", "收入", "备注", "余额", "账单", "时间"].contains(where: text.contains)
+    }
+
+    private static func looksThai(_ data: Data) -> Bool {
+        guard let text = windows874.text(data) else { return false }
+        return ["วันที่", "จำนวนเงิน", "รายการ", "บัญชี", "คงเหลือ", "ถอน", "ฝาก"].contains(where: text.contains)
     }
 
     private static func looksJapanese(_ data: Data) -> Bool {

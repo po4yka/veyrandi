@@ -56,8 +56,9 @@
         }
 
         static func monthLabel(_ date: Date, locale: Locale) -> String {
+            let buddhist = locale.calendar.identifier == .buddhist
             let style = Date.FormatStyle(
-                locale: locale, calendar: Calendar(identifier: .gregorian), timeZone: .current)
+                locale: locale, calendar: Calendar(identifier: buddhist ? .buddhist : .gregorian), timeZone: .current)
             return date.formatted(style.year().month(.abbreviated))
         }
 

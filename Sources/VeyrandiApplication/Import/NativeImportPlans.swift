@@ -117,14 +117,16 @@ enum NativeImportAccountTypes {
             "rachunek rozliczeniowy", "konto osobiste", "betaalrekening", "zichtrekening",
             "은행", "입출금", "입출금통장", "보통예금", "체크", "储蓄卡", "借记卡", "银行卡",
             "銀行", "活期存款", "支票帳戶", "普通", "普通預金", "当座",
-            "جاري", "حساب جاري", "بنك", "مصرف", "rekening", "rekening giro", "giro", "tabungan",
+            "جاري", "حساب جاري", "بنك", "مصرف", "rekening", "rekening giro", "giro", "tabungan", "ธนาคาร",
+            "บัญชีธนาคาร", "กระแสรายวัน",
+            "บัตรเดบิต",
         ],
         .cash: [
             "wallet", "наличные", "готівка", "гаманець", "bargeld", "brieftasche",
             "efectivo", "especes", "portefeuille", "contanti", "portafoglio", "carteira", "dinheiro",
             "gotówka", "portfel", "contant", "contant geld", "portemonnee", "cash", "현금", "지갑", "现金", "钱包", "現金",
             "錢包", "財布",
-            "نقد", "نقدي", "محفظة", "tunai", "kas", "dompet",
+            "نقد", "نقدي", "محفظة", "tunai", "kas", "dompet", "เงินสด", "กระเป๋าเงิน",
         ],
         .savings: [
             "saving", "savings account", "сберегательный", "накопительный", "sparkonto", "tagesgeld",
@@ -132,14 +134,14 @@ enum NativeImportAccountTypes {
             "ahorro", "ahorros", "cuenta de ahorro", "epargne", "livret", "risparmio", "conto di risparmio",
             "poupanca", "konto oszczędnościowe", "oszczędności", "spaarrekening", "spaargeld",
             "저축", "적금", "储蓄账户", "儲蓄", "儲蓄帳戶", "貯蓄", "貯蓄預金",
-            "ادخار", "توفير", "حساب توفير", "حساب ادخار",
+            "ادخار", "توفير", "حساب توفير", "حساب ادخار", "ออมทรัพย์", "บัญชีออมทรัพย์",
         ],
         .deposit: [
             "term deposit", "вклад", "депозит", "строковий депозит", "festgeld",
             "deposito", "plazo fijo", "depot a terme", "compte a terme", "conto deposito", "cdb", "deposito a prazo",
             "lokata", "lokata terminowa", "termijnrekening", "termijndeposito",
             "예금", "정기예금", "定期存款", "定存", "定期預金", "定期",
-            "وديعة", "وديعة لأجل",
+            "وديعة", "وديعة لأجل", "ฝากประจำ", "บัญชีเงินฝากประจำ",
         ],
         .credit: [
             "card", "credit card", "ccard", "creditline", "credit line", "кредитная карта", "кредит", "kreditkarte",
@@ -148,7 +150,8 @@ enum NativeImportAccountTypes {
             "cartao de credito",
             "karta kredytowa", "karta", "kredyt", "creditcard", "kredietkaart",
             "신용카드", "대출", "信用卡", "クレジットカード", "カード",
-            "بطاقة", "بطاقة ائتمان", "بطاقة ائتمانية", "ائتمان", "قرض", "kartu kredit", "paylater",
+            "بطاقة", "بطاقة ائتمان", "بطاقة ائتمانية", "ائتمان", "قرض", "kartu kredit", "paylater", "บัตรเครดิต",
+            "สินเชื่อ",
         ],
         .investment: [
             "brokerage", "invst", "инвестиционный", "брокерский",
@@ -156,7 +159,7 @@ enum NativeImportAccountTypes {
             "inversion", "inversiones", "compte-titres", "compte titres", "investimento", "titoli", "investimentos",
             "corretora", "rachunek maklerski", "inwestycje", "beleggingsrekening", "effectenrekening",
             "투자", "증권", "投资账户", "证券账户", "證券", "投資", "証券",
-            "استثمار", "محفظة استثمارية", "أسهم", "investasi", "reksa dana", "saham",
+            "استثمار", "محفظة استثمارية", "أسهم", "investasi", "reksa dana", "saham", "การลงทุน", "กองทุน", "หุ้น",
         ],
     ]
 

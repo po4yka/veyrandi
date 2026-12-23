@@ -72,6 +72,7 @@ extension NativeCaptureParser {
                 #"lunes|martes|miércoles|jueves|viernes|sábado|domingo|"#,
                 #"pazartes[iİı]|sal[iİı]|çarşamba|perşembe|cuma|cumartes[iİı]|pazar)(?!\p{L})|"#,
                 #"(?<!\p{L})[월화수목금토일]요일(?!\p{L})|[(（][월화수목금토일][)）]|(星期|周)[一二三四五六日天]"#,
+                "|" + NativeThaiText.weekdays,
             ].joined()
         var headings: [Int: FinancialDate?] = [:]
         for (index, line) in lines.enumerated() {
@@ -137,6 +138,7 @@ extension NativeCaptureParser {
                 #"(aç[iİı]l[iİı]ş|devreden) bak[iİı]ye|"#,
                 #"(거래|이용|사용) ?내역|كشف (?:ال)?حساب|حركات الحساب|العمليات)(?!\p{L})"#,
                 #"|交易明细|账单明细|对账单|流水(?!号)|對帳單|交易明細|帳戶明細|消費明細"#,
+                "|" + NativeThaiText.statementWords,
             ].joined(),
             in: text)
     }
@@ -185,6 +187,7 @@ extension NativeCaptureParser {
                     + #"الإجمالي|المجموع|المبلغ|المستحق|كشف|حساب|الحساب|"#
                     + #"الرصيد|تاريخ|الفترة|من|إلى|총|합계|총액|금액|잔액|내역|기간|날짜|일자)(?!\p{L})"#,
                 #"|合计|总计|余额|日期|账单|合計|總計|總額|金額|應付|實付|應繳|餘額|期初|期末|本期"#,
+                "|" + NativeThaiText.headingWords,
             ].joined()
         let rest = regex(words, caseInsensitive: true).stringByReplacingMatches(
             in: name, range: NSRange(name.startIndex..., in: name), withTemplate: "")
@@ -196,7 +199,7 @@ extension NativeCaptureParser {
             #"(?<!\p{L})(balance|opening|closing|остаток|баланс|залишок|"#
                 + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월|"#
                 + #"الرصيد(?: الافتتاحي| الختامي| السابق)?|رصيد (?:أول|آخر) المدة|"#
-                + #""# + polishBalanceWords + #")(?!\p{L})"#
-                + #"|余额(?!支付|宝|付款)|餘額|残高"#, in: line)
+                + polishBalanceWords + #")(?!\p{L})"#
+                + #"|余额(?!支付|宝|付款)|餘額|残高|"# + NativeThaiText.balanceWords, in: line)
     }
 }

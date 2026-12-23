@@ -21,6 +21,9 @@ extension NativeCaptureParser {
         case .none: break
         }
         guard !units.isEmpty else {
+            if let thai = NativeThaiText.scaled(value.decimalValue, at: range.upperBound, in: text) {
+                return ExactDecimal(exactly: "\(thai.value)").map { ($0, thai.end) }
+            }
             return hasDetachedUnits(range.upperBound, in: text, home: home) ? nil : (value, range.upperBound)
         }
         if units.contains(where: { unitsNeedingClose.contains($0) }), !closes(units.endIndex, in: text, home: home) {

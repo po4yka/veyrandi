@@ -24,10 +24,11 @@ extension NativeConversationAmountCheck {
     ]
     static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
 
-    static func withoutDates(_ text: Substring) -> String {
+    func withoutDates(_ text: Substring) -> String {
         let plain = String(text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])/#, with: " "))
-        return joiningSpanishDates(plain)
-            .replacingOccurrences(of: monthAndDay, with: " ", options: .regularExpression)
+        return Self.joiningSpanishDates(plain)
+            .replacingOccurrences(of: Self.monthAndDay, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: Self.thaiDates(years), with: " ", options: .regularExpression)
             .replacing(#/一番|一部|一方|一時|十分(?![钱錢之])/#, with: " ")
     }
 

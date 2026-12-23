@@ -4,7 +4,7 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
         "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
-        "₫": "VND",
+        "₫": "VND", "฿": "THB",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -136,7 +136,7 @@ extension NativeCaptureParser {
     ) -> (end: String.Index, code: String)? {
         let tail = text[start...]
         func end(_ word: String) -> String.Index { text.index(start, offsetBy: word.count) }
-        let written = chineseCurrencies + japaneseCurrencies + vietnameseCurrencies
+        let written = chineseCurrencies + japaneseCurrencies + vietnameseCurrencies + NativeThaiText.currencies
         if let named = written.first(where: { tail.hasPrefix($0.word) }) {
             return (end(named.word), named.code)
         }
