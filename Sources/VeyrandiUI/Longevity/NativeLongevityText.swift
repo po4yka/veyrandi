@@ -18,20 +18,20 @@ extension Localizer {
     func countRange(_ count: NativeLongevityCount) -> String {
         let date = Calendar(identifier: .gregorian).date(
             from: DateComponents(year: count.calculated.year, month: count.calculated.month, day: count.calculated.day))
-        let day = date?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+        let day = date?.formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
         return self("life.countRange \(count.lowYears) \(count.highYears) \(day)")
     }
 
     func groupRange(_ count: NativeLongevityCount) -> String {
         let date = Calendar(identifier: .gregorian).date(
             from: DateComponents(year: count.calculated.year, month: count.calculated.month, day: count.calculated.day))
-        let day = date?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+        let day = date?.formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
         return self("life.groupRange \(day)")
     }
 
     func day(_ date: FinancialDate) -> String {
         Calendar(identifier: .gregorian).date(from: DateComponents(year: date.year, month: date.month, day: date.day))?
-            .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+            .formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
     }
 
     func country(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }

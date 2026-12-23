@@ -208,7 +208,7 @@
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
             return layout {
                 if let date = NativeFinancialDay.display(day.day) {
-                    Text(date, format: .dateTime.weekday().day().month().locale(locale))
+                    Text(date, format: .dateTime.weekday().day().month().shown(in: locale))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 let total = time?.total.shown ?? NativeBudgetPaceText.shown(day.cumulativeFigure, locale: locale)
@@ -236,7 +236,7 @@
             let localizer = Localizer(locale: locale)
             let date =
                 NativeFinancialDay.display(day.day)?
-                .formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale)) ?? ""
+                .formatted(.dateTime.weekday(.wide).day().month(.wide).shown(in: locale)) ?? ""
             let amount = time?.spent.spoken ?? spending.map { NativeBudgetPaceText.spoken($0, locale: locale) } ?? ""
             let total = localizer(
                 "Total \(time?.total.spoken ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))")

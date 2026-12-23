@@ -55,7 +55,7 @@ struct MacDisplayStyle: ViewModifier {
     @Environment(\.locale) private var system
 
     func body(content: Content) -> some View {
-        let locale = display.interface?.value?.displayLocale(overriding: system) ?? system
+        let locale = display.interface?.value?.displayLocale(overriding: system) ?? system.withFinancialMonths
         content
             .environment(\.locale, locale)
             .environment(\.calendar, locale.calendar)

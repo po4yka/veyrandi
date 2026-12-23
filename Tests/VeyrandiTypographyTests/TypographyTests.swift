@@ -31,13 +31,23 @@ func styleSpecification(style: VeyrandiTypography.Style, expected: VeyrandiTypog
 @Test("Tracking in points is the em value times the size and grows with Dynamic Type")
 @MainActor
 func trackingScalesWithTheFont() {
-    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1) - -1.44) < 0.0001)
-    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1.5) - -2.16) < 0.0001)
-    #expect(abs(VeyrandiTypography.tracking(.hero, scale: 1) - -0.68) < 0.0001)
-    #expect(abs(VeyrandiTypography.tracking(.summary, scale: 1) - -0.264) < 0.0001)
+    let latin = Locale(identifier: "en")
+    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1, locale: latin) - -1.44) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.heroLead, scale: 1.5, locale: latin) - -2.16) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.hero, scale: 1, locale: latin) - -0.68) < 0.0001)
+    #expect(abs(VeyrandiTypography.tracking(.summary, scale: 1, locale: latin) - -0.264) < 0.0001)
     for style in [VeyrandiTypography.Style.heroLeadSymbol, .heroSymbol, .body] {
-        #expect(VeyrandiTypography.tracking(style, scale: 2) == 0)
+        #expect(VeyrandiTypography.tracking(style, scale: 2, locale: latin) == 0)
     }
+}
+
+@Test(
+    "A script with joined letters or full-width characters has no tracking",
+    arguments: ["ar", "hi", "th", "ja", "zh-Hant"]
+)
+@MainActor
+func aScriptWithoutLetterSpacingHasNoTracking(identifier: String) {
+    #expect(VeyrandiTypography.tracking(.summary, scale: 1, locale: Locale(identifier: identifier)) == 0)
 }
 
 @Test("Display text registers each bundled Allo face")
