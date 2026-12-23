@@ -54,6 +54,7 @@ PYTHON_TOOLS = [
     "tools/verify-swift-lsp.py",
     "tools/verify-test-results.py",
     "tools/verify_recording.py",
+    "tools/xcstrings_language.py",
 ]
 
 prefix_rule(pattern = ["python3", PYTHON_TOOLS], decision = "allow", justification = "Repository Python tools")
