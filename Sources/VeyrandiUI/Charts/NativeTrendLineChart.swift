@@ -268,7 +268,7 @@
         fileprivate var accessibleDate: Date { chartDate ?? Date.distantPast }
     }
 
-    private struct NativeTrendDescriptor: AXChartDescriptorRepresentable {
+    struct NativeTrendDescriptor: AXChartDescriptorRepresentable {
         let points: [NativeTrendPoint]
         let title: String
         let locale: Locale

@@ -28,11 +28,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Balance history
 
-- The plot is built once per history and locale, off the main actor. Spoken text is built once per distinct balance. Hidden amounts need no separate build, because the trend line draws and speaks nothing then. (`Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift`)
+- The plot is built once per history and figure renderer, off the main actor. Spoken text is built once per distinct balance. (`Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift`)
+- The level line has no amount axis. Without an axis, a scale from the lowest to the highest balance would make a small record look large. The scale is thus at least 2 percent of the largest balance. (`Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift`)
+- A day is a slot, and a balance changes in the middle of its slot. A record on the day that the account opens thus also bends the line. (`Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift`)
 
 ### VeyrandiUI: Balance history layout
 
-- The account page shows the balance history from a window width of 1100 pt (owner decision of 15 October 2026). The rule uses the window, not the page, because a visible sidebar narrows the page. (`Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift`)
+- The balance history is the hero of the account page in each window width (design default of 23 December 2026). It replaces the section that showed only from a window width of 1100 pt (owner decision of 15 October 2026). (`Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift`)
 
 ### VeyrandiUI: Batch edit
 
@@ -75,7 +77,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Money formatting
 
-- Every amount in the balance history text comes from the amount formatter of the exact Money. The plotted Double never reaches a text, except the whole-unit scale value of an axis gridline. (`Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift`)
+- Every amount in the balance history text comes from the amount formatter of the exact Money. The plotted Double never reaches a text. (`Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift`)
 
 ### VeyrandiUI: Money rounding
 
