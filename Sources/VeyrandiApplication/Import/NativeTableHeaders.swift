@@ -5,7 +5,7 @@ enum NativeTableHeaders {
         (
             .accountType,
             [
-                "account type", "тип счета",
+                "account type", "тип счета", "тип рахунку",
                 "kontotyp", "kontoart",
                 "tipo de cuenta", "type de compte", "tipo conto", "tipo di conto", "tipo de conta", "hesap turu",
                 "계좌 유형", "계좌 종류", "账户类型", "帳戶類型", "口座種別", "口座の種類",
@@ -15,6 +15,8 @@ enum NativeTableHeaders {
         (
             .date,
             [
+                "дата операції", "дата і час операції", "дата i час операції", "дата проведення",
+                "дата транзакції",
                 "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
                 "buchungstag", "buchungsdatum", "wertstellung", "valutadatum",
                 "fecha", "fecha de transaccion", "fecha de operacion",
@@ -32,7 +34,8 @@ enum NativeTableHeaders {
         (
             .amount,
             [
-                "amount", "sum", "value", "сумма", "betrag",
+                "amount", "sum", "value", "сумма", "betrag", "сума", "сума операції", "сума в валюті картки",
+                "сума в валюті картки (uah)", "сума у валюті картки",
                 "monto", "importe", "valor", "cantidad", "montant", "valeur", "importo", "quantia", "tutar", "miktar",
                 "islem tutari",
                 "금액", "출금액", "출금금액", "거래금액", "이용금액", "승인금액", "결제금액",
@@ -44,7 +47,7 @@ enum NativeTableHeaders {
         (
             .currency,
             [
-                "currency", "ccy", "валюта", "wahrung",
+                "currency", "ccy", "валюта", "валюта картки", "wahrung",
                 "moneda", "divisa", "devise", "monnaie", "valuta", "moeda", "para birimi", "doviz",
                 "통화", "币种", "货币", "幣別", "通貨",
                 "العملة", "عملة",
@@ -53,7 +56,7 @@ enum NativeTableHeaders {
         (
             .account,
             [
-                "account", "счет", "счёт", "konto",
+                "account", "счет", "счёт", "рахунок", "картка", "konto",
                 "cuenta", "compte", "conto", "conta", "hesap", "hesap adi",
                 "계좌", "계좌명", "账户", "支付方式", "收/付款方式", "帳戶", "口座", "口座名",
                 "الحساب", "اسم الحساب",
@@ -62,7 +65,7 @@ enum NativeTableHeaders {
         (
             .group,
             [
-                "group", "category group", "группа", "gruppe",
+                "group", "category group", "группа", "група", "gruppe",
                 "grupo", "grupo de categorias", "groupe", "gruppo", "grup", "kategori grubu",
                 "그룹", "分类组", "群組", "分類群組", "カテゴリグループ", "大項目",
                 "المجموعة", "مجموعة الفئات",
@@ -71,7 +74,7 @@ enum NativeTableHeaders {
         (
             .category,
             [
-                "category", "категория", "kategorie",
+                "category", "категория", "категорія", "kategorie",
                 "categoria", "categorie", "kategori",
                 "카테고리", "분류", "分类", "类别", "交易分类", "分類", "類別", "カテゴリ", "費目", "中項目",
                 "الفئة", "التصنيف",
@@ -81,6 +84,7 @@ enum NativeTableHeaders {
             .payee,
             [
                 "payee", "merchant", "name", "counterparty", "получатель", "контрагент",
+                "отримувач", "одержувач", "назва контрагента",
                 "empfanger", "beguenstigter", "begunstigter", "zahlungsbeteiligter", "zahlungspflichtiger",
                 "auftraggeber",
                 "beneficiario", "comercio", "establecimiento", "nombre", "beneficiaire", "commercant", "contrepartie",
@@ -95,7 +99,7 @@ enum NativeTableHeaders {
         (
             .repeat,
             [
-                "repeat", "repeats", "frequency", "повтор", "периодичность",
+                "repeat", "repeats", "frequency", "повтор", "повторення", "періодичність", "периодичность",
                 "wiederholung", "turnus", "repetir", "frecuencia", "periodicidad", "recurrence", "repetition",
                 "frequence",
                 "ripetizione", "frequenza", "ricorrenza", "repeticao", "frequencia", "periodicidade", "tekrar",
@@ -108,7 +112,8 @@ enum NativeTableHeaders {
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "опис", "опис операції", "деталі операції", "призначення платежу", "коментар",
+                "примітка",
                 "verwendungszweck", "buchungstext", "beschreibung", "notiz",
                 "nota", "descripcion", "concepto", "comentario", "detalle", "detalles",
                 "remarque", "commentaire", "libelle", "details de l'operation",

@@ -32,7 +32,8 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
+            + ukrainianTotals
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
         let before =
@@ -51,10 +52,10 @@ extension NativeCaptureParser {
     ) -> (match: AmountMatch, weighs: Bool)? {
         guard let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
             let number = ExactDecimal(exactly: canonical),
-            let scaled = scaled(number, at: range, in: text, home: reading.homeCurrency),
-            !isWeight(after: scaled.end, in: text)
+            let plain = scaled(number, at: range, in: text, home: reading.homeCurrency),
+            !isWeight(after: plain.end, in: text)
         else { return nil }
-        let (value, end) = scaled
+        let (value, end) = multiplied(plain, in: text)
         let home = reading.homeCurrency
         let suffix = currencyAfter(end, in: text, home: home, language: reading.language)
         let kana = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) }
@@ -68,8 +69,9 @@ extension NativeCaptureParser {
         }
         let yenSign = prefix.map { text[$0.start] == "¥" || text[$0.start] == "￥" } ?? false
         let code = yenSign ? suffix?.code ?? prefix?.code : prefix?.code ?? suffix?.code
+        let total = withKopiykas(value, code: code, end: suffix?.end ?? end, in: text, language: reading.language)
         let found = AmountMatch(
-            range: (prefix?.start ?? range.lowerBound)..<(suffix?.end ?? end), value: value, currencyCode: code)
+            range: (prefix?.start ?? range.lowerBound)..<total.end, value: total.value, currencyCode: total.code)
         return (found, prefix == nil && isProductWeight(after: end, in: text))
     }
 

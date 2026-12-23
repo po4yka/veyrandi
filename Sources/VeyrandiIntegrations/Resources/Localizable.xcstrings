@@ -71,6 +71,12 @@
             "value" : "%@ zarfı"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конверт «%@»"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
             "value" : "%1$@ — %2$@ hesabından."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ з рахунку %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ sa"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ год"
           }
         },
         "zh-Hans" : {
@@ -479,6 +497,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: строк оплати через %2$lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: строк оплати через %2$lld дні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: строк оплати через %2$lld днів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: строк оплати через %2$lld дня"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -575,6 +623,12 @@
             "value" : "%@: ödeme yarın"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра платіж: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -657,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dk"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ хв"
           }
         },
         "zh-Hans" : {
@@ -743,6 +803,12 @@
             "value" : "%@ iş g."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ роб. дн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +887,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -909,6 +981,12 @@
             "value" : "Bir alışveriş “Değdi mi?” sorusu için hazır."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна покупка чекає на оцінку «Чи було воно того варте?»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -990,6 +1068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir alışveriş için karar zamanı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна покупка готова до рішення."
           }
         },
         "zh-Hans" : {
@@ -1075,6 +1159,12 @@
             "value" : "Bir iade süresi 2 gün içinde bitiyor."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк повернення завершується за 2 дні."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1156,6 +1246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir garanti bugün bitiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гарантія завершується сьогодні."
           }
         },
         "zh-Hans" : {
@@ -1241,6 +1337,12 @@
             "value" : "Tutarlar gizli."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суми сховано."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1322,6 +1424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir zarf limitini aştı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конверт перевищив ліміт."
           }
         },
         "zh-Hans" : {
@@ -1408,6 +1516,12 @@
             "value" : "Bütçe"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1490,6 +1604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlük kayıt"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоденне нагадування"
           }
         },
         "zh-Hans" : {
@@ -1576,6 +1696,12 @@
             "value" : "Kalan gün: ≈%@."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося днів: ≈%@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1660,6 +1786,12 @@
             "value" : "Kalan gün: ≈%1$@. %2$@ harcaması: ömrünüzün %3$@ kadarı, %4$@ itibarıyla."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося днів: ≈%1$@. Витрати за %2$@: %3$@ вашого життя, станом на %4$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1741,6 +1873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garanti bitimine kalan gün: %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Днів до завершення гарантії: %lld."
           }
         },
         "zh-Hans" : {
@@ -1983,6 +2121,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Строк оплати через %lld день."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Строк оплати через %lld дні."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Строк оплати через %lld днів."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Строк оплати через %lld дня."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -2079,6 +2247,12 @@
             "value" : "Ödeme yarın."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк оплати завтра."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2161,6 +2335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ödeme hesabı: %@. Tutarlar gizli."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З рахунку %@. Суми сховано."
           }
         },
         "zh-Hans" : {
@@ -2247,6 +2427,12 @@
             "value" : "Geçen ayın özeti hazır."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Огляд минулого місяця готовий."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +2515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ömür süresi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час життя"
           }
         },
         "zh-Hans" : {
@@ -2415,6 +2607,12 @@
             "value" : "Aylık değerlendirme"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Огляд місяця"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2496,6 +2694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü kayıtları gözden geçirmek için Veyrandi’yi açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте Veyrandi, щоб перевірити сьогоднішні записи."
           }
         },
         "zh-Hans" : {
@@ -2582,6 +2786,12 @@
             "value" : "Bu dönemde limit aşımı: %@."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевитрата за цей період: %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2664,6 +2874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planlı ödeme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запланований платіж"
           }
         },
         "zh-Hans" : {
@@ -2750,6 +2966,12 @@
             "value" : "Alışveriş değerlendirmesi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оцінка покупки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2832,6 +3054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İade süresi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк повернення"
           }
         },
         "zh-Hans" : {
@@ -2918,6 +3146,12 @@
             "value" : "Bekleme bitti"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування завершилося"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3000,6 +3234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garanti"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гарантія"
           }
         },
         "zh-Hans" : {

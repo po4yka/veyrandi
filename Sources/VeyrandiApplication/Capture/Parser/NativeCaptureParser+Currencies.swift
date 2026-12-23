@@ -3,7 +3,7 @@ import VeyrandiCore
 
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
-        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₩": "KRW", "￦": "KRW",
+        "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -147,5 +147,6 @@ extension NativeCaptureParser {
         if word == "lira", home == "TRY" { return "TRY" }
         if word == "real", home == "BRL" || language == "pt" { return "BRL" }
         return currencyWords.first { $0.value.contains(word) }?.key
+            ?? ukrainianCurrencyWords.first { $0.value.contains(word) }?.key
     }
 }
