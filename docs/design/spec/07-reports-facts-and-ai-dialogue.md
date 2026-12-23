@@ -95,9 +95,9 @@ a card has the action, one time, near the figure that it asks about.
 
 **Design default:** the start of Ask AI is an invitation to ask. From the top it has
 the Thinking Orb at 64 points beside the scope, and the example questions, each on its
-own card in the summary font. The composer carries one line with the place of
-processing. The question is the lead of this page, so it uses the summary style and not
-the body style. On the device route this line also names the model language. On a cloud
+own card in the summary font. The question is the lead of this page, so it does not use
+the body style. The composer carries one line with the place of processing; it shows
+also while the model state loads. On the device route this line also names the model language. On a cloud
 route it states the recipient in full before the first question, and becomes the names
 of the provider and the model after it. On a cloud route that is not ready it names the
 language only and claims no recipient. A tap on the line opens the details: the model,
