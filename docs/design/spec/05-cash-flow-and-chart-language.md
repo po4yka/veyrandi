@@ -371,7 +371,7 @@ records and indicate missing or stale valuation/rate inputs.
   does not look like the
   No category icon; a planned occurrence with no category uses a solid neutral ring.
   The row keeps full opacity, and the amount stays in the label color. A
-  future-dated actual keeps the filled icon and the label "Dated after today".
+  future-dated actual has the icon with no ring and the label "Dated after today".
 - **Owner decision (2026-10-15):** a list of planned payments shows one caption:
   "Planned payments are not paid yet" (RU "Запланированные платежи ещё не
   оплачены"). A list that holds only planned income shows "Planned income is not

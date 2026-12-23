@@ -221,7 +221,7 @@
     "sf-symbols": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "32fdffb29869218cf7a510818ff2760595efb69224bf30921f9f568fa891d636"
+        "SKILL.md": "16d96f5511ef90a4ff8a20745f7567b61fdb91881b33cd5695524a1a35f9db43"
       },
       "license": "MIT",
       "source": {
@@ -230,7 +230,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "5f2f4f897cac1585aaa7dae95cfb353e5c0e56028d44170a413bac2e852ae720"
+      "tree_sha256": "c6ccbfe1f073f6b5c5367225ea3abaa563475c05e0586cc71f45bbddac3c4888"
     },
     "app-intents": {
       "files_sha256": {

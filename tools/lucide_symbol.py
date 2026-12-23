@@ -68,6 +68,8 @@ def arc(start, rx, ry, turn, large, sweep, end):
 
 def flatten(path):
     """Polylines of an SVG path."""
+    if TOKEN.sub("", path).strip(" ,\t\r\n"):
+        raise ValueError(f"unsupported path {path}")
     tokens, lines, at, control, command = TOKEN.findall(path), [], (0.0, 0.0), None, ""
     i = 0
     while i < len(tokens):
@@ -81,10 +83,14 @@ def flatten(path):
         if kind not in ARITY:
             raise ValueError(f"unsupported path command {command}")
         # An arc can write its two flags with no space after them, as in "a2 2 0 012 2".
-        if kind == "A" and len(tokens[i + 3]) > 1:
-            packed = tokens[i + 3]
-            tokens[i + 3:i + 4] = [packed[0], packed[1]] + ([packed[2:]] if packed[2:] else [])
+        for flag in (i + 3, i + 4) if kind == "A" else ():
+            token = "".join(tokens[flag:flag + 1])
+            if token[:1] not in ("0", "1"):
+                raise ValueError(f"unsupported arc flag in {path}")
+            tokens[flag:flag + 1] = [part for part in (token[0], token[1:]) if part]
         values, i = [float(token) for token in tokens[i:i + ARITY[kind]]], i + ARITY[kind]
+        if len(values) < ARITY[kind]:
+            raise ValueError(f"incomplete path {path}")
         ox, oy = at if command.islower() else (0.0, 0.0)
         if kind == "H":
             end = (values[0] + ox, at[1])
@@ -117,9 +123,14 @@ def elements(svg):
     """(polylines, stroke width, solid) of each path and circle."""
     # The input is a pinned Lucide file or a drawing of this repository; expat loads no external entities.
     root = ET.fromstring(svg)
+    if root.get("viewBox", "0 0 24 24") != "0 0 24 24":
+        raise ValueError("the box is not 0 0 24 24")
     found = []
     for node in root.iter():
         tag = node.tag.rsplit("}", 1)[-1]
+        plain = node.get("fill", "none") in ("none", "currentColor") and node.get("stroke", "") in ("", "currentColor")
+        if not plain or node.get("transform") or node.get("style") or (tag == "g" and node.attrib):
+            raise ValueError(f"unsupported attribute of {tag}")
         if tag == "circle":
             x, y, r = (float(node.get(key)) for key in ("cx", "cy", "r"))
             path = f"M{x - r} {y}A{r} {r} 0 1 1 {x + r} {y}A{r} {r} 0 1 1 {x - r} {y}Z"
@@ -228,9 +239,7 @@ def outline(field):
                     following[edge] = crossed[(k + 1) % len(crossed)][0]
     loops = []
     while following:
-        start, edge = next(iter(following)), None
-        loop = []
-        edge = start
+        edge, loop = next(iter(following)), []
         while edge in following:
             loop.append(places[edge])
             edge = following.pop(edge)
@@ -271,7 +280,7 @@ def layers(svg, thread):
     body, strip = fields(elements(svg), thread)
     if strip is None:
         return [("primary", path_data(outline(body)))]
-    # The strip goes under the body, so that one ink shows no seam. With two inks only the hole in the body shows it.
+    # The strip overlaps the edge of the body, so that one ink shows no seam. The hole in the body sets its width.
     dark = [min(b, -s) for b, s in zip(body, strip, strict=True)]
     light = [min(b, s + 0.16) if s > -9 else -9.0 for b, s in zip(body, strip, strict=True)]
     return [("primary", path_data(outline(dark))), ("secondary", path_data(outline(light)))]

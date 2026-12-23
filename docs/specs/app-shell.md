@@ -1529,7 +1529,7 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 
 ### Requirement: Upcoming payment marks on Overview
 
-An upcoming row on Overview SHALL show the identity mark that Planning shows for the same item. A planned item SHALL use the ring form. A recorded future operation SHALL use the tile form. Hidden amounts SHALL replace the mark with the neutral mark.
+An upcoming row on Overview SHALL show the identity mark that Planning shows for the same item. A planned item SHALL use the ring form. A recorded future operation SHALL use the row form, which has no ring. Hidden amounts SHALL replace the mark with the neutral mark.
 
 #### Scenario: Planned payment with a category
 

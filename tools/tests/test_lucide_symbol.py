@@ -30,14 +30,20 @@ class LucideSymbolTests(unittest.TestCase):
     def test_box_maps_to_the_cap_height_middle(self):
         self.assertEqual(lucide_symbol.path_data([[(0, 12), (24, 0)]]), "M0.00 -35.23 L86.40 -78.43 Z")
 
-    def test_unknown_commands_and_elements_are_rejected(self):
-        for content in ('<path d="M0 0 Q1 1 2 2"/>', '<rect width="4" height="4"/>', ""):
-            with self.assertRaises(ValueError):
+    def test_unsupported_drawings_are_rejected(self):
+        for content in (
+            "", '<rect width="4" height="4"/>', '<g fill="none"><path d="M4 7h16"/></g>',
+            '<path transform="scale(2)" d="M4 7h16"/>', '<path fill="red" d="M4 7h16"/>',
+            '<path stroke="none" d="M4 7h16"/>', '<path d="M0 0 Q1 1 2 2"/>', '<path d="M0 0 C1 1 2 2"/>',
+            '<path d="M0 0 #4 4"/>', '<path d="M0 0 A2 2 0 0 7 4 4"/>',
+        ):
+            with self.subTest(content), self.assertRaises(ValueError):
                 lucide_symbol.template(icon(content), "test")
 
     def test_packed_arc_flags_are_separate_values(self):
-        packed, spaced = (lucide_symbol.flatten(path) for path in ("M3 12a9 9 0 019-9", "M3 12a9 9 0 0 1 9-9"))
-        self.assertEqual(packed, spaced)
+        spaced = lucide_symbol.flatten("M3 12a9 9 0 0 1 9-9h2")
+        for packed in ("M3 12a9 9 0 019-9h2", "M3 12a9 9 0 0 19-9h2"):
+            self.assertEqual(lucide_symbol.flatten(packed), spaced)
 
     def test_template_has_three_variants_with_margins(self):
         text = lucide_symbol.template(icon('<path d="M4 7h16"/>'), "test")
