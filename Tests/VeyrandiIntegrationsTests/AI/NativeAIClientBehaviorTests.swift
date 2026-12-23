@@ -457,7 +457,7 @@ struct AnthropicMessagesAdapterBehaviorTests {
         }
         let check = try adapter.accountRequest(key: "sk-ant-abcdef")
         #expect(!check.url.absoluteString.contains("sk-ant"))
-        #expect(check.headers["anthropic-version"] == "2023-06-01")
+        #expect(check.headers["anthropic-version"] == "2026-10-21")
     }
 
     @Test(arguments: [
