@@ -95,6 +95,12 @@
             "value" : "Veyrandi"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +203,12 @@
           }
         },
         "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -309,6 +321,12 @@
             "value" : "Під час введення чека робиться фото чека або рахунка. Фото читається на цьому пристрої. Ви можете зберегти його разом із записом. Налаштування синхронізації зчитує QR-код набору відновлення. Текст, прочитаний із чека, надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập biên lai bằng cách chụp ảnh biên lai hoặc hóa đơn. Ảnh được đọc trên thiết bị này. Bạn có thể chọn lưu ảnh cùng bản ghi. Khi thiết lập đồng bộ, ứng dụng đọc mã QR của bộ khôi phục. Văn bản đọc từ biên lai chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Розблокуйте свої захищені дані Veyrandi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khóa dữ liệu Veyrandi được bảo vệ của bạn."
           }
         },
         "zh-Hans" : {
@@ -523,6 +547,12 @@
             "value" : "Veyrandi зберігає разом із записом місце та його позицію на карті. Apple Maps отримує ваше місцеперебування, щоб назвати поточне місце. Карта місць може показувати, де ви."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lưu địa điểm và vị trí trên bản đồ cùng bản ghi. Apple Maps nhận vị trí của bạn để đặt tên địa điểm hiện tại. Bản đồ Địa điểm có thể hiển thị nơi bạn đang ở."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -628,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосове введення слухає, поки ви записуєте. Аудіо залишається на цьому пристрої й не зберігається. Текст вашого мовлення надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói sẽ nghe trong khi bạn ghi âm. Âm thanh ở lại trên thiết bị này và không được lưu. Văn bản lời nói của bạn chỉ được gửi đến nhà cung cấp AI qua phương án đám mây do bạn chọn."
           }
         },
         "zh-Hans" : {
@@ -737,6 +773,12 @@
             "value" : "Голосове введення перетворює ваше мовлення на текст на цьому пристрої."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng nhập bằng giọng nói chuyển lời nói thành văn bản trên thiết bị này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -842,6 +884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi читає ваш сон, щоб обчислити частку вартості в годинах неспання. Він тримає в пам’яті лише середнє й не зберігає та не надсилає даних Здоров’я."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi đọc dữ liệu giấc ngủ để tính phần chi phí theo giờ bạn thức. Ứng dụng chỉ giữ giá trị trung bình trong bộ nhớ, không lưu hay gửi dữ liệu Sức khỏe."
           }
         },
         "zh-Hans" : {

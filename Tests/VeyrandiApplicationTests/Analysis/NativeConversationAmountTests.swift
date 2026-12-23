@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -35,7 +36,13 @@ private let amountSamples: [AppLanguage: AmountSample] = [
         ],
         counted: "Naik selama 3 hari."),
     .hindi: .init(refused: ["यह बीस था।", "रुपये में भुगतान।"], counted: "खर्च 3 दिन में बढ़ा।"),
-    .vietnamese: .init(refused: ["Đó là hai mươi.", "Trả bằng đồng."], counted: "Chi tiêu tăng trong 3 ngày."),
+    .vietnamese: .init(
+        refused: [
+            "Đó là hai mươi.", "Trả bằng đồng.", "Tốn năm trăm.", "Khoảng 70 nghìn.",
+            "Tốn mỗi ngày 20 đô.", "Mỗi tháng 5 tỷ.", "Tốn mỗi ngày 20.", "Tốn năm\u{00A0}trăm.", "Tốn năm  trăm.",
+            "Trả bằng đồng.".decomposedStringWithCanonicalMapping,
+        ],
+        counted: "Đồng thời, chi tiêu tháng 9 năm 2026 tăng 3 ngày; hai tài khoản không đổi theo tỷ giá."),
     .thai: .init(refused: ["ใช้ไปยี่สิบ", "จ่ายเป็นบาท"], counted: "รายจ่ายเพิ่มขึ้นใน 3 วัน"),
     .polish: .init(
         refused: [

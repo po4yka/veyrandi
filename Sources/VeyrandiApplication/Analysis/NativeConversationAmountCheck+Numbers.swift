@@ -22,7 +22,8 @@ extension NativeConversationAmountCheck {
         let kind = Self.kind(of: unit, count: count)
         let year = digits.count == 4 && years.contains(count) && isYear(unit, kind: kind, before: before, after: after)
         let counted = kind.map { count <= limits[$0, default: 0] } ?? false
-        return year || counted || isDate(count, unit: unit, before: before, tail: tail)
+        let vietnamese = isVietnameseCalendarNumber(count, unit: unit, before: before)
+        return year || counted || vietnamese || isDate(count, unit: unit, before: before, tail: tail)
             || isPart(count, unit: unit, rest: tail.dropFirst(unit.count))
     }
 

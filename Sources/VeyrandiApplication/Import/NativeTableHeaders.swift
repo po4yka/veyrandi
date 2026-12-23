@@ -5,6 +5,7 @@ enum NativeTableHeaders {
         (
             .accountType,
             [
+                "loại tài khoản",
                 "account type", "тип счета", "тип рахунку", "rekeningtype", "type rekening",
                 "kontotyp", "kontoart",
                 "tipo de cuenta", "type de compte", "tipo conto", "tipo di conto", "tipo de conta", "hesap turu",
@@ -16,7 +17,9 @@ enum NativeTableHeaders {
             .date,
             [
                 "дата операції", "дата і час операції", "дата i час операції", "дата проведення",
-                "дата транзакції", "boekdatum", "boekingsdatum", "transactiedatum", "uitvoeringsdatum",
+                "дата транзакції", "boekdatum", "boekingsdatum", "transactiedatum", "uitvoeringsdatum", "ngày",
+                "ngày giao dịch", "ngày gd", "ngày hiệu lực", "ngày hạch toán", "thời gian giao dịch",
+                "thời gian",
                 "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
                 "buchungstag", "buchungsdatum", "wertstellung", "valutadatum",
                 "fecha", "fecha de transaccion", "fecha de operacion",
@@ -36,6 +39,7 @@ enum NativeTableHeaders {
         (
             .amount,
             [
+                "số tiền", "số tiền giao dịch", "giá trị", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
                 "amount", "sum", "value", "сумма", "betrag", "сума", "сума операції", "сума в валюті картки",
                 "сума в валюті картки (uah)", "сума у валюті картки", "bedrag",
                 "monto", "importe", "valor", "cantidad", "montant", "valeur", "importo", "quantia", "tutar", "miktar",
@@ -51,6 +55,7 @@ enum NativeTableHeaders {
         (
             .currency,
             [
+                "loại tiền", "tiền tệ", "loại tiền tệ", "đơn vị tiền tệ",
                 "currency", "ccy", "валюта", "валюта картки", "wahrung", "munt", "devies",
                 "waluta", "moneda", "divisa", "devise", "monnaie", "valuta", "moeda", "para birimi", "doviz",
                 "통화", "币种", "货币", "幣別", "通貨",
@@ -60,6 +65,7 @@ enum NativeTableHeaders {
         (
             .account,
             [
+                "tài khoản", "tên tài khoản", "số tài khoản",
                 "account", "счет", "счёт", "рахунок", "картка", "konto", "rekening", "rekeningnummer", "iban/bban",
                 "rachunek", "numer rachunku", "cuenta", "compte", "conto", "conta", "hesap", "hesap adi",
                 "계좌", "계좌명", "账户", "支付方式", "收/付款方式", "帳戶", "口座", "口座名",
@@ -69,6 +75,7 @@ enum NativeTableHeaders {
         (
             .group,
             [
+                "nhóm", "nhóm danh mục",
                 "group", "groep", "categoriegroep", "category group", "группа", "група", "gruppe",
                 "grupa", "grupo", "grupo de categorias", "groupe", "gruppo", "grup", "kategori grubu",
                 "그룹", "分类组", "群組", "分類群組", "カテゴリグループ", "大項目",
@@ -78,6 +85,7 @@ enum NativeTableHeaders {
         (
             .category,
             [
+                "danh mục", "hạng mục", "phân loại",
                 "category", "категория", "категорія", "kategorie",
                 "categoria", "categorie", "kategori", "kategoria",
                 "카테고리", "분류", "分类", "类别", "交易分类", "分類", "類別", "カテゴリ", "費目", "中項目",
@@ -88,7 +96,8 @@ enum NativeTableHeaders {
             .payee,
             [
                 "naam / omschrijving", "naam tegenpartij", "naam tegenpartij bevat",
-                "naam van de tegenpartij", "naam",
+                "naam van de tegenpartij", "naam", "người nhận", "người thụ hưởng", "tên người thụ hưởng",
+                "đơn vị thụ hưởng", "đối tác",
                 "payee", "merchant", "name", "counterparty", "получатель", "контрагент",
                 "отримувач", "одержувач", "назва контрагента",
                 "empfanger", "beguenstigter", "begunstigter", "zahlungsbeteiligter", "zahlungspflichtiger",
@@ -107,7 +116,8 @@ enum NativeTableHeaders {
         (
             .repeat,
             [
-                "herhaling", "herhalen", "repeat", "repeats", "frequency", "повтор", "повторення", "періодичність",
+                "herhaling", "herhalen", "lặp lại", "tần suất",
+                "repeat", "repeats", "frequency", "повтор", "повторення", "періодичність",
                 "периодичность",
                 "wiederholung", "turnus", "repetir", "frecuencia", "periodicidad", "recurrence", "repetition",
                 "powtarzanie", "częstotliwość", "cykliczność",
@@ -121,7 +131,8 @@ enum NativeTableHeaders {
         (
             .note,
             [
-                "mededelingen", "omschrijving", "omschrijving-1", "mededeling", "beschrijving",
+                "mededelingen", "omschrijving", "omschrijving-1", "mededeling", "beschrijving", "ghi chú",
+                "nội dung", "nội dung giao dịch", "diễn giải", "mô tả", "chi tiết giao dịch",
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
                 "описание", "опис", "опис операції", "деталі операції", "призначення платежу", "коментар",
                 "примітка",
@@ -146,7 +157,7 @@ enum NativeTableHeaders {
 
     static let spending = [
         "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
-        "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia",
+        "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
     ].map(NativeImportValues.key)
 
     private static let walletAmounts = ["金额", "金额(元)", "金额（元）", "交易金额"]

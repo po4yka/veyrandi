@@ -90,6 +90,7 @@ public struct ImportMapping: Hashable, Sendable {
     public static let dateFormats: [String] = [
         "yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd", "yyyy.MM.dd", "yyyy-MM-dd HH:mm:ss",
         "yyyy/MM/dd HH:mm:ss", "dd.MM.yyyy HH:mm:ss", "yyyy年M月d日", "dd-MM-yyyy", "MM-dd-yyyy", "yyyyMMdd",
+        "dd/MM/yyyy HH:mm:ss",
     ]
     public init(
         dateFormat: String, decimalSeparator: String, expenseSign: ImportExpenseSign,

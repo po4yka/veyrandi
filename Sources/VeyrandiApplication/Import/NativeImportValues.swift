@@ -41,6 +41,9 @@ public enum NativeImportValues {
         return negative ? decimal.negated() : decimal
     }
 
+    private static let dongMark = "(?i:₫|đ|vnđ|vnd)"
+    private static let trailingDongMark = #"\s*"# + dongMark + #"(?=\s*[)\-]?\s*$)"#
+
     static func plainAmount(_ text: String) -> String {
         indonesianAmount(NativeEastAsianText.halfwidth(text))
             .replacing("\u{FF0B}", with: "+")
@@ -54,11 +57,13 @@ public enum NativeImportValues {
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/(?i)\s*(?:zł|PLN)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacingOccurrences(of: trailingDongMark, with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
         if text.contains("₴") || text.contains("грн") { return currency.code == "UAH" }
+        if text.range(of: dongMark, options: .regularExpression) != nil { return currency.code == "VND" }
         if text.contains("円") { return currency.code == "JPY" }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
@@ -159,5 +164,6 @@ public enum NativeImportValues {
             options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
         )
         .replacingOccurrences(of: "ı", with: "i")
+        .replacingOccurrences(of: "đ", with: "d")
     }
 }

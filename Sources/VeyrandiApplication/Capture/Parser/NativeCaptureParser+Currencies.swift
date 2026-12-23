@@ -4,6 +4,7 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
         "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
+        "₫": "VND",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -26,12 +27,14 @@ extension NativeCaptureParser {
         ("円", "JPY"), ("ドル", "USD"), ("ユーロ", "EUR"), ("ポンド", "GBP"), ("ウォン", "KRW"),
     ]
 
+    private static let vietnameseCurrencies: [(word: String, code: String)] = [("đô la", "USD"), ("đô Mỹ", "USD")]
+
     private static let currencyWords: [String: Set<String>] = [
         "EUR": ["eur", "euro", "euros", "евро", "avro"],
         "USD": [
             "usd", "dollar", "dollars", "dolara", "dolary", "dolarów", "dollaro", "dollari", "доллар", "доллара",
             "долларов", "dólar", "dólares",
-            "dolar", "dolares",
+            "dolar", "dolares", "đô",
         ],
         "RUB": ["rub", "руб", "рубль", "рубля", "рублей", "р", "rouble", "roubles", "rublo", "rubli", "rubel"],
         "GEL": ["gel", "lari", "лари"],
@@ -47,6 +50,7 @@ extension NativeCaptureParser {
         "TRY": ["tl"],
         "KRW": ["krw"],
         "IDR": ["idr", "rupiah"],
+        "VND": ["vnd", "vnđ", "đ", "đồng"],
         "PEN": ["sol", "soles"],
         "BOB": ["boliviano", "bolivianos"],
         "PYG": ["guaraní", "guaraníes"],
@@ -132,7 +136,8 @@ extension NativeCaptureParser {
     ) -> (end: String.Index, code: String)? {
         let tail = text[start...]
         func end(_ word: String) -> String.Index { text.index(start, offsetBy: word.count) }
-        if let named = (chineseCurrencies + japaneseCurrencies).first(where: { tail.hasPrefix($0.word) }) {
+        let written = chineseCurrencies + japaneseCurrencies + vietnameseCurrencies
+        if let named = written.first(where: { tail.hasPrefix($0.word) }) {
             return (end(named.word), named.code)
         }
         guard let word = ["块钱", "塊錢", "元", "圓", "块", "塊"].first(where: { tail.hasPrefix($0) }) else { return nil }

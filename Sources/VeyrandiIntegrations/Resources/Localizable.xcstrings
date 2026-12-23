@@ -95,6 +95,12 @@
             "value" : "Конверт «%@»"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phong bì %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +209,12 @@
             "value" : "%1$@ з рахунку %2$@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ từ %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -309,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ год"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ giờ"
           }
         },
         "zh-Hans" : {
@@ -641,6 +659,18 @@
             }
           }
         },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ đến hạn sau %2$lld ngày"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -761,6 +791,12 @@
             "value" : "Завтра платіж: %@"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đến hạn vào ngày mai"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -867,6 +903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ хв"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ phút"
           }
         },
         "zh-Hans" : {
@@ -977,6 +1019,12 @@
             "value" : "%@ роб. дн."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ngày công"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1127,12 @@
           }
         },
         "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1191,6 +1245,12 @@
             "value" : "Одна покупка чекає на оцінку «Чи було воно того варте?»."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một khoản mua đang chờ câu hỏi “Có đáng không?”."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1296,6 +1356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Одна покупка готова до рішення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một khoản mua đã sẵn sàng để quyết định."
           }
         },
         "zh-Hans" : {
@@ -1405,6 +1471,12 @@
             "value" : "Строк повернення завершується за 2 дні."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời hạn trả hàng kết thúc sau 2 ngày."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1510,6 +1582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гарантія завершується сьогодні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một bảo hành hết hạn hôm nay."
           }
         },
         "zh-Hans" : {
@@ -1619,6 +1697,12 @@
             "value" : "Суми сховано."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số tiền đang ẩn."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1724,6 +1808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конверт перевищив ліміт."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một phong bì đã vượt hạn mức."
           }
         },
         "zh-Hans" : {
@@ -1834,6 +1924,12 @@
             "value" : "Бюджет"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1940,6 +2036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щоденне нагадування"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhắc ghi hằng ngày"
           }
         },
         "zh-Hans" : {
@@ -2050,6 +2152,12 @@
             "value" : "Залишилося днів: ≈%@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày còn lại: ≈%@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2158,6 +2266,12 @@
             "value" : "Залишилося днів: ≈%1$@. Витрати за %2$@: %3$@ вашого життя, станом на %4$@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày còn lại: ≈%1$@. Chi tiêu cho %2$@: %3$@ đời bạn, tính đến %4$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2263,6 +2377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Днів до завершення гарантії: %lld."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số ngày đến khi hết bảo hành: %lld."
           }
         },
         "zh-Hans" : {
@@ -2595,6 +2715,18 @@
             }
           }
         },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Đến hạn sau %lld ngày."
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -2715,6 +2847,12 @@
             "value" : "Строк оплати завтра."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến hạn vào ngày mai."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2821,6 +2959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "З рахунку %@. Суми сховано."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %@. Số tiền đang ẩn."
           }
         },
         "zh-Hans" : {
@@ -2931,6 +3075,12 @@
             "value" : "Огляд минулого місяця готовий."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng kết tháng trước đã sẵn sàng."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3037,6 +3187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Час життя"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời gian sống"
           }
         },
         "zh-Hans" : {
@@ -3147,6 +3303,12 @@
             "value" : "Огляд місяця"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng kết tháng"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3252,6 +3414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрийте Veyrandi, щоб перевірити сьогоднішні записи."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Veyrandi để xem lại bản ghi hôm nay."
           }
         },
         "zh-Hans" : {
@@ -3362,6 +3530,12 @@
             "value" : "Перевитрата за цей період: %@."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vượt %@ trong kỳ này."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3468,6 +3642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запланований платіж"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoản thanh toán đã lên kế hoạch"
           }
         },
         "zh-Hans" : {
@@ -3578,6 +3758,12 @@
             "value" : "Оцінка покупки"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đánh giá khoản mua"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3684,6 +3870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Строк повернення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hạn trả hàng"
           }
         },
         "zh-Hans" : {
@@ -3794,6 +3986,12 @@
             "value" : "Очікування завершилося"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã hết thời gian chờ"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3900,6 +4098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гарантія"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bảo hành"
           }
         },
         "zh-Hans" : {

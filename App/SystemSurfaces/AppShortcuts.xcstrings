@@ -94,6 +94,12 @@
             "value" : "${applicationName} залишок бюджету"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ngân sách còn lại"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} перевірити покупку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} kiểm tra khoản mua"
           }
         },
         "zh-Hans" : {
@@ -308,6 +320,12 @@
             "value" : "${applicationName} знайти записи"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tìm mục tài chính"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} нова витрата"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} khoản chi mới"
           }
         },
         "zh-Hans" : {
@@ -522,6 +546,12 @@
             "value" : "${applicationName} нове надходження"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} thu nhập mới"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -627,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новий переказ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} chuyển tiền mới"
           }
         },
         "zh-Hans" : {
@@ -736,6 +772,12 @@
             "value" : "${applicationName} список покупок"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} danh sách mua sắm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -841,6 +883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} витрати в категорії ${category}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} chi tiêu cho ${category}"
           }
         },
         "zh-Hans" : {
@@ -950,6 +998,12 @@
             "value" : "${applicationName} кількість передплат"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} số gói đăng ký"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Витрати за категорією в ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi tiêu theo danh mục trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1164,6 +1224,12 @@
             "value" : "Перевірити покупку в ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra khoản mua trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1269,6 +1335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Знайти фінансові записи в ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tìm mục tài chính trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1378,6 +1450,12 @@
             "value" : "Скільки в мене передплат у ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tôi có bao nhiêu gói đăng ký trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1483,6 +1561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скільки залишилося бюджету в ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách còn lại bao nhiêu trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1592,6 +1676,12 @@
             "value" : "Які мої витрати цього місяця в категорії ${category} в ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tháng này tôi đã chi bao nhiêu cho ${category} trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +1787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити список покупок у ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở danh sách mua sắm trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1806,6 +1902,12 @@
             "value" : "Записати переказ у ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi chuyển tiền trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1911,6 +2013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записати витрату в ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi khoản chi trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -2020,6 +2128,12 @@
             "value" : "Записати надходження в ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghi thu nhập trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +2239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Який залишок мого бюджету в ${applicationName}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngân sách của tôi còn lại bao nhiêu trong ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -2234,6 +2354,12 @@
             "value" : "Коли строк платежу ${payment} у ${applicationName}"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi nào ${payment} đến hạn trong ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2339,6 +2465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} коли строк платежу ${payment}"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} khi nào ${payment} đến hạn"
           }
         },
         "zh-Hans" : {

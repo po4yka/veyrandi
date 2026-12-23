@@ -21,7 +21,8 @@ extension NativeCaptureParser {
                 "por mês|ao mês|cada mes|mensual|mensualmente|al mes|por mes|todos los meses|",
                 "elke maand|iedere maand|maandelijks|per maand|setiap bulan|tiap bulan|per bulan|bulanan|",
                 "sebulan sekali|",
-                "her ay|ayl[iİı]k|ayda(?: b[iİı]r)?|매달|매월|달마다|월마다|한 ?달에 한 ?번|",
+                "her ay|ayl[iİı]k|ayda(?: b[iİı]r)?|hàng tháng|hằng tháng|mỗi tháng|hang thang|moi thang|",
+                "매달|매월|달마다|월마다|한 ?달에 한 ?번|",
                 "كل شهر|شهري(?:ًا|اً|ا)|",
                 ukrainianMonthly,
             ].joined(),
@@ -33,7 +34,8 @@ extension NativeCaptureParser {
                 + "chaque semaine|toutes les semaines|hebdomadaire(?:ment)?|par semaine|ogni settimana|"
                 + "settimanalmente|settimanale|toda semana|todas as semanas|cada semana|semanalmente|semanal|"
                 + "por semana|todas las semanas|setiap minggu|tiap minggu|per minggu|mingguan|"
-                + "her hafta|haftal[iİı]k|매주|주마다|كل أسبوع|أسبوعي(?:ًا|اً|ا)|"
+                + "her hafta|haftal[iİı]k|"
+                + "hàng tuần|hằng tuần|mỗi tuần|hang tuan|moi tuan|매주|주마다|كل أسبوع|أسبوعي(?:ًا|اً|ا)|"
                 + ukrainianWeekly,
             "每个星期|每星期|每个周|每周|每個?(?:週|周|星期|禮拜)|毎週", .weekly
         ),
@@ -42,7 +44,8 @@ extension NativeCaptureParser {
                 + "every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
                 + "chaque année|tous les ans|annuel(?:le)?(?:ment)?|par an|ogni anno|annualmente|annuale|"
                 + "all['’]anno|todo ano|todos os anos|cada ano|anualmente|anual|por ano|cada año|"
-                + "todos los años|al año|setiap tahun|tiap tahun|per tahun|tahunan|her y[iİı]l|y[iİı]ll[iİı]k|매년|"
+                + "todos los años|al año|setiap tahun|tiap tahun|per tahun|tahunan|her y[iİı]l|y[iİı]ll[iİı]k|"
+                + "hàng năm|hằng năm|mỗi năm|hang nam|moi nam|매년|"
                 + "해마다|كل سنة|كل عام|سنوي(?:ًا|اً|ا)|"
                 + ukrainianYearly,
             "每年|毎年", .yearly
@@ -75,6 +78,7 @@ extension NativeCaptureParser {
             "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
             "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
             "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#, "id": "|dan|lalu|terus|kemudian",
+            "vi": "|và|rồi|sau đó",
         ]
         .merging(ukrainianJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
@@ -114,7 +118,9 @@ extension NativeCaptureParser {
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
                 polishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
-                "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|",
+                "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|tổng|tổng cộng|tổng tiền|",
+                "tổng thanh toán|thành tiền|",
+                "cần thanh toán|phải trả|tong cong|tong tien|thanh tien|",
                 #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액|"#,
                 #"(?:ال)?إجمالي(?: المستحق)?|المجموع|المبلغ (?:الإجمالي|المستحق))(?!\p{L})"#,
                 #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額"#,
@@ -132,7 +138,7 @@ extension NativeCaptureParser {
                 polishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
-                "tagihan|faktur|jatuh tempo|",
+                "tagihan|faktur|jatuh tempo|hạn thanh toán|han thanh toan|ngày đến hạn|cần thanh toán|",
                 #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액|"#
                     + #"(?:ال)?فاتورة(?! (?:ال)?(?:ضريبية|مبسطة))|تاريخ الاستحقاق|المبلغ المستحق)(?!\p{L})"#,
                 "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求",
@@ -144,7 +150,8 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
-            + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|kullan[iİı]lab[iİı]l[iİı]r|"
+            + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
+            + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
             + "|(?<!\\p{L})\(ukrainianBalance)(?!\\p{L})"
@@ -172,6 +179,8 @@ extension NativeCaptureParser {
                 #"accredit\p{L}*|salários?|receitas?|recebi|recebid[oa]|bônus|reembolsos?|reembolsad[oa]|"#,
                 #"sueldo|salario|nómina|ingreso\p{L}*|recibí|me pagaron|aguinaldo|bono|reembolso|"#,
                 #"devolución|me devolvieron|maaş\p{L}*|gel[iİı]r|[iİı]kram[iİı]ye\p{L}*|avans|[iİı]ade\p{L}*|"#,
+                #"lương|tiền lương|thưởng(?! thức)|thu nhập|nhận được|hoàn tiền|được hoàn|"#,
+                #"tien luong|thu nhap|hoan tien|"#,
                 #"(?:월급|급여|수입|입금|환불|보너스|상여금)(?:이|은|는|을|를|도)?"#,
                 #"(?:됨|됐\p{L}*|되었\p{L}*|받\p{L}*|들어\p{L}*)?|용돈(?:을)? ?받\p{L}*|"#,
                 #"[وب]?(?:ال)?(?:راتب|دخل|مكافأة|استرداد|استرجاع|إيداع|حوالة واردة)|استلمت|قبضت)(?!\p{L})"#,
@@ -224,6 +233,7 @@ extension NativeCaptureParser {
             "es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez", "pl": polishFillerWords,
             "nl": "|voor|bij|op|aan|ik|heb|kost|kostte|kocht|betaalde",
             "id": "|di|ke|untuk|buat|bayar|beli|seharga|sekitar|habis|tanggal|tgl",
+            "vi": "|đã chi|chi|tiêu|hết|mất|khoảng|tầm|giá|vào|lúc",
         ]
         .merging(ukrainianShortWords) { first, _ in first }
         let filler =

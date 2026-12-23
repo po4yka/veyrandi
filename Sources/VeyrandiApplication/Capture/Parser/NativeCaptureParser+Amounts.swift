@@ -8,7 +8,9 @@ extension NativeCaptureParser {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
         let regex = regex(amountPattern(integer: integer))
         let korean = koreanAmounts(in: text, excluding: excluded, integer: integer, reading: reading)
-        let excluded = excluded + korean.map(\.range)
+        let vietnamese = vietnameseAmounts(in: text, excluding: excluded, reading: reading)
+        let scripted = korean + vietnamese
+        let excluded = excluded + scripted.map(\.range) + vietnameseNonAmounts(in: text, reading: reading)
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -25,7 +27,7 @@ extension NativeCaptureParser {
                 && (result[index].currencyCode != nil || text[result[index].range].contains { $0 == "." || $0 == "," })
         }
         if hasPrice { result = result.indices.filter { !weights.contains($0) }.map { result[$0] } }
-        return (result + korean).sorted { $0.range.lowerBound < $1.range.lowerBound }
+        return (result + scripted).sorted { $0.range.lowerBound < $1.range.lowerBound }
     }
 
     private static func amountPattern(integer: String) -> String {
@@ -33,7 +35,7 @@ extension NativeCaptureParser {
             "totaal|totaalbedrag|bedrag|te betalen|"
             + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "razem|do zapłaty|łącznie|"
+            + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + ukrainianTotals
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#

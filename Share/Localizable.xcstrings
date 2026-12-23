@@ -93,6 +93,12 @@
             "value" : "Не вдалося прочитати всі надіслані об’єкти. Нічого не збережено."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc hết mục được chia sẻ. Chưa lưu gì."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося зберегти повідомлення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu tin nhắn."
           }
         },
         "zh-Hans" : {
@@ -305,6 +317,12 @@
             "value" : "Повторити"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -409,6 +427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скасувати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
           }
         },
         "zh-Hans" : {
@@ -518,6 +542,12 @@
             "value" : "Готово"
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нічого не збережено. Поділіться текстом із сумою."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa lưu gì. Hãy chia sẻ văn bản có số tiền."
           }
         },
         "zh-Hans" : {
@@ -732,6 +768,12 @@
             "value" : "Кінець надісланого тексту задовгий, щоб його прочитати."
           }
         },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần cuối văn bản chia sẻ quá dài nên không đọc được."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Збережено на перевірку у Veyrandi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu để xem lại trong Veyrandi."
           }
         },
         "zh-Hans" : {

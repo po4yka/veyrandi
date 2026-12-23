@@ -6,7 +6,8 @@ extension NativeConversationAmountCheck {
 
     func containsAmount(_ text: Substring) -> Bool {
         let plain = Substring(
-            String(text).replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression)
+            String(text).precomposedStringWithCanonicalMapping
+                .replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression)
                 .replacingOccurrences(of: Self.cyrillicApostrophe, with: "", options: .regularExpression))
         if plain.contains("}") || containsUncountedNumber(plain) || containsAmountPhrase(plain) { return true }
         if plain.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
@@ -19,6 +20,7 @@ extension NativeConversationAmountCheck {
         NativeCaptureParser.matches(Self.koreanNumberWords, in: String(text))
             || NativeCaptureParser.matches(Self.koreanPlainNumber, in: String(text))
             || language == .turkish && NativeCaptureParser.matches(Self.turkishTen, in: String(text))
+            || language == .vietnamese && NativeCaptureParser.matches(Self.vietnameseAmountPhrase, in: String(text))
             || text.contains(Self.englishThousand)
             || [Self.hanMoney, Self.hanNumber, Self.hanRun, Self.hanPrice].contains { text.contains($0) }
     }
