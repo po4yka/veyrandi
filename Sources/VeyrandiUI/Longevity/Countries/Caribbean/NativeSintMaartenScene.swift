@@ -4,73 +4,139 @@
     enum NativeSintMaartenScene {
         static let hills = NativeCaribbeanPen.layer { pen, ink in
             pen.land(
-                ink.slope, [(38, 132), (64, 112), (92, 96), (116, 90), (150, 76), (184, 60), (206, 62), (220, 70)])
-            pen.land(ink.mid, [(30, 132), (62, 118), (94, 108), (120, 106), (160, 98), (200, 84), (220, 82)])
-            pen.context.palm(112, base: 128, height: 50, lean: -6, ink)
+                ink.haze,
+                [
+                    (56, 124), (76, 108), (92, 98), (106, 86), (118, 80), (134, 84), (160, 76), (184, 64), (202, 68),
+                    (220, 78),
+                ])
+            let near = Path.caribbeanLand([
+                (44, 132), (62, 121), (80, 113), (98, 107), (120, 104), (150, 100), (180, 90), (200, 82), (220, 80),
+            ])
+            pen.fill(ink.leaf, near)
+            pen.within(near).shape(
+                ink.caribbeanShade, [(96, 104), (108, 116), (104, 132), (220, 132), (220, 78), (176, 90), (140, 100)])
+            for (across, level) in [(78.0, 116.0), (90.0, 112.0), (105.0, 109.0), (206.0, 88.0)] {
+                pen.box(ink.pale, across - 2.6, level, 5.2, 4)
+                pen.shape(ink.roof, [(across - 3.6, level), (across, level - 2.8), (across + 3.6, level)])
+            }
+            pen.grove([(66, 125, 14), (84, 121, 16), (98, 117, 16)])
         }
 
         static let courthouse = NativeCaribbeanPen.layer { pen, ink in
-            pen.shape(ink.roof, [(119, 81), (132, 62), (190, 62), (203, 81)])
-            pen.shape(ink.caribbeanCoral, [(168, 62), (190, 62), (203, 81), (178, 81)])
-            pen.context.wall(CGRect(x: 123, y: 81, width: 76, height: 48), ink)
-            pen.box(ink.pale, 120, 80, 82, 2.4)
-            pen.box(ink.leaf, 121, 103, 80, 2)
-            for left in [128.0, 139.6, 175.4, 187.0] {
-                for (top, height) in [(86.0, 13.0), (110.0, 14.0)] {
-                    pen.box(ink.leaf, left - 1.6, top, 10, height)
-                    pen.box(ink.deep, left + 1, top, 4.8, height)
-                }
+            shop(pen, ink)
+            pen.shape(ink.pale, [(119, 124), (119, 70), (156, 49), (193, 70), (193, 124)])
+            for row in 0..<17 {
+                let level = 58.6 + Double(row) * 3.9, inset = max(0, (70 - level) * 1.76)
+                pen.box(ink.haze, 119 + inset, level, 74 - inset * 2, 0.8)
             }
-            pen.shape(ink.pale, [(150, 84), (161, 74), (172, 84)])
-            pen.box(ink.pale, 152, 83, 18, 20)
-            pen.context.arches(CGRect(x: 153, y: 86, width: 16, height: 15), count: 2, ink.deep)
-            pen.context.arches(CGRect(x: 153.6, y: 108, width: 15, height: 21), count: 1, ink.deep)
-            pen.box(ink.pale, 152, 50, 18, 13)
-            pen.box(ink.stone, 163.6, 50, 6.4, 13)
-            pen.oval(ink.deep, 160, 56.4, 6.6, 6.6)
-            pen.box(ink.leaf, 150.4, 48.6, 21.2, 1.9)
-            pen.box(ink.pale, 154, 35, 14, 14)
-            pen.context.arches(CGRect(x: 154.6, y: 37, width: 12.8, height: 11.6), count: 2, ink.deep)
-            pen.box(ink.leaf, 152.4, 33.4, 17.2, 1.9)
-            pen.context.dome(161, base: 33.6, width: 15, height: 9, ink.roof)
-            pen.oval(ink.accent, 161, 21.6, 5, 7)
-            for side in [-2.6, 0.0, 2.6] { pen.shape(ink.leaf, [(160, 19), (161 + side, 13.6), (162, 19)]) }
+            pen.box(ink.stone, 188.4, 70, 4.6, 54)
+            for left in [119.0, 189.6] { pen.quoins(ink.caribbeanShade, left, 72, 50, side: left < 150 ? 1 : -1) }
+            pen.shape(
+                ink.caribbeanShade, [(113, 71.4), (156, 46), (199, 71.4), (196.6, 73.2), (156, 49.6), (115.4, 73.2)])
+            pen.shape(ink.roof, [(113, 71.6), (156, 46.4), (199, 71.6), (199, 68.6), (156, 43), (113, 68.6)])
+            pen.box(ink.caribbeanShade, 119, 72, 74, 1.4)
+            for left in [126.0, 138.4, 167.6, 180.0] {
+                pen.casement(CGRect(x: left, y: 78, width: 6, height: 12), shutter: ink.leaf)
+                pen.casement(CGRect(x: left, y: 104, width: 6, height: 12.6), shutter: ink.leaf)
+            }
+            pen.oval(ink.caribbeanShade, 156, 62, 8.6, 8.6)
+            pen.oval(ink.deep, 156, 62, 6, 6)
+            pen.box(ink.pale, 155.5, 58.6, 1, 6.8)
+            pen.box(ink.pale, 152.6, 61.5, 6.8, 1)
+            balcony(pen, ink)
+            belfry(pen.moved(0, 4.4), ink)
+        }
+
+        private static func shop(_ pen: NativeCaribbeanPen, _ ink: NativeCountryInk) {
+            pen.box(ink.caribbeanRose, 200, 88, 20, 36)
+            pen.shape(ink.mid, [(196, 88.6), (206, 77), (220, 77), (220, 88.6)])
+            pen.box(ink.pale, 198, 87.6, 22, 1.6)
+            pen.boxes(ink.pale, [203, 213], CGRect(x: 0, y: 92, width: 6, height: 9))
+            pen.boxes(ink.deep, [204, 214], CGRect(x: 0, y: 93, width: 4, height: 7))
+            for strip in 0..<5 {
+                let left = 200 + Double(strip) * 4.2
+                pen.shape(
+                    strip % 2 == 0 ? ink.accent : ink.pale,
+                    [(left, 104), (left + 4.2, 104), (left + 2.8, 109), (left - 1.4, 109)])
+            }
+            pen.box(ink.deep, 202, 110, 7, 14)
+            pen.box(ink.ridge, 211, 110, 9, 9)
+        }
+
+        private static func balcony(_ pen: NativeCaribbeanPen, _ ink: NativeCountryInk) {
+            pen.box(ink.pale, 149, 100, 14, 24)
+            pen.arch(ink.leaf, 151, 103, 10, 21)
+            pen.arch(ink.deep, 152.6, 105, 6.8, 6)
+            pen.box(ink.deep, 155.6, 110, 0.9, 14)
+            pen.arch(ink.leaf, 151, 75.6, 10, 20)
+            pen.arch(ink.deep, 152.6, 77.4, 6.8, 18)
+            pen.box(ink.pale, 155.5, 78, 1, 17)
+            pen.balusters(ink.caribbeanShade, 145.4, 87.6, 21.2, 8)
+            pen.box(ink.pale, 143.6, 95.6, 24.8, 2.2)
+            pen.box(ink.slope, 143.6, 97.8, 24.8, 0.9)
+            for left in [145.0, 164.6] { pen.box(ink.caribbeanShade, left, 98.6, 2.4, 25.4) }
+            pen.box(ink.stone, 141, 121.6, 30, 2.6)
+        }
+
+        private static func belfry(_ pen: NativeCaribbeanPen, _ ink: NativeCountryInk) {
+            pen.box(ink.caribbeanShade, 143, 44, 26, 3)
+            pen.box(ink.pale, 145.4, 32, 21.2, 12.4)
+            pen.box(ink.stone, 162, 32, 4.6, 12.4)
+            pen.boxes(ink.caribbeanShade, [145.4, 164.8], CGRect(x: 0, y: 32, width: 1.8, height: 12))
+            pen.oval(ink.caribbeanShade, 156, 38.4, 10.4, 10.4)
+            pen.oval(ink.pale, 156, 38.4, 8, 8)
+            pen.wire(ink.deep, 0.9, [(156, 35.4), (156, 38.6), (158.4, 39.8)])
+            pen.box(ink.caribbeanShade, 143.6, 30.4, 24.8, 1.9)
+            pen.box(ink.pale, 147, 19.4, 18, 11)
+            pen.box(ink.stone, 161.4, 19.4, 3.6, 11)
+            pen.box(ink.leaf, 149.6, 20.8, 12.4, 8.6)
+            for slat in 0..<4 { pen.box(ink.deep, 150.4, 21.8 + Double(slat) * 2, 10.8, 0.9) }
+            pen.box(ink.pale, 155.2, 20.8, 1.6, 8.6)
+            pen.shape(ink.ridge, [(144, 19.8), (156, 10.4), (168, 19.8)])
+            pen.shape(ink.deep, [(156, 10.4), (168, 19.8), (159, 19.8)])
+            pen.shape(
+                ink.leaf, [(154, 6.6), (153.6, 3.6), (155.4, 5), (156, 2.4), (156.6, 5), (158.4, 3.6), (158, 6.6)])
+            pen.oval(ink.accent, 156, 8.6, 4, 5.4)
         }
 
         static let street = NativeCaribbeanPen.layer { pen, ink in
-            pen.box(ink.caribbeanSand, 206, 96, 14, 33)
-            pen.shape(ink.ridge, [(203.6, 97), (216, 82), (220, 82), (220, 97)])
-            pen.box(ink.pale, 210, 102, 6, 8)
-            pen.box(ink.deep, 211, 103, 4, 7)
-            pen.box(ink.deep, 211, 115, 5, 14)
-            pen.shape(ink.stone, [(140, 130), (146, 126), (176, 126), (182, 130)])
-            pen.shape(ink.pale, [(148, 126), (151, 123.6), (171, 123.6), (174, 126)])
-            pen.bush(134, 131, 14)
-            pen.bush(192, 131, 14)
-            for across in [74.0, 88.0] {
-                pen.box(ink.ridge, across - 1.2, 114, 2.4, 16)
-                pen.box(ink.pale, across - 1.7, 112.6, 3.4, 2)
+            pen.land(ink.caribbeanSand, [(38, 132), (62, 126), (100, 123.4), (150, 123), (220, 123)])
+            pen.box(ink.stone, 120, 124.4, 100, 2)
+            for plank in stride(from: 122.0, to: 220, by: 6) { pen.box(ink.slope, plank, 126.4, 4.6, 1.4) }
+            pen.coconut(103, base: 127, height: 44, lean: -5)
+            pen.box(ink.pale, 100.8, 112, 4.2, 15)
+            pen.box(ink.stone, 103.6, 112, 1.4, 15)
+            for post in [64.0, 78.0, 92.0] {
+                pen.box(ink.ridge, post - 1.2, 114.6, 2.4, 12.6)
+                pen.box(ink.pale, post - 1.8, 113, 3.6, 2)
             }
-            pen.line(ink.ridge, 0.9, [(74, 117), (81, 120), (88, 117)])
+            for post in [64.0, 78.0] { pen.line(ink.ridge, 0.9, [(post, 117), (post + 7, 120.6), (post + 14, 117)]) }
+            pen.grove([(127, 126.6, 11), (184, 126.6, 12)])
+            pen.blossoms(ink.roof, [(125, 123), (129, 121.4), (182, 122.6), (186.6, 121.6)], size: 2.2)
             pen.context.ground(ink)
         }
 
         static func pelican(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
+            let beat = NativeCaribbeanPen.flap(travel), lift = -5 - 11 * beat
             let pen = NativeCaribbeanPen(context: context, ink: ink)
-                .moved(64 + 44 * travel, 68 - 30 * travel, scale: 1.05, turn: -5)
-            let lift = 6 + 7 * NativeCaribbeanPen.flap(travel)
-            pen.blob(ink.slope, [(3, -2), (0, -5 - lift * 0.6), (-7, -5 - lift), (-9, -3 - lift * 0.5), (-5, -1)])
-            pen.shape(ink.ridge, [(-9, -2), (-17, -1), (-16, 3), (-8, 3)])
-            pen.blob(ink.ridge, [(-11, 0), (-3, -4), (6, -3), (9, 0), (4, 4), (-6, 4)])
-            pen.line(ink.pale, 3.4, [(6, -0.6), (10, -2), (9.4, -6), (11, -8.6)])
-            pen.oval(ink.pale, 12, -9, 6.6, 5)
-            pen.shape(ink.accent, [(13.6, -11), (31, -6.6), (30, -5), (22, -3), (15, -4), (13, -7)])
-            pen.shape(ink.pale, [(14, -9.6), (28, -6.4), (14, -8.4)])
-            pen.box(ink.deep, 12.4, -10, 1.4, 1.4)
-            pen.blob(ink.mid, [(5, -1), (1, -6 - lift * 0.5), (-13, -9 - lift), (-16, -6 - lift * 0.7), (-7, 1)])
-            pen.shape(
-                ink.deep,
-                [(-6, -7.2 - lift * 0.8), (-13, -9.6 - lift), (-16.4, -6 - lift * 0.7), (-11, -4 - lift * 0.4)])
+                .moved(62 + 33 * travel, 64 - 20 * travel - beat, turn: -4)
+            pen.wing(
+                ink.caribbeanWood, tips: ink.caribbeanWood, reach: 0.6,
+                NativeCaribbeanWing(front: (9, -2), back: (-1, -2), wrist: (13, lift * 0.86), tip: (0, lift * 1.5 - 2)))
+            pen.shape(ink.caribbeanWood, [(-9, -1), (-18, -1.4), (-19, 1.4), (-16, 3), (-8, 3)])
+            pen.shape(ink.deep, [(-9, 2.6), (-16, 4.4), (-15, 5.6), (-6, 4.6)])
+            pen.blob(ink.caribbeanWood, [(-12, 0), (-4, -4), (6, -4), (11, -1), (7, 4.6), (-3, 5.4)])
+            pen.blob(ink.ridge, [(-6, 2), (2, 1), (8, 1.4), (4, 4.6), (-2, 5)])
+            pen.line(ink.pale, 3.6, [(8, 0), (13.4, -0.6), (13, -5.4), (15.4, -8)])
+            pen.oval(ink.pale, 16, -8.4, 6.4, 5.4)
+            pen.shape(ink.accent, [(17.6, -10), (20, -9.6), (37.4, -3.4), (36.4, -1.6), (18.4, -5.8)])
+            pen.blob(ink.roof, [(18, -6), (26, -4.4), (34, -2.4), (26, 0.2), (19.4, -1.6)])
+            pen.shape(ink.caribbeanSand, [(18.6, -8.2), (33, -3.6), (18.6, -6.6)])
+            pen.shape(ink.accent, [(12.6, -10), (16, -11.6), (18, -10.6), (15, -9)])
+            pen.oval(ink.deep, 16.8, -8.6, 1.4, 1.4)
+            pen.wing(
+                ink.caribbeanHide, tips: ink.deep, reach: 0.6,
+                NativeCaribbeanWing(front: (7, -2), back: (-7, -1), wrist: (8, lift * 1.2), tip: (-10, lift * 2 - 2)))
         }
     }
 #endif

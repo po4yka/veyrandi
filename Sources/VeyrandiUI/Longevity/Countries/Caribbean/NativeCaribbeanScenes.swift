@@ -65,7 +65,7 @@
                 layers: [NativeSaintLuciaScene.pitons, NativeSaintLuciaScene.town, NativeSaintLuciaScene.shore],
                 movingLayer: 2, traveller: NativeSaintLuciaScene.yacht),
             "MF": NativeCountryScene(
-                layers: [NativeSaintMartinScene.fort, NativeSaintMartinScene.houses, NativeSaintMartinScene.quay],
+                layers: [NativeSaintMartinScene.fort, NativeSaintMartinScene.market, NativeSaintMartinScene.quay],
                 movingLayer: 2, traveller: NativeSaintMartinScene.ferry),
             "MQ": NativeCountryScene(
                 layers: [NativeMartiniqueScene.coast, NativeMartiniqueScene.rock, NativeMartiniqueScene.sea],
