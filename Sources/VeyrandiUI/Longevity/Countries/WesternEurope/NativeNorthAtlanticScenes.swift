@@ -279,7 +279,7 @@
                 var jet = Path()
                 jet.move(to: CGPoint(x: 28, y: -11))
                 jet.addQuadCurve(to: CGPoint(x: 28 + reach, y: rise), control: CGPoint(x: 28 + reach * 0.2, y: rise))
-                local.stroke(jet, with: .color(ink.slope), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
+                local.stroke(jet, with: .color(ink.ridge), style: StrokeStyle(lineWidth: 1.8, lineCap: .round))
             }
             local.westernEuropeCurve(
                 ink.deep,

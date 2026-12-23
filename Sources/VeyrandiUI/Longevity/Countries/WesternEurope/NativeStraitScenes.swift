@@ -222,10 +222,10 @@
         static func dolphins(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             var above = context
             above.clip(to: .box(0, 0, 220, 121))
-            for (start, lag) in [(62.0, 0.0), (33.0, 0.26)] {
+            for (start, lag) in [(54.0, 0.0), (25.0, 0.26)] {
                 let phase = travel * 2.5 + lag, part = phase - phase.rounded(.down)
                 var local = above
-                local.translateBy(x: start + 42 * travel, y: 134 - 38 * sin(.pi * part))
+                local.translateBy(x: start + 30 * travel, y: 134 - 38 * sin(.pi * part))
                 local.rotate(by: .radians(-0.95 * cos(.pi * part)))
                 local.westernEuropeShape(ink.deep, [(-12, 1), (-19, -4), (-16.6, 1), (-19, 6)])
                 local.westernEuropeShape(ink.deep, [(-3, -4), (-6, -10), (3.4, -4.6)])
