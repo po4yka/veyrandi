@@ -42,7 +42,11 @@
                         if original == nil { kindSection }
                         ruleSection
                         if original != nil {
-                            Section { NativeCommitmentDelayPreview(changed: changed, pending: outcome?.pending) }
+                            Section {
+                                NativeCommitmentDelayPreview(
+                                    changed: changed, pending: changed ? outcome?.pending : original?.pending,
+                                    now: ledger.now())
+                            }
                             changeSection
                         }
                         if failed { Text.shell("Check the amount, the currency, and the category.") }

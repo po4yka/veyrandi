@@ -6,27 +6,30 @@
     struct NativeCommitmentDelayPreview: View {
         let changed: Bool
         let pending: NativeCommitmentChange?
-        @State private var front = 0.0
+        let now: Date
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @PurchaseText private var text
 
         var body: some View {
+            let front = pending == nil ? 0.0 : 1
+            let elapsed = changed ? 0 : pending?.progress(at: now) ?? 0
             VStack(alignment: .leading, spacing: 8) {
-                NativeCommitmentDelayRuler(front: front)
+                NativeCommitmentDelayRuler(front: front, elapsed: elapsed)
+                    .animation(
+                        reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen, value: [front, elapsed])
                 if !changed {
                     Text.shell("A looser rule, a pause, or a delete applies after 48 hours.")
-                } else if let pending {
+                } else if pending != nil {
                     Text.shell("This change is less strict, so it applies after 48 hours.")
-                    Text.shell("Change on \(text.instant(pending.effectiveAt))").foregroundStyle(Lumen.secondaryInk)
                 } else {
                     Text.shell("This change is stricter, so it applies at once.")
+                }
+                if let pending {
+                    Text.shell("Change on \(text.instant(pending.effectiveAt))").foregroundStyle(Lumen.secondaryInk)
                 }
             }
             .font(Font.allo(.footnote))
             .padding(.vertical, 4)
-            .onChange(of: !changed || pending == nil, initial: true) { _, atOnce in
-                withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen) { front = atOnce ? 0 : 1 }
-            }
         }
     }
 
@@ -37,7 +40,7 @@
 
         var body: some View {
             NativeCommitmentDelayDrawing(front: front, elapsed: elapsed, paint: paint)
-                .commitmentRedraw(front)
+                .commitmentRedraw([front, elapsed])
                 .accessibilityHidden(true)
         }
     }

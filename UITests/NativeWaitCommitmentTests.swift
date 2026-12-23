@@ -28,7 +28,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
         discard.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
-        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        openPatterns(in: app)
         let rate = app.textFields["native.purchases.payBasis"]
         XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
@@ -59,7 +59,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
             pollUntil { !saveLimit.isEnabled && !(threshold.value as? String ?? "").contains("53") }, .completed)
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(threshold.waitForNonExistence(timeout: shellTimeout))
-        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        openPatterns(in: app)
         XCTAssertTrue(threshold.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.staticTexts["native.purchases.threshold.currency"].label, "USD")
         XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
@@ -225,14 +225,11 @@ final class NativeWaitCommitmentTests: XCTestCase {
         let save = app.buttons["native.purchases.commitment.save"]
         XCTAssertFalse(save.isEnabled, "An unchanged rule has nothing to save.")
         amount.tap()
-        let delete = app.keys.matching(NSPredicate(format: "label ==[c] %@", "delete")).firstMatch
-        XCTAssertTrue(delete.waitForExistence(timeout: shellTimeout))
-        for _ in ".00" { delete.tap() }
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: ".00".count))
         XCTAssertTrue(waitForValue("30", of: amount))
         XCTAssertFalse(save.isEnabled, "The same limit in another form is not a change.")
         XCTAssertFalse(text("This change is", in: app).exists)
-        for _ in "30" { delete.tap() }
-        amount.typeText("60")
+        amount.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "30".count) + "60")
         XCTAssertTrue(text("This change is less strict", in: app).waitForExistence(timeout: shellTimeout))
         retain("Cap, raise in the form", in: app)
         save.tap()
@@ -271,6 +268,12 @@ final class NativeWaitCommitmentTests: XCTestCase {
         lifeReveal(rule, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout))
         return app
+    }
+
+    private func openPatterns(in app: XCUIApplication) {
+        let patterns = app.buttons["native.purchases.patterns"]
+        lifeReveal(patterns, in: app)
+        lifeTap(patterns, in: app)
     }
 
     private func tapCapsule(_ element: XCUIElement) {

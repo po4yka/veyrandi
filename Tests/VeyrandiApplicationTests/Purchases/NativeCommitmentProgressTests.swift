@@ -31,7 +31,9 @@ struct NativeCommitmentProgressTests {
         ]
         let listed = NativeCommitments.waiting(waits, from: threshold, rates: nil, at: now)
         #expect(listed.map(\.name) == ["Phone", "Bike"])
-        #expect(abs(listed[0].progress(at: now) - 5.0 / 14.0) < 0.001)
+        #expect(abs(listed[0].place(onDays: 14, at: now) - 5.0 / 14.0) < 0.001)
+        #expect(listed[1].place(onDays: 14, at: now) == 0)
+        #expect(abs(listed[1].place(onDays: 14, at: start.addingTimeInterval(23 * 86_400)) - 0.5) < 0.001)
     }
 
     @Test("A pending change fills its 48 hours from the moment of the change")

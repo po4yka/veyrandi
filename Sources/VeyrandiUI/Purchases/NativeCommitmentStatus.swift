@@ -14,14 +14,14 @@
         var body: some View {
             switch commitment.rule {
             case .cap:
-                NativeCommitmentGauge(
-                    shares: cap.map { .init($0, next: raised) } ?? .empty,
-                    color: readings.color(of: commitment.rule))
+                NativeCommitmentGauge(shares: cap.map { .init($0, next: raised) } ?? (absent ? .empty : .unknown))
             case .waitAtOrAbove(_, let days):
                 NativeCommitmentWaitTrack(
-                    days: days, next: shortened, waiting: waiting.map { $0.progress(at: now) }.sorted(by: >))
+                    days: days, next: shortened, waiting: waiting.map { $0.place(onDays: days, at: now) }.sorted(by: >))
             }
         }
+
+        private var absent: Bool { readings.hidden || commitment.effectiveRule(at: now) == nil }
 
         private var raised: Money? {
             guard case .cap(let category, let period, let limit) = commitment.rule,

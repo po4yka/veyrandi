@@ -85,10 +85,10 @@
             switch kind {
             case .cap:
                 NativeCommitmentGaugeDrawing(
-                    spent: 0.7 * front, forecast: 0, limit: 1, next: 1, paint: paint, lit: paint.tint,
+                    spent: selected ? 0.7 * front : 0, forecast: 0, limit: 1, next: 1, paint: paint,
                     negative: OverviewColors(palette: palette).negative)
             case .wait:
-                NativeCommitmentWaitDrawing(ticks: 8, waiting: [4 / 7 * front], paint: paint)
+                NativeCommitmentWaitDrawing(ticks: 8, waiting: selected ? [4 / 7 * front] : [], paint: paint)
             }
         }
     }

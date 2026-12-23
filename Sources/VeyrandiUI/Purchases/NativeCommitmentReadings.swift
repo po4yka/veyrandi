@@ -68,11 +68,6 @@
             return NativeCommitments.waiting(waits, from: threshold, rates: rates, at: now)
         }
 
-        func color(of rule: NativeCommitmentRule) -> Color? {
-            guard case .cap(let id, _, _) = rule, !hidden else { return nil }
-            return ledger.book?.catalog.categories.first { $0.id == id }.map { OverviewColors.category($0.color) }
-        }
-
         func time(_ status: NativeCapStatus) -> NativeCapTime? {
             guard let today else { return nil }
             return figures.measure { $0.cap(status, today: today) }

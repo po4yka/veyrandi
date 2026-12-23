@@ -10,11 +10,12 @@
                     NativeCommitmentKindTiles(selection: kind, identifier: "preview.kind") { kind = $0 }
                 }
                 Section {
-                    NativeCommitmentGauge(shares: .init(spent: 0.4, forecast: 0.4), color: .orange)
-                    NativeCommitmentGauge(shares: .init(spent: 0.4, forecast: 0.7), color: .orange)
-                    NativeCommitmentGauge(shares: .init(spent: 1, forecast: 1, limit: 0.75, next: 0.75), color: .orange)
-                    NativeCommitmentGauge(shares: .init(spent: 0.5, forecast: 0.5, limit: 0.6, next: 1), color: .orange)
-                    NativeCommitmentGauge(shares: .empty, color: .orange)
+                    NativeCommitmentGauge(shares: .init(spent: 0.4, forecast: 0.4))
+                    NativeCommitmentGauge(shares: .init(spent: 0.4, forecast: 0.7))
+                    NativeCommitmentGauge(shares: .init(spent: 1, forecast: 1, limit: 0.75, next: 0.75))
+                    NativeCommitmentGauge(shares: .init(spent: 0.5, forecast: 0.5, limit: 0.6, next: 1))
+                    NativeCommitmentGauge(shares: .empty)
+                    NativeCommitmentGauge(shares: .unknown)
                 }
                 Section {
                     NativeCommitmentWaitTrack(days: 14)

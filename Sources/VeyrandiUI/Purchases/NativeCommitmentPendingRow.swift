@@ -5,7 +5,7 @@
 
     struct NativeCommitmentPendingRow: View {
         let change: NativeCommitmentChange
-        let paused: Bool
+        let commitment: NativeSpendingCommitment
         let cancel: () -> Void
         @State private var front = 1.0
         @Environment(NativeLedgerSession.self) private var ledger
@@ -58,18 +58,22 @@
         }
 
         private var outcome: some View {
-            Group {
-                if let rule = change.rule {
-                    if change.paused, !paused {
-                        Text.shell("Paused")
-                    } else {
-                        readings.describe(rule).accessibilityLabel(readings.describe(rule, spoken: true))
-                    }
+            VStack(alignment: .leading, spacing: 4) {
+                if let rule = change.rule, rule != commitment.rule || !pauses {
+                    readings.describe(rule).accessibilityLabel(readings.describe(rule, spoken: true))
+                    if pauses { Text.shell("Paused") }
                 } else {
-                    Text.shell("Deleted")
+                    Text.shell(change.rule == nil ? "Deleted" : "Paused").accessibilityLabel { state in named(state) }
                 }
             }
             .font(Font.allo(.subheadline))
+        }
+
+        private var pauses: Bool { change.paused && !commitment.paused }
+
+        @ViewBuilder private func named(_ label: some View) -> some View {
+            readings.describe(commitment.rule, spoken: true)
+            label
         }
 
         private func remaining(at now: Date) -> some View {
@@ -78,9 +82,11 @@
         }
 
         static func remaining(_ seconds: TimeInterval, locale: Locale) -> String {
-            let unit: Duration.UnitsFormatStyle.Unit = seconds > 3600 ? .hours : .minutes
-            return Duration.seconds(max(seconds, 60)).formatted(
-                .units(allowed: [unit], width: .wide, fractionalPart: .hide(rounded: .up)).locale(locale))
+            let formatter = RelativeDateTimeFormatter()
+            formatter.locale = locale
+            let minutes = max(Int((seconds / 60).rounded(.up)), 1)
+            return formatter.localizedString(
+                from: minutes > 60 ? DateComponents(hour: (minutes + 59) / 60) : DateComponents(minute: minutes))
         }
 
         private var moment: some View {
@@ -91,6 +97,10 @@
         private var button: some View {
             Button(action: cancel) { Text.shell("Cancel change").font(Font.allo(.subheadline)) }
                 .buttonStyle(.actionCapsule)
+                .accessibilityLabel { label in
+                    label
+                    readings.describe(commitment.rule, spoken: true)
+                }
                 .accessibilityIdentifier("native.purchases.commitment.pending.cancel")
         }
     }

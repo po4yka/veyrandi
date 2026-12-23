@@ -28,8 +28,9 @@
         }
 
         private func add(first: Bool) -> some View {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 8) {
                 if first {
+                    Text.shell("Add spending rule").font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     NativeCommitmentKindTiles(identifier: "native.purchases.commitment.add") { adding = $0 }
                 } else {
                     Button {
@@ -50,11 +51,13 @@
                 .task(id: waiting.first?.endsAt) { await wake(at: waiting.first?.endsAt) }
             if let cap, let over = cap.over { overRecords(commitment, over: over, status: cap, at: now) }
             if let pending = commitment.pending, pending.effectiveAt > now {
-                NativeCommitmentPendingRow(change: pending, paused: commitment.paused) {
+                NativeCommitmentPendingRow(change: pending, commitment: commitment) {
                     guard pending.effectiveAt > ledger.now() else { settledAt = pending.effectiveAt; return }
                     Task { await session.update { $0.cancelPending(commitment.id) } }
                 }
-                .task(id: pending.effectiveAt) { await wake(at: pending.effectiveAt) }
+                .id(pending.effectiveAt)
+                .task { await wake(at: pending.effectiveAt) }
+                .listRowSeparator(.hidden, edges: .top)
             }
         }
 
@@ -102,6 +105,7 @@
                     NativeCommitmentOver(over: over, status: status)
                 }
                 .accessibilityIdentifier("native.purchases.commitment.records")
+                .listRowSeparator(.hidden, edges: .top)
             }
         }
 

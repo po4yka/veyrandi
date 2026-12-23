@@ -22,10 +22,9 @@ extension NativeCommitments {
 }
 
 extension NativePurchaseWait {
-    public func progress(at now: Date) -> Double {
-        let whole = endsAt.timeIntervalSince(startedAt)
-        guard whole > 0 else { return 1 }
-        return min(max(now.timeIntervalSince(startedAt) / whole, 0), 1)
+    public func place(onDays days: Int, at now: Date) -> Double {
+        guard days > 0 else { return 1 }
+        return min(max(1 - endsAt.timeIntervalSince(now) / (Double(days) * 86_400), 0), 1)
     }
 }
 
