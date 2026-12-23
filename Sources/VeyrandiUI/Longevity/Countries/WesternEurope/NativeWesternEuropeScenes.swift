@@ -70,10 +70,10 @@
                 layers: [NativeSpainScene.sierra, NativeSpainScene.aqueduct, NativeSpainScene.plaza],
                 movingLayer: 1, traveller: NativeSpainScene.storks),
             "PT": NativeCountryScene(
-                layers: [NativePortugalScene.hills, NativePortugalScene.tower, NativePortugalScene.street],
+                layers: [NativePortugalScene.river, NativePortugalScene.tower, NativePortugalScene.quay],
                 movingLayer: 2, traveller: NativePortugalScene.tram),
             "AD": NativeCountryScene(
-                layers: [NativeAndorraScene.pyrenees, NativeAndorraScene.church, NativeAndorraScene.meadow],
+                layers: [NativeAndorraScene.valley, NativeAndorraScene.church, NativeAndorraScene.meadow],
                 movingLayer: 1, traveller: NativeAndorraScene.vulture),
             "IT": NativeCountryScene(
                 layers: [NativeItalyScene.lagoon, NativeItalyScene.square, NativeItalyScene.quay],
