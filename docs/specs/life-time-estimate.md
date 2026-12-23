@@ -64,7 +64,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. A country with no scene of its own SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. Georgia, Russia, the United States and Germany SHALL each have their own scene; each other country SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
 
 #### Scenario: Select a country
 
