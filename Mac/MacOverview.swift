@@ -269,7 +269,7 @@ extension MacOverview {
             if !hidden, let percent = goal.compactPercent {
                 ProgressView(value: min(100, percent.doubleApproximation), total: 100)
             }
-            LabeledContent("Remaining") {
+            LabeledContent("Left") {
                 LumenMoneyText(
                     money: goal.progress.value?.needed?.quantizedMoney?.money,
                     size: .row, estimated: goal.isEstimated)

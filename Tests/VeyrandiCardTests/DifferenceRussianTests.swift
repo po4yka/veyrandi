@@ -88,7 +88,7 @@ struct DifferenceRussianTests {
 
     @Test("Incomplete uses the genitive plural of the record count")
     func incomplete() throws {
-        for (count, phrase) in [(1, "1 операции"), (3, "3 операций"), (5, "5 операций")] {
+        for (count, phrase) in [(1, "1 записи"), (3, "3 записей"), (5, "5 записей")] {
             let totals = DifferenceTotals(
                 difference: try Fixture.eur("2031.78"), income: try Fixture.side("3410.00"), expense: nil,
                 missingRates: DifferenceTotals.MissingRates(side: .expense, recordCount: count, currencyCodes: ["GEL"])
@@ -104,17 +104,17 @@ struct DifferenceRussianTests {
             difference: try Fixture.eur("2031.78"), income: nil, expense: nil,
             missingRates: DifferenceTotals.MissingRates(side: .both, recordCount: 4, currencyCodes: ["GEL", "TRY"])
         )
-        #expect(try russian(several).text == "Доход и расход неполные: нет текущего курса для 4 операций в 2 валютах.")
+        #expect(try russian(several).text == "Доход и расход неполные: нет текущего курса для 4 записей в 2 валютах.")
     }
 
     @Test("States without a figure and hidden mode")
     func otherStates() throws {
         let empty = try russian(DifferenceTotals(difference: try Fixture.eur("0.00"), income: nil, expense: nil))
-        #expect(empty.text == "За \(empty.period) операций нет. Добавьте операцию или импортируйте выписку.")
-        #expect(empty.hero == .word("Нет операций"))
+        #expect(empty.text == "За \(empty.period) записей нет. Добавьте операцию или импортируйте выписку.")
+        #expect(empty.hero == .word("Нет записей"))
         #expect(empty.action?.title == "Добавить операцию")
         let error = DifferenceCardContent(summary: try Fixture.summary(.failed), locale: Fixture.russian)
-        #expect(error.text == "Не удалось загрузить операции. Сохранённые операции не изменились.")
+        #expect(error.text == "Не удалось загрузить записи. Сохранённые записи не изменились.")
         #expect(error.hero == .word("Недоступно"))
         #expect(error.action?.title == "Повторить")
         let hidden = try russian(Fixture.referenceTotals(), hidden: true)

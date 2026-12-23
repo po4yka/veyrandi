@@ -125,7 +125,7 @@ struct MacCashChart: View {
                         size: .row, estimated: day.incomeEstimated)
                 }
                 VStack(alignment: .trailing) {
-                    Text("Spending").foregroundStyle(.secondary)
+                    Text("Spent").foregroundStyle(.secondary)
                     LumenMoneyText(
                         money: day.complete ? day.netSpending.quantizedMoney?.money : nil,
                         size: .row, estimated: day.expenseEstimated)
@@ -150,7 +150,7 @@ struct MacCashSummary: View {
         figure("Difference", report.difference, estimated: report.incomeEstimated || report.spendingEstimated)
             .accessibilityIdentifier("flowDifference")
         figure("Income", report.income, estimated: report.incomeEstimated)
-        figure("Spending", report.spending, estimated: report.spendingEstimated)
+        figure("Spent", report.spending, estimated: report.spendingEstimated)
     }
 
     private func figure(_ title: LocalizedStringKey, _ amount: Money?, estimated: Bool) -> some View {

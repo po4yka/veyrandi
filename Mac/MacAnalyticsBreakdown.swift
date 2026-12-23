@@ -45,7 +45,7 @@ struct MacAnalyticsBreakdown: View {
                     GridRow {
                         Text("Period").gridColumnAlignment(.leading)
                         Text("Income")
-                        Text("Spending")
+                        Text("Spent")
                         Text("Difference")
                     }.foregroundStyle(.secondary)
                     ForEach(report.rows, id: \.period) { row in
@@ -121,10 +121,10 @@ struct MacAnalyticsBreakdown: View {
             ForEach(comparison.contributions.indices, id: \.self) { index in
                 let item = comparison.contributions[index]
                 Button {
-                    showRecords(item.events, name: item.name.map { Text(verbatim: $0) } ?? Text("Uncategorized"))
+                    showRecords(item.events, name: item.name.map { Text(verbatim: $0) } ?? Text("No category"))
                 } label: {
                     HStack {
-                        if let name = item.name { Text(verbatim: name) } else { Text("Uncategorized") }
+                        if let name = item.name { Text(verbatim: name) } else { Text("No category") }
                         Spacer()
                         money(item.change, item.estimates.change, signed: true)
                     }.contentShape(.rect)

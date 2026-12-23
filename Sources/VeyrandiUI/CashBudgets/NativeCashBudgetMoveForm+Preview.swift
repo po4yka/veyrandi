@@ -11,10 +11,12 @@
                 beforeAfter("To envelope", value.destinationBefore, value.destinationAfter)
                 if !hidden {
                     if let shortfall = value.newShortfall { money("New target shortfall", shortfall) }
-                    if value.breachesMinimumReserve { Text.shell("This move goes below the minimum reserve.") }
+                    if value.breachesMinimumReserve {
+                        Text.shell("This move leaves less than the “Keep at least” amount.")
+                    }
                     if value.backingShortage.isPositive {
                         money(
-                            "Funding shortage", value.backingShortage,
+                            "Not enough to set aside", value.backingShortage,
                             identifier: "native.budget.cash.move.shortage")
                     }
                 }

@@ -60,7 +60,7 @@ struct ShellCatalogTests {
             ("Save file", "Сохранить файл"),
             ("Retry original export", "Повторить исходный экспорт"),
             ("From date", "Начальная дата"),
-            ("Choose actual record", "Выбрать фактическую операцию"),
+            ("Choose actual record", "Выбрать фактическую запись"),
         ]
     )
     func nativeCommandsResolveInBothLanguages(english: String, russian: String) {

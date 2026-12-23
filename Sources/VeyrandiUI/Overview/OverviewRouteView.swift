@@ -177,7 +177,7 @@
             }
             if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
                 Section {
-                    Text.shell("Review the goal’s funding and currency rates.")
+                    Text.shell("Review the money set aside for the goal and the currency rates.")
                     NavigationLink(
                         value: ShellRoute.goal(
                             root: .overview, spaceID: ledger.spaceID.rawValue, goalID: goal.goalID.rawValue)

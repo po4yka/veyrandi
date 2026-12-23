@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "No category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No category"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без категории"
+          }
+        }
+      }
+    },
     "Open shopping list" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -164,7 +181,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%1$@»: осталось %2$@ · после покупки превышение на %3$@."
+            "value" : "«%1$@»: осталось %2$@ · после покупки перерасход %3$@."
           }
         }
       }
@@ -351,7 +368,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Товар"
+            "value" : "Покупка"
           }
         }
       }
@@ -385,7 +402,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бюджет «%1$@» превышен на %2$@."
+            "value" : "Перерасход бюджета «%1$@»: %2$@."
           }
         }
       }
@@ -475,19 +492,19 @@
         }
       }
     },
-    "Budget left" : {
+    "Left in budget" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budget left"
+            "value" : "Left in budget"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остаток бюджета"
+            "value" : "Осталось в бюджете"
           }
         }
       }
@@ -555,7 +572,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Траты по категории"
+            "value" : "Расходы по категории"
           }
         }
       }
@@ -708,7 +725,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Находит записи, счета, категории, бюджеты, цели, сервисы и платежи к оплате. Ничего не меняет."
+            "value" : "Находит записи, счета, категории, бюджеты, цели, сервисы и предстоящие платежи. Ничего не меняет."
           }
         }
       }
@@ -946,7 +963,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывает перевод в Veyrandi для проверки. Сохраняете вы."
+            "value" : "Открывает перевод в Veyrandi для проверки. Сохранить его нужно там."
           }
         }
       }
@@ -963,7 +980,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывает расход в Veyrandi для проверки. Сохраняете вы."
+            "value" : "Открывает расход в Veyrandi для проверки. Сохранить его нужно там."
           }
         }
       }
@@ -980,7 +997,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открывает доход в Veyrandi для проверки. Сохраняете вы."
+            "value" : "Открывает доход в Veyrandi для проверки. Сохранить его нужно там."
           }
         }
       }
@@ -1082,7 +1099,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце возвраты в категории %1$@ превысили расходы на %2$@."
+            "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
           }
         }
       }
@@ -1201,7 +1218,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщает остаток основного бюджета."
+            "value" : "Сообщает, сколько осталось в основном бюджете."
           }
         }
       }
@@ -1274,19 +1291,19 @@
         }
       }
     },
-    "Uncategorized" : {
+    "From date" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uncategorized"
+            "value" : "From date"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без категории"
+            "value" : "С даты"
           }
         }
       }
@@ -1424,7 +1441,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %2$@ ушло %1$@."
+            "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
           }
         }
       }
@@ -1441,7 +1458,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %@ ничего не потрачено."
+            "value" : "В этом месяце в категории «%@» расходов нет."
           }
         }
       }
@@ -1628,7 +1645,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сообщает, когда срок предстоящего платежа."
+            "value" : "Сообщает, когда наступает срок предстоящего платежа."
           }
         }
       }
@@ -1815,7 +1832,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Возвращает операции открытой книги за период в файле CSV."
+            "value" : "Возвращает записи открытой книги за период в файле CSV."
           }
         }
       }
@@ -1900,7 +1917,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспортировать операции"
+            "value" : "Экспортировать записи"
           }
         }
       }
@@ -1917,7 +1934,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот токен не может добавлять операции."
+            "value" : "Этот токен не может добавлять записи."
           }
         }
       }
@@ -2036,7 +2053,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Прочитать операции по токену"
+            "value" : "Прочитать записи по токену"
           }
         }
       }
@@ -2085,25 +2102,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld операция"
+                  "value" : "%lld запись"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld операции"
+                  "value" : "%lld записи"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld операций"
+                  "value" : "%lld записей"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld операции"
+                  "value" : "%lld записи"
                 }
               }
             }
@@ -2157,7 +2174,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Возвращает операции открытой книги за период в формате JSON. Нужен токен с правом чтения."
+            "value" : "Возвращает записи открытой книги за период в формате JSON. Нужен токен с правом чтения."
           }
         }
       }

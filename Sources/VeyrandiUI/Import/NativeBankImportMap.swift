@@ -138,7 +138,7 @@
                     Text.shell("Date format")
                 }
                 Picker(selection: $session.settings.decimalSeparator) {
-                    Text.shell("Full stop: 1.50").tag(".")
+                    Text.shell("Period: 1.50").tag(".")
                     Text.shell("Comma: 1,50").tag(",")
                 } label: {
                     Text.shell("Decimal separator")

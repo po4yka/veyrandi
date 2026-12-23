@@ -173,11 +173,11 @@ private struct MacChallengeProgress: View {
             captures: captures, today: today)
         Section("Progress") {
             switch status {
-            case .over(let spent, _): LabeledContent("Over limit · Spent") { MacMoneyText(money: spent) }
-            case .onTrack(let left): LabeledContent("Remaining") { MacMoneyText(money: left) }
+            case .over(let spent, _): LabeledContent("Over · Spent") { MacMoneyText(money: spent) }
+            case .onTrack(let left): LabeledContent("Left") { MacMoneyText(money: left) }
             case .unknown(let count, let left):
                 LabeledContent("Pending drafts", value: count.formatted())
-                LabeledContent("Remaining before drafts") { MacMoneyText(money: left) }
+                LabeledContent("Left before drafts") { MacMoneyText(money: left) }
             case .unavailable, nil: Text("Report unavailable")
             }
             DisclosureGroup("Days") {

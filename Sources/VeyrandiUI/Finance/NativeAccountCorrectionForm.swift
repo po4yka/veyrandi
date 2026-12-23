@@ -131,7 +131,7 @@
                         .accessibilityIdentifier("native.accountCorrection.expiry")
                 }
                 if source.account.type != .credit && source.account.type != .investment {
-                    Toggle(isOn: $funding) { Text.shell("Use for plan funding") }
+                    Toggle(isOn: $funding) { Text.shell("Set aside for plans from this account") }
                         .accessibilityIdentifier("native.accountCorrection.funding")
                 }
             }
@@ -143,7 +143,7 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the account fields and current source. Your entries remain available.")
+                        : "Check the account fields and the current data. Your entries remain available.")
                 if command != nil, failure != .unknownOutcome {
                     Button {
                         Task { await reviewSource() }

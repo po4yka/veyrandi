@@ -89,7 +89,7 @@
                         Text.shell(LocalizedStringKey($0.rawValue)).tag($0)
                     }
                 } label: {
-                    Text.shell("Repeat every")
+                    Text.shell("Repeat")
                 }
                 .accessibilityIdentifier("native.subscription.cycle")
                 scheduleDays
@@ -122,7 +122,7 @@
                     LabeledContent {
                         Text(fields.interval, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Interval")
+                        Text.shell("Repeat every")
                     }
                 }
                 .accessibilityIdentifier("native.subscription.interval")
@@ -206,7 +206,7 @@
                     Text.shell("Trial").tag(Optional(ServiceIntervalKind.trial))
                     Text.shell("Prepaid").tag(Optional(ServiceIntervalKind.prepaid))
                     Text.shell("Active").tag(Optional(ServiceIntervalKind.active))
-                    Text.shell("Grace").tag(Optional(ServiceIntervalKind.grace))
+                    Text.shell("Grace period").tag(Optional(ServiceIntervalKind.grace))
                 } label: {
                     Text.shell("Free or prepaid time")
                 }

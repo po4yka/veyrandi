@@ -2306,7 +2306,7 @@ Goal and Goal cash-assignment input SHALL provide one native Done action while a
 - **AND** an arrangement failure fails the method without claiming focused-input or rotation acceptance
 
 #### Scenario: Largest text and retained focus across rotation
-- **WHEN** the largest English interface has raw Target amount 300 or Assignment amount 100 focused and rotates between portrait and landscape on phone or iPad
+- **WHEN** the largest English interface has raw Target amount 300 or Amount to set aside 100 focused and rotates between portrait and landscape on phone or iPad
 - **THEN** the same focused field, complete caption and raw value remain inside the actual clear viewport without a second field tap
 - **AND** unique Done and Save each have complete 44-by44-point targets, fully within the navigation bar or clear viewport and separate from the field, caption, Cancel, Pause and actual keyboard/assistant
 - **AND** one ordinary Done tap removes Done and the keyboard, retains the exact raw input and does not save
@@ -2331,7 +2331,7 @@ Goal and Goal cash-assignment input SHALL provide one native Done action while a
 
 #### Scenario: Complete Goal action labels fit their own native targets
 
-- **WHEN** the largest English Target amount300 or Assignment amount100 is observed in portrait or landscape
+- **WHEN** the largest English Target amount300 or Amount to set aside 100 is observed in portrait or landscape
 - **THEN** both exact unique Done and Save target screenshots are retained before any recognizer call, in addition to the original full native window and AX
 - **AND** the unchanged native exact-text recognizer must find each complete unchanged label inside its own original target pixels, without hints, custom words or altered pixels
 - **AND** clipped or overflowing text fails even if AX labels, frames, hittability and44-point target geometry pass
@@ -2380,7 +2380,7 @@ Goal and Goal cash-assignment input SHALL provide one native Done action while a
 - **AND** actual travel, its nonnegative direction check, all original validity/visibility/ownership predicates, the half-viewport clamp and four-drag bound remain unchanged
 
 #### Scenario: Arrange the complete largest amount before its original focus
-- **WHEN** the largest Goal funding journey prepares Target amount or Assignment amount after the original currency or source selection
+- **WHEN** the largest Goal funding journey prepares Target amount or Amount to set aside after the original currency or source selection
 - **THEN** each arrangement observation uses one fresh public typed snapshot to bind unique current same-window Form, exact editor bar, exact-prefix footer, amount and its own cell caption
 - **AND** all observed frames are finite, and the complete amount and caption must fit the actual Form/window intersection below the bar and above the footer and any present keyboard or input assistant
 - **AND** the original field remains enabled and hittable, with its live input frame equivalent to the current snapshot only under the existing mutual ShellFrameContainment policy before readiness
@@ -2392,7 +2392,7 @@ Goal and Goal cash-assignment input SHALL provide one native Done action while a
 - **AND** the complete vertical pan segment stays inside the actual Form and clear viewport and outside every current realized cell; finite nonempty cells, a strict interior X and the unchanged vertical endpoints are required before any gesture
 - **AND** missing or invalid cells, no clear leading strip or a segment that touches a realized cell fail without a gesture; current cells, lane bounds, endpoints and segment checks are retained without a guessed inset, epsilon or a claim about the prior event receiver
 - **AND** missing targets grant no readiness; only the exact Assignment Form with zero amount, own-cell and own-caption counts may use one discovery drag within the same eight-gesture total
-- **AND** that discovery requires one complete Currency-owned cell and one complete unique Funding source caption in the exact source Button's own cell within the same current Form; both anchors fit the clear viewport, and the finite globally unique source Button retains exact identity, cell ownership and preceding order, intersects that viewport and may extend only below it
+- **AND** that discovery requires one complete Currency-owned cell and one complete unique Money source caption in the exact source Button's own cell within the same current Form; both anchors fit the clear viewport, and the finite globally unique source Button retains exact identity, cell ownership and preceding order, intersects that viewport and may extend only below it
 - **AND** the source-defined following amount row, positive unchanged application PID and unchanged same-window hosts remain required; partial source Button visibility permits only this discovery scroll and grants no activation or amount readiness
 - **AND** discovery moves upward by at most half the actual clear viewport with both endpoints inside it; after that single discovery, only the realized amount/own-caption union pan is permitted
 - **AND** missing, partial, ambiguous or disordered anchors, changed PID/hosts, invalid drag endpoints or zero travel fail without success, and no retap, forced focus, dismissal, deadline extension or changed financial assertion occurs before the original single amount tap and typing
@@ -2400,7 +2400,7 @@ Goal and Goal cash-assignment input SHALL provide one native Done action while a
 
 #### Scenario: Prepare the exact Assignment source before its original activation
 - **WHEN** the original funding journey reaches the source Picker before its single source and pool-option taps
-- **THEN** one current snapshot binds the exact unique source Button, its own Cell, complete Funding source caption and original Choose funding source value to one Assignment Form, native bar, footer and owning window
+- **THEN** one current snapshot binds the exact unique source Button, its own Cell, complete Money source caption and original Choose funding source value to one Assignment Form, native bar, footer and owning window
 - **AND** finite whole Button/caption/value bounds must fit the clear viewport above the footer, with an enabled/hittable Button of at least44 points in each dimension and an equivalent current live frame before the original single tap
 - **AND** the native source Picker declares a minimum44-point height and rectangular hit content on the actionable control; acceptance measures the exact Button bounds, and a taller surrounding Cell does not satisfy that Button criterion
 - **AND** only a realized but clipped source may use one measured union-to-center pan through the existing clear leading Form lane; a still-clipped, disabled, ambiguous or invalid source fails without another pan or tap
@@ -2603,7 +2603,7 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 
 #### Scenario: Complete Budget text coverage clear of native chrome
 - **WHEN** the accepted Budget detail is checked in light appearance
-- **THEN** the expected period inventory is derived from the independently captured pre-Save creation dates and original monthly schedule, and a bounded native List traversal measures every accepted terms label and value, every original period header, and each period's Spending, Outgoing carry and Remaining label and exact amount
+- **THEN** the expected period inventory is derived from the independently captured pre-Save creation dates and original monthly schedule, and a bounded native List traversal measures every accepted terms label and value, every original period header, and each period's Spending, Carried to the next period and Left label and exact amount
 - **AND** each complete text leaf is inside the actual unobscured native content viewport, retains its exact accessible text and complete rendered OCR phrase, and meets 4.5:1 on its own actual glyph pixels
 - **AND** every expected row is measured and the actual nonempty native List bottom is reached and stable after a further content drag
 - **AND** every visible fact has unique period context from an actual preceding header, or from its exact ordered suffix before the next actually observed header when iOS virtualizes the preceding header; the complete current inventory, labels, values and order are validated before measurement
@@ -2688,7 +2688,7 @@ The native Budget anchor and horizon DatePickers SHALL expose their localized pu
 #### Scenario: Read the selected Budget dates before Save
 
 - **WHEN** the person opens the native Budget editor in English or Russian
-- **THEN** Anchor date and Horizon end have localized accessible labels and complete selected-date values
+- **THEN** Start date and Repeat until have localized accessible labels and complete selected-date values
 - **AND** the pre-Save fixture reads the actual selected days without inferring them from the detail or current clock
 
 #### Scenario: Complete rendered Budget date intervals

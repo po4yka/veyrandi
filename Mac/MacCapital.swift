@@ -244,7 +244,7 @@ private struct MacAccountReconciliation: View {
                     LabeledContent("Adjustment") { LumenMoneyText(money: review.result.difference, size: .row) }
                 }
                 if review.source.basis != ledger.read?.basis { Text("The book changed. Check the preview again.") }
-                Button("Change review") {
+                Button("Edit details") {
                     self.review = nil; failed = false
                 }
                 Button("Save reconciliation") { save(review) }

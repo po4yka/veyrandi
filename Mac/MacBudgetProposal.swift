@@ -14,7 +14,7 @@ struct MacBudgetProposal: View {
     var body: some View {
         let rows = NativeCashBudgetProposalPreparation.previewIfAvailable(input, read: read)
         Group {
-            Text("Distribute available cash").font(Font.allo(.body, weight: .medium))
+            Text("Distribute available money").font(Font.allo(.body, weight: .medium))
             ForEach(input.lines) { line in
                 Toggle(isOn: selection(line.id)) { Text(verbatim: line.source.plan.budget.definition.name) }
                 LabeledContent("Requested") { LumenMoneyText(money: line.requested, size: .row) }
@@ -25,7 +25,7 @@ struct MacBudgetProposal: View {
                     }
                 }
             }
-            Toggle("Allow partial funding", isOn: $input.allowPartial)
+            Toggle("Allow setting aside part of the amount", isOn: $input.allowPartial)
         }.disabled(review != nil)
         if failed || rows == nil { Text("The book changed. Reopen the editor.") }
         if let review {

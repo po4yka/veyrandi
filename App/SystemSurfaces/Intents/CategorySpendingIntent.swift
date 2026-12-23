@@ -16,7 +16,7 @@ struct CategorySpendingEntity: AppEntity {
 
     var displayRepresentation: DisplayRepresentation {
         guard let name else {
-            return DisplayRepresentation(title: LocalizedStringResource("Uncategorized", table: "AppIntents"))
+            return DisplayRepresentation(title: LocalizedStringResource("No category", table: "AppIntents"))
         }
         return DisplayRepresentation(title: "\(name)")
     }
@@ -66,7 +66,7 @@ struct CategorySpendingIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
         let categoryID = category.id == CategorySpendingEntity.uncategorized ? nil : UUID(uuidString: category.id)
-        let name = category.name ?? String(localized: LocalizedStringResource("Uncategorized", table: "AppIntents"))
+        let name = category.name ?? String(localized: LocalizedStringResource("No category", table: "AppIntents"))
         let kind = SystemSurfaceSnippetView.Kind.categorySpending(categoryID: categoryID, name: name)
         let snapshot = SystemSurfaceIntentAnswer.current(SystemSurfaceIntentAnswer.snapshot, for: kind)
         return .result(
@@ -81,7 +81,7 @@ struct CategorySpendingIntent: AppIntent {
         case .open(let value, let read): (content, snapshot) = (value, read)
         }
         if snapshot.amountsHidden { return SystemSurfaceIntentAnswer.hidden }
-        let name = category.name ?? String(localized: LocalizedStringResource("Uncategorized", table: "AppIntents"))
+        let name = category.name ?? String(localized: LocalizedStringResource("No category", table: "AppIntents"))
         guard let row = content.cashFlow?.categories.first(where: category.matches) else {
             return IntentDialog(
                 LocalizedStringResource("You spent nothing on \(name) this month.", table: "AppIntents"))

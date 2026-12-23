@@ -125,7 +125,8 @@ final class NativeLongevityTests: XCTestCase {
         openLongevity(in: app)
         let count = element("native.longevity.count", in: app)
         XCTAssertTrue(count.waitForExistence(timeout: shellTimeout))
-        let pattern = #"^примерно [0-9]{1,2}.[0-9]{3} (день|дня|дней)\. Диапазон от [0-9]+ до [0-9]+ лет, расчёт .+$"#
+        let pattern =
+            #"^примерно [0-9]{1,2}.[0-9]{3} (день|дня|дней)\. Диапазон от [0-9]+ до [0-9]+ (года|лет), расчёт .+$"#
         XCTAssertNotNil(count.label.range(of: pattern, options: .regularExpression), count.label)
         XCTAssertTrue(element("native.longevity.group", in: app).label.contains("Германия"))
         attach("Life-time estimate in Russian", app: app)

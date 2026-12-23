@@ -191,40 +191,40 @@
                     Button {
                         sheet = .funding
                     } label: {
-                        Text.shell("Assign money")
+                        Text.shell("Set aside money")
                     }
                     .accessibilityIdentifier("native.plan.funding").nativeWriteControl()
                     recordActions(figures)
                 }
             } footer: {
-                Text.shell("Assigning money moves nothing. Expected income and credit are not counted.")
+                Text.shell("Setting money aside moves nothing. Expected income and credit are not counted.")
             }
         }
 
         @ViewBuilder private func fundingFigures(_ figures: NativePlanFigures) -> some View {
             if let assigned = figures.assigned {
-                NativePlanFigureRow(title: "Assigned", value: assigned, id: "assigned", today: today)
+                NativePlanFigureRow(title: "Money set aside", value: assigned, id: "assigned", today: today)
             } else {
                 LabeledContent {
                     Text.shell("Unavailable")
                 } label: {
-                    Text.shell("Assigned")
+                    Text.shell("Money set aside")
                 }
             }
             if let shortage = figures.shortage, !shortage.amount.isZero {
                 NativePlanFigureRow(title: "Shortage", value: shortage, id: "shortage", today: today)
             }
             if let exposure = figures.exposure, !exposure.amount.isZero {
-                NativePlanFigureRow(title: "Refundable exposure", value: exposure, id: "exposure", today: today)
+                NativePlanFigureRow(title: "Deposits not yet returned", value: exposure, id: "exposure", today: today)
             } else if figures.exposure == nil {
                 LabeledContent {
                     Text.shell("Unavailable")
                 } label: {
-                    Text.shell("Refundable exposure")
+                    Text.shell("Deposits not yet returned")
                 }
             }
             if let extra = figures.extra, !extra.amount.isZero {
-                NativePlanFigureRow(title: "Held above the need", value: extra, id: "extra", today: today)
+                NativePlanFigureRow(title: "Set aside above the need", value: extra, id: "extra", today: today)
             }
         }
 

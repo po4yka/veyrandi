@@ -37,7 +37,7 @@ struct NativeBudgetChartStringsTests {
     @Test("The titles and the stepper labels resolve in both languages")
     func titlesAndStepperLabelsResolve() {
         #expect(english("Cumulative spending") == "Cumulative spending")
-        #expect(russian("Cumulative spending") == "Накопленные расходы")
+        #expect(russian("Cumulative spending") == "Расходы нарастающим итогом")
         #expect(english("Previous period") == "Previous period")
         #expect(russian("Previous period") == "Предыдущий период")
         #expect(english("Next period") == "Next period")

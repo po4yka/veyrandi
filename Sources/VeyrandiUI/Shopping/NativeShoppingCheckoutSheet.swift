@@ -220,7 +220,7 @@
         static func message(_ failure: NativeShoppingCheckoutFlow.InputError) -> String.LocalizationValue {
             switch failure {
             case .alreadyRecorded: "This purchase is already recorded. Open its expense."
-            case .futureDate: "A receipt cannot be in the future."
+            case .futureDate: "The purchase date cannot be in the future."
             case .account: "Choose a cash account in this currency."
             case .amount: "Enter a valid amount."
             case .category: "Choose an expense category."

@@ -89,7 +89,7 @@
                     Text.shell("Against the last 12 months")
                 } footer: {
                     Text.shell(
-                        "Recorded payments are expenses of the tracked payees. They are not linked to a charge.")
+                        "Recorded payments are expenses paid to the tracked payees. They are not linked to a charge.")
                 }
             }
         }

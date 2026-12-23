@@ -52,7 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(isRelease ? "Release reserved cash" : "Use reserved cash"))
+                .navigationTitle(Text.shell(isRelease ? "Free up money set aside" : "Use money set aside"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
@@ -126,11 +126,11 @@
                     }
                     amountField
                     fundingSource
-                    money("Assigned", input.allocation.assignment.money)
+                    money("Money set aside", input.allocation.assignment.money)
                     useChoice
                     outstanding
                     periodTerms
-                    Text.shell(isRelease ? "Released funding" : "Consumed funding")
+                    Text.shell(isRelease ? "Money to free up" : "Money to use")
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }.disabled(busy || prepared != nil)
                 NativePlanningDraftFailure(recovery: recovery)
@@ -143,7 +143,7 @@
                 } label: {
                     Text.shell(
                         prepared == nil
-                            ? (isRelease ? "Release reserved cash" : "Match recorded spending")
+                            ? (isRelease ? "Free up money set aside" : "Match recorded spending")
                             : "Retry original save"
                     )
                     .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
@@ -179,7 +179,7 @@
             LabeledContent {
                 NativeFundingSourceLabel(source: input.allocation.assignment.source, book: ledger.book)
             } label: {
-                Text.shell("Funding source")
+                Text.shell("Money source")
             }
         }
         @ViewBuilder var useChoice: some View {
@@ -198,7 +198,7 @@
                         return false
                     },
                     set: { input.choice = .released(confirmedProtectedRelease: $0) })
-            ) { Text.shell("Confirm release of protected funding") }
+            ) { Text.shell("Confirm freeing up protected money") }
             .accessibilityIdentifier("native.budget.cash.use.confirmProtected")
         }
         var actualPicker: some View {
@@ -220,11 +220,12 @@
         var outstanding: some View {
             let captured = evaluation
             return Group {
-                money("Outstanding", captured?.funding?.outstanding[input.allocation.id])
+                money("Left", captured?.funding?.outstanding[input.allocation.id])
                 money(
-                    "Total funding shortage", captured?.funding?.shortage, identifier: "native.budget.cash.use.shortage"
+                    "Not enough to set aside", captured?.funding?.shortage,
+                    identifier: "native.budget.cash.use.shortage"
                 )
-                Text.shell("Includes all cash reservations in this space.")
+                Text.shell("Includes all money set aside in this space.")
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }

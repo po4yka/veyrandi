@@ -162,14 +162,14 @@
                     Text.shell(
                         submission?.failure == .unknownOutcome
                             ? "The save outcome is unknown. Retry the original command or check its outcome."
-                            : "Check the subscription fields and current source. Your entries remain available."
+                            : "Check the subscription fields and the current data. Your entries remain available."
                     )
                 }
                 if submission?.pending != nil, submission?.canClose == true {
                     Button {
                         Task { if await submission?.reviewAgain() == true { operationID = UUID() } }
                     } label: {
-                        Text.shell("Change review")
+                        Text.shell("Edit details")
                     }
                 }
             }
@@ -206,7 +206,7 @@
                         Text.shell(
                             submission?.failure == .unknownOutcome
                                 ? "The save outcome is unknown. Retry the original command or check its outcome."
-                                : "Check the subscription fields and current source. Your entries remain available."
+                                : "Check the subscription fields and the current data. Your entries remain available."
                         ).font(Font.allo(.footnote))
                     }
                     Button {

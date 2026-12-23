@@ -39,7 +39,7 @@ struct VeyrandiShortcuts: AppShortcutsProvider {
                 "How much budget is left in \(.applicationName)",
                 "\(.applicationName) budget left",
             ],
-            shortTitle: LocalizedStringResource("Budget left", table: "AppIntents"), systemImageName: "chart.pie")
+            shortTitle: LocalizedStringResource("Left in budget", table: "AppIntents"), systemImageName: "chart.pie")
         AppShortcut(
             intent: CategorySpendingIntent(),
             phrases: [

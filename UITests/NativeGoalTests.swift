@@ -71,7 +71,8 @@ final class NativeGoalTests: XCTestCase {
             visible: "€300.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
-            "native.goal.funded", spoken: "Funded, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00", in: app)
+            "native.goal.funded", spoken: "Money set aside, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00",
+            in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         app.buttons["native.goal.edit"].tap()
         let corrected = app.textFields["native.goal.amount"]
@@ -100,7 +101,8 @@ final class NativeGoalTests: XCTestCase {
             visible: "€400.00", in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.target").count, 1)
         try assertNativeGoalReadout(
-            "native.goal.funded", spoken: "Funded, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00", in: app)
+            "native.goal.funded", spoken: "Money set aside, 0.00 euros", spokenValue: "0.00 euros", visible: "€0.00",
+            in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native retained goal target and Core progress EN"

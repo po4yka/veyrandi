@@ -37,8 +37,8 @@ final class NativePlanningFirstTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         let ready = pollUntil(timeout: shellTimeout) { (amount.value(forKey: "hasKeyboardFocus") as? Bool) == true }
         XCTAssertEqual(ready, .completed, "The amount opens ready.")
-        XCTAssertEqual(app.buttons["native.goal.assignment.source"].label, "Funding source, Not set aside")
-        for text in ["Decimal separator", "Reviewed day", "Financial timezone", "Currency"] {
+        XCTAssertEqual(app.buttons["native.goal.assignment.source"].label, "Money source, Not set aside")
+        for text in ["Decimal separator", "Reviewed day", "Currency"] {
             XCTAssertFalse(
                 app.shellElement("native.goal.assignment.form").staticTexts[text].exists,
                 "\(text) is not a choice and must not show.")

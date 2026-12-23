@@ -216,7 +216,7 @@
                 Button {
                     Task { await session.retryOriginalRetention() }
                 } label: {
-                    Text.shell("Retry retaining original file")
+                    Text.shell("Retry saving the original file")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.export.retryRetention")

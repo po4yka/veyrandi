@@ -257,7 +257,7 @@
             case .interest: "Interest"
             case .reconciliation: "Reconciliation"
             case .assetPrincipal: "Asset principal"
-            case .debtPrincipal: "Debt principal"
+            case .debtPrincipal: "Debt"
             case .depositExposure: "Deposit"
             case .depositReturn: "Deposit return"
             case .retainedDeposit: "Retained deposit"

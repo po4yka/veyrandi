@@ -17,7 +17,7 @@ public final class NativeBudgetUndoNotice {
             case .reviewChanged: "Review changed"
             case .couldNotSave: "Could not save"
             case .unknownOutcome: "The save outcome is unknown. Retry the original command or check its outcome."
-            case .reservedCash: "Release the reserved cash before you remove this budget."
+            case .reservedCash: "Free up the money set aside before you remove this budget."
             }
         }
     }

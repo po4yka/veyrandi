@@ -92,7 +92,7 @@
                     Text.shell(
                         failure == .unknownOutcome
                             ? "The save outcome is unknown. Retry the original command or check its outcome."
-                            : "Check the subscription fields and current source. Your entries remain available.")
+                            : "Check the subscription fields and the current data. Your entries remain available.")
                 }.accessibilityIdentifier("native.subscription.failure")
             }
         }
@@ -123,7 +123,7 @@
                         Button {
                             Task { if await submission?.reviewAgain() == true { operationID = UUID() } }
                         } label: {
-                            Text.shell("Change review")
+                            Text.shell("Edit details")
                         }
                     }
                 } footer: {

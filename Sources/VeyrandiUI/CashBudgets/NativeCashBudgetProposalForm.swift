@@ -44,7 +44,7 @@
                     if saved {
                         LumenForm {
                             Section {
-                                Text.shell("Funding assigned")
+                                Text.shell("Money is set aside")
                                     .accessibilityIdentifier("native.budget.cash.proposal.saved")
                             }
                             Section {
@@ -62,7 +62,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Fund envelopes"))
+                .navigationTitle(Text.shell("Set aside for envelopes"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
@@ -109,7 +109,7 @@
                 Button {
                     save()
                 } label: {
-                    Text.shell(prepared == nil ? "Assign proposed amounts" : "Retry original save")
+                    Text.shell(prepared == nil ? "Set aside proposed amounts" : "Retry original save")
                         .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
@@ -123,14 +123,14 @@
             Section {
                 money("Not set aside", run?.unassigned, identifier: "native.budget.cash.proposal.pool")
                 if !hidden, let shortage = run?.shortage, shortage.isPositive {
-                    money("Funding shortage", shortage, identifier: "native.budget.cash.proposal.shortage")
+                    money("Not enough to set aside", shortage, identifier: "native.budget.cash.proposal.shortage")
                 }
-                Toggle(isOn: $input.allowPartial) { Text.shell("Allow partial funding") }
+                Toggle(isOn: $input.allowPartial) { Text.shell("Allow setting aside part of the amount") }
                     .accessibilityIdentifier("native.budget.cash.proposal.partial")
             }
             .disabled(busy || prepared != nil)
             Section {
-                if input.lines.isEmpty { Text.shell("No envelope needs funding") }
+                if input.lines.isEmpty { Text.shell("No envelope needs money set aside") }
                 ForEach(input.lines) { line in
                     Toggle(isOn: selection(line)) {
                         VStack(alignment: .leading) {
@@ -177,7 +177,8 @@
                 Text.shell(
                     failure == .unknownOutcome
                         ? "The save outcome is unknown. Retry the original command or check its outcome."
-                        : "Check the funding use and current backing. Your entries remain available.")
+                        : "Check the amount to set aside and the money available. Your entries remain available."
+                )
                 if failure != .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }

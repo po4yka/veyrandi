@@ -144,9 +144,9 @@ The other states have one form each:
 
 | State | English | Russian |
 | --- | --- | --- |
-| Empty | No records for {P}. Add a transaction or import a statement. | За {P} операций нет. Добавьте операцию или импортируйте выписку. |
-| Future | {Month} has no records yet. Planned payments are on Planning. | {Месяц}: операций пока нет. Плановые платежи находятся в разделе «Планирование». |
-| Error | Records for {P} could not be loaded. Your saved records are unchanged. | За {P} не удалось загрузить операции. Сохранённые операции не изменились. |
+| Empty | No records for {P}. Add a transaction or import a statement. | За {P} записей нет. Добавьте операцию или импортируйте выписку. |
+| Future | {Month} has no records yet. Planned payments are on Planning. | {Месяц}: записей пока нет. Запланированные платежи находятся в разделе «Планирование». |
+| Error | Records for {P} could not be loaded. Your saved records are unchanged. | За {P} не удалось загрузить записи. Сохранённые записи не изменились. |
 | Hidden | Cash flow for {P}. Amounts are hidden. | Движение денег за {P}: суммы скрыты. |
 
 #### Scenario: Income and expense
@@ -185,7 +185,7 @@ The other states have one form each:
 
 - **WHEN** the income 3410.00 EUR is complete and 1, 3, and then 5 expense records in GEL have no rate
 - **THEN** the English text reads "You earned €3,410.00. The expense is incomplete: no current rate for 1 record in GEL." and uses "3 records in GEL" and "5 records in GEL"
-- **AND** the Russian text uses "для 1 операции в GEL", "для 3 операций в GEL", and "для 5 операций в GEL"
+- **AND** the Russian text uses "для 1 записи в GEL", "для 3 записей в GEL", and "для 5 записей в GEL"
 
 #### Scenario: Several currencies without a rate
 
@@ -212,7 +212,7 @@ A summary text SHALL contain at most one entity chip. When the Overview lead off
 
 - **WHEN** Uncategorized has the largest expense, 752.50 EUR
 - **THEN** the chip shows the Uncategorized glyph on a neutral bead in the closed neutral capsule
-- **AND** the menu contains Open Uncategorized
+- **AND** the menu contains Open No category
 
 #### Scenario: Account chip
 

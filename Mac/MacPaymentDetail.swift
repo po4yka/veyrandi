@@ -41,7 +41,7 @@ struct MacPaymentDetail: View {
     var body: some View {
         LabeledContent("Status") { Text(occurrence.macLabel) }
         if occurrence.isOpen {
-            LabeledContent("Remaining") {
+            LabeledContent("Left") {
                 LumenMoneyText(
                     money: occurrence.remaining, size: .row, signed: occurrence.isIncome,
                     estimated: occurrence.isEstimate

@@ -88,7 +88,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.valueDescription.contains("90.00"))
         window.staticTexts["Capital"].firstMatch.click()
         XCTAssertTrue(repayment.waitForExistence(timeout: 6))
-        let reverse = window.buttons["Reverse settlement"]
+        let reverse = window.buttons["Reverse entry"]
         XCTAssertTrue(reverse.waitForExistence(timeout: 6))
         reverse.click()
         let reason = sheet.textFields["settlementReason"]

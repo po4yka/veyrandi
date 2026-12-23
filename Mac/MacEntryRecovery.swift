@@ -74,10 +74,10 @@ struct MacEntryRecovery: View {
             if !plan.budget.metadata.state.isActive { Text("Archived") }
             if let amount = plan.schedule.limit { MacMoneyText(money: amount) }
         case .reviewedFundingUse(let review):
-            if case .released = review.use.kind { Text("Release reserved cash") } else { Text("Use reserved cash") }
+            if case .released = review.use.kind { Text("Free up money set aside") } else { Text("Use money set aside") }
             MacMoneyText(money: review.use.money)
         case .reviewedFundingProposal(let review):
-            Text("Distribute available cash")
+            Text("Distribute available money")
             ForEach(review.allocations, id: \.id) { allocation in
                 if let target = ledger.read?.ledger.planning.targets.first(where: { $0.id == allocation.target.id }) {
                     Text(verbatim: target.name)
@@ -85,7 +85,7 @@ struct MacEntryRecovery: View {
                 MacMoneyText(money: allocation.assignment.money)
             }
         case .reviewedFundingMove(let review):
-            Text("Move reserved cash")
+            Text("Move money set aside")
             MacMoneyText(money: review.use.money)
         default: funding(item)
         }
@@ -101,11 +101,11 @@ struct MacEntryRecovery: View {
             if let target = ledger.read?.ledger.planning.targets.first(where: { $0.id == id }) {
                 Text(verbatim: target.name)
             }
-            Text("Reserve cash")
+            Text("Set aside money")
             MacFinancialDateText(day: review.cutoff)
             MacMoneyText(money: review.allocation.assignment.money)
         case .reviewedGoalRelease(let review):
-            Text("Release money")
+            Text("Free up money")
             MacFinancialDateText(day: review.cutoff)
             MacMoneyText(money: review.use.money)
             if let reason = review.use.reason { Text(verbatim: reason) }

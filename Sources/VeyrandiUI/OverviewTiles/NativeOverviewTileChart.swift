@@ -71,7 +71,7 @@
                 let percent = percents ? category.compactPercent : nil
                 return LumenTileRank(
                     id: index,
-                    name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized"),
+                    name: category.name ?? Localizer(locale: locale)(category.isOther ? "Other" : "No category"),
                     percent: OverviewPresentation.percentage(percent, locale: locale, compact: true),
                     share: percent.map { max(0, NativeChartValue.plotted($0)) },
                     color: OverviewColors.category(category))

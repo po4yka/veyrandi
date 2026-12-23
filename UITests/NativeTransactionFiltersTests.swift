@@ -37,7 +37,7 @@ final class NativeTransactionFiltersTests: XCTestCase {
         await setPrivacy(true, in: app)
         let hidden = "\(summary.label) \(summary.value as? String ?? "")"
         XCTAssertTrue(hidden.contains("2 records"), hidden)
-        for text in ["32.50", "Expense", "Income", "Difference"] {
+        for text in ["32.50", "Spent", "Income", "Difference"] {
             XCTAssertFalse(hidden.contains(text), "Hidden summary must not show \(text): \(hidden)")
         }
         reveal(header, in: app)

@@ -39,7 +39,7 @@ struct MacAnalyticsLead: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Cash flow").font(Font.allo(.body, weight: .medium))
-            Text("Spending").foregroundStyle(.secondary)
+            Text("Spent").foregroundStyle(.secondary)
             LumenMoneyText(
                 money: report.expense?.quantizedMoney?.money, currency: currency, estimated: report.estimate.expense
             )

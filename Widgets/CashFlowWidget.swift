@@ -83,7 +83,7 @@ struct CashFlowLines {
                         label: text("Income"), value: page.amount(flow.income) ?? text("Not available"),
                         isSensitive: page.isSensitive)
                     SurfaceFigurePair(
-                        label: text("Expense"), value: page.amount(flow.expense) ?? text("Not available"),
+                        label: text("Spent"), value: page.amount(flow.expense) ?? text("Not available"),
                         isSensitive: page.isSensitive)
                 }
             }
@@ -117,7 +117,7 @@ struct CashFlowLines {
                 SurfaceRow(
                     symbol: "circle.grid.2x2",
                     asset: category.icon ?? (category.categoryID == nil ? "circle-dashed" : "tag"),
-                    name: category.name ?? text("Uncategorized"), detail: nil,
+                    name: category.name ?? text("No category"), detail: nil,
                     amount: page.amount(category.amount), isSensitive: page.isSensitive)
             }
             if !otherCategories.isEmpty {
@@ -142,7 +142,7 @@ struct CashFlowLines {
         let difference = flow.difference.map { text.spoken($0, signed: true) } ?? unavailable
         if page.family == .systemLarge, let top = flow.categories.first {
             let value = top.amount.map { text.spoken($0) } ?? unavailable
-            let category = top.name ?? text("Uncategorized")
+            let category = top.name ?? text("No category")
             let head = text("\(name), \(page.space): difference \(difference) in \(period)")
             return text("\(head); the largest category is \(category), \(value)")
         }

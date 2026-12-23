@@ -321,20 +321,20 @@
         }
       }
     },
-    "%@, %@ remaining in %@, %@ left" : {
+    "No category" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ remaining in %3$@, %4$@ left"
+            "value" : "No category"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, остаток %2$@ за %3$@, осталось %4$@"
+            "value" : "Без категории"
           }
         }
       }
@@ -370,7 +370,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, осталось %3$@"
+            "value" : "%1$@, %2$@, %3$@ до конца периода"
           }
         }
       }
@@ -388,7 +388,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, осталось %3$@, суммы скрыты"
+            "value" : "%1$@, %2$@, %3$@ до конца периода, суммы скрыты"
           }
         }
       }
@@ -519,20 +519,20 @@
         }
       }
     },
-    "%@, %@: %@ remaining in %@, %@ left" : {
+    "Left" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ remaining in %4$@, %5$@ left"
+            "value" : "Left"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: остаток %3$@ за %4$@, осталось %5$@"
+            "value" : "Осталось"
           }
         }
       }
@@ -622,43 +622,43 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: перерасход %3$@ за %4$@, осталось %5$@"
+            "value" : "%1$@, %2$@: перерасход %3$@ за %4$@, %5$@ до конца периода"
           }
         }
       }
     },
-    "%@, Day %lld of %lld, %@" : {
+    "Over" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, Day %2$lld of %3$lld, %4$@"
+            "value" : "Over"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, день %2$lld из %3$lld, %4$@"
+            "value" : "Перерасход"
           }
         }
       }
     },
-    "%@, Remaining, %@, %@" : {
+    "What is left of the main budget." : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, Remaining, %2$@, %3$@"
+            "value" : "What is left of the main budget."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, остаток, %2$@, %3$@"
+            "value" : "Сколько осталось в основном бюджете."
           }
         }
       }
@@ -748,7 +748,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, перерасход %2$@ за %3$@, осталось %4$@"
+            "value" : "%1$@, перерасход %2$@ за %3$@, %4$@ до конца периода"
           }
         }
       }
@@ -946,7 +946,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld дн"
+            "value" : "%lld дн."
           }
         }
       }
@@ -1141,25 +1141,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld конверт сверх лимита"
+                  "value" : "%lld конверт с перерасходом"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld конверта сверх лимита"
+                  "value" : "%lld конверта с перерасходом"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld конвертов сверх лимита"
+                  "value" : "%lld конвертов с перерасходом"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld конверта сверх лимита"
+                  "value" : "%lld конверта с перерасходом"
                 }
               }
             }
@@ -1708,7 +1708,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрее равномерного темпа на %@"
+            "value" : "Выше ровного темпа на %@"
           }
         }
       }
@@ -1726,7 +1726,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрее плана"
+            "value" : "Выше темпа"
           }
         }
       }
@@ -1744,7 +1744,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Быстрее плана на %@"
+            "value" : "Выше темпа на %@"
           }
         }
       }
@@ -2433,20 +2433,20 @@
         }
       }
     },
-    "Over budget" : {
+    "%@, %@ left in %@, %@ to go" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over budget"
+            "value" : "%1$@, %2$@ left in %3$@, %4$@ to go"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Перерасход"
+            "value" : "%1$@, осталось %2$@ за %3$@, %4$@ до конца периода"
           }
         }
       }
@@ -2554,7 +2554,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце возвраты в категории %1$@ превысили расходы на %2$@"
+            "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@"
           }
         }
       }
@@ -2572,7 +2572,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце возвраты в категории %1$@ превысили расходы на %2$@."
+            "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
           }
         }
       }
@@ -2613,20 +2613,20 @@
         }
       }
     },
-    "Remaining" : {
+    "%@, %@: %@ left in %@, %@ to go" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remaining"
+            "value" : "%1$@, %2$@: %3$@ left in %4$@, %5$@ to go"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остаток"
+            "value" : "%1$@, %2$@: осталось %3$@ за %4$@, %5$@ до конца периода"
           }
         }
       }
@@ -2793,20 +2793,20 @@
         }
       }
     },
-    "Uncategorized" : {
+    "%@, Left, %@, %@" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uncategorized"
+            "value" : "%1$@, Left, %2$@, %3$@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Без категории"
+            "value" : "%1$@, осталось, %2$@, %3$@"
           }
         }
       }
@@ -2900,24 +2900,6 @@
         }
       }
     },
-    "What remains of the main budget." : {
-      "extractionState" : "manual",
-      "generatesSymbol" : false,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What remains of the main budget."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Остаток основного бюджета."
-          }
-        }
-      }
-    },
     "You spent %@ on %@ this month" : {
       "extractionState" : "manual",
       "generatesSymbol" : false,
@@ -2931,7 +2913,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %2$@ ушло %1$@"
+            "value" : "В этом месяце в категории «%2$@» потрачено %1$@"
           }
         }
       }
@@ -2949,7 +2931,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %2$@ ушло %1$@."
+            "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
           }
         }
       }
@@ -3003,7 +2985,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %@ расходов нет"
+            "value" : "В этом месяце в категории «%@» расходов нет"
           }
         }
       }
@@ -3021,7 +3003,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этом месяце на %@ расходов нет."
+            "value" : "В этом месяце в категории «%@» расходов нет."
           }
         }
       }
@@ -3057,7 +3039,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "быстрее равномерного темпа на %@"
+            "value" : "выше ровного темпа на %@"
           }
         }
       }
@@ -3342,25 +3324,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "расходы по неделям, доход в %lld неделю"
+                  "value" : "расходы по неделям, недель с доходом: %lld"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "расходы по неделям, доход в %lld недели"
+                  "value" : "расходы по неделям, недель с доходом: %lld"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "расходы по неделям, доход в %lld недель"
+                  "value" : "расходы по неделям, недель с доходом: %lld"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "расходы по неделям, доход в %lld недели"
+                  "value" : "расходы по неделям, недель с доходом: %lld"
                 }
               }
             }

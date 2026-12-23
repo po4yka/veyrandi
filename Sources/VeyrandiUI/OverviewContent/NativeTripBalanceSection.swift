@@ -173,7 +173,7 @@
                 Text(verbatim: "\(members[transfer.from]) → \(members[transfer.recipient])")
                 Spacer()
                 if hidden {
-                    Text.shell("Hidden")
+                    Text.shell("Amount hidden")
                 } else if let time = figures.text(
                     transfer.amount, on: ledger.financialDay(referenceDate), as: .cost, estimated: false)
                 {

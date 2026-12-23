@@ -243,7 +243,7 @@
 
         @ViewBuilder private func categoryRow(_ part: Part, index: Int) -> some View {
             let picker = Picker(selection: use(part.id)) {
-                Text.shell("Uncategorized").tag(Use.category(nil))
+                Text.shell("No category").tag(Use.category(nil))
                 ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
                     Text(verbatim: value.name).tag(Use.category(value.id))
                 }
@@ -311,7 +311,7 @@
             } else if let name = ledger.book?.catalog.categories.first(where: { $0.id == part.category })?.name {
                 Text(verbatim: name)
             } else {
-                Text.shell("Uncategorized")
+                Text.shell("No category")
             }
         }
 

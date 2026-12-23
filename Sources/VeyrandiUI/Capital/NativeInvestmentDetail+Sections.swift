@@ -101,14 +101,14 @@
                 Button {
                     openTrade(source, side: .buy)
                 } label: {
-                    Text.shell("Record buy")
+                    Text.shell("Record purchase")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.buy").nativeWriteControl()
                 Button {
                     openTrade(source, side: .sell)
                 } label: {
-                    Text.shell("Record sell")
+                    Text.shell("Record sale")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.sell").nativeWriteControl()

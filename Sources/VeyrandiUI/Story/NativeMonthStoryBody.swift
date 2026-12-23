@@ -185,7 +185,7 @@
                                 week.spending, estimated: spendingEstimated(week.spending),
                                 time: weekTimes?[week.firstDay])
                         } label: {
-                            Text.shell("Week with the most expense")
+                            Text.shell("Week you spent the most")
                         }
                         .padding(.vertical, 8)
                     }
@@ -268,7 +268,7 @@
             let kind: SummaryChip.Kind =
                 top.categoryID.map { .category($0, color: OverviewColors.category(top)) } ?? .uncategorized
             let chip = SummaryChip(
-                kind: kind, name: top.name ?? localizer("Uncategorized"), glyph: top.icon?.rawValue)
+                kind: kind, name: top.name ?? localizer("No category"), glyph: top.icon?.rawValue)
             return VStack(alignment: .leading, spacing: 12) {
                 SummarySentence(chip: chip, trailing: ":", size: .lead) { chipText in
                     let share = Text(verbatim: "\(percent)%").foregroundStyle(Color.primary)
@@ -279,7 +279,7 @@
                 }
                 NativeStoryShareStrip(categories: Array(categories.prefix(5)), locale: locale)
                 NativeStorySourceRow(
-                    title: Text(verbatim: top.name ?? localizer("Uncategorized")),
+                    title: Text(verbatim: top.name ?? localizer("No category")),
                     count: top.eventIDs.count, amount: top.amount, estimated: top.isEstimated,
                     time: inTime ? categoryTime(top) : nil)
             }

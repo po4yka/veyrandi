@@ -156,7 +156,7 @@
         let state: NativeDataDeliveryState
         var body: some View {
             switch state {
-            case .awaitingReview: Text.shell("Review the file before delivery.")
+            case .awaitingReview: Text.shell("Review the file before you share it.")
             case .ready: Text.shell("Ready to choose a local destination.")
             case .delivering: Text.shell("Waiting for file delivery.")
             case .completed:

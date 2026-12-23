@@ -39,7 +39,7 @@ struct NativeAskAIPresentationTests {
         #expect(NativeAskAISuggestionText.question(rose, hidden: true, say: english) == "Why did Groceries rise?")
         #expect(
             NativeAskAISuggestionText.question(rose, hidden: true, say: russian)
-                == "Почему расходы на Groceries выросли?")
+                == "Почему расходы в категории «Groceries» выросли?")
         #expect(
             NativeAskAISuggestionText.question(.spending, hidden: true, say: english)
                 == "What did I spend in this period?")
@@ -69,7 +69,7 @@ struct NativeAskAIPresentationTests {
                 == "Checked against 1 record · OpenAI")
         #expect(
             NativeAnalysisProvenanceText.line(records: 2, provider: nil, say: russian)
-                == "Проверено по 2 операциям · На этом устройстве")
+                == "Проверено по 2 записям · На этом устройстве")
     }
 
     @MainActor

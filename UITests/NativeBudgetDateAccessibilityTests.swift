@@ -13,7 +13,7 @@ final class NativeBudgetDateAccessibilityTests: XCTestCase {
     func testRussianBudgetDatesExposeLocalizedPurposeAndCompleteSelectedDate() async throws {
         try await assertDates(
             launching: ShellLaunch.russian, locale: Locale(identifier: "ru_RU"),
-            purposes: ["Начало периода", "Повторять до"])
+            purposes: ["Дата начала", "Повторять до"])
     }
 
     func testBudgetFromOverviewStartsWithTheMonth() async throws {
