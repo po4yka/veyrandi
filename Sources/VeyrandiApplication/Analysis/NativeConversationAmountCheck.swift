@@ -8,33 +8,6 @@ struct NativeConversationAmountCheck {
     private let limits: [Counted: Int]
     private let years: ClosedRange<Int>
 
-    private static let exactWords: Set<String> = [
-        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
-        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
-        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп",
-    ]
-    private static let wordParts = [
-        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар",
-    ]
-    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
-    private static let numberWords: Set<String> = [
-        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
-        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "dozen", "dozens",
-        "ноль", "нуль", "ноля", "нуля", "два", "две", "двух", "двум", "двумя", "три", "трёх", "трех", "трём", "трем",
-        "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
-        "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
-        "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
-        "полтора", "полторы", "полутора",
-    ]
-    private static let numberStarts = [
-        "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
-        "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
-        "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
-        "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
-        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
-    ]
     private enum Counted { case day, week, month, year, hour, record, category, account, subscription, budget, plan }
     private static let units: [String: (plural: String, kind: Counted)] = [
         "day": ("days", .day), "week": ("weeks", .week), "month": ("months", .month), "year": ("years", .year),
@@ -47,30 +20,9 @@ struct NativeConversationAmountCheck {
     private static let countedStarts: [(String, Counted)] = [
         ("недел", .week), ("месяц", .month), ("год", .year), ("лет", .year), ("час", .hour), ("дн", .day),
         ("день", .day), ("категори", .category), ("подписк", .subscription), ("бюджет", .budget), ("счёт", .account),
-        ("счет", .account),
-    ]
-    private static let yearWords: Set<String> = ["год", "года", "году", "годом", "годе", "year"]
-    private static let yearLeads: Set<String> = [
-        "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
-        "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
-        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
-    ]
-    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
-    private static let months: Set<String> = [
-        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
-        "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
-        "ноября", "декабря",
-    ]
-    private static let countedForms: Set<String> = [
-        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
-        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
-        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
-        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
-        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
-        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
-        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
-        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
-        "списаний", "списаниях", "раз", "раза",
+        ("счет", .account), ("tag", .day), ("woche", .week), ("monat", .month), ("jahr", .year), ("stunde", .hour),
+        ("kategorie", .category), ("konto", .account), ("konten", .account), ("abo", .subscription),
+        ("pläne", .plan),
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
@@ -174,6 +126,11 @@ struct NativeConversationAmountCheck {
             let digits = rest[start...].prefix(while: \.isNumber)
             var tail = rest[digits.endIndex...]
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
+            if tail.first == "." {
+                let next = tail.dropFirst().drop(while: { $0 == " " })
+                let word = next.prefix(while: \.isLetter).lowercased()
+                if Self.months.contains(word) || Self.germanMonths.contains(word) { tail = next }
+            }
             var unit = tail.prefix(while: \.isLetter).lowercased()
             let afterUnit = tail.dropFirst(unit.count)
             if rest[digits.endIndex...].first == "-", Self.numberEndings.contains(unit), afterUnit.first == " " {
@@ -196,7 +153,9 @@ struct NativeConversationAmountCheck {
                 before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
             )
             .lowercased()
-            let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
+            let day =
+                (1...31).contains(count)
+                && (Self.months.contains(unit) || Self.germanMonths.contains(unit) || Self.months.contains(previous))
             let counted = kind.map { count <= limits[$0, default: 0] } ?? false
             guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
                 return true
@@ -209,8 +168,75 @@ struct NativeConversationAmountCheck {
 }
 
 extension NativeConversationAmountCheck {
+    private static let exactWords: Set<String> = [
+        "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
+        "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
+        "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп", "franken", "rappen", "rubel", "mio", "mrd", "tsd",
+    ]
+    private static let wordParts = [
+        "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
+        "доллар", "hundert", "tausend", "milliard",
+        "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig", "dreissig",
+    ]
+    private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин", "pfund", "dutzend"]
+    private static let numberWords: Set<String> = [
+        "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+        "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty",
+        "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "dozen", "dozens",
+        "ноль", "нуль", "ноля", "нуля", "два", "две", "двух", "двум", "двумя", "три", "трёх", "трех", "трём", "трем",
+        "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
+        "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
+        "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
+        "полтора", "полторы", "полутора",
+        "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn",
+        "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "anderthalb",
+    ]
+    private static let numberStarts = [
+        "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
+        "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
+        "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
+        "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
+        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
+    ]
+    private static let yearWords: Set<String> = [
+        "год", "года", "году", "годом", "годе", "year", "jahr", "jahre", "jahres",
+    ]
+    private static let yearLeads: Set<String> = [
+        "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
+        "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
+        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
+        "im", "seit", "jahr", "januar", "februar", "märz", "mai", "juni", "juli", "oktober",
+        "dezember",
+    ]
+    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
+    private static let germanMonths: Set<String> = [
+        "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
+    ]
+    private static let months: Set<String> = [
+        "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
+        "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
+        "ноября", "декабря",
+    ]
+    private static let countedForms: Set<String> = [
+        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
+        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
+        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
+        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
+        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
+        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
+        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
+        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
+        "списаний", "списаниях", "раз", "раза",
+        "tag", "tage", "tagen", "woche", "wochen", "monat", "monate", "monaten", "jahr", "jahre", "jahren", "stunde",
+        "stunden", "eintrag", "einträge", "einträgen", "buchung", "buchungen", "transaktion", "transaktionen",
+        "zahlung", "zahlungen", "kauf", "käufe", "käufen", "kategorie", "kategorien", "konto", "konten", "abo", "abos",
+        "abonnement", "abonnements", "pläne", "plänen", "mal",
+    ]
+}
+
+extension NativeConversationAmountCheck {
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
-        guard unit == "of" || unit == "из" else { return false }
+        guard unit == "of" || unit == "из" || unit == "von" else { return false }
         let tail = rest.drop(while: { $0 == " " })
         let digits = tail.prefix(while: \.isNumber)
         guard let whole = Int(digits), count <= whole else { return false }

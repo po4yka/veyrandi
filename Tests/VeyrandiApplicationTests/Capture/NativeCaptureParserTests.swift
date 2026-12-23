@@ -20,6 +20,7 @@ struct NativeCaptureParserTests {
         ("rent 700 every month", NativeCaptureRepeat.monthly), ("rent 700/month", .monthly),
         ("аренда 700 каждый месяц", .monthly), ("gym 30 weekly", .weekly), ("уборка 30 еженедельно", .weekly),
         ("insurance 400 every year", .yearly), ("страховка 400 ежегодно", .yearly), ("rent 700 regularly", .unclear),
+        ("Miete 700 monatlich", .monthly), ("Putzen 30 jede Woche", .weekly), ("Versicherung 400 jährlich", .yearly),
     ])
     func repeatWordsBecomeARuleAndLeaveTheNameAndAmount(text: String, rule: NativeCaptureRepeat) throws {
         let item = try #require(NativeCaptureParser.parse(try input(text)).items.first)
@@ -203,6 +204,26 @@ struct NativeCaptureDocumentParserTests {
         #expect(item.currencyCode == "RUB")
         #expect(item.date == (try FinancialDate(year: 2026, month: 10, day: 12)))
         #expect(item.name == "Магазин у дома")
+    }
+
+    @Test func germanReceiptReadsCommaGroupsAndEuro() throws {
+        let text = "Bäckerei Müller\n12. März 2026\nKaffee 4,50\nSUMME 1.329,50 €"
+        let item = try #require(NativeCaptureParser.parse(try input(text, .receipt, locale: "de_DE")).items.first)
+        #expect(item.amount == (try decimal("1329.50")))
+        #expect(item.currencyCode == "EUR")
+        #expect(item.date == (try FinancialDate(year: 2026, month: 3, day: 12)))
+        #expect(item.name == "Bäckerei Müller")
+    }
+
+    @Test func germanSentencesReadDaysWordsAndIncome() throws {
+        let items = NativeCaptureParser.parse(
+            try input("Kaffee für 4,50 Euro gestern und Gehalt 2.000 Franken vorgestern", locale: "de_DE")
+        ).items
+        #expect(items.map(\.name) == ["Kaffee", "Gehalt"])
+        #expect(items.map(\.amount) == [try decimal("4.50"), try decimal("2000")])
+        #expect(items.map(\.currencyCode) == ["EUR", "CHF"])
+        #expect(items.map(\.date) == [try day(9, 23), try day(9, 22)])
+        #expect(items.map(\.kind) == [.expense, .income])
     }
 
     @Test func severalTotalsTakeTheLargestAndNeedADecision() throws {

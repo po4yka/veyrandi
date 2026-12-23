@@ -4,6 +4,12 @@
     "No category" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Kategorie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21,6 +27,12 @@
     "Open shopping list" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38,6 +50,12 @@
     "Opens your newest open shopping list." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet deine neueste offene Einkaufsliste."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54,6 +72,12 @@
     },
     "The message was too long. No amount was found in the part read. Nothing was saved." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht war zu lang. Im gelesenen Teil wurde kein Betrag gefunden. Nichts wurde gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +94,12 @@
     },
     "Only the start of the message was saved for review in Veyrandi. Not confirmed." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur der Anfang der Nachricht wurde zum Prüfen in Veyrandi gesichert. Nicht bestätigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +117,12 @@
     "%@ a day · Short by %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pro Tag · %2$@ fehlen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -104,6 +140,12 @@
     "%@ at %@ · %@ left in %@ · %@ a day · Not confirmed" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bei %2$@ · %3$@ übrig in %4$@ · %5$@ pro Tag · Nicht bestätigt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -121,6 +163,12 @@
     "%@ at %@ · %@ left in %@ · Not confirmed" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bei %2$@ · %3$@ übrig in %4$@ · Nicht bestätigt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -138,6 +186,12 @@
     "%@ → %@ a day." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ pro Tag."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +209,12 @@
     "%@: %@ left · %@ left after." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ übrig · danach %3$@ übrig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -172,6 +232,12 @@
     "%@: %@ left · Over by %@ after." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ übrig · danach %3$@ zu viel."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +255,12 @@
     "Amount not available. Nothing was saved." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betrag nicht verfügbar. Nichts wurde gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -206,6 +278,12 @@
     "Budget not available." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +301,12 @@
     "Budget not available: Choose a category." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget nicht verfügbar: Wähle eine Kategorie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -240,6 +324,12 @@
     "Budget not available: No %@ to %@ rate." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget nicht verfügbar: Kein Kurs von %1$@ zu %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +347,12 @@
     "Budget not available: No budget covers this category." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget nicht verfügbar: Kein Budget deckt diese Kategorie ab."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -274,6 +370,12 @@
     "Buy now or Skip in Veyrandi." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Veyrandi „Jetzt kaufen“ oder „Auslassen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -291,6 +393,12 @@
     "Buy now, Wait, or Skip in Veyrandi." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Veyrandi „Jetzt kaufen“, „Warten“ oder „Auslassen“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -308,6 +416,12 @@
     "Check a purchase" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauf prüfen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +439,12 @@
     "Enter the amount in %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib den Betrag in %@ ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -342,6 +462,12 @@
     "Opens a purchase check with the item and price. Nothing is saved until you decide." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Kaufprüfung mit Artikel und Preis. Nichts wird gesichert, bis du entscheidest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -359,6 +485,12 @@
     "Item" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -376,6 +508,12 @@
     "Price" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preis"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +531,12 @@
     "%@ is over by %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist um %2$@ überschritten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -410,6 +554,12 @@
     "%@ left in %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ übrig in %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,6 +577,12 @@
     "Account" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +600,12 @@
     "Accounts" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +623,12 @@
     "Amounts are hidden." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beträge sind ausgeblendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -478,6 +646,12 @@
     "Book" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +669,12 @@
     "Left in budget" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Budget übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -512,6 +692,12 @@
     "Budgets" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budgets"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +715,12 @@
     "Categories" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorien"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -546,6 +738,12 @@
     "Category" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +761,12 @@
     "Category spending" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben nach Kategorie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -580,6 +784,12 @@
     "Choose an available account." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein verfügbares Konto."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +807,12 @@
     "Choose an available category." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine verfügbare Kategorie."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -614,6 +830,12 @@
     "Date" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +853,12 @@
     "Due" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -648,6 +876,12 @@
     "Enter a valid amount." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib einen gültigen Betrag ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +899,12 @@
     "Finance item" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finanzelement"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -682,6 +922,12 @@
     "Finance item type" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art des Finanzelements"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +945,12 @@
     "Find finance items" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finanzelemente suchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -716,6 +968,12 @@
     "Finds records, accounts, categories, budgets, goals, services, or due items. It changes nothing." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Findet Buchungen, Konten, Kategorien, Budgets, Ziele, Dienste oder fällige Posten. Es wird nichts geändert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -733,6 +991,12 @@
     "Found %lld." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gefunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -750,6 +1014,12 @@
     "Found %lld. Total: %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gefunden. Summe: %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -767,6 +1037,12 @@
     "From" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -784,6 +1060,12 @@
     "Goals" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziele"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +1083,12 @@
     "Item type" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -818,6 +1106,12 @@
     "Limit" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +1129,12 @@
     "Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -852,6 +1152,12 @@
     "Note" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1175,12 @@
     "Nothing found." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts gefunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -886,6 +1198,12 @@
     "Nothing found in the newest records." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den neuesten Buchungen wurde nichts gefunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +1221,12 @@
     "Open this book in Veyrandi, then try again. The app lock closes this action." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne dieses Buch in Veyrandi und versuche es erneut. Die App-Sperre blockiert diese Aktion."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -920,6 +1244,12 @@
     "Open Veyrandi to see this." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Veyrandi, um das zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -937,6 +1267,12 @@
     "Open Veyrandi to unlock it." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Veyrandi, um es zu entsperren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -954,6 +1290,12 @@
     "Opens a transfer in Veyrandi for review. You save it there." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Umbuchung in Veyrandi zum Prüfen. Du sicherst sie dort."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -971,6 +1313,12 @@
     "Opens an expense in Veyrandi for review. You save it there." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Ausgabe in Veyrandi zum Prüfen. Du sicherst sie dort."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -988,6 +1336,12 @@
     "Opens income in Veyrandi for review. You save it there." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Einnahme in Veyrandi zum Prüfen. Du sicherst sie dort."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1359,12 @@
     "Record" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1022,6 +1382,12 @@
     "Record expense" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe erfassen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1039,6 +1405,12 @@
     "Record income" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einnahme erfassen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1056,6 +1428,12 @@
     "Record transfer" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbuchung erfassen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1073,6 +1451,12 @@
     "Records" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchungen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1090,6 +1474,12 @@
     "Refunds exceeded spending on %@ this month by %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ waren die Rückerstattungen diesen Monat um %2$@ höher als die Ausgaben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1107,6 +1497,12 @@
     "Review it in Veyrandi. Not saved yet." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe es in Veyrandi. Noch nicht gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1124,6 +1520,12 @@
     "Services" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienste"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1141,6 +1543,12 @@
     "Showing the first %lld. There are more." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ersten %lld werden angezeigt. Es gibt weitere."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1158,6 +1566,12 @@
     "Subscription count" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl der Abos"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1589,12 @@
     "Tells how many active subscriptions you have." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt dir, wie viele aktive Abos du hast."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1192,6 +1612,12 @@
     "Tells how much you spent on a category this month." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt dir, wie viel du diesen Monat für eine Kategorie ausgegeben hast."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1209,6 +1635,12 @@
     "Tells the amount left in your main budget." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt dir, wie viel in deinem Hauptbudget übrig ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1226,6 +1658,12 @@
     "Text" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +1681,12 @@
     "The total is incomplete. Open Veyrandi to see it." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Summe ist unvollständig. Öffne Veyrandi, um sie zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1260,6 +1704,12 @@
     "This record could not be prepared. Nothing was saved." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Buchung konnte nicht vorbereitet werden. Nichts wurde gesichert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1277,6 +1727,12 @@
     "To" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1294,6 +1750,12 @@
     "From date" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab Datum"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1311,6 +1773,12 @@
     "Use the currency of the account." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwende die Währung des Kontos."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1328,6 +1796,12 @@
     "What is the price?" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie hoch ist der Preis?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +1819,12 @@
     "Which category?" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Kategorie?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1362,6 +1842,24 @@
     "You have %lld active subscriptions." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du hast %lld aktives Abo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du hast %lld aktive Abos."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1415,6 +1913,12 @@
     "You have no budget yet." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Budget."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1432,6 +1936,12 @@
     "You spent %@ on %@ this month." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Monat %1$@ für %2$@ ausgegeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1449,6 +1959,12 @@
     "You spent nothing on %@ this month." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Monat nichts für %@ ausgegeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1466,6 +1982,12 @@
     "Record a Wallet payment" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallet-Zahlung erfassen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1483,6 +2005,12 @@
     "Saves a Wallet payment for review in Veyrandi. It is not confirmed until you review it." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert eine Wallet-Zahlung zum Prüfen in Veyrandi. Sie ist erst bestätigt, wenn du sie prüfst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1500,6 +2028,12 @@
     "Amount" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betrag"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1517,6 +2051,12 @@
     "Merchant" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Händler"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1534,6 +2074,12 @@
     "Card" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1551,6 +2097,12 @@
     "The payment could not be saved." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahlung konnte nicht gesichert werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1568,6 +2120,12 @@
     "Payment saved for review. Not confirmed." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlung zum Prüfen gesichert. Nicht bestätigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +2143,12 @@
     "%@ at %@ · Not confirmed" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bei %2$@ · Nicht bestätigt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1602,6 +2166,12 @@
     "Upcoming payment" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstehende Zahlung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1619,6 +2189,12 @@
     "Payment due date" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fälligkeit der Zahlung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1636,6 +2212,12 @@
     "Tells when an upcoming payment is due." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sagt dir, wann eine anstehende Zahlung fällig ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1653,6 +2235,12 @@
     "Payment" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zahlung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1670,6 +2258,12 @@
     "When is ${payment} due" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann ist ${payment} fällig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1687,6 +2281,12 @@
     "Nothing named %@ is due in the next 14 days." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den nächsten 14 Tagen ist nichts mit dem Namen %@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1704,6 +2304,12 @@
     "%@ of %@ is due on %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ über %2$@ ist am %3$@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2327,12 @@
     "%@ is due on %@." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist am %2$@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1738,6 +2350,12 @@
     "Record ${amount} from ${account} in ${book}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} von ${account} in ${book} buchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +2373,12 @@
     "Record ${amount} to ${account} in ${book}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} auf ${account} in ${book} buchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1772,6 +2396,12 @@
     "Move ${amount} from ${source} to ${destination} in ${book}" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${amount} in ${book} von ${source} auf ${destination} umbuchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1789,6 +2419,12 @@
     "Through" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1806,6 +2442,12 @@
     "Open Veyrandi, then try again." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Veyrandi und versuche es erneut."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2465,12 @@
     "Returns the records of the open book in a period as a CSV file." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt die Buchungen des offenen Buchs in einem Zeitraum als CSV-Datei zurück."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1840,6 +2488,12 @@
     "Add an expense with a token" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe mit Token hinzufügen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1857,6 +2511,12 @@
     "This token is for another book." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Token gilt für ein anderes Buch."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1874,6 +2534,12 @@
     "This token was revoked." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Token wurde widerrufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1891,6 +2557,12 @@
     "Export is unavailable for this book." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export ist für dieses Buch nicht verfügbar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1908,6 +2580,12 @@
     "Export records" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchungen exportieren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +2603,12 @@
     "This token cannot add records." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Token kann keine Buchungen hinzufügen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1942,6 +2626,12 @@
     "Reads a payment from the text of a bank message. You review and save it in Veyrandi." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest eine Zahlung aus dem Text einer Banknachricht. Du prüfst und sicherst sie in Veyrandi."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1959,6 +2649,12 @@
     "The message could not be saved." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht konnte nicht gesichert werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1976,6 +2672,12 @@
     "Opens an expense in Veyrandi for review. It needs a token with add rights." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Ausgabe in Veyrandi zum Prüfen. Ein Token mit dem Recht zum Hinzufügen ist nötig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1993,6 +2695,12 @@
     "This token is not valid." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Token ist ungültig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2010,6 +2718,12 @@
     "Message" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2741,12 @@
     "Capture a bank message" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banknachricht erfassen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2044,6 +2764,12 @@
     "Read records with a token" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchungen mit Token lesen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2061,6 +2787,12 @@
     "Token" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2078,6 +2810,24 @@
     "%lld records" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Buchung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Buchungen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2131,6 +2881,12 @@
     "This token has expired." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Token ist abgelaufen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2148,6 +2904,12 @@
     "Saved for review in Veyrandi. Not confirmed." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Prüfen in Veyrandi gesichert. Nicht bestätigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +2927,12 @@
     "Returns the records of the open book in a period as JSON. It needs a token with read rights." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt die Buchungen des offenen Buchs in einem Zeitraum als JSON zurück. Ein Token mit Leserecht ist nötig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2182,6 +2950,12 @@
     "Your check is ready in Veyrandi." : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Prüfung ist in Veyrandi bereit."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
