@@ -53,7 +53,7 @@
 
     extension LumenThreadPaint {
         fileprivate var out: Color {
-            ink.opacity(plain ? dim : NativeChartStyle.trackOpacity(dark ? .dark : .light))
+            ink.opacity(plain ? NativeChartStyle.dimOpacity : NativeChartStyle.trackOpacity(dark ? .dark : .light))
         }
     }
 
@@ -130,23 +130,34 @@
     }
 
     struct WorkSpoolGlyph: View {
-        let part: Double
-        var day = false
+        enum Unit {
+            case hour
+            case day
+        }
+
+        let unit: Unit
+        @ScaledMetric(relativeTo: .body) private var side: CGFloat = 18
 
         var body: some View {
             WorkSpoolPaint { paint in
-                ZStack {
-                    if day {
-                        Capsule().fill(paint.ink).frame(width: paint.weight(), height: 8)
-                    } else {
-                        Circle().stroke(paint.out, style: paint.style())
-                        Circle().trim(from: 0, to: min(max(part, 0.02), 1))
-                            .stroke(paint.tint, style: paint.style(lit: true))
-                            .rotationEffect(.degrees(-90))
+                Canvas { [unit, paint] context, size in
+                    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                    switch unit {
+                    case .hour:
+                        let turn = WorkSpool.Spiral(
+                            center: center, outer: size.width * 0.46, inner: -size.width * 1.14)
+                        context.stroke(
+                            WorkSpoolThread.path(turn.points(from: 0, to: 1)), with: .color(paint.tint),
+                            style: paint.style(lit: true))
+                    case .day:
+                        context.stroke(
+                            WorkSpoolThread.path(
+                                [-0.2, 0.2].map { CGPoint(x: center.x, y: center.y + size.height * $0) }),
+                            with: .color(paint.ink), style: paint.style())
                     }
                 }
             }
-            .frame(width: 18, height: 18)
+            .frame(width: side, height: side)
         }
     }
 #endif

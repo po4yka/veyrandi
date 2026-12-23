@@ -16,7 +16,7 @@
         let time: FigureTime
 
         func detail(_ locale: Locale) -> String {
-            let day = NativeFinancialDay.display(date)?.formatted(.dateTime.month().day().locale(locale))
+            let day = NativeFinancialDay.display(date)?.formatted(.dateTime.month().day().shown(in: locale))
             return [day, Localizer(locale: locale).money(money)].compactMap(\.self).joined(separator: " · ")
         }
 
@@ -65,7 +65,7 @@
             Button(action: select) {
                 LabeledContent {
                     Text(verbatim: cost.time.shown).monospacedDigit()
-                        .foregroundStyle(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
+                        .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
                 } label: {
                     Text(verbatim: cost.title)
                     Text(verbatim: detail)

@@ -43,7 +43,7 @@
                     Text.shell(title)
                 }
                 .keyboardType(.decimalPad).focused(focus, equals: field)
-                .font(Font.allo(.title3)).monospacedDigit()
+                .font(Font.allo(.body)).monospacedDigit()
                 .frame(minHeight: 44)
                 .accessibilityLabel(Text.shell(title))
                 .accessibilityIdentifier("native.timeRate." + field.rawValue)

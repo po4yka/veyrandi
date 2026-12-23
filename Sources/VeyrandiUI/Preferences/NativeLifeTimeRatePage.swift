@@ -60,7 +60,15 @@
         var body: some View {
             ScrollViewReader { proxy in
                 LumenForm {
-                    Section { lead.lumenRowID("native.timeRate.lead").lumenOpenRows() }
+                    Section {
+                        lead
+                            .onGeometryChange(for: CGFloat.self) {
+                                $0.size.height
+                            } action: { _ in
+                                if focus != nil { proxy.scrollTo("native.timeRate.fields", anchor: .bottom) }
+                            }
+                            .lumenRowID("native.timeRate.lead").lumenOpenRows()
+                    }
                     if hidden {
                         if purchases != nil { Section { rateRow(nil) } }
                     } else if let rate {
@@ -70,6 +78,7 @@
                             )
                             .lumenRowID("native.timeRate.fields")
                             rateRow(rate)
+                            dayRow(rate)
                         }
                         if let costs, !costs.isEmpty {
                             Section {
@@ -85,10 +94,9 @@
                                 Text.shell("Costs")
                             }
                         }
-                        unitSection(rate)
+                        Section { unitRow(rate) }
                     }
                 }
-                .onChange(of: exchange?.life) { if focus != nil { proxy.scrollTo("native.timeRate.fields") } }
             }
             .contentMargins(.top, 0, for: .scrollContent)
             .scrollDismissesKeyboard(.interactively)
@@ -155,7 +163,7 @@
             let row = LabeledContent {
                 if let hour { Text(verbatim: Localizer(locale: locale).money(hour)).monospacedDigit() }
             } label: {
-                label(rate == nil ? nil : WorkSpoolGlyph(part: 1), Text.shell("Hourly rate"))
+                label(rate == nil ? nil : WorkSpoolGlyph(unit: .hour), Text.shell("Hourly rate"))
             }
             if let purchases {
                 NavigationLink {
@@ -169,28 +177,28 @@
             }
         }
 
-        private func unitSection(_ rate: MoneyTimeRate) -> some View {
+        @ViewBuilder private func dayRow(_ rate: MoneyTimeRate) -> some View {
             let text = Localizer(locale: locale)
             let days = spool?.daysPerMark ?? 1
-            return Section {
-                if let money = rate.shownMoney(forHours: ExactRational(ExactDecimal(integer: Int64(days * 8)))) {
-                    LabeledContent {
-                        Text(verbatim: text.money(money)).monospacedDigit()
-                    } label: {
-                        label(WorkSpoolGlyph(part: 1, day: true), Text(verbatim: text("\(days) work days")))
-                    }
-                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perDay")
+            if let money = rate.shownMoney(forHours: ExactRational(ExactDecimal(integer: Int64(days * 8)))) {
+                LabeledContent {
+                    Text(verbatim: text.money(money)).monospacedDigit()
+                } label: {
+                    label(WorkSpoolGlyph(unit: .day), Text(verbatim: text("\(days) work days")))
                 }
-                if let minutes = NativeTimeExchange.minutesPerUnit(rate, locale: locale) {
-                    LabeledContent {
-                        Text(verbatim: minutes).monospacedDigit()
-                    } label: {
-                        label(
-                            WorkSpoolGlyph(part: 1 / max(OverviewChartGeometry.number(rate.perHour) ?? 1, 1e-6)),
-                            Text(verbatim: text("Minutes for \(text.money(Money(.one, currency: rate.currency)))")))
-                    }
-                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perUnit")
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perDay")
+            }
+        }
+
+        @ViewBuilder private func unitRow(_ rate: MoneyTimeRate) -> some View {
+            let text = Localizer(locale: locale)
+            if let minutes = NativeTimeExchange.minutesPerUnit(rate, locale: locale) {
+                LabeledContent {
+                    Text(verbatim: minutes).monospacedDigit()
+                } label: {
+                    Text(verbatim: text("Minutes for \(text.money(Money(.one, currency: rate.currency)))"))
                 }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perUnit")
             }
         }
 
@@ -226,19 +234,15 @@
 
     private struct NativeRateOffer: View {
         let open: (() -> Void)?
-        @Environment(\.nativePalette) private var palette
 
         var body: some View {
-            Text.shell(
-                "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax."
-            )
-            .multilineTextAlignment(.center).foregroundStyle(Lumen.secondaryInk)
+            Text.shell("Costs can show as the work time you gave for them.")
+                .multilineTextAlignment(.center).foregroundStyle(Lumen.secondaryInk)
             if let open {
                 Button(action: open) {
-                    Text.shell("Set an hourly rate").font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                    Text.shell("Set hourly rate")
                 }
-                .lumenPrimaryAction().controlSize(.large)
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.timeRate.basis")
             }
         }
