@@ -43,7 +43,7 @@
     }
 
     extension SummaryChip {
-        static func category(_ id: UUID?, in book: LedgerBook?, locale: Locale) -> SummaryChip? {
+        static func categoryTitle(_ id: UUID?, in book: LedgerBook?, locale: Locale) -> SummaryChip? {
             guard let id else {
                 return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
             }
@@ -68,7 +68,7 @@
 
         private var titleChip: SummaryChip? {
             guard let category, !category.isOther else { return nil }
-            return .category(category.categoryID, in: ledger.book, locale: locale)
+            return .categoryTitle(category.categoryID, in: ledger.book, locale: locale)
         }
         var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }

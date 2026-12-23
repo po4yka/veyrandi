@@ -202,7 +202,7 @@
         var body: some View {
             LumenList {
                 if !hidden,
-                    let chip = SummaryChip.category(category.categoryID?.rawValue, in: ledger.book, locale: locale)
+                    let chip = SummaryChip.categoryTitle(category.categoryID?.rawValue, in: ledger.book, locale: locale)
                 {
                     NativeTitleChip(chip: chip)
                 }
