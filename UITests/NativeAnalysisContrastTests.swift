@@ -22,11 +22,13 @@ final class NativeAnalysisContrastTests: XCTestCase {
         app.shellElement("shell.toolbar.askAI").tap()
         show(app.shellElement("native.analysis.scope"), in: app)
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
-        for identifier in [
-            "native.analysis.deviceOnly", "native.analysis.modelRuntime", "native.analysis.authorityCaption",
-        ] {
+        try assertContrast(app.shellElement("native.analysis.deviceOnly"), in: app)
+        openAnalysisDetails(app)
+        for identifier in ["native.analysis.modelRuntime", "native.analysis.authorityCaption"] {
+            show(app.shellElement(identifier), in: app)
             try assertContrast(app.shellElement(identifier), in: app)
         }
+        app.buttons["native.analysis.route.done"].tap()
         askNativeQuestion("How much is left?", in: app)
         let sentence = app.staticTexts.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn.sentence.")
