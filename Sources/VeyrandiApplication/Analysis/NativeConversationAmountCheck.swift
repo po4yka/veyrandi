@@ -128,7 +128,8 @@ struct NativeConversationAmountCheck {
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
             if tail.first == "." {
                 let next = tail.dropFirst().drop(while: { $0 == " " })
-                if Self.months.contains(next.prefix(while: \.isLetter).lowercased()) { tail = next }
+                let word = next.prefix(while: \.isLetter).lowercased()
+                if Self.months.contains(word) || Self.germanMonths.contains(word) { tail = next }
             }
             var unit = tail.prefix(while: \.isLetter).lowercased()
             let afterUnit = tail.dropFirst(unit.count)
@@ -152,7 +153,9 @@ struct NativeConversationAmountCheck {
                 before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
             )
             .lowercased()
-            let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
+            let day =
+                (1...31).contains(count)
+                && (Self.months.contains(unit) || Self.germanMonths.contains(unit) || Self.months.contains(previous))
             let counted = kind.map { count <= limits[$0, default: 0] } ?? false
             guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
                 return true
@@ -173,6 +176,7 @@ extension NativeConversationAmountCheck {
     private static let wordParts = [
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
         "доллар", "hundert", "tausend", "milliard",
+        "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig", "dreissig",
     ]
     private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин", "pfund", "dutzend"]
     private static let numberWords: Set<String> = [
@@ -193,7 +197,6 @@ extension NativeConversationAmountCheck {
         "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
         "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
         "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
-        "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig",
     ]
     private static let yearWords: Set<String> = [
         "год", "года", "году", "годом", "годе", "year", "jahr", "jahre", "jahres",
@@ -202,14 +205,17 @@ extension NativeConversationAmountCheck {
         "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
         "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
-        "im", "seit", "bis", "von", "jahr", "januar", "februar", "märz", "mai", "juni", "juli", "oktober",
+        "im", "seit", "jahr", "januar", "februar", "märz", "mai", "juni", "juli", "oktober",
         "dezember",
     ]
     private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
+    private static let germanMonths: Set<String> = [
+        "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
+    ]
     private static let months: Set<String> = [
         "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
         "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
-        "ноября", "декабря", "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
+        "ноября", "декабря",
     ]
     private static let countedForms: Set<String> = [
         "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",

@@ -154,6 +154,8 @@ struct NativeConversationTests {
         "There was a 2026 charge.",
         "Du hast etwa zwanzig ausgegeben.", "Es waren zweihundert Franken.", "Das sind 3 Mio.",
         "Ausgaben von 1500 im Januar.",
+        "Es waren fünfundzwanzig.", "Etwa dreissig.", "Ausgaben von 2026 für Miete.",
+        "Du hast im Januar 30 ausgegeben.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
