@@ -415,8 +415,9 @@
     },
     "ios-localization": {
       "files_sha256": {
-        "SKILL.md": "748bd6f92f4b2bf105556d244a8ceda608a5bfe765e25e7b87e6fa04c6c4b8de",
-        "references/catalog-format.md": "25f441201c37708d15a0f48f3296c4559f45d431c1bb5759e44a4e93f81860b6",
+        "SKILL.md": "a0a2fee3430fc22f6fcaea5c86fbbd98a7ef74739378d681d36d68a50cc7ee9b",
+        "references/catalog-format.md": "67de25bafaadc6c14b683d64e70605d49ab6f990c3b2be0bd63737a56e745300",
+        "references/new-language.md": "f737971d252b962aa22c020bba379fec3d58d5a4ff3b226cc7f501d8926040ac",
         "references/review-and-testing.md": "1c8f1c62d34d8366a18412494c89e789f0449129b88ffd7242eafddf1df050e0"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -424,7 +425,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "be869a3910bb289339eb10e3e6addb8a44638a00e06c22120b0fbb413aa1403b"
+      "tree_sha256": "1a3d3b4331c4312fff0a001cb722b8f01a3d234e6cfd6edbad1ec3dfa320ea70"
     },
     "ios-mapkit": {
       "files_sha256": {

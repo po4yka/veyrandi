@@ -46,6 +46,8 @@ key only when two strings share one English format, as
 `label.hidden.period` does. Format details are in
 [catalog format](references/catalog-format.md).
 
+To add or complete a language, read [add an interface language](references/new-language.md).
+
 ## Load a string
 
 `VeyrandiUI` is a Swift package, so a bare `Text("Add")` looks in the main bundle
