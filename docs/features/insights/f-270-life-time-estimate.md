@@ -8,7 +8,7 @@ Give a person who opts in a group estimate of remaining life time, and show the 
 
 ## Scope
 
-- An optional life-time profile: country of residence, birth year, and life-table choice (female, male, or combined). The first use of the Time unit offers it once with a skip action; the full profile is in Settings › Privacy › Personal facts.
+- An optional life-time profile: country of residence, birth year, and life-table choice (female, male, or combined). The first launch offers it once with a skip action; the full profile is in Settings › Privacy › Personal facts.
 - A baseline from a bundled single-age life table: United Nations World Population Prospects 2024, estimate year 2023, CC BY 3.0 IGO. No network retrieval and no table of another country.
 - A risk adjustment `q' = 1 - (1 - q)^m`, limited to 0.5 to 5, only with a model that is calibrated to the bundled table. With no calibrated model the profile offers no risk factor and the estimate uses the population table.
 - A median with a 10th to 90th percentile range in whole years, with the sources, the method, and the statement that this is a group estimate.
