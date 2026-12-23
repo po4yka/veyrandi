@@ -34,7 +34,7 @@
         @State private var voiceSheet = false
         @State var runsOpen = false
         @State var known = false
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State var said: AppLanguage?
         @Environment(\.nativeCaptureServices) private var capture
         @Environment(\.dynamicTypeSize) var textSize
         @FocusState var composing: Bool
@@ -165,8 +165,9 @@
                     Text.shell("Analysis could not be opened.").lumenOpenRows()
                 }
             }
-            .animation(known && !reduceMotion ? Motion.settle() : nil, value: ready)
             .onChange(of: session?.readiness != nil, initial: true) { known = $1 }
+            .onChange(of: session?.readiness) { said = session?.language }
+            .onChange(of: session?.isLoading) { if $1 != true { said = session?.language } }
         }
 
     }

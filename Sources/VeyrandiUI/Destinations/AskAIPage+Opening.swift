@@ -24,14 +24,14 @@
         static var openingID: String { "native.analysis.opening" }
         static var progressID: String { "native.analysis.progress" }
 
-        private var say: Localizer { NativeAskAISuggestionText.localizer(language, interface: locale) }
+        private var say: Localizer { NativeAskAISuggestionText.localizer(said ?? language, interface: locale) }
 
         func opening(_ session: NativeAnalysisSession) -> some View {
             Section {
                 AskAIOpening(
                     session: session, content: openingContent(session), conversing: !records.isEmpty,
                     moves: known, asked: pending,
-                    language: language, say: say,
+                    language: said ?? language, say: say,
                     actions: .init(recover: recover, tryEnglish: { chosenLanguage = .english }),
                     choose: ask, arrive: provisionalArrival
                 ) {

@@ -32,6 +32,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var room = CGSize.zero
 
         private static var gap: CGFloat { 20 }
         private static var questionGap: CGFloat { 50 }
@@ -73,6 +74,15 @@
                 shown: session.readiness != nil
             )
             .animation(asked != nil && !reduceMotion ? Motion.settle() : nil, value: asked?.run)
+            .animation(moves && !reduceMotion ? Motion.settle() : nil, value: blocked)
+            .onGeometryChange(for: CGSize.self) {
+                $0.size
+            } action: { size in
+                room = CGSize(
+                    width: size.width, height: size.width == room.width ? max(size.height, room.height) : size.height)
+            }
+            .onChange(of: textSize) { room = .zero }
+            .frame(minHeight: asked == nil && !conversing ? room.height : nil, alignment: .top)
         }
 
         private var lead: CGFloat { asked == nil ? 0 : Self.questionGap - Self.gap }
