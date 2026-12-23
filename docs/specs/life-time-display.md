@@ -10,6 +10,11 @@ paths:
   - Sources/VeyrandiUI/Shell/LumenUnitPhase.swift
   - Sources/VeyrandiUI/Finance/NativeRecordLifeTimeSection.swift
   - Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift
+  - Sources/VeyrandiUI/Preferences/NativeTimeExchange.swift
+  - Sources/VeyrandiUI/Preferences/NativeTimeExchangeFields.swift
+  - Sources/VeyrandiUI/Preferences/NativeTimedCost.swift
+  - Sources/VeyrandiUI/Preferences/WorkSpool.swift
+  - Sources/VeyrandiUI/Preferences/WorkSpoolMark.swift
   - Sources/VeyrandiUI/Purchases/NativeEarningBasisPage.swift
 ---
 # life-time-display Specification
@@ -406,6 +411,14 @@ The app SHALL show one question that asks whether the time was worth it. On Over
 
 When the earning basis is available, the app SHALL show the rate between money and work time in both directions: the work time for one unit of the earning currency, and the amount for one hour of work time. The app SHALL convert an entered amount to work time and an entered work time to an amount with this rate. When the earning basis is unavailable, the rate SHALL be unavailable. The rate SHALL use the earning basis of the current day and its earning currency. The work time for one unit of the earning currency SHALL show in minutes with at most six fraction digits. An entered work time MAY have a fraction of a minute, and the amount SHALL be rounded to the minor unit of the currency.
 
+The Money and time page SHALL show one exchange at a time: an amount, its work time, and a mark that draws the time. The exchange SHALL be the entered amount or the entered minutes, or else the selected cost, or else the latest cost, or else one hour of work and its pay. The page SHALL list at most five of the latest costs that have a work time, each with its date, its amount, and its time. It SHALL look for them in the 60 latest records, and it SHALL list only a cost with all its parts in one currency. A cost SHALL use the time of its own detail page, so that its rate is the rate of its date. A tap on a cost SHALL clear the entered values, select that cost, and bring the mark into view. The two entry fields SHALL convert at the rate of today: an entry in one field clears the other field, which then shows the converted value as its hint. With no entry each field SHALL show 0 as its hint. The page SHALL NOT show an example amount as a value of the person.
+
+The mark SHALL be a spool: one thread that winds inward from the top, clockwise. One turn SHALL be one hour of work, and the first turn SHALL have the tint. A spool with 8 turns is one work day, and a pale track SHALL show these 8 turns in each state. Each earlier work day SHALL be one short line around the spool. When there are more than 40 earlier work days, one line SHALL be the smallest number of whole work weeks of 5 work days that keeps 40 lines or fewer, and the page SHALL state the work days and the pay of one line. The mark SHALL use the widths and the colors of `LumenThreadPaint`. The mark SHALL be hidden from VoiceOver, because the text of the page states its values.
+
+When the exchange or the rate changes, the thread SHALL wind from its old length to its new length one time. A change of the rate on the hourly rate page SHALL play after the return to this page. The first view of the page SHALL show the final mark at once. With Reduce Motion the old mark SHALL fade to the new mark, with no winding.
+
+When no earning basis is available, the page SHALL show the spool with a dashed track and no thread, say what the rate gives, and offer the hourly rate page. After a save the app SHALL return to the Money and time page. When amounts are hidden, the page SHALL show the spool with no thread, no amount, no time, no list of costs, and no entry field. The hourly rate page SHALL stay available in each state.
+
 #### Scenario: Rate in both directions
 
 - **WHEN** the earning basis is 20 for each eligible hour
@@ -421,6 +434,32 @@ When the earning basis is available, the app SHALL show the rate between money a
 
 - **WHEN** the earning basis is 20 for each eligible hour and a person enters 1.5 minutes
 - **THEN** the app shows 0.50
+
+#### Scenario: Page with no hourly rate
+
+- **WHEN** a person opens the Money and time page with no earning basis
+- **THEN** the page shows the spool with a dashed track and no amount and no time
+- **AND** the page offers the hourly rate page
+
+#### Scenario: Set the rate from the page
+
+- **WHEN** a person saves an hourly rate that they opened from the Money and time page
+- **THEN** the app returns to the Money and time page and the thread winds to the time of the latest cost
+
+#### Scenario: Select a cost
+
+- **WHEN** a person entered an amount and taps one of the latest costs
+- **THEN** the entry fields are empty and the exchange shows the amount and the time of that cost
+
+#### Scenario: Cost of several work days
+
+- **WHEN** the earning basis is 20 for each eligible hour and a person enters 1,250
+- **THEN** the mark has 7 short lines and 6.5 turns
+
+#### Scenario: Hide the page
+
+- **WHEN** amounts are hidden and a person opens the Money and time page
+- **THEN** the page says that amounts are hidden and shows no rate, no cost, and no entry field
 
 ### Requirement: Values that keep money
 

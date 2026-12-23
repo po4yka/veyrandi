@@ -49,6 +49,37 @@ final class NativePersonalFactsTests: XCTestCase {
         attach("Personal facts hub in Russian at the largest text size", app: app)
     }
 
+    func testMoneyAndTimeTakesTheRateAndShowsTheTimeOfCosts() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        openPersonalFacts(in: app)
+        app.shellElement("native.personalFacts.timeRate").tap()
+        let basis = app.shellElement("native.timeRate.basis")
+        let exchange = app.shellElement("native.timeRate.time")
+        XCTAssertTrue(basis.waitForExistence(timeout: shellTimeout), "The page must offer the hourly rate.")
+        XCTAssertFalse(exchange.exists, "The page must show no time without a rate.")
+        attach("Money and time with no rate", app: app)
+
+        basis.tap()
+        let rate = app.textFields["native.earningBasis.rate"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        rate.tap()
+        rate.typeText("20")
+        app.buttons["native.earningBasis.save"].tap()
+        XCTAssertTrue(exchange.waitForExistence(timeout: shellTimeout), "A save must return to the page.")
+        let latest = exchange.label
+        XCTAssertTrue(latest.contains("of your life"), latest)
+        attach("Money and time with a rate", app: app)
+
+        let amount = app.textFields["native.timeRate.amount"]
+        amount.tap()
+        amount.typeText("1250")
+        XCTAssertTrue(exchange.label.contains("7.8 work days of your life"), exchange.label)
+        attach("Money and time of a typed amount", app: app)
+
+        app.buttons["native.timeRate.cost"].firstMatch.tap()
+        XCTAssertEqual(exchange.label, latest, "A cost must replace the entered amount.")
+    }
+
     private func openPersonalFacts(in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("privacy", in: app)
