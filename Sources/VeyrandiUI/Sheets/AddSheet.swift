@@ -193,6 +193,7 @@
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
             .lumenSheetGround()
+            .accessibilityIdentifier("native.entry.chooser")
             .lumenSheetTitle("Add")
             .toolbar {
                 if !form {
@@ -201,7 +202,6 @@
                     }
                 }
             }
-            .accessibilityIdentifier("native.entry.chooser")
         }
     }
 

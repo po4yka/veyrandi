@@ -87,20 +87,9 @@
                     if let value = options.first(where: {
                         $0.containerValues.tag(for: Selection.self) == selection
                     }) {
-                        Menu {
-                            picker.pickerStyle(.inline).labelsHidden()
-                        } label: {
-                            HStack(spacing: 8) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    label.foregroundStyle(Color.primary)
-                                    value
-                                }
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                                    .accessibilityHidden(true)
-                            }
-                            .contentShape(Rectangle())
+                        VStack(alignment: .leading, spacing: 4) {
+                            label.accessibilityRepresentation { EmptyView() }
+                            menu(options, value: value)
                         }
                     } else {
                         picker
@@ -109,6 +98,36 @@
             } else {
                 picker
             }
+        }
+
+        private func menu(_ options: SubviewsCollection, value: Subview) -> some View {
+            Menu {
+                ForEach(options) { option in
+                    let tag = option.containerValues.tag(for: Selection.self)
+                    Toggle(
+                        isOn: Binding {
+                            tag == selection
+                        } set: { _ in
+                            if let tag { selection = tag }
+                        }
+                    ) {
+                        option
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    value
+                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                }
+                .multilineTextAlignment(.leading)
+                .contentShape(Rectangle())
+                .accessibilityHidden(true)
+            }
+            .accessibilityLabel { _ in
+                label
+                value
+            }
+            .accessibilityActivationPoint(.center)
         }
     }
 
