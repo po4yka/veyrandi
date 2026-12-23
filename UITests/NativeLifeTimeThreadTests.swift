@@ -48,7 +48,8 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         XCTAssertTrue(part.isSelected)
         lifeRetain("Work days, one category", in: app)
         lifeTap(app.buttons["native.workDays.records"], in: app)
-        XCTAssertTrue(app.navigationBars[category].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["Category"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(readout(app, contains: category).exists, "The records must be those of the category.")
         lifeRetain("Work days, records of a category", in: app)
         lifeBack(in: app)
         XCTAssertTrue(part.waitForExistence(timeout: shellTimeout))
@@ -127,6 +128,8 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         lifeReveal(ended, in: app, inSheet: true)
         ended.switches.firstMatch.tap()
         lifeTap(app.buttons["native.life.item.save"], in: app, inSheet: true)
+        app.swipeDown()
+        app.swipeDown()
         let ownership = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value CONTAINS %@", "it was with you"), object: value)
         XCTAssertEqual(XCTWaiter.wait(for: [ownership], timeout: shellTimeout), .completed)
