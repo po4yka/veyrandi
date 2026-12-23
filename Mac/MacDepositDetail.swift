@@ -17,7 +17,7 @@ struct MacDepositDetail: View {
                 LabeledContent("Paid") { MacMoneyText(money: state.paid) }
                 LabeledContent("Returned") { MacMoneyText(money: state.returned) }
                 LabeledContent("Retained") { MacMoneyText(money: state.retained) }
-                LabeledContent("Exposure") {
+                LabeledContent("Not yet returned") {
                     MacMoneyText(money: state.outstanding).accessibilityIdentifier("depositExposure")
                 }
                 if state.outstanding.isPositive {
@@ -30,7 +30,7 @@ struct MacDepositDetail: View {
                         $0.purpose == .depositReturn || $0.purpose == .retainedDeposit
                     })
                 {
-                    Button("Edit settlement") {
+                    Button(part.purpose == .depositReturn ? "Edit deposit return" : "Edit retained deposit") {
                         open(part.purpose == .depositReturn ? .returned : .retained, part.amount, replacing: event)
                     }
                 }
@@ -84,7 +84,7 @@ private struct MacDepositEditor: View {
                         DatePicker("Date", selection: $date, displayedComponents: .date)
                     }.disabled(review != nil)
                     if returned {
-                        Text("This return reduces exposure and is not income.")
+                        Text("This return reduces the amount not yet returned and is not income.")
                     } else {
                         Text("No money moves. The retained deposit becomes a cost.")
                     }

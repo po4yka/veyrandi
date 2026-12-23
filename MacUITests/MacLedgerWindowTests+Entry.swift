@@ -54,14 +54,14 @@ extension MacLedgerWindowTests {
         window.buttons["saveEntry"].click()
         XCTAssertTrue(amount.waitForNonExistence(timeout: 8))
         window.staticTexts["Analytics"].firstMatch.click()
-        let category = window.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Uncategorized")).firstMatch
+        let category = window.buttons.matching(NSPredicate(format: "label CONTAINS %@", "No category")).firstMatch
         XCTAssertTrue(category.waitForExistence(timeout: 8))
         category.click()
         XCTAssertTrue(window.buttons["Show all records"].waitForExistence(timeout: 8))
         XCTAssertFalse(window.checkBoxes["allDates"].exists)
         let scope = window.descendants(matching: .any)["recordScope"].firstMatch
         XCTAssertTrue(scope.waitForExistence(timeout: 5))
-        XCTAssertTrue((scope.label + scope.valueDescription).contains("Uncategorized"), scope.debugDescription)
+        XCTAssertTrue((scope.label + scope.valueDescription).contains("No category"), scope.debugDescription)
         window.buttons["Show all records"].click()
         XCTAssertTrue(window.checkBoxes["allDates"].waitForExistence(timeout: 6))
 
@@ -94,8 +94,8 @@ extension MacLedgerWindowTests {
         name.typeText("812")
         let type = window.popUpButtons["budgetType"]
         type.click()
-        XCTAssertTrue(type.menuItems["Reserve cash"].waitForExistence(timeout: 5))
-        type.menuItems["Reserve cash"].click()
+        XCTAssertTrue(type.menuItems["Set aside money"].waitForExistence(timeout: 5))
+        type.menuItems["Set aside money"].click()
         let category = window.textFields["newCategory"]
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         category.click()

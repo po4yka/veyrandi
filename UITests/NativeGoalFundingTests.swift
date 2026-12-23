@@ -287,7 +287,8 @@ final class NativeGoalFundingTests: XCTestCase {
     private func assertRetainedGoalFunding(in app: XCUIApplication) throws {
         guard revealGoalDetailControl("native.goal.funded", matching: .any, in: app) else { return }
         try assertNativeGoalReadout(
-            "native.goal.funded", spoken: "Funded, 100.00 euros", spokenValue: "100.00 euros", visible: "€100.00",
+            "native.goal.funded", spoken: "Money set aside, 100.00 euros", spokenValue: "100.00 euros",
+            visible: "€100.00",
             in: app)
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "native.goal.funded").count, 1)
         guard revealGoalDetailControl("native.goal.needed", matching: .any, in: app) else { return }

@@ -23,19 +23,23 @@
 
         @Test func aSubscriptionWithoutACategoryHasItsOwnGlyphAndNoCategoryColor() {
             let style = NativeEntityStyle(.subscription(nil))
-            #expect(style.glyph == "calendar-sync")
-            #expect(style.color == .primary)
+            #expect(style.glyph == "refresh-cw")
+            #expect(style.disc != OverviewColors.category(.subscriptions))
         }
 
         @Test func aSubscriptionWithACategoryKeepsItsGlyphAndTakesTheCategoryColor() {
             let style = NativeEntityStyle(.subscription(.subscriptions))
-            #expect(style.glyph == "calendar-sync")
-            #expect(style.color == OverviewColors.category(.subscriptions))
+            #expect(style.glyph == "refresh-cw")
+            #expect(style.disc == OverviewColors.category(.subscriptions))
         }
 
-        @Test func uncategorizedUsesTheDashedGlyphAndHiddenModeDoesNot() {
-            #expect(NativeEntityStyle(.uncategorized).glyph == "circle-dashed")
+        @Test func uncategorizedAsksAQuestionAndHiddenModeDoesNot() {
+            #expect(NativeEntityStyle(.uncategorized).glyph == "circle-question-mark")
             #expect(NativeEntityStyle(.uncategorized, hideCategory: true).glyph == "tag")
+        }
+
+        @Test func incomeAndATransferHaveDifferentGlyphs() {
+            #expect(NativeEntityStyle(.income).glyph != NativeEntityStyle(.transfer).glyph)
         }
 
         @Test func aStickerUsesTheAcceptedTiltAndShadow() {

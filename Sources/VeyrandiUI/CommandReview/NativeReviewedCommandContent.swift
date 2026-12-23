@@ -37,7 +37,7 @@
                 money(dated.settlement.amounts.fees)
                 date(dated.date)
             case .reversal:
-                Text.shell("Reverse repayment")
+                Text.shell("Reverse entry")
                 if !hidden { Text(verbatim: value.source.debt.definition.name) }
             }
             if !hidden { Text(verbatim: value.reason) }
@@ -118,11 +118,11 @@
                     money(allocation.assignment.money)
                 }
             case .reviewedFundingMove(let value):
-                Text.shell("Reassign funding")
+                Text.shell("Move money set aside")
                 money(value.use.money)
                 date(value.cutoff)
             case .reviewedGoalRelease(let value):
-                Text.shell("Release goal money")
+                Text.shell("Free up goal money")
                 money(value.use.money)
                 date(value.cutoff)
             default: EmptyView()

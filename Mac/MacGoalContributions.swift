@@ -34,12 +34,12 @@ struct MacGoalContributions: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Contributions").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
+                    Text("Money set aside").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                     if let suggestion = NativeGoalContributions.suggestion(for: goal, in: read.ledger, today: day) {
-                        LabeledContent("Monthly contribution") { LumenMoneyText(money: suggestion.amount, size: .row) }
-                        Button("Use monthly contribution") { intent = .assign(suggestion) }.disabled(!ledger.canSave)
+                        LabeledContent("Set aside each month") { LumenMoneyText(money: suggestion.amount, size: .row) }
+                        Button("Set aside monthly amount") { intent = .assign(suggestion) }.disabled(!ledger.canSave)
                     }
-                    Button("Add contribution") { intent = .assign(nil) }.disabled(!ledger.canSave)
+                    Button("Set aside money") { intent = .assign(nil) }.disabled(!ledger.canSave)
                 }
                 ForEach(NativeGoalContributions.history(of: goal, in: read.ledger)) { item in
                     history(item)
@@ -54,20 +54,20 @@ struct MacGoalContributions: View {
                 Font.allo(.body, weight: .medium)
             )
             .accessibilityAddTraits(.isHeader)
-            LabeledContent("Contribution") {
+            LabeledContent("Money set aside") {
                 LumenMoneyText(money: item.allocation.assignment.money, size: .row).accessibilityIdentifier(
                     "goalContribution")
             }
             if item.allocation.assignment.protected { Label("Protected", systemImage: "lock") }
             ForEach(item.releases, id: \.id) { use in
-                LabeledContent("Released") { LumenMoneyText(money: use.money, size: .row) }
+                LabeledContent("Freed up") { LumenMoneyText(money: use.money, size: .row) }
                 if let reason = use.reason { Text(verbatim: reason) }
             }
             if item.isReversed { Text("Reversed") }
             if item.remaining.isPositive {
-                LabeledContent("Remaining") { LumenMoneyText(money: item.remaining, size: .row) }
-                Button("Release money") { intent = .release(item, false) }.disabled(!ledger.canSave)
-                Button("Reverse contribution") { intent = .release(item, true) }.disabled(!ledger.canSave)
+                LabeledContent("Left") { LumenMoneyText(money: item.remaining, size: .row) }
+                Button("Free up money") { intent = .release(item, false) }.disabled(!ledger.canSave)
+                Button("Undo setting aside") { intent = .release(item, true) }.disabled(!ledger.canSave)
             }
         }
     }
@@ -103,9 +103,9 @@ private struct MacGoalFunding: View {
                 if let release {
                     if reversing { TextField("Reason", text: $reason, axis: .vertical) }
                     if release.allocation.assignment.protected {
-                        Toggle("Confirm release of protected money", isOn: $confirmed)
+                        Toggle("Confirm freeing up protected money", isOn: $confirmed)
                     }
-                    Text("Releasing this money does not reverse a bank transfer.")
+                    Text("Freeing up this money does not reverse a bank transfer.")
                 } else {
                     sources
                 }
@@ -133,15 +133,15 @@ private struct MacGoalFunding: View {
     }
 
     private var title: LocalizedStringKey {
-        if reversing { return "Reverse contribution" }
-        return release == nil ? "Add contribution" : "Release money"
+        if reversing { return "Undo setting aside" }
+        return release == nil ? "Set aside money" : "Free up money"
     }
 
     @ViewBuilder private var sources: some View {
         let units = MacGoalTerms.sources(in: read.ledger, currency: currency)
         let names = MacJournalNames(read.ledger)
         Picker("Source", selection: $source) {
-            Text("Available cash").tag(FundingSource.pool)
+            Text("Available money").tag(FundingSource.pool)
             ForEach(units, id: \.id) { unit in
                 Text(verbatim: names.accounts[unit.id] ?? unit.currency.code)
                     .tag(FundingSource.accountUnit(.init(spaceID: read.basis.spaceID, id: unit.id)))
@@ -155,7 +155,7 @@ private struct MacGoalFunding: View {
                 }
             }
         }
-        Toggle("Protect contribution", isOn: $protected)
+        Toggle("Protect money set aside", isOn: $protected)
         if transfer == nil {
             Text("The account balances will stay the same.")
         } else {
@@ -198,7 +198,7 @@ private struct MacGoalFunding: View {
         } catch DomainValidationError.outOfRange {
             issue =
                 release == nil
-                ? Text("There isn’t enough available cash for this amount.")
+                ? Text("There isn’t enough available money for this amount.")
                 : Text("Enter an amount that is not more than the money left.")
         } catch { issue = MacFormIssue.failure(error) }
     }

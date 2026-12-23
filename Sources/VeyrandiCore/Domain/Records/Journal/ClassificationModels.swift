@@ -16,7 +16,7 @@ public enum CategoryApplicability: String, Hashable, Sendable {
 }
 
 public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
-    case tag, house, shoppingBasket = "shopping-basket", utensils, bus, calendarSync = "calendar-sync"
+    case tag, house, shoppingBasket = "shopping-basket", utensils, bus, refreshCw = "refresh-cw"
     case heartPulse = "heart-pulse", receiptText = "receipt-text", plane
 }
 

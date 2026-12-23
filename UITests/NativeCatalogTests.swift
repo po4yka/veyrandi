@@ -22,7 +22,7 @@ final class NativePayeeRuleTests: XCTestCase {
             NSPredicate(format: "identifier BEGINSWITH %@", "native.rules.conditionKind.")
         ).firstMatch
         showCoreControl(condition, in: app); condition.tap()
-        app.buttons["Тип операции"].firstMatch.tap()
+        app.buttons["Тип записи"].firstMatch.tap()
         let account = app.shellElement("native.rules.account")
         showCoreControl(account, in: app); account.tap()
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.tap()

@@ -158,7 +158,7 @@ final class NativeTransactionsTests: XCTestCase {
         retainCompactRecord(row, name: "Same compact example record after Hide amounts")
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Суммы скрыты")).count, 1)
-        XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Операция")).count, 1)
+        XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Запись")).count, 1)
         for privateText in ["30,80", "Groceries", "Everyday"] { XCTAssertFalse(row.label.contains(privateText)) }
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
     }
@@ -261,7 +261,7 @@ final class NativeTransactionsTests: XCTestCase {
         chooseShellMenuItem(hide, root: .transactions)
         guard
             retainEveryFallbackLeaf(
-                ["Операция", "Суммы скрыты"], row: row, in: app)
+                ["Запись", "Суммы скрыты"], row: row, in: app)
         else { return }
         XCTAssertEqual(rows.count, 1)
         for privateText in [note, "30,80", "Groceries", "Everyday"] {

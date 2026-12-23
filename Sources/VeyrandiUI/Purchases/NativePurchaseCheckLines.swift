@@ -257,7 +257,7 @@
                     LabeledContent {
                         NativeCheckGapText.text(reason, text)
                     } label: {
-                        Text.shell("Total paid")
+                        Text.shell("Total to pay")
                     }
                 }
             } header: {

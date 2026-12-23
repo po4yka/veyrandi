@@ -90,7 +90,7 @@
                 NavigationLink {
                     review(.category(nil))
                 } label: {
-                    Text.shell("Uncategorized")
+                    Text.shell("No category")
                 }
                 ForEach(batchCategories, id: \.id) { value in
                     NavigationLink {

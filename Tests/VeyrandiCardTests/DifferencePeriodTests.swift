@@ -67,7 +67,7 @@ struct DifferencePeriodTests {
         "A future month shows the month and the year, and the sentence starts with the month",
         arguments: [
             (Fixture.english, "Oct\u{00A0}2026", "October has no records yet."),
-            (Fixture.russian, "окт.\u{00A0}2026\u{202F}г.", "Октябрь: операций пока нет."),
+            (Fixture.russian, "окт.\u{00A0}2026\u{202F}г.", "Октябрь: записей пока нет."),
         ]
     )
     func future(locale: Locale, period: String, sentence: String) throws {

@@ -215,8 +215,8 @@ enum MacSyncCareText {
     }
     static var joining: LocalizedStringKey {
         """
-        Do this on one device only. Select each device that you removed on any device, also long ago. Then enter \
-        the new kit code on each other device, and destroy the kit of the other copy.
+        Do this on one device only. Select each device that you removed on any device, even a long time ago. Then \
+        enter the new kit code on each other device, and destroy the kit of the other copy.
         """
     }
     static var startAgain: LocalizedStringKey {
@@ -261,9 +261,10 @@ enum MacSyncCareText {
             """
         case .zoneKeyRecordMissing: "The key record of this copy is missing in iCloud. Another device deleted it."
         case .otherZoneKeyRecord: "The key record of this copy in iCloud is different. Another device changed it."
-        case .keyRecordNotWritten: "This device could not write its key record. Another device changes it."
+        case .keyRecordNotWritten: "This device could not write its key record. Another device is changing it."
         case .manyCopies: "iCloud holds many copies of this book. This device reads them over several syncs."
-        case .listFull: "This device keeps the largest number of earlier kits and copies. It adds no more of them."
+        case .listFull:
+            "This device already keeps the maximum number of earlier kits and copies. It adds no more of them."
         case .manyDevices: "This copy holds too many device records. This device adds no more of them."
         case .otherCopy: "iCloud holds another copy of this book."
         }

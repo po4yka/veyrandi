@@ -54,7 +54,7 @@ struct MacSpendingPlans: View {
             MacSpendingEditor(ledger: ledger, edit: edit, currency: request.currency) { selection = $0 }
                 .modifier(MacSheetPrivacy())
         }
-        .alert("Check the plan, linked payments and funding.", isPresented: $failed) {
+        .alert("Check the plan, linked payments and the money set aside.", isPresented: $failed) {
             Button("Close", role: .cancel) {}
         }
     }
@@ -237,12 +237,12 @@ private struct MacSpendingFigures: View {
                                 }
                         ).accessibilityIdentifier("payNextStage")
                 }
-                row("Assigned", figures.assigned)
+                row("Money set aside", figures.assigned)
                 row("Shortage", figures.shortage)
                 ForEach(figures.inactivePayments) { MacInactivePayment(link: $0) }
                 if !figures.cost.complete { Text("Some costs are missing.") }
             } else if failed {
-                Text("Check the plan, linked payments and funding.")
+                Text("Check the plan, linked payments and the money set aside.")
             } else {
                 ProgressView()
             }

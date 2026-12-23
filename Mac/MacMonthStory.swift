@@ -21,7 +21,7 @@ struct MacMonthStory: View {
                         MacPeriodText(period: story.period).fontWeight(.medium)
                         HStack(alignment: .top, spacing: 24) {
                             figure("Income", value: story.income, count: story.incomeRecords)
-                            figure("Spending", value: story.spending, count: story.spendingRecords)
+                            figure("Spent", value: story.spending, count: story.spendingRecords)
                             Spacer()
                             LabeledContent("Days left", value: story.daysLeft.formatted()).fixedSize()
                         }
@@ -79,7 +79,7 @@ struct MacMonthStory: View {
                         } else if let name = row.name {
                             Text(verbatim: name)
                         } else {
-                            Text("Uncategorized")
+                            Text("No category")
                         }
                         Spacer()
                         if let percent = row.percent {

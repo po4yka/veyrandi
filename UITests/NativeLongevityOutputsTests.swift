@@ -81,6 +81,7 @@ final class NativeLongevityOutputsTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
         confirm.tap()
         XCTAssertTrue(app.switches["native.longevity.widget"].waitForNonExistence(timeout: shellTimeout))
+        lifeCountry("US", in: app)
         let field = app.textFields["native.longevity.birthYear"]
         lifeType("1985", into: field, in: app)
         let save = app.buttons["native.longevity.save"]

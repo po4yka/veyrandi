@@ -30,7 +30,7 @@ struct MacStageEditor: View {
                     ledger: ledger, entry: entry, book: book, units: MacWindowEntries.activeUnits(in: book)
                 ) { _, _ in dismiss() }
             } else if loaded {
-                Text("Check the plan, linked payments and funding.")
+                Text("Check the plan, linked payments and the money set aside.")
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             } else {
                 ProgressView()
@@ -102,7 +102,7 @@ struct MacPaymentRecovery: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("The payment is saved. Link it to the plan or keep the record on its own.")
-            if failed { Text("Check the plan, linked payments and funding.") }
+            if failed { Text("Check the plan, linked payments and the money set aside.") }
             Button("Link payment") { complete(false) }.keyboardShortcut(.defaultAction)
             Button("Keep only the record") { complete(true) }
         }.padding().disabled(busy || !ledger.canSave)

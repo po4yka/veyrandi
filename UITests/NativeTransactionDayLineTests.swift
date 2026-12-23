@@ -16,7 +16,7 @@ final class NativeTransactionDayLineTests: XCTestCase {
         line.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
         XCTAssertTrue(day.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue((line.value as? String ?? "").contains("2 records"))
-        XCTAssertTrue((line.value as? String ?? "").contains("Expense"))
+        XCTAssertTrue((line.value as? String ?? "").contains("Spent"))
         line.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
         XCTAssertTrue(day.waitForNonExistence(timeout: shellTimeout))
         XCTAssertEqual(line.value as? String, "1 day with records")
@@ -42,7 +42,7 @@ final class NativeTransactionDayLineTests: XCTestCase {
         let place = line.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
         place.tap()
         XCTAssertTrue(token.waitForExistence(timeout: shellTimeout), "A tap on a day must set the day filter.")
-        let chosen = NSPredicate(format: "value CONTAINS %@ AND value CONTAINS %@", "record", "Expense")
+        let chosen = NSPredicate(format: "value CONTAINS %@ AND value CONTAINS %@", "record", "Spent")
         expectation(for: chosen, evaluatedWith: line)
         waitForExpectations(timeout: shellTimeout)
         let selected = line.value as? String ?? ""

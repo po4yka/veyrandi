@@ -269,7 +269,7 @@
                         if let name = catalog.categories.first(where: { $0.id == split.category?.id })?.name {
                             Text(verbatim: name)
                         } else {
-                            Text.shell("Uncategorized")
+                            Text.shell("No category")
                         }
                     }
                 }
@@ -295,7 +295,7 @@
             LabeledContent {
                 Text.shell(value.inclusion.liquidFunding ? "Yes" : "No")
             } label: {
-                Text.shell("Use for plan funding")
+                Text.shell("Set aside for plans from this account")
             }
             lifecycle(value.metadata.state)
         }

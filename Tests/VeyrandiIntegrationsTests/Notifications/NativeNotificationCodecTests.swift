@@ -47,7 +47,7 @@ struct NativeNotificationCodecTests {
             content.title = "Daily logging"
             content.body = "Open Veyrandi to review today's records."
         case .russian:
-            content.title = "Записи за день"
+            content.title = "Ежедневное напоминание"
             content.body = "Откройте Veyrandi, чтобы проверить сегодняшние записи."
         }
         content.userInfo = ["language": language.rawValue, "zone": "UTC"]

@@ -15,15 +15,7 @@ public enum RootDestination: String, CaseIterable, Hashable, Codable, Sendable {
         }
     }
 
-    public var symbolName: String {
-        switch self {
-        case .overview: "square.grid.2x2"
-        case .transactions: "list.bullet.rectangle"
-        case .planning: "calendar.badge.clock"
-        case .capital: "building.columns"
-        case .analytics: "chart.bar.xaxis"
-        }
-    }
+    public var symbolName: String { "tab-" + rawValue }
 
     public var accessibilityIdentifier: String { "shell.tab." + rawValue }
 

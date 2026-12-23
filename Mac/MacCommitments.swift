@@ -23,7 +23,7 @@ struct MacCommitments: View {
                             }
                         }.tag(item.id)
                     }
-                    Button("New commitment", systemImage: "plus") { selected = nil }.padding()
+                    Button("New spending rule", systemImage: "plus") { selected = nil }.padding()
                 }.frame(minWidth: 235)
                 let item = values.first { $0.id == selected }
                 MacCommitmentEditor(context: context, original: item, now: tick.date) { selected = $0 }
@@ -86,7 +86,7 @@ private struct MacCommitmentEditor: View {
     var body: some View {
         Form {
             if let original { progress(original) }
-            Picker("Commitment", selection: $cap) {
+            Picker("Spending rule", selection: $cap) {
                 Text("Waiting period").tag(false)
                 Text("Category limit").tag(true)
             }
@@ -106,7 +106,7 @@ private struct MacCommitmentEditor: View {
                     LabeledContent("Waiting period in days", value: days.formatted())
                 }
             }
-            TextField(cap ? LocalizedStringKey("Limit") : "From", text: $amount)
+            TextField(cap ? LocalizedStringKey("Limit") : "From amount", text: $amount)
                 .accessibilityIdentifier("commitmentAmount")
             MacCapitalCurrency(currency: $currency)
             Text("Weaker rules, pauses and removal take effect after 48 hours.").foregroundStyle(.secondary)
@@ -116,7 +116,7 @@ private struct MacCommitmentEditor: View {
     }
 
     @ViewBuilder private var actions: some View {
-        Button("Save commitment") {
+        Button("Save spending rule") {
             if let rule { Task { await change(rule) } }
         }.disabled(rule == nil).accessibilityIdentifier("commitmentSave")
         if let original {
@@ -152,8 +152,8 @@ private struct MacCommitmentEditor: View {
                 } else {
                     Text("Some exchange rates are missing.")
                 }
-                if let left = status.left { LabeledContent("Remaining") { MacMoneyText(money: left) } }
-                if let over = status.over { LabeledContent("Over limit") { MacMoneyText(money: over) } }
+                if let left = status.left { LabeledContent("Left") { MacMoneyText(money: left) } }
+                if let over = status.over { LabeledContent("Over") { MacMoneyText(money: over) } }
                 if let over = status.forecastOver {
                     LabeledContent("Forecast over limit") { MacMoneyText(money: over) }
                 }

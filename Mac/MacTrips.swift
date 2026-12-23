@@ -197,7 +197,7 @@ struct MacTripDetail: View {
             if !transfers.isEmpty && !trip.isClosed {
                 Button("Mark as settled") { confirming = true }.disabled(!ledger.canSave)
                     .confirmationDialog(
-                        "Confirm these settlements without changing account balances?",
+                        "Confirm that everyone settled up, without changing account balances?",
                         isPresented: $confirming, presenting: transfers
                     ) { items in Button("Confirm") { settle(items) } }
             }

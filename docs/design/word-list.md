@@ -9,7 +9,7 @@ This list gives one English word and one Russian word for each money idea. It is
 - One idea has one word in all places: a title, a field, a button, a status, a spoken value, and a notification.
 - The words of the "Replaces" columns do not name that idea on a screen. They can be correct for another idea.
 - The list is for visible text. Code, data models, and contracts keep their terms, such as `commitment`, `counterparty`, and `settlement`.
-- When two ideas share an English word, they have separate String Catalog keys. The current key "Left" is the left edge of a receipt image (RU "Слева"), so the amount Left needs its own key.
+- When two ideas share an English word, they have separate String Catalog keys. The key "Left" is the amount (RU "Осталось"). The left edge of a receipt image has the key "Left edge" (RU "Левый край").
 - A change of a screen applies the list to the strings of that screen. The list does not say that the app already uses these words.
 - A dash in a "Replaces" column means that the catalogs of 2026-12-16 have no other word for the idea.
 

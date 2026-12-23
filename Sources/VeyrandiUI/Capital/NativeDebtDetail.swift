@@ -249,7 +249,7 @@
                         Button {
                             route = .reverse(value.settlement.id)
                         } label: {
-                            Text.shell("Reverse repayment").frame(minHeight: 44)
+                            Text.shell("Reverse entry").frame(minHeight: 44)
                         }
                         .disabled(!isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")
@@ -278,7 +278,7 @@
                     }
                 }
                 if case .waiver = value.settlement.kind {
-                    Text.shell("Waived").font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
+                    Text.shell("Debt waived").font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                 }
                 if !hidden, let reason = value.reason { Text(verbatim: reason).font(Font.allo(.subheadline)) }
                 if reversed {

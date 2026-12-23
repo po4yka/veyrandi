@@ -51,7 +51,7 @@
                     title: "Monthly repayment budget", text: $budgetText, id: "\(identifier).budget",
                     focused: $focused)
                 NativeDebtMoneyField(
-                    title: "Horizon · months", text: $horizonText, id: "\(identifier).horizon", focused: $focused)
+                    title: "Months ahead", text: $horizonText, id: "\(identifier).horizon", focused: $focused)
                 DatePicker(selection: start, displayedComponents: .date) { Text.shell("First payment date") }
                     .accessibilityIdentifier("\(identifier).start")
                 Picker(selection: $strategy) {
@@ -71,7 +71,7 @@
                     "Estimated interest", prepared.payoff.interest, approximate: true,
                     id: "\(identifier).review.interest")
                 NativeDebtAmountRow(
-                    "Remaining after horizon", prepared.payoff.remaining, id: "\(identifier).review.remaining")
+                    "Left after these months", prepared.payoff.remaining, id: "\(identifier).review.remaining")
                 LabeledContent {
                     Text.shell("Unchanged").foregroundStyle(Color.primary)
                 } label: {

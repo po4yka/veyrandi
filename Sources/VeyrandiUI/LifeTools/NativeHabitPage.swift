@@ -63,7 +63,7 @@
                         .accessibilityIdentifier("native.life.habit.cost.gap")
                 }
             } footer: {
-                LumenWords("An estimate. No money moves and no goal is funded.")
+                LumenWords("An estimate. No money moves and nothing is set aside for goals.")
             }
         }
 

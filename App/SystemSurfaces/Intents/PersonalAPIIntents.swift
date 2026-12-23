@@ -40,7 +40,7 @@ struct ReadRecordsAPIIntent: AppIntent {
 
     @Parameter(title: LocalizedStringResource("Token", table: "AppIntents"))
     var token: String
-    @Parameter(title: LocalizedStringResource("From", table: "AppIntents"), kind: .date)
+    @Parameter(title: LocalizedStringResource("From date", table: "AppIntents"), kind: .date)
     var from: Date
     @Parameter(title: LocalizedStringResource("Through", table: "AppIntents"), kind: .date)
     var through: Date
@@ -172,7 +172,7 @@ struct ExportRecordsIntent: AppIntent {
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
     static let supportedModes: IntentModes = .background
 
-    @Parameter(title: LocalizedStringResource("From", table: "AppIntents"), kind: .date)
+    @Parameter(title: LocalizedStringResource("From date", table: "AppIntents"), kind: .date)
     var from: Date
     @Parameter(title: LocalizedStringResource("Through", table: "AppIntents"), kind: .date)
     var through: Date

@@ -6,9 +6,9 @@
     public struct NativeLongevityOffer: View {
         let session: NativeLongevitySession
         let done: () -> Void
-        @Environment(\.locale) private var locale
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
+        @State private var selecting = false
 
         public init(session: NativeLongevitySession, done: @escaping () -> Void) {
             self.session = session
@@ -17,8 +17,11 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: nil, locale: locale) },
-                set: { draft = $0 })
+                get: { draft ?? NativeLongevityDraft(profile: nil) },
+                set: {
+                    if $0 != draft { invalid = nil }
+                    draft = $0
+                })
         }
 
         private var form: some View {
@@ -30,7 +33,7 @@
                     NativeLongevityRetry(session: session)
                 } else {
                     Section {
-                        NativeLongevityFields(draft: fields, session: session, invalid: invalid)
+                        NativeLongevityFields(draft: fields, selecting: $selecting, session: session, invalid: invalid)
                     } footer: {
                         Text.shell("life.storage")
                     }
@@ -41,11 +44,10 @@
         public var body: some View {
             NavigationStack {
                 form
-                    .longevityChoiceFollowsCountry(fields, session: session)
+                    .longevityCountry(fields, selecting: $selecting, session: session)
                     .onChange(of: session.model.record.offerAnswered) {
                         if session.model.record.offerAnswered { done() }
                     }
-                    .interactiveDismissDisabled(draft != nil)
                     .accessibilityIdentifier("native.longevity.offer")
                     .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
                     .toolbar {

@@ -169,7 +169,7 @@
                     if status == .cancelled {
                         Text.shell("Payments and deposits stay on record. Cancelling reverses no charge.")
                     } else if plan.status == .cancelled || plan.status == .completed {
-                        Text.shell("Reopening creates no payment and assigns no money.")
+                        Text.shell("Reopening creates no payment and sets aside no money.")
                     }
                 }
                 if status == .cancelled, let held, !held.isEmpty {
@@ -178,7 +178,7 @@
                             LabeledContent {
                                 ForEach(held, id: \.currency.code) { NativePlanAmount(value: $0) }
                             } label: {
-                                Text.shell("Release held money")
+                                Text.shell("Free up money set aside")
                             }
                         }
                         .accessibilityIdentifier("native.plan.status.release")

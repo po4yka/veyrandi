@@ -223,7 +223,7 @@
         @Environment(\.amountsHidden) private var amountsHidden
 
         var body: some View {
-            if amountsHidden { Text.shell("Hidden") } else { Text(verbatim: offer.displayPrice) }
+            if amountsHidden { Text.shell("Amount hidden") } else { Text(verbatim: offer.displayPrice) }
         }
     }
 

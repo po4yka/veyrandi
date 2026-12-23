@@ -42,7 +42,7 @@
         func status(_ status: NativeOccurrenceStatus, income: Bool = false) -> String {
             switch status {
             case .planned: localizer(income ? "Planned, not received" : "Planned, not paid")
-            case .remaining(let value): localizer("Remaining \(money(value, on: today, estimated: false))")
+            case .remaining(let value): localizer("\(money(value, on: today, estimated: false)) left")
             case .approved: localizer("Approved")
             case .paid: localizer(income ? "Received" : "Paid")
             case .skipped: localizer("Skipped")
@@ -77,7 +77,7 @@
             case .weekly(1, _): localizer("Weekly")
             case .monthly(1, _): localizer("Monthly")
             case .yearly(1, _, _): localizer("Yearly")
-            case .daily(1): localizer("Daily")
+            case .daily(1), .interval(1): localizer("Daily")
             case .daily(let days), .interval(let days): localizer("Every \(days) days")
             case .weekly(let every, _): localizer("Every \(every) weeks")
             case .monthly(let every, _): localizer("Every \(every) months")

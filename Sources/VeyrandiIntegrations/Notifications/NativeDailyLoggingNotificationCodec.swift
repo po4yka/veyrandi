@@ -38,7 +38,7 @@ enum NativeDailyLoggingNotificationCodec {
     static func title(_ language: AppLanguage) -> String {
         switch language {
         case .english: "Daily logging"
-        case .russian: "Записи за день"
+        case .russian: "Ежедневное напоминание"
         }
     }
     static func body(_ language: AppLanguage) -> String {

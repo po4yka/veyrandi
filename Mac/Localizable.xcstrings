@@ -283,12 +283,12 @@
         }
       }
     },
-    "Account unit": {
+    "Debt amount": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Валюта счёта"
+            "value": "Сумма долга"
           }
         }
       }
@@ -418,7 +418,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток недоступен"
+            "value": "Баланс недоступен"
           }
         }
       }
@@ -653,12 +653,12 @@
         }
       }
     },
-    "Counterparty": {
+    "Account currency": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Контрагент"
+            "value": "Валюта счёта"
           }
         }
       }
@@ -748,7 +748,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Измените эту операцию в Капитале, в карточке её долга, вложения или депозита."
+            "value": "Измените эту запись в «Капитале», в карточке её долга, вложения или залога."
           }
         }
       }
@@ -758,7 +758,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В поле «Применить» выберите категорию, счёт, метку или «Исключить из отчётов»."
+            "value": "В поле «Применить» выберите категорию, счёт, тег или «Исключить из отчётов»."
           }
         }
       }
@@ -848,7 +848,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите операцию в поле «Расход»."
+            "value": "Выберите запись в поле «Расход»."
           }
         }
       }
@@ -898,7 +898,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите хотя бы одну категорию, получателя или метку."
+            "value": "Выберите хотя бы одну категорию, получателя или тег."
           }
         }
       }
@@ -1118,7 +1118,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Эта форма не может изменить операцию из нескольких частей."
+            "value": "Эта форма не может изменить запись из нескольких частей."
           }
         }
       }
@@ -1148,7 +1148,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот человек — плательщик в операциях. Сначала уберите его из плательщиков в них."
+            "value": "Этот человек указан плательщиком в записях. Сначала уберите плательщика из этих записей."
           }
         }
       }
@@ -1228,7 +1228,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте начальный остаток и число знаков после запятой."
+            "value": "Проверьте начальный баланс и число знаков после запятой."
           }
         }
       }
@@ -1298,7 +1298,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цель финансирования"
+            "value": "На что отложено"
           }
         }
       }
@@ -1378,7 +1378,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предположено"
+            "value": "Определено автоматически"
           }
         }
       }
@@ -1388,7 +1388,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Элемент"
+            "value": "Покупка"
+          }
+        }
+      }
+    },
+    "Other item": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другой объект"
           }
         }
       }
@@ -1588,7 +1598,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начальный остаток"
+            "value": "Начальный баланс"
           }
         }
       }
@@ -1688,7 +1698,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Предложение"
+            "value": "Предлагать изменения"
           }
         }
       }
@@ -1748,7 +1758,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подключитесь снова с действующим ключом восстановления."
+            "value": "Подключитесь снова по действующему ключу восстановления."
           }
         }
       }
@@ -1758,7 +1768,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операция"
+            "value": "Запись"
           }
         }
       }
@@ -2258,7 +2268,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файлы доступа и проверки можно прочитать, пока экран заблокирован."
+            "value": "Файлы доступа и проверки остаются доступными для чтения и при заблокированном экране."
           }
         }
       }
@@ -2318,7 +2328,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключ восстановления в iCloud недоступен. Сохраните комплект восстановления. Ваши изменения сохранены на этом устройстве."
+            "value": "Ключ в iCloud недоступен. Не потеряйте свой ключ восстановления. Изменения сохранены на этом устройстве."
           }
         }
       }
@@ -2373,12 +2383,12 @@
         }
       }
     },
-    "This token shows only now.": {
+    "Set aside money": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Токен показывается только сейчас."
+            "value": "Отложить деньги"
           }
         }
       }
@@ -2478,7 +2488,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Устройства, которые не подтвердили"
+            "value": "Устройства без подтверждения"
           }
         }
       }
@@ -2538,7 +2548,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Если вы отвечаете «Нет», записи изменило другое устройство. Удалите его и остановите в своём Apple Account."
+            "value": "Если вы ответите «Нет», значит, записи изменило другое устройство. Удалите это устройство и отключите его в своём Аккаунте Apple."
           }
         }
       }
@@ -2608,7 +2618,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записать ключевые записи этой копии"
+            "value": "Сохранить записи ключа этой копии"
           }
         }
       }
@@ -2688,7 +2698,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалённое устройство останавливает только ваш Apple Account: выйдите из iCloud на нём или смените пароль и удалите его из списка устройств."
+            "value": "Остановить удалённое устройство можно только через Аккаунт Apple: выйдите на нём из iCloud или смените пароль и удалите его из списка устройств."
           }
         }
       }
@@ -2703,12 +2713,12 @@
         }
       }
     },
-    "Do this on one device only. Select each device that you removed on any device, also long ago. Then enter the new kit code on each other device, and destroy the kit of the other copy.": {
+    "Allow setting aside part of the amount": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сделайте это только на одном устройстве. Выберите каждое устройство, которое вы удаляли на любом устройстве, даже давно. Затем введите новый код ключа на каждом другом устройстве и уничтожьте ключ другой копии."
+            "value": "Разрешить отложить часть суммы"
           }
         }
       }
@@ -2728,7 +2738,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалённое устройство сохраняет записи, которые у него уже есть. Каждому другому устройству нужен код нового ключа. Записи удалённого устройства останавливает только ваш Apple Account: выйдите из iCloud на нём или смените пароль и удалите его из списка устройств. Сделайте это сначала, если удаление не завершается. В общей книге доступ закрывается, и вы приглашаете участников снова."
+            "value": "Удалённое устройство сохраняет записи, которые у него уже есть. Каждому другому устройству нужен код нового ключа. Запретить удалённому устройству вносить изменения можно только через Аккаунт Apple: выйдите на нём из iCloud или смените пароль и удалите его из списка устройств. Если удаление не завершается, начните с этого. В общей книге доступ закрывается, и вы приглашаете участников снова."
           }
         }
       }
@@ -2758,7 +2768,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключевая запись в iCloud — от прежней копии. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
+            "value": "Запись ключа в iCloud — от прежней копии. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
           }
         }
       }
@@ -2768,7 +2778,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключевая запись в iCloud — та, которую вы отклонили. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
+            "value": "Запись ключа в iCloud — та, которую вы отклонили. Её изменило другое устройство. Устройство без кода ключа ещё может использовать прежнюю копию."
           }
         }
       }
@@ -2778,7 +2788,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключевой записи этой копии нет в iCloud. Её удалило другое устройство."
+            "value": "Записи ключа этой копии нет в iCloud. Её удалило другое устройство."
           }
         }
       }
@@ -2788,17 +2798,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ключевая запись этой копии в iCloud другая. Её изменило другое устройство."
+            "value": "Запись ключа этой копии в iCloud отличается. Её изменило другое устройство."
           }
         }
       }
     },
-    "This device could not write its key record. Another device changes it.": {
+    "This device could not write its key record. Another device is changing it.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это устройство не смогло записать свою ключевую запись. Её меняет другое устройство."
+            "value": "Это устройство не смогло сохранить свою запись ключа. Её меняет другое устройство."
           }
         }
       }
@@ -2813,12 +2823,12 @@
         }
       }
     },
-    "This device keeps the largest number of earlier kits and copies. It adds no more of them.": {
+    "Another device is changing the iCloud key of this book. Try again later.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это устройство хранит наибольшее число прежних ключей и копий. Новые оно не добавляет."
+            "value": "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
           }
         }
       }
@@ -2848,7 +2858,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В iCloud ключевая запись другой копии этой книги."
+            "value": "В iCloud есть запись ключа другой копии этой книги."
           }
         }
       }
@@ -2858,7 +2868,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В iCloud ключевая запись незавершённой копии."
+            "value": "В iCloud есть запись ключа незавершённой копии."
           }
         }
       }
@@ -2868,7 +2878,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В iCloud ключевая запись удалённой копии."
+            "value": "В iCloud есть запись ключа удалённой копии."
           }
         }
       }
@@ -2878,7 +2888,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В iCloud ключевая запись, которую это устройство не может прочитать."
+            "value": "В iCloud есть запись ключа, которую это устройство не может прочитать."
           }
         }
       }
@@ -2888,7 +2898,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В iCloud нет ключевой записи этой книги."
+            "value": "В iCloud нет записи ключа этой книги."
           }
         }
       }
@@ -3038,7 +3048,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это ключ копии этого устройства. Это не ответ на вопрос на этом устройстве."
+            "value": "Это ключ копии этого устройства. Им нельзя ответить на вопрос, заданный на этом устройстве."
           }
         }
       }
@@ -3078,7 +3088,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Копия в iCloud не открыта. Устройство этой копии должно записать её ключевые записи, затем повторите."
+            "value": "Копия в iCloud не открыта. Устройство этой копии должно сохранить записи её ключа. Затем повторите попытку."
           }
         }
       }
@@ -3178,7 +3188,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Синхронизация на этом устройстве остановлена. Ваши операции остаются здесь."
+            "value": "Синхронизация на этом устройстве остановлена. Ваши записи остаются здесь."
           }
         }
       }
@@ -3203,12 +3213,12 @@
         }
       }
     },
-    "Another device changes the iCloud key of this book. Try again later.": {
+    "Money set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Другое устройство меняет ключ этой книги в iCloud. Повторите позже."
+            "value": "Отложено"
           }
         }
       }
@@ -3218,7 +3228,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это устройство уже использовало этот ключ восстановления. Подключитесь с новым ключом восстановления."
+            "value": "Это устройство уже использовало этот ключ восстановления. Подключитесь по новому ключу восстановления."
           }
         }
       }
@@ -3290,7 +3300,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Да, я удалял устройство или заменял копию"
+            "value": "Да, устройство удалялось или копия заменялась"
           }
         }
       }
@@ -3300,7 +3310,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет, я не удалял устройство"
+            "value": "Нет, устройство не удалялось"
           }
         }
       }
@@ -3420,7 +3430,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить операцию"
+            "value": "Добавить запись"
           }
         }
       }
@@ -3430,7 +3440,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить операцию"
+            "value": "Изменить запись"
           }
         }
       }
@@ -3470,7 +3480,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тип операции"
+            "value": "Тип записи"
           }
         }
       }
@@ -3510,7 +3520,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отменить ввод операции?"
+            "value": "Отменить ввод записи?"
           }
         }
       }
@@ -3520,7 +3530,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открываем операцию"
+            "value": "Открываем запись"
           }
         }
       }
@@ -3670,7 +3680,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операция изменилась. Проверьте текущую версию."
+            "value": "Запись изменилась. Проверьте текущую версию."
           }
         }
       }
@@ -3760,7 +3770,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операции"
+            "value": "Записи"
           }
         }
       }
@@ -3780,7 +3790,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Действия с операциями"
+            "value": "Действия с записями"
           }
         }
       }
@@ -3820,7 +3830,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить операции…"
+            "value": "Изменить записи…"
           }
         }
       }
@@ -3830,7 +3840,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить операции"
+            "value": "Изменить записи"
           }
         }
       }
@@ -3840,7 +3850,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Экспортировать операции…"
+            "value": "Экспортировать записи…"
           }
         }
       }
@@ -3880,7 +3890,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убрать метки"
+            "value": "Убрать теги"
           }
         }
       }
@@ -3890,7 +3900,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операций к изменению"
+            "value": "Записей к изменению"
           }
         }
       }
@@ -3910,7 +3920,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось экспортировать операции."
+            "value": "Не удалось экспортировать записи."
           }
         }
       }
@@ -3920,7 +3930,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось изменить операции. Проверьте текущую книгу."
+            "value": "Не удалось изменить записи. Проверьте текущую книгу."
           }
         }
       }
@@ -4230,7 +4240,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конец периода"
+            "value": "Дата окончания"
           }
         }
       }
@@ -4330,7 +4340,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без трат"
+            "value": "Без расходов"
           }
         }
       }
@@ -4390,7 +4400,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить"
+            "value": "Перенести"
           }
         }
       }
@@ -4435,12 +4445,12 @@
         }
       }
     },
-    "Remaining": {
+    "Edit details": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток"
+            "value": "Изменить данные"
           }
         }
       }
@@ -4550,7 +4560,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начало периода"
+            "value": "Дата начала"
           }
         }
       }
@@ -4615,12 +4625,12 @@
         }
       }
     },
-    "Uncategorized": {
+    "Check the plan, linked payments and the money set aside.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без категории"
+            "value": "Проверьте план, связанные платежи и отложенные деньги."
           }
         }
       }
@@ -4660,7 +4670,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Каждый год"
+            "value": "Ежегодно"
           }
         }
       }
@@ -4865,12 +4875,12 @@
         }
       }
     },
-    "Interval": {
+    "Choose a date after the last repayment or waived amount.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Интервал"
+            "value": "Выберите дату после последнего погашения или прощения долга."
           }
         }
       }
@@ -4905,12 +4915,12 @@
         }
       }
     },
-    "Change review": {
+    "Spending rule": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить проверку"
+            "value": "Правило трат"
           }
         }
       }
@@ -5020,7 +5030,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось прочитать файл. Выберите выписку с операциями без защиты паролем."
+            "value": "Не удалось прочитать файл. Выберите выписку без пароля, в которой есть операции."
           }
         }
       }
@@ -5260,7 +5270,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток после импорта"
+            "value": "Баланс после импорта"
           }
         }
       }
@@ -5480,7 +5490,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток по выписке"
+            "value": "Баланс по выписке"
           }
         }
       }
@@ -5490,7 +5500,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток в учёте"
+            "value": "Баланс в учёте"
           }
         }
       }
@@ -5530,7 +5540,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте остаток по выписке и дату."
+            "value": "Проверьте баланс по выписке и дату."
           }
         }
       }
@@ -5560,7 +5570,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конечный остаток"
+            "value": "Конечный баланс"
           }
         }
       }
@@ -5670,7 +5680,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повторить недавнюю операцию"
+            "value": "Повторить недавнюю запись"
           }
         }
       }
@@ -6150,7 +6160,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Себестоимость (необязательно)"
+            "value": "Стоимость приобретения (необязательно)"
           }
         }
       }
@@ -6290,7 +6300,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включать в капитал"
+            "value": "Учитывать в чистом капитале"
           }
         }
       }
@@ -6315,12 +6325,12 @@
         }
       }
     },
-    "Liability": {
+    "Spending rules": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обязательство"
+            "value": "Правила трат"
           }
         }
       }
@@ -6350,17 +6360,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Я должен"
+            "value": "Мой долг"
           }
         }
       }
     },
-    "Money owed to me": {
+    "New spending rule": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мне должны"
+            "value": "Новое правило трат"
           }
         }
       }
@@ -6395,12 +6405,12 @@
         }
       }
     },
-    "New liability": {
+    "Save spending rule": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новое обязательство"
+            "value": "Сохранить правило трат"
           }
         }
       }
@@ -6565,12 +6575,12 @@
         }
       }
     },
-    "Remaining principal": {
+    "Confirm freeing up protected money": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток основного долга"
+            "value": "Подтвердить освобождение защищённых денег"
           }
         }
       }
@@ -6650,7 +6660,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сумма выбранных количеств должна совпадать с количеством сделки."
+            "value": "Общее количество в выбранных лотах должно совпадать с количеством в сделке."
           }
         }
       }
@@ -6820,7 +6830,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Значение"
+            "value": "Стоимость"
           }
         }
       }
@@ -6970,7 +6980,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этом периоде нет операций"
+            "value": "В этом периоде нет записей"
           }
         }
       }
@@ -7095,17 +7105,17 @@
         }
       }
     },
-    "Add contribution": {
+    "Confirm that everyone settled up, without changing account balances?": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внести деньги"
+            "value": "Подтвердить, что участники рассчитались, без изменения балансов счетов?"
           }
         }
       }
     },
-    "Available cash": {
+    "Available money": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -7115,42 +7125,42 @@
         }
       }
     },
-    "Confirm release of protected money": {
+    "Amount to set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разрешить использование защищённых денег"
+            "value": "Сколько откладывать"
           }
         }
       }
     },
-    "Contribution": {
+    "How to set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Взнос"
+            "value": "Как откладывать"
           }
         }
       }
     },
-    "Contribution plan": {
+    "Payee or payer": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "План взносов"
+            "value": "Получатель или плательщик"
           }
         }
       }
     },
-    "Contributions": {
+    "Enter amounts no larger than what is left to repay.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пополнения"
+            "value": "Введите суммы не больше того, что осталось погасить."
           }
         }
       }
@@ -7175,22 +7185,22 @@
         }
       }
     },
-    "Minimum reserve": {
+    "Not yet returned": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Минимальный резерв"
+            "value": "Ещё не возвращено"
           }
         }
       }
     },
-    "Monthly contribution": {
+    "Same amount each period": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ежемесячный взнос"
+            "value": "Одинаковая сумма каждый период"
           }
         }
       }
@@ -7205,12 +7215,12 @@
         }
       }
     },
-    "Protect contribution": {
+    "Same amount every few periods": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Защитить взнос"
+            "value": "Одинаковая сумма раз в несколько периодов"
           }
         }
       }
@@ -7225,27 +7235,27 @@
         }
       }
     },
-    "Release money": {
+    "Set aside up to target": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Высвободить деньги"
+            "value": "Откладывать до цели"
           }
         }
       }
     },
-    "Released": {
+    "Repeat every (periods)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Высвобождено"
+            "value": "Интервал повтора (в периодах)"
           }
         }
       }
     },
-    "Releasing this money does not reverse a bank transfer.": {
+    "Freeing up this money does not reverse a bank transfer.": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -7255,12 +7265,12 @@
         }
       }
     },
-    "Reverse contribution": {
+    "From amount": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отмена пополнения"
+            "value": "От суммы"
           }
         }
       }
@@ -7280,7 +7290,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остатки на счетах не изменятся."
+            "value": "Балансы счетов не изменятся."
           }
         }
       }
@@ -7295,12 +7305,12 @@
         }
       }
     },
-    "Use monthly contribution": {
+    "Grace period": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внести ежемесячный взнос"
+            "value": "Льготный период"
           }
         }
       }
@@ -7335,12 +7345,12 @@
         }
       }
     },
-    "Anchor date": {
+    "Repeat until": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дата начала отсчёта"
+            "value": "Повторять до"
           }
         }
       }
@@ -7410,7 +7420,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалена"
+            "value": "Удалено"
           }
         }
       }
@@ -7465,22 +7475,22 @@
         }
       }
     },
-    "Grace": {
+    "Repeat every": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Льготный период"
+            "value": "Интервал повтора"
           }
         }
       }
     },
-    "Horizon end": {
+    "Keep at least": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конец периода планирования"
+            "value": "Оставлять не меньше"
           }
         }
       }
@@ -7540,7 +7550,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отсутствующий день"
+            "value": "Если такого дня нет"
           }
         }
       }
@@ -8035,12 +8045,12 @@
         }
       }
     },
-    "Allow partial funding": {
+    "Owed to me": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разрешить частичное пополнение"
+            "value": "Мне должны"
           }
         }
       }
@@ -8090,7 +8100,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите операцию"
+            "value": "Выберите запись"
           }
         }
       }
@@ -8100,12 +8110,12 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В получателе после переноса"
+            "value": "В бюджете назначения после перемещения"
           }
         }
       }
     },
-    "Distribute available cash": {
+    "Distribute available money": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -8125,12 +8135,12 @@
         }
       }
     },
-    "Fixed contribution": {
+    "Spent in the month": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фиксированный взнос"
+            "value": "Потрачено за месяц"
           }
         }
       }
@@ -8155,12 +8165,12 @@
         }
       }
     },
-    "Move reserved cash": {
+    "Set aside each month": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перенести резерв"
+            "value": "Откладывать каждый месяц"
           }
         }
       }
@@ -8180,47 +8190,47 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подходящих операций нет"
+            "value": "Подходящих записей нет"
           }
         }
       }
     },
-    "Periods between contributions": {
+    "Set aside monthly amount": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Периодов между взносами"
+            "value": "Отложить ежемесячную сумму"
           }
         }
       }
     },
-    "Recurring contribution": {
+    "Move money set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Регулярный взнос"
+            "value": "Переместить отложенные деньги"
           }
         }
       }
     },
-    "Release or move the reserved cash first.": {
+    "Over": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сначала высвободите или перенесите зарезервированные деньги."
+            "value": "Перерасход"
           }
         }
       }
     },
-    "Release reserved cash": {
+    "Over · Spent": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Освободить зарезервированные средства"
+            "value": "Перерасход · Потрачено"
           }
         }
       }
@@ -8235,22 +8245,22 @@
         }
       }
     },
-    "Reserve cash": {
+    "Protect money set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зарезервировать деньги"
+            "value": "Защитить отложенные деньги"
           }
         }
       }
     },
-    "Reserved cash": {
+    "Free up": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зарезервировано"
+            "value": "Освободить"
           }
         }
       }
@@ -8280,7 +8290,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В источнике после переноса"
+            "value": "В источнике после перемещения"
           }
         }
       }
@@ -8325,22 +8335,22 @@
         }
       }
     },
-    "This move takes the balance below the minimum reserve.": {
+    "Free up money set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "После переноса останется меньше минимального резерва."
+            "value": "Освободить отложенные деньги"
           }
         }
       }
     },
-    "Top up": {
+    "Free up money": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пополнить до цели"
+            "value": "Освободить деньги"
           }
         }
       }
@@ -8355,12 +8365,12 @@
         }
       }
     },
-    "Use reserved cash": {
+    "Free up or move the money set aside first.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Использовать зарезервированные деньги"
+            "value": "Сначала освободите или переместите отложенные деньги."
           }
         }
       }
@@ -8500,7 +8510,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложено"
+            "value": "Перенесено"
           }
         }
       }
@@ -8550,7 +8560,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Исходная операция останется в книге."
+            "value": "Исходная запись останется в книге."
           }
         }
       }
@@ -8560,7 +8570,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отвязать операцию"
+            "value": "Отвязать запись"
           }
         }
       }
@@ -8860,7 +8870,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Спросите об остатках или расходах по выбранным счетам."
+            "value": "Спросите о балансах или расходах по выбранным счетам."
           }
         }
       }
@@ -9020,7 +9030,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плановые платежи"
+            "value": "Запланированные платежи"
           }
         }
       }
@@ -9210,7 +9220,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось получить ответ. Повторите попытку."
+            "value": "Не удалось ответить на вопрос. Попробуйте ещё раз."
           }
         }
       }
@@ -9295,12 +9305,12 @@
         }
       }
     },
-    "Bottom": {
+    "Freed up": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Снизу"
+            "value": "Освобождено"
           }
         }
       }
@@ -9400,7 +9410,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось подтвердить сохранение. Повторите попытку для проверки исходного запроса."
+            "value": "Не удалось подтвердить сохранение. Повторите попытку, чтобы проверить исходный запрос."
           }
         }
       }
@@ -9450,7 +9460,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оставить оба"
+            "value": "Оставить обе"
           }
         }
       }
@@ -9470,7 +9480,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Слева"
+            "value": "Осталось"
           }
         }
       }
@@ -9575,12 +9585,12 @@
         }
       }
     },
-    "Right": {
+    "Left edge": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Справа"
+            "value": "Левый край"
           }
         }
       }
@@ -9640,7 +9650,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось запланировать платёж. Повторите попытку для проверки исходного запроса."
+            "value": "Не удалось запланировать платёж. Повторите попытку, чтобы проверить исходный запрос."
           }
         }
       }
@@ -9665,12 +9675,12 @@
         }
       }
     },
-    "Top": {
+    "Right edge": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сверху"
+            "value": "Правый край"
           }
         }
       }
@@ -9720,7 +9730,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разрешить «Командам» доступ к открытой книге"
+            "value": "Разрешить «Быстрым командам» доступ к открытой книге"
           }
         }
       }
@@ -9730,7 +9740,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть черновик из «Команд»."
+            "value": "Не удалось открыть черновик из «Быстрых команд»."
           }
         }
       }
@@ -9740,7 +9750,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Команды» могут читать названия и суммы и создавать черновики. Вы сами сохраняете записи в Veyrandi."
+            "value": "«Быстрые команды» могут читать названия и суммы и создавать черновики. Вы сами сохраняете записи в Veyrandi."
           }
         }
       }
@@ -9820,7 +9830,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расход"
+            "value": "Стоимость"
           }
         }
       }
@@ -9910,7 +9920,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оплата до удержаний"
+            "value": "Доход до удержаний"
           }
         }
       }
@@ -10040,7 +10050,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Чистая оплата"
+            "value": "Чистый доход"
           }
         }
       }
@@ -10140,7 +10150,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рассчитать рабочие часы"
+            "value": "Настроить расчёт в рабочих часах"
           }
         }
       }
@@ -10375,12 +10385,12 @@
         }
       }
     },
-    "Assigned": {
+    "Top edge": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назначено"
+            "value": "Верхний край"
           }
         }
       }
@@ -10455,12 +10465,12 @@
         }
       }
     },
-    "Check the plan, linked payments and funding.": {
+    "Bottom edge": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте план, связанные платежи и финансирование."
+            "value": "Нижний край"
           }
         }
       }
@@ -10595,12 +10605,12 @@
         }
       }
     },
-    "Funding": {
+    "Left after these months": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Финансирование"
+            "value": "Останется после этих месяцев"
           }
         }
       }
@@ -10630,7 +10640,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Связать с покупкой"
+            "value": "Привязать покупку"
           }
         }
       }
@@ -10750,17 +10760,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Возвратный"
+            "value": "Можно вернуть"
           }
         }
       }
     },
-    "Release": {
+    "Left before drafts": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Освободить"
+            "value": "Осталось без учёта черновиков"
           }
         }
       }
@@ -11224,7 +11234,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потрачено"
+            "value": "Употреблено"
           }
         }
       }
@@ -11444,7 +11454,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Есть связь"
+            "value": "Привязан расход"
           }
         }
       }
@@ -11514,7 +11524,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сверхурочные длиннее оплачиваемого времени."
+            "value": "Сверхурочное время больше оплачиваемого."
           }
         }
       }
@@ -11884,7 +11894,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разрешить экспорт открытых данных"
+            "value": "Разрешить экспорт без шифрования"
           }
         }
       }
@@ -11924,7 +11934,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Копирование и экспорт"
+            "value": "Резервная копия и экспорт"
           }
         }
       }
@@ -11954,7 +11964,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В CSV входят начальные остатки, движения по счетам и распределение сумм по категориям."
+            "value": "В CSV входят начальные балансы, движения по счетам и распределение сумм по категориям."
           }
         }
       }
@@ -12014,7 +12024,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Результат доставки неизвестен. При повторе используется исходный файл."
+            "value": "Неизвестно, передан ли файл. При повторе используется исходный файл."
           }
         }
       }
@@ -12084,7 +12094,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось доставить файл. Исходный подготовленный файл сохранён."
+            "value": "Не удалось передать файл. Исходный подготовленный файл сохранён."
           }
         }
       }
@@ -12094,7 +12104,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Доставка файла не подтверждена. Проверьте исходный файл перед повторной попыткой."
+            "value": "Передача файла не подтверждена. Проверьте исходный файл перед повторной попыткой."
           }
         }
       }
@@ -12204,7 +12214,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ожидающие проверки команд"
+            "value": "Команды на проверке"
           }
         }
       }
@@ -12429,12 +12439,12 @@
         }
       }
     },
-    "Confirm these settlements without changing account balances?": {
+    "Left to repay": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подтвердить взаиморасчёты без изменения остатков на счетах?"
+            "value": "Осталось погасить"
           }
         }
       }
@@ -12454,7 +12464,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отметить расчёты завершёнными"
+            "value": "Отметить как «Рассчитались»"
           }
         }
       }
@@ -12754,7 +12764,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не уверен"
+            "value": "Не знаю"
           }
         }
       }
@@ -12954,7 +12964,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дней на обдумывание"
+            "value": "Срок ожидания в днях"
           }
         }
       }
@@ -13159,12 +13169,12 @@
         }
       }
     },
-    "Month spending": {
+    "Reopening creates no payment and sets aside no money.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расходы за месяц"
+            "value": "Повторное открытие не создаёт платежей и не откладывает деньги."
           }
         }
       }
@@ -13344,7 +13354,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Челленджи"
+            "value": "Испытания"
           }
         }
       }
@@ -13369,22 +13379,22 @@
         }
       }
     },
-    "Commitment": {
+    "You have already set aside more than your accounts hold.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обязательство"
+            "value": "Отложено уже больше, чем есть на счетах."
           }
         }
       }
     },
-    "Commitments": {
+    "Undo setting aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Обязательства"
+            "value": "Отменить отложенную сумму"
           }
         }
       }
@@ -13454,7 +13464,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прогноз превышения"
+            "value": "Прогноз перерасхода"
           }
         }
       }
@@ -13484,17 +13494,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новый челлендж"
+            "value": "Новое испытание"
           }
         }
       }
     },
-    "New commitment": {
+    "Reverse entry": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Новое обязательство"
+            "value": "Отменить запись"
           }
         }
       }
@@ -13539,22 +13549,22 @@
         }
       }
     },
-    "Over limit": {
+    "Review records": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Превышение лимита"
+            "value": "Проверить записи"
           }
         }
       }
     },
-    "Over limit · Spent": {
+    "This device already keeps the maximum number of earlier kits and copies. It adds no more of them.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лимит превышен · Потрачено"
+            "value": "Это устройство уже хранит максимально возможное число прежних ключей и копий. Новые оно не добавляет."
           }
         }
       }
@@ -13564,7 +13574,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить"
+            "value": "Приостановить"
           }
         }
       }
@@ -13604,7 +13614,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ход плана"
+            "value": "Прогресс"
           }
         }
       }
@@ -13639,12 +13649,12 @@
         }
       }
     },
-    "Remaining before drafts": {
+    "This move leaves less than the “Keep at least” amount.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток без учёта черновиков"
+            "value": "После перемещения останется меньше суммы «Оставлять не меньше»."
           }
         }
       }
@@ -13654,7 +13664,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить челлендж"
+            "value": "Удалить испытание"
           }
         }
       }
@@ -13664,7 +13674,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить челлендж?"
+            "value": "Удалить испытание?"
           }
         }
       }
@@ -13704,17 +13714,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранить челлендж"
+            "value": "Сохранить испытание"
           }
         }
       }
     },
-    "Save commitment": {
+    "This payment uses money set aside for the plan.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранить обязательство"
+            "value": "Для этого платежа используются деньги, отложенные на план."
           }
         }
       }
@@ -13724,7 +13734,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сохранить план платежей"
+            "value": "Сохранить план рассрочки"
           }
         }
       }
@@ -13819,12 +13829,12 @@
         }
       }
     },
-    "Total paid": {
+    "This token is shown only now.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Всего к оплате"
+            "value": "Токен показывается только сейчас."
           }
         }
       }
@@ -13924,7 +13934,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лет с покупкой"
+            "value": "Лет до цели с покупкой"
           }
         }
       }
@@ -13934,7 +13944,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лет без покупки"
+            "value": "Лет до цели без покупки"
           }
         }
       }
@@ -14089,12 +14099,12 @@
         }
       }
     },
-    "Use": {
+    "Category or account": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Использовать"
+            "value": "Категория или счёт"
           }
         }
       }
@@ -14104,7 +14114,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остатки на счетах"
+            "value": "Балансы счетов"
           }
         }
       }
@@ -14244,7 +14254,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ежемесячный поток"
+            "value": "Каждый месяц"
           }
         }
       }
@@ -14289,12 +14299,12 @@
         }
       }
     },
-    "Remaining after horizon": {
+    "Total to pay": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Остаток после горизонта"
+            "value": "Всего к оплате"
           }
         }
       }
@@ -14324,7 +14334,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сначала наименьший остаток"
+            "value": "Сначала наименьший остаток долга"
           }
         }
       }
@@ -14374,7 +14384,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Эти платежи не уменьшают остаток."
+            "value": "Эти платежи не уменьшают остаток долга."
           }
         }
       }
@@ -14419,22 +14429,22 @@
         }
       }
     },
-    "Choose a date after the last settlement.": {
+    "Use a date on or after the last repayment or waived amount.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите дату после последнего погашения."
+            "value": "Укажите дату не раньше последнего погашения или прощения долга."
           }
         }
       }
     },
-    "Enter amounts within the outstanding debt.": {
+    "Use a date from the day the debt opened through today.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Введите суммы в пределах остатка долга."
+            "value": "Укажите дату не раньше открытия долга и не позже сегодняшней."
           }
         }
       }
@@ -14449,12 +14459,12 @@
         }
       }
     },
-    "Reverse settlement": {
+    "Set aside for plans from this account": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отменить погашение"
+            "value": "Откладывать на планы с этого счёта"
           }
         }
       }
@@ -14479,22 +14489,22 @@
         }
       }
     },
-    "Use a date on or after the last settlement.": {
+    "Use money set aside": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Укажите дату не раньше последнего погашения."
+            "value": "Использовать отложенные деньги"
           }
         }
       }
     },
-    "Use an open debt date on or before today.": {
+    "You can’t set aside, use or move money. Check the opening balances of your accounts.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Укажите дату не раньше открытия долга и не позже сегодняшней."
+            "value": "Откладывать, тратить и перемещать отложенные деньги нельзя. Проверьте начальные балансы счетов."
           }
         }
       }
@@ -14504,7 +14514,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Списать сумму"
+            "value": "Простить часть долга"
           }
         }
       }
@@ -14514,7 +14524,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дата остатка"
+            "value": "Дата баланса"
           }
         }
       }
@@ -14559,12 +14569,12 @@
         }
       }
     },
-    "Use for plan funding": {
+    "Do this on one device only. Select each device that you removed on any device, even a long time ago. Then enter the new kit code on each other device, and destroy the kit of the other copy.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Использовать для финансирования планов"
+            "value": "Сделайте это только на одном устройстве. Отметьте все устройства, которые вы когда-либо удаляли, с какого бы устройства вы это ни делали. Затем введите новый код ключа на всех остальных устройствах и уничтожьте ключ другой копии."
           }
         }
       }
@@ -14629,22 +14639,22 @@
         }
       }
     },
-    "Edit settlement": {
+    "You can’t set aside, use or move money while you have money or set-aside amounts in %@. This budget counts %@ only.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить расчёт по залогу"
+            "value": "Откладывать, тратить и перемещать отложенные деньги нельзя, пока есть деньги или отложенные суммы в %1$@. Этот бюджет учитывает только %2$@."
           }
         }
       }
     },
-    "Exposure": {
+    "You can’t set aside, use or move money. An account with money set aside is archived or not part of your available money.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Под риском"
+            "value": "Откладывать, тратить и перемещать отложенные деньги нельзя. Счёт с отложенными деньгами в архиве или не входит в доступные деньги."
           }
         }
       }
@@ -14654,7 +14664,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Деньги не движутся. Удержанный залог становится расходом."
+            "value": "Деньги никуда не переводятся. Удержанный залог становится расходом."
           }
         }
       }
@@ -14739,22 +14749,22 @@
         }
       }
     },
-    "This payment uses money assigned to the plan.": {
+    "Edit deposit return": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для этого платежа используются деньги, выделенные на план."
+            "value": "Изменить возврат залога"
           }
         }
       }
     },
-    "This return reduces exposure and is not income.": {
+    "This return reduces the amount not yet returned and is not income.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Этот возврат уменьшает сумму под риском и не является доходом."
+            "value": "Этот возврат уменьшает невозвращённую сумму и не является доходом."
           }
         }
       }
@@ -15054,7 +15064,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Записи за день"
+            "value": "Ежедневное напоминание"
           }
         }
       }
@@ -15074,7 +15084,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Время записей за день"
+            "value": "Время напоминания"
           }
         }
       }
@@ -15144,7 +15154,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Время напоминания в очереди"
+            "value": "Новое время напоминания"
           }
         }
       }
@@ -15154,7 +15164,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Часовой пояс напоминания в очереди"
+            "value": "Новый часовой пояс напоминания"
           }
         }
       }
@@ -15299,12 +15309,12 @@
         }
       }
     },
-    "Release held money": {
+    "Edit retained deposit": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Освободить удержанные деньги"
+            "value": "Изменить удержание залога"
           }
         }
       }
@@ -15314,17 +15324,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Платежи и депозиты остаются в записях. Отмена не возвращает списания."
-          }
-        }
-      }
-    },
-    "Reopening creates no payment and assigns no money.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Повторное открытие не создаёт платежей и не назначает деньги."
+            "value": "Платежи и залоги остаются в записях. Отмена не возвращает списанные деньги."
           }
         }
       }
@@ -15484,7 +15484,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ближайший платёж"
+            "value": "Следующий платёж"
           }
         }
       }
@@ -15534,7 +15534,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нет остатка на начало месяца для сравнения."
+            "value": "Нет баланса на начало месяца для сравнения."
           }
         }
       }
@@ -15554,7 +15554,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нельзя отделить переоценку от движения денег."
+            "value": "Нельзя отделить изменение оценки от движения денег."
           }
         }
       }
@@ -15564,7 +15564,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запись сделана до открытия счёта. Она попадёт в отчёты, но не изменит остаток на этом счёте."
+            "value": "Запись сделана до открытия счёта. Она попадёт в отчёты, но не изменит баланс этого счёта."
           }
         }
       }
@@ -15664,7 +15664,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отменить распознанные операции?"
+            "value": "Не сохранять распознанные записи?"
           }
         }
       }
@@ -15674,12 +15674,12 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выбранные операции"
+            "value": "Выбранные записи"
           }
         }
       }
     },
-    "There isn’t enough available cash for this amount.": {
+    "There isn’t enough available money for this amount.": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -15689,52 +15689,12 @@
         }
       }
     },
-    "You can’t reserve, use or move cash while you hold or reserve money in %@. This budget counts %@ only.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Резервировать, тратить и переносить резерв нельзя, пока есть деньги или резервы в %1$@. Этот бюджет учитывает только %2$@."
-          }
-        }
-      }
-    },
-    "You can’t reserve, use or move cash. Check the opening balances of your accounts.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Резервировать, тратить и переносить резерв нельзя. Проверьте начальные остатки счетов."
-          }
-        }
-      }
-    },
-    "You can’t reserve, use or move cash. An account with reserved cash is archived or not part of your available cash.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Резервировать, тратить и переносить резерв нельзя. Счёт с резервом в архиве или не входит в доступные деньги."
-          }
-        }
-      }
-    },
-    "Reserved cash is already more than your accounts hold.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Резерв уже больше, чем денег на счетах."
-          }
-        }
-      }
-    },
     "Records without a rate": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Операции без курса"
+            "value": "Записи без курса"
           }
         }
       }

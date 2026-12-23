@@ -20,7 +20,7 @@ struct DifferenceLargestTests {
     static let eatingOut = SummaryChip(
         kind: .category(EntityID(), color: .orange), name: "Eating out", glyph: "utensils"
     )
-    static let uncategorized = SummaryChip(kind: .uncategorized, name: "Uncategorized")
+    static let uncategorized = SummaryChip(kind: .uncategorized, name: "No category")
 
     @Test("Two tied categories are named without a chip")
     func twoTied() throws {
@@ -45,10 +45,10 @@ struct DifferenceLargestTests {
     @Test("Uncategorized as the largest share opens the Uncategorized records")
     func uncategorizedLargest() throws {
         let content = try content(income: "3410.00", expense: "1378.22", largest: [(Self.uncategorized, "752.50")])
-        #expect(content.text.hasSuffix(" The largest share went to Uncategorized: €752.50."))
+        #expect(content.text.hasSuffix(" The largest share went to No category: €752.50."))
         #expect(content.chip == Self.uncategorized)
         #expect(content.menu.map(\.intent) == [.openDetail, .openCategory(nil), .showAsList, .hideAmounts])
-        #expect(content.menu.map(\.title) == ["Open Cash flow", "Open Uncategorized", "Show as list", "Hide amounts"])
+        #expect(content.menu.map(\.title) == ["Open Cash flow", "Open No category", "Show as list", "Hide amounts"])
     }
 
     @Test("A converted largest share has the estimate mark")

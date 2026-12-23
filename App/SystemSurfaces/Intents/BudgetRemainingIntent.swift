@@ -6,7 +6,7 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct BudgetRemainingIntent: AppIntent {
-    static let title = LocalizedStringResource("Budget left", table: "AppIntents")
+    static let title = LocalizedStringResource("Left in budget", table: "AppIntents")
     static let description = IntentDescription(
         LocalizedStringResource("Tells the amount left in your main budget.", table: "AppIntents"))
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication

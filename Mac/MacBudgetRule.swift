@@ -31,9 +31,9 @@ struct MacBudgetRule {
         let needsContribution = value.kind == .fixed || value.kind == .recurring
         var fields: [Field] = [Field(text: value.targetText, label: Text("Target"), required: needsTarget)]
         if needsContribution {
-            fields.append(Field(text: value.contributionText, label: Text("Contribution"), required: true))
+            fields.append(Field(text: value.contributionText, label: Text("Amount to set aside"), required: true))
         }
-        fields.append(Field(text: value.minimumText, label: Text("Minimum reserve"), allowsZero: true))
+        fields.append(Field(text: value.minimumText, label: Text("Keep at least"), allowsZero: true))
         for field in fields where field.required || !field.text.isEmpty {
             let (text, label, allowsZero) = (field.text, field.label, field.allowsZero)
             if let issue = MacFormIssue.amount(
@@ -72,7 +72,7 @@ struct MacCashRuleFields: View {
     @Binding var rule: MacBudgetRule
 
     var body: some View {
-        Section("Reserve cash") {
+        Section("Set aside money") {
             Picker("Category", selection: $rule.category) {
                 Text("New category").tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(NativeBudgetEnvelopeCategories.available(read: read, excluding: []), id: \.id) { option in
@@ -82,30 +82,30 @@ struct MacCashRuleFields: View {
             if rule.category == nil {
                 TextField("New category", text: $rule.name).accessibilityIdentifier("newCategory")
             }
-            Picker("Contribution plan", selection: $rule.value.kind) {
+            Picker("How to set aside", selection: $rule.value.kind) {
                 Text("Manual").tag(NativeCashBudgetRule.Kind.manual)
-                Text("Top up").tag(NativeCashBudgetRule.Kind.refill)
-                Text("Fixed contribution").tag(NativeCashBudgetRule.Kind.fixed)
-                Text("Recurring contribution").tag(NativeCashBudgetRule.Kind.recurring)
+                Text("Set aside up to target").tag(NativeCashBudgetRule.Kind.refill)
+                Text("Same amount each period").tag(NativeCashBudgetRule.Kind.fixed)
+                Text("Same amount every few periods").tag(NativeCashBudgetRule.Kind.recurring)
                 Text("Deadline").tag(NativeCashBudgetRule.Kind.byDate)
             }
             TextField("Target", text: $rule.value.targetText)
             if rule.value.kind == .fixed || rule.value.kind == .recurring {
-                TextField("Contribution", text: $rule.value.contributionText)
+                TextField("Amount to set aside", text: $rule.value.contributionText)
             }
             if rule.value.kind == .recurring {
                 Stepper(value: $rule.value.everyCycles, in: 1...999) {
-                    LabeledContent("Periods between contributions", value: rule.value.everyCycles.formatted())
+                    LabeledContent("Repeat every (periods)", value: rule.value.everyCycles.formatted())
                 }
             }
             if rule.value.kind == .byDate {
                 DatePicker("Deadline", selection: $rule.due, displayedComponents: .date)
             }
-            TextField("Minimum reserve", text: $rule.value.minimumText)
+            TextField("Keep at least", text: $rule.value.minimumText)
             Stepper(value: $rule.value.priority, in: 0...1000) {
                 LabeledContent("Priority", value: rule.value.priority.formatted())
             }
-            Toggle("Protect contribution", isOn: $rule.value.protected)
+            Toggle("Protect money set aside", isOn: $rule.value.protected)
         }
     }
 }

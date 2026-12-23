@@ -51,7 +51,7 @@
             Section {
                 field("Starting capital", text: $startText, id: "native.growth.start")
                 Picker(selection: $withdraws) {
-                    Text.shell("Monthly contribution").tag(false)
+                    Text.shell("Set aside each month").tag(false)
                     Text.shell("Monthly withdrawal").tag(true)
                 } label: {
                     Text.shell("Monthly flow")
@@ -59,7 +59,7 @@
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("native.growth.direction")
                 field(
-                    withdraws ? "Monthly withdrawal" : "Monthly contribution", text: $contributionText,
+                    withdraws ? "Monthly withdrawal" : "Set aside each month", text: $contributionText,
                     id: "native.growth.contribution")
                 field("Return per year, %", text: $returnText, id: "native.growth.return")
                 field("Inflation per year, %", text: $inflationText, id: "native.growth.inflation")

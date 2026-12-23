@@ -79,12 +79,12 @@ struct MacBudgetDetail: View {
                     LumenMoneyText(money: limit, size: .row).accessibilityIdentifier("budgetLimit")
                 }
             }
-            LabeledContent("Spending") {
+            LabeledContent("Spent") {
                 LumenMoneyText(
                     money: result.spending.quantizedMoney?.money, size: .row,
                     estimated: !result.convertedSpendingDays.isEmpty)
             }
-            LabeledContent("Remaining") {
+            LabeledContent("Left") {
                 LumenMoneyText(
                     money: result.remaining?.quantizedMoney?.money, size: .row, estimated: result.balanceUsesConversion)
             }
@@ -108,7 +108,7 @@ struct MacBudgetDetail: View {
                 deviceID: session.deviceID, operationID: UUID(), at: Date())
             issue = nil
         } catch NativeBudgetRemoval.Refusal.reservedCash {
-            issue = "Release or move the reserved cash first."
+            issue = "Free up or move the money set aside first."
         } catch { issue = "The book changed. Reopen the editor." }
     }
 }
@@ -141,10 +141,10 @@ private struct MacBudgetEnvelopes: View {
                         )
                         .accessibilityIdentifier("budgetEnvelopeName")
                         LabeledContent("Limit") { LumenMoneyText(money: item.capacity, size: .row) }
-                        LabeledContent("Spending") {
+                        LabeledContent("Spent") {
                             LumenMoneyText(money: item.spent, size: .row, estimated: item.isEstimated)
                         }
-                        LabeledContent("Remaining") {
+                        LabeledContent("Left") {
                             LumenMoneyText(money: item.remaining, size: .row, estimated: item.isEstimated)
                         }
                         let donors = NativeBudgetCoverPreparation.donors(among: figures, destination: item.ruleID)

@@ -84,11 +84,11 @@
                         time: times?.budget)
                 }
                 NativeLifeMoneyRow(
-                    title: "Recorded spending", value: spending?.recorded, missing: "Incomplete",
+                    title: "Spent", value: spending?.recorded, missing: "Incomplete",
                     identifier: "native.life.window.spent", time: times?.recorded)
                 if window.budget != nil {
                     NativeLifeMoneyRow(
-                        title: "Remaining", value: spending?.remaining, missing: "Incomplete",
+                        title: "Left", value: spending?.remaining, missing: "Incomplete",
                         identifier: "native.life.window.remaining", time: times?.remaining)
                 }
             } header: {

@@ -58,7 +58,7 @@
                 .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("To go").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
+                    Text.shell("Left").font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                     OverviewAmount(
                         money: OverviewPresentation.money(completeGoal?.value?.needed),

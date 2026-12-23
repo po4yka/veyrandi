@@ -101,7 +101,7 @@
             }
             if invalid || submission?.failure != nil {
                 Text.shell(
-                    "Changes were not saved. Check the fields and current source. Your input is kept."
+                    "Changes were not saved. Check the fields and the current data. Your input is kept."
                 )
                 .accessibilityIdentifier("native.catalog.failure")
             }

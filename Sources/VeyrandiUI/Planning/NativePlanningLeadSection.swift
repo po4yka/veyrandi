@@ -91,7 +91,7 @@
                     LabeledContent {
                         NativeBudgetCycleLabel(cycle: plan.schedule.cycle)
                     } label: {
-                        Text.shell("Cycle")
+                        Text.shell("Repeat every")
                     }
                     if let today = ledger?.financialDay(referenceDate),
                         let period = NativeBudgetPace.currentPeriod(in: plan, today: today)

@@ -139,7 +139,7 @@ struct MacCategoryBlock: View {
                         } else if let name = value.name {
                             Text(verbatim: name)
                         } else {
-                            Text("Uncategorized")
+                            Text("No category")
                         }
                         Spacer()
                         if let percent = compact ? value.compactPercent : value.percent {

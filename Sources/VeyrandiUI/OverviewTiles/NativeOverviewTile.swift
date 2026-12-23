@@ -131,7 +131,7 @@
                 if let category = topSpending?.category {
                     Text(
                         verbatim: category.name
-                            ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
+                            ?? Localizer(locale: locale)(category.isOther ? "Other" : "No category")
                     )
                     .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }

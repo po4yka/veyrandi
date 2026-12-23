@@ -23,7 +23,7 @@ struct MacDebtPayment: View {
     var body: some View {
         Section("Record repayment") {
             Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
-            Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Money owed to me")
+            Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Owed to me")
             LabeledContent("Currency", value: currency.code)
             accounts
             DatePicker("Date", selection: $date, displayedComponents: .date)
@@ -128,9 +128,9 @@ struct MacDebtDetail: View {
         let position = NativeDebtPositionRead.value(for: plan, read: read, cutoff: today)
         Section {
             Text(verbatim: plan.debt.definition.name).font(Font.allo(.body, weight: .medium))
-            Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Money owed to me")
+            Text(plan.debt.definition.direction == .owed ? LocalizedStringKey("Money I owe") : "Owed to me")
             LabeledContent("Opening date") { MacFinancialDateText(day: plan.opened) }
-            LabeledContent("Principal") { LumenMoneyText(money: plan.debt.definition.principal, size: .row) }
+            LabeledContent("Debt amount") { LumenMoneyText(money: plan.debt.definition.principal, size: .row) }
             if let position { MacDebtAmounts(position: position) } else { Text("Some values are unavailable.") }
             Button("Record repayment") { selection.open(.repayment(plan), in: read) }
                 .disabled(!canWrite || position == nil || !plan.debt.metadata.state.isActive)
@@ -176,7 +176,7 @@ struct MacDebtDetail: View {
                 MacSettlementAmounts(amounts: item.settlement.amounts)
                 if let reason = item.reason { Text(verbatim: reason) }
                 if item.settlement.metadata.state.hasFinancialEffect {
-                    Button("Reverse settlement") {
+                    Button("Reverse entry") {
                         selection.open(.change(plan, .reverse(item.settlement.id)), in: read)
                     }.disabled(!canWrite || !plan.debt.metadata.state.isActive)
                 } else if let reason = item.reversalReason {
@@ -198,7 +198,7 @@ struct MacDebtAmounts: View {
     let position: DebtPosition
 
     var body: some View {
-        figure("Remaining principal", position.principal)
+        figure("Left to repay", position.principal)
         figure("Accrued interest", position.interest)
         figure("Debt fees", position.fees)
         figure("Overpayment credit", position.overpayment)

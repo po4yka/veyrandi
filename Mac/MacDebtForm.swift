@@ -58,7 +58,7 @@ struct MacDebtForm: View {
             Picker("Direction", selection: input.direction) {
                 Text("Choose").tag(DebtDirection?.none)
                 Text("Money I owe").tag(Optional(DebtDirection.owed))
-                Text("Money owed to me").tag(Optional(DebtDirection.receivable))
+                Text("Owed to me").tag(Optional(DebtDirection.receivable))
             }.accessibilityIdentifier("debtDirection").onChange(of: input.wrappedValue.direction) { _, next in
                 if next != .owed { input.wrappedValue.linkedUnit = nil }
             }
@@ -70,7 +70,7 @@ struct MacDebtForm: View {
                         input.wrappedValue.selectCurrency(value)
                         principal = ""; fees = ""; minimum = ""
                     }))
-            TextField("Principal", text: $principal).accessibilityIdentifier("debtPrincipal")
+            TextField("Debt amount", text: $principal).accessibilityIdentifier("debtPrincipal")
             DatePicker("Opening date", selection: $opened, displayedComponents: .date)
             if input.wrappedValue.direction == .owed { creditAccount(input) }
             interestFields(input.wrappedValue)

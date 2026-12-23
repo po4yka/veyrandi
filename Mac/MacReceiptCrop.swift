@@ -21,16 +21,16 @@ struct MacReceiptCrop: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 12) {
                 Text("Receipt area").font(Font.allo(.body, weight: .medium))
-                edge("Left", value: crop.left, other: 1 - crop.width - crop.left) {
+                edge("Left edge", value: crop.left, other: 1 - crop.width - crop.left) {
                     NativeCaptureCrop(area: $0, top: crop.top, width: crop.width + crop.left - $0, height: crop.height)
                 }
-                edge("Right", value: 1 - crop.left - crop.width, other: crop.left) {
+                edge("Right edge", value: 1 - crop.left - crop.width, other: crop.left) {
                     NativeCaptureCrop(area: crop.left, top: crop.top, width: 1 - crop.left - $0, height: crop.height)
                 }
-                edge("Top", value: crop.top, other: 1 - crop.height - crop.top) {
+                edge("Top edge", value: crop.top, other: 1 - crop.height - crop.top) {
                     NativeCaptureCrop(area: crop.left, top: $0, width: crop.width, height: crop.height + crop.top - $0)
                 }
-                edge("Bottom", value: 1 - crop.top - crop.height, other: crop.top) {
+                edge("Bottom edge", value: 1 - crop.top - crop.height, other: crop.top) {
                     NativeCaptureCrop(area: crop.left, top: crop.top, width: crop.width, height: 1 - crop.top - $0)
                 }
                 Button("Full image") { crop = .full }

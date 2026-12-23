@@ -46,7 +46,7 @@ final class NativePlanningContrastTests: XCTestCase {
         capture(target, name: "Goal target regular value EUR300 on light row")
         capture(funded, name: "Goal funded regular zero value on light row")
         XCTAssertEqual(target.label, "Target amount, 300.00 euros")
-        XCTAssertEqual(funded.label, "Funded, 0.00 euros")
+        XCTAssertEqual(funded.label, "Money set aside, 0.00 euros")
         let light = try await waitForShellCanvas(in: target, appearance: .light)
         XCTAssertTrue(light, "Audit the actual light canvas, not the requested OS setting alone.")
         try measure(target, expected: "€300.00", name: "Goal exact original target")

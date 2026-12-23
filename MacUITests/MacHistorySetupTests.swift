@@ -56,7 +56,7 @@ final class MacHistorySetupTests: XCTestCase {
         amount.typeText("5")
         window.buttons["saveEntry"].click()
         window.staticTexts["Transactions"].firstMatch.click()
-        XCTAssertTrue(window.staticTexts["Expense"].waitForExistence(timeout: 6))
+        XCTAssertTrue(window.staticTexts["Spent"].waitForExistence(timeout: 6))
         window.staticTexts["Overview"].click()
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 5))
         XCTAssertFalse(window.buttons["historyOffer"].exists)

@@ -12,7 +12,7 @@ struct SurfaceHeader: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Image(systemName: block.symbol).foregroundStyle(.secondary)
+            block.image.foregroundStyle(.secondary)
             Text(verbatim: title ?? block.name(text)).font(VeyrandiTypography.allo(.footnote, weight: .medium))
                 .lineLimit(2)
             Spacer(minLength: 4)

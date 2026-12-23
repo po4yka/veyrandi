@@ -198,7 +198,7 @@ extension MacLedgerWindowTests {
         let row = window.staticTexts["703"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.click()
-        let add = window.buttons["Add contribution"]
+        let add = window.buttons["Set aside money"]
         XCTAssertTrue(add.waitForExistence(timeout: 5))
         add.click()
         let money = window.textFields["contributionAmount"]

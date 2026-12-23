@@ -22,7 +22,7 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         app.buttons["native.accountCorrection.save"].tap()
         XCTAssertTrue(
             app.staticTexts[
-                "Check the account fields and current source. Your entries remain available."
+                "Check the account fields and the current data. Your entries remain available."
             ].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Failed actual account correction before confirmed discard")
         app.buttons["Cancel"].tap(); app.buttons["Discard changes"].tap()

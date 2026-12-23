@@ -109,7 +109,7 @@ struct MacSubscriptionForm: View {
                 MacFinancialDateText(day: point.day)
             }
         }
-        Button("Change review") {
+        Button("Edit details") {
             review = nil; failed = false
         }
     }

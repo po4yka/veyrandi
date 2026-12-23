@@ -32,7 +32,8 @@ struct WidgetResourceTests {
 
     @Test func widgetResolvesCategoryAndFallbackSymbols() {
         let bundle = Bundle.presentation
-        for name in CategoryIcon.allCases.map(\.rawValue) + ["circle-dashed", "tag"] {
+        let others = ["circle-question-mark", "tag", "tab-capital", "tab-planning"]
+        for name in CategoryIcon.allCases.map(\.rawValue) + others {
             #expect(UIImage(named: name, in: bundle, with: nil)?.isSymbolImage == true, "\(name)")
         }
     }

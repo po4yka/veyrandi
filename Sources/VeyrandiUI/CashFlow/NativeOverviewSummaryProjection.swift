@@ -52,7 +52,7 @@
                 let (id, category) = item
                 let kind: SummaryChip.Kind =
                     id.map { .category($0, color: OverviewColors.category(category)) } ?? .uncategorized
-                let name = category.name ?? figures.localizer("Uncategorized")
+                let name = category.name ?? figures.localizer("No category")
                 return DifferenceTotals.LifeShare(
                     chip: .init(kind: kind, name: name, glyph: category.icon?.rawValue), value: time)
             }
@@ -103,7 +103,7 @@
                     return .init(
                         chip: .init(
                             kind: kind,
-                            name: category.name ?? Localizer(locale: locale)("Uncategorized"),
+                            name: category.name ?? Localizer(locale: locale)("No category"),
                             glyph: category.icon?.rawValue
                         ),
                         amount: money, isEstimated: category.isEstimated
