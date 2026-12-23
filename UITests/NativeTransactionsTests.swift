@@ -14,6 +14,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout), "The selected period must exist.")
         XCTAssertEqual(period.value as? String, "September 2026", "The example opens on the current month.")
 
+        recordShellMenuOrigin(in: app)
         period.tap()
         let current = menuEntry("Current month", in: app)
         XCTAssertNotNil(current, "The period menu must show \"Current month\".")
@@ -31,8 +32,8 @@ final class NativeTransactionsTests: XCTestCase {
         let next = app.buttons["\(identifier).2"]
         XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The first earlier period must exist.")
         XCTAssertTrue(next.label.hasPrefix("July"), "The first earlier period must be July: \(next.label)")
-        let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in"))
-        XCTAssertTrue(empty.firstMatch.waitForExistence(timeout: shellTimeout), "An empty month must say so.")
+        let records = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
+        XCTAssertTrue(records.firstMatch.waitForExistence(timeout: shellTimeout), "August must show its records.")
 
         period.tap()
         let enabled = menuEntry("Current month", in: app)
@@ -53,6 +54,8 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(waitForShell(period, property: "value", equals: "July 2026"), "July must be selected.")
 
         movePeriod(identifier, .month(year: "2026", name: "May"), expecting: "May 2026", in: app)
+        let empty = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "No records in"))
+        XCTAssertTrue(empty.firstMatch.waitForExistence(timeout: shellTimeout), "An empty month must say so.")
         movePeriod(identifier, .current(label: "Current month"), expecting: "September 2026", in: app)
     }
 
