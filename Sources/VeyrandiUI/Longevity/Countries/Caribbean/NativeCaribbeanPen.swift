@@ -9,6 +9,8 @@
         var caribbeanLagoon: Color { slope.mix(with: leaf, by: 0.4) }
         var caribbeanLeaf: Color { leaf.mix(with: pale, by: 0.22) }
         var caribbeanShade: Color { leaf.mix(with: deep, by: 0.45) }
+        var caribbeanWood: Color { accent.mix(with: ridge, by: 0.62) }
+        var caribbeanHide: Color { accent.mix(with: ridge, by: 0.34) }
     }
 
     extension Path {
@@ -150,7 +152,7 @@
             box(ink.pale, across - width / 2, base - 11, width, 8.8)
             for part in [-0.2, 0.2] { box(ink.ridge, across + width * part - 0.5, base - 11, 1, 8.8) }
             context.dome(across, base: base - 10.6, width: width * 1.3, height: width * 0.7, dome)
-            box(dome, across - 0.5, base - 14.6 - width * 0.7, 1, 5)
+            box(dome, across - 0.5, base - 13.4 - width * 0.7, 1, 4)
         }
 
         func cactus(_ across: Double, base: Double, height: Double) {
@@ -191,7 +193,7 @@
             shape(
                 ink.caribbeanLeaf,
                 [(across - 1.5, top + 9), (across - 0.8, top), (across + 0.8, top), (across + 1.5, top + 9)])
-            fronds(across, top, reach: max(height * 0.2, 11))
+            crown(across, top, reach: max(height * 0.2, 12))
         }
 
         func bush(_ across: Double, _ base: Double, _ width: Double) {

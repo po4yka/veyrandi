@@ -30,7 +30,7 @@
                 movingLayer: 2, traveller: NativeBahamasScene.pig),
             "CU": NativeCountryScene(
                 layers: [NativeCubaScene.castle, NativeCubaScene.sea, NativeCubaScene.promenade],
-                movingLayer: 2, traveller: NativeCubaScene.convertible),
+                movingLayer: 2, traveller: NativeCubaScene.classicCar),
             "CW": NativeCountryScene(
                 layers: [NativeCuracaoScene.houses, NativeCuracaoScene.quay, NativeCuracaoScene.bridge],
                 movingLayer: 2, traveller: NativeCuracaoScene.ferry),
