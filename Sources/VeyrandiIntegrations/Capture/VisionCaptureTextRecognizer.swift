@@ -103,9 +103,8 @@
         @concurrent
         private static func text(in image: CGImage) async throws -> String {
             var request = RecognizeDocumentsRequest()
-            request.textRecognitionOptions.recognitionLanguages = [
-                Locale.Language(identifier: "en-US"), Locale.Language(identifier: "ru-RU"),
-            ]
+            request.textRecognitionOptions.recognitionLanguages = languages(
+                preferred: Locale.preferredLanguages, supported: request.supportedRecognitionLanguages)
             request.textRecognitionOptions.useLanguageCorrection = true
             request.barcodeDetectionOptions.enabled = false
             guard let document = try await request.perform(on: image, orientation: nil).first?.document else {
@@ -120,6 +119,16 @@
             }
             let readings = ([0] + slopes).map { rows(lines, slope: $0) }
             return (readings.min { $0.count < $1.count } ?? []).joined(separator: "\n")
+        }
+
+        static func languages(preferred: [String], supported: [Locale.Language]) -> [Locale.Language] {
+            (preferred + ["en-US", "ru-RU"]).reduce(into: []) { result, identifier in
+                let wanted = Locale.Language(identifier: identifier)
+                let match = supported.first {
+                    $0.languageCode == wanted.languageCode && $0.script == wanted.script
+                }
+                if let match, !result.contains(match) { result.append(match) }
+            }
         }
 
         private static func rows(_ lines: [RecognizedTextObservation], slope: CGFloat) -> [String] {

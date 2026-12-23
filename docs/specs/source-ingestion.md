@@ -123,6 +123,17 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **THEN** the page gives the reason and a button that opens the entry form
 - **AND** the reason goes away when the person chooses another image
 
+### Requirement: Recognition follows the languages of the person
+
+Text recognition of an image or a scanned page SHALL use the preferred languages of the device that the recognizer supports, in their order, and then English and Russian. A preferred language that the recognizer does not support SHALL NOT stop the recognition.
+
+#### Scenario: A receipt in Arabic
+
+- **GIVEN** a device with Arabic (Egypt) and English as its preferred languages
+- **WHEN** the person adds a photo of a receipt
+- **THEN** the recognizer reads Arabic, English, and Russian text, in this order
+- Test: `OnDeviceCaptureExtractorBoundaryTests.recognitionStartsWithThePreferredLanguages`
+
 ### Requirement: Japanese capture text
 Capture from text, voice, receipts and documents SHALL read Japanese amounts with 円, ¥, full-width digits, 万 and 千, dates with 年月日 and 令和, and words beside an amount with no space. A number directly before another Japanese word SHALL be an amount only when a currency word, a particle or a payment verb follows it.
 
