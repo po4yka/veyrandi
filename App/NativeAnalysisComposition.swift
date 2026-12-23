@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiIntegrations
 
 enum NativeAnalysisComposition {
@@ -38,7 +39,7 @@ enum NativeAnalysisComposition {
             self.mode = mode
         }
 
-        func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+        func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
             .available(.init(contextSize: 4096, runtime: "Controlled native UI test model"))
         }
 

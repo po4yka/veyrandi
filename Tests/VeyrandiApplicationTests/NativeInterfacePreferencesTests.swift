@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import VeyrandiApplication
+import VeyrandiCore
 
 struct NativeInterfacePreferencesTests {
     @Test func explicitLanguageAndRegionPreserveCalendarAndTimezone() throws {
@@ -15,6 +16,27 @@ struct NativeInterfacePreferencesTests {
         #expect(changed.region?.identifier == "RU")
         #expect(changed.calendar.identifier == original.calendar.identifier)
         #expect(changed.timeZone == original.timeZone)
+    }
+
+    @Test(arguments: AppLanguage.allCases)
+    func eachLanguageSelectsItsTranslationInAnotherRegion(_ language: AppLanguage) throws {
+        let locale = try NativeInterfacePreferences(language: language, regionCode: "GE")
+            .displayLocale(overriding: Locale(identifier: "en_US"))
+        let translation = Bundle.preferredLocalizations(
+            from: AppLanguage.allCases.map(\.rawValue), forPreferences: [locale.identifier(.bcp47)])
+        #expect(translation.first == language.rawValue)
+        #expect(AppLanguage(matching: locale) == language)
+        #expect(locale.region?.identifier == "GE")
+        #expect(!language.nativeName.isEmpty)
+    }
+
+    @Test(arguments: [
+        ("es_ES", AppLanguage.latinAmericanSpanish), ("es_MX", .latinAmericanSpanish), ("pt_PT", .brazilianPortuguese),
+        ("zh_CN", .simplifiedChinese), ("zh_TW", .traditionalChinese), ("zh_HK", .traditionalChinese),
+        ("zh_SG", .simplifiedChinese), ("fr_CA", .french), ("uk_UA", .english),
+    ])
+    func aRegionalLocaleUsesTheNearestLanguage(identifier: String, language: AppLanguage) {
+        #expect(AppLanguage(matching: Locale(identifier: identifier)) == language)
     }
 
     @Test func systemAndIndependentLanguageRegionSelections() throws {

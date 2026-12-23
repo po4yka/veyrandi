@@ -35,10 +35,13 @@
 
         static func percentage(_ value: ExactDecimal?, locale: Locale, compact: Bool = false) -> String {
             guard let value else { return Localizer(locale: locale)("Unavailable") }
-            let number = value.decimalValue.formatted(
-                .number.locale(locale).precision(.fractionLength(compact ? 0 : 2))
-            )
-            return number + (locale.language.languageCode?.identifier == "ru" ? "\u{202F}%" : "%")
+            let digits = compact ? 0 : 2
+            return percentage(value.decimalValue, locale: locale, digits: digits...digits)
+        }
+
+        static func percentage(_ value: Decimal, locale: Locale, digits: ClosedRange<Int>) -> String {
+            value.formatted(.percent.scale(1).locale(locale).precision(.fractionLength(digits)))
+                .replacingOccurrences(of: "\u{00A0}", with: "\u{202F}")
         }
 
         static func month(containing date: Date) -> FinancialDateRange? {

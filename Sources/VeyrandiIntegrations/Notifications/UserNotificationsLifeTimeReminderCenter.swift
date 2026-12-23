@@ -94,33 +94,30 @@ public actor UserNotificationsLifeTimeReminderCenter: NativeLifeTimeReminderCent
         }
     }
 
-    static func title(locale: Locale) -> String {
-        NativeUpcomingDueNotificationCodec.language(locale) == .russian ? "Время жизни" : "Life time"
-    }
+    static func title(locale: Locale) -> String { NativeNotificationText(locale: locale)("Life time") }
 
     static func body(
         _ values: SystemSurfaceLifeTime, on day: FinancialDate, locale: Locale, timeZone: TimeZone
     ) -> String {
-        let russian = NativeUpcomingDueNotificationCodec.language(locale) == .russian
+        let text = NativeNotificationText(locale: locale)
         let days = values.remaining(on: day).formatted(.number.locale(locale))
-        let count = russian ? "Осталось дней: \u{2248}\(days)." : "Days left: \u{2248}\(days)."
-        guard let total = values.total else { return count }
-        let shown = time(total, locale: locale, russian: russian)
+        guard let total = values.total else { return text("Days left: \u{2248}\(days).") }
+        let shown = time(total, locale: locale)
         let period =
             dayMonth(total.period.start, locale: locale, timeZone: timeZone) + "–"
             + dayMonth(total.period.end, locale: locale, timeZone: timeZone)
         let asOf = dayMonth(total.asOf, locale: locale, timeZone: timeZone)
-        return russian
-            ? "\(count) Расходы за \(period): \(shown) вашей жизни, на \(asOf)."
-            : "\(count) Spending for \(period): \(shown) of your life, as of \(asOf)."
+        return text(
+            "Days left: \u{2248}\(days). Spending for \(period): \(shown) of your life, as of \(asOf).")
     }
 
-    static func time(_ total: SystemSurfaceLifeTime.Total, locale: Locale, russian: Bool) -> String {
+    static func time(_ total: SystemSurfaceLifeTime.Total, locale: Locale) -> String {
+        let text = NativeNotificationText(locale: locale)
         let number = total.number.formatted(.number.locale(locale).precision(.fractionLength(0...1)))
         switch total.unit {
-        case .minutes: return russian ? "\(number) мин" : "\(number) min"
-        case .hours: return russian ? "\(number) ч" : "\(number) h"
-        case .days: return russian ? "\(number)\u{00A0}раб.\u{00A0}дн." : "\(number) wd"
+        case .minutes: return text("\(number) min")
+        case .hours: return text("\(number) h")
+        case .days: return text("\(number) wd")
         }
     }
 

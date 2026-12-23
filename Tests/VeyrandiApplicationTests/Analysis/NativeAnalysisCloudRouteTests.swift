@@ -84,7 +84,7 @@ private actor CloudModel: NativeAnalysisModel {
     let prices: NativeAIPricing?
     init(info: NativeAnalysisModelInfo, prices: NativeAIPricing?) { self.info = info; self.prices = prices }
     func pricing(model: String, provider: NativeAIProvider) -> NativeAIPricing? { prices }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness { .available(info) }
     func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.generationFailed
     }

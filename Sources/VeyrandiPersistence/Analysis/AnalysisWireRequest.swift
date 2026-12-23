@@ -141,7 +141,7 @@ struct AnalysisWireRequest: Codable {
     }
 
     func value() throws -> NativeAccountAnalysisRequest {
-        guard let language = NativeAnalysisLanguage(rawValue: language),
+        guard let language = AppLanguage(rawValue: language),
             Set(units).count == units.count
         else { throw LedgerPersistenceError.invalidArchive }
         let owner = EntityID<LocalIdentity>(consentOwner)
