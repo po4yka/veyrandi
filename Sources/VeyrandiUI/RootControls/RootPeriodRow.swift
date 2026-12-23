@@ -86,8 +86,8 @@
                 } label: {
                     if textSize.isAccessibilitySize {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: value).font(Font.allo(.body, weight: .medium)).fixedSize(
-                                horizontal: false, vertical: true)
+                            Text(verbatim: value).font(Font.allo(.body, weight: .medium))
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                             Image(systemName: "chevron.down").font(Font.allo(.footnote))
                         }
                         .frame(minHeight: 44)

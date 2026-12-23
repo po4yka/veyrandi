@@ -16,18 +16,24 @@ extension NativeOverviewSampleLedger {
                 name: dataset.name("Global equity index fund"), kind: .fund, unitName: dataset.name("Fund unit"),
                 quantityPrecision: 0))
         let assetReference = ScopedReference<Asset>(spaceID: dataset.scope.spaceID, id: asset.id)
-        let oldQuote = try PriceObservation(
-            id: .init(id(42)), metadata: metadata, asset: assetReference,
-            basis: .init(
-                unitPrice: Money("1080", currency: .eur), financialDate: date(8, 31),
-                observedAt: dataset.referenceInstant.addingTimeInterval(-24 * 86400), origin: .manual))
+        let monthEnds = try [
+            (46, "1052", date(6, 30), 86), (47, "1067", date(7, 31), 55), (42, "1080", date(8, 31), 24),
+        ]
+        let monthEndQuotes = try monthEnds.map { number, price, date, daysAgo in
+            try PriceObservation(
+                id: .init(id(number)), metadata: metadata, asset: assetReference,
+                basis: .init(
+                    unitPrice: Money(price, currency: .eur), financialDate: date,
+                    observedAt: dataset.referenceInstant.addingTimeInterval(Double(-daysAgo) * 86400),
+                    origin: .manual))
+        }
         let quote = try PriceObservation(
             id: .init(id(43)), metadata: metadata, asset: assetReference,
             basis: .init(
                 unitPrice: Money("1124", currency: .eur), financialDate: dataset.referenceDate,
                 observedAt: dataset.referenceInstant, origin: .manual))
         let investment = try InvestmentAsset(
-            asset: asset, quotes: [oldQuote, quote],
+            asset: asset, quotes: monthEndQuotes + [quote],
             selectedQuote: .init(spaceID: dataset.scope.spaceID, id: quote.id))
         let position = try AssetPosition(
             id: .init(id(44)), metadata: metadata, asset: assetReference,

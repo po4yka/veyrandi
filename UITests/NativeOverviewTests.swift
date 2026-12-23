@@ -163,6 +163,8 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(difference.label.contains("Difference, −€12.50,"))
         XCTAssertFalse(difference.label.contains("Unavailable"))
         XCTAssertFalse(difference.label.contains("Incomplete"))
+        XCTAssertFalse(
+            app.shellElement("native.overview.month.change").exists, "The previous month has no expense to compare.")
     }
 
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
@@ -173,8 +175,9 @@ final class NativeOverviewTests: XCTestCase {
         capture(app, name: "Overview loaded English")
         XCTAssertEqual(app.buttons["summary.difference"].value as? String, "Day 24 of 30")
         XCTAssertTrue(app.buttons["native.overview.left"].exists)
-        XCTAssertFalse(
-            app.shellElement("native.overview.month.change").exists, "The previous month has no expense to compare.")
+        let change = app.shellElement("native.overview.month.change")
+        XCTAssertTrue(change.waitForExistence(timeout: shellTimeout), "The example compares with August.")
+        XCTAssertTrue(change.label.contains("424.26"), change.label)
         let slider = app.sliders["native.overview.daySelection"]
         reveal(slider, in: app)
         slider.adjust(toNormalizedSliderPosition: 1)

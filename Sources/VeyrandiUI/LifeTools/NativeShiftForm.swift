@@ -18,7 +18,7 @@
         @State private var breakMinutes = ""
         @State private var overtimeHours = ""
         @State private var quantity = ""
-        @State var error: LocalizedStringKey?
+        @State var error: String.LocalizationValue?
 
         var basis: PayBasis? {
             NativeFinancialDay.from(start).flatMap { job.terms(on: $0) }?.definition.basis
@@ -136,7 +136,7 @@
             if saved { dismiss() } else { error = "Could not save" }
         }
 
-        static func text(_ problem: NativeShiftProblem) -> LocalizedStringKey {
+        static func text(_ problem: NativeShiftProblem) -> String.LocalizationValue {
             switch problem {
             case .span: "The end must be after the start."
             case .unpaidBreak: "The unpaid break is longer than the shift."

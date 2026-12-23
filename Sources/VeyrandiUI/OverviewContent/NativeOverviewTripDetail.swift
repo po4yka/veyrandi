@@ -100,34 +100,19 @@
         ) -> some View {
             let (plannedTime, spentTime) = times(trip, projection: projection)
             return Section {
-                if !loading { NativeTripSentence(trip: trip, projection: projection, today: today) }
+                if let day = projection?.day, !hidden {
+                    NativeTripDayLead(
+                        day: day, today: today, ends: trip.definition.dates.end, estimated: approximate(projection))
+                } else if !loading {
+                    NativeTripSentence(trip: trip, projection: projection, today: today)
+                }
                 NativeOverviewDateRange(period: trip.definition.dates)
                 if !hidden {
                     planned(trip.definition.budget, time: plannedTime)
                     if loading {
                         ProgressView()
                     } else if let spent = projection?.spent {
-                        LabeledContent {
-                            if let spentTime {
-                                Text(verbatim: spentTime.shown).foregroundStyle(Lumen.secondaryInk)
-                                    .accessibilityLabel(Text(verbatim: spentTime.spoken))
-                            } else {
-                                Text(
-                                    verbatim: ((projection?.isEstimated == true || spent.quantization.wasRounded)
-                                        ? "≈\u{00A0}" : "")
-                                        + Localizer(locale: locale).money(spent.money)
-                                )
-                                .foregroundStyle(Lumen.secondaryInk)
-                            }
-                        } label: {
-                            Text.shell("Recorded expense")
-                        }
-                        if projection?.isEstimated == true { Text.shell("Estimate") }
-                        NativeTripTravelTotal(spent: spent.money, travel: trip.extras.travelCurrency, today: clockDay)
-                        if projection?.uncountedEventIDs.isEmpty == false {
-                            Text.shell("Records dated after today or excluded from reports are not counted.")
-                                .accessibilityIdentifier("native.overview.trip.uncounted")
-                        }
+                        spentRows(trip, projection: projection, spent: spent, time: spentTime)
                     } else {
                         Text.shell("Linked record costs are incomplete.")
                         Button {
@@ -219,9 +204,58 @@
         fileprivate func times(
             _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?
         ) -> (planned: Shown?, spent: Shown?) {
-            let approximate = projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
-            let time = figures.trip(trip, projection, today: today, estimated: approximate)
+            let time = figures.trip(trip, projection, today: today, estimated: approximate(projection))
             return (time?.limit.text, time?.spent.text)
+        }
+
+        fileprivate func approximate(_ projection: NativeOverviewTripProjection?) -> Bool {
+            projection.map { $0.isEstimated || $0.spent?.quantization.wasRounded == true } ?? false
+        }
+
+        @ViewBuilder fileprivate func spentRows(
+            _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, spent: QuantizedMoney, time: Shown?
+        ) -> some View {
+            LabeledContent {
+                if let time {
+                    Text(verbatim: time.shown).foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityLabel(Text(verbatim: time.spoken))
+                } else {
+                    Text(
+                        verbatim: (approximate(projection) ? "≈\u{00A0}" : "")
+                            + Localizer(locale: locale).money(spent.money)
+                    )
+                    .foregroundStyle(Lumen.secondaryInk)
+                }
+            } label: {
+                Text.shell("Spent")
+            }
+            if projection?.day != nil { left(trip, projection: projection) }
+            if projection?.isEstimated == true { Text.shell("Estimate") }
+            NativeTripTravelTotal(spent: spent.money, travel: trip.extras.travelCurrency, today: clockDay)
+            if projection?.uncountedEventIDs.isEmpty == false {
+                Text.shell("Records dated after today or excluded from reports are not counted.")
+                    .accessibilityIdentifier("native.overview.trip.uncounted")
+            }
+        }
+
+        @ViewBuilder fileprivate func left(
+            _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?
+        ) -> some View {
+            if let spent = projection?.spent?.money, let left = trip.definition.budget.subtractingIfAvailable(spent) {
+                let estimated = approximate(projection)
+                let time = figures.trip(trip, projection, today: today, estimated: estimated)?.left
+                let over = time?.hours.isNegative ?? left.isNegative
+                let amount =
+                    time?.text
+                    ?? figures.tripAmount(over ? left.negated() : left, on: today, estimated: estimated)
+                LabeledContent {
+                    Text(verbatim: amount.shown).foregroundStyle(over ? Lumen.overspend : Lumen.secondaryInk)
+                        .accessibilityLabel(Text(verbatim: amount.spoken))
+                } label: {
+                    Text.shell(over ? "Over" : "Left")
+                }
+                .accessibilityIdentifier("native.overview.trip.left")
+            }
         }
     }
 #endif

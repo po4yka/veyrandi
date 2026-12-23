@@ -184,6 +184,15 @@
                     .month(.wide))
         }
 
+        func weekday(_ day: FinancialDate) -> String { part(day) { $0.weekday(.abbreviated) } }
+
+        func month(_ day: FinancialDate) -> String { part(day) { $0.month(.abbreviated) } }
+
+        private func part(_ day: FinancialDate, _ field: (Date.FormatStyle) -> Date.FormatStyle) -> String {
+            let style = Date.FormatStyle(locale: locale, capitalizationContext: .beginningOfSentence)
+            return NativeFinancialDay.display(day)?.formatted(field(style)) ?? ""
+        }
+
         func shortDate(_ day: FinancialDate) -> String {
             guard let date = NativeFinancialDay.display(day) else { return localizer("Unavailable") }
             return date.formatted(.dateTime.locale(locale).day().month(.abbreviated))

@@ -4536,6 +4536,24 @@
         }
       }
     },
+    "Then %@ a day until %@" : {
+      "comment" : "Trip page and card. The amount for each day after today, then the last day of the trip, for example 9 October.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then %1$@ a day until %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше по %1$@ в день до %2$@"
+          }
+        }
+      }
+    },
     "Theme" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6904,6 +6922,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перевод между книгами"
+          }
+        }
+      }
+    },
+    "Over today by %@" : {
+      "comment" : "Trip page and card. The amount spent today above the amount for today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over today by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход за сегодня: %@"
           }
         }
       }
@@ -16890,6 +16926,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступное количество"
+          }
+        }
+      }
+    },
+    "Available today" : {
+      "comment" : "Trip page and card. The main amount: the money of the budget that the person can still spend today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно сегодня"
           }
         }
       }
@@ -47971,23 +48025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учтено"
-          }
-        }
-      }
-    },
-    "Recorded expense" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recorded expense"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записанные расходы"
           }
         }
       }

@@ -802,10 +802,10 @@ Clear selection, and a press with a drag to the oldest and to the newest snapsho
 reads the spoken value of the mark, because AXe prints `nan` for the value of each
 adjustable element. A second test starts a swipe on the mark, on the Capital root
 and on the net worth page of Overview, and asserts that the page scrolled and that
-no snapshot is selected. The hem shows only with three or more complete month ends, and
-the example book (`-native-test-demo`) has two. The test prepares a book with an
-account that opened 220 days before today (`openedDaysAgo:`), which gives six
-complete month ends; use such a book to see the hem on a Simulator.
+no snapshot is selected. The hem shows only with three or more complete month ends. The
+example book (`-native-test-demo`) has six, from 31 March to 31 August. The
+test prepares a book with an account that opened 220 days before today
+(`openedDaysAgo:`), which gives six complete month ends.
 
 Eleven goal mark contracts (`GoalMarkSnapshotTests`) render the goal mark at its
 content size with synthetic shares, at 3x on the profile device. The compact mark
