@@ -9,9 +9,12 @@
         @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativePurchases) private var purchases
+        @Environment(\.nativeLongevity) private var longevity
         @Environment(\.animatesUnitRing) private var animatesRing
         @Environment(\.colorSchemeContrast) private var contrast
         @State private var selectingBasis = false
+        @State private var savedBasis = false
+        @State private var offeringProfile = false
         @State private var center = CGPoint.zero
         @Namespace private var thumb
 
@@ -34,7 +37,10 @@
                 } action: {
                     center = $0
                 }
-                .sheet(isPresented: $selectingBasis) { basisSheet(shell) }
+                .sheet(isPresented: $selectingBasis, onDismiss: offerProfileAfterBasis) { basisSheet(shell) }
+                .sheet(isPresented: $offeringProfile, onDismiss: answerProfileOffer) {
+                    if let longevity { NativeLongevityOffer(session: longevity) { offeringProfile = false } }
+                }
             }
         }
 
@@ -62,6 +68,7 @@
             if let purchases {
                 NavigationStack {
                     NativeEarningBasisPage(session: purchases) {
+                        savedBasis = true
                         selectingBasis = false
                         apply(true, shell)
                     }
@@ -109,10 +116,28 @@
 
         private func select(_ life: Bool, _ shell: ShellState) {
             guard !life || lifeTime != nil else {
+                savedBasis = false
                 selectingBasis = purchases != nil
                 return
             }
+            let turnsOn = life && !shell.lifeTimeUnit
             apply(life, shell)
+            if turnsOn { offerProfile() }
+        }
+
+        private func offerProfile() {
+            offeringProfile = longevity?.model.offersProfile == true
+        }
+
+        private func offerProfileAfterBasis() {
+            guard savedBasis else { return }
+            savedBasis = false
+            offerProfile()
+        }
+
+        private func answerProfileOffer() {
+            guard let longevity, longevity.model.offersProfile else { return }
+            Task { await longevity.answerOffer() }
         }
 
         private func apply(_ life: Bool, _ shell: ShellState) {

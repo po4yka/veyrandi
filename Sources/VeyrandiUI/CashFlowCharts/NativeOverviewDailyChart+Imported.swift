@@ -46,8 +46,8 @@
                             let base = proxy.position(forY: 0.0)
                         {
                             let height = abs(base - top)
-                            Capsule().strokeBorder(displayedDay == day.date ? tint : colors.ink, lineWidth: 1.5)
-                                .frame(width: slot.width * 0.62, height: height)
+                            Capsule().strokeBorder(displayedDay == day.date ? tint : colors.ink, lineWidth: 1)
+                                .frame(width: columnWidth(in: slot.width), height: height)
                                 .position(x: plot.minX + slot.midX, y: plot.minY + (base + top) / 2)
                                 .opacity(height < 1 ? 0 : displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                         }

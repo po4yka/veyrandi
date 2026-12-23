@@ -26,7 +26,13 @@
         }
 
         var columnWidth: MarkDimension {
-            .ratio(0.62)
+            thinColumns ? .fixed(NativeChartStyle.columnWidth) : .ratio(0.62)
+        }
+
+        private var thinColumns: Bool { snapshot.days.count <= 31 }
+
+        func columnWidth(in slot: CGFloat) -> CGFloat {
+            thinColumns ? NativeChartStyle.columnWidth : slot * 0.62
         }
 
         @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date, marked: Bool) -> some ChartContent {
@@ -38,7 +44,7 @@
                     x: .value("Day", date, unit: .day), yStart: .value("Expense", lower),
                     yEnd: .value("Expense", upper), width: .ratio(0.92)
                 )
-                .cornerRadius(6).foregroundStyle(Lumen.daySlot(tint, lit: selected, flat: flatLight))
+                .cornerRadius(6).foregroundStyle(tint.opacity((selected ? 0.14 : 0.08) + (flatLight ? 0.1 : 0)))
                 .accessibilityHidden(true)
             }
             if hidden || !day.canSelect || !day.complete {
@@ -55,9 +61,7 @@
                     )
                     .cornerRadius(100)
                     .foregroundStyle(
-                        marked
-                            ? AnyShapeStyle((selected ? tint : colors.ink).opacity(0.16))
-                            : AnyShapeStyle(Lumen.columnFill(selected ? tint : colors.ink))
+                        (selected ? tint : colors.ink).opacity(marked ? 0.16 : 1)
                     )
                     .opacity(displayedDay == nil || displayedDay == day.date ? 1 : 0.28)
                     .accessibilityLabel(Text(date, format: .dateTime.day().month()))

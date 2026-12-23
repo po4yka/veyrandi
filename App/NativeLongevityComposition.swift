@@ -9,22 +9,15 @@ import VeyrandiUI
 struct NativeLongevityLaunch: ViewModifier {
     let personal: NativeStoreConfiguration?
     @State private var session: NativeLongevitySession?
-    @State private var offering = false
 
     func body(content: Content) -> some View {
         content.nativeLongevity(session)
-            .fullScreenCover(isPresented: $offering) {
-                if let session {
-                    NativeLongevityOffer(session: session) { offering = false }
-                }
-            }
             .task(id: personal?.spaceID) {
                 guard let personal, session == nil else { return }
                 let namespace = personal.isolatedNamespace
                 let loaded = await NativeLongevityComposition.session(namespace: namespace)
                 guard !Task.isCancelled else { return }
                 session = loaded
-                offering = NativeLongevityComposition.offers(loaded, namespace: namespace)
                 await loaded?.loadSleep()
             }
     }
@@ -104,17 +97,6 @@ enum NativeLongevityComposition {
         #endif
     }
 
-    @MainActor
-    static func offers(_ session: NativeLongevitySession?, namespace: UUID?) -> Bool {
-        guard let session, session.model.storage != .unavailable, !session.model.record.offerAnswered else {
-            return false
-        }
-        #if DEBUG
-            if namespace != nil { return ProcessInfo.processInfo.arguments.contains("-native-test-life-offer") }
-        #endif
-        return true
-    }
-
     #if DEBUG
         private static func testRetrieval() -> (@Sendable (FinancialDate) async throws -> NativeEurostatRelease)? {
             let arguments = ProcessInfo.processInfo.arguments
@@ -159,7 +141,11 @@ enum NativeLongevityComposition {
         @MainActor
         private static func seed(_ session: NativeLongevitySession, namespace: UUID?) async {
             let arguments = ProcessInfo.processInfo.arguments
-            guard namespace != nil, session.model.profile == nil,
+            guard namespace != nil else { return }
+            if session.model.offersProfile, !arguments.contains("-native-test-life-offer") {
+                await session.answerOffer()
+            }
+            guard session.model.profile == nil,
                 let index = arguments.firstIndex(of: "-native-test-life-profile"),
                 arguments.indices.contains(index + 2), let year = Int(arguments[index + 2])
             else { return }

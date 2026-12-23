@@ -45,15 +45,13 @@
                     .onChange(of: session.model.record.offerAnswered) {
                         if session.model.record.offerAnswered { done() }
                     }
+                    .interactiveDismissDisabled(draft != nil)
                     .accessibilityIdentifier("native.longevity.offer")
                     .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
-                                Task {
-                                    await session.answerOffer()
-                                    if session.model.saveFailed { done() }
-                                }
+                                done()
                             } label: {
                                 Text.shell("Skip")
                             }

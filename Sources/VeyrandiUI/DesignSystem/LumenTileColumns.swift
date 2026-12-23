@@ -24,17 +24,10 @@
         @Environment(\.colorScheme) private var scheme
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.lumenTileGrowth) private var growth
-        @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-        @Environment(\.colorSchemeContrast) private var contrast
 
-        private static let width: CGFloat = 12
-
-        private var glow: Double {
-            scheme == .dark && !reduceTransparency && contrast != .increased ? 0.5 : 0
-        }
+        private static let width = NativeChartStyle.columnWidth
 
         private var colors: OverviewColors { .init(palette: palette) }
-        private var plainFill: LinearGradient { Lumen.columnFill(colors.ink, plain: contrast == .increased) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
         private var top: Double { max(1, columns.map(\.value).max() ?? 0) }
 
@@ -65,14 +58,9 @@
                 case .past, .current:
                     Capsule().fill(track)
                     if !hidden, column.value > 0 {
-                        let current = column.state == .current
                         Capsule()
-                            .fill(
-                                current
-                                    ? AnyShapeStyle(Lumen.tint(palette)) : AnyShapeStyle(plainFill)
-                            )
+                            .fill(column.state == .current ? Lumen.tint(palette) : colors.ink)
                             .frame(height: max(Self.width, height * column.value / top))
-                            .shadow(color: Lumen.tint(palette).opacity(current ? glow : 0), radius: 6)
                             .scaleEffect(y: growth, anchor: .bottom)
                             .animation(
                                 reduceMotion ? nil : Motion.settle(Motion.long).delay(Lumen.growthDelay(column.id)),

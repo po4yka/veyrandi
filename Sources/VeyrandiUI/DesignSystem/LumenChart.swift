@@ -2,15 +2,6 @@
     import SwiftUI
     import VeyrandiPresentation
 
-    extension Lumen {
-        static func daySlot(_ color: Color, lit: Bool, flat: Bool) -> LinearGradient {
-            let top = lit ? (flat ? 0.26 : 0.05) : (flat ? 0.14 : 0.08)
-            let foot = lit ? (flat ? 0.26 : 0.42) : (flat ? 0.14 : 0.08)
-            return LinearGradient(
-                colors: [color.opacity(top), color.opacity(foot)], startPoint: .top, endPoint: .bottom)
-        }
-    }
-
     struct LumenChartCallout<Label: View>: View {
         let color: Color
         @ViewBuilder let label: Label
