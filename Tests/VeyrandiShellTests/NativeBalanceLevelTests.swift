@@ -30,9 +30,9 @@ struct NativeBalanceLevelTests {
 
     @Test("A small record makes a small bend")
     func aSmallRecordMakesASmallBend() throws {
-        let small = try level(10_000, [10_000, 9_990])
+        let small = try level(10_000, [10_000, 9_900])
         let large = try level(10_000, [10_000, 4_000])
-        #expect(abs(small.height(on: 0) - small.height(on: 1) - 0.05) < 1e-9)
+        #expect(abs(small.height(on: 0) - small.height(on: 1) - 0.1) < 1e-9)
         #expect(abs(large.height(on: 0) - large.height(on: 1) - 1) < 1e-9)
     }
 

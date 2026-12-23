@@ -6,7 +6,7 @@ struct NativeBalanceLevel: Equatable, Sendable {
         let value: Double
     }
 
-    static let calmShare = 0.02
+    static let calmShare = 0.1
 
     let steps: [Step]
     let days: Int

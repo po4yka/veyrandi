@@ -50,12 +50,16 @@
             return points[selection]
         }
 
+        private var latest: NativeBalanceHistoryPoint? {
+            balance == nil ? nil : drawn?.history.points.last
+        }
+
         private var shown: NativeBalanceHistoryPoint? {
-            balance == nil ? nil : selected ?? drawn?.history.points.last
+            balance == nil ? nil : selected ?? latest
         }
 
         private var notes: [String] {
-            let isDeficit = !hidden && (shown?.balance ?? balance)?.isNegative == true
+            let isDeficit = !hidden && (latest?.balance ?? balance)?.isNegative == true
             return (isDeficit ? [Localizer(locale: locale)("Deficit")] : []) + states
         }
 
@@ -65,10 +69,12 @@
                     VStack(alignment: .leading, spacing: 4) {
                         caption
                         figure.animation(motion, value: turn).geometryGroup()
-                        if !notes.isEmpty { note(notes.joined(separator: " · ")) }
+                        if !notes.isEmpty {
+                            note(notes.joined(separator: " · ")).opacity(selected == nil ? 1 : 0)
+                        }
                     }
                     if balance == nil {
-                        if !hidden, today != nil, opening != nil {
+                        if !hidden, let today, let opening, opening.date > today {
                             note(Localizer(locale: locale)("Balance is unavailable before the opening date."))
                         }
                     } else if case .unavailable? = load {
@@ -84,8 +90,7 @@
                         .animation(motion, value: turn)
                         .geometryGroup()
                     }
-                    NativeBalanceMilestones(
-                        opening: opening, balance: balance, plot: balance == nil ? nil : drawn)
+                    NativeBalanceMilestones(opening: opening, history: balance == nil ? nil : drawn?.history)
                 }
                 .padding(.vertical, 4)
             }
@@ -180,22 +185,15 @@
 
     private struct NativeBalanceMilestones: View {
         let opening: AccountOpening?
-        let balance: Money?
-        let plot: NativeBalanceHistoryPlot?
+        let history: NativeBalanceHistory?
         @Environment(\.amountsHidden) private var hidden
 
         private var lowest: NativeBalanceHistory.Row? {
-            guard !hidden, let history = plot?.history, let row = history.lowest, let latest = history.latest,
+            guard !hidden, let history, let row = history.lowest, let latest = history.latest,
                 let opening = history.opening, row.balance.amount < latest.balance.amount,
                 row.balance.amount < opening.balance.amount
             else { return nil }
             return row
-        }
-
-        private var isLevel: Bool {
-            guard !hidden, let opening else { return false }
-            guard let plot else { return balance == opening.amount }
-            return plot.level.steps.count == 1 && plot.history.points.allSatisfy { $0.balance == opening.amount }
         }
 
         var body: some View {
@@ -208,12 +206,12 @@
         @ViewBuilder private var milestones: some View {
             if let opening {
                 NativeBalanceMilestone(
-                    title: "Opening balance", money: opening.amount, day: opening.date, showsAmount: !isLevel,
+                    title: "Opening balance", money: opening.amount, day: opening.date,
                     identifier: "native.account.detail.opening")
             }
             if let lowest {
                 NativeBalanceMilestone(
-                    title: "Lowest balance", money: lowest.balance, day: lowest.day, showsAmount: true,
+                    title: "Lowest balance", money: lowest.balance, day: lowest.day,
                     identifier: "native.chart.balanceHistory.lowest")
             }
         }
@@ -223,7 +221,6 @@
         let title: LocalizedStringKey
         let money: Money
         let day: FinancialDate
-        let showsAmount: Bool
         let identifier: String
         @Environment(\.locale) private var locale
         @Figures private var figures
@@ -231,9 +228,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
                 Text.shell(title).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
-                if showsAmount {
-                    OverviewAmount(money: money, time: figures.text(money, on: day, as: .level, estimated: false))
-                }
+                OverviewAmount(money: money, time: figures.text(money, on: day, as: .level, estimated: false))
                 Text(verbatim: NativeNetWorthHistoryText.date(day, locale: locale))
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }

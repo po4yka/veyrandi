@@ -29,7 +29,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Balance history
 
 - The plot is built once per history and figure renderer, off the main actor. Spoken text is built once per distinct balance. (`Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift`)
-- The level line has no amount axis. Without an axis, a scale from the lowest to the highest balance would make a small record look large. The scale is thus at least 2 percent of the largest balance. (`Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift`)
+- The level line has no amount axis. Without an axis, a scale from the lowest to the highest balance would make a small record look large. The scale is thus at least 10 percent of the largest balance. (`Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift`)
 - A day is a slot, and a balance changes in the middle of its slot. A record on the day that the account opens thus also bends the line. (`Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift`)
 
 ### VeyrandiUI: Balance history layout

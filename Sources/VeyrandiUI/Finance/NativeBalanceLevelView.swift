@@ -136,6 +136,7 @@
                 selection = nil
             }
             .accessibilityElement()
+            .accessibilityHidden(plot == nil && !hidden)
             .accessibilityLabel(Text.shell("Balance history"))
             .accessibilityValue(Text(verbatim: spoken))
             .accessibilityAdjustableAction { step($0) }

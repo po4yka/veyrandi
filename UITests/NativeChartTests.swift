@@ -65,9 +65,7 @@ final class NativeChartTests: XCTestCase {
         let hasPeriod = becomes { (level.value as? String)?.contains("EUR") == true }
         XCTAssertTrue(hasPeriod, "The line speaks its period. Value: \(String(describing: level.value))")
         XCTAssertTrue(balance.label.contains("500.00"), balance.label)
-        XCTAssertTrue(
-            becomes { !opening.label.contains("500.00") },
-            "A level line does not repeat its amount. Row: \(opening.label)")
+        XCTAssertTrue(opening.label.contains("500.00"), opening.label)
         attach(app, "Account page without records", hierarchy: true)
 
         app.buttons["native.account.more"].tap()

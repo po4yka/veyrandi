@@ -184,14 +184,14 @@ middle of the slot of that day, and SHALL stay level between those days. In the
 life-time unit the line shows the stored time at the rate of each day, so a new
 rate also changes the line. An account without records SHALL show one level line:
 at half height, or below the zero line when the balance is negative. The scale of the
-line SHALL be at least 2 percent of the largest balance, so that a small record
+line SHALL be at least 10 percent of the largest balance, so that a small record
 makes a small bend. The line has no amount axis, because the figure, the rows
 below it, and the scrub show the exact amounts.
 
 #### Scenario: An account without records
 
 - **WHEN** a savings account opened on 1 April 2026 with EUR 8700.00, it has no records, and today is 24 September 2026
-- **THEN** the figure shows EUR 8700.00, the line is level from the first day to the last day, and the Opening balance row shows 1 April 2026 with no second copy of the amount
+- **THEN** the figure shows EUR 8700.00, the line is level from the first day to the last day, and the Opening balance row shows EUR 8700.00 and 1 April 2026
 
 #### Scenario: The first record
 
@@ -210,7 +210,10 @@ movement of that day. The Lowest balance row SHALL show only when the lowest
 balance is less than the opening balance and less than the balance today. The
 comparison uses money, also when the page shows time. The earlier months SHALL be neutral and the current month SHALL be the tinted current
 period with the end dot. A balance below zero SHALL show the zero line. A balance
-that the app cannot calculate SHALL show the word Unavailable and no line.
+that the app cannot calculate SHALL show the word Unavailable and no line. The
+reason SHALL show only before the opening date. The line below the figure SHALL
+name the Deficit and the state of the account today. It SHALL keep its place and
+hide its text while the figure shows another day.
 Hidden amounts SHALL keep a flat track and the opening date, and hide the line,
 the amounts, the Deficit state, the Lowest balance row, and Cover with a transfer.
 
