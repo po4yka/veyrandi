@@ -74,11 +74,11 @@ enum NativeThaiText {
     }
 
     static func scaled(
-        _ value: Decimal, at index: String.Index, in text: String
+        _ value: Decimal, at index: String.Index, in text: String, depth: Int = 0
     ) -> (value: Decimal, end: String.Index)? {
         guard var found = unit(at: index, in: text) else { return nil }
         var factor = found.factor
-        while let next = unit(at: found.end, in: text) {
+        while factor < 1_000_000_000_000, let next = unit(at: found.end, in: text) {
             factor *= next.factor
             found = next
         }
@@ -88,9 +88,9 @@ enum NativeThaiText {
             total += factor / 2
             end = text.index(end, offsetBy: "ครึ่ง".count)
         }
-        if let match = text[end...].prefixMatch(of: #/ ?([0-9]{1,3}) ?/#),
+        if depth < units.count, let match = text[end...].prefixMatch(of: #/ ?([0-9]{1,3}) ?/#),
             let rest = Decimal(string: String(match.1), locale: Locale(identifier: "en_US_POSIX")),
-            let lower = scaled(rest, at: match.range.upperBound, in: text), lower.value < factor
+            let lower = scaled(rest, at: match.range.upperBound, in: text, depth: depth + 1), lower.value < factor
         {
             total += lower.value
             end = lower.end

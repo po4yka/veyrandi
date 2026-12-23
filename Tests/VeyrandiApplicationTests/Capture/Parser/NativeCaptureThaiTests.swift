@@ -1,5 +1,6 @@
+import Foundation
 import Testing
-import VeyrandiApplication
+@testable import VeyrandiApplication
 import VeyrandiCore
 
 private func day(_ month: Int = 9, _ day: Int = 24, year: Int = 2026) throws -> FinancialDate {
@@ -72,5 +73,10 @@ struct NativeCaptureThaiTests {
         #expect(item.amount == (try ExactDecimal("100")))
         #expect(item.date == (try day(9, 12)))
         #expect(item.name == "ร้านกาแฟดี")
+    }
+
+    @Test func aLongRunOfNumberWordsDoesNotExhaustTheStack() {
+        let text = String(repeating: "1พัน ", count: 20_000)
+        #expect(NativeThaiText.scaled(1, at: text.index(after: text.startIndex), in: text) != nil)
     }
 }

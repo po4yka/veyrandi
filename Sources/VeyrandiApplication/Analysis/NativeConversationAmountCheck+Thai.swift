@@ -20,12 +20,14 @@ extension NativeConversationAmountCheck {
         "(?<!บท)บาท(?!หลวง|วิถี)|ดอลลาร์|ยูโร|หยวน|สตางค์",
     ].joined(separator: "|")
 
-    private static let thaiYear = #"(?:(?:พ\.ศ\.|ค\.ศ\.|ปี) ?)?(?:20[1-4][0-9]|25[5-9][0-9])(?![0-9])"#
-
-    static let thaiDates = [
-        "(?:วันที่ ?)?(?<![0-9])(?:3[01]|[12][0-9]|[1-9]) ?" + NativeThaiText.monthNames + "(?: ?" + thaiYear + ")?",
-        NativeThaiText.monthNames + " ?" + thaiYear,
-        #"วันที่ ?(?:3[01]|[12][0-9]|[1-9])(?![0-9.,])"#,
-        #"(?:พ\.ศ\.|ค\.ศ\.|ปี) ?(?:20[1-4][0-9]|25[5-9][0-9])(?![0-9.,])"#,
-    ].joined(separator: "|")
+    static func thaiDates(_ years: ClosedRange<Int>) -> String {
+        let accepted = years.flatMap { ["\($0)", "\($0 + 543)"] }.joined(separator: "|")
+        let year = #"(?:(?:พ\.ศ\.|ค\.ศ\.|ปี) ?)?(?:"# + accepted + #")(?![0-9]|[.,][0-9])"#
+        return [
+            "(?:วันที่ ?)?(?<![0-9])(?:3[01]|[12][0-9]|[1-9]) ?" + NativeThaiText.monthNames + "(?: ?" + year + ")?",
+            NativeThaiText.monthNames + " ?" + year,
+            #"วันที่ ?(?:3[01]|[12][0-9]|[1-9])(?![0-9.,])"#,
+            #"(?:พ\.ศ\.|ค\.ศ\.|ปี) ?(?:"# + accepted + #")(?![0-9]|[.,][0-9])"#,
+        ].joined(separator: "|")
+    }
 }
