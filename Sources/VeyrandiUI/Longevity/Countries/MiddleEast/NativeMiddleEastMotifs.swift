@@ -86,13 +86,6 @@
             }
         }
 
-        func middleEastMerlons(_ color: Color, from left: Double, to right: Double, top: Double, step: Double = 4.4) {
-            let count = max(Int((right - left) / step), 1), pitch = (right - left) / Double(count)
-            for index in 0..<count {
-                fill(.box(left + pitch * (Double(index) + 0.2), top - 2.6, pitch * 0.6, 3), with: .color(color))
-            }
-        }
-
         func middleEastPlaced(_ left: Double, _ base: Double, scale: Double = 1) -> GraphicsContext {
             var place = self
             place.translateBy(x: left, y: base)
@@ -100,33 +93,5 @@
             return place
         }
 
-        func middleEastLegs(
-            _ color: Color, _ width: Double, _ hips: [(Double, Double)], stride: Double, reach: Double
-        ) {
-            for (index, hip) in hips.enumerated() {
-                let phase = stride + Double(index) * .pi, swing = sin(phase) * reach
-                let foot = CGPoint(x: hip.0 + swing, y: -max(0, cos(phase)) * reach * 0.4)
-                let knee = CGPoint(x: hip.0 + swing * 0.3 + reach * 0.18, y: hip.1 * 0.48)
-                var leg = Path()
-                leg.move(to: CGPoint(x: hip.0, y: hip.1))
-                leg.addLine(to: knee)
-                leg.addLine(to: foot)
-                stroke(
-                    leg, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
-            }
-        }
-
-        func middleEastShrub(_ center: Double, base: Double, width: Double, _ color: Color) {
-            middleEastMold([
-                (
-                    color,
-                    [
-                        (center - width * 0.5, base), (center - width * 0.42, base - width * 0.34),
-                        (center - width * 0.12, base - width * 0.52), (center + width * 0.22, base - width * 0.44),
-                        (center + width * 0.5, base - width * 0.2), (center + width * 0.5, base),
-                    ]
-                )
-            ])
-        }
     }
 #endif

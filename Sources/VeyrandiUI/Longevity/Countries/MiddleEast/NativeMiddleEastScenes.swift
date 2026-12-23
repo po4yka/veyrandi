@@ -11,7 +11,7 @@
                 layers: [NativeBangladeshScene.garden, NativeBangladeshScene.palace, NativeBangladeshScene.ghat],
                 movingLayer: 2, traveller: NativeBangladeshScene.nouka),
             "BH": NativeCountryScene(
-                layers: [NativeBahrainScene.desert, NativeBahrainScene.tree, NativeBahrainScene.sand],
+                layers: [NativeBahrainScene.desert, NativeBahrainScene.tree, NativeBahrainScene.mound],
                 movingLayer: 2, traveller: NativeBahrainScene.gazelle),
             "BT": NativeCountryScene(
                 layers: [NativeBhutanScene.cliff, NativeBhutanScene.monastery, NativeBhutanScene.forest],
@@ -30,7 +30,7 @@
                 movingLayer: 1, traveller: NativeIsraelScene.hoopoe),
             "IN": NativeCountryScene(
                 layers: [NativeIndiaScene.gardens, NativeIndiaScene.tomb, NativeIndiaScene.river],
-                movingLayer: 2, traveller: NativeIndiaScene.boat),
+                movingLayer: 2, traveller: NativeIndiaScene.peacock),
             "IQ": NativeCountryScene(
                 layers: [NativeIraqScene.walls, NativeIraqScene.spiral, NativeIraqScene.tigris],
                 movingLayer: 2, traveller: NativeIraqScene.mashoof),
@@ -44,14 +44,14 @@
                 layers: [NativeKuwaitScene.coast, NativeKuwaitScene.boum, NativeKuwaitScene.sea],
                 movingLayer: 1, traveller: NativeKuwaitScene.gulls),
             "LB": NativeCountryScene(
-                layers: [NativeLebanonScene.corniche, NativeLebanonScene.rocks, NativeLebanonScene.sea],
+                layers: [NativeLebanonScene.mountain, NativeLebanonScene.rocks, NativeLebanonScene.sea],
                 movingLayer: 2, traveller: NativeLebanonScene.boat),
             "LK": NativeCountryScene(
                 layers: [NativeSriLankaScene.jungle, NativeSriLankaScene.rock, NativeSriLankaScene.trees],
                 movingLayer: 2, traveller: NativeSriLankaScene.elephant),
             "LY": NativeCountryScene(
-                layers: [NativeLibyaScene.dunes, NativeLibyaScene.oasis, NativeLibyaScene.lake],
-                movingLayer: 2, traveller: NativeLibyaScene.waddan),
+                layers: [NativeLibyaScene.coast, NativeLibyaScene.arch, NativeLibyaScene.ruins],
+                movingLayer: 2, traveller: NativeLibyaScene.horse),
             "MA": NativeCountryScene(
                 layers: [NativeMoroccoScene.atlas, NativeMoroccoScene.ksar, NativeMoroccoScene.river],
                 movingLayer: 2, traveller: NativeMoroccoScene.donkey),
@@ -63,7 +63,7 @@
                 movingLayer: 2, traveller: NativeNepalScene.yak),
             "OM": NativeCountryScene(
                 layers: [NativeOmanScene.mountains, NativeOmanScene.fort, NativeOmanScene.harbour],
-                movingLayer: 2, traveller: NativeOmanScene.dhow),
+                movingLayer: 2, traveller: NativeOmanScene.dolphins),
             "PK": NativeCountryScene(
                 layers: [NativePakistanScene.cones, NativePakistanScene.valley, NativePakistanScene.road],
                 movingLayer: 2, traveller: NativePakistanScene.truck),
@@ -77,16 +77,16 @@
                 layers: [NativeSaudiArabiaScene.mesas, NativeSaudiArabiaScene.elephant, NativeSaudiArabiaScene.sand],
                 movingLayer: 1, traveller: NativeSaudiArabiaScene.balloon),
             "SD": NativeCountryScene(
-                layers: [NativeSudanScene.horizon, NativeSudanScene.pyramids, NativeSudanScene.dunes],
+                layers: [NativeSudanScene.dunes, NativeSudanScene.pyramids, NativeSudanScene.sand],
                 movingLayer: 2, traveller: NativeSudanScene.caravan),
             "SY": NativeCountryScene(
-                layers: [NativeSyriaScene.town, NativeSyriaScene.aqueduct, NativeSyriaScene.bank],
-                movingLayer: 2, traveller: NativeSyriaScene.norias),
+                layers: [NativeSyriaScene.town, NativeSyriaScene.aqueduct, NativeSyriaScene.river],
+                movingLayer: 2, traveller: NativeSyriaScene.wheels),
             "TN": NativeCountryScene(
-                layers: [NativeTunisiaScene.gulf, NativeTunisiaScene.village, NativeTunisiaScene.bay],
+                layers: [NativeTunisiaScene.headland, NativeTunisiaScene.houses, NativeTunisiaScene.bay],
                 movingLayer: 2, traveller: NativeTunisiaScene.boat),
             "YE": NativeCountryScene(
-                layers: [NativeYemenScene.valley, NativeYemenScene.palace, NativeYemenScene.orchard],
+                layers: [NativeYemenScene.valley, NativeYemenScene.palace, NativeYemenScene.garden],
                 movingLayer: 2, traveller: NativeYemenScene.goats),
         ]
     }
