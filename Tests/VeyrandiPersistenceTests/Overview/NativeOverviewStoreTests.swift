@@ -22,7 +22,8 @@ struct NativeOverviewStoreTests {
             extras: .init(
                 travelCurrency: try Currency(code: "GEL"),
                 sharing: .init(members: ["You", "Ana"], payers: [linked: 1], settlements: [settlement]),
-                categoryPlan: [try .init(category: .init(), planned: Money("120.5", currency: .eur))]))
+                categoryPlan: [try .init(category: .init(), planned: Money("120.5", currency: .eur))]),
+            evenExpenseIDs: [linked])
         let work = try NativeOverviewWorkInsight(
             cost: .record(.init()), earnings: .jobs([.init(), .init()], pay: .gross, hours: .shifts), period: period)
         let proposed = try NativeOverviewState(

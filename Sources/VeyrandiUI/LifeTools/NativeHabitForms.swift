@@ -35,7 +35,7 @@
         @State private var ends: Date
         @State private var baseline = ""
         @State private var currency: Currency?
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
 
         init(session: NativeLifeSession, existing: NativeHabit?, now: Date) {
             self.session = session
@@ -180,7 +180,7 @@
         @Environment(\.dismiss) private var dismiss
         @State private var from: Date
         @State private var through: Date
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
 
         init(session: NativeLifeSession, habit: NativeHabit, now: Date) {
             self.session = session
@@ -248,7 +248,7 @@
         @State private var choice = Choice.unknown
         @State private var estimate = ""
         @State private var actual: EntityID<LedgerEvent>?
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
 
         private var sources: [NativeSourceRecords.Source] {
             guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return [] }

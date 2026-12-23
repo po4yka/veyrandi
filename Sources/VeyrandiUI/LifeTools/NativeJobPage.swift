@@ -209,7 +209,7 @@
                         }
                     }
                 } label: {
-                    Text.shell(job.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(job.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.job.archive").nativeWriteControl()

@@ -19,11 +19,16 @@
         var joinsBelow: Bool { self == .middle || self == .first }
     }
 
+    extension EnvironmentValues {
+        @Entry var lumenQuietRowEdge = false
+    }
+
     private struct LumenRowSurface: View {
         let place: LumenRowPlace
         let radius: CGFloat
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.lumenQuietRowEdge) private var quiet
 
         private static let overlap: CGFloat = 48
 
@@ -35,7 +40,7 @@
                 if contrast == .increased {
                     shape.strokeBorder(Color.primary.opacity(0.3), lineWidth: 1.5)
                 } else {
-                    let top = Color.primary.opacity(place.joinsAbove ? 0.05 : (light ? 0.10 : 0.20))
+                    let top = Color.primary.opacity(place.joinsAbove ? 0.05 : (light ? (quiet ? 0.05 : 0.10) : 0.20))
                     shape.strokeBorder(
                         LinearGradient(
                             colors: [top, Color.primary.opacity(0.05)], startPoint: .top, endPoint: .bottom),
@@ -54,7 +59,7 @@
 
         func body(content: Content) -> some View {
             if active {
-                rows(content).labeledContentStyle(LumenLabeledContentStyle())
+                rows(content).labeledContentStyle(LumenLabeledContentStyle()).datePickerStyle(LumenDatePickerStyle())
             } else {
                 content
             }
@@ -93,6 +98,29 @@
                 configuration.label
             }
             .labeledContentStyle(.automatic)
+        }
+    }
+
+    private struct LumenDatePickerStyle: DatePickerStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            LumenDatePickerBody(configuration: configuration)
+        }
+    }
+
+    private struct LumenDatePickerBody: View {
+        let configuration: DatePickerStyleConfiguration
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            DatePicker(
+                selection: configuration.$selection,
+                in: (configuration.minimumDate ?? .distantPast)...(configuration.maximumDate ?? .distantFuture),
+                displayedComponents: configuration.displayedComponents
+            ) {
+                configuration.label.dynamicTypeSize(textSize)
+            }
+            .datePickerStyle(.automatic)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 

@@ -20,6 +20,7 @@ struct NativeOverviewWireTrip: Codable {
     let dates: LedgerWireDateRange
     let budget: LedgerWireMoney
     let events: [UUID]
+    let evenExpenses: [UUID]
     let closed: Bool
     let travel: String?
     let members: [String]
@@ -30,6 +31,7 @@ struct NativeOverviewWireTrip: Codable {
         id = value.id; name = value.definition.name
         dates = .init(value.definition.dates); budget = .init(value.definition.budget)
         events = value.linkedEventIDs.sorted { $0.uuidString < $1.uuidString }; closed = value.isClosed
+        evenExpenses = value.evenExpenseIDs.sorted { $0.uuidString < $1.uuidString }
         let sharing = value.extras.sharing
         travel = value.extras.travelCurrency?.code; members = sharing.members
         payers = sharing.payers.sorted { $0.key.uuidString < $1.key.uuidString }
@@ -40,7 +42,7 @@ struct NativeOverviewWireTrip: Codable {
         }
     }
     func value() throws -> NativeOverviewTrip {
-        guard Set(events).count == events.count else {
+        guard Set(events).count == events.count, Set(evenExpenses).count == evenExpenses.count else {
             throw LedgerPersistenceError.invalidArchive
         }
         guard Set(payers.map(\.event)).count == payers.count else { throw LedgerPersistenceError.invalidArchive }
@@ -54,7 +56,7 @@ struct NativeOverviewWireTrip: Codable {
                 travelCurrency: travel.map { try Currency(code: $0) }, sharing: sharing,
                 categoryPlan: categoryPlan.map {
                     try .init(category: .init($0.category), planned: $0.planned.value())
-                }))
+                }), evenExpenseIDs: Set(evenExpenses))
     }
 }
 

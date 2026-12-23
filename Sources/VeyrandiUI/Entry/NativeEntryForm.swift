@@ -44,6 +44,7 @@
                     saveAsTemplate
                     NativeEntryStatusSections(entry: entry)
                 }
+                .environment(\.lumenQuietRowEdge, true)
                 .contentMargins(.top, entry.inputMode == .amountFirst ? 0 : nil, for: .scrollContent)
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.entry.form")
@@ -186,45 +187,54 @@
                 && entry.draft?.planPayment == nil
         }
 
-        var quickInsets: EdgeInsets? {
-            compactHeading ? .init(top: 4, leading: 16, bottom: 4, trailing: 16) : nil
+        var quickRowInset: CGFloat? { compactHeading ? 4 : nil }
+
+        private var quickSwitch: Bool {
+            compactHeading && verticalSizeClass != .compact && textSize <= .xLarge
+        }
+
+        private var space: some View {
+            Group {
+                if !hidden || entry.inputMode == .amountFirst {
+                    NativeBookDestination(spaceID: entry.spaceID, context: .entry)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                } else {
+                    NativeBookDestination(spaceID: entry.spaceID, context: .name)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("native.entry.space")
         }
 
         private var spaceAndType: some View {
-            let quickSwitch = compactHeading && verticalSizeClass != .compact && textSize <= .xLarge
-            let layout =
-                quickSwitch
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
-            return layout {
-                Group {
-                    if !hidden || entry.inputMode == .amountFirst {
-                        NativeBookDestination(spaceID: entry.spaceID, context: .entry)
-                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    } else {
-                        NativeBookDestination(spaceID: entry.spaceID, context: .name)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("native.entry.space")
+            Group {
                 if quickSwitch {
                     NativeEntryKindPicker(entry: entry, planned: $planning, showsDirections: true)
-                } else if compactHeading {
-                    Spacer()
-                    NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden().layoutPriority(1)
+                } else {
+                    HStack {
+                        space
+                        if compactHeading {
+                            Spacer()
+                            NativeEntryKindPicker(entry: entry, planned: $planning).labelsHidden().layoutPriority(1)
+                        }
+                    }
                 }
             }
-            .listRowInsets(quickInsets)
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            .listRowInsets(.vertical, quickRowInset)
         }
 
         @ViewBuilder private var typeAndAccount: some View {
             if entry.draft?.planPayment == nil, !compactHeading {
                 NativeEntryKindPicker(entry: entry, planned: $planning)
             }
-            accountPicker(
-                entry.draft?.kind == .transfer ? "From account" : "Account", selection: \.source,
-                identifier: "native.entry.account"
-            )
-            .listRowInsets(quickInsets)
+            VStack(alignment: .leading, spacing: 0) {
+                accountPicker(
+                    entry.draft?.kind == .transfer ? "From account" : "Account", selection: \.source,
+                    identifier: "native.entry.account")
+                if quickSwitch { space.padding(.bottom, 4) }
+            }
+            .listRowInsets(.vertical, quickRowInset)
             previousAccount()
             if case .unavailable = entry.defaultSelection {
                 Text.shell("The default account is unavailable. Choose an active account.")

@@ -23,27 +23,19 @@ public enum NativeDraftProjection: Hashable, Sendable {
                 period.definition.dates.contains(today)
             else { return nil }
             let pace = try NativeBudgetPace.make(
-                plan: plan, period: period, read: projected(trial.book, from: read.basis), today: today, rates: rates)
+                plan: plan, period: period, read: read.projecting(trial.book), today: today, rates: rates)
             return pace.state == .ready ? .reserve(pace) : nil
         case .goal(let input, let amount):
             let trial = try NativeGoalPreparation.trial(
                 input, amount: amount, read: read, deviceID: deviceID, at: instant)
             return try progress(
-                input.goalID, read: projected(trial.book, from: read.basis), cutoff: today, rates: rates)
+                input.goalID, read: read.projecting(trial.book), cutoff: today, rates: rates)
         case .assignment(let input, let amount):
             let trial = try NativeGoalAssignmentPreparation.trial(
                 input, amount: amount, read: read, deviceID: deviceID, at: instant)
             return try progress(
-                input.goal.goal.id, read: projected(trial.book, from: read.basis), cutoff: input.cutoff, rates: rates)
+                input.goal.goal.id, read: read.projecting(trial.book), cutoff: input.cutoff, rates: rates)
         }
-    }
-
-    private func projected(_ book: LedgerBook, from basis: CalculationReadBasis) throws -> FinancialEngineRead {
-        try FinancialEngineRead(
-            ledger: book,
-            basis: .init(
-                spaceID: basis.spaceID, principal: basis.principal, storeID: basis.storeID,
-                storeGeneration: book.generation, accessRevision: basis.accessRevision))
     }
 
     private func progress(
@@ -52,5 +44,15 @@ public enum NativeDraftProjection: Hashable, Sendable {
         let evaluation = try NativeGoalAnalysis.evaluate(goalID: id, read: read, cutoff: cutoff, rates: rates)
         guard let percent = try evaluation.compactPercent() else { return nil }
         return .progress(percent: percent, estimated: evaluation.isEstimated)
+    }
+}
+
+extension FinancialEngineRead {
+    func projecting(_ book: LedgerBook) throws -> FinancialEngineRead {
+        try FinancialEngineRead(
+            ledger: book,
+            basis: .init(
+                spaceID: basis.spaceID, principal: basis.principal, storeID: basis.storeID,
+                storeGeneration: book.generation, accessRevision: basis.accessRevision))
     }
 }

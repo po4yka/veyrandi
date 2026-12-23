@@ -11,6 +11,7 @@ paths:
   - Sources/VeyrandiUI/Planning/NativeBudgetReserve.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetLeadCard.swift
   - Sources/VeyrandiUI/Analytics/NativeAnalyticsLead.swift
+  - Sources/VeyrandiUI/Analytics/NativeAnalyticsCategoryZoom.swift
   - Sources/VeyrandiUI/ReportSummary/NativeAnalyticsSession.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
@@ -108,6 +109,25 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** in each fan label the amount and percentage fit on the same line without truncation
 - **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
+
+### Requirement: Category branch to its page
+
+A category branch of the Analytics lead SHALL open the page of its category with the native zoom from the label of that branch, and Back SHALL return to that label. With Reduce Motion the pages SHALL cross-fade. The branch "Other" and each other link on Analytics SHALL keep the standard push.
+
+#### Scenario: Open a category and return
+
+- **WHEN** the person taps a category branch and then taps Back before the zoom ends
+- **THEN** the page returns to the branch, and Analytics accepts the next tap
+
+#### Scenario: Cancel the return gesture
+
+- **WHEN** the person starts the return gesture on the category page and releases it before the threshold
+- **THEN** the category page stays open and complete
+
+#### Scenario: Category page with Reduce Motion
+
+- **WHEN** Reduce Motion is on and the person taps a category branch
+- **THEN** the category page fades in with no zoom
 
 ### Requirement: Native shader effects
 The native app SHALL use a frost reveal when amounts are shown or the app unlocks, an ink bleed when a budget goes over, a scrub lens under the finger on charts, and a scan sweep while a document is read. With Reduce Motion, frost, ink, and lens SHALL NOT play and the sweep SHALL be still. An effect SHALL NOT change layout.

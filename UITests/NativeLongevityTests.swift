@@ -150,13 +150,10 @@ final class NativeLongevityTests: XCTestCase {
         attach("Life table attribution in About", app: app)
     }
 
-    private func checkPurchase(_ price: String, in app: XCUIApplication) {
-        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let check = app.buttons["native.purchases.check"]
-        lifeReveal(check, in: app)
-        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
-        lifeType("Synthetic purchase", into: app.textFields["native.purchases.check.name"], in: app)
-        lifeType(price, into: app.textFields["native.purchases.check.price"], in: app)
+    private func assertNoShare(under time: XCUIElement, in app: XCUIApplication, _ message: String) {
+        revealInSheet(app.staticTexts["Similar purchases in 90 days"], in: app)
+        XCTAssertTrue(time.exists, "The Time row must stay on the screen with the last detail.")
+        XCTAssertFalse(element("native.lifeShare", in: app).exists, message)
     }
 
     func testALargeCostShowsItsShareAndHiddenAmountsHideIt() {
@@ -164,8 +161,10 @@ final class NativeLongevityTests: XCTestCase {
             arguments(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "US", "1990"]))
         checkPurchase("87660", in: app)
         let time = text("of your life", in: app)
+        revealInSheet(time, in: app)
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         let share = element("native.lifeShare", in: app)
+        revealInSheet(share, in: app)
         XCTAssertTrue(share.waitForExistence(timeout: shellTimeout), "A large cost must show its life-time share.")
         let pattern = #"[0-9]\.[0-9]+% to [0-9]\.[0-9]+%"#
         XCTAssertNotNil(share.label.range(of: pattern, options: .regularExpression), share.label)
@@ -179,7 +178,9 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout))
         toggle.tap()
         checkPurchase("87660", in: app)
-        XCTAssertTrue(text("Amounts are hidden", in: app).waitForExistence(timeout: shellTimeout))
+        let masked = app.staticTexts["Amounts are hidden"]
+        revealInSheet(masked, in: app)
+        XCTAssertTrue(masked.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(element("native.lifeShare", in: app).exists, "Hidden amounts must hide the share.")
         XCTAssertFalse(text("of your life", in: app).exists, "Hidden amounts must hide the work time.")
         XCTAssertFalse(text("% to", in: app).exists, "Hidden amounts must leave no percent.")
@@ -191,15 +192,18 @@ final class NativeLongevityTests: XCTestCase {
             arguments(["-native-test-pay-rate", "20", "EUR", "-native-test-life-profile", "US", "1990"]))
         checkPurchase("120", in: app)
         let time = app.staticTexts["6 hours of your life"]
+        revealInSheet(time, in: app)
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(element("native.lifeShare", in: app).exists, "A small cost shows no life-time percent.")
+        assertNoShare(under: time, in: app, "A small cost shows no life-time percent.")
     }
 
     func testNoProfileShowsTheWorkTimeWithNoShare() {
         let app = launchShell(arguments(["-native-test-pay-rate", "20", "EUR"]))
         checkPurchase("87660", in: app)
-        XCTAssertTrue(text("of your life", in: app).waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(element("native.lifeShare", in: app).exists, "No profile gives no life-time share.")
+        let time = text("of your life", in: app)
+        revealInSheet(time, in: app)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        assertNoShare(under: time, in: app, "No profile gives no life-time share.")
     }
 
     private func openCustomization(in app: XCUIApplication) {

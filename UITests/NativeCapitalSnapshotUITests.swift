@@ -22,6 +22,11 @@ final class NativeCapitalSnapshotUITests: XCTestCase {
         lifeReveal(saved, in: app)
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The saved snapshot stays.")
         XCTAssertTrue(monthEnd.exists, "The month end snapshot stays.")
+        let all = app.buttons["native.capital.snapshots.all"]
+        lifeReveal(all, in: app)
+        XCTAssertTrue(all.isHittable, "Capital shows three snapshots and a row that opens all of them.")
+        all.tap()
+        XCTAssertTrue(app.navigationBars["Snapshots"].waitForExistence(timeout: shellTimeout))
         let dates = ["Aug 31", "Jul 31", "Jun 30", "May 31", "Apr 30", "Mar 31"]
         let rows = app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd")
         let oldest = rows.matching(NSPredicate(format: "label CONTAINS %@", "Mar 31")).firstMatch

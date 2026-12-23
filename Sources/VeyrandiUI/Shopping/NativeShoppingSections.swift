@@ -25,7 +25,7 @@
                         LabeledContent {
                             Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text(verbatim: item.name)
+                            LumenWords(verbatim: item.name)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -46,6 +46,7 @@
         let remove: () -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             Button(action: toggle) {
@@ -54,14 +55,19 @@
                         .foregroundStyle(item.inBasket ? Color.accentColor : Lumen.secondaryInk)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: item.name).foregroundStyle(Color.primary)
-                        Text(verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit)
-                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        LumenWords(verbatim: item.name).foregroundStyle(Color.primary)
+                        LumenWords(
+                            verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit
+                        )
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        if textSize.isAccessibilitySize { price }
                     }
-                    Spacer(minLength: 8)
-                    price.fixedSize()
+                    if !textSize.isAccessibilitySize {
+                        Spacer(minLength: 8)
+                        price.fixedSize()
+                    }
                 }
-                .frame(minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .accessibilityElement(children: .combine)
@@ -85,7 +91,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(price)).monospacedDigit()
+                    LumenWords(verbatim: Localizer(locale: locale).money(price)).monospacedDigit()
                         .foregroundStyle(Color.primary)
                 }
             } else {
