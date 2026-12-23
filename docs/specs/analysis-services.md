@@ -153,12 +153,16 @@ but not sent SHALL NOT start a request.
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept. Application SHALL drop evidence that names another item of the request, such as a category or a budget, and SHALL refuse a reply whose evidence names an item that the request does not hold (owner decision 2026-12-23).
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence
 - **THEN** the answer shows the exact amount of that value and its evidence chip
 - **AND** hidden mode masks that amount
+
+#### Scenario: Evidence that names a category
+- **WHEN** the evidence of a sentence holds a value of the run and a category of the request
+- **THEN** the answer shows with the evidence chip of the value only
 
 #### Scenario: Reply with an unvalidated amount
 - **WHEN** a reply writes an amount in its text, or a token that the run does not hold

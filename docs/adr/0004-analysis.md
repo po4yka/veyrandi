@@ -96,6 +96,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Ask AI amount check
 
+- Models also list a category or a budget of the request as evidence. This changes no amount, so the check drops that evidence and keeps the answer. Evidence that the request does not hold still refuses the reply. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - exactWords holds currency names that also occur inside ordinary words. They match as whole words only. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - wordParts match inside words. Compounds such as "полмиллиона" and "half-million" are refused too. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - Counts and periods are written in digits, so a number word can only stand for an amount. "one", "один" and "семью" stay out because they are ordinary words. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
