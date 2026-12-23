@@ -38,6 +38,7 @@ struct NativeCapturePolishTests {
 
     @Test func polishAmountsThatAreNotGuessed() throws {
         #expect(try parsed("szynka 12,50 zł 50 gr").amount == nil)
+        #expect(try parsed("dom 2 mln pięćset tysięcy zł").amount == nil)
         #expect(try parsed("hotel 100 dolarów").currencyCode == "USD")
         #expect(try parsed("przychodnia 150 zł").kind == .expense)
     }

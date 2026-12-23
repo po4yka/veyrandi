@@ -21,7 +21,7 @@ struct NativeImportIndonesianTests {
         #expect(try NativeImportValues.amount("50,000.00 DB", decimalSeparator: ".") == ExactDecimal("-50000"))
         #expect(try NativeImportValues.amount("50,000.00 CR", decimalSeparator: ".") == ExactDecimal("50000"))
         #expect(NativeImportValues.decimalSeparator(for: ["50.000", "1.250.000"]) == ",")
-        for text in ["03-08-2026", "3 Agustus 2026", "03-Agt-2026"] {
+        for text in ["3 Agustus 2026", "03-Agt-2026"] {
             let date = NativeImportValues.date(text, format: "yyyy-MM-dd")
             #expect(date == FinancialDate(checkedYear: 2026, month: 8, day: 3))
         }

@@ -123,10 +123,12 @@ public enum NativeImportValues {
     public static func dateFormats(for values: [String]) -> [String] {
         let filled = values.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard !filled.isEmpty else { return [] }
-        return ImportMapping.dateFormats.filter { format in
+        let fitting = ImportMapping.dateFormats.filter { format in
             let formatter = formatter(format)
             return filled.allSatisfy { date($0, formatter: formatter) != nil }
         }
+        guard let mark = filled[0].first(where: "-/.".contains) else { return fitting }
+        return fitting.filter { $0.contains(mark) } + fitting.filter { !$0.contains(mark) }
     }
 
     public static func decimalSeparator(for values: [String]) -> String {

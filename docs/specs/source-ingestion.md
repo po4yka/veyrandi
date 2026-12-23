@@ -120,7 +120,7 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 
 ### Requirement: Thai input
 
-The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when a column name is Thai), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
+The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
 
 #### Scenario: A Thai sentence with a Buddhist year
 - **WHEN** the text "12ก.ย.69 กาแฟ 2 แก้ว 90 บาท" is captured in a Thailand locale

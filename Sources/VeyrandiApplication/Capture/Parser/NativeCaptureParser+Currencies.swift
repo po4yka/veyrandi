@@ -173,6 +173,7 @@ extension NativeCaptureParser {
         if rupeeWords.contains(word) { return rupeeHome ?? "INR" }
         if word == "rupee" || word == "rupees", let rupeeHome { return rupeeHome }
         if word == "real", home == "BRL" || language == "pt" { return "BRL" }
+        if ["frank", "franki", "franka", "franków"].contains(word), language != "pl" { return nil }
         return currencyWords.first { $0.value.contains(word) }?.key
             ?? ukrainianCurrencyWords.first { $0.value.contains(word) }?.key
     }

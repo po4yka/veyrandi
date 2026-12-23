@@ -62,7 +62,8 @@ extension NativeCaptureParser {
             let number = ExactDecimal(exactly: canonical),
             let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
-        let local = dutchScaled(multiplied(plain, in: text), in: text)
+        let base = multiplied(plain, in: text)
+        let local = reading.language == "pl" ? base : dutchScaled(base, in: text)
         let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
         guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
         guard !isWeight(after: end, in: text) else { return nil }

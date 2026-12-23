@@ -17,6 +17,8 @@ struct NativeImportThaiTests {
         let row = [["01/09/69"]]
         #expect(NativeTableHeaders.normalized(row, headers: ["วันที่"]).1 == [["01/09/2569"]])
         #expect(NativeTableHeaders.normalized(row, headers: ["Date"]).1 == row)
+        #expect(
+            NativeTableHeaders.normalized([["01/09/69", "กาแฟ"]], headers: ["Date", "Note"]).1[0][0] == "01/09/2569")
     }
 
     @Test func aLeapDayOfABuddhistYearIsRead() throws {

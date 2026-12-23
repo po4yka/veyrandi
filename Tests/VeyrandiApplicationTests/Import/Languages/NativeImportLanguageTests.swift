@@ -139,6 +139,25 @@ struct NativeImportMergedRuleTests {
         #expect(file.table.sheets[0].column(amount) == ["-1200", "300", "-50"])
     }
 
+    @Test(arguments: [
+        "Date,Amount,Debit,Credit\n2026-05-03,500.00,6010,1000\n", "Date,Amount,Debit / Credit\n2026-05-03,500.00,D\n",
+    ])
+    func anAmountColumnStaysBesideAccountCodesOrMarks(text: String) throws {
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
+        #expect(NativeImportSettings.suggested(for: file).columns[.amount] == "Amount")
+    }
+
+    @Test func aMarkedWithdrawalGetsOneMinusSign() {
+        let rows = [["+100.00", ""], ["100,00 DB", ""], ["(5.00)", ""]]
+        let signed = NativeTableHeaders.normalized(rows, headers: ["Debit", "Credit"]).1
+        #expect(signed.map(\.last) == ["-100.00", "-100,00", "(5.00)"])
+    }
+
+    @Test func dashedDatesProposeTheirOwnFormatAndTheOtherOrder() {
+        #expect(NativeImportValues.dateFormats(for: ["03-05-2026"]).prefix(2) == ["dd-MM-yyyy", "MM-dd-yyyy"])
+        #expect(NativeImportValues.dateFormats(for: ["13/09/2026"]).first == "dd/MM/yyyy")
+    }
+
     @Test func aWalletRowWithAnExtraCellKeepsItsCurrency() throws {
         let text = "交易时间,收/支,金额(元),支付方式\n2026-01-02,支出,¥88.00,零钱,\n"
         let sheet = try #require(try NativeDelimitedReader.read(Data(text.utf8), name: "w.csv").sheets.first)

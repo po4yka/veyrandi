@@ -18,16 +18,27 @@ extension NativeTableHeaders {
         ].map(NativeImportValues.key))
 
     static func normalized(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
-        let dated = headers.joined().contains(#/\p{Thai}/#) ? rows.map { $0.map(NativeThaiText.withFullYear) } : rows
+        let isThai = (headers + rows.joined()).contains { $0.contains(#/\p{Thai}/#) }
+        let dated = isThai ? rows.map { $0.map(NativeThaiText.withFullYear) } : rows
         let (dutchHeaders, dutchRows) = signedByDutchDirection(dated, headers: headers)
         let (walletHeaders, walletRows) = signedByWalletDirection(dutchRows, headers: dutchHeaders)
         let (joinedHeaders, joinedRows) = signedByColumns(walletRows, headers: walletHeaders)
         return signedByIndonesianMarks(joinedRows, headers: joinedHeaders)
     }
 
-    static func isJoined(_ header: String) -> Bool {
-        let parts = header.components(separatedBy: " / ").map(heading)
-        return parts.count == 2 && withdrawn.contains(parts[0]) && received.contains(parts[1])
+    static func joined(in headers: [String]) -> String? {
+        columns(in: headers).map { "\(headers[$0.debit]) / \(headers[$0.credit])" }.flatMap {
+            headers.contains($0) ? $0 : nil
+        }
+    }
+
+    private static func columns(in headers: [String]) -> (debit: Int, credit: Int)? {
+        let names = headers.map(heading)
+        let amounts = Set(keys.first { $0.0 == .amount }?.1 ?? []).subtracting(withdrawn).subtracting(received)
+        guard let debit = names.firstIndex(where: withdrawn.contains),
+            let credit = names.firstIndex(where: received.contains), !names.contains(where: amounts.contains)
+        else { return nil }
+        return (debit, credit)
     }
 
     static func heading(_ header: String) -> String {
@@ -36,12 +47,9 @@ extension NativeTableHeaders {
     }
 
     private static func signedByColumns(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
-        let names = headers.map(heading)
-        guard let debit = names.firstIndex(where: withdrawn.contains),
-            let credit = names.firstIndex(where: received.contains)
-        else { return (headers, rows) }
+        guard let (debit, credit) = columns(in: headers) else { return (headers, rows) }
         let joined = padded(rows, to: headers.count).map { row in
-            let spent = row[debit].trimmingCharacters(in: .whitespacesAndNewlines)
+            let spent = row[debit].replacing(#/^\s*\+|(?i)\s*(?:db)?\s*$/#, with: "")
             guard spent.contains(where: \.isWholeNumberAboveZero) else { return row + [row[credit]] }
             return row + [spent.contains(where: "-−(".contains) ? spent : "-" + spent]
         }

@@ -243,8 +243,11 @@ extension NativeCaptureParser {
         ],
         [
             "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
-            "november", "december", "maret", "agustus",
-            "desember",
+            "november", "december",
+        ],
+        [
+            "januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober",
+            "november", "desember",
         ],
     ]
 

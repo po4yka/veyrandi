@@ -21,8 +21,6 @@ extension NativeImportValues {
     }
 
     static func indonesianDate(_ text: String) -> String? {
-        let numeric = text.wholeMatch(of: #/(\d{1,2})-(\d{1,2})-(\d{4})/#)
-        if let numeric { return "\(numeric.3)-\(numeric.2)-\(numeric.1)" }
         guard let match = text.wholeMatch(of: #/(\d{1,2})[ -](\p{L}{3,9})[ -](\d{4})/#) else { return nil }
         let word = match.2.lowercased()
         let index =

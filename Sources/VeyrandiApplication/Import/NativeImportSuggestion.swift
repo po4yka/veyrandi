@@ -38,7 +38,7 @@ extension NativeImportSettings {
     static func guessColumns(_ headers: [String]) -> [NativeImportTarget: String] {
         var result: [NativeImportTarget: String] = [:]
         var used: Set<String> = []
-        if let joined = headers.first(where: NativeTableHeaders.isJoined) {
+        if let joined = NativeTableHeaders.joined(in: headers) {
             result[.amount] = joined
             used.insert(joined)
         }
