@@ -41,11 +41,11 @@
                 layers: [NativeGuyanaScene.trees, NativeGuyanaScene.market, NativeGuyanaScene.wharf],
                 movingLayer: 2, traveller: NativeGuyanaScene.riverTaxi),
             "HN": NativeCountryScene(
-                layers: [NativeHondurasScene.hills, NativeHondurasScene.acropolis, NativeHondurasScene.court],
-                movingLayer: 1, traveller: NativeHondurasScene.macaws),
+                layers: [NativeHondurasScene.forest, NativeHondurasScene.ballCourt, NativeHondurasScene.court],
+                movingLayer: 0, traveller: NativeHondurasScene.macaws),
             "MX": NativeCountryScene(
-                layers: [NativeMexicoScene.hill, NativeMexicoScene.pyramid, NativeMexicoScene.garden],
-                movingLayer: 1, traveller: NativeMexicoScene.balloon),
+                layers: [NativeMexicoScene.hill, NativeMexicoScene.pyramid, NativeMexicoScene.avenue],
+                movingLayer: 0, traveller: NativeMexicoScene.balloon),
             "NI": NativeCountryScene(
                 layers: [NativeNicaraguaScene.ometepe, NativeNicaraguaScene.village, NativeNicaraguaScene.lake],
                 movingLayer: 2, traveller: NativeNicaraguaScene.ferry),
@@ -59,8 +59,8 @@
                 layers: [NativeSaintPierreScene.hills, NativeSaintPierreScene.town, NativeSaintPierreScene.port],
                 movingLayer: 2, traveller: NativeSaintPierreScene.dory),
             "PY": NativeCountryScene(
-                layers: [NativeParaguayScene.plain, NativeParaguayScene.mission, NativeParaguayScene.lapacho],
-                movingLayer: 2, traveller: NativeParaguayScene.oxCart),
+                layers: [NativeParaguayScene.plain, NativeParaguayScene.mission, NativeParaguayScene.yard],
+                movingLayer: 1, traveller: NativeParaguayScene.oxCart),
             "SR": NativeCountryScene(
                 layers: [NativeSurinameScene.cathedral, NativeSurinameScene.houses, NativeSurinameScene.green],
                 movingLayer: 1, traveller: NativeSurinameScene.ibises),
