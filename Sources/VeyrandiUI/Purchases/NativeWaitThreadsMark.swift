@@ -62,12 +62,14 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.layoutDirection) private var direction
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
         var body: some View {
             let paint = LumenThreadPaint(
                 tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
             Canvas { [draw] context, size in draw(&context, size, paint) }
+                .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
         }
     }
 
