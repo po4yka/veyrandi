@@ -15,6 +15,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var selection: FinancialDate?
         @State private var basisPresented = false
+        @Environment(\.locale) private var locale
 
         var body: some View {
             if let snapshot {
@@ -127,7 +128,7 @@
             }
             if let date = NativeFinancialDay.display(capital.asOf) {
                 if !stacked { Text(verbatim: "·").accessibilityHidden(true) }
-                Text.shell("As of \(date.formatted(.dateTime.day().month()))")
+                Text.shell("As of \(date.formatted(.dateTime.shown(in: locale).day().month()))")
             }
         }
 
@@ -188,7 +189,7 @@
         private var scope: some View {
             Section {
                 if let day = NativeFinancialDay.display(snapshot.capital.asOf) {
-                    let date = day.formatted(.dateTime.day().month().year().locale(locale))
+                    let date = day.formatted(.dateTime.day().month().year().shown(in: locale))
                     Text.shell("Current valuation · as of \(date) · \(snapshot.query.reportingCurrency.code)")
                         .accessibilityIdentifier("native.capital.basis.scope")
                 }

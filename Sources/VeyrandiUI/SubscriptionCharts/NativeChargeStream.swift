@@ -282,7 +282,7 @@
             ) { offset in
                 let day = row.first.addingDaysIfInRange(Int(offset.rounded(.down)))
                 return day.flatMap { NativeFinancialDay.display($0) }?
-                    .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                    .formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(
                 title: text.localized("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []

@@ -73,7 +73,7 @@
                         }
                         Text(
                             item.dates.compactMap(NativeFinancialDay.display).map {
-                                $0.formatted(.dateTime.locale(locale).day().month())
+                                $0.formatted(.dateTime.shown(in: locale).day().month())
                             }, format: .list(type: .and)
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)

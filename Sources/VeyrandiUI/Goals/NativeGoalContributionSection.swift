@@ -133,7 +133,7 @@
             hidden ? String(localized: "Amounts are hidden", locale: locale) : Localizer(locale: locale).money(money)
         }
 
-        private func day(_ date: Date) -> String { date.formatted(.dateTime.locale(locale).year().month().day()) }
+        private func day(_ date: Date) -> String { date.formatted(.dateTime.shown(in: locale).year().month().day()) }
 
         private func releaseText(_ use: FundingUse) -> String {
             let amount =

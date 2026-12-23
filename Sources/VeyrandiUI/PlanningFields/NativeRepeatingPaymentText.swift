@@ -16,7 +16,7 @@
 
         func date(_ day: FinancialDate) -> String {
             guard let date = NativeFinancialDay.display(day) else { return localizer("Unavailable") }
-            return date.formatted(.dateTime.locale(locale).year().month().day())
+            return date.formatted(.dateTime.shown(in: locale).year().month().day())
         }
 
         func money(
