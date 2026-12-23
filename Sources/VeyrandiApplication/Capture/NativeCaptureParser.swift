@@ -90,13 +90,23 @@ public enum NativeCaptureParser {
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
         let patterns: [(String, NativeCaptureRepeat)] = [
-            ("regularly|from time to time|every few weeks|регулярно|время от времени", .unclear),
+            (
+                "regularly|from time to time|every few weeks|регулярно|время от времени|"
+                    + "régulièrement|de temps en temps",
+                .unclear
+            ),
             (
                 "each month|every month|monthly|a month(?!\\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц"
-                    + "|в месяц", .monthly
+                    + "|в месяц|chaque mois|tous les mois|mensuel(?:le)?(?:ment)?|par mois", .monthly
             ),
-            ("every week|each week|weekly|каждую неделю|еженедельно", .weekly),
-            ("every year|each year|yearly|annually|ежегодно|каждый год", .yearly),
+            (
+                "every week|each week|weekly|каждую неделю|еженедельно|chaque semaine|toutes les semaines"
+                    + "|hebdomadaire(?:ment)?|par semaine", .weekly
+            ),
+            (
+                "every year|each year|yearly|annually|ежегодно|каждый год|chaque année|tous les ans"
+                    + "|annuel(?:le)?(?:ment)?|par an", .yearly
+            ),
         ]
         for (words, rule) in patterns {
             let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
@@ -113,7 +123,7 @@ public enum NativeCaptureParser {
 
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
-        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
+        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс|et|puis|ensuite)(?=\s)"#
         let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
@@ -177,20 +187,26 @@ public enum NativeCaptureParser {
         return .init(items: [item])
     }
 
+}
+
+extension NativeCaptureParser {
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
+            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#
+                + #"à payer|montant dû|montant ttc)(?!\p{L})"#,
             in: line)
     }
 
-    private static func isInvoice(_ text: String) -> Bool {
+    static func isInvoice(_ text: String) -> Bool {
         matches(
-            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#,
+            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#
+                + #"facture|échéance|à régler|à payer avant)(?!\p{L})"#,
             in: text)
     }
 
     static func balanceStart(in text: String) -> String.Index? {
-        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
+        let pattern =
+            #"(?<!\p{L})(balance|available|остаток|баланс|доступно|solde|disponible)(?!\p{L})"#
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(
                 in: text, range: NSRange(text.startIndex..., in: text))
@@ -201,7 +217,8 @@ public enum NativeCaptureParser {
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
+                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*|"#
+                + #"salaire|revenus?|reçue?s?|primes?|remboursement)(?!\p{L})"#,
             in: text)
     }
 
@@ -216,9 +233,6 @@ public enum NativeCaptureParser {
         }
     }
 
-}
-
-extension NativeCaptureParser {
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -229,7 +243,8 @@ extension NativeCaptureParser {
         value += text[cursor...]
         let filler =
             #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#
-            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
+            + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около|"#
+            + #"pour|chez|j['’]ai|dépensée?s?|payée?s?|achetée?s?|coûte|coûté|environ)(?!\p{L})"#
         value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
             in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")

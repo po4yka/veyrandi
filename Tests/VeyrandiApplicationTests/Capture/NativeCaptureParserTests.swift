@@ -20,6 +20,8 @@ struct NativeCaptureParserTests {
         ("rent 700 every month", NativeCaptureRepeat.monthly), ("rent 700/month", .monthly),
         ("аренда 700 каждый месяц", .monthly), ("gym 30 weekly", .weekly), ("уборка 30 еженедельно", .weekly),
         ("insurance 400 every year", .yearly), ("страховка 400 ежегодно", .yearly), ("rent 700 regularly", .unclear),
+        ("loyer 700 tous les mois", .monthly), ("ménage 30 chaque semaine", .weekly),
+        ("assurance 400 par an", .yearly),
     ])
     func repeatWordsBecomeARuleAndLeaveTheNameAndAmount(text: String, rule: NativeCaptureRepeat) throws {
         let item = try #require(NativeCaptureParser.parse(try input(text)).items.first)
@@ -44,6 +46,24 @@ struct NativeCaptureParserTests {
     @Test func aWordThatOnlyContainsARepeatIsNotARepeat() throws {
         let item = try #require(NativeCaptureParser.parse(try input("monthlyfee 5")).items.first)
         #expect(item.repeatRule == nil)
+    }
+
+    @Test func frenchSentencesGiveAmountsDatesAndNames() throws {
+        let text = "café 4,50 € avant-hier et taxi 1\u{202F}234,00 euros le 1er septembre 2026"
+        let items = NativeCaptureParser.parse(try input(text, locale: "fr_FR")).items
+        #expect(items.map(\.amount) == [try decimal("4.50"), try decimal("1234.00")])
+        #expect(items.map(\.currencyCode) == ["EUR", "EUR"])
+        #expect(items.map(\.date) == [try day(9, 22), try day(9, 1)])
+        #expect(items.first?.name == "café")
+    }
+
+    @Test func aFrenchPercentWithASpaceIsNotAnAmount() throws {
+        let text = "Boulangerie\nTVA 5,5 %\nTotal : 12,50 €\n03/09/2026"
+        let item = try #require(
+            NativeCaptureParser.parse(try input(text, .receipt, locale: "fr_FR")).items.first)
+        #expect(item.amount == (try decimal("12.50")))
+        #expect(item.date == (try day(9, 3)))
+        #expect(item.issues.isEmpty)
     }
 
     @Test func tomorrowAndTheDayBeforeYesterdayAreRead() throws {

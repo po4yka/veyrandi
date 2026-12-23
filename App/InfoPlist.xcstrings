@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "Bundle name",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -45,6 +57,12 @@
             "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit. The text read from a receipt goes to an AI provider only on a cloud route that you choose."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock your protected Veyrandi data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez vos données protégées Veyrandi."
           }
         },
         "ru" : {
@@ -79,6 +103,12 @@
             "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place. The Places map can show where you are."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94,6 +124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice entry listens while you record. Audio stays on this device and is not stored. The text of your speech goes to an AI provider only on a cloud route that you choose."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
           }
         },
         "ru" : {
@@ -113,6 +149,12 @@
             "value" : "Voice entry turns your speech into text on this device."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -128,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
           }
         },
         "ru" : {

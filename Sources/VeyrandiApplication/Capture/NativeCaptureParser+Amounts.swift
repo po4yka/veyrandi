@@ -6,9 +6,9 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате|montant|à payer):)"#
         let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
-        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
+        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%]|[ \u00A0\u202F]%)"#
         let regex = regex(pattern)
         var result: [AmountMatch] = []
         var weights: [Int] = []
@@ -140,11 +140,12 @@ extension NativeCaptureParser {
         if ["eur", "usd", "rub", "gbp", "gel", "pln", "chf"].contains(word) { return word.uppercased() }
         if ["euro", "euros", "евро"].contains(word) { return "EUR" }
         if ["dollar", "dollars", "доллар", "доллара", "долларов"].contains(word) { return "USD" }
-        if ["руб", "рубль", "рубля", "рублей", "р"].contains(word) { return "RUB" }
+        if ["руб", "рубль", "рубля", "рублей", "р", "rouble", "roubles"].contains(word) { return "RUB" }
         if ["lari", "лари"].contains(word) { return "GEL" }
         if ["pound", "pounds"].contains(word) { return "GBP" }
         if ["zł", "zl", "złoty"].contains(word) { return "PLN" }
-        if ["kr", "fr", "lei", "lira", "yen", "yuan", "rupee", "rupees"].contains(word) { return unknownCurrencyCode }
+        let unknown = ["kr", "fr", "franc", "francs", "lei", "lira", "yen", "yuan", "rupee", "rupees"]
+        if unknown.contains(word) { return unknownCurrencyCode }
         return nil
     }
 

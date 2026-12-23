@@ -11,6 +11,12 @@
             "value" : "%@ wd"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j. trav."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld checked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld cochés"
           }
         },
         "ru" : {
@@ -45,6 +57,12 @@
             "value" : "Shopping list"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste de courses"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61,6 +79,12 @@
             "value" : "Update needed"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour requise"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,6 +98,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -97,6 +127,12 @@
             "value" : "%@ a month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par mois"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste %@"
           }
         },
         "ru" : {
@@ -133,6 +175,12 @@
             "value" : "%1$@ left · %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste %1$@ · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ planned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sur %2$@ prévus"
           }
         },
         "ru" : {
@@ -169,6 +223,12 @@
             "value" : "%1$@ over · %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépassement %1$@ · %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ planned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ prévus"
           }
         },
         "ru" : {
@@ -205,6 +271,12 @@
             "value" : "%1$@ since %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ depuis le %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +295,12 @@
             "value" : "%@ this month, amounts hidden"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ce mois-ci, montants masqués"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -236,6 +314,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -259,6 +343,12 @@
             "value" : "%@ · planned"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · prévu"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -277,6 +367,12 @@
             "value" : "%@ · renews"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · renouvellement"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -290,6 +386,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -313,6 +415,12 @@
             "value" : "%1$@, %2$@ a month, %3$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ par mois, %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +439,12 @@
             "value" : "No category"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans catégorie"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344,6 +458,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -367,6 +487,12 @@
             "value" : "%1$@, %2$@, %3$@ left"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, encore %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ left, amounts hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, encore %3$@, montants masqués"
           }
         },
         "ru" : {
@@ -403,6 +535,12 @@
             "value" : "%1$@, %2$@, amounts hidden"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, montants masqués"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ %4$@ as of %5$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ %4$@ au %5$@"
           }
         },
         "ru" : {
@@ -439,6 +583,12 @@
             "value" : "%1$@, %2$@: %3$@ %4$@ at the rates of %5$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ %4$@ aux taux du %5$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ as of %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ au %4$@"
           }
         },
         "ru" : {
@@ -475,6 +631,12 @@
             "value" : "%1$@, %2$@: %3$@ as of %4$@, %5$@ since %6$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ au %4$@, %5$@ depuis le %6$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ planned in the next 14 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ prévus dans les 14 prochains jours"
           }
         },
         "ru" : {
@@ -511,6 +679,12 @@
             "value" : "%1$@, %2$@: %3$@ planned through %4$@, %5$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@ prévus jusqu’au %4$@, %5$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste"
           }
         },
         "ru" : {
@@ -547,6 +727,12 @@
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@, %4$@, %5$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, amounts hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : %3$@, montants masqués"
           }
         },
         "ru" : {
@@ -583,6 +775,12 @@
             "value" : "%1$@, %2$@: difference %3$@ in %4$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : différence %3$@ en %4$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: difference %3$@ in %4$@, income %5$@, expense %6$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : différence %3$@ en %4$@, revenus %5$@, dépenses %6$@"
           }
         },
         "ru" : {
@@ -619,6 +823,12 @@
             "value" : "%1$@, %2$@: over by %3$@ in %4$@, %5$@ left"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : dépassement de %3$@ en %4$@, encore %5$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Over"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépassement"
           }
         },
         "ru" : {
@@ -655,6 +871,12 @@
             "value" : "What is left of the main budget."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu’il reste du budget principal."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, amounts hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, montants masqués"
           }
         },
         "ru" : {
@@ -691,6 +919,12 @@
             "value" : "%@, loading"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, chargement"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, locked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, verrouillé"
           }
         },
         "ru" : {
@@ -727,6 +967,12 @@
             "value" : "%@, nothing planned in the next 14 days"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, rien de prévu dans les 14 prochains jours"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +989,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, over by %2$@ in %3$@, %4$@ left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, dépassement de %2$@ en %3$@, encore %4$@"
           }
         },
         "ru" : {
@@ -763,6 +1015,12 @@
             "value" : "%1$@: %2$@, %3$@, %4$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$@, %3$@, %4$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +1037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@; next on %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$@ ; prochain le %3$@"
           }
         },
         "ru" : {
@@ -799,6 +1063,12 @@
             "value" : "%1$@; %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ; %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; the largest category is %2$@, %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ; la plus grosse catégorie est %2$@, %3$@"
           }
         },
         "ru" : {
@@ -842,6 +1118,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld accounts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld compte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld comptes"
                 }
               }
             }
@@ -901,6 +1195,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld catégorie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld catégories"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -943,6 +1255,12 @@
             "value" : "%lld d"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld j"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -968,6 +1286,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours"
                 }
               }
             }
@@ -1027,6 +1363,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour restant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours restants"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1076,6 +1430,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days to start"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour avant le début"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours avant le début"
                 }
               }
             }
@@ -1135,6 +1507,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enveloppe en dépassement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enveloppes en dépassement"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1184,6 +1574,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paiement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paiements"
                 }
               }
             }
@@ -1246,6 +1654,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg accounts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg compte"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg comptes"
                     }
                   }
                 }
@@ -1327,6 +1763,34 @@
             }
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg enveloppe"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg enveloppes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1865,34 @@
             }
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg paiement"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg paiements"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1957,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prévu cette semaine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld prévus cette semaine"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1519,6 +2029,24 @@
             }
           }
         },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld taux manquant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld taux manquants"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1561,6 +2089,12 @@
             "value" : "%lld shown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld affichés"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1586,6 +2120,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld subscriptions"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnements"
                 }
               }
             }
@@ -1633,6 +2185,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte"
           }
         },
         "ru" : {
@@ -1669,6 +2233,12 @@
             "value" : "Accounts"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comptes"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add entry"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une saisie"
           }
         },
         "ru" : {
@@ -1705,6 +2281,12 @@
             "value" : "Ahead of even pace by %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus du rythme régulier de %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahead of pace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avance sur le rythme"
           }
         },
         "ru" : {
@@ -1741,6 +2329,12 @@
             "value" : "Ahead of pace by %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avance sur le rythme de %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1759,6 +2353,12 @@
             "value" : "Amounts are hidden"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les montants sont masqués"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1772,6 +2372,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget"
@@ -1795,6 +2401,12 @@
             "value" : "Budget %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1808,6 +2420,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget · %@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget · %@"
@@ -1831,6 +2449,12 @@
             "value" : "Cash flow"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flux de trésorerie"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1847,6 +2471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %lld"
           }
         },
         "ru" : {
@@ -1867,6 +2497,12 @@
             "value" : "Day %1$lld of %2$lld"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld sur %2$lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,6 +2519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days to your next trip."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours avant votre prochain voyage."
           }
         },
         "ru" : {
@@ -1903,6 +2545,12 @@
             "value" : "Difference"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Différence"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1919,6 +2567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation"
           }
         },
         "ru" : {
@@ -1939,6 +2593,12 @@
             "value" : "Expense"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépense"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +2615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Income"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenu"
           }
         },
         "ru" : {
@@ -1975,6 +2641,12 @@
             "value" : "Incomplete"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplet"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last month"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois dernier"
           }
         },
         "ru" : {
@@ -2011,6 +2689,12 @@
             "value" : "Limit"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plafond"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2027,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement"
           }
         },
         "ru" : {
@@ -2047,6 +2737,12 @@
             "value" : "Locked"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +2759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Net worth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrimoine net"
           }
         },
         "ru" : {
@@ -2083,6 +2785,12 @@
             "value" : "Net worth today and its change this month."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrimoine net du jour et sa variation ce mois-ci."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2099,6 +2807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next 14 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 prochains jours"
           }
         },
         "ru" : {
@@ -2119,6 +2833,12 @@
             "value" : "Next: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant : %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2135,6 +2855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No accounts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte"
           }
         },
         "ru" : {
@@ -2155,6 +2881,12 @@
             "value" : "No budget"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun budget"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2171,6 +2903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No currency chosen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune devise choisie"
           }
         },
         "ru" : {
@@ -2191,6 +2929,12 @@
             "value" : "No data yet"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de données"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2207,6 +2951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No rate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun taux"
           }
         },
         "ru" : {
@@ -2227,6 +2977,12 @@
             "value" : "No records yet"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune opération pour l’instant"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2243,6 +2999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No space yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore d’espace"
           }
         },
         "ru" : {
@@ -2263,6 +3025,12 @@
             "value" : "No trip planned"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun voyage prévu"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2279,6 +3047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not available"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non disponible"
           }
         },
         "ru" : {
@@ -2299,6 +3073,12 @@
             "value" : "Nothing planned"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de prévu"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2315,6 +3095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Veyrandi"
           }
         },
         "ru" : {
@@ -2335,6 +3121,12 @@
             "value" : "Open Veyrandi to update"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Veyrandi pour actualiser"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2351,6 +3143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open to unlock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir pour déverrouiller"
           }
         },
         "ru" : {
@@ -2371,6 +3169,12 @@
             "value" : "Open to view"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir pour voir"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2387,6 +3191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens a new entry in Veyrandi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre une nouvelle saisie dans Veyrandi."
           }
         },
         "ru" : {
@@ -2407,6 +3217,12 @@
             "value" : "Other"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autres"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2423,6 +3239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Over %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépassement %@"
           }
         },
         "ru" : {
@@ -2443,6 +3265,12 @@
             "value" : "%1$@, %2$@ left in %3$@, %4$@ to go"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, reste %2$@ en %3$@, encore %4$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2459,6 +3287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Period"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Période"
           }
         },
         "ru" : {
@@ -2479,6 +3313,12 @@
             "value" : "Planned"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévu"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2495,6 +3335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planned payments in the next 14 days."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paiements prévus dans les 14 prochains jours."
           }
         },
         "ru" : {
@@ -2515,6 +3361,12 @@
             "value" : "Planned through %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévu jusqu’au %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2531,6 +3383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rates of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taux du %@"
           }
         },
         "ru" : {
@@ -2551,6 +3409,12 @@
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remboursements ont dépassé les dépenses « %1$@ » ce mois-ci de %2$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2567,6 +3431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
           }
         },
         "ru" : {
@@ -2587,6 +3457,12 @@
             "value" : "Refunds exceeded spending this month by %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2603,6 +3479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending this month by %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@."
           }
         },
         "ru" : {
@@ -2623,6 +3505,12 @@
             "value" : "%1$@, %2$@: %3$@ left in %4$@, %5$@ to go"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ : reste %3$@ en %4$@, encore %5$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2639,6 +3527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Space"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espace"
           }
         },
         "ru" : {
@@ -2659,6 +3553,12 @@
             "value" : "Spent"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépensé"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2675,6 +3575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spent of planned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépensé sur le prévu"
           }
         },
         "ru" : {
@@ -2695,6 +3601,12 @@
             "value" : "The difference of the month, with income and expense."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La différence du mois, avec les revenus et les dépenses."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +3623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The total of your accounts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le total de vos comptes."
           }
         },
         "ru" : {
@@ -2731,6 +3649,12 @@
             "value" : "This month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mois-ci"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2747,6 +3671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
           }
         },
         "ru" : {
@@ -2767,6 +3697,12 @@
             "value" : "Trip"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2783,6 +3719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trip ended"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage terminé"
           }
         },
         "ru" : {
@@ -2803,6 +3745,12 @@
             "value" : "%1$@, Left, %2$@, %3$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, Reste, %2$@, %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +3767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À venir"
           }
         },
         "ru" : {
@@ -2839,6 +3793,12 @@
             "value" : "Updated %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis à jour à %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2852,6 +3812,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -2874,6 +3840,12 @@
             "value" : "Weekend budget"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget du week-end"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2890,6 +3862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly expense totals"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totaux des dépenses par semaine"
           }
         },
         "ru" : {
@@ -2910,6 +3888,12 @@
             "value" : "You spent %1$@ on %2$@ this month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2926,6 +3910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %1$@ on %2$@ this month."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
           }
         },
         "ru" : {
@@ -2946,6 +3936,12 @@
             "value" : "You spent %@ this month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dépensé %@ ce mois-ci"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2962,6 +3958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %@ this month."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez dépensé %@ ce mois-ci."
           }
         },
         "ru" : {
@@ -2982,6 +3984,12 @@
             "value" : "You spent nothing on %@ this month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez rien dépensé en %@ ce mois-ci"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2998,6 +4006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent nothing on %@ this month."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
           }
         },
         "ru" : {
@@ -3018,6 +4032,12 @@
             "value" : "about %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "environ %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3036,6 +4056,12 @@
             "value" : "ahead of even pace by %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "au-dessus du rythme régulier de %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3052,6 +4078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "amounts hidden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "montants masqués"
           }
         },
         "ru" : {
@@ -3079,6 +4111,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "in %lld accounts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "sur %lld compte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "sur %lld comptes"
                 }
               }
             }
@@ -3126,6 +4176,12 @@
             "value" : "income"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "revenus"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3142,6 +4198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "incomplete total"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total incomplet"
           }
         },
         "ru" : {
@@ -3162,6 +4224,12 @@
             "value" : "locked"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verrouillé"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3178,6 +4246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "minus %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moins %@"
           }
         },
         "ru" : {
@@ -3198,6 +4272,12 @@
             "value" : "no rate"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun taux"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3214,6 +4294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "not available"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "indisponible"
           }
         },
         "ru" : {
@@ -3234,6 +4320,12 @@
             "value" : "of %@ planned"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sur %@ prévus"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3247,6 +4339,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "plus %@"
@@ -3270,6 +4368,12 @@
             "value" : "the next 14 days"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "les 14 prochains jours"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3286,6 +4390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
           }
         },
         "ru" : {
@@ -3313,6 +4423,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "weekly totals of recorded expense, income in %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "totaux hebdomadaires des dépenses, revenus sur %lld semaine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "totaux hebdomadaires des dépenses, revenus sur %lld semaines"
                 }
               }
             }
@@ -3360,6 +4488,12 @@
             "value" : "%1$@ of %2$@ is due on %3$@ from %4$@."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@) : à payer le %3$@ depuis %4$@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3376,6 +4510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ is due on %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : %2$@ à payer le %3$@."
           }
         },
         "ru" : {
@@ -3396,6 +4536,12 @@
             "value" : "%1$@ is due on %2$@ from %3$@."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : à payer le %2$@ depuis %3$@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3412,6 +4558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ is due on %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : à payer le %2$@."
           }
         },
         "ru" : {
@@ -3432,6 +4584,12 @@
             "value" : "Nothing named %@ is due in the next 14 days."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3448,6 +4606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ is due on %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ : à payer le %2$@"
           }
         },
         "ru" : {
@@ -3468,6 +4632,12 @@
             "value" : "%1$@ of %2$@ is due on %3$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@) : à payer le %3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3484,6 +4654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Life time"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps de vie"
           }
         },
         "ru" : {
@@ -3504,6 +4680,12 @@
             "value" : "The day count and the work time of this month."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le décompte des jours et le temps de travail de ce mois."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3520,6 +4702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days left: ≈%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours restants : ≈%@"
           }
         },
         "ru" : {
@@ -3540,6 +4728,12 @@
             "value" : "Spent this month: %@ of your life, %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépensé ce mois-ci : %@ de votre vie, %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3556,6 +4750,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, as of %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, au %@"
           }
         },
         "ru" : {
@@ -3576,6 +4776,12 @@
             "value" : "This month: %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mois-ci : %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3592,6 +4798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "days left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours restants"
           }
         },
         "ru" : {
@@ -3612,6 +4824,12 @@
             "value" : "As of %@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au %@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3628,6 +4846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, turned off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, désactivé"
           }
         },
         "ru" : {
@@ -3648,6 +4872,12 @@
             "value" : "Turn on in Veyrandi"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez dans Veyrandi"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3664,6 +4894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turned off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
           }
         },
         "ru" : {
@@ -3684,6 +4920,12 @@
             "value" : "Turn on in Veyrandi: Personal facts, Life-time estimate."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez dans Veyrandi : Faits personnels, Estimation du temps de vie."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3697,6 +4939,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
@@ -3720,6 +4968,12 @@
             "value" : "%@ h"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3738,6 +4992,12 @@
             "value" : "%@ d"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ j"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3754,6 +5014,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days left: about %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours restants : environ %@"
           }
         },
         "ru" : {

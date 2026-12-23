@@ -23,6 +23,15 @@ struct NativeImportReadingRulesTests {
 
     private func text(_ value: String) -> String { #"<c t="inlineStr"><is><t>\#(value)</t></is></c>"# }
 
+    @Test func frenchColumnNamesAreRead() {
+        let headers = ["Date d’opération", "Libellé", "Bénéficiaire", "Montant", "Devise", "Catégorie"]
+        #expect(
+            NativeImportSettings.guessColumns(headers) == [
+                .date: headers[0], .note: headers[1], .payee: headers[2], .amount: headers[3], .currency: headers[4],
+                .category: headers[5],
+            ])
+    }
+
     @Test("Western bytes that are not UTF-8 read as Windows-1252, and Cyrillic bytes as Windows-1251")
     func legacyCharacterSets() throws {
         let western = try #require("Date,Amount,Payee\n2026-10-01,-12.50,Müller Café\n".data(using: .windowsCP1252))

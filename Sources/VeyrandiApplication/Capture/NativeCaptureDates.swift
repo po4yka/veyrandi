@@ -39,16 +39,16 @@ extension NativeCaptureParser {
             let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
             return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
-        add(#"(?<!\d)(\d{1,2})\s+(\p{L}{3,9})\.?,?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
+        add(#"(?<!\d)(\d{1,2})(?:er)?\s+(\p{L}{3,9})\.?,?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
             month(parts[2]).flatMap { day(parts[3], String($0), parts[1]) }
         }
         add(#"(?<!\p{L})(\p{L}{3,9})\.?\s+(\d{1,2}),?\s+((?:19|20)\d{2})(?!\d)"#) { parts, _ in
             month(parts[1]).flatMap { day(parts[3], String($0), parts[2]) }
         }
-        add(#"(?<!\p{L})(today|сегодня)(?!\p{L})"#) { _, today in today }
-        add(#"(?<!\p{L})(day before yesterday|позавчера)(?!\p{L})"#) { _, today in shifted(today, days: -2) }
-        add(#"(?<!\p{L})(yesterday|вчера)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
-        add(#"(?<!\p{L})(tomorrow|завтра)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
+        add(#"(?<!\p{L})(today|сегодня|aujourd['’]hui)(?!\p{L})"#) { _, today in today }
+        add(#"(?<!\p{L})(day before yesterday|позавчера|avant-hier)(?!\p{L})"#) { _, today in shifted(today, days: -2) }
+        add(#"(?<!\p{L})(yesterday|вчера|hier)(?!\p{L})"#) { _, today in shifted(today, days: -1) }
+        add(#"(?<!\p{L})(tomorrow|завтра|demain)(?!\p{L})"#) { _, today in shifted(today, days: 1) }
         let reference = FinancialDate(checkedYear: 2001, month: 1, day: 1)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
             .sorted { $0.range.lowerBound < $1.range.lowerBound }
@@ -80,6 +80,12 @@ extension NativeCaptureParser {
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if let index = english.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
+        let french = [
+            "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre",
+            "novembre", "decembre",
+        ]
+        let folded = lowered.folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))
+        if let index = french.firstIndex(where: { $0.hasPrefix(folded) }) { return index + 1 }
         return russian.first { stem, _ in
             stem.hasPrefix(lowered) || (lowered.hasPrefix(stem) && lowered.count <= stem.count + 2)
         }?.1
