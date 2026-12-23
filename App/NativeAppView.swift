@@ -144,7 +144,7 @@ struct NativeAppView: View {
             .init(
                 shell: shell, ledger: ledger, currency: currencySettings, overview: overview,
                 notifications: notifications, lock: lock,
-                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale,
+                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale.withFinancialMonths,
                 namespace: configurationOverride?.isolatedNamespace, example: demoAction != nil,
                 palette: appearance?.value.palette ?? .slate, localBooks: localBooks, otherSpaces: otherSpaces,
                 lifeTime: longevity?.model.outputs(time: lifeTime), life: life)
@@ -154,7 +154,7 @@ struct NativeAppView: View {
         }
         .onChange(of: interface?.value) {
             shell.refreshSpace(
-                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale.withFinancialMonths)
         }
         .onChange(of: shell.sheet) { previous, current in
             if previous == .settings, current == nil, let dataRestore, dataRestore.accepted != nil {

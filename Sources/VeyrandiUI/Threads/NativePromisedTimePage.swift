@@ -245,8 +245,7 @@
 
         private func month(_ day: FinancialDate, _ width: Date.FormatStyle.Symbol.Month) -> String {
             guard let date = NativeFinancialDay.display(day) else { return "" }
-            return date.formatted(
-                Date.FormatStyle(locale: locale, calendar: Calendar(identifier: .gregorian)).month(width))
+            return date.formatted(.dateTime.month(width).shown(in: locale))
         }
     }
 #endif

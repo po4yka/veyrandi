@@ -25,7 +25,8 @@ extension NativeImportEvaluation {
         }
         if let signed, signed.isZero { issues.append(.amount) }
         let written = cell(.currency, index).uppercased()
-        let code = written == "TL" || written == "₺" ? "TRY" : written
+        let marks = ["TL": "TRY", "₺": "TRY", "บาท": "THB", "฿": "THB"]
+        let code = marks[written] ?? written
         let currency = code.isEmpty ? nil : Currency(isoCode: code)
         if !code.isEmpty, currency == nil { issues.append(.currency) }
         let account = cell(.account, index)

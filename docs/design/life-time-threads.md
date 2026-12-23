@@ -99,7 +99,7 @@ Calculation:
 
 The first form said "From day 13 you work for yourself". In Russian and in English the sentence also means to be self-employed, and a day number of a month reads as a date.
 
-A sentence with a name or an amount has a colon form in place of a case ending, so it is correct in each of the 12 languages.
+A sentence with a name or an amount has a colon form in place of a case ending, so it is correct in each interface language.
 
 ## Review of 2026-12-23
 
