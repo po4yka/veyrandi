@@ -14,7 +14,7 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertFalse(device.label.contains("iPhone"))
         for provider in ["openai", "chatgpt-plan", "anthropic", "openrouter"] {
             let route = app.buttons["native.ai.route." + provider]
-            XCTAssertTrue(route.waitForExistence(timeout: shellTimeout))
+            showCoreControl(route, in: app)
             XCTAssertTrue(route.label.contains("Получатель"), route.label)
             XCTAssertTrue(route.label.contains("Оплата"), route.label)
         }

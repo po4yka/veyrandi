@@ -6,6 +6,9 @@ paths:
   - Sources/VeyrandiIntegrations/AI
   - Sources/VeyrandiPersistence/Analysis
   - Sources/VeyrandiUI/Analysis
+  - Sources/VeyrandiUI/AI/NativeAISettings.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteMap.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteThreads.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisProposals.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift
@@ -45,6 +48,41 @@ infer consent or silently use another model route.
 #### Scenario: Russian or unavailable model
 - **WHEN** the selected language is unsupported or the model is unavailable
 - **THEN** preparation or dispatch identifies that exact state without generation, translation, remote fallback or a fabricated successful response
+
+### Requirement: The settings page draws the data route
+
+The analysis settings page SHALL draw the selected route: the data stays on
+the device, or it leaves for a named recipient. For a cloud route, the page
+SHALL name the payer. For OpenRouter, it SHALL show OpenRouter as a stop
+before the model provider. Each route row SHALL give its recipient and its
+payer, also to VoiceOver and at the accessibility text sizes. The page SHALL
+state that the app never changes the route itself. The drawing SHALL show the
+stored preference and SHALL NOT start a request. It SHALL move only after a
+change of the route or of the review, not when the page opens.
+
+#### Scenario: Select another route
+- **WHEN** the person selects a provider with a stored key and a model
+- **THEN** the drawing shows the data leaving the device for that recipient and names the payer
+
+#### Scenario: Analysis is off
+- **WHEN** the person turns analysis off
+- **THEN** no data leaves the device in the drawing, and the page states that Ask AI and cloud analysis are off
+
+#### Scenario: The on-device model is unavailable
+- **WHEN** the on-device route is selected and the device cannot run the model
+- **THEN** the row of this route states the reason, the drawing has no point of analysis, and the route does not change
+
+#### Scenario: A provider is connected but the device is the route
+- **WHEN** the on-device route is selected and a provider that serves AI-assisted entry has a stored key and a model
+- **THEN** the page states that analysis on this device sends nothing, and that AI-assisted entry still offers a cloud provider
+
+#### Scenario: The review is off
+- **WHEN** the person turns off the review of the data
+- **THEN** the drawing opens the edge of the device, and the page states that AI-assisted entry sends without a review, and that Ask AI shows the data the first time and then after a change of the route, the model, the key, the data scope or the prices
+
+#### Scenario: Reduced motion
+- **WHEN** Reduce Motion or Low Power Mode is on and the route changes
+- **THEN** the old drawing fades to the new one and no light moves along the threads
 
 ### Requirement: Model output selects facts without financial authority
 
