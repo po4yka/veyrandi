@@ -36,20 +36,23 @@
 
         static let neutral = NativeCountryScene(
             layers: [NativeNeutralScene.hills, NativeNeutralScene.field, NativeNeutralScene.trees], movingLayer: 2,
-            traveller: NativeNeutralScene.birds)
+            traveller: NativeNeutralScene.flock)
 
         static let first: [String: NativeCountryScene] = [
             "GE": NativeCountryScene(
-                layers: [NativeGeorgiaScene.mountain, NativeGeorgiaScene.fortress, NativeGeorgiaScene.houses],
+                layers: [NativeGeorgiaScene.mountain, NativeGeorgiaScene.fortress, NativeGeorgiaScene.town],
                 movingLayer: 1, traveller: NativeGeorgiaScene.cable),
             "RU": NativeCountryScene(
                 layers: [NativeRussiaScene.fortress, NativeRussiaScene.bridge, NativeRussiaScene.quay], movingLayer: 1,
                 traveller: NativeRussiaScene.boat),
             "US": NativeCountryScene(
-                layers: [NativeUnitedStatesScene.hills, NativeUnitedStatesScene.bridge, NativeUnitedStatesScene.shore],
-                movingLayer: 1, traveller: NativeUnitedStatesScene.fog),
+                layers: [
+                    NativeUnitedStatesScene.headlands, NativeUnitedStatesScene.bridge, NativeUnitedStatesScene.shore,
+                ],
+                movingLayer: 1, traveller: NativeUnitedStatesScene.sloop),
             "DE": NativeCountryScene(
-                layers: [NativeGermanyScene.tower, NativeGermanyScene.gate, NativeGermanyScene.viaduct], movingLayer: 2,
+                layers: [NativeGermanyScene.cathedral, NativeGermanyScene.gate, NativeGermanyScene.viaduct],
+                movingLayer: 2,
                 traveller: NativeGermanyScene.train),
         ]
     }
@@ -140,138 +143,72 @@
         }
     }
 
-    private enum NativeGeorgiaScene {
-        static let mountain: NativeCountryDrawing = { context, ink in
-            context.fill(
-                .polygon([
-                    (14, 132), (52, 92), (64, 96), (92, 56), (101, 58), (128, 14), (137, 9), (147, 20), (158, 40),
-                    (170, 50), (184, 74), (204, 90), (220, 112), (220, 132),
-                ]), with: .color(ink.slope))
-            context.fill(
-                .polygon([
-                    (137, 9), (147, 20), (158, 40), (170, 50), (184, 74), (204, 90), (220, 112), (220, 132),
-                    (120, 132), (136, 100), (128, 78), (140, 52), (133, 32),
-                ]), with: .color(ink.mid))
-            context.fill(
-                .polygon([
-                    (92, 56), (101, 58), (128, 14), (137, 9), (147, 20), (158, 40), (170, 50), (175, 59), (164, 57),
-                    (157, 66), (149, 52), (141, 63), (133, 50), (122, 66), (115, 55), (103, 71), (98, 62), (85, 66),
-                ]), with: .color(ink.pale))
-            context.fill(
-                .polygon([
-                    (137, 9), (147, 20), (158, 40), (170, 50), (175, 59), (164, 57), (157, 66), (149, 52),
-                    (141, 63),
-                    (139, 55), (140, 48), (133, 32),
-                ]), with: .color(ink.pale.mix(with: ink.mid, by: 0.22)))
-        }
-
-        static let fortress: NativeCountryDrawing = { context, ink in
-            var hill = Path()
-            hill.move(to: CGPoint(x: 70, y: 132))
-            hill.addCurve(
-                to: CGPoint(x: 168, y: 80), control1: CGPoint(x: 112, y: 124), control2: CGPoint(x: 138, y: 84))
-            hill.addCurve(
-                to: CGPoint(x: 220, y: 88), control1: CGPoint(x: 188, y: 78), control2: CGPoint(x: 206, y: 82))
-            hill.addLine(to: CGPoint(x: 220, y: 132))
-            hill.closeSubpath()
-            let stone = ink.pale.mix(with: ink.mid, by: 0.4)
-            context.fill(.box(166, 70, 54, 16), with: .color(stone))
-            for index in 0..<9 { context.fill(.box(166 + Double(index) * 6.2, 67, 3.4, 4), with: .color(stone)) }
-            for (left, top, width) in [(160.0, 60.0, 13.0), (196.0, 56.0, 14.0)] {
-                context.fill(.box(left, top, width, 90 - top), with: .color(ink.pale))
-                context.fill(.box(left + width * 0.6, top, width * 0.4, 90 - top), with: .color(stone))
-                for step in 0..<3 {
-                    context.fill(
-                        .box(left + Double(step) * width * 0.38, top - 3, width * 0.24, 4), with: .color(ink.pale))
-                }
-                context.fill(.box(left + 4, top + 8, 2, 5), with: .color(ink.deep))
-            }
-            context.fill(hill, with: .color(ink.ridge))
-        }
-
-        static let houses: NativeCountryDrawing = { context, ink in
-            for (center, height) in [(104.0, 22.0), (113.0, 30.0), (155.0, 36.0), (189.0, 40.0)] {
-                context.fill(
-                    Path(ellipseIn: CGRect(x: center - 4, y: 130 - height, width: 8, height: height + 6)),
-                    with: .color(ink.leaf))
-            }
-            house(&context, ink, CGRect(x: 118, y: 103, width: 34, height: 29), floors: 1)
-            house(&context, ink, CGRect(x: 159, y: 92, width: 26, height: 40), floors: 2)
-            house(&context, ink, CGRect(x: 192, y: 104, width: 25, height: 28), floors: 1)
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
-        }
-
-        private static func house(
-            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect, floors: Int
-        ) {
-            let left = frame.minX, top = frame.minY, width = frame.width
-            context.fill(.box(left, top, width, 132 - top), with: .color(ink.pale))
-            context.fill(
-                .polygon([
-                    (left - 3, top), (left + 5, top - 8), (left + width - 5, top - 8), (left + width + 3, top),
-                ]), with: .color(ink.roof))
-            for floor in 0..<floors {
-                let base = top + 13 + Double(floor) * 13
-                for opening in 0..<Int(width / 8) {
-                    context.fill(
-                        .box(left + 3.5 + Double(opening) * 8, base - 9, 3.6, 7), with: .color(ink.deep))
-                }
-                context.fill(.box(left - 3, base - 1, width + 6, 1.6), with: .color(ink.deep))
-                context.fill(.box(left - 3, base - 5, width + 6, 0.8), with: .color(ink.deep))
-                for post in 0...Int(width / 4) {
-                    context.fill(.box(left - 2.4 + Double(post) * 4.4, base - 5, 0.7, 5), with: .color(ink.deep))
-                }
-            }
-            context.fill(.box(left + width / 2 - 2.5, 121, 5, 11), with: .color(ink.deep))
-        }
-
-        static func cable(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let start = CGPoint(x: 30, y: 92), end = CGPoint(x: 160, y: 62), sag = CGPoint(x: 98, y: 88)
-            var line = Path()
-            line.move(to: start)
-            line.addQuadCurve(to: end, control: sag)
-            context.stroke(line, with: .color(ink.ridge), lineWidth: 0.9)
-            context.fill(.polygon([(28.4, 90), (31.6, 90), (34, 130), (26, 130)]), with: .color(ink.ridge))
-            let part = 0.1 + 0.75 * travel, rest = 1 - part
-            let place = CGPoint(
-                x: rest * rest * start.x + 2 * rest * part * sag.x + part * part * end.x,
-                y: rest * rest * start.y + 2 * rest * part * sag.y + part * part * end.y)
-            context.fill(.box(place.x - 0.5, place.y, 1, 5), with: .color(ink.ridge))
-            context.fill(
-                Capsule().path(in: CGRect(x: place.x - 8, y: place.y + 5, width: 16, height: 10)),
-                with: .color(ink.accent))
-            context.fill(.box(place.x - 5, place.y + 7, 4.4, 4), with: .color(ink.pale))
-            context.fill(.box(place.x + 0.6, place.y + 7, 4.4, 4), with: .color(ink.pale))
-        }
-    }
-
     enum NativeNeutralScene {
         static let hills: NativeCountryDrawing = { context, ink in
-            context.fill(
-                Path(ellipseIn: CGRect(x: 118, y: 30, width: 34, height: 34)),
-                with: .color(ink.pale.mix(with: ink.mid, by: 0.15)))
+            let pen = NativeLandmarkPen(context: context)
+            context.sun(CGPoint(x: 128, y: 42), radius: 16, ink)
             context.fill(.hill(96...290, peak: CGPoint(x: 186, y: 74)), with: .color(ink.slope))
             context.fill(.hill(20...190, peak: CGPoint(x: 104, y: 50)), with: .color(ink.mid))
+            for (center, base, height) in [
+                (168.0, 71.0, 9.0), (175.0, 67.0, 12.0), (182.0, 64.0, 9.0), (112.0, 86.0, 9.0),
+            ] {
+                context.conifer(center, base: base, height: height, ink)
+            }
+            pen.curve(
+                ink.slope,
+                [
+                    (98, 86), (100, 86), (94, 93), (98, 101), (88, 110), (76, 118), (72, 130), (62, 130), (66, 116),
+                    (80, 107), (90, 100), (89, 93),
+                ])
         }
 
         static let field: NativeCountryDrawing = { context, ink in
             context.fill(.hill(70...330, peak: CGPoint(x: 200, y: 40)), with: .color(ink.ridge))
+            var rows = context
+            rows.clip(to: .hill(70...330, peak: CGPoint(x: 200, y: 40)))
+            let green = ink.leaf.mix(with: ink.deep, by: 0.34)
+            for index in 0..<6 {
+                let left = 104 + Double(index) * 9
+                NativeLandmarkPen(context: rows).shape(
+                    green, [(left, 132), (left + 4, 132), (150 + Double(index) * 4, 98), (148 + Double(index) * 4, 98)])
+            }
         }
 
         static let trees: NativeCountryDrawing = { context, ink in
-            for (center, height) in [(88.0, 30.0), (146.0, 44.0), (161.0, 34.0), (210.0, 50.0)] {
-                context.fill(.box(center - 0.9, 130 - height * 0.5, 1.8, height * 0.5), with: .color(ink.deep))
-                context.fill(
-                    Path(
-                        ellipseIn: CGRect(
-                            x: center - height * 0.26, y: 130 - height, width: height * 0.52, height: height * 0.72)
-                    ),
-                    with: .color(ink.leaf))
+            let pen = NativeLandmarkPen(context: context)
+            for (center, height) in [(84.0, 28.0), (98.0, 20.0), (144.0, 46.0), (158.0, 34.0), (213.0, 50.0)] {
+                pen.foliage(center, 130, height, ink)
             }
-            context.fill(.box(172, 114, 24, 18), with: .color(ink.pale))
-            context.fill(.polygon([(169, 114), (184, 102), (199, 114)]), with: .color(ink.roof))
-            context.fill(.box(181, 121, 6, 11), with: .color(ink.deep))
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
+            pen.box(ink.stone, 187, 95.4, 4, 9)
+            pen.box(ink.roof, 186.2, 94.4, 5.6, 1.6)
+            pen.shaded(.box(168, 112, 30, 18), ink.pale, ink.stone, from: 187)
+            pen.shaded(
+                .polygon([(164.6, 113), (171, 101.6), (194, 101.6), (201.4, 113)]), ink.roof,
+                ink.roof.mix(with: ink.deep, by: 0.26), from: 189)
+            for left in [171.0, 189.6] {
+                pen.box(ink.deep, left, 116, 5, 5)
+                pen.boxes(ink.pale, [[left + 2.1, 116, 0.8, 5], [left, 118.1, 5, 0.8]])
+                pen.box(ink.slope, left - 0.8, 121, 6.6, 1.1)
+            }
+            pen.box(ink.roof, 180, 117, 5.4, 13)
+            pen.oval(ink.accent, 183.6, 123, 1.2, 1.2)
+            for post in 0..<8 { pen.box(ink.pale, 104 + Double(post) * 5, 122, 1.3, 8) }
+            pen.boxes(ink.pale, [[103, 123.6, 38, 1.1], [103, 126.6, 38, 1.1]])
+            context.ground(ink)
+        }
+
+        static func flock(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
+            let pen = NativeLandmarkPen(context: context)
+            for (index, start) in [(28.0, 74.0), (9.0, 64.0), (12.0, 84.0)].enumerated() {
+                let bird = pen.moved(
+                    start.0 + 62 * travel, start.1 - 42 * sin(travel * .pi / 2), scale: index == 0 ? 1 : 0.8, turn: -10)
+                let lift = 5.5 * sin(travel * 34 + Double(index) * 1.7)
+                bird.curve(ink.stone, [(1.6, -0.8), (-0.6, -3 - lift * 0.8), (-5, -4 - lift), (-3, -1)])
+                bird.shape(ink.mid, [(-4.6, -0.6), (-10, -1.8), (-8.4, 0), (-10, 1.6), (-4.6, 0.8)])
+                bird.curve(ink.mid, [(-5.4, 0), (-1, -1.8), (4, -1.7), (6, -0.6), (3, 1.4), (-1, 1.7)])
+                bird.curve(ink.slope, [(2.4, -0.8), (-0.4, -3.4 - lift), (-6.4, -4.6 - lift * 1.4), (-2.6, -0.6)])
+                bird.shape(ink.accent, [(5.6, -1.2), (8, -0.4), (5.6, 0.2)])
+            }
         }
 
         static func birds(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
