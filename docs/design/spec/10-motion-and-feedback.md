@@ -68,6 +68,15 @@ curve of the token table, in the native build. "Spring-like" names
 the feel of the motion, not the mechanism. A spring that keeps velocity is considered
 again only for a custom gesture that settles on release.
 
+**Owner decision (2026-12-23):** a thread mark and a scene
+([section 9](09-visual-system.md#threads-and-scenes)) move only as the result of an
+event, on the settle curve. **Design defaults:** an event is a selection, a saved
+change, or a result that arrives; the opening of a screen is not an event. The drawing
+settles in the Lumen duration (0.9 s) at most. One object that crosses a scene can move
+for about 2 s. With Reduce Motion the old drawing fades to the new one in the reduced
+duration. The loop of a root hero, the entrance of a Lumen card, and the moment when a
+goal is reached keep their own rules in this section.
+
 **Design defaults:** the table applies the owner decision on motion.
 
 | Interaction | Standard motion | Reduce Motion equivalent |
