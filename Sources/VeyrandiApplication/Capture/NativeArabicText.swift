@@ -105,8 +105,16 @@ enum NativeArabicText {
 
     private static func match(_ pattern: String, at text: Substring) -> Range<String.Index>? {
         let range = NSRange(text.startIndex..<text.endIndex, in: text.base)
-        let found = NativeCaptureParser.regex("^(?:\(pattern))").firstMatch(in: text.base, range: range)
+        let found = expression("^(?:\(pattern))").firstMatch(in: text.base, range: range)
         return found.flatMap { Range($0.range, in: text.base) }
+    }
+
+    private static func expression(_ pattern: String) -> NSRegularExpression {
+        do {
+            return try NSRegularExpression(pattern: pattern)
+        } catch {
+            preconditionFailure("arabic pattern: \(error)")
+        }
     }
 
     static func spokenUnit(after text: Substring) -> Spoken {
