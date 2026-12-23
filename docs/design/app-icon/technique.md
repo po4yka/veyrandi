@@ -45,7 +45,7 @@ The research toolkit was a chain of scripts: `mark.py` (the build and the tinted
 
 ### Layer files and `icon.json`
 
-The documents in the repository show the production structure. `App/VeyrandiSpindle.icon` has one group, `01-threads`, with three layers. `App/VeyrandiCoin.icon` has four groups, top to bottom: `04-glyph`, `03-rim`, `02-coin`, `01-threads`. Each group has the three drawings (`-L`, `-D`, `-mono`) as three layers.
+Two documents with SVG layers show the structure. `App/VeyrandiSpindle.icon` has one group, `01-threads`, with three layers. The Glass coin `App/VeyrandiCoin.icon` (not in the app since 2026-12-23; the commit `164ef65ad` of `main` holds it) has four groups, top to bottom: `04-glyph`, `03-rim`, `02-coin`, `01-threads`. Each group has the three drawings (`-L`, `-D`, `-mono`) as three layers.
 
 | Group | Glass | Shadow | Translucency | Specular |
 | --- | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ The documents in the repository show the production structure. `App/VeyrandiSpin
 | Glass coin `01-threads`, `03-rim`, `04-glyph` | false | none | off | false |
 | Glass coin `02-coin` | true on `-L` and `-D`, false on `-mono` | neutral, opacity 0.28 | off | false |
 
-These values are in the documents in `App/` (checked in the repository on 2026-12-06). The Plain coin has the same four groups and no sign in `04-glyph` (see [the contract](../../specs/application-icon.md)). The Plain coin `04-glyph` files are 354 bytes each: they hold a gradient definition and no drawn path, so the layer set matches the Glass coin.
+These values come from the documents (checked in the repository on 2026-12-06). The Plain coin had the same four groups and no sign in `04-glyph`. The Plain coin `04-glyph` files are 354 bytes each: they hold a gradient definition and no drawn path, so the layer set matches the Glass coin.
 
 - Per-appearance ground: use a `fill-specializations` list with the default entry first and the dark entry `{appearance:"dark"}` second. This is the tested rule and the production form. The sample of 2026-12-04 paired a `fill` key with a dark-only specialization, and the engine ignores that pairing. The facts of the format are in [Apple rules, Icon Composer and the renderer](icon-composer.md). The production ground is a linear gradient in `display-p3`: light from `0.9725,0.9765,0.9882` to `0.9137,0.9216,0.9490`, dark from `0.0706,0.0824,0.1059` to `0.0275,0.0353,0.0510`. (tool fact, 2026-12-05; the pairing of 2026-12-04 is superseded)
 - Per-appearance visibility of a layer: use `opacity-specializations` on the layer. The first entry `{value:N}` is the default. Then add `{appearance:"dark",value:N}` and `{appearance:"tinted",value:N}`. Spindle: `threads-mono` is 0 / dark 0 / tinted 1, `threads-D` is 0 / dark 1 / tinted 0, `threads-L` is 1 / dark 0 / tinted 0.
@@ -230,7 +230,7 @@ The stair step at 60 and 87 px on diagonal threads and thread ends was never ful
 
 ## Coin geometry
 
-The Glass coin was the primary icon until 2026-12-23 and is now an alternate icon. The Plain coin is the same coin with no sign. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The shipped geometry is in the documents in `App/`; the research does not record which values were finally built.
+The Glass coin was the primary icon until 2026-12-23. The Plain coin is the same coin with no sign. The owner removed both from the app on 2026-12-23; the commit `164ef65ad` of `main` holds the documents. Both are frontal. The numbers below come from rounds on 2026-12-05. The numbers are on the 1024 canvas unless said otherwise. The final geometry is in these documents; the research does not record which values were finally built.
 
 ### Owner decisions on the coin
 

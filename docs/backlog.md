@@ -1108,7 +1108,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 #### SE-32 Appearance: Haptics and App icon
 
 - A "Feedback" group with a "Haptics" switch. Footer: "Native control feedback follows the iPhone setting."
-- An "App icon" group: a choice between the primary icon "Dollar sign" and the alternate icon "No sign", each with a preview; the current icon has a mark (owner decision 2026-12-05, change `add-app-icon-choice`, in Git history). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
+- An "App icon" group: a choice between the primary icon "Coin behind glass" and the alternate icon "Spindle", each with a preview; the current icon has a mark (owner decisions 2026-12-05 and 2026-12-23). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
 
 #### SE-36 Settings rows under This space and You here
 

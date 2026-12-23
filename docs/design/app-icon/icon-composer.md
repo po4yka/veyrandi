@@ -2,6 +2,8 @@
 
 This section holds the Apple rules that apply to the icons of the app, the facts of the Icon Composer document format, and the limits of the renderer. Each limit has a symptom and a fix. The owner rules are in [Owner rules in force](owner-rules.md). The drawing method is in [Drawing technique](technique.md). The pipeline and the install steps are in [Icons in the app and the production pipeline](pipeline.md). The history of each round is in [History of the primary icon](history-primary.md) and [Exploration of the alternate icons](history-alternates.md). The open questions are in [Open points](open-points.md).
 
+The Glass coin (`App/VeyrandiCoin.icon`) and the Plain coin (`App/VeyrandiCoinPlain.icon`) left the app on 2026-12-23. This file still uses them as the measured example of a coin with SVG layers. The commit `164ef65ad` of `main` holds the two documents.
+
 Four kinds of statement appear in this section. Keep them apart.
 
 - Owner decision: a decision of the owner, with the owner's words and the date.
@@ -64,18 +66,18 @@ iOS has six appearances: Default, Dark, Clear light, Clear dark, Tinted light an
 
 ## Document structure
 
-An `.icon` document is a folder (a bundle). It holds `icon.json` and an `Assets/` folder. The primary document is `App/VeyrandiCoinBars.icon` (Coin behind glass, one group of PNG pictures, since 2026-12-23). The three documents with SVG layers are `App/VeyrandiCoin.icon` (Glass coin), `App/VeyrandiCoinPlain.icon` (Plain coin) and `App/VeyrandiSpindle.icon` (Spindle). Each document has three kinds of top-level key: `groups`, `supported-platforms` and `fill-specializations`.
+An `.icon` document is a folder (a bundle). It holds `icon.json` and an `Assets/` folder. The primary document is `App/VeyrandiCoinBars.icon` (Coin behind glass, one group of PNG pictures, since 2026-12-23). The alternate document is `App/VeyrandiSpindle.icon` (Spindle, SVG layers). Each document has three kinds of top-level key: `groups`, `supported-platforms` and `fill-specializations`.
 
 - A group has `name`, `layers`, `shadow`, `translucency` and `specular`.
 - A layer has `name`, `image-name`, `glass` and, when it needs per-appearance visibility, `opacity-specializations`.
 - Each layer points to one SVG file in `Assets/`. The SVG is 1024 by 1024 with `viewBox="0 0 1024 1024"`.
 - The order in `icon.json` is front first. The first group in `groups` is the top group. The first layer in a group is the top layer. The generator builds back-to-front lists and writes them reversed. The Glass coin lists `04-glyph`, `03-rim`, `02-coin`, `01-threads`.
-- The ground is a document fill. It is not a layer. The three documents share the same ground (see the example below). The display-p3 components of the fill, written as hex, are `#F8F9FC` to `#E9EBF2` for light and `#12151B` to `#07090D` for dark. They are the values of the owner decision of 2026-12-05 (see [Owner rules in force](owner-rules.md)). The dark ground is a near-black blue, not pure black, and not violet. The research advised a deep blue-violet ground for Default. The documents do not use it (the documents show this; the reason is an inference).
+- The ground is a document fill. It is not a layer. The Spindle, the Glass coin and the Plain coin share the same ground (see the example below). The Coin behind glass has its own values, close to these: `#FBFCFE` to `#E7EAF2` for light and `#141820` to `#07090D` for dark. The display-p3 components of the shared fill, written as hex, are `#F8F9FC` to `#E9EBF2` for light and `#12151B` to `#07090D` for dark. They are the values of the owner decision of 2026-12-05 (see [Owner rules in force](owner-rules.md)). The dark ground is a near-black blue, not pure black, and not violet. The research advised a deep blue-violet ground for Default. The documents do not use it (the documents show this; the reason is an inference).
 - Write a colour as `display-p3:r,g,b,a`, with 4 decimals for the generated values. A flat fill is `{"solid": ...}`. A gradient is `{"linear-gradient": [top, bottom]}`.
 - `supported-platforms` lists `squares: ["iOS"]` only in all documents. The Mac target still builds the primary icon: on 2026-12-05 Xcode made `VeyrandiCoin.icns` and `ictool` renders it with `--platform macOS` with no error. Nobody inspected a Mac appearance other than the default. Whether Icon Composer needs `macOS` in the list is open. Tool fact (2026-12-05): `ictool` gave identical PNGs for `--platform macOS` and `--platform iOS` (RMSE 0), so only an Xcode build can show the Mac result.
 - Never edit `icon.json` by hand when the document came from Icon Composer. The Norn-era documents were changed only in the app (save, close, reopen, export). The December 2026 documents come from a generator script that writes plain SVG layers and `icon.json`. The generator lives only under `.local-output/icon-research/` (local files outside Git, can be absent). No committed source can regenerate the layers. Keep the SVG files and `icon.json` as the source of truth.
 
-### The three production documents
+### The documents with SVG layers
 
 | Property | Glass coin and Plain coin | Spindle |
 | --- | --- | --- |
@@ -256,10 +258,10 @@ Tool facts from tests with `ictool` (2026-12-04 to 2026-12-06).
 - A standalone Icon Composer may sit in `/Applications`. In December 2026 it was older (27.0) than the copy inside Xcode (27.2). Use the copy inside Xcode. The same directory holds a second tool, `icrtool`. No source describes it.
 - Production render set for the Spindle: 6 appearances times 7 sizes (1024, 180, 120, 87, 60, 40, 29) gives 42 PNG files with no `ictool` error. Concept rounds render only 1024 px, or 1024, 180 and 60 px (18 files). A re-export from the committed document was byte-equal to the first export (the Default 1024 hashes match).
 - Render loop pattern: loop over the six renditions and the size list. Send stdout to `/dev/null` and stderr to a file `err-<R>-<s>.txt`. Print FAIL on a non-zero exit. Delete the error files after a clean run. Count the files with `ls | wc -l` and expect 42. Build scripts of other sessions ran the renders in parallel and asserted exit code 0. Sizes checked for the Glass coin review: 180, 120, 87 and 60 px.
-- Preview images for the Settings rows use `--output-file Sources/VeyrandiUI/Resources/AppIcons.xcassets/<Set>.imageset/<Name>@<2|3>x.png --width 60 --height 60 --scale <2|3>`. The sets are `AppIconCoinBars`, `AppIconDollarSign`, `AppIconNoSign` and `AppIconSpindle`. Export them again after each document change. The CI image has no `ictool`, so no check compares them. See [Icons in the app and the production pipeline](pipeline.md).
+- Preview images for the Settings rows use `--output-file Sources/VeyrandiUI/Resources/AppIcons.xcassets/<Set>.imageset/<Name>@<2|3>x.png --width 60 --height 60 --scale <2|3>`. The sets are `AppIconCoinBars` and `AppIconSpindle`. Export them again after each document change. The CI image has no `ictool`, so no check compares them. See [Icons in the app and the production pipeline](pipeline.md).
 - Comparison sheet at 1024: `montage` of the six renders resized to 256 px, tile 6x1, geometry `+8+8`, background `#808080`. Add a row of Default and Dark at 120, 60 and 40 px, and TintedDark and ClearLight at 60 px. Enlarge a 40 px render with `-filter point` to 120 px to see single pixels. The sheet tool is ImageMagick 7 (`magick`). Use the font `/System/Library/Fonts/Supplemental/Arial.ttf` at 22 to 24 pt and a background near `#7a7a7e`.
 - The research shell had no PIL. The generators use the Python standard library only and write `icon.json` with `json.dump(indent=2)`. `resvg` renders SVG at a fixed size. `rsvg-convert -w 1024 -h 1024` renders sketches.
-- Other tools that read an icon: `xcrun assetutil --info Assets.car` lists the icon entries of a built app (the Glass coin: 43 entries, four layer groups in light, dark and tintable appearances, and twelve vector layers). The built `Info.plist` must show `CFBundlePrimaryIcon` with the name `VeyrandiCoin` and `CFBundleAlternateIcons` with `VeyrandiCoinPlain` and `VeyrandiSpindle`.
+- Other tools that read an icon: `xcrun assetutil --info Assets.car` lists the icon entries of a built app (the Glass coin: 43 entries, four layer groups in light, dark and tintable appearances, and twelve vector layers). The built `Info.plist` must show `CFBundlePrimaryIcon` with the name `VeyrandiCoinBars` and `CFBundleAlternateIcons` with `VeyrandiSpindle` only.
 - Blind reads, panels and renders at `ictool` fidelity are not a physical-device check. The device icon API gives a 60 pt by 3x image (180 px) without a placeholder. It is not proof of the Home Screen appearance. Nobody saw the Glass coin, the Plain coin or the Spindle on a physical device.
 - Icon Composer app behaviour seen in the Norn smoke (2026-10-09, version 27.0 build 129): a Color preset click did not apply through accessibility, but the Kind menu worked. File, Export gives all six iOS appearances. Group controls are Individual, Automatic specular, Blur, Refraction, Translucency and Shadow. The Mono Options control that the Apple guide describes was absent in both copies, so Tinted on/off combinations stayed unverified.
 
@@ -274,7 +276,7 @@ Tool facts from tests with `ictool` (2026-12-04 to 2026-12-06).
 
 ## Facts never verified
 
-- No source records a check of any of the three documents on a physical iPhone, a signed build, an iPad, a widget stack, VoiceOver or another wallpaper.
+- No source records a check of any icon document on a physical iPhone, a signed build, an iPad, a widget stack, VoiceOver or another wallpaper.
 - Nobody observed Clear dark, Tinted dark and other tint colours of the Glass coin and the Plain coin on a Simulator. Only `ictool` exports exist.
 - Nobody read the HIG page "App icons" word for word.
 - The question whether the Apple limit of four counts groups or layers per group is open.

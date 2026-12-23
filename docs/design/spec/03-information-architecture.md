@@ -187,12 +187,10 @@ the coin, and each bar shows the same slice of it. The mark is blue on the light
 system field and near white on the dark one.
 
 **Owner decision (2026-12-05):** the person can select another app icon on iPhone
-and iPad. One is a translucent glass coin with a raised dollar sign on a field of
-thin threads (`App/VeyrandiCoin.icon`); the coin is the main element and the sign is
-quieter than the coin. One is the same glass coin with no sign
-(`App/VeyrandiCoinPlain.icon`). The App icon group of Appearance
-settings lists each icon with a preview and a name, and marks the icon
-that the system shows. The system holds the selection and shows its own alert
+and iPad. The glass coin with the dollar sign and the same coin with no sign are no
+longer in the app (owner decision, 2026-12-23), so the spindle is the only other icon.
+The App icon group of Appearance settings lists each icon with a preview and a
+name, and marks the icon that the system shows. The system holds the selection and shows its own alert
 after a change. The previews are exports of the icon documents in
 `Sources/VeyrandiUI/Resources/AppIcons.xcassets`; export them again when an
 artwork changes. The Mac app has the primary icon only, because macOS has no
@@ -205,7 +203,7 @@ the spindle (`App/VeyrandiSpindle.icon`): a short bundle of about ten fine
 threads that spreads in the middle and gathers again, on the system field, with
 violet outer threads, azure inner threads, and three lit threads that end in a
 small teal head. It has no glass body and no other element. The App icon group
-lists it after the coin with no sign. The owner answered, about slate ink or
+lists it after the primary icon. The owner answered, about slate ink or
 aurora colours: "Можно использовать разные варианты". About mint and green at the
 lit end of a thread (the question was whether the removal of mint and green
 applies to the lit end): "нет, для конца нити разрешено".

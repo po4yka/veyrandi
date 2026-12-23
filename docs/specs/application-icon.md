@@ -1,8 +1,6 @@
 ---
 paths:
   - App/VeyrandiCoinBars.icon
-  - App/VeyrandiCoin.icon
-  - App/VeyrandiCoinPlain.icon
   - App/VeyrandiSpindle.icon
   - App/NativeAppIconComposition.swift
   - Sources/VeyrandiUI/Preferences/NativeAppIcon.swift
@@ -86,46 +84,19 @@ The primary icon SHALL show one round coin with a narrow raised rim and no sign,
 - **THEN** the coin, the count and the position of the bars, and the colours are those of the picked drawing
 - **AND** the permitted differences are only the width of the rim, the place of the slices in the bars, and the smoothness of the edges
 
-### Requirement: Icon with the dollar sign
+### Requirement: Installed icons
 
-The iPhone and iPad application SHALL offer an alternate app icon that shows one translucent glass coin with a raised dollar sign on a field of thin threads. The coin SHALL be the main element. The sign SHALL be quieter than the coin. The icon document SHALL keep the threads, the coin body, the rim, and the sign as separate layers, each with a light, a dark, and a monochrome drawing.
-
-#### Scenario: Inspect the artwork with the dollar sign
-
-- **WHEN** the six native appearances are exported from the icon document with the dollar sign
-- **THEN** each export shows the coin, its sign, and the threads
-
-### Requirement: Alternate icon with no sign
-
-The iPhone and iPad application SHALL offer an alternate app icon: the glass coin of the icon with the dollar sign, with no sign. Its icon document SHALL keep the threads, the coin body, and the rim of that icon document with no change. The primary icon SHALL be the icon of a new installation. The Mac application SHALL have the primary icon only.
-
-#### Scenario: Inspect the artwork with no sign
-
-- **WHEN** the six native appearances are exported from the icon document with no sign
-- **THEN** each export shows the coin and the threads
-- **AND** no export shows a sign on the coin
+The primary icon SHALL be the icon of a new installation. The iPhone and iPad application SHALL hold one alternate app icon: the spindle. The Mac application SHALL have the primary icon only.
 
 #### Scenario: Inspect the installed icons
 
 - **WHEN** the iPhone and iPad application is built
-- **THEN** its bundle holds the primary icon and each alternate icon, each in the light, the dark, and the tintable appearance
+- **THEN** its bundle holds the primary icon and the spindle, each in the light, the dark, and the tintable appearance
 - **AND** the bundle of the Mac application holds the primary icon only
 
 ### Requirement: Icon choice in Settings
 
 Appearance settings SHALL list the primary icon and each alternate icon, each with a preview and a name, and SHALL mark the icon that the system shows for the application. A selection SHALL change the icon through the system. The mark SHALL follow the state of the system and not a stored preference of the application.
-
-#### Scenario: Select the icon with the dollar sign
-
-- **WHEN** a person selects the icon with the dollar sign in Appearance settings
-- **THEN** the Home Screen shows the glass coin with the dollar sign
-- **AND** Settings marks that icon as selected, also for an assistive technology
-
-#### Scenario: Select the icon with no sign
-
-- **WHEN** a person selects the icon with no sign in Appearance settings
-- **THEN** the Home Screen shows the coin with no sign
-- **AND** Settings marks that icon as selected, also for an assistive technology
 
 #### Scenario: Select the spindle
 
@@ -135,7 +106,7 @@ Appearance settings SHALL list the primary icon and each alternate icon, each wi
 
 #### Scenario: Return to the primary icon
 
-- **WHEN** a person selects the coin behind glass after an alternate icon
+- **WHEN** a person selects the coin behind glass after the spindle
 - **THEN** the Home Screen shows the coin behind the glass bars
 - **AND** Settings marks that icon as selected
 

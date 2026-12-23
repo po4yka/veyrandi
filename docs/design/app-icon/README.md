@@ -9,9 +9,9 @@ This directory holds the rules, the tools, the technique, the method, and the hi
 | Icon | Document | Role | Selected by the owner |
 | --- | --- | --- | --- |
 | Coin behind glass | `App/VeyrandiCoinBars.icon` | Primary icon: a round coin with no sign behind three clear glass bars | 2026-12-23 |
-| Glass coin | `App/VeyrandiCoin.icon` | Alternate icon: a glass coin with a raised dollar sign on thin threads. It was the primary icon until 2026-12-23 | 2026-12-05 |
-| Plain coin | `App/VeyrandiCoinPlain.icon` | Alternate icon: the same coin with no sign | 2026-12-05 |
-| Spindle | `App/VeyrandiSpindle.icon` | Alternate icon: a bundle of 11 thin threads that spreads and gathers again, with no glass body (the contract says "about ten") | 2026-12-06 (the drawing only; the structure of three icons is a default of the coordinating session) |
+| Spindle | `App/VeyrandiSpindle.icon` | Alternate icon: a bundle of 11 thin threads that spreads and gathers again, with no glass body (the contract says "about ten") | 2026-12-06 |
+
+The owner removed the Glass coin (`App/VeyrandiCoin.icon`, with the dollar sign) and the Plain coin (`App/VeyrandiCoinPlain.icon`, with no sign) from the app on 2026-12-23. The commit `164ef65ad` of `main` holds the two documents and their previews. The other files of this directory keep their facts, because they are measured examples of a coin made of SVG layers.
 
 No icon was inspected on a physical device. [Open points](open-points.md) lists this gap and each other gap.
 
