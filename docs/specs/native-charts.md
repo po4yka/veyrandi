@@ -424,7 +424,8 @@ The work-time insight SHALL show the hours over the paid hours of the pay period
 The purchase patterns SHALL show each group as one thread with one loop for each
 answered purchase. A thread SHALL have at least five places, and a place with no
 answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
-width of the thread. The loops of the answers "Not worth it" SHALL come first and
+width of the thread. The thread SHALL start at the leading edge, also in a
+right-to-left layout. The loops of the answers "Not worth it" SHALL come first and
 SHALL be filled, so from five answers the length of the filled part is the rate.
 `LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
 the filled loops. When a loop has too little width for this line, the line SHALL

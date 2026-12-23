@@ -114,6 +114,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.layoutDirection) private var direction
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @ScaledMetric(relativeTo: .body) private var height: CGFloat = 34
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
@@ -131,6 +132,7 @@
                 .transition(.opacity)
             }
             .frame(height: min(height, 60)).frame(maxWidth: 520)
+            .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
             .animation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long), value: [answered, marked])
             .accessibilityHidden(true)
         }
@@ -140,6 +142,7 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
+        @Environment(\.layoutDirection) private var direction
         @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 16
         @ScaledMetric(relativeTo: .footnote) private var line = LumenThreadPaint.line
 
@@ -153,6 +156,7 @@
                 context.stroke(loop.line.applying(place), with: .color(paint.tint), style: paint.style(lit: true))
             }
             .frame(width: side, height: side)
+            .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
             .accessibilityHidden(true)
         }
     }
