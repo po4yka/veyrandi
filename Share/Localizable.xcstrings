@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Не удалось прочитать все материалы. Ничего не сохранено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan öğelerin tümü okunamadı. Hiçbir şey kaydedilmedi."
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesaj kaydedilemedi."
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Повторить"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden dene"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
           }
         }
       }
@@ -79,6 +103,12 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
+          }
         }
       }
     },
@@ -95,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не сохранено. Поделитесь текстом с суммой."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey kaydedilmedi. Tutar içeren bir metin paylaşın."
           }
         }
       }
@@ -113,6 +149,12 @@
             "state" : "translated",
             "value" : "Конец текста не поместился и не был прочитан."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan metnin sonu okunamayacak kadar uzundu."
+          }
         }
       }
     },
@@ -129,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnceleme için Veyrandi’ye kaydedildi."
           }
         }
       }

@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Без категории"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorisiz"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alışveriş listesini aç"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Открывает самый новый открытый список покупок."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En yeni açık alışveriş listenizi açar."
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
             "state" : "translated",
             "value" : "Сообщение слишком длинное. В начале сообщения сумма не найдена. Ничего не сохранено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesaj çok uzundu. Okunan bölümde tutar bulunamadı. Hiçbir şey kaydedilmedi."
+          }
         }
       }
     },
@@ -80,6 +104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для проверки в Veyrandi сохранено только начало сообщения. Операция не подтверждена."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İncelemeniz için Veyrandi’ye mesajın yalnızca başı kaydedildi. Onaylanmadı."
           }
         }
       }
@@ -98,6 +128,12 @@
             "state" : "translated",
             "value" : "%1$@ в день · Не хватает %2$@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde %1$@ · Eksik: %2$@."
+          }
         }
       }
     },
@@ -114,6 +150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · %5$@ в день · Не подтверждено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, yer: %2$@ · “%4$@” bütçesinde kalan: %3$@ · günde %5$@ · Onaylanmadı"
           }
         }
       }
@@ -132,6 +174,12 @@
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · Не подтверждено"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, yer: %2$@ · “%4$@” bütçesinde kalan: %3$@ · Onaylanmadı"
+          }
         }
       }
     },
@@ -148,6 +196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ в день."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde %1$@ → %2$@."
           }
         }
       }
@@ -166,6 +220,12 @@
             "state" : "translated",
             "value" : "«%1$@»: осталось %2$@ · после покупки останется %3$@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”: kalan %2$@ · alımdan sonra kalan %3$@."
+          }
         }
       }
     },
@@ -182,6 +242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%1$@»: осталось %2$@ · после покупки перерасход %3$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”: kalan %2$@ · alımdan sonra aşım %3$@."
           }
         }
       }
@@ -200,6 +266,12 @@
             "state" : "translated",
             "value" : "Сумма недоступна. Ничего не сохранено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutar yok. Hiçbir şey kaydedilmedi."
+          }
         }
       }
     },
@@ -216,6 +288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçe bilgisi yok."
           }
         }
       }
@@ -234,6 +312,12 @@
             "state" : "translated",
             "value" : "Бюджет недоступен: выберите категорию."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçe bilgisi yok: Bir kategori seçin."
+          }
         }
       }
     },
@@ -250,6 +334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен: нет курса %1$@ к %2$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçe bilgisi yok: %1$@ → %2$@ kuru yok."
           }
         }
       }
@@ -268,6 +358,12 @@
             "state" : "translated",
             "value" : "Бюджет недоступен: для этой категории нет бюджета."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçe bilgisi yok: Bu kategoriyi kapsayan bütçe yok."
+          }
         }
       }
     },
@@ -284,6 +380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В Veyrandi: «Купить сейчас» или «Пропустить»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de: “Şimdi al” veya “Vazgeç”."
           }
         }
       }
@@ -302,6 +404,12 @@
             "state" : "translated",
             "value" : "В Veyrandi: «Купить сейчас», «Ждать» или «Пропустить»."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de: “Şimdi al”, “Bekle” veya “Vazgeç”."
+          }
         }
       }
     },
@@ -318,6 +426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить покупку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satın almayı kontrol et"
           }
         }
       }
@@ -336,6 +450,12 @@
             "state" : "translated",
             "value" : "Введите сумму в %@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutarı şu para biriminde girin: %@."
+          }
         }
       }
     },
@@ -352,6 +472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает проверку покупки с товаром и ценой. Ничего не сохраняется, пока вы не решите."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün ve fiyatla bir satın alma kontrolü açar. Siz karar verene kadar hiçbir şey kaydedilmez."
           }
         }
       }
@@ -370,6 +496,12 @@
             "state" : "translated",
             "value" : "Покупка"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün"
+          }
         }
       }
     },
@@ -386,6 +518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цена"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyat"
           }
         }
       }
@@ -404,6 +542,12 @@
             "state" : "translated",
             "value" : "Перерасход бюджета «%1$@»: %2$@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” bütçesinde aşım: %2$@."
+          }
         }
       }
     },
@@ -420,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В бюджете «%2$@» осталось %1$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%2$@” bütçesinde kalan: %1$@."
           }
         }
       }
@@ -438,6 +588,12 @@
             "state" : "translated",
             "value" : "Счёт"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesap"
+          }
         }
       }
     },
@@ -454,6 +610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счета"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplar"
           }
         }
       }
@@ -472,6 +634,12 @@
             "state" : "translated",
             "value" : "Суммы скрыты."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutarlar gizli."
+          }
         }
       }
     },
@@ -488,6 +656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Книга"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defter"
           }
         }
       }
@@ -506,6 +680,12 @@
             "state" : "translated",
             "value" : "Осталось в бюджете"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçede kalan"
+          }
         }
       }
     },
@@ -522,6 +702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджеты"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütçeler"
           }
         }
       }
@@ -540,6 +726,12 @@
             "state" : "translated",
             "value" : "Категории"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoriler"
+          }
         }
       }
     },
@@ -556,6 +748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категория"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
           }
         }
       }
@@ -574,6 +772,12 @@
             "state" : "translated",
             "value" : "Расходы по категории"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori harcaması"
+          }
         }
       }
     },
@@ -590,6 +794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите доступный счёт."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılabilir bir hesap seçin."
           }
         }
       }
@@ -608,6 +818,12 @@
             "state" : "translated",
             "value" : "Выберите доступную категорию."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanılabilir bir kategori seçin."
+          }
         }
       }
     },
@@ -624,6 +840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih"
           }
         }
       }
@@ -642,6 +864,12 @@
             "state" : "translated",
             "value" : "К оплате"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödenecek"
+          }
         }
       }
     },
@@ -658,6 +886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите корректную сумму."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçerli bir tutar girin."
           }
         }
       }
@@ -676,6 +910,12 @@
             "state" : "translated",
             "value" : "Финансовая запись"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finans öğesi"
+          }
         }
       }
     },
@@ -692,6 +932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип записи"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finans öğesi türü"
           }
         }
       }
@@ -710,6 +956,12 @@
             "state" : "translated",
             "value" : "Найти финансовые записи"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finans öğelerini bul"
+          }
         }
       }
     },
@@ -726,6 +978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Находит записи, счета, категории, бюджеты, цели, сервисы и предстоящие платежи. Ничего не меняет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtları, hesapları, kategorileri, bütçeleri, hedefleri, hizmetleri veya vadesi gelen ödemeleri bulur. Hiçbir şeyi değiştirmez."
           }
         }
       }
@@ -744,6 +1002,12 @@
             "state" : "translated",
             "value" : "Найдено: %lld."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulunan: %lld."
+          }
         }
       }
     },
@@ -760,6 +1024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найдено: %lld. Итого: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulunan: %lld. Toplam: %@."
           }
         }
       }
@@ -778,6 +1048,12 @@
             "state" : "translated",
             "value" : "Откуда"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereden"
+          }
         }
       }
     },
@@ -794,6 +1070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цели"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefler"
           }
         }
       }
@@ -812,6 +1094,12 @@
             "state" : "translated",
             "value" : "Тип"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğe türü"
+          }
         }
       }
     },
@@ -828,6 +1116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
           }
         }
       }
@@ -846,6 +1140,12 @@
             "state" : "translated",
             "value" : "Название"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
         }
       }
     },
@@ -862,6 +1162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not"
           }
         }
       }
@@ -880,6 +1186,12 @@
             "state" : "translated",
             "value" : "Ничего не найдено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey bulunamadı."
+          }
         }
       }
     },
@@ -896,6 +1208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В последних записях ничего не найдено."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En yeni kayıtlarda hiçbir şey bulunamadı."
           }
         }
       }
@@ -914,6 +1232,12 @@
             "state" : "translated",
             "value" : "Откройте эту книгу в Veyrandi и повторите. Блокировка приложения закрывает это действие."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu defteri Veyrandi’de açın, sonra yeniden deneyin. Uygulama kilidi bu eylemi kapatıyor."
+          }
         }
       }
     },
@@ -930,6 +1254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы посмотреть."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görmek için Veyrandi’yi açın."
           }
         }
       }
@@ -948,6 +1278,12 @@
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы разблокировать."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilidi açmak için Veyrandi’yi açın."
+          }
         }
       }
     },
@@ -964,6 +1300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает перевод в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de inceleme için bir transfer açar. Orada kaydedersiniz."
           }
         }
       }
@@ -982,6 +1324,12 @@
             "state" : "translated",
             "value" : "Открывает расход в Veyrandi для проверки. Сохранить его нужно там."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de inceleme için bir gider açar. Orada kaydedersiniz."
+          }
         }
       }
     },
@@ -998,6 +1346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает доход в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de inceleme için bir gelir açar. Orada kaydedersiniz."
           }
         }
       }
@@ -1016,6 +1370,12 @@
             "state" : "translated",
             "value" : "Запись"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıt"
+          }
         }
       }
     },
@@ -1032,6 +1392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gider kaydet"
           }
         }
       }
@@ -1050,6 +1416,12 @@
             "state" : "translated",
             "value" : "Записать доход"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelir kaydet"
+          }
         }
       }
     },
@@ -1066,6 +1438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать перевод"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer kaydet"
           }
         }
       }
@@ -1084,6 +1462,12 @@
             "state" : "translated",
             "value" : "Записи"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlar"
+          }
         }
       }
     },
@@ -1100,6 +1484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay “%1$@” kategorisinde iadeler harcamayı %2$@ aştı."
           }
         }
       }
@@ -1118,6 +1508,12 @@
             "state" : "translated",
             "value" : "Проверьте в Veyrandi. Пока не сохранено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de inceleyin. Henüz kaydedilmedi."
+          }
         }
       }
     },
@@ -1134,6 +1530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сервисы"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmetler"
           }
         }
       }
@@ -1152,6 +1554,12 @@
             "state" : "translated",
             "value" : "Показаны первые: %lld. Есть ещё."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk %lld gösteriliyor. Daha fazlası var."
+          }
         }
       }
     },
@@ -1168,6 +1576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Число подписок"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonelik sayısı"
           }
         }
       }
@@ -1186,6 +1600,12 @@
             "state" : "translated",
             "value" : "Сообщает, сколько у вас активных подписок."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaç etkin aboneliğiniz olduğunu söyler."
+          }
         }
       }
     },
@@ -1202,6 +1622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сообщает, сколько вы потратили на категорию в этом месяце."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay bir kategoride ne kadar harcadığınızı söyler."
           }
         }
       }
@@ -1220,6 +1646,12 @@
             "state" : "translated",
             "value" : "Сообщает, сколько осталось в основном бюджете."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana bütçenizde kalan tutarı söyler."
+          }
         }
       }
     },
@@ -1236,6 +1668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin"
           }
         }
       }
@@ -1254,6 +1692,12 @@
             "state" : "translated",
             "value" : "Итог неполный. Откройте Veyrandi, чтобы посмотреть."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam eksik. Görmek için Veyrandi’yi açın."
+          }
         }
       }
     },
@@ -1270,6 +1714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось подготовить запись. Ничего не сохранено."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kayıt hazırlanamadı. Hiçbir şey kaydedilmedi."
           }
         }
       }
@@ -1288,6 +1738,12 @@
             "state" : "translated",
             "value" : "Куда"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nereye"
+          }
         }
       }
     },
@@ -1304,6 +1760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С даты"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç tarihi"
           }
         }
       }
@@ -1322,6 +1784,12 @@
             "state" : "translated",
             "value" : "Используйте валюту счёта."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabın para birimini kullanın."
+          }
         }
       }
     },
@@ -1339,6 +1807,12 @@
             "state" : "translated",
             "value" : "Какая цена?"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyatı nedir?"
+          }
         }
       }
     },
@@ -1355,6 +1829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Какая категория?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi kategori?"
           }
         }
       }
@@ -1409,6 +1889,24 @@
               }
             }
           }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld etkin aboneliğiniz var."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld etkin aboneliğiniz var."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1425,6 +1923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджета пока нет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz bütçeniz yok."
           }
         }
       }
@@ -1443,6 +1947,12 @@
             "state" : "translated",
             "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay “%2$@” kategorisinde %1$@ harcadınız."
+          }
         }
       }
     },
@@ -1459,6 +1969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце в категории «%@» расходов нет."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay “%@” kategorisinde harcamanız yok."
           }
         }
       }
@@ -1477,6 +1993,12 @@
             "state" : "translated",
             "value" : "Записать платёж Wallet"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallet ödemesi kaydet"
+          }
         }
       }
     },
@@ -1493,6 +2015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохраняет платёж Wallet для проверки в Veyrandi. Он не подтверждён, пока вы его не проверите."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallet ödemesini Veyrandi’de inceleme için kaydeder. Siz inceleyene kadar onaylanmaz."
           }
         }
       }
@@ -1511,6 +2039,12 @@
             "state" : "translated",
             "value" : "Сумма"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutar"
+          }
         }
       }
     },
@@ -1527,6 +2061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продавец"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satıcı"
           }
         }
       }
@@ -1545,6 +2085,12 @@
             "state" : "translated",
             "value" : "Карта"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kart"
+          }
         }
       }
     },
@@ -1561,6 +2107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить платёж."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme kaydedilemedi."
           }
         }
       }
@@ -1579,6 +2131,12 @@
             "state" : "translated",
             "value" : "Платёж сохранён для проверки. Не подтверждён."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme inceleme için kaydedildi. Onaylanmadı."
+          }
         }
       }
     },
@@ -1595,6 +2153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · Не подтверждено"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, yer: %2$@ · Onaylanmadı"
           }
         }
       }
@@ -1613,6 +2177,12 @@
             "state" : "translated",
             "value" : "Предстоящий платёж"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan ödeme"
+          }
         }
       }
     },
@@ -1629,6 +2199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок платежа"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son ödeme tarihi"
           }
         }
       }
@@ -1647,6 +2223,12 @@
             "state" : "translated",
             "value" : "Сообщает, когда наступает срок предстоящего платежа."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan bir ödemenin son tarihini söyler."
+          }
         }
       }
     },
@@ -1663,6 +2245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платёж"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödeme"
           }
         }
       }
@@ -1681,6 +2269,12 @@
             "state" : "translated",
             "value" : "Когда срок платежа ${payment}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment} ödemesi ne zaman"
+          }
         }
       }
     },
@@ -1697,6 +2291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В ближайшие 14 дней нет платежа «%@»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önümüzdeki 14 günde “%@” adlı bir ödeme yok."
           }
         }
       }
@@ -1715,6 +2315,12 @@
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: son ödeme tarihi %3$@, tutar %2$@."
+          }
         }
       }
     },
@@ -1731,6 +2337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %2$@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: son ödeme tarihi %2$@."
           }
         }
       }
@@ -1749,6 +2361,12 @@
             "state" : "translated",
             "value" : "Записать ${amount} со счёта ${account} в книге ${book}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} defterinde ${account} hesabından ${amount} kaydet"
+          }
         }
       }
     },
@@ -1765,6 +2383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать ${amount} на счёт ${account} в книге ${book}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} defterinde ${account} hesabına ${amount} kaydet"
           }
         }
       }
@@ -1783,6 +2407,12 @@
             "state" : "translated",
             "value" : "Перевести ${amount} со счёта ${source} на счёт ${destination} в книге ${book}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} defterinde ${source} hesabından ${destination} hesabına ${amount} aktar"
+          }
         }
       }
     },
@@ -1799,6 +2429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş"
           }
         }
       }
@@ -1817,6 +2453,12 @@
             "state" : "translated",
             "value" : "Откройте Veyrandi и попробуйте снова."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’yi açın, sonra yeniden deneyin."
+          }
         }
       }
     },
@@ -1833,6 +2475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возвращает записи открытой книги за период в файле CSV."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık defterin bir dönemdeki kayıtlarını CSV dosyası olarak döndürür."
           }
         }
       }
@@ -1851,6 +2499,12 @@
             "state" : "translated",
             "value" : "Добавить расход по токену"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belirteçle gider ekle"
+          }
         }
       }
     },
@@ -1867,6 +2521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот токен выдан для другой книги."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belirteç başka bir defter için."
           }
         }
       }
@@ -1885,6 +2545,12 @@
             "state" : "translated",
             "value" : "Токен отозван."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belirteç iptal edildi."
+          }
         }
       }
     },
@@ -1901,6 +2567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспорт этой книги недоступен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu defter için dışa aktarma kullanılamıyor."
           }
         }
       }
@@ -1919,6 +2591,12 @@
             "state" : "translated",
             "value" : "Экспортировать записи"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtları dışa aktar"
+          }
         }
       }
     },
@@ -1935,6 +2613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот токен не может добавлять записи."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belirteç kayıt ekleyemez."
           }
         }
       }
@@ -1953,6 +2637,12 @@
             "state" : "translated",
             "value" : "Находит платёж в тексте сообщения банка. Вы проверяете и сохраняете его в Veyrandi."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banka mesajının metninden bir ödemeyi okur. Veyrandi’de inceleyip kaydedersiniz."
+          }
         }
       }
     },
@@ -1969,6 +2659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesaj kaydedilemedi."
           }
         }
       }
@@ -1987,6 +2683,12 @@
             "state" : "translated",
             "value" : "Открывает расход в Veyrandi для проверки. Нужен токен с правом добавления."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi’de inceleme için bir gider açar. Ekleme yetkisi olan bir belirteç gerekir."
+          }
         }
       }
     },
@@ -2003,6 +2705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен недействителен."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belirteç geçerli değil."
           }
         }
       }
@@ -2021,6 +2729,12 @@
             "state" : "translated",
             "value" : "Сообщение"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesaj"
+          }
         }
       }
     },
@@ -2037,6 +2751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать сообщение банка"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banka mesajını kaydet"
           }
         }
       }
@@ -2055,6 +2775,12 @@
             "state" : "translated",
             "value" : "Прочитать записи по токену"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belirteçle kayıtları oku"
+          }
         }
       }
     },
@@ -2071,6 +2797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belirteç"
           }
         }
       }
@@ -2125,6 +2857,24 @@
               }
             }
           }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kayıt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kayıt"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2141,6 +2891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок действия токена истёк."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu belirtecin süresi doldu."
           }
         }
       }
@@ -2159,6 +2915,12 @@
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi. Не подтверждено."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnceleme için Veyrandi’ye kaydedildi. Onaylanmadı."
+          }
         }
       }
     },
@@ -2176,6 +2938,12 @@
             "state" : "translated",
             "value" : "Возвращает записи открытой книги за период в формате JSON. Нужен токен с правом чтения."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık defterin bir dönemdeki kayıtlarını JSON olarak döndürür. Okuma yetkisi olan bir belirteç gerekir."
+          }
         }
       }
     },
@@ -2192,6 +2960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка готова в Veyrandi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolünüz Veyrandi’de hazır."
           }
         }
       }

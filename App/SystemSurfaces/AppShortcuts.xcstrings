@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "${applicationName} сколько осталось в бюджете"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} bütçede kalan"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} проверить покупку"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} satın alma kontrolü"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "${applicationName} найти записи"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} öğe bul"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый расход"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} yeni gider"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state" : "translated",
             "value" : "${applicationName} новый доход"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} yeni gelir"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый перевод"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} yeni transfer"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state" : "translated",
             "value" : "${applicationName} список покупок"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} alışveriş listesi"
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} расходы по категории ${category}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${category} harcaması"
           }
         }
       }
@@ -151,6 +199,12 @@
             "state" : "translated",
             "value" : "${applicationName} число подписок"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} abonelik sayısı"
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы по категории в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında kategori harcaması"
           }
         }
       }
@@ -185,6 +245,12 @@
             "state" : "translated",
             "value" : "Проверить покупку в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile satın almayı kontrol et"
+          }
         }
       }
     },
@@ -201,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında finans öğesi bul"
           }
         }
       }
@@ -219,6 +291,12 @@
             "state" : "translated",
             "value" : "Сколько у меня подписок в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında kaç aboneliğim var"
+          }
         }
       }
     },
@@ -235,6 +313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько денег осталось в бюджете в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bütçede ne kadar kaldı"
           }
         }
       }
@@ -253,6 +337,12 @@
             "state" : "translated",
             "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında bu ay ${category} için ne kadar harcadım"
+          }
         }
       }
     },
@@ -269,6 +359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında alışveriş listesini aç"
           }
         }
       }
@@ -287,6 +383,12 @@
             "state" : "translated",
             "value" : "Записать перевод в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile transfer kaydet"
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile gider kaydet"
           }
         }
       }
@@ -321,6 +429,12 @@
             "state" : "translated",
             "value" : "Записать доход в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile gelir kaydet"
+          }
         }
       }
     },
@@ -337,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında kalan bütçem ne"
           }
         }
       }
@@ -355,6 +475,12 @@
             "state" : "translated",
             "value" : "Когда срок платежа ${payment} в ${applicationName}"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uygulamasında ${payment} ödemesi ne zaman"
+          }
         }
       }
     },
@@ -371,6 +497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${payment} ödemesi ne zaman"
           }
         }
       }

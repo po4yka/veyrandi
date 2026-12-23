@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Veyrandi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -50,6 +62,12 @@
             "state" : "translated",
             "value" : "Чтобы внести чек, приложение фотографирует чек или счёт. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит провайдеру ИИ, только если вы выбрали облачный маршрут."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разблокируйте защищённые данные Veyrandi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korunan Veyrandi verilerinizin kilidini açın."
           }
         }
       }
@@ -84,6 +108,12 @@
             "state" : "translated",
             "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Ваше положение передаётся в «Карты» Apple, чтобы назвать текущее место. Карта мест может показать, где вы находитесь."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi, yeri ve haritadaki konumunu kayıtla birlikte saklar. Geçerli yerin adını bulmak için konumunuz Apple Haritalar’a gönderilir. Yerler haritası bulunduğunuz yeri gösterebilir."
+          }
         }
       }
     },
@@ -100,6 +130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется. Текст вашей речи уходит поставщику ИИ, только если вы выбрали облачный маршрут."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
           }
         }
       }
@@ -118,6 +154,12 @@
             "state" : "translated",
             "value" : "Голосовой ввод превращает речь в текст на этом устройстве."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesle giriş, konuşmanızı bu aygıtta metne dönüştürür."
+          }
         }
       }
     },
@@ -134,6 +176,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi читает данные о вашем сне, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi, bir masrafın uyanık geçen saatlerinize düşen payını hesaplamak için uyku verilerinizi okur. Bellekte yalnızca bir ortalama tutar; Sağlık verilerini saklamaz ve göndermez."
           }
         }
       }
