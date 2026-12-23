@@ -4,6 +4,7 @@
     import VeyrandiPresentation
 
     struct NativeCommitmentDelayPreview: View {
+        let changed: Bool
         let pending: NativeCommitmentChange?
         @State private var front = 0.0
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -12,7 +13,9 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 8) {
                 NativeCommitmentDelayRuler(front: front)
-                if let pending {
+                if !changed {
+                    Text.shell("A looser rule, a pause, or a delete applies after 48 hours.")
+                } else if let pending {
                     Text.shell("This change is less strict, so it applies after 48 hours.")
                     Text.shell("Change on \(text.instant(pending.effectiveAt))").foregroundStyle(Lumen.secondaryInk)
                 } else {
@@ -21,7 +24,7 @@
             }
             .font(Font.allo(.footnote))
             .padding(.vertical, 4)
-            .onChange(of: pending == nil, initial: true) { _, atOnce in
+            .onChange(of: !changed || pending == nil, initial: true) { _, atOnce in
                 withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen) { front = atOnce ? 0 : 1 }
             }
         }
@@ -51,6 +54,7 @@
 
         private static let hours = 48
         private static let growth = 4.0
+        private static let rest = 0.25
 
         var body: some View {
             Canvas { [self] context, size in
@@ -61,11 +65,11 @@
                 for hour in 0..<Self.hours {
                     let share = Double(hour) / Double(Self.hours)
                     let grown = Motion.phase((reached - Double(hour)) / Self.growth)
-                    guard grown > 0, strand.place(front) - strand.place(share) > strand.ring + paint.weight(),
+                    guard abs(strand.place(front) - strand.place(share)) > strand.ring + paint.weight(),
                         abs(strand.place(now) - strand.place(share)) > paint.headSide
                     else { continue }
                     let lines = hour.isMultiple(of: 24) ? NativeCommitmentStrand.post : hour.isMultiple(of: 6) ? 7 : 4
-                    let tick = strand.tick(share, lines: lines * grown)
+                    let tick = strand.tick(share, lines: lines * (Self.rest + (1 - Self.rest) * grown))
                     if share < now { behind.addPath(tick) } else { ahead.addPath(tick) }
                 }
                 context.stroke(ahead, with: strand.ahead, style: paint.style())
