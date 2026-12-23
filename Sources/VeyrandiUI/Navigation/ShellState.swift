@@ -46,7 +46,9 @@ public final class ShellState {
     public private(set) var now: Date
 
     public func setClock(_ date: Date) {
-        if let selectedMonth, Calendar.current.isDate(selectedMonth, equalTo: now, toGranularity: .month) {
+        if let selectedMonth,
+            Calendar(identifier: .gregorian).isDate(selectedMonth, equalTo: now, toGranularity: .month)
+        {
             self.selectedMonth = nil
         }
         now = date

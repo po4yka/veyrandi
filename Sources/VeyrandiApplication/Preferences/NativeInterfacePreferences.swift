@@ -31,7 +31,8 @@ public struct NativeInterfacePreferences: Hashable, Sendable {
     public static let supportedRegionCodes = Locale.Region.isoRegions(ofCategory: .territory)
         .map(\.identifier).filter { $0.utf8.count == 2 }.sorted()
 
-    public func displayLocale(overriding system: Locale) -> Locale {
+    public func displayLocale(overriding device: Locale) -> Locale {
+        let system = device.withFinancialMonths
         guard language != nil || regionCode != nil || weekStart != .system else { return system }
         var components = Locale.Components(identifier: system.identifier)
         components.region = regionCode.map { Locale.Region($0) } ?? system.region
@@ -53,4 +54,14 @@ public protocol NativeInterfaceStore: Sendable {
     func read() async throws -> NativeInterfacePreferences
     func save(_ value: NativeInterfacePreferences, expectedRevision: Revision) async throws
         -> NativeInterfacePreferences
+}
+
+extension Locale {
+    public var withFinancialMonths: Locale {
+        let shared: [Calendar.Identifier] = [.gregorian, .iso8601, .buddhist, .japanese, .republicOfChina]
+        guard !shared.contains(calendar.identifier) else { return self }
+        var components = Locale.Components(locale: self)
+        components.calendar = .gregorian
+        return Locale(components: components)
+    }
 }

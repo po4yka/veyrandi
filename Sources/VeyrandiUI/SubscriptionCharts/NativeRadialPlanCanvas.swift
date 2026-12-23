@@ -145,6 +145,7 @@
                     context.stroke(spoke, with: .color(isChosen ? guide : ring), lineWidth: width)
                 }
             }
+            .flipsForRightToLeftLayoutDirection(true)
         }
 
         private func dots(onlySelected: Bool) -> some View {

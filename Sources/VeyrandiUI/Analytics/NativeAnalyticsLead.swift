@@ -307,7 +307,7 @@
                     return RootPeriodItem(id: offset, name: full, selectedCaption: "", spokenLabel: full)
                 }
                 let month = NativeStoryMonth(containing: scope.period.start)
-                let year = String(month.year)
+                let year = RootMonthRow.year(month.year, in: locale)
                 return RootPeriodItem(
                     id: offset, name: monthName(month), caption: month.month == 12 ? year : nil,
                     selectedCaption: year, spokenLabel: full)

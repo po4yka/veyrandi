@@ -33,9 +33,15 @@ extension NativeCaptureParser {
         add(#"(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)"#) { parts, _ in
             day(parts[1], parts[2], parts[3])
         }
+        addArabicDates(add)
         addEastAsianDates(add, reading: reading)
+        addPolishDates(add)
+        addVietnameseDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
+        addDashedDates(add, reading: reading)
+        addThaiDates(add)
+        addHindiDates(add, text: text)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
@@ -43,16 +49,21 @@ extension NativeCaptureParser {
     }
 
     private static func addNumericDates(_ add: DateRule, reading: Reading) {
+        let buddhist = reading.language == "th" || reading.homeCurrency == "THB"
+        @Sendable func full(_ year: String) -> String {
+            guard year.count == 2 else { return year }
+            return buddhist ? NativeThaiText.year(year).map(String.init) ?? year : "20" + year
+        }
         add(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])"#) { parts, _ in
-            day(parts[3].count == 2 ? "20" + parts[3] : parts[3], parts[2], parts[1])
+            day(full(parts[3]), parts[2], parts[1])
         }
         let monthFirst = reading.monthFirst
         add(#"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])"#) { parts, _ in
-            let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
+            let year = full(parts[3])
             return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
         add(
-            #"(?<!\d)(\d{1,2})(?:er)?\.?\s+(?:de\s+)?(\p{L}{3,10})\.?,?\s+(?:del?\s+)?((?:19|20)\d{2})(?!\d)"#
+            #"(?<!\d)(\d{1,2})(?:er|ste|de|e)?\.?\s+(?:de\s+)?(\p{L}{3,10})\.?,?\s+(?:del?\s+)?((?:19|20)\d{2})(?!\d)"#
         ) { parts, _ in
             month(parts[2]).flatMap { day(parts[3], String($0), parts[1]) }
         }
@@ -101,17 +112,29 @@ extension NativeCaptureParser {
     private static func addRelativeDays(_ add: DateRule, reading: Reading) {
         let hier = [nil, "fr"].contains(reading.language) ? "|hier" : ""
         let words: [(spaced: String, unspaced: String?, days: Int)] = [
-            ("today|сегодня|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0),
             (
-                "day before yesterday|позавчера|vorgestern|avant-hier|l['’]altro ieri|ieri l['’]altro|"
-                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün",
+                "today|vandaag|vanmorgen|vanochtend|vanmiddag|vanavond|"
+                    + "сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün|"
+                    + "hari ini|tadi(?! malam)(?: pagi| siang| sore)?", "今天|今日(?!头条)|本日", 0
+            ),
+            (
+                "day before yesterday|eergisteren|позавчера|позавчора|vorgestern|avant-hier|l['’]altro ieri|"
+                    + "ieri l['’]altro|"
+                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün|"
+                    + "kemarin dulu|kemarin lusa",
                 "(?<!大)前天|一昨日|おととい", -2
             ),
-            ("yesterday|вчера|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1),
-            ("depois de amanhã|pasado mañana", "后天", 2),
             (
-                "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )morgen|demain|domani|amanhã|"
-                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n",
+                "yesterday|gisteren|gisterochtend|gistermiddag|gisteravond|gisterenavond|gisterenochtend|gistermorgen|"
+                    + "вчера|вчора|учора|gestern|ieri|ontem|ayer|dün|"
+                    + "kemarin(?: pagi| siang| sore| malam)?|tadi malam|semalam" + hier,
+                "昨天|昨日|昨晚|きのう", -1
+            ),
+            ("overmorgen|depois de amanhã|pasado mañana|lusa", "后天", 2),
+            (
+                "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )(?<!deze )(?<!elke )(?<!goede )morgen|"
+                    + "morgenochtend|morgenmiddag|morgenavond|demain|domani|amanhã|"
+                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n|besok",
                 "明天|明日(?!葉)", 1
             ),
         ]
@@ -151,7 +174,31 @@ extension NativeCaptureParser {
         }
     }
 
-    private static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
+    private static func addDashedDates(_ add: DateRule, reading: Reading) {
+        let monthFirst = reading.monthFirst
+        add(#"(?<![\d-])(\d{1,2})-(\d{1,2})-(\d{4}|\d{2})(?![\d-])"#) { parts, _ in
+            let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
+            return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
+        }
+    }
+
+    private static func addThaiDates(_ add: DateRule) {
+        let notMoney = #"(?![\d.,]|\s*(?:บาท|฿|บ\.))"#
+        add(
+            #"(?<![\d.])(\d{1,2})\s*("# + NativeThaiText.monthNames + #")(?:\s*(?:พ\.ศ\.|ค\.ศ\.)?\s*"#
+                + #"((?:19|20)\d{2}|25[4-9]\d|[67]\d)"# + notMoney + ")?"
+        ) { parts, today in
+            guard let month = NativeThaiText.month(parts[2]).map(String.init) else { return nil }
+            if let year = NativeThaiText.year(parts[3]) { return day(String(year), month, parts[1]) }
+            if let date = day(String(today.year), month, parts[1]), date <= today { return date }
+            return day(String(today.year - 1), month, parts[1])
+        }
+        for (words, days) in NativeThaiText.relativeDays {
+            add(words) { _, today in shifted(today, days: days) }
+        }
+    }
+
+    static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
         } catch {
@@ -159,12 +206,12 @@ extension NativeCaptureParser {
         }
     }
 
-    private static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
+    static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
         guard let year = Int(NativeEastAsianText.halfwidth(year)),
             let month = Int(NativeEastAsianText.halfwidth(month)),
             let day = Int(NativeEastAsianText.halfwidth(day))
         else { return nil }
-        return FinancialDate(checkedYear: year, month: month, day: day)
+        return FinancialDate(checkedYear: NativeThaiText.commonEra(year), month: month, day: day)
     }
 }
 
@@ -194,6 +241,14 @@ extension NativeCaptureParser {
             "ocak", "şubat", "mart", "nisan", "mayis", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim",
             "aralik",
         ],
+        [
+            "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
+            "november", "december",
+        ],
+        [
+            "januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober",
+            "november", "desember",
+        ],
     ]
 
     private static func month(_ word: String) -> Int? {
@@ -208,8 +263,9 @@ extension NativeCaptureParser {
         let lowered = word.caseKey
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
-        if ["jän", "jänner", "mrz"].contains(lowered) { return lowered == "mrz" ? 3 : 1 }
-        for names in monthNames {
+        if ["jän", "jänner", "mrz", "mrt"].contains(lowered) { return lowered.hasPrefix("m") ? 3 : 1 }
+        if ["agt", "ags"].contains(lowered) { return 8 }
+        for names in monthNames + ukrainianMonthNames {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
         let folded = lowered.folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))

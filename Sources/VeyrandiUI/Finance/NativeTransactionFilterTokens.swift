@@ -39,7 +39,7 @@
                 HStack(spacing: 0) {
                     step(range, by: -1, symbol: "chevron.backward", label: "Previous month", identifier: "previous")
                     if NativeMonthStep.isWholeMonth(range), let first = NativeFinancialDay.display(range.start) {
-                        Text(first, format: .dateTime.locale(locale).month(.wide).year()).lineLimit(1)
+                        Text(first, format: .dateTime.shown(in: locale).month(.wide).year()).lineLimit(1)
                             .accessibilityIdentifier("native.transactions.month")
                     }
                     step(range, by: 1, symbol: "chevron.forward", label: "Next month", identifier: "next")
@@ -146,7 +146,7 @@
 
         private func dates(_ query: NativeTransactionQuery) -> String {
             let days = [query.start, query.end].compactMap { $0.flatMap(NativeFinancialDay.display) }
-            return days.map { $0.formatted(.dateTime.locale(locale).year().month().day()) }.joined(separator: " – ")
+            return days.map { $0.formatted(.dateTime.shown(in: locale).year().month().day()) }.joined(separator: " – ")
         }
 
         private func amounts(_ query: NativeTransactionQuery) -> String {
