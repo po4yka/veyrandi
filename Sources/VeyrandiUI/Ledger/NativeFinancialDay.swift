@@ -1,8 +1,24 @@
-#if os(iOS)
-    import Foundation
-    import VeyrandiApplication
-    import VeyrandiCore
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
 
+extension Date.FormatStyle {
+    func shown(in locale: Locale) -> Self {
+        var style = self.locale(locale)
+        style.calendar = locale.withFinancialMonths.calendar
+        return style
+    }
+}
+
+extension Date.IntervalFormatStyle {
+    func shown(in locale: Locale) -> Self {
+        var style = self.locale(locale)
+        style.calendar = locale.withFinancialMonths.calendar
+        return style
+    }
+}
+
+#if os(iOS)
     enum NativeFinancialDay {
         static func from(_ date: Date) -> FinancialDate? {
             var calendar = Calendar(identifier: .gregorian)
@@ -16,22 +32,6 @@
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current
             return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
-        }
-    }
-
-    extension Date.FormatStyle {
-        func shown(in locale: Locale) -> Self {
-            var style = self.locale(locale)
-            style.calendar = locale.withFinancialMonths.calendar
-            return style
-        }
-    }
-
-    extension Date.IntervalFormatStyle {
-        func shown(in locale: Locale) -> Self {
-            var style = self.locale(locale)
-            style.calendar = locale.withFinancialMonths.calendar
-            return style
         }
     }
 
