@@ -11,7 +11,7 @@ struct NativeAIPriceListTests {
         #expect(terra.promptUSDPerToken == decimal("0.000001"))
         #expect(terra.completionUSDPerToken == decimal("0.000005"))
         #expect(terra.source == .priceTable)
-        #expect(terra.listedAt == NativeAIPriceList.listedAt)
+        #expect(terra.listedAt == NativeAIPriceList.openAIListedAt)
         let snapshot = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5-2025-08-07")
         #expect(snapshot?.promptUSDPerToken == decimal("0.00000125"))
         #expect(NativeAIPriceList.pricing(provider: .anthropic, model: "claude-haiku-4-5-20251001") != nil)
@@ -36,6 +36,13 @@ struct NativeAIPriceListTests {
         #expect(standard.completion * million == Decimal(output))
         #expect(long.prompt * million == Decimal(longInput))
         #expect(long.completion * million == Decimal(longOutput))
+    }
+
+    @Test(arguments: [("claude-opus-5-6", "0.000004", "0.00002"), ("claude-sonnet-5-6", "0.000002", "0.00001")])
+    func currentAnthropicModelsHaveADatedPrice(model: String, prompt: String, completion: String) throws {
+        let pricing = try #require(NativeAIPriceList.pricing(provider: .anthropic, model: model))
+        #expect(pricing.promptUSDPerToken == decimal(prompt) && pricing.completionUSDPerToken == decimal(completion))
+        #expect(pricing.listedAt == NativeAIPriceList.anthropicListedAt)
     }
 
     @Test func modelListPricesComeBeforeTheTable() {
@@ -96,7 +103,7 @@ struct NativeAIPriceListTests {
     @Test func monthKeyUsesTheCalendar() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
-        #expect(NativeAIUsageMonth(NativeAIPriceList.listedAt, calendar: calendar).key == "2026-11")
+        #expect(NativeAIUsageMonth(NativeAIPriceList.openAIListedAt, calendar: calendar).key == "2026-11")
     }
 }
 
