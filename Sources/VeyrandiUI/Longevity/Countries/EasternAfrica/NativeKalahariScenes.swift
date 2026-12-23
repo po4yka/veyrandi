@@ -64,8 +64,8 @@
 
         static func elephants(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             let step = NativeEasternAfricaGait.step(travel, 2)
-            elephant(context.easternAfricaPlaced(42 + 58 * travel, 126, scale: 0.56), ink, step)
-            elephant(context.easternAfricaPlaced(70 + 66 * travel, 126, scale: 1.06), ink, -step)
+            elephant(context.easternAfricaPlaced(42 + 46 * travel, 126, scale: 0.56), ink, step)
+            elephant(context.easternAfricaPlaced(70 + 50 * travel, 126, scale: 1.06), ink, -step)
         }
 
         private static func elephant(_ context: GraphicsContext, _ ink: NativeCountryInk, _ step: Double) {

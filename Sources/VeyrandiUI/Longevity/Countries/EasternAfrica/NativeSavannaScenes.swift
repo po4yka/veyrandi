@@ -177,13 +177,16 @@
             context.easternAfricaLegs([(3.8, -11, 2.8), (23.6, -12, 2.8)], step: -step, coat)
             context.fill(
                 .easternAfricaCurve([(8, -18.6), (14, -19), (17, -15), (12, -12), (7, -14)]), with: .color(ink.stone))
-            for (reach, width) in [(-7.0, 2.2), (6.6, 2.2)] {
+            for side in [-1.0, 1.0] {
                 var horn = Path()
-                horn.move(to: CGPoint(x: 30, y: -21.6))
+                horn.move(to: CGPoint(x: 30, y: -20.6))
                 horn.addCurve(
-                    to: CGPoint(x: 30 + reach * 1.35, y: -43), control1: CGPoint(x: 30 + reach * 1.9, y: -24),
-                    control2: CGPoint(x: 30 + reach * 0.9, y: -34))
-                context.stroke(horn, with: .color(ink.deep), style: StrokeStyle(lineWidth: width, lineCap: .round))
+                    to: CGPoint(x: 30 + side * 8.6, y: -46), control1: CGPoint(x: 30 + side * 17, y: -22),
+                    control2: CGPoint(x: 30 + side * 17, y: -37))
+                horn.addCurve(
+                    to: CGPoint(x: 30, y: -23.8), control1: CGPoint(x: 30 + side * 13, y: -37),
+                    control2: CGPoint(x: 30 + side * 12.4, y: -26))
+                context.fill(horn, with: .color(ink.deep))
             }
             context.disc(CGPoint(x: 31.4, y: -18.8), 0.8, ink.deep)
         }
