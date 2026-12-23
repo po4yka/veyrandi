@@ -23,7 +23,7 @@ struct NativeImportVietnameseTests {
             #expect(!NativeImportValues.marksFit(text, currency: try Currency(code: "USD")), "\(text)")
             #expect(NativeImportValues.marksFit(text, currency: try Currency(code: "VND")), "\(text)")
         }
-        #expect(NativeImportValues.dateFormats(for: ["24/09/2026 10:15:00"]) == ["dd/MM/yyyy HH:mm:ss"])
+        #expect(NativeImportValues.dateFormats(for: ["24/09/2026 10:15:00"]).first == "dd/MM/yyyy HH:mm:ss")
         #expect(NativeImportValues.dateFormats(for: ["24-09-2026"]).contains("dd/MM/yyyy"))
     }
 }

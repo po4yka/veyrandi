@@ -129,7 +129,7 @@ struct NativeImportReadingRulesTests {
             return NativeImportSettings.suggested(for: file)
         }
         var ambiguous = try settings(["03/04/2026", "12/11/2026"])
-        #expect(ambiguous.dateFormat == "dd.MM.yyyy")
+        #expect(ambiguous.dateFormat == "dd/MM/yyyy")
         #expect(ambiguous.otherDateOrder == "MM/dd/yyyy")
         ambiguous.dateFormat = "MM/dd/yyyy"
         #expect(ambiguous.otherDateOrder == "dd/MM/yyyy", "The other order with the same separator")

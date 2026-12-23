@@ -116,7 +116,8 @@
         }
 
         static func year(_ year: Int, in locale: Locale) -> String {
-            String(locale.calendar.identifier == .buddhist ? year + 543 : year)
+            (locale.calendar.identifier == .buddhist ? year + 543 : year)
+                .formatted(.number.grouping(.never).locale(locale))
         }
 
         static func titles(in locale: Locale) -> (NativeStoryMonth) -> String {

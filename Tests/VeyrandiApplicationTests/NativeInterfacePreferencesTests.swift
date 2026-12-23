@@ -51,6 +51,20 @@ struct NativeInterfacePreferencesTests {
         #expect(region.region?.identifier == "US")
     }
 
+    @Test(arguments: [
+        ("ar_SA@calendar=islamic-umalqura", Calendar.Identifier.gregorian), ("he_IL@calendar=hebrew", .gregorian),
+        ("fa_IR@calendar=persian", .gregorian), ("th_TH@calendar=buddhist", .buddhist),
+        ("ja_JP@calendar=japanese", .japanese), ("en_US", .gregorian),
+    ])
+    func otherMonthsGiveWayToFinancialMonths(identifier: String, calendar: Calendar.Identifier) throws {
+        let system = Locale(identifier: identifier)
+        let shown = try NativeInterfacePreferences().displayLocale(overriding: system)
+        #expect(shown.calendar.identifier == calendar)
+        #expect(shown.region == system.region)
+        #expect(shown.language.languageCode == system.language.languageCode)
+        #expect(shown.calendar.firstWeekday == system.calendar.firstWeekday)
+    }
+
     @Test(arguments: [(NativeWeekStart.monday, 2), (.sunday, 1)])
     func weekStartOverridesTheRegionDefault(start: NativeWeekStart, weekday: Int) throws {
         for system in ["en_US", "ru_RU"] {

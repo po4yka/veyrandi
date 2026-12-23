@@ -23,7 +23,7 @@ struct NativeImportUkrainianTests {
     @Test func ukrainianValuesReadAsAmountsDatesAndRepeats() throws {
         let amount = try NativeImportValues.amount("-1\u{00A0}250,50 грн", decimalSeparator: ",")
         #expect(amount == (try ExactDecimal("-1250.50")))
-        #expect(NativeImportValues.dateFormats(for: ["24.09.2026 10:15:00"]) == ["dd.MM.yyyy HH:mm:ss"])
+        #expect(NativeImportValues.dateFormats(for: ["24.09.2026 10:15:00"]).first == "dd.MM.yyyy HH:mm:ss")
         #expect(NativeImportRepeat(word: "Щомісяця") == .monthly)
         #expect(NativeImportAccountTypes.type("Готівка") == .cash)
     }

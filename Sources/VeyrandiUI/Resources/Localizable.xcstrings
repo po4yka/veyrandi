@@ -19767,7 +19767,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрачено на %@ менше, ніж за %@."
+            "value" : "Витрачено на %@ менше, ніж за %@"
           }
         },
         "vi" : {
@@ -19893,7 +19893,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрачено на %@ більше, ніж за %@."
+            "value" : "Витрачено на %@ більше, ніж за %@"
           }
         },
         "vi" : {
@@ -31864,7 +31864,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sposób wprowadzania"
+            "value" : "Metoda wpisu"
           }
         },
         "pt-BR" : {
@@ -124750,7 +124750,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "rata2"
+            "value" : "rerata"
           }
         },
         "it" : {
