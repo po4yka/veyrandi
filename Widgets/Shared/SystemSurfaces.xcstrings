@@ -65,6 +65,12 @@
             "value" : "%@ iş g."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ роб. дн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -140,6 +146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İşaretlenen: %1$lld / %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відмічено %1$lld з %2$lld"
           }
         },
         "zh-Hans" : {
@@ -219,6 +231,12 @@
             "value" : "Alışveriş listesi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список покупок"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +313,12 @@
             "value" : "Güncelleme gerekli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібне оновлення"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -368,6 +392,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -451,6 +481,12 @@
             "value" : "Ayda %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на місяць"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишок %@"
           }
         },
         "zh-Hans" : {
@@ -607,6 +649,12 @@
             "value" : "kalan %1$@ · %2$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "залишок %1$@ · %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -683,6 +731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ / %2$@ planlanan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "заплановано %1$@ з %2$@"
           }
         },
         "zh-Hans" : {
@@ -763,6 +817,12 @@
             "value" : "aşım %1$@ · %2$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "перевитрата %1$@ · %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -839,6 +899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "planlanan: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "заплановано %@"
           }
         },
         "zh-Hans" : {
@@ -919,6 +985,12 @@
             "value" : "%2$@ tarihinden beri %1$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ з %2$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -997,6 +1069,12 @@
             "value" : "Bu ay %@, tutarlar gizli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ цього місяця, суми сховано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1070,6 +1148,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1153,6 +1237,12 @@
             "value" : "%@ · planlanan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · заплановано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1231,6 +1321,12 @@
             "value" : "%@ · yenileme"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · поновлення"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1304,6 +1400,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -1387,6 +1489,12 @@
             "value" : "%1$@, ayda %2$@, %3$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ на місяць, %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1573,12 @@
             "value" : "Kategorisiz"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без категорії"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1538,6 +1652,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -1621,6 +1741,12 @@
             "value" : "%1$@, %2$@, kalan %3$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, залишилося %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1697,6 +1823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, kalan %3$@, tutarlar gizli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, залишилося %3$@, суми сховано"
           }
         },
         "zh-Hans" : {
@@ -1777,6 +1909,12 @@
             "value" : "%1$@, %2$@, tutarlar gizli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, суми сховано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,6 +1991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ %4$@, tarih: %5$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ станом на %5$@"
           }
         },
         "zh-Hans" : {
@@ -1933,6 +2077,12 @@
             "value" : "%1$@, %2$@: %3$@ %4$@, kur tarihi: %5$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ за курсами на %5$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +2159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, tarih: %4$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ станом на %4$@"
           }
         },
         "zh-Hans" : {
@@ -2089,6 +2245,12 @@
             "value" : "%1$@, %2$@: %3$@, tarih: %4$@, %6$@ tarihinden beri %5$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ станом на %4$@, %5$@ з %6$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +2327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: sonraki 14 günde planlanan %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ заплановано на найближчі 14 днів"
           }
         },
         "zh-Hans" : {
@@ -2245,6 +2413,12 @@
             "value" : "%1$@, %2$@: %4$@ tarihine kadar planlanan %3$@, %5$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ заплановано по %4$@, %5$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2323,6 +2497,12 @@
             "value" : "Kalan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2396,6 +2576,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
@@ -2479,6 +2665,12 @@
             "value" : "%1$@, %2$@: %3$@, tutarlar gizli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, суми сховано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2555,6 +2747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ döneminde fark %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: різниця %3$@ (%4$@)"
           }
         },
         "zh-Hans" : {
@@ -2635,6 +2833,12 @@
             "value" : "%1$@, %2$@: %4$@ döneminde fark %3$@, gelir %5$@, gider %6$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: різниця %3$@ (%4$@), надходження %5$@, витрати %6$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +2915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ döneminde aşım %3$@, kalan süre %5$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: перевитрата %3$@ (%4$@), залишилося %5$@"
           }
         },
         "zh-Hans" : {
@@ -2791,6 +3001,12 @@
             "value" : "Aşım"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевитрата"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2867,6 +3083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ana bütçede kalan."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишок основного бюджету."
           }
         },
         "zh-Hans" : {
@@ -2947,6 +3169,12 @@
             "value" : "%@, tutarlar gizli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, суми сховано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3023,6 +3251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, yükleniyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, завантаження"
           }
         },
         "zh-Hans" : {
@@ -3103,6 +3337,12 @@
             "value" : "%@, kilitli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, заблоковано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3179,6 +3419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, sonraki 14 günde planlanan yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, на найближчі 14 днів нічого не заплановано"
           }
         },
         "zh-Hans" : {
@@ -3259,6 +3505,12 @@
             "value" : "%1$@, %3$@ döneminde aşım %2$@, kalan süre %4$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, перевитрата %2$@ (%3$@), залишилося %4$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3332,6 +3584,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
@@ -3415,6 +3673,12 @@
             "value" : "%1$@: %2$@; sonraki: %3$@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; далі %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3488,6 +3752,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; %2$@"
@@ -3569,6 +3839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; en büyük kategori %2$@, %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; найбільша категорія — %2$@, %3$@"
           }
         },
         "zh-Hans" : {
@@ -3764,6 +4040,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld hesap"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рахунок"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рахунки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рахунків"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld рахунку"
                 }
               }
             }
@@ -3979,6 +4285,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld категорія"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld категорії"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld категорій"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld категорії"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -4067,6 +4403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld g."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld дн."
           }
         },
         "zh-Hans" : {
@@ -4262,6 +4604,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld gün"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld днів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня"
                 }
               }
             }
@@ -4477,6 +4849,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld день"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld дні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld днів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ще %lld дня"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -4682,6 +5084,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Başlamasına %lld gün"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld день до початку"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дні до початку"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld днів до початку"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld дня до початку"
                 }
               }
             }
@@ -4897,6 +5329,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перевитрата: %lld конверт"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перевитрата: %lld конверти"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перевитрата: %lld конвертів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Перевитрата: %lld конверта"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -5102,6 +5564,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ödeme"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld позиція"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld позиції"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld позицій"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld позиції"
                 }
               }
             }
@@ -5410,6 +5902,46 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg hesap"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg рахунку"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg рахунків"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg рахунків"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg рахунку"
                     }
                   }
                 }
@@ -5747,6 +6279,46 @@
             }
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg конверта"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg конвертів"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg конвертів"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg конверта"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6077,6 +6649,46 @@
             }
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld з %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg позиції"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg позицій"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg позицій"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg позиції"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6307,6 +6919,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Цього тижня заплановано: %lld"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Цього тижня заплановано: %lld"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Цього тижня заплановано: %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Цього тижня заплановано: %lld"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -6517,6 +7159,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Бракує %lld курсу"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Бракує %lld курсів"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Бракує %lld курсів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Бракує %lld курсу"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -6605,6 +7277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gösterilen: %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "показано %lld"
           }
         },
         "zh-Hans" : {
@@ -6805,6 +7483,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld передплата"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld передплати"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld передплат"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld передплати"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -6895,6 +7603,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6971,6 +7685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hesap"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рахунок"
           }
         },
         "zh-Hans" : {
@@ -7051,6 +7771,12 @@
             "value" : "Hesaplar"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рахунки"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7127,6 +7853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kayıt ekle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати запис"
           }
         },
         "zh-Hans" : {
@@ -7207,6 +7939,12 @@
             "value" : "Dengeli temponun %@ üzerinde"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вище рівного темпу на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7283,6 +8021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temponun üzerinde"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вище темпу"
           }
         },
         "zh-Hans" : {
@@ -7363,6 +8107,12 @@
             "value" : "Temponun %@ üzerinde"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вище темпу на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7439,6 +8189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tutarlar gizli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суми сховано"
           }
         },
         "zh-Hans" : {
@@ -7519,6 +8275,12 @@
             "value" : "Bütçe"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7595,6 +8357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bütçe · %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет · %@"
           }
         },
         "zh-Hans" : {
@@ -7675,6 +8443,12 @@
             "value" : "Bütçe · %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет · %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7751,6 +8525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nakit akışı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рух коштів"
           }
         },
         "zh-Hans" : {
@@ -7831,6 +8611,12 @@
             "value" : "%lld. gün"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День %lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7907,6 +8693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gün %1$lld / %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День %1$lld з %2$lld"
           }
         },
         "zh-Hans" : {
@@ -7987,6 +8779,12 @@
             "value" : "Sonraki seyahatinize kalan günler."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Днів до наступної подорожі."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8063,6 +8861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fark"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Різниця"
           }
         },
         "zh-Hans" : {
@@ -8143,6 +8947,12 @@
             "value" : "Tahmin"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оцінка"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8219,6 +9029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gider"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрата"
           }
         },
         "zh-Hans" : {
@@ -8299,6 +9115,12 @@
             "value" : "Gelir"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надходження"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8375,6 +9197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eksik toplam"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неповний підсумок"
           }
         },
         "zh-Hans" : {
@@ -8455,6 +9283,12 @@
             "value" : "Geçen ay"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минулий місяць"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8531,6 +9365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліміт"
           }
         },
         "zh-Hans" : {
@@ -8611,6 +9451,12 @@
             "value" : "Yükleniyor"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8687,6 +9533,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilitli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблоковано"
           }
         },
         "zh-Hans" : {
@@ -8767,6 +9619,12 @@
             "value" : "Net servet"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чистий капітал"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8843,6 +9701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü net servet ve bu ayki değişimi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чистий капітал на сьогодні та його зміна за місяць."
           }
         },
         "zh-Hans" : {
@@ -8923,6 +9787,12 @@
             "value" : "Sonraki 14 gün"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступні 14 днів"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8999,6 +9869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıradaki: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі: %@"
           }
         },
         "zh-Hans" : {
@@ -9079,6 +9955,12 @@
             "value" : "Hesap yok"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає рахунків"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9155,6 +10037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bütçe yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає бюджету"
           }
         },
         "zh-Hans" : {
@@ -9235,6 +10123,12 @@
             "value" : "Para birimi seçilmedi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Валюту не вибрано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9311,6 +10205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz veri yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даних поки немає"
           }
         },
         "zh-Hans" : {
@@ -9391,6 +10291,12 @@
             "value" : "Kur yok"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає курсу"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9467,6 +10373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Henüz kayıt yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записів поки немає"
           }
         },
         "zh-Hans" : {
@@ -9547,6 +10459,12 @@
             "value" : "Henüz alan yok"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Простору поки немає"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9623,6 +10541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planlanan seyahat yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорожей не заплановано"
           }
         },
         "zh-Hans" : {
@@ -9703,6 +10627,12 @@
             "value" : "Mevcut değil"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9779,6 +10709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planlanan yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не заплановано"
           }
         },
         "zh-Hans" : {
@@ -9859,6 +10795,12 @@
             "value" : "Veyrandi’yi açın"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте Veyrandi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9935,6 +10877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güncellemek için Veyrandi’yi açın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте Veyrandi, щоб оновити"
           }
         },
         "zh-Hans" : {
@@ -10015,6 +10963,12 @@
             "value" : "Kilidi açmak için açın"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте, щоб розблокувати"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10091,6 +11045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Görmek için açın"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте, щоб переглянути"
           }
         },
         "zh-Hans" : {
@@ -10171,6 +11131,12 @@
             "value" : "Veyrandi’de yeni bir kayıt açar."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває новий запис у Veyrandi."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10247,6 +11213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diğer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші"
           }
         },
         "zh-Hans" : {
@@ -10327,6 +11299,12 @@
             "value" : "Aşım: %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевитрата %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10403,6 +11381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %3$@ döneminde kalan %2$@, kalan süre %4$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, залишок %2$@ (%3$@), залишилося %4$@"
           }
         },
         "zh-Hans" : {
@@ -10483,6 +11467,12 @@
             "value" : "Dönem"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Період"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10559,6 +11549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planlanan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплановано"
           }
         },
         "zh-Hans" : {
@@ -10639,6 +11635,12 @@
             "value" : "Sonraki 14 günün planlanan ödemeleri."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплановані платежі на найближчі 14 днів."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10715,6 +11717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planın kapsadığı son gün: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплановано по %@"
           }
         },
         "zh-Hans" : {
@@ -10795,6 +11803,12 @@
             "value" : "%@ tarihli kurlar"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курси на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10871,6 +11885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay “%1$@” iadeleri harcamayı %2$@ aştı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця повернення коштів у категорії «%1$@» перевищили витрати на %2$@"
           }
         },
         "zh-Hans" : {
@@ -10951,6 +11971,12 @@
             "value" : "Bu ay “%1$@” kategorisinde iadeler harcamayı %2$@ aştı."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця повернення коштів у категорії «%1$@» перевищили витрати на %2$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11027,6 +12053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay iadeler harcamayı %@ aştı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця повернення коштів перевищили витрати на %@"
           }
         },
         "zh-Hans" : {
@@ -11107,6 +12139,12 @@
             "value" : "Bu ay iadeler harcamayı %@ aştı."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця повернення коштів перевищили витрати на %@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11183,6 +12221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ döneminde kalan %3$@, kalan süre %5$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: залишок %3$@ (%4$@), залишилося %5$@"
           }
         },
         "zh-Hans" : {
@@ -11263,6 +12307,12 @@
             "value" : "Alan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Простір"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11339,6 +12389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harcanan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрачено"
           }
         },
         "zh-Hans" : {
@@ -11419,6 +12475,12 @@
             "value" : "Planlanandan harcanan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрачено із запланованого"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11495,6 +12557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayın farkı, gelir ve giderle."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Різниця за місяць із надходженнями та витратами."
           }
         },
         "zh-Hans" : {
@@ -11575,6 +12643,12 @@
             "value" : "Hesaplarınızın toplamı."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальна сума на ваших рахунках."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11651,6 +12725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей місяць"
           }
         },
         "zh-Hans" : {
@@ -11731,6 +12811,12 @@
             "value" : "Bugün"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11807,6 +12893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seyahat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорож"
           }
         },
         "zh-Hans" : {
@@ -11887,6 +12979,12 @@
             "value" : "Seyahat bitti"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подорож завершено"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11963,6 +13061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, kalan, %2$@, %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, залишок, %2$@, %3$@"
           }
         },
         "zh-Hans" : {
@@ -12043,6 +13147,12 @@
             "value" : "Yaklaşan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Майбутні платежі"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12121,6 +13231,12 @@
             "value" : "Güncellendi: %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлено %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12194,6 +13310,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -12276,6 +13398,12 @@
             "value" : "Hafta sonu bütçesi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет вихідних"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12352,6 +13480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haftalık gider toplamları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати за тижнями"
           }
         },
         "zh-Hans" : {
@@ -12432,6 +13566,12 @@
             "value" : "Bu ay “%2$@” için %1$@ harcadınız"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати цього місяця в категорії «%2$@»: %1$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12508,6 +13648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay “%2$@” kategorisinde %1$@ harcadınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати цього місяця в категорії «%2$@»: %1$@."
           }
         },
         "zh-Hans" : {
@@ -12588,6 +13734,12 @@
             "value" : "Bu ay %@ harcadınız"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати цього місяця: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12664,6 +13816,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay %@ harcadınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати цього місяця: %@."
           }
         },
         "zh-Hans" : {
@@ -12744,6 +13902,12 @@
             "value" : "Bu ay “%@” için harcama yok"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця в категорії «%@» немає витрат"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12820,6 +13984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu ay “%@” kategorisinde harcamanız yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього місяця в категорії «%@» немає витрат."
           }
         },
         "zh-Hans" : {
@@ -12900,6 +14070,12 @@
             "value" : "yaklaşık %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "приблизно %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12978,6 +14154,12 @@
             "value" : "dengeli temponun %@ üzerinde"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "вище рівного темпу на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13054,6 +14236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tutarlar gizli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "суми сховано"
           }
         },
         "zh-Hans" : {
@@ -13254,6 +14442,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "на %lld рахунку"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "на %lld рахунках"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "на %lld рахунках"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "на %lld рахунку"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -13344,6 +14562,12 @@
             "value" : "gelir"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "надходження"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13420,6 +14644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "eksik toplam"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "неповний підсумок"
           }
         },
         "zh-Hans" : {
@@ -13500,6 +14730,12 @@
             "value" : "kilitli"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "заблоковано"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13576,6 +14812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "eksi %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "мінус %@"
           }
         },
         "zh-Hans" : {
@@ -13656,6 +14898,12 @@
             "value" : "kur yok"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "немає курсу"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13732,6 +14980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kullanılamıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "недоступно"
           }
         },
         "zh-Hans" : {
@@ -13812,6 +15066,12 @@
             "value" : "planlanan %@ içinden"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "з %@ за планом"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13888,6 +15148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "artı %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "плюс %@"
           }
         },
         "zh-Hans" : {
@@ -13968,6 +15234,12 @@
             "value" : "sonraki 14 gün"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "найближчі 14 днів"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14044,6 +15316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bugün"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "сьогодні"
           }
         },
         "zh-Hans" : {
@@ -14244,6 +15522,36 @@
             }
           }
         },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "тижневі підсумки записаних витрат і надходжень за %lld тиждень"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "тижневі підсумки записаних витрат і надходжень за %lld тижні"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "тижневі підсумки записаних витрат і надходжень за %lld тижнів"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "тижневі підсумки записаних витрат і надходжень за %lld тижня"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -14334,6 +15642,12 @@
             "value" : "%1$@: %3$@ tarihinde %2$@ ödenecek (hesap: %4$@)."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): строк оплати — %3$@, рахунок: %4$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14410,6 +15724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: son ödeme tarihi %3$@, tutar %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): строк оплати — %3$@."
           }
         },
         "zh-Hans" : {
@@ -14490,6 +15810,12 @@
             "value" : "%1$@: %2$@ tarihinde ödenecek (hesap: %3$@)."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: строк оплати — %2$@, рахунок: %3$@."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14566,6 +15892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: son ödeme tarihi %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: строк оплати — %2$@."
           }
         },
         "zh-Hans" : {
@@ -14646,6 +15978,12 @@
             "value" : "Önümüzdeki 14 günde “%@” adlı bir ödeme yok."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У найближчі 14 днів немає платежу з назвою «%@»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14722,6 +16060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ tarihinde ödenecek"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: строк оплати — %2$@"
           }
         },
         "zh-Hans" : {
@@ -14802,6 +16146,12 @@
             "value" : "%1$@: %3$@ tarihinde %2$@ ödenecek"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): строк оплати — %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14878,6 +16228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ömür süresi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час життя"
           }
         },
         "zh-Hans" : {
@@ -14958,6 +16314,12 @@
             "value" : "Gün sayacı ve bu ayın çalışma süresi."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кількість днів і робочий час цього місяця."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15034,6 +16396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan gün: ≈%@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося днів: ≈%@"
           }
         },
         "zh-Hans" : {
@@ -15114,6 +16482,12 @@
             "value" : "Bu ay harcanan: ömrünüzden %@, %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрачено цього місяця: %@ вашого життя, %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15190,6 +16564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, tarih: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, станом на %@"
           }
         },
         "zh-Hans" : {
@@ -15270,6 +16650,12 @@
             "value" : "Bu ay: %@"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За місяць: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15346,6 +16732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kalan gün"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "залишилося днів"
           }
         },
         "zh-Hans" : {
@@ -15426,6 +16818,12 @@
             "value" : "%@ itibarıyla"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Станом на %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15502,6 +16900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, вимкнено"
           }
         },
         "zh-Hans" : {
@@ -15582,6 +16986,12 @@
             "value" : "Veyrandi’de açın"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкніть у Veyrandi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15658,6 +17068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнено"
           }
         },
         "zh-Hans" : {
@@ -15738,6 +17154,12 @@
             "value" : "Veyrandi’de açın: Kişisel bilgiler, Ömür süresi tahmini."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкніть у Veyrandi: «Особисті факти», «Оцінка часу життя»."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15814,6 +17236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dk"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ хв"
           }
         },
         "zh-Hans" : {
@@ -15894,6 +17322,12 @@
             "value" : "%@ sa"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ год"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15972,6 +17406,12 @@
             "value" : "%@ g."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ дн."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16048,6 +17488,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalan gün: yaklaşık %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося днів: приблизно %@"
           }
         },
         "zh-Hans" : {

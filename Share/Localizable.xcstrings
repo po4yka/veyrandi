@@ -63,6 +63,12 @@
             "value" : "Paylaşılan öğelerin tümü okunamadı. Hiçbir şey kaydedilmedi."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося прочитати всі надіслані об’єкти. Нічого не збережено."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesaj kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти повідомлення."
           }
         },
         "zh-Hans" : {
@@ -215,6 +227,12 @@
             "value" : "Yeniden dene"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторити"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
           }
         },
         "zh-Hans" : {
@@ -368,6 +392,12 @@
             "value" : "Bitti"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiçbir şey kaydedilmedi. Tutar içeren bir metin paylaşın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не збережено. Поділіться текстом із сумою."
           }
         },
         "zh-Hans" : {
@@ -522,6 +558,12 @@
             "value" : "Paylaşılan metnin sonu okunamayacak kadar uzundu."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кінець надісланого тексту задовгий, щоб його прочитати."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -597,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İnceleme için Veyrandi’ye kaydedildi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережено на перевірку у Veyrandi."
           }
         },
         "zh-Hans" : {

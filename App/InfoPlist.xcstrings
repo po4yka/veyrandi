@@ -65,6 +65,12 @@
             "value" : "Veyrandi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -137,6 +143,12 @@
           }
         },
         "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -219,6 +231,12 @@
             "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під час введення чека робиться фото чека або рахунка. Фото читається на цьому пристрої. Ви можете зберегти його разом із записом. Налаштування синхронізації зчитує QR-код набору відновлення. Текст, прочитаний із чека, надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -294,6 +312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Korunan Veyrandi verilerinizin kilidini açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розблокуйте свої захищені дані Veyrandi."
           }
         },
         "zh-Hans" : {
@@ -373,6 +397,12 @@
             "value" : "Veyrandi, yeri ve haritadaki konumunu kayıtla birlikte saklar. Geçerli yerin adını bulmak için konumunuz Apple Haritalar’a gönderilir. Yerler haritası bulunduğunuz yeri gösterebilir."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi зберігає разом із записом місце та його позицію на карті. Apple Maps отримує ваше місцеперебування, щоб назвати поточне місце. Карта місць може показувати, де ви."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове введення слухає, поки ви записуєте. Аудіо залишається на цьому пристрої й не зберігається. Текст вашого мовлення надсилається постачальнику ШІ лише за хмарним маршрутом, який ви вибираєте."
           }
         },
         "zh-Hans" : {
@@ -527,6 +563,12 @@
             "value" : "Sesle giriş, konuşmanızı bu aygıtta metne dönüştürür."
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голосове введення перетворює ваше мовлення на текст на цьому пристрої."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -602,6 +644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi, bir masrafın uyanık geçen saatlerinize düşen payını hesaplamak için uyku verilerinizi okur. Bellekte yalnızca bir ortalama tutar; Sağlık verilerini saklamaz ve göndermez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi читає ваш сон, щоб обчислити частку вартості в годинах неспання. Він тримає в пам’яті лише середнє й не зберігає та не надсилає даних Здоров’я."
           }
         },
         "zh-Hans" : {

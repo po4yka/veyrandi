@@ -64,6 +64,12 @@
             "value" : "${applicationName} bütçede kalan"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} залишок бюджету"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} satın alma kontrolü"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} перевірити покупку"
           }
         },
         "zh-Hans" : {
@@ -218,6 +230,12 @@
             "value" : "${applicationName} öğe bul"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} знайти записи"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} yeni gider"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} нова витрата"
           }
         },
         "zh-Hans" : {
@@ -372,6 +396,12 @@
             "value" : "${applicationName} yeni gelir"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} нове надходження"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} yeni transfer"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} новий переказ"
           }
         },
         "zh-Hans" : {
@@ -526,6 +562,12 @@
             "value" : "${applicationName} alışveriş listesi"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} список покупок"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -601,6 +643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${category} harcaması"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} витрати в категорії ${category}"
           }
         },
         "zh-Hans" : {
@@ -680,6 +728,12 @@
             "value" : "${applicationName} abonelik sayısı"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} кількість передплат"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} uygulamasında kategori harcaması"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати за категорією в ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -834,6 +894,12 @@
             "value" : "${applicationName} ile satın almayı kontrol et"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити покупку в ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} uygulamasında finans öğesi bul"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайти фінансові записи в ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -988,6 +1060,12 @@
             "value" : "${applicationName} uygulamasında kaç aboneliğim var"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки в мене передплат у ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} uygulamasında bütçede ne kadar kaldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки залишилося бюджету в ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1142,6 +1226,12 @@
             "value" : "${applicationName} uygulamasında bu ay ${category} için ne kadar harcadım"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Які мої витрати цього місяця в категорії ${category} в ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1217,6 +1307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} uygulamasında alışveriş listesini aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити список покупок у ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1296,6 +1392,12 @@
             "value" : "${applicationName} ile transfer kaydet"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записати переказ у ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1371,6 +1473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ile gider kaydet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записати витрату в ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1450,6 +1558,12 @@
             "value" : "${applicationName} ile gelir kaydet"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записати надходження в ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +1639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} uygulamasında kalan bütçem ne"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Який залишок мого бюджету в ${applicationName}"
           }
         },
         "zh-Hans" : {
@@ -1604,6 +1724,12 @@
             "value" : "${applicationName} uygulamasında ${payment} ödemesi ne zaman"
           }
         },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли строк платежу ${payment} у ${applicationName}"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1679,6 +1805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${payment} ödemesi ne zaman"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} коли строк платежу ${payment}"
           }
         },
         "zh-Hans" : {
