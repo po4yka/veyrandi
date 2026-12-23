@@ -186384,6 +186384,12 @@
     "Deleted records stay here for 30 days." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى السجلات المحذوفة هنا لمدة 30 يومًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -186408,6 +186414,18 @@
             "value" : "Les opérations supprimées restent ici 30 jours."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिलीट किए गए रिकॉर्ड यहाँ 30 दिन रहते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan yang dihapus tetap di sini selama 30 hari."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -186426,6 +186444,18 @@
             "value" : "삭제한 기록은 30일 동안 여기에 남아요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderde transacties blijven hier 30 dagen staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięte transakcje pozostają tu przez 30 dni."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -186438,10 +186468,28 @@
             "value" : "Удалённые записи хранятся здесь 30 дней."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการที่ลบจะอยู่ที่นี่ 30 วัน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Silinen kayıtlar burada 30 gün kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалені записи зберігаються тут 30 днів."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bản ghi đã xóa được giữ ở đây trong 30 ngày."
           }
         },
         "zh-Hans" : {
