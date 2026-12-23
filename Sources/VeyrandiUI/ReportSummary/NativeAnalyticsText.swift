@@ -5,11 +5,15 @@
     import VeyrandiCore
 
     enum NativeAnalyticsText {
-        static func name(of scope: NativeAnalyticsScope, locale: Locale) -> String {
+        static func name(
+            of scope: NativeAnalyticsScope, month name: (NativeStoryMonth) -> String, locale: Locale
+        ) -> String {
             guard let first = NativeFinancialDay.display(scope.period.start) else { return "" }
             switch scope.range {
             case .week: return OverviewPresentation.period(scope.period, locale: locale)
-            case .month: return first.formatted(Date.FormatStyle(locale: locale).year().month(.abbreviated))
+            case .month:
+                let month = NativeStoryMonth(containing: scope.period.start)
+                return "\(name(month)) \(month.year)"
             case .year: return first.formatted(Date.FormatStyle(locale: locale).year())
             }
         }

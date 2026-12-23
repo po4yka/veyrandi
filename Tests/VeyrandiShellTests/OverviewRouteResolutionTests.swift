@@ -43,6 +43,14 @@ struct OverviewRouteResolutionTests {
         #expect(OverviewRouteResolution.category(other, in: snapshot) == expected)
     }
 
+    @Test("A month comparison row resolves to its category, and an unknown category does not")
+    func monthChangeRecords() async throws {
+        let month = try #require(try await SeededOverview.snapshot(month: 10).month)
+        let row = try #require(month.categories.first)
+        #expect(OverviewRouteResolution.monthChange(row.categoryID?.rawValue, in: month) == row)
+        #expect(OverviewRouteResolution.monthChange(UUID(), in: month) == nil)
+    }
+
     @Test("Income, expense and period records come from the report rows")
     func flowRecords() async throws {
         let snapshot = try await SeededOverview.snapshot()
@@ -80,19 +88,20 @@ struct OverviewRouteResolutionTests {
     @Test("A saved month end fills a day that records cannot calculate, with no change on it or across it")
     func capitalSnapshotAcrossASavedMonthEnd() async throws {
         let snapshot = try await SeededOverview.snapshot()
-        let savedDay = try FinancialDate(year: 2026, month: 7, day: 31)
-        let july = try #require(OverviewRouteResolution.capitalSnapshot(savedDay, in: snapshot))
-        #expect(july.point.isSaved)
-        #expect(july.point.assets == (try Money("11555.25", currency: .eur)))
-        #expect(july.point.liabilities == (try Money("1920", currency: .eur)))
-        #expect(july.point.netWorth == (try Money("9635.25", currency: .eur)))
-        #expect(july.change == nil)
-        #expect(!july.isCurrent)
+        let savedDay = try FinancialDate(year: 2026, month: 5, day: 31)
+        let may = try #require(OverviewRouteResolution.capitalSnapshot(savedDay, in: snapshot))
+        #expect(may.point.isSaved)
+        #expect(may.point.assets == (try Money("11085.25", currency: .eur)))
+        #expect(may.point.liabilities == (try Money("2220", currency: .eur)))
+        #expect(may.point.netWorth == (try Money("8865.25", currency: .eur)))
+        #expect(may.change == nil)
+        #expect(!may.isCurrent)
 
-        let monthEnd = try FinancialDate(year: 2026, month: 8, day: 31)
-        let august = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
-        #expect(!august.point.isSaved)
-        #expect(august.change == nil, "No change is derived across the saved 31 July month end.")
+        let monthEnd = try FinancialDate(year: 2026, month: 6, day: 30)
+        let june = try #require(OverviewRouteResolution.capitalSnapshot(monthEnd, in: snapshot))
+        #expect(!june.point.isSaved)
+        #expect(june.point.netWorth == (try Money("9445.25", currency: .eur)))
+        #expect(june.change == nil, "No change is derived across the saved 31 May month end.")
     }
 
     @Test("A day that is not a snapshot of the history resolves to nothing")
@@ -125,12 +134,12 @@ enum SeededOverview {
         return (seeded.read, dataset)
     }
 
-    static func snapshot() async throws -> NativeOverviewSnapshot {
+    static func snapshot(month: Int = 9) async throws -> NativeOverviewSnapshot {
         let (read, dataset) = try await seeded()
-        let period = try FinancialDateRange(
-            start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
+        let today = try FinancialDate(year: 2026, month: month, day: dataset.referenceDate.day)
         let query = try NativeOverviewQuery(
-            period: period, today: dataset.referenceDate, firstWeekday: 2, reportingCurrency: dataset.reportingCurrency,
+            period: NativeStoryMonth(containing: today).period, today: today, firstWeekday: 2,
+            reportingCurrency: dataset.reportingCurrency,
             rates: dataset.manualRates().map(\.basis), valuationInstant: dataset.referenceInstant, timeZone: .gmt)
         return try NativeOverviewProjection.calculate(read: read, query: query)
     }

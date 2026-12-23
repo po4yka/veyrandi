@@ -38,6 +38,7 @@ public enum OverviewRoute: Hashable, Codable, Sendable {
     case positions(liabilities: Bool)
     case unavailableValues
     case monthChange
+    case monthChangeRecords(categoryID: UUID?)
     case trips
     case trip(tripID: UUID)
     case workInsight

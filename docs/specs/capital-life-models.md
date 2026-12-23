@@ -1817,6 +1817,54 @@ A trip SHALL plan its budget by category, once for each category, in the trip bu
 - **WHEN** Eating out is planned at 100 and the linked records spend 25 in Eating out and 40 in Shopping
 - **THEN** Eating out shows 25 spent and 75 remaining, and other categories show 40
 
+### Requirement: Amount available today of an active trip
+A trip SHALL give an amount available today only when it is open, has a budget above zero, today is one of its dates, and each linked record has a value in the budget currency. The amount for today SHALL be the budget less the records before today, divided by the days from today to the last day, with today included. The amount available today SHALL be this amount less the records of today, not less than zero and not more than the amount that is left. The amount for each later day SHALL be the amount left less the amount available today, divided by the days after today. The calculation SHALL stay exact and round each shown amount once, half-even, at the minor units of the currency. A refund of today SHALL add to the amount available today.
+
+Owner decision (2026-12-23): today keeps the amount that it had at the start of the day, a day over its amount lowers all later days equally, and a refund of today adds to today.
+
+The trip page and the trip card SHALL show the amount available today as the first amount. Planned, spent and left SHALL follow it. With no amount available today, the page and the card SHALL keep the summary of the plan. Hidden amounts SHALL hide all of these amounts.
+
+#### Scenario: A day inside its amount
+- **WHEN** a trip of three days has a budget of 300 and 40 is spent on its first day
+- **THEN** 60 is available today and each later day has 100
+
+#### Scenario: A day over its amount
+- **WHEN** 160 is spent on the first day of the same trip
+- **THEN** 0 is available today, today is over by 60, and each later day has 70
+
+#### Scenario: Repeating division
+- **WHEN** a trip of three days has a budget of 100 and no records
+- **THEN** 33.33 is available today and each later day has 33.33
+
+#### Scenario: No amount for today
+- **WHEN** the trip has not started, has ended, is closed, has a budget of zero, or has a linked record with no rate
+- **THEN** the trip gives no amount available today and does not show zero in its place
+
+### Requirement: Large expense of today in an active trip
+The trip page SHALL offer a comparison for each expense of today that is above the amount for today, while the two choices give different amounts and an amount is left for the later days. The amount for today of this test SHALL not include the expenses that already count evenly. A refund of today SHALL first lower the expense that it names, when that expense is also of today. "Today only" is the amount available today with no stored choice: the expense uses the amount for today, and each later day gets an equal part of the amount left. "Evenly over the days left" SHALL take the expense from the budget before the division, so today and each later day carry an equal part of it. The comparison SHALL show, as text, the amount available today and the amount for each later day before the expense and after it, for the two choices. It SHALL NOT change the budget, the records, or the purchase checks.
+
+The trip SHALL store only the identifiers of the linked records that count evenly. A choice SHALL have an effect only on the financial date of its record, and only while the even expenses fit in the budget left at the start of the day. The trip SHALL drop the identifier of a record that is no longer linked. The person can change the choice on the same day.
+
+Owner decision (2026-12-23): an expense is large when it is above the amount for today, "Today only" is the start value, today carries a part of an even expense, and the entry form does not ask for the choice.
+
+#### Scenario: Compare the two choices
+- **WHEN** a trip of three days has a budget of 300 and an expense of 160 on its first day
+- **THEN** before the expense today has 100 and each later day has 100
+- **AND** "Today only" gives 0 today and 70 for each later day
+- **AND** "Evenly over the days left" gives 46.67 today and 46.67 for each later day
+
+#### Scenario: Other records after an even choice
+- **WHEN** the expense of 160 counts evenly and 10 more is spent on the same day
+- **THEN** 36.67 is available today and each later day keeps 46.67
+
+#### Scenario: Refund of an even expense
+- **WHEN** the expense of 160 counts evenly and 40 of it is refunded on the same day
+- **THEN** 60 is available today and each later day has 60
+
+#### Scenario: No choice to make
+- **WHEN** today is the last day, or the expense is above all that is left of the budget
+- **THEN** the page offers no comparison
+
 ### Requirement: Recover due Capital month ends
 After its first automatic snapshot, Capital SHALL save all completed missing month ends independently of the chart window.
 

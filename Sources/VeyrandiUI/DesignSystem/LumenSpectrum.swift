@@ -63,6 +63,7 @@
     struct LumenSpectrum<Key: Hashable>: View {
         let parts: [LumenSpectrumPart<Key>]
         let state: LumenSpectrumState
+        var zoom: Namespace.ID?
         let open: (Key) -> Void
         @State private var width = 350.0
         @State private var pressed: Key?
@@ -223,6 +224,7 @@
             .accessibilityLabel(Text(verbatim: part.name))
             .accessibilityValue(Text(verbatim: part.spoken))
             .accessibilityIdentifier("lumen.spectrum.group.\(index)")
+            .nativeCategoryZoomSource(part.key, in: zoom)
         }
 
         private var list: some View {

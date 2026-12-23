@@ -78,7 +78,7 @@ extension NativeOverviewSampleLedger {
     func historySnapshots() throws -> [CapitalSnapshot] {
         let rows: [(month: Int, assets: String, liabilities: String)] = [
             (3, "9470", "2520"), (4, "10725.25", "2370"), (5, "11085.25", "2220"),
-            (6, "11365.25", "2070"), (7, "11555.25", "1920"), (8, "11778.47", "1920"),
+            (6, "11365.25", "1920"), (7, "11555.25", "1920"), (8, "11778.47", "1920"),
         ]
         return try rows.enumerated().map { index, row in
             let assets = try Money(row.assets, currency: .eur)

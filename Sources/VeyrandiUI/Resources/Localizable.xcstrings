@@ -2732,23 +2732,6 @@
         }
       }
     },
-    "Spent on the same days of each month, by financial date." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spent on the same days of each month, by financial date."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потрачено за одни и те же дни каждого месяца, по финансовой дате."
-          }
-        }
-      }
-    },
     "Spent the same as in %@." : {
       "comment" : "Overview month comparison. The value is a date range of the previous month.",
       "extractionState" : "manual",
@@ -4536,6 +4519,24 @@
         }
       }
     },
+    "Then %@ a day until %@" : {
+      "comment" : "Trip page and card. The amount for each day after today, then the last day of the trip, for example 9 October.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then %1$@ a day until %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше по %1$@ в день до %2$@"
+          }
+        }
+      }
+    },
     "Theme" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4549,6 +4550,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тема"
+          }
+        }
+      }
+    },
+    "Was %@, now %@" : {
+      "comment" : "VoiceOver: spending of a category in the previous and the selected period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was %@, now %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %@, стало %@"
           }
         }
       }
@@ -6908,6 +6927,24 @@
         }
       }
     },
+    "Over today by %@" : {
+      "comment" : "Trip page and card. The amount spent today above the amount for today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over today by %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход за сегодня: %@"
+          }
+        }
+      }
+    },
     "Over-refund" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8131,6 +8168,24 @@
         }
       }
     },
+    "%@ left until %@" : {
+      "comment" : "Line under the amount of an expense in the entry form: the amount that stays in the budget after this record, and the last day of the budget period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останется %@ до %@"
+          }
+        }
+      }
+    },
     "%@ left in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8319,6 +8374,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ с %2$@"
+          }
+        }
+      }
+    },
+    "%@ over the budget" : {
+      "comment" : "Line under the amount of an expense in the entry form: the overspend of the budget after this record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over the budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход бюджета: %@"
           }
         }
       }
@@ -9484,6 +9557,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ещё %lld"
+          }
+        }
+      }
+    },
+    "%lld more categories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more category"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more categories"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категории"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категорий"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категория"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категории"
+                }
+              }
+            }
           }
         }
       }
@@ -16854,6 +16980,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доступное количество"
+          }
+        }
+      }
+    },
+    "Available today" : {
+      "comment" : "Trip page and card. The main amount: the money of the budget that the person can still spend today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно сегодня"
           }
         }
       }
@@ -26370,6 +26514,24 @@
         }
       }
     },
+    "Each later day" : {
+      "comment" : "Trip page, large expense. The amount for each day after today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each later day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый следующий день"
+          }
+        }
+      }
+    },
     "Earlier dated terms remain in history." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -28194,6 +28356,24 @@
         }
       }
     },
+    "Evenly over the days left" : {
+      "comment" : "Trip page, large expense. A choice: today and each later day carry an equal part of the expense.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evenly over the days left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поровну на оставшиеся дни"
+          }
+        }
+      }
+    },
     "Even pace" : {
       "comment" : "The x axis is the date. The y axis is the amount.",
       "isCommentAutoGenerated" : true,
@@ -29882,6 +30062,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Актуальность, дней"
+          }
+        }
+      }
+    },
+    "From %@ to %@" : {
+      "comment" : "VoiceOver value of an amount before and after a choice, on the large expense sheet of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %1$@, станет %2$@"
           }
         }
       }
@@ -33675,6 +33873,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Языковой курс"
+          }
+        }
+      }
+    },
+    "Large expense today" : {
+      "comment" : "Trip page. The action and the sheet for an expense above the amount for today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large expense today"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крупный расход сегодня"
           }
         }
       }
@@ -47939,23 +48155,6 @@
         }
       }
     },
-    "Recorded expense" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recorded expense"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Записанные расходы"
-          }
-        }
-      }
-    },
     "Recorded expenses between these dates, through today." : {
       "comment" : "Life tools: Weekend budget footer.",
       "extractionState" : "manual",
@@ -58053,6 +58252,24 @@
         }
       }
     },
+    "The budget stays the same. Only the amounts for today and the later days change." : {
+      "comment" : "Footer of the large expense sheet of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The budget stays the same. Only the amounts for today and the later days change."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет не меняется. Меняются только суммы на сегодня и на следующие дни."
+          }
+        }
+      }
+    },
     "The busiest week was days %lld to %lld, with %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -63446,6 +63663,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завтра"
+          }
+        }
+      }
+    },
+    "Today only" : {
+      "comment" : "Trip page, large expense. A choice: the expense uses the amount for today.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today only"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только сегодня"
           }
         }
       }

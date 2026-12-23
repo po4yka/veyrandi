@@ -18,16 +18,12 @@
         func applyOpeningDefault() async {
             guard !appliedOpeningDefault else { return }
             appliedOpeningDefault = true
-            defer { opening = false }
+            defer { finishOpening() }
             let loaded = await entry?.loadDefaults() == true
             if loaded, let date = today {
                 await entry?.start(
                     date: date, locale: locale, mode: .amountFirst, followsDateMode: shell.addDate == nil)
-                if entry?.draft != nil, entry?.saved == false {
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { openForm() }
-                }
+                if entry?.draft != nil, entry?.saved == false { openForm() }
             }
         }
 
@@ -92,7 +88,7 @@
         }
 
         func resumeParkedReview() {
-            form = false
+            form = false; formIsRoot = false
             capture = parkedCapture
             parkedCapture = nil
         }
@@ -132,7 +128,8 @@
         }
         func finishClose() async {
             if returnsToChooser {
-                form = false; returningToChooser = false; await entry?.loadDrafts()
+                form = false; formIsRoot = false; returningToChooser = false
+                await entry?.loadDrafts()
             } else {
                 close()
             }
@@ -148,7 +145,7 @@
             if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil,
                 draft?.planPayment == nil
             {
-                let travel = NativeTripTravel.unit(tripID, trips: overview?.value?.trips, book: ledger.book)
+                let travel = travel
                 entry?.updateInput { input in
                     input.overviewTripID = tripID
                     if let travel, input.kind != .income { input.source = travel }

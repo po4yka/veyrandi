@@ -31,7 +31,7 @@ public extension NativeOverviewState {
                 categoryPlan: plan)
             return try NativeOverviewTrip(
                 id: trip.id, definition: trip.definition, linkedEventIDs: Set(mapped.values), isClosed: trip.isClosed,
-                extras: extras)
+                extras: extras, evenExpenseIDs: Set(trip.evenExpenseIDs.compactMap { mapped[$0] }))
         }
         var work = workInsight
         if let current = workInsight, case .record(let id) = current.cost {
@@ -63,7 +63,8 @@ extension NativeOverviewState {
                 id: trip.id, definition: trip.definition, linkedEventIDs: links, isClosed: trip.isClosed,
                 extras: .init(
                     travelCurrency: extras.travelCurrency, sharing: sharing,
-                    categoryPlan: extras.categoryPlan.filter { categories.contains($0.category) }))
+                    categoryPlan: extras.categoryPlan.filter { categories.contains($0.category) }),
+                evenExpenseIDs: trip.evenExpenseIDs.intersection(links))
         }
         return try .init(
             scope: .init(ownerID: owner, spaceID: book.spaceID), blocks: blocks,

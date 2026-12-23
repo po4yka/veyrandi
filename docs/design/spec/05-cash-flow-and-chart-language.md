@@ -116,6 +116,11 @@ of the day, Show operations, and Clear selection. List rows make the same select
   share in the on-identity color when the segment is at least 90 pt wide and the
   text fits. Otherwise the rows name the segment. The strip stays hidden from
   VoiceOver; the rows are its equivalent.
+- **Owner decision (2026-12-22):** the rows of a change by category have a bar with
+  a sign. All bars share one scale and one zero line, which is a thin tick. An
+  increase goes to the trailing side and a decrease goes to the leading side of a
+  neutral track. The bar has the category color, and the signed amount states the
+  direction in text. It has no status color and no entrance motion.
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   even-pace share of the limit (the even-pace rule below).
 - A trend line of one measure, such as net worth or a balance, draws the earlier
@@ -304,8 +309,13 @@ records and indicate missing or stale valuation/rate inputs.
   week controls. Selecting a day scrolls the list. Scrolling leaves the selection
   unchanged. Use two letters for weekday headings. Keep the locale and
   week start of the book. A past day with no item has no tile fill and no action. Its number
-  keeps the secondary ink. In the agenda, show a day total only for multiple payments. Keep
-  the total in the month grid list.
+  keeps the secondary ink. Show a day total only for multiple payments, also in the
+  month grid list.
+- **Owner decision (2026-12-23):** the payments below the week, on the
+  Upcoming page, and in the Planned month are one card. The day number and the
+  short weekday are at the leading edge, and the payments of the day are beside them.
+  A day with no payment takes no space. This replaces the card per day, and the date
+  below the amount on the Upcoming page. The collapse of the decision below stays.
 - **Owner decision (2026-12-17):** Upcoming in Planning keeps the collapse in
   [the timetable reference](https://appllama.io/r/e9ta8z) and uses the app's
   design system. The native bar keeps Back, the title, and the book control.
@@ -392,7 +402,8 @@ records and indicate missing or stale valuation/rate inputs.
   The part between the zero line and the net worth is lit in the mood colors, and
   the net worth line is the edge of that light. The mark has no amount axis; the
   readout of a selection gives the date, the net worth, the assets, and the
-  liabilities. A Snapshots list is the list equivalent. An incomplete snapshot
+  liabilities. A Snapshots list is the list equivalent. On Capital the root shows its
+  three newest rows, and "Show all" and "Show as list" open the full list. An incomplete snapshot
   breaks the line and the light. The line follows the trend-line rule above. With
   hidden amounts the mark shows tracks of one height with no line. The Capital
   lead has no balance bar: the rays of the newest snapshot state the two parts.

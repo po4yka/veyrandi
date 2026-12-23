@@ -35,6 +35,7 @@ enum ShellRouteFixtures {
             (.debt(root: .capital, spaceID: space, debtID: entity), .capital),
             (.debt(root: .overview, spaceID: space, debtID: entity), .overview),
             (.investment(root: .capital, spaceID: space, positionID: entity), .capital),
+            (.capitalSnapshots(spaceID: space), .capital),
             (.lifeTools(root: .planning, spaceID: space), .planning),
             (.lifeTools(root: .capital, spaceID: space), .capital),
             (.shoppingList(root: .planning, spaceID: space, listID: entity), .planning),
@@ -55,6 +56,7 @@ enum ShellRouteFixtures {
             .categoryRecords(.init(categoryID: nil, isOther: true, scope: .week)),
             .categories(.month), .categories(.week), .upcoming, .capitalHistory, .capitalSnapshot(day),
             .positions(liabilities: false), .positions(liabilities: true), .unavailableValues, .monthChange, .trips,
+            .monthChangeRecords(categoryID: entity), .monthChangeRecords(categoryID: nil),
             .trip(tripID: entity), .workInsight, .emptyOwner(.goals),
         ]
     }

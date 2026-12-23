@@ -22,6 +22,26 @@
             return localizer.sentence(localizer("\(phrase(figure, locale: locale, spoken: isSpoken)) left"))
         }
 
+        static func left(
+            _ figure: NativeBudgetFigure, until end: FinancialDate, locale: Locale, spoken isSpoken: Bool = false
+        ) -> String {
+            guard let date = NativeFinancialDay.display(end) else {
+                return left(figure, locale: locale, spoken: isSpoken)
+            }
+            let localizer = Localizer(locale: locale)
+            let day = date.formatted(.dateTime.month(isSpoken ? .wide : .abbreviated).day().locale(locale))
+            return localizer.sentence(
+                localizer("\(phrase(figure, locale: locale, spoken: isSpoken)) left until \(day)"))
+        }
+
+        static func overBudget(
+            _ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false
+        ) -> String {
+            let localizer = Localizer(locale: locale)
+            return localizer.sentence(
+                localizer("\(phrase(figure, locale: locale, spoken: isSpoken)) over the budget"))
+        }
+
         static func over(_ figure: NativeBudgetFigure, locale: Locale, spoken isSpoken: Bool = false) -> String {
             Localizer(locale: locale)("Over \(phrase(figure, locale: locale, spoken: isSpoken))")
         }

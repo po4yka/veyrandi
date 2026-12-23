@@ -40,10 +40,15 @@
                     let approximate = projection?.isEstimated == true || spent.quantization.wasRounded
                     let time = figures.trip(trip, projection, today: today, estimated: approximate)
                     let share = share(spent.money, time: time, scale: 6)
+                    if let day = projection?.day {
+                        NativeTripDayLead(
+                            day: day, today: today, ends: trip.definition.dates.end, estimated: approximate)
+                    }
                     spentReadout(
                         spent, approximate: approximate,
-                        share: self.share(spent.money, time: time, scale: 2), over: share.map { $0 > 1 } ?? false,
-                        time: time)
+                        share: self.share(spent.money, time: time, scale: 2)
+                            .map { ($0, over: share.map { $0 > 1 } ?? false) },
+                        time: time, leads: projection?.day == nil)
                     if let share {
                         LumenTripTrack(fraction: Self.fraction(share), today: progress, over: share > 1)
                     }
@@ -72,8 +77,8 @@
         }
 
         private func spentReadout(
-            _ spent: QuantizedMoney, approximate: Bool, share: Decimal?, over: Bool,
-            time: (limit: FigureTime, spent: FigureTime, left: FigureTime)?
+            _ spent: QuantizedMoney, approximate: Bool, share: (value: Decimal, over: Bool)?,
+            time: (limit: FigureTime, spent: FigureTime, left: FigureTime)?, leads: Bool
         ) -> some View {
             let localizer = Localizer(locale: locale)
             let spentTime = time?.spent.text
@@ -85,9 +90,11 @@
                 plannedTime?.spoken
                 ?? OverviewPresentation.spoken(trip.definition.budget, estimated: false, locale: locale)
             return VStack(alignment: .leading, spacing: 2) {
-                if textSize.isAccessibilitySize {
+                if textSize.isAccessibilitySize || !leads {
                     let shown = spentTime?.shown ?? (approximate ? "≈\u{00A0}" : "") + localizer.money(spent.money)
                     Text.shell("\(shown) spent of \(planned) planned")
+                        .font(leads ? nil : Font.allo(.subheadline))
+                        .foregroundStyle(!leads && share?.over == true ? Lumen.overspend : Color.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -100,10 +107,10 @@
                                 money: spent.money, estimated: approximate, ink: .primary, minorInk: Lumen.secondaryInk)
                         }
                         Spacer(minLength: 0)
-                        if let share, share >= 0 {
-                            Text(verbatim: percent(share, approximate: approximate))
+                        if let share, share.value >= 0 {
+                            Text(verbatim: percent(share.value, approximate: approximate))
                                 .font(Lumen.figureFont(17, weight: .medium, relativeTo: .body))
-                                .foregroundStyle(over ? Lumen.overspend : Lumen.secondaryInk)
+                                .foregroundStyle(share.over ? Lumen.overspend : Lumen.secondaryInk)
                                 .lineLimit(1).fixedSize()
                         }
                     }

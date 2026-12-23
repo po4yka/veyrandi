@@ -14,7 +14,7 @@ final class NativeNetWorthOneHistoryTests: XCTestCase {
         list.tap()
         let saved = app.descendants(matching: .any).matching(identifier: "native.capital.snapshot.monthEnd")
         let reached = pollUntil { saved.firstMatch.exists && saved.firstMatch.isHittable }
-        XCTAssertEqual(reached, .completed, "Show as list brings the first snapshot onto the screen.")
+        XCTAssertEqual(reached, .completed, "Show as list opens the list of all snapshots.")
         let top = saved.firstMatch.label
         XCTAssertTrue(top.contains("9,858.47"), "The newest snapshot is at the top of the list. Label: \(top)")
         XCTAssertTrue(shellTabButton(.capital, in: app).isSelected, "Show as list keeps the Capital tab.")
@@ -38,7 +38,7 @@ final class NativeNetWorthOneHistoryTests: XCTestCase {
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         let identifiers = rows.allElementsBoundByIndex.map(\.identifier)
         XCTAssertEqual(identifiers, identifiers.sorted(by: >), "The Net worth list shows the newest snapshot first.")
-        for (date, amount) in zip(monthEnds, ["6,950.00", "8,355.25", "8,865.25", "9,295.25", "9,635.25"]) {
+        for (date, amount) in zip(monthEnds, ["6,950.00", "8,355.25", "8,865.25", "9,445.25", "9,635.25"]) {
             let row = app.buttons["native.chart.netWorthHistory.list.row." + date]
             reveal(row, in: app)
             XCTAssertTrue(row.label.contains(amount), "\(date) on Net worth: \(row.label)")

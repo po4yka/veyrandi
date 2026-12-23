@@ -6,6 +6,17 @@ import VeyrandiCore
 
 @MainActor
 struct NativeAnalyticsSessionTests {
+    #if os(iOS)
+        @Test(arguments: [("en_US", "September 2026"), ("ru_RU", "Сентябрь 2026")])
+        func theMonthRangeUsesTheMonthNamesOfTheOtherRoots(identifier: String, expected: String) throws {
+            let locale = Locale(identifier: identifier)
+            let day = try FinancialDate(year: 2026, month: 9, day: 22)
+            let scope = try NativeAnalyticsScope(range: .month, containing: day, firstWeekday: 1)
+            #expect(
+                NativeAnalyticsText.name(of: scope, month: RootMonthRow.names(in: locale), locale: locale) == expected)
+        }
+    #endif
+
     @Test func aPeriodChangeKeepsOnlyTheDisabledLeadUntilTheLatestReportArrives() async throws {
         let space = SpaceID()
         let read = try await EntryTestRepository(LedgerBook(spaceID: space)).read(spaceID: space)

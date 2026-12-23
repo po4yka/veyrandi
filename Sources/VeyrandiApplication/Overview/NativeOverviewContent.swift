@@ -22,23 +22,28 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
     public let linkedEventIDs: Set<UUID>
     public let isClosed: Bool
     public let extras: NativeTripExtras
+    public let evenExpenseIDs: Set<UUID>
 
     public init(
         id: UUID = UUID(), definition: NativeOverviewTripDefinition, linkedEventIDs: Set<UUID> = [],
-        isClosed: Bool = false, extras: NativeTripExtras = .none
+        isClosed: Bool = false, extras: NativeTripExtras = .none, evenExpenseIDs: Set<UUID> = []
     ) throws {
         guard linkedEventIDs.count <= 10000 else { throw DomainValidationError.outOfRange("overview links") }
+        guard evenExpenseIDs.isSubset(of: linkedEventIDs) else {
+            throw DomainValidationError.missingReference("trip even expense")
+        }
         let planned = extras.categoryPlan
         guard Set(planned.map(\.category)).count == planned.count, planned.count <= 100 else {
             throw DomainValidationError.invalidValue("trip category plan")
         }
         for row in planned { try row.planned.require(currency: definition.budget.currency) }
         self.id = id; self.definition = definition; self.linkedEventIDs = linkedEventIDs; self.isClosed = isClosed
-        self.extras = extras
+        self.extras = extras; self.evenExpenseIDs = evenExpenseIDs
     }
 
     public func with(
-        linkedEventIDs links: Set<UUID>? = nil, isClosed closed: Bool? = nil, extras newExtras: NativeTripExtras? = nil
+        linkedEventIDs links: Set<UUID>? = nil, isClosed closed: Bool? = nil, extras newExtras: NativeTripExtras? = nil,
+        evenExpenseIDs even: Set<UUID>? = nil
     ) throws -> Self {
         let links = links ?? linkedEventIDs
         let base = newExtras ?? extras
@@ -47,7 +52,8 @@ public struct NativeOverviewTrip: Identifiable, Hashable, Sendable {
             settlements: base.sharing.settlements)
         return try .init(
             id: id, definition: definition, linkedEventIDs: links, isClosed: closed ?? isClosed,
-            extras: .init(travelCurrency: base.travelCurrency, sharing: sharing, categoryPlan: base.categoryPlan))
+            extras: .init(travelCurrency: base.travelCurrency, sharing: sharing, categoryPlan: base.categoryPlan),
+            evenExpenseIDs: (even ?? evenExpenseIDs).intersection(links))
     }
 
     public func requireValidLinks(in read: FinancialEngineRead, scope: NativeOverviewScope) throws {

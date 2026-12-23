@@ -228,7 +228,8 @@
                     definition: .init(
                         name: name, dates: .init(start: first, end: last),
                         budget: amount),
-                    linkedEventIDs: links, isClosed: saved?.isClosed ?? false
+                    linkedEventIDs: links, isClosed: saved?.isClosed ?? false,
+                    evenExpenseIDs: (saved?.evenExpenseIDs ?? []).intersection(links)
                 ).with(extras: Self.extras(saved?.extras, currency: currency))
                 if await content.saveTrip(trip, read: read, expectedRevision: editRevision) {
                     dismiss()

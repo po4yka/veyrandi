@@ -29,6 +29,36 @@ struct NativeOverviewMonthChangeTests {
         #expect(month.categories.map(\.name) == ["Category 1", "Category 0"])
         #expect(month.categories.first?.change.value == ExactRational(try ExactDecimal("30")))
         #expect(month.categories.last?.change.value == ExactRational(try ExactDecimal("-20")))
+        #expect(month.categories.map(\.color) == [.housing, .housing])
+        #expect(month.rest == nil)
+        let stopped = try #require(month.categories.last)
+        let old = read.ledger.events.filter { $0.dates.financialDate < month.period.start }.map(\.id)
+        #expect(stopped.currentRecords.isEmpty)
+        #expect(stopped.previousRecords == old)
+        #expect(month.categories.first?.previousRecords.isEmpty == true)
+        #expect(month.categories.first?.currentRecords.count == 1)
+    }
+
+    @Test func smallChangesFoldIntoOneExactRest() throws {
+        let fixture = try OverviewProjectionFixture()
+        let amounts = ["5"] + (1..<9).map { "\($0 * 10).01" }
+        let read = try fixture.read(expenses: amounts, firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let month = try #require(try snapshot(fixture, read: read).month)
+        let rest = try #require(month.rest)
+        #expect(rest.count == 4)
+        #expect(month.leading.count == 5)
+        let shown = try month.leading.reduce(rest.change) { try $0.adding($1.change) }
+        #expect(shown == month.change)
+        #expect(try rest.current.subtracting(rest.previous) == rest.change)
+    }
+
+    @Test func sixChangedCategoriesStayUnfolded() throws {
+        let fixture = try OverviewProjectionFixture()
+        let read = try fixture.read(
+            expenses: ["5", "10", "20", "30", "40", "50"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let month = try #require(try snapshot(fixture, read: read).month)
+        #expect(month.rest == nil)
+        #expect(month.leading.count == 6)
     }
 
     @Test func spendingAfterTheSameDayOfThePreviousMonthIsNotCompared() throws {

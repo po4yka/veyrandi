@@ -11,6 +11,8 @@ paths:
   - Sources/VeyrandiApplication/Planning/NativeBudgetPreparation.swift
   - Sources/VeyrandiApplication/Planning/NativeBudgetBarShares.swift
   - Sources/VeyrandiApplication/Planning/NativeCashBudgetStanding.swift
+  - Sources/VeyrandiApplication/Entry/NativeEntryBudgetProjection.swift
+  - Sources/VeyrandiUI/Entry/NativeEntryBudgetLine.swift
 ---
 # native-budgets Specification
 
@@ -90,3 +92,21 @@ The cash budget page SHALL show, for each other currency in the accounts that fu
 - **WHEN** an EUR budget is funded by accounts that hold 500 EUR, 1000 USD at a rate of 0.92, 40, 60 and 0 GEL with no rate, and 0 RUB with no rate
 - **THEN** the page shows 1000 USD counted as ≈ 920 EUR with the rate 1 USD = 0.92 EUR, one row of 100 GEL not counted, and no RUB row
 - Test: `NativeCashBudgetStandingTests.moneyInOtherCurrenciesShowsItsValueAndRateOrThatItIsNotCounted`
+
+### Requirement: The entry form shows what is left after the expense
+Below the amount of an expense, the entry form SHALL show one line with the amount that is left in the budget after this record and the last day of the budget period, or the overspend in words. The budget engine SHALL calculate the value from the book with this record applied. An edit SHALL replace the saved amount and SHALL NOT count it two times. For a record on a later day of the period, the calculation SHALL include the saved records through that day. For a period that did not start, a balance that the period carries and that can still change SHALL make the value not complete. If more than one budget counts the record, the line SHALL use the first active budget with a spending limit in the order of the book. The line SHALL NOT show when no budget counts the record, when the value is not complete, for a period that ended, for a record that is not an expense, or when amounts are hidden. The value SHALL change with no digit animation.
+
+#### Scenario: An expense inside the limit
+- **WHEN** 30.00 of a budget of 100.00 is spent and the person types 12.50
+- **THEN** the line shows that 57.50 is left until the last day of the period
+- Test: `NativeEntryBudgetProjectionTests`
+
+#### Scenario: An expense above the limit
+- **WHEN** the budget is 80.00 and the person types 120
+- **THEN** the line shows that the budget is over by 40.00
+- Test: `NativeEntryTests.testExpenseShowsWhatIsLeftInTheBudgetWhileTyping`
+
+#### Scenario: A rate is missing
+- **WHEN** the record is in another currency and no rate gives its value in the budget currency
+- **THEN** the form shows no line
+- Test: `NativeEntryBudgetProjectionTests`

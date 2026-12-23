@@ -40,12 +40,17 @@
         @State var returningToChooser = false
         @State var appliedOpeningDefault = false
         @State var opening = true
+        @State var formIsRoot = true
         @State var contextLinkFailed = false
         @State var explained: NativeCaptureExplainedMethod?
 
         var body: some View {
             NavigationStack {
-                if let entry {
+                if formIsRoot, form, let entry {
+                    entryPage(entry)
+                } else if formIsRoot, opening {
+                    openingPage
+                } else if let entry {
                     chooser(entry)
                         .onChange(of: capture == nil) { _, closed in if closed { Task { await entry.loadDrafts() } } }
                         .navigationDestination(isPresented: formPresentation(entry)) {
@@ -67,8 +72,6 @@
                         ) {
                             captureFlow(entry)
                         }
-                } else {
-                    ProgressView()
                 }
             }
             .onChange(of: presentationOptions, initial: true) { _, options in
@@ -104,16 +107,18 @@
                         parkedCapture = nil; close()
                     })
             )
+            .onAppear(perform: openAtOnce)
             .onDisappear { overview?.clearPendingEntry() }
             .onChange(of: shell.reviewDraftID) { Task { _ = await openReviewDraft() } }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger, attachments: attachmentStore) }
+                if form { await finishOpeningAtOnce(); return }
                 await entry?.loadDrafts()
-                if await openReviewDraft() { opening = false; return }
+                if await openReviewDraft() { finishOpening(); return }
                 if let initial, entry?.draft == nil {
                     await initial.begin(in: entry, today: today, locale: locale)
                     if entry?.draft != nil { openForm() }
-                    opening = false
+                    finishOpening()
                 } else {
                     await applyOpeningDefault()
                 }
@@ -184,7 +189,6 @@
                     .accessibilityIdentifier("native.entry.defaultAccount")
                 }
             }
-            .opacity(opening ? 0 : 1)
             .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
@@ -204,7 +208,7 @@
     extension AddSheet {
         private func formPresentation(_ entry: NativeEntrySession) -> Binding<Bool> {
             Binding(
-                get: { form },
+                get: { form && !formIsRoot },
                 set: { presented in
                     guard !presented, form, !entry.busy else { return }
                     if entry.saved {

@@ -68,7 +68,17 @@
             case .monthChange:
                 calculated { snapshot in
                     if let month = snapshot.month {
-                        NativeOverviewMonthChangePage(snapshot: snapshot, month: month)
+                        NativeOverviewMonthChangePage(month: month)
+                    } else {
+                        NativeOverviewRouteUnavailable()
+                    }
+                }
+            case let .monthChangeRecords(categoryID):
+                calculated { snapshot in
+                    if let month = snapshot.month,
+                        let category = OverviewRouteResolution.monthChange(categoryID, in: month)
+                    {
+                        NativeOverviewMonthChangeRecords(month: month, category: category)
                     } else {
                         NativeOverviewRouteUnavailable()
                     }

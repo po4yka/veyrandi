@@ -164,6 +164,16 @@ extension XCTestCase {
         element.typeText(text)
     }
 
+    func checkPurchase(_ price: String, in app: XCUIApplication) {
+        openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
+        let check = app.buttons["native.purchases.check"]
+        lifeReveal(check, in: app)
+        check.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.5)).tap()
+        lifeType("Synthetic purchase", into: app.textFields["native.purchases.check.name"], in: app)
+        lifeType(price, into: app.textFields["native.purchases.check.price"], in: app)
+        app.buttons["native.purchases.check.price.done"].tap()
+    }
+
     func lifeChoose(_ picker: XCUIElement, option: NSPredicate, in app: XCUIApplication) {
         XCTAssertTrue(picker.waitForExistence(timeout: shellTimeout), "\(picker) must exist.")
         lifeReveal(picker, in: app, inSheet: true)

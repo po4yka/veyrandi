@@ -26,7 +26,10 @@
                         NativeOverviewSourceRecords(
                             eventIDs: Set(category.eventIDs), title: "Category",
                             category: OverviewRouteResolution.selector(for: category, scope: .month),
-                            report: report, reportCategory: category)
+                            report: report, reportCategory: category
+                        )
+                        .nativeCategoryZoomDestination(
+                            category.selectionKey, active: !filtered && report.categories.count > 1)
                     } else {
                         NativeOverviewRouteUnavailable()
                     }
