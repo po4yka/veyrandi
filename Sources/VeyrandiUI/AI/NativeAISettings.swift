@@ -34,7 +34,7 @@
             let failure = deviceFailure(session)
             Section {
                 NativeAIRouteMap(
-                    target: loaded ? NativeAIDataRoute(session.preferences, deviceReady: failure == nil) : nil)
+                    target: NativeAIDataRoute(session.preferences, deviceReady: failure == nil), ready: loaded)
                 NativeAIReviewSwitch(session: session)
                 if session.storeUnavailable {
                     Text.shell("AI settings could not be saved. Try again.").foregroundStyle(Lumen.secondaryInk)

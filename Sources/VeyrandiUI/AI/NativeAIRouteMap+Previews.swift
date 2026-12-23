@@ -14,7 +14,7 @@
         var body: some View {
             LumenForm {
                 Section {
-                    NativeAIRouteMap(target: NativeAIDataRoute(preferences))
+                    NativeAIRouteMap(target: NativeAIDataRoute(preferences), ready: true)
                     Toggle(isOn: $reviews) { Text(verbatim: "Review") }
                 }
                 Section {

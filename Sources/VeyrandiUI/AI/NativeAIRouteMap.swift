@@ -57,7 +57,8 @@
     }
 
     struct NativeAIRouteMap: View {
-        let target: NativeAIDataRoute?
+        let target: NativeAIDataRoute
+        let ready: Bool
         @State private var shown: NativeAIDataRoute?
         @State private var passes = 0.0
         @Environment(\.nativePalette) private var palette
@@ -77,32 +78,29 @@
         }
 
         var body: some View {
+            let route = shown ?? target
             VStack(alignment: .leading, spacing: 12) {
                 ZStack(alignment: .top) {
-                    if let shown {
-                        VStack(spacing: 8) {
-                            NativeAIRouteThreads(shown, paint: paint, passes: passes)
-                                .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
-                            if !textSize.isAccessibilitySize { places(shown) }
-                        }
-                        .id(still ? shown : nil)
-                        .transition(.opacity)
+                    VStack(spacing: 8) {
+                        NativeAIRouteThreads(route, paint: paint, passes: passes)
+                            .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+                        if !textSize.isAccessibilitySize { places(route) }
                     }
+                    .id(still ? route : nil)
+                    .transition(.opacity)
                 }
-                .frame(maxWidth: .infinity, minHeight: NativeAIRouteLook.height)
-                if let target { caption(target) }
+                caption(target)
             }
             .padding(.vertical, 8)
+            .opacity(ready ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel { _ in
-                if let target {
-                    spoken(target.route)
-                    if target.entryCanLeave { entryNote }
-                }
+                spoken(target.route)
+                if target.entryCanLeave { entryNote }
             }
-            .accessibilityHidden(target == nil)
+            .accessibilityHidden(!ready)
             .accessibilityIdentifier("native.ai.map")
-            .task(id: target) { if let target { play(target) } }
+            .task(id: ready ? target : nil) { if ready { play(target) } }
         }
 
         private var entryNote: Text { Text.shell("You can still choose a cloud provider in AI-assisted entry.") }
