@@ -24,6 +24,52 @@
             }
         }
 
+        static func easternAfricaCone(
+            _ span: ClosedRange<Double>, _ crest: ClosedRange<Double>, top: Double, base: Double = 132
+        ) -> Path {
+            let left = crest.lowerBound - span.lowerBound, right = span.upperBound - crest.upperBound
+            let bend = top + (base - top) * 0.6
+            return Path {
+                $0.move(to: CGPoint(x: span.lowerBound, y: base))
+                $0.addQuadCurve(
+                    to: CGPoint(x: crest.lowerBound, y: top),
+                    control: CGPoint(x: crest.lowerBound - left * 0.34, y: bend))
+                $0.addQuadCurve(
+                    to: CGPoint(x: crest.upperBound, y: top),
+                    control: CGPoint(x: (crest.lowerBound + crest.upperBound) / 2, y: top - 2))
+                $0.addQuadCurve(
+                    to: CGPoint(x: span.upperBound, y: base),
+                    control: CGPoint(x: crest.upperBound + right * 0.34, y: bend))
+                $0.closeSubpath()
+            }
+        }
+
+        static func easternAfricaArch(_ left: Double, _ top: Double, _ width: Double, _ height: Double) -> Path {
+            var opening = Path.box(left, top + width / 2, width, height - width / 2)
+            opening.addEllipse(in: CGRect(x: left, y: top, width: width, height: width))
+            return opening
+        }
+
+        static func easternAfricaLancet(_ left: Double, _ top: Double, _ width: Double, _ height: Double) -> Path {
+            let spring = top + min(width * 0.95, height * 0.6), middle = left + width / 2
+            return Path {
+                $0.move(to: CGPoint(x: left, y: top + height))
+                $0.addLine(to: CGPoint(x: left, y: spring))
+                $0.addQuadCurve(to: CGPoint(x: middle, y: top), control: CGPoint(x: left + width * 0.06, y: top + 0.4))
+                $0.addQuadCurve(
+                    to: CGPoint(x: left + width, y: spring), control: CGPoint(x: left + width * 0.94, y: top + 0.4))
+                $0.addLine(to: CGPoint(x: left + width, y: top + height))
+                $0.closeSubpath()
+            }
+        }
+
+        static func easternAfricaMerlons(_ left: Double, _ top: Double, width: Double, count: Int) -> Path {
+            let step = width / (Double(count) - 0.45)
+            return (0..<count).reduce(into: Path()) {
+                $0.addRect(CGRect(x: left + step * Double($1), y: top, width: step * 0.55, height: 2.6))
+            }
+        }
+
         static func easternAfricaDome(_ center: Double, base: Double, width: Double, height: Double) -> Path {
             Path {
                 $0.move(to: CGPoint(x: center - width / 2, y: base))
@@ -50,9 +96,7 @@
 
         func easternAfricaShade(_ shape: Path, _ light: Color, from edge: Double, _ dark: Color) {
             fill(shape, with: .color(light))
-            var inside = self
-            inside.clip(to: shape)
-            inside.fill(.box(edge, -200, 400, 600), with: .color(dark))
+            fill(shape.intersection(.box(edge, -200, 400, 600)), with: .color(dark))
         }
 
         func easternAfricaLine(_ points: [(Double, Double)], _ width: Double, _ color: Color) {
@@ -60,49 +104,5 @@
             line.addLines(points.map { CGPoint(x: $0.0, y: $0.1) })
             stroke(line, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
         }
-
-        func easternAfricaLegs(_ hips: [(Double, Double, Double)], step: Double, _ color: Color) {
-            for (index, hip) in hips.enumerated() {
-                let swing = index.isMultiple(of: 2) ? step : -step, half = hip.2 / 2
-                fill(
-                    .polygon([
-                        (hip.0 - half, hip.1), (hip.0 + half, hip.1), (hip.0 + swing + half * 0.75, 0),
-                        (hip.0 + swing - half * 0.75, 0),
-                    ]), with: .color(color))
-            }
-        }
-
-        func easternAfricaPapyrus(_ center: Double, base: Double, height: Double, _ ink: NativeCountryInk) {
-            for (lean, share) in [(-0.34, 0.72), (-0.14, 0.95), (0.1, 1.0), (0.3, 0.8)] {
-                let tip = CGPoint(x: center + lean * height, y: base - share * height)
-                easternAfricaLine([(center + lean * 5, base), (tip.x, tip.y)], 1, ink.leaf)
-                var plume = Path()
-                plume.move(to: CGPoint(x: tip.x, y: tip.y + 2))
-                plume.addArc(
-                    center: tip, radius: 3.6, startAngle: .degrees(170), endAngle: .degrees(10), clockwise: false)
-                plume.closeSubpath()
-                fill(plume, with: .color(ink.leaf))
-            }
-        }
-
-        func easternAfricaBanana(_ center: Double, base: Double, height: Double, _ ink: NativeCountryInk) {
-            let crown = CGPoint(x: center, y: base - height * 0.45)
-            easternAfricaLine([(center, base), (crown.x, crown.y)], 2.4, ink.easternAfricaBush)
-            for (side, rise) in [(-0.5, 0.1), (0.5, 0.1), (-0.36, 0.42), (0.36, 0.42), (0.05, 0.58)] {
-                var blade = Path()
-                blade.move(to: crown)
-                let tip = CGPoint(x: center + side * height, y: crown.y - rise * height)
-                blade.addQuadCurve(
-                    to: tip, control: CGPoint(x: center + side * height * 0.3, y: crown.y - (rise + 0.32) * height))
-                blade.addQuadCurve(
-                    to: crown, control: CGPoint(x: center + side * height * 0.7 + 1.6, y: crown.y - rise * height * 0.3)
-                )
-                fill(blade, with: .color(ink.leaf))
-            }
-        }
-    }
-
-    enum NativeEasternAfricaGait {
-        static func step(_ travel: Double, _ reach: Double) -> Double { sin(travel * 40) * reach }
     }
 #endif
