@@ -1820,7 +1820,7 @@ A trip SHALL plan its budget by category, once for each category, in the trip bu
 ### Requirement: Amount available today of an active trip
 A trip SHALL give an amount available today only when it is open, has a budget above zero, today is one of its dates, and each linked record has a value in the budget currency. The amount for today SHALL be the budget less the records before today, divided by the days from today to the last day, with today included. The amount available today SHALL be this amount less the records of today, not less than zero and not more than the amount that is left. The amount for each later day SHALL be the amount left less the amount available today, divided by the days after today. The calculation SHALL stay exact and round each shown amount once, half-even, at the minor units of the currency. A refund of today SHALL add to the amount available today.
 
-To be confirmed by the owner: today keeps the amount that it had at the start of the day, a day over its amount lowers all later days equally, and a refund of today adds to today.
+Owner decision (2026-12-23): today keeps the amount that it had at the start of the day, a day over its amount lowers all later days equally, and a refund of today adds to today.
 
 The trip page and the trip card SHALL show the amount available today as the first amount. Planned, spent and left SHALL follow it. With no amount available today, the page and the card SHALL keep the summary of the plan. Hidden amounts SHALL hide all of these amounts.
 
@@ -1845,7 +1845,7 @@ The trip page SHALL offer a comparison for each expense of today that is above t
 
 The trip SHALL store only the identifiers of the linked records that count evenly. A choice SHALL have an effect only on the financial date of its record, and only while the even expenses fit in the budget left at the start of the day. The trip SHALL drop the identifier of a record that is no longer linked. The person can change the choice on the same day.
 
-To be confirmed by the owner: an expense is large when it is above the amount for today, "Today only" is the start value, today carries a part of an even expense, and the entry form does not ask for the choice.
+Owner decision (2026-12-23): an expense is large when it is above the amount for today, "Today only" is the start value, today carries a part of an even expense, and the entry form does not ask for the choice.
 
 #### Scenario: Compare the two choices
 - **WHEN** a trip of three days has a budget of 300 and an expense of 160 on its first day
