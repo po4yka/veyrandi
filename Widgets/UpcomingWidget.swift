@@ -151,7 +151,7 @@ struct UpcomingLines {
             Group {
                 if page.family == .accessoryCircular {
                     VStack(spacing: 0) {
-                        Image(systemName: "calendar.badge.clock").font(VeyrandiTypography.allo(.footnote))
+                        SurfaceBlock.upcoming.image.font(VeyrandiTypography.allo(.footnote))
                         Text(verbatim: week.count.formatted(.number.locale(text.locale))).font(
                             VeyrandiTypography.allo(.body, weight: .medium))
                     }
@@ -169,7 +169,7 @@ struct UpcomingLines {
                 Label {
                     Text(verbatim: SurfaceBlock.upcoming.name(text))
                 } icon: {
-                    Image(systemName: "calendar.badge.clock")
+                    SurfaceBlock.upcoming.image
                 }
                 .font(VeyrandiTypography.allo(.body, weight: .medium))
                 if page.disclosure == .shown, let next {

@@ -24,7 +24,7 @@ struct SummaryChipTests {
     @Test(
         "Uncategorized, an account, and a trip use the label tone on the neutral fill",
         arguments: [
-            (SummaryChip.Kind.uncategorized, "circle-dashed"), (.account, "wallet"), (.trip, "plane"),
+            (SummaryChip.Kind.uncategorized, "circle-question-mark"), (.account, "wallet"), (.trip, "plane"),
         ]
     )
     func labelTone(kind: SummaryChip.Kind, glyph: String) {

@@ -92,8 +92,8 @@
             return Button {
                 choose(reference)
             } label: {
-                HStack {
-                    NativeEntityMark(identity: category.map { .of($0) } ?? .uncategorized, form: .disc)
+                HStack(spacing: 12) {
+                    NativeEntityMark(identity: category.map { .of($0) } ?? .uncategorized)
                     if let category { Text(verbatim: category.name) } else { Text.shell("No category") }
                     Spacer()
                     if selection == reference { Image(systemName: "checkmark").accessibilityHidden(true) }

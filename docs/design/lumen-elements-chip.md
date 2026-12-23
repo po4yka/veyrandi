@@ -159,8 +159,8 @@ The gallery differs from the product in two more points: it passes the amount in
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Sentence chip tile | `SummarySentence.swift` | 18.2 pt, scales | 0.34 | Solid category color | On-identity color, 0.68 | Keyline 1.5 pt | 3 pt, 28 %, light only | -6 degrees |
 | Cover sticker | `NativeEntityMark.swift` (`NativeCoverSticker`) | 36 pt, fixed | 12 pt (0.33) | Solid cover color | The literal white, 20 pt | Border 2.5 pt, the literal white | The same, in the two appearances | -6 degrees |
-| Lead mark | `NativeEntityMark` with `.lead` | 56 pt, fixed | 0.32 | Category color at 14 % or 22 % | The category color, 28 pt | None | None | None |
-| Row tile | `NativeEntityMark` with `.tile` | 40 pt, fixed | 0.32 | The same tint | The category color, 22 pt | None | None | None |
+| Lead mark | `NativeEntityMark` with `.lead` | 28 pt, scales | None | None | The label color, glass thread | None | None | None |
+| Row mark | `NativeEntityMark` with `.row` | 20 pt, scales | None | None | The label color, glass thread | None | None | None |
 | Card badge | `LumenSurface.swift` (`LumenBadge`) | 30 pt, scales | Circle | The tint at 16 %, or 26 % with Increase Contrast | An SF Symbol in the tint | None | None | None |
 
 One refactor must cover these points:

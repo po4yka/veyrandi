@@ -6,15 +6,15 @@ import WidgetKit
 enum SurfaceBlock: Hashable, Sendable {
     case cashFlow, budget, accounts, upcoming, netWorth, trip, lifeTime
 
-    var symbol: String {
+    var image: Image {
         switch self {
-        case .cashFlow: "chart.bar"
-        case .budget: "chart.pie"
-        case .accounts: "building.columns"
-        case .upcoming: "calendar.badge.clock"
-        case .netWorth: "chart.line.uptrend.xyaxis"
-        case .trip: "map"
-        case .lifeTime: "calendar"
+        case .cashFlow: Image(systemName: "chart.bar")
+        case .budget: Image(systemName: "chart.pie")
+        case .accounts: Image("tab-capital", bundle: .presentation)
+        case .upcoming: Image("tab-planning", bundle: .presentation)
+        case .netWorth: Image(systemName: "chart.line.uptrend.xyaxis")
+        case .trip: Image(systemName: "map")
+        case .lifeTime: Image(systemName: "calendar")
         }
     }
 
@@ -184,11 +184,11 @@ struct SurfaceNotice: View {
         }
     }
 
-    private var symbol: String {
+    private var image: Image {
         switch kind {
-        case .locked: "lock.fill"
-        case .hidden: "eye.slash"
-        default: block.symbol
+        case .locked: Image(systemName: "lock.fill")
+        case .hidden: Image(systemName: "eye.slash")
+        default: block.image
         }
     }
 
@@ -215,24 +215,24 @@ struct SurfaceNotice: View {
                 Label {
                     Text(verbatim: kind == .locked ? text("\(name) · \(title)") : name)
                 } icon: {
-                    Image(systemName: symbol)
+                    image
                 }
             case .accessoryCircular:
                 ZStack {
                     AccessoryWidgetBackground()
-                    Image(systemName: symbol).font(.title3)
+                    image.font(.title3)
                 }
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Label {
                         Text(verbatim: name)
                     } icon: {
-                        Image(systemName: block.symbol)
+                        block.image
                     }.font(VeyrandiTypography.allo(.body, weight: .medium))
                     Label {
                         Text(verbatim: title)
                     } icon: {
-                        Image(systemName: symbol)
+                        image
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -249,7 +249,7 @@ struct SurfaceNotice: View {
             Label {
                 Text(verbatim: title)
             } icon: {
-                Image(systemName: symbol)
+                image
             }
             .font(VeyrandiTypography.allo(.body, weight: .medium))
             .lineLimit(2)

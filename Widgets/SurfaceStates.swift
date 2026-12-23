@@ -16,19 +16,19 @@ struct SurfaceEmpty: View {
                     Label {
                         Text(verbatim: title)
                     } icon: {
-                        Image(systemName: block.symbol)
+                        block.image
                     }
                 case .accessoryCircular:
                     ZStack {
                         AccessoryWidgetBackground()
-                        Image(systemName: block.symbol).font(.title3)
+                        block.image.font(.title3)
                     }
                 case .accessoryRectangular:
                     VStack(alignment: .leading, spacing: 1) {
                         Label {
                             Text(verbatim: block.name(page.text))
                         } icon: {
-                            Image(systemName: block.symbol)
+                            block.image
                         }
                         .font(VeyrandiTypography.allo(.body, weight: .medium))
                         Text(verbatim: title)

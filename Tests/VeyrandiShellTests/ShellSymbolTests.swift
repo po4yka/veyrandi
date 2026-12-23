@@ -1,14 +1,16 @@
 #if canImport(UIKit)
     import Testing
     import UIKit
+    import VeyrandiPresentation
 
     @testable import VeyrandiUI
 
-    @Suite("Shell symbols load as system images")
+    @Suite("Shell symbols load")
     struct ShellSymbolTests {
         @Test("Every destination symbol loads", arguments: RootDestination.allCases)
         func destinationSymbolLoads(destination: RootDestination) {
-            #expect(UIImage(systemName: destination.symbolName) != nil, "No symbol \(destination.symbolName)")
+            let image = UIImage(named: destination.symbolName, in: .presentation, with: nil)
+            #expect(image?.isSymbolImage == true, "No symbol \(destination.symbolName)")
         }
 
         @Test(
