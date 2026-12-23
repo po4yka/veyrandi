@@ -19,7 +19,7 @@ public enum NativeDelimitedReader {
         else { throw NativeBankFileError.notATable }
         let width = headless ? rows.map(\.count).max() ?? first.count : first.count
         let named = NativeTableHeaders.names(headless ? Array(repeating: "", count: width) : first)
-        let (headers, signed) = NativeTableHeaders.signedByDirection(rows, headers: named)
+        let (headers, signed) = NativeTableHeaders.normalized(rows, headers: named)
         let sheet = try NativeBankFileSheet(name: name, headers: headers, rows: signed)
         return try NativeBankFileTable(format: .delimited, sheets: [sheet], encoding: encoding)
     }

@@ -22,8 +22,9 @@ extension StringProtocol {
     }
 
     public var withSinglePeriods: String {
-        guard contains("..") else { return String(self) }
-        return replacingOccurrences(of: "(?<!\\.)\\.\\.(?=\\s|$)", with: ".", options: .regularExpression)
+        guard contains("..") || contains(".\u{200F}.") else { return String(self) }
+        return replacingOccurrences(
+            of: "(?<!\\.)\\.(\\x{200F}?)\\.(?=\\s|$)", with: ".$1", options: .regularExpression)
     }
 
     public func containsInSearch(_ term: some StringProtocol) -> Bool {

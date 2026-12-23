@@ -6,35 +6,42 @@ struct NativeAmountWords: Sendable {
     var starts: [String] = []
     var numbers: Set<String> = []
     var numberStarts: [String] = []
+    var counted: [String: NativeConversationAmountCheck.Counted] = [:]
 }
 
 extension NativeConversationAmountCheck {
-    static func words(of language: AppLanguage) -> NativeAmountWords {
-        switch language {
-        case .english, .russian: englishAndRussianWords
-        case .latinAmericanSpanish, .brazilianPortuguese: spanishAndPortugueseWords
-        case .french, .italian: frenchAndItalianWords
-        case .german: germanWords
-        case .turkish: turkishWords
-        case .japanese, .korean, .simplifiedChinese, .traditionalChinese: eastAsianWords
-        }
-    }
+    static let wordsByLanguage: [AppLanguage: NativeAmountWords] = [
+        .english: englishAndRussianWords, .russian: englishAndRussianWords,
+        .latinAmericanSpanish: spanishAndPortugueseWords, .brazilianPortuguese: spanishAndPortugueseWords,
+        .french: frenchAndItalianWords, .italian: frenchAndItalianWords, .german: germanWords,
+        .turkish: turkishWords, .japanese: eastAsianWords, .korean: eastAsianWords,
+        .simplifiedChinese: eastAsianWords, .traditionalChinese: eastAsianWords, .arabic: arabicWords,
+        .indonesian: indonesianWords, .hindi: hindiWords, .vietnamese: vietnameseWords, .thai: thaiWords,
+        .polish: polishWords, .ukrainian: ukrainianWords, .dutch: dutchWords,
+    ]
 
-    static let allWords = AppLanguage.allCases.map(words(of:))
+    static let allWords = Array(wordsByLanguage.values)
     static let exactWords = allWords.reduce(into: Set<String>()) { $0.formUnion($1.exact) }
     static let wordParts = Set(allWords.flatMap(\.parts))
     static let wordStarts = Set(allWords.flatMap(\.starts))
     static let numberWords = allWords.reduce(into: Set<String>()) { $0.formUnion($1.numbers) }
     static let numberStarts = Set(allWords.flatMap(\.numberStarts))
 
+    static let countedWords = allWords.reduce(into: [String: Counted]()) { $0.merge($1.counted) { first, _ in first } }
+
     static let ordinaryWords: [AppLanguage: Set<String>] = [
-        .english: ["bin", "due", "once", "seize", "sept"],
-        .french: ["dois", "due", "sol"],
+        .english: ["bin", "due", "once", "pond", "seize", "sept"],
+        .french: ["dois", "due", "nul", "sol"],
         .german: ["bin", "sei"],
-        .italian: ["alti", "conto", "mio", "peso"],
-        .latinAmericanSpanish: ["ten"],
+        .italian: ["alti", "conto", "mio", "peso", "sto"],
+        .latinAmericanSpanish: ["lima", "ten"],
         .brazilianPortuguese: ["doce", "peso"],
         .turkish: ["sol", "ten"],
+        .polish: ["ten"],
+        .dutch: [
+            "contributie", "distributie", "dozen", "ononderbroken", "ononderhandelbaar", "onontbeerlijk",
+            "onontbeerlijke", "onontkoombaar", "onontkoombare", "onze", "sept", "ten",
+        ],
     ]
 }
 

@@ -228,8 +228,11 @@
 
     private struct NativeAccessStatusText: View {
         let status: NativeAccessStatus
+        @Environment(\.locale) private var locale
 
-        private func day(_ date: Date) -> String { date.formatted(date: .abbreviated, time: .omitted) }
+        private func day(_ date: Date) -> String {
+            date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale))
+        }
 
         var body: some View {
             switch status {

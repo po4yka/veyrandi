@@ -153,7 +153,7 @@
 
         private func nextPayment(_ timeline: NativeDebtPaymentTimeline) -> String? {
             guard let step = timeline.steps.first, let day = NativeFinancialDay.display(step.date) else { return nil }
-            let date = day.formatted(.dateTime.day().month(.abbreviated).locale(locale))
+            let date = day.formatted(.dateTime.day().month(.abbreviated).shown(in: locale))
             let text = Localizer(locale: locale)
             let count = timeline.steps.count
             let amount =

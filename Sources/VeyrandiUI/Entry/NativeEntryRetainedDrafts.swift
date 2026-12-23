@@ -111,7 +111,7 @@
 
         private var untitled: String {
             let day =
-                NativeFinancialDay.display(draft.date).map { $0.formatted(.dateTime.locale(locale).day().month()) }
+                NativeFinancialDay.display(draft.date).map { $0.formatted(.dateTime.shown(in: locale).day().month()) }
                 ?? ""
             let source = draft.captureSource.map {
                 Localizer(locale: locale)(String.LocalizationValue(stringLiteral: $0.badgeKey))

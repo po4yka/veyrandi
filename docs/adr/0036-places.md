@@ -33,4 +33,5 @@ the decisions here. Each entry names the file that holds the code.
 - The access record loads with the book and exists only after the space is shared. (`Sources/VeyrandiUI/LocationPicker/NativeLocationLevel.swift`)
 - NativePlaceSearch sends nothing to Apple Maps until the person types. (`Sources/VeyrandiUI/LocationPicker/NativeLocationLevel.swift`)
 - The place card is an inset of the map, so MapKit keeps the pins and the attribution above it. (`Sources/VeyrandiUI/Places/NativePlacesPage.swift`)
+- The automatic camera fits the coordinates, not the pin views: it leaves the same margin above the northern coordinate at each text size, and a pin stands above its coordinate. The label of the pin grows with the text size, so the map has a top inset that scales with the label. An inset of the full pin height makes the map too small in a compact height, where the pins then cover each other. (`Sources/VeyrandiUI/Places/NativePlacesPage.swift`)
 - NativeLocationAccessMonitor never asks for access. Only the Location level of a record asks, when the person chooses the current place. (`Sources/VeyrandiUI/ReportSummary/NativePlacesSession.swift`)

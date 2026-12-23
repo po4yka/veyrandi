@@ -40,7 +40,7 @@ extension NativeAppView {
         try await NativeStoreLog.step("local-registry.sqlite recheck") {
             guard try await registry.read() == value else { throw DomainValidationError.conflict }
         }
-        let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale
+        let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale.withFinancialMonths
         let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)

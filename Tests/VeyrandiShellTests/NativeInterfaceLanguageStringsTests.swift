@@ -57,20 +57,16 @@ struct NativeInterfaceLanguageStringsTests {
         #expect(NativeTimeZoneName.identifiers.contains("UTC"))
     }
 
-    private static let languages = [
-        "de", "en", "es-419", "fr", "it", "ja", "ko", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant",
-    ]
-
-    @Test("A date before the final period does not double it", arguments: languages)
-    func aDateDoesNotDoubleThePeriod(language: String) throws {
-        let locale = Locale(identifier: language)
+    @Test("A date before the final period does not double it", arguments: AppLanguage.allCases)
+    func aDateDoesNotDoubleThePeriod(language: AppLanguage) throws {
+        let locale = language.locale
         let date = try #require(
             NativeFinancialDay.display(FinancialDate(year: 2026, month: 10, day: 7)))
         let localizer = Localizer(locale: locale)
         for style: Date.FormatStyle in [
             .dateTime.day().month().year(), .dateTime.day().month(), .dateTime.month().year(),
         ] {
-            let day = date.formatted(style.locale(locale))
+            let day = date.formatted(style.shown(in: locale))
             for sentence in [
                 localizer("The plan renews on \(day)."),
                 localizer("The plan renews for \("23,91 €") on \(day)."),
@@ -102,6 +98,7 @@ struct NativeInterfaceLanguageStringsTests {
                 "Keine Einträge für 1.–24. Sept.. Füge eine Buchung hinzu.",
                 "Keine Einträge für 1.–24. Sept. Füge eine Buchung hinzu."
             ),
+            ("أنفقت 100 د.إ.\u{200F}.", "أنفقت 100 د.إ.\u{200F}"),
             ("Loading...", "Loading..."),
             ("../ledger..backup", "../ledger..backup"),
             ("The plan renews on Oct 7, 2026.", "The plan renews on Oct 7, 2026."),
