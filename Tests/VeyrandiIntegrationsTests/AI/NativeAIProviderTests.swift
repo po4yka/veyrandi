@@ -96,7 +96,7 @@ struct NativeAIRequestShapeTests {
     @Test func anthropicRequestUsesOutputConfigAndVersion() throws {
         let http = try AnthropicMessagesAdapter().generation(request, key: "sk-ant-5678")
         #expect(http.url.absoluteString == "https://api.anthropic.com/v1/messages")
-        #expect(http.headers["x-api-key"] == "sk-ant-5678" && http.headers["anthropic-version"] == "2023-06-01")
+        #expect(http.headers["x-api-key"] == "sk-ant-5678" && http.headers["anthropic-version"] == "2026-10-21")
         let value = try body(http)
         #expect(value["max_tokens"] as? Int == 512 && value["system"] as? String == "Select facts.")
         let format = try #require((value["output_config"] as? [String: Any])?["format"] as? [String: Any])
@@ -150,7 +150,7 @@ struct NativeAIResponseTests {
 
     @Test(arguments: [
         ("max_tokens", NativeAIFailure.truncated), ("model_context_window_exceeded", .truncated),
-        ("refusal", .refused),
+        ("refusal", .refused), ("schema_enforcement_failed", .invalidOutput),
     ])
     func anthropicStopReasonsNeverComplete(reason: String, failure: NativeAIFailure) {
         let value: [String: Any] = ["stop_reason": reason, "content": [["type": "text", "text": "{}"]]]
@@ -225,14 +225,17 @@ struct NativeAICatalogTests {
                     "capabilities": structured,
                 ],
                 ["id": "claude-fable-5-1", "display_name": "Claude Fable 5.1", "capabilities": structured],
+                ["id": "claude-opus-5-6", "capabilities": structured],
+                ["id": "claude-sonnet-5-6", "capabilities": structured],
                 ["id": "claude-unreported", "capabilities": [:]],
                 ["id": "claude-2", "capabilities": ["structured_outputs": ["supported": false]]],
             ],
             "has_more": true, "last_id": "claude-2",
         ]
         let page = try AnthropicMessagesAdapter().parseCatalog(json(value))
-        #expect(page.models.map(\.id) == ["claude-haiku-5-5", "claude-fable-5-1"])
-        #expect(page.models.map(\.requiresRetention) == [false, true])
+        #expect(
+            page.models.map(\.id) == ["claude-haiku-5-5", "claude-fable-5-1", "claude-opus-5-6", "claude-sonnet-5-6"])
+        #expect(page.models.map(\.requiresRetention) == [false, true, true, false])
         #expect(page.next == "claude-2")
     }
 
