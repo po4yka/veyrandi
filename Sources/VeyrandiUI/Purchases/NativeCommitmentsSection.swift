@@ -22,9 +22,6 @@
                     .sheet(item: $adding) { kind in
                         NativeCommitmentForm(session: session, original: nil, firstKind: kind)
                     }
-                    .task(id: visible.compactMap(\.pending?.effectiveAt).filter { $0 > now }.min()) {
-                        await settle(visible, after: now)
-                    }
             } header: {
                 if titled { Text.shell("Spending rules") }
             }
@@ -49,12 +46,15 @@
         @ViewBuilder private func row(_ commitment: NativeSpendingCommitment, at now: Date) -> some View {
             let cap = readings.cap(commitment, at: now)
             let waiting = readings.waiting(commitment, in: session.book.waits, at: now)
-            rule(commitment, cap: cap, waiting: waiting, at: now)
+            rule(settled(commitment, at: now), cap: cap, waiting: waiting, at: now)
+                .task(id: waiting.first?.endsAt) { await wake(at: waiting.first?.endsAt) }
             if let cap, let over = cap.over { overRecords(commitment, over: over, status: cap, at: now) }
             if let pending = commitment.pending, pending.effectiveAt > now {
-                NativeCommitmentPendingRow(change: pending) {
+                NativeCommitmentPendingRow(change: pending, paused: commitment.paused) {
+                    guard pending.effectiveAt > ledger.now() else { settledAt = pending.effectiveAt; return }
                     Task { await session.update { $0.cancelPending(commitment.id) } }
                 }
+                .task(id: pending.effectiveAt) { await wake(at: pending.effectiveAt) }
             }
         }
 
@@ -69,7 +69,7 @@
                     VStack(alignment: .leading, spacing: 8) {
                         readings.describe(active ?? commitment.rule)
                         NativeCommitmentMark(
-                            commitment: settled(commitment, at: now), cap: cap, waiting: waiting, now: now
+                            commitment: commitment, cap: cap, waiting: waiting, now: now
                         )
                         .opacity(active == nil ? NativeChartStyle.dimOpacity : 1)
                     }
@@ -105,10 +105,10 @@
             }
         }
 
-        private func settle(_ commitments: [NativeSpendingCommitment], after now: Date) async {
-            guard let next = commitments.compactMap(\.pending?.effectiveAt).filter({ $0 > now }).min() else { return }
-            do { try await Task.sleep(for: .seconds(next.timeIntervalSince(now))) } catch { return }
-            settledAt = next
+        private func wake(at moment: Date?) async {
+            guard let moment else { return }
+            do { try await Task.sleep(for: .seconds(moment.timeIntervalSince(ledger.now()))) } catch { return }
+            settledAt = max(settledAt, moment)
         }
     }
 #endif

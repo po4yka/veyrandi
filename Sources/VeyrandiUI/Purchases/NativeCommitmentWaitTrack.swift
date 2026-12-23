@@ -57,7 +57,7 @@
                     context.blendMode = .destinationOut
                     context.fill(strand.circle(next), with: .color(.black))
                     context.blendMode = .normal
-                    context.stroke(strand.circle(next), with: strand.ahead, style: strand.dashed)
+                    context.stroke(strand.circle(next), with: strand.ahead, style: strand.dashedRing)
                 }
                 context.stroke(strand.circle(1), with: .color(paint.ink), style: paint.style(lit: true))
                 for share in waiting { paint.head(at: strand.point(share), color: paint.tint, in: &context) }

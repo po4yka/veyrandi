@@ -5,6 +5,7 @@
 
     struct NativeCommitmentPendingRow: View {
         let change: NativeCommitmentChange
+        let paused: Bool
         let cancel: () -> Void
         @State private var front = 1.0
         @Environment(NativeLedgerSession.self) private var ledger
@@ -52,13 +53,14 @@
                 do { try await Task.sleep(for: Motion.long) } catch {}
                 withAnimation(Motion.lumen) { front = 1 }
             }
+            .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.purchases.commitment.pending")
         }
 
         private var outcome: some View {
             Group {
                 if let rule = change.rule {
-                    if change.paused {
+                    if change.paused, !paused {
                         Text.shell("Paused")
                     } else {
                         readings.describe(rule).accessibilityLabel(readings.describe(rule, spoken: true))

@@ -7,19 +7,31 @@
     struct NativeCommitmentForm: View {
         let session: NativePurchaseSession
         let original: NativeSpendingCommitment?
-        var firstKind = NativeCommitmentKind.cap
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @CommitmentReadings private var readings
-        @State private var draft = NativeCommitmentDraft(kind: .cap, currency: nil)
+        @State private var draft: NativeCommitmentDraft
         @State private var initial: NativeCommitmentDraft?
         @State private var deleting = false
         @State private var failed = false
 
+        init(
+            session: NativePurchaseSession, original: NativeSpendingCommitment?, firstKind: NativeCommitmentKind = .cap
+        ) {
+            self.session = session
+            self.original = original
+            _draft = State(initialValue: NativeCommitmentDraft(kind: firstKind, currency: nil))
+        }
+
         private var edited: Bool { initial.map { $0 != draft } ?? false }
+
+        private var changed: Bool {
+            guard let initial, let rule else { return false }
+            return rule != initial.rule(locale: locale) || draft.paused != initial.paused
+        }
 
         var body: some View {
             NavigationStack {
@@ -30,7 +42,7 @@
                         if original == nil { kindSection }
                         ruleSection
                         if original != nil {
-                            if edited, let outcome {
+                            if changed, let outcome {
                                 Section { NativeCommitmentDelayPreview(pending: outcome.pending) }
                             }
                             changeSection
@@ -49,9 +61,9 @@
                         Button {
                             Task { await save() }
                         } label: {
-                            Text.shell(outcome?.pending == nil ? "Save" : "Schedule change")
+                            Text.shell("Save")
                         }
-                        .disabled(hidden || rule == nil || session.isSaving || (original != nil && !edited))
+                        .disabled(hidden || rule == nil || session.isSaving || (original != nil && !changed))
                         .accessibilityIdentifier("native.purchases.commitment.save")
                     }
                 }
@@ -126,7 +138,7 @@
         }
 
         private var shown: NativeSpendingCommitment? {
-            if original != nil { return edited ? outcome : original }
+            if let original { return changed ? outcome : original }
             return rule.map { NativeSpendingCommitment(rule: $0) }
         }
 
@@ -138,9 +150,11 @@
 
         private func fill() {
             guard initial == nil else { return }
-            draft =
-                original.map { NativeCommitmentDraft($0, locale: locale) }
-                ?? NativeCommitmentDraft(kind: firstKind, currency: currencies.first)
+            if let original {
+                draft = NativeCommitmentDraft(original, locale: locale)
+            } else {
+                draft.currency = currencies.first
+            }
             initial = draft
         }
 

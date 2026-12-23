@@ -29,6 +29,12 @@
         var dashed: StrokeStyle {
             StrokeStyle(lineWidth: paint.weight(), lineCap: .butt, dash: LumenThreadPaint.dash)
         }
+        var dashedRing: StrokeStyle {
+            var style = dashed
+            let fit = 2 * CGFloat.pi * ring / (6 * LumenThreadPaint.dash.reduce(0, +))
+            style.dash = LumenThreadPaint.dash.map { $0 * fit }
+            return style
+        }
 
         private func inset(_ ringed: Bool) -> CGFloat {
             ringed ? ring + paint.weight(lit: true) / 2 : paint.headSide / 2

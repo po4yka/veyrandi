@@ -66,7 +66,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 - **List rows:** scope and value, then the mark of the kind. Each mark is a thread mark ([section 9](../design/spec/09-visual-system.md)) with the line of `LumenThreadPaint`. A cap has a thread with the spending, the forecast as dashes, and a post at the limit; the part after the post is over. A wait has one tick for each day and a ring at its end, and names the purchase whose wait ends first.
 - **Pending change:** a row below the rule has the new rule, Paused, or Deleted, the hours that remain, a ruler of 48 hours that fills, the effective time, and "Cancel change". The rule in force does not change before that time.
 - **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The mark of the rule follows the values. The delay of 48 hours is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
-- **Save:** a stricter edit saves at once. A less strict edit or a pause shows "Schedule change", and the ruler shows that the change moves to the end of the 48 hours. A delete asks for a confirmation that states the delay.
+- **Save:** a stricter edit saves at once. For a less strict edit or a pause, the ruler above the switch Paused shows that the change moves to the end of the 48 hours, and Save puts it on the list as a pending change. A delete asks for a confirmation that states the delay.
 - **Wait by price:** the editor of the wait thresholds, on the same page.
 
 ## Challenge page (F-266)

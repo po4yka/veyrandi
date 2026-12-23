@@ -131,6 +131,10 @@ final class NativeWaitCommitmentTests: XCTestCase {
         wait.tap()
         XCTAssertTrue(wait.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(check.waitForExistence(timeout: shellTimeout))
+        lifeReveal(row, in: app)
+        let left = text("14 days left", in: app)
+        XCTAssertTrue(left.waitForExistence(timeout: shellTimeout), "The rule must show the wait that ends first.")
+        retain("Commitment row, one purchase waits", in: app)
     }
 
     func testCommitmentShowsItsThresholdInLifeTime() async throws {
@@ -165,8 +169,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
         let add = app.buttons["native.purchases.challenge.add"]
-        lifeReveal(add, in: app)
-        tapCapsule(add)
+        lifeTap(add, in: app)
         lifeType("Cafe month", into: app.textFields["Name"], in: app)
         lifeType("100", into: app.textFields["Allowance"], in: app)
         let cafes = app.switches["Cafes"]
@@ -221,13 +224,16 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         let save = app.buttons["native.purchases.commitment.save"]
         XCTAssertFalse(save.isEnabled, "An unchanged rule has nothing to save.")
-        amount.press(forDuration: 1)
-        let selectAll = app.menuItems["Select All"]
-        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
-        selectAll.tap()
+        amount.tap()
+        let delete = app.keys.matching(NSPredicate(format: "label ==[c] %@", "delete")).firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: shellTimeout))
+        for _ in ".00" { delete.tap() }
+        XCTAssertTrue(waitForValue("30", of: amount))
+        XCTAssertFalse(save.isEnabled, "The same limit in another form is not a change.")
+        XCTAssertFalse(text("This change is", in: app).exists)
+        for _ in "30" { delete.tap() }
         amount.typeText("60")
         XCTAssertTrue(text("This change is less strict", in: app).waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(save.label, "Schedule change")
         retain("Cap, raise in the form", in: app)
         save.tap()
 

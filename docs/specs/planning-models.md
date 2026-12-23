@@ -1781,7 +1781,7 @@ The screens SHALL name a commitment a spending rule. With no rule, the list SHAL
 
 A cap SHALL show a thread with the spending of its period, the forecast as dashes, and a post at the limit. A cap that is over SHALL show the part after the post and the amount over, with its symbol, in the color of a negative value. A wait rule SHALL show its days as ticks and SHALL name the open wait at or above its amount that ends first, with its days left. An open wait in another currency with no rate SHALL not be in the rule. Hidden amounts SHALL show an empty thread and no wait.
 
-A pending change SHALL show the new rule, Paused, or Deleted, the hours that remain, its effective time, a ruler of 48 hours that fills as time passes, and Cancel change. The rule in force SHALL stay above it, and a higher cap SHALL show as a dashed part after the post. A mark SHALL move only after a selection, an edit, or a saved change, and not when a screen opens. The form of a rule SHALL show the ruler after the first edit: a stricter change stays at the start and applies at once; a less strict change moves to the end of the 48 hours, and the confirm button SHALL be Schedule change. A delete SHALL ask for a confirmation that states the 48 hours. The form of a new rule SHALL state that a looser rule, a pause, or a delete applies after 48 hours. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
+A pending change SHALL show the new rule, Paused, or Deleted, the hours that remain, its effective time, a ruler of 48 hours that fills as time passes, and Cancel change. The rule in force SHALL stay above it, and a higher cap SHALL show as a dashed part after the post. At its effective time, the change SHALL be the rule in force in the list and in the form, also while the list is open, and Cancel change SHALL remove it no more. A mark SHALL move only after a selection, an edit, a saved change, or its effective time, and not when a screen opens. The form of a rule SHALL show the ruler after the first edit: a stricter change stays at the start and applies at once; a less strict change moves to the end of the 48 hours. The same amount in another form SHALL NOT be an edit. A delete SHALL ask for a confirmation that states the 48 hours. The form of a new rule SHALL state that a looser rule, a pause, or a delete applies after 48 hours. A stricter commitment change SHALL apply at once and a less strict change, pause, or delete SHALL apply after 48 hours unless cancelled. A challenge status SHALL be Over before Unknown before On track and SHALL create no money.
 
 #### Scenario: Raised cap
 - **WHEN** a weekly cap of 100.00 is raised to 150.00 on 2026-10-13 at 14:00
@@ -1789,7 +1789,7 @@ A pending change SHALL show the new rule, Paused, or Deleted, the hours that rem
 
 #### Scenario: Raise a cap that is over
 - **WHEN** 40.00 of a cap of 30.00 is spent and the person raises the cap to 60.00
-- **THEN** the form shows the ruler with the change at the end of the 48 hours and the button Schedule change
+- **THEN** the form shows the ruler with the change at the end of the 48 hours
 - **AND** the list still shows over by 10.00 and shows 48 hours before the change
 - **AND** Cancel change removes the pending change and keeps the cap of 30.00
 - Test: `NativeWaitCommitmentTests.testRaisedCapStaysOverUntilTheDelayEndsAndCanBeCancelled`
