@@ -9,6 +9,12 @@
             "value" : "Could not read all shared items. Nothing was saved."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer todos los elementos compartidos. No se guardó nada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The message could not be saved."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el mensaje."
           }
         },
         "ru" : {
@@ -41,6 +53,12 @@
             "value" : "Retry"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55,6 +73,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         },
         "ru" : {
@@ -74,6 +98,12 @@
             "value" : "Done"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -89,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing was saved. Share text with an amount."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó nada. Comparte un texto con un monto."
           }
         },
         "ru" : {
@@ -108,6 +144,12 @@
             "value" : "The end of the shared text was too long to read."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El final del texto compartido era demasiado largo para leerlo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved for review in Veyrandi."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado para revisión en Veyrandi."
           }
         },
         "ru" : {

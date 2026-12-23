@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "Bundle name",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -45,6 +57,12 @@
             "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit. The text read from a receipt goes to an AI provider only on a cloud route that you choose."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para registrar un recibo, la app toma una foto de un recibo o una factura. La foto se lee en este dispositivo. Puedes guardarla con el registro. La configuración de la sincronización lee el código QR de un kit de recuperación. El texto leído de un recibo solo se envía a un proveedor de IA si eliges una ruta en la nube."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock your protected Veyrandi data."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tus datos protegidos de Veyrandi."
           }
         },
         "ru" : {
@@ -79,6 +103,12 @@
             "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place. The Places map can show where you are."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi guarda el lugar y su posición en el mapa con el registro. Mapas de Apple recibe tu ubicación para nombrar el lugar actual. El mapa de Lugares puede mostrar dónde estás."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94,6 +124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice entry listens while you record. Audio stays on this device and is not stored. The text of your speech goes to an AI provider only on a cloud route that you choose."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada por voz escucha mientras grabas. El audio permanece en este dispositivo y no se almacena. El texto de lo que dices solo se envía a un proveedor de IA si eliges una ruta en la nube."
           }
         },
         "ru" : {
@@ -113,6 +149,12 @@
             "value" : "Voice entry turns your speech into text on this device."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada por voz convierte lo que dices en texto en este dispositivo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -128,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lee tu sueño para calcular la parte de un costo en tus horas de vigilia. Solo mantiene un promedio en la memoria y no almacena ni envía datos de Salud."
           }
         },
         "ru" : {

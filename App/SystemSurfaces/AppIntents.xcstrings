@@ -10,6 +10,12 @@
             "value" : "No category"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin categoría"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open shopping list"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir lista de compras"
           }
         },
         "ru" : {
@@ -44,6 +56,12 @@
             "value" : "Opens your newest open shopping list."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tu lista de compras abierta más reciente."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
             "value" : "The message was too long. No amount was found in the part read. Nothing was saved."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje era demasiado largo. No se encontró ningún monto en la parte leída. No se guardó nada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,6 +98,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only the start of the message was saved for review in Veyrandi. Not confirmed."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el inicio del mensaje se guardó para revisión en Veyrandi. Sin confirmar."
           }
         },
         "ru" : {
@@ -93,6 +123,12 @@
             "value" : "%1$@ a day · Short by %2$@."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ al día · Faltan %2$@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108,6 +144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ at %2$@ · %3$@ left in %4$@ · %5$@ a day · Not confirmed"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@ · quedan %3$@ en %4$@ · %5$@ al día · Sin confirmar"
           }
         },
         "ru" : {
@@ -127,6 +169,12 @@
             "value" : "%1$@ at %2$@ · %3$@ left in %4$@ · Not confirmed"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@ · quedan %3$@ en %4$@ · Sin confirmar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -142,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ a day."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ al día."
           }
         },
         "ru" : {
@@ -161,6 +215,12 @@
             "value" : "%1$@: %2$@ left · %3$@ left after."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: quedan %2$@ · quedarán %3$@ después."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -176,6 +236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ left · Over by %3$@ after."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: quedan %2$@ · excedido por %3$@ después."
           }
         },
         "ru" : {
@@ -195,6 +261,12 @@
             "value" : "Amount not available. Nothing was saved."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monto no disponible. No se guardó nada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -210,6 +282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget not available."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presupuesto no disponible."
           }
         },
         "ru" : {
@@ -229,6 +307,12 @@
             "value" : "Budget not available: Choose a category."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presupuesto no disponible: elige una categoría."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -244,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget not available: No %1$@ to %2$@ rate."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presupuesto no disponible: no hay tipo de cambio de %1$@ a %2$@."
           }
         },
         "ru" : {
@@ -263,6 +353,12 @@
             "value" : "Budget not available: No budget covers this category."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presupuesto no disponible: ningún presupuesto incluye esta categoría."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -278,6 +374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buy now or Skip in Veyrandi."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Veyrandi: Comprar ahora u Omitir."
           }
         },
         "ru" : {
@@ -297,6 +399,12 @@
             "value" : "Buy now, Wait, or Skip in Veyrandi."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Veyrandi: Comprar ahora, Esperar u Omitir."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check a purchase"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar una compra"
           }
         },
         "ru" : {
@@ -331,6 +445,12 @@
             "value" : "Enter the amount in %@."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa el monto en %@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346,6 +466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens a purchase check with the item and price. Nothing is saved until you decide."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una revisión de compra con el artículo y el precio. No se guarda nada hasta que decidas."
           }
         },
         "ru" : {
@@ -365,6 +491,12 @@
             "value" : "Item"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artículo"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Price"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precio"
           }
         },
         "ru" : {
@@ -399,6 +537,12 @@
             "value" : "%1$@ is over by %2$@."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ está excedido por %2$@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ left in %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@ en %2$@."
           }
         },
         "ru" : {
@@ -433,6 +583,12 @@
             "value" : "Account"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuentas"
           }
         },
         "ru" : {
@@ -467,6 +629,12 @@
             "value" : "Amounts are hidden."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los montos están ocultos."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -482,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Book"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libro"
           }
         },
         "ru" : {
@@ -501,6 +675,12 @@
             "value" : "Left in budget"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible en el presupuesto"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budgets"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presupuestos"
           }
         },
         "ru" : {
@@ -535,6 +721,12 @@
             "value" : "Categories"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categorías"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -550,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoría"
           }
         },
         "ru" : {
@@ -569,6 +767,12 @@
             "value" : "Category spending"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastos por categoría"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -584,6 +788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an available account."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una cuenta disponible."
           }
         },
         "ru" : {
@@ -603,6 +813,12 @@
             "value" : "Choose an available category."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una categoría disponible."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -618,6 +834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha"
           }
         },
         "ru" : {
@@ -637,6 +859,12 @@
             "value" : "Due"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por pagar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -652,6 +880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a valid amount."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa un monto válido."
           }
         },
         "ru" : {
@@ -671,6 +905,12 @@
             "value" : "Finance item"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elemento financiero"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -686,6 +926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finance item type"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de elemento financiero"
           }
         },
         "ru" : {
@@ -705,6 +951,12 @@
             "value" : "Find finance items"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar elementos financieros"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finds records, accounts, categories, budgets, goals, services, or due items. It changes nothing."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca registros, cuentas, categorías, presupuestos, metas, servicios o pagos pendientes. No cambia nada."
           }
         },
         "ru" : {
@@ -739,6 +997,12 @@
             "value" : "Found %lld."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrados: %lld."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -754,6 +1018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Found %lld. Total: %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrados: %lld. Total: %@."
           }
         },
         "ru" : {
@@ -773,6 +1043,12 @@
             "value" : "From"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -788,6 +1064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goals"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metas"
           }
         },
         "ru" : {
@@ -807,6 +1089,12 @@
             "value" : "Item type"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de elemento"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -822,6 +1110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limit"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite"
           }
         },
         "ru" : {
@@ -841,6 +1135,12 @@
             "value" : "Name"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -856,6 +1156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
           }
         },
         "ru" : {
@@ -875,6 +1181,12 @@
             "value" : "Nothing found."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró nada."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -890,6 +1202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing found in the newest records."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró nada en los registros más recientes."
           }
         },
         "ru" : {
@@ -909,6 +1227,12 @@
             "value" : "Open this book in Veyrandi, then try again. The app lock closes this action."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre este libro en Veyrandi y vuelve a intentarlo. El bloqueo de la app cierra esta acción."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -924,6 +1248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi to see this."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Veyrandi para verlo."
           }
         },
         "ru" : {
@@ -943,6 +1273,12 @@
             "value" : "Open Veyrandi to unlock it."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Veyrandi para desbloquearlo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -958,6 +1294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens a transfer in Veyrandi for review. You save it there."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una transferencia en Veyrandi para revisarla. La guardas ahí."
           }
         },
         "ru" : {
@@ -977,6 +1319,12 @@
             "value" : "Opens an expense in Veyrandi for review. You save it there."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un gasto en Veyrandi para revisarlo. Lo guardas ahí."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -992,6 +1340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens income in Veyrandi for review. You save it there."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un ingreso en Veyrandi para revisarlo. Lo guardas ahí."
           }
         },
         "ru" : {
@@ -1011,6 +1365,12 @@
             "value" : "Record"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1026,6 +1386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record expense"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar gasto"
           }
         },
         "ru" : {
@@ -1045,6 +1411,12 @@
             "value" : "Record income"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar ingreso"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1060,6 +1432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record transfer"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar transferencia"
           }
         },
         "ru" : {
@@ -1079,6 +1457,12 @@
             "value" : "Records"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1094,6 +1478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los reembolsos superaron los gastos de %1$@ este mes por %2$@."
           }
         },
         "ru" : {
@@ -1113,6 +1503,12 @@
             "value" : "Review it in Veyrandi. Not saved yet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revísalo en Veyrandi. Aún no se guarda."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1128,6 +1524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servicios"
           }
         },
         "ru" : {
@@ -1147,6 +1549,12 @@
             "value" : "Showing the first %lld. There are more."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestran los primeros %lld. Hay más."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1162,6 +1570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscription count"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de suscripciones"
           }
         },
         "ru" : {
@@ -1181,6 +1595,12 @@
             "value" : "Tells how many active subscriptions you have."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica cuántas suscripciones activas tienes."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1196,6 +1616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tells how much you spent on a category this month."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica cuánto gastaste en una categoría este mes."
           }
         },
         "ru" : {
@@ -1215,6 +1641,12 @@
             "value" : "Tells the amount left in your main budget."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica cuánto queda en tu presupuesto principal."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1230,6 +1662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Text"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texto"
           }
         },
         "ru" : {
@@ -1249,6 +1687,12 @@
             "value" : "The total is incomplete. Open Veyrandi to see it."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El total está incompleto. Abre Veyrandi para verlo."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1264,6 +1708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This record could not be prepared. Nothing was saved."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo preparar este registro. No se guardó nada."
           }
         },
         "ru" : {
@@ -1283,6 +1733,12 @@
             "value" : "To"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1298,6 +1754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From date"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde la fecha"
           }
         },
         "ru" : {
@@ -1317,6 +1779,12 @@
             "value" : "Use the currency of the account."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa la moneda de la cuenta."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1334,6 +1802,12 @@
             "value" : "What is the price?"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuál es el precio?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which category?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué categoría?"
           }
         },
         "ru" : {
@@ -1375,6 +1855,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "You have %lld active subscriptions."
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tienes %lld suscripción activa."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tienes %lld suscripciones activas."
                 }
               }
             }
@@ -1421,6 +1919,12 @@
             "value" : "You have no budget yet."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no tienes presupuesto."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1436,6 +1940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %1$@ on %2$@ this month."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastaste %1$@ en %2$@ este mes."
           }
         },
         "ru" : {
@@ -1455,6 +1965,12 @@
             "value" : "You spent nothing on %@ this month."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No gastaste nada en %@ este mes."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1470,6 +1986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record a Wallet payment"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar un pago de Wallet"
           }
         },
         "ru" : {
@@ -1489,6 +2011,12 @@
             "value" : "Saves a Wallet payment for review in Veyrandi. It is not confirmed until you review it."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda un pago de Wallet para revisión en Veyrandi. No se confirma hasta que lo revises."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1504,6 +2032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amount"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monto"
           }
         },
         "ru" : {
@@ -1523,6 +2057,12 @@
             "value" : "Merchant"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comercio"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1538,6 +2078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Card"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjeta"
           }
         },
         "ru" : {
@@ -1557,6 +2103,12 @@
             "value" : "The payment could not be saved."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el pago."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1572,6 +2124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payment saved for review. Not confirmed."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago guardado para revisión. Sin confirmar."
           }
         },
         "ru" : {
@@ -1591,6 +2149,12 @@
             "value" : "%1$@ at %2$@ · Not confirmed"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@ · Sin confirmar"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1606,6 +2170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming payment"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo pago"
           }
         },
         "ru" : {
@@ -1625,6 +2195,12 @@
             "value" : "Payment due date"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de vencimiento del pago"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1640,6 +2216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tells when an upcoming payment is due."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica cuándo vence un próximo pago."
           }
         },
         "ru" : {
@@ -1659,6 +2241,12 @@
             "value" : "Payment"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1674,6 +2262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When is ${payment} due"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo vence ${payment}"
           }
         },
         "ru" : {
@@ -1693,6 +2287,12 @@
             "value" : "Nothing named %@ is due in the next 14 days."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada llamado %@ vence en los próximos 14 días."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1708,6 +2308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ is due on %3$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@ vence el %3$@."
           }
         },
         "ru" : {
@@ -1727,6 +2333,12 @@
             "value" : "%1$@ is due on %2$@."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vence el %2$@."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1742,6 +2354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record ${amount} from ${account} in ${book}"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar ${amount} desde ${account} en ${book}"
           }
         },
         "ru" : {
@@ -1761,6 +2379,12 @@
             "value" : "Record ${amount} to ${account} in ${book}"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar ${amount} en ${account} del libro ${book}"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1776,6 +2400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move ${amount} from ${source} to ${destination} in ${book}"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir ${amount} de ${source} a ${destination} en ${book}"
           }
         },
         "ru" : {
@@ -1795,6 +2425,12 @@
             "value" : "Through"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1810,6 +2446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi, then try again."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Veyrandi y vuelve a intentarlo."
           }
         },
         "ru" : {
@@ -1829,6 +2471,12 @@
             "value" : "Returns the records of the open book in a period as a CSV file."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los registros del libro abierto en un periodo como archivo CSV."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1844,6 +2492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add an expense with a token"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar un gasto con un token"
           }
         },
         "ru" : {
@@ -1863,6 +2517,12 @@
             "value" : "This token is for another book."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token es para otro libro."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1878,6 +2538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This token was revoked."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token fue revocado."
           }
         },
         "ru" : {
@@ -1897,6 +2563,12 @@
             "value" : "Export is unavailable for this book."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación no está disponible para este libro."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1912,6 +2584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export records"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar registros"
           }
         },
         "ru" : {
@@ -1931,6 +2609,12 @@
             "value" : "This token cannot add records."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token no puede agregar registros."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1946,6 +2630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reads a payment from the text of a bank message. You review and save it in Veyrandi."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee un pago del texto de un mensaje del banco. Lo revisas y guardas en Veyrandi."
           }
         },
         "ru" : {
@@ -1965,6 +2655,12 @@
             "value" : "The message could not be saved."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el mensaje."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1980,6 +2676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens an expense in Veyrandi for review. It needs a token with add rights."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un gasto en Veyrandi para revisarlo. Necesita un token con permiso para agregar."
           }
         },
         "ru" : {
@@ -1999,6 +2701,12 @@
             "value" : "This token is not valid."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token no es válido."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2014,6 +2722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje"
           }
         },
         "ru" : {
@@ -2033,6 +2747,12 @@
             "value" : "Capture a bank message"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capturar un mensaje del banco"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2050,6 +2770,12 @@
             "value" : "Read records with a token"
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer registros con un token"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2062,6 +2788,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
+          }
+        },
+        "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Token"
@@ -2091,6 +2823,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld records"
+                }
+              }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld registro"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld registros"
                 }
               }
             }
@@ -2137,6 +2887,12 @@
             "value" : "This token has expired."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este token venció."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2152,6 +2908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved for review in Veyrandi. Not confirmed."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado para revisión en Veyrandi. Sin confirmar."
           }
         },
         "ru" : {
@@ -2171,6 +2933,12 @@
             "value" : "Returns the records of the open book in a period as JSON. It needs a token with read rights."
           }
         },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve los registros del libro abierto en un periodo como JSON. Necesita un token con permiso de lectura."
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2186,6 +2954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your check is ready in Veyrandi."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu revisión está lista en Veyrandi."
           }
         },
         "ru" : {
