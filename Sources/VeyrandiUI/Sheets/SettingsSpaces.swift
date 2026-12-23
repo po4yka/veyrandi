@@ -4,53 +4,125 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
-    struct SettingsSpacesSection: View {
+    struct SettingsSpaceHead: View {
         let session: NativeLocalBooksSession
+        let isExample: Bool
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var creating = false
+        @State private var chosen: SpaceID?
+
+        private var current: SpaceID? { chosen ?? session.value?.selectedSpaceID }
 
         var body: some View {
             Section {
-                if let value = session.value {
-                    let labels = NativeLocalBookLabels(validating: value.books)
-                    ForEach(value.books, id: \.spaceID) { book in
-                        let selected = value.selectedSpaceID == book.spaceID
-                        Button {
-                            Task { _ = await session.open(spaceID: book.spaceID) }
-                        } label: {
-                            HStack {
-                                Text(
-                                    verbatim: NativeLocalBookLabels.spaceName(
-                                        book, labels: labels, hidden: hidden, locale: locale)
-                                )
-                                .foregroundStyle(Color.primary)
-                                Spacer()
-                                if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
-                            }
-                        }
-                        .disabled(session.isBusy)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                        .accessibilityIdentifier("native.settings.space.\(book.spaceID.rawValue.uuidString)")
-                    }
-                }
-                Button {
-                    creating = true
-                } label: {
-                    Label {
-                        Text.shell("New space")
-                    } icon: {
-                        Image(systemName: "plus")
-                    }
-                }
-                .disabled(session.isBusy || hidden)
-                .accessibilityIdentifier("native.settings.space.new")
-                .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
+                spaces
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
+                    .lumenOpenRows()
+                    .listRowInsets(EdgeInsets())
             } footer: {
                 if session.failed { Text.shell("The spaces could not be changed. Your records are kept.") }
             }
         }
 
+        @ViewBuilder private var spaces: some View {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 16) { items }
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        HStack(alignment: .top, spacing: 8) { items }
+                    }
+                    .defaultScrollAnchor(.center, for: .alignment)
+                    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
+                    .onAppear { proxy.scrollTo(current, anchor: .center) }
+                    .onChange(of: current) { _, space in
+                        withAnimation(motion) { proxy.scrollTo(space, anchor: .center) }
+                    }
+                }
+            }
+        }
+
+        @ViewBuilder private var items: some View {
+            if let value = session.value {
+                let labels = NativeLocalBookLabels(validating: value.books)
+                ForEach(value.books, id: \.spaceID) { book in
+                    let name = name(book, labels: labels)
+                    let selected = current == book.spaceID
+                    Button {
+                        choose(book.spaceID)
+                    } label: {
+                        SettingsSpaceItem(name: Text(verbatim: name), selected: selected) {
+                            SettingsSpaceMark(
+                                weave: .init(spaceID: book.spaceID), monogram: String(name.prefix(1)),
+                                selected: selected)
+                        }
+                    }
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityIdentifier("native.settings.space.\(book.spaceID.rawValue.uuidString)")
+                }
+            }
+            Button {
+                creating = true
+            } label: {
+                SettingsSpaceItem(name: Text.shell("New space"), selected: false) {
+                    SettingsNewSpaceMark()
+                }
+            }
+            .disabled(session.isBusy || hidden)
+            .accessibilityIdentifier("native.settings.space.new")
+        }
+
+        private var motion: Animation? { reduceMotion ? nil : Motion.settle(Motion.long) }
+
+        private func name(_ book: NativeLocalBook, labels: NativeLocalBookLabels?) -> String {
+            if isExample, case .current = book.location { return Localizer(locale: locale)("Example book") }
+            return NativeLocalBookLabels.spaceName(book, labels: labels, hidden: hidden, locale: locale)
+        }
+
+        private func choose(_ space: SpaceID) {
+            guard space != current, !session.isBusy else { return }
+            withAnimation(motion) { chosen = space }
+            Task {
+                guard await !session.open(spaceID: space) else { return }
+                withAnimation(motion) { chosen = nil }
+            }
+        }
+    }
+
+    private struct SettingsSpaceItem<Mark: View>: View {
+        let name: Text
+        let selected: Bool
+        @ViewBuilder let mark: Mark
+        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 96
+
+        var body: some View {
+            if textSize.isAccessibilitySize {
+                HStack(spacing: 16) {
+                    mark
+                    name.font(Font.allo(.body, weight: selected ? .medium : .regular))
+                    Spacer(minLength: 0)
+                    if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
+                }
+                .contentShape(.rect)
+            } else {
+                VStack(spacing: 8) {
+                    mark.frame(height: SettingsSpaceMark.open)
+                    name.font(Font.allo(selected ? .body : .footnote, weight: selected ? .medium : .regular))
+                        .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(width: selected ? width * 1.5 : width)
+                .contentShape(.rect)
+            }
+        }
     }
 
     struct SettingsRenameSpaceRow: View {
@@ -65,7 +137,7 @@
                 Button {
                     renaming = true
                 } label: {
-                    Text.shell("Rename space")
+                    Text.shell("Rename space").foregroundStyle(Color.primary)
                 }
                 .disabled(session.isBusy || hidden)
                 .nativeWriteControl()

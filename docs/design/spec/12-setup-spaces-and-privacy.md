@@ -52,12 +52,9 @@ choice. With no account set here, entry uses the rule of
 other scopes.
 
 **Owner decision (2026-11-11), open native gaps in the first release:** Settings starts with the
-spaces of this device and New space; a space other than Personal has Rename space. Then come
-Hide amounts, This space (Members and sharing, Categories and tags, Payees and rules, Spending
-rules (Spending commitments until the [word list](../word-list.md) of 2026-12-16), Templates, Trash, Import and export), You in this space (Customize Overview, Default
-account), You across all spaces, and Help (What's new, Setup guides, Diagnostics, About Veyrandi).
+spaces of this device and New space; a space other than Personal has Rename space.
 Setup guides shows Shared spaces only when Settings has Sync and backup and Members and sharing.
-Sync and backup is the first person-wide row. It holds the sync status, a conflict choice with
+Sync and backup is the first row of All spaces. It holds the sync status, a conflict choice with
 both versions, the devices of this person with Remove, the records that wait, the nightly
 encrypted backup (off by default, kept on this device, the last 7), Back up now, restore, and
 file sync to a folder in Files, which the nightly run also updates. Connections holds Apple Pay, bank messages through a Shortcuts
@@ -67,6 +64,28 @@ release. Diagnostics is off by default; a report stays on the device until the p
 About holds the version, the privacy policy in the app, and the licenses. The App icon group of
 Appearance lets the person select the coin behind glass (the primary icon) or the spindle
 ([section 3](03-information-architecture.md#system-surfaces)).
+
+**Owner decision (2026-12-23):** the space is the head of Settings, and the rows have drawn icons, short groups,
+and values. On iPhone and iPad the page has this order:
+
+1. The head: one mark for each space of this device, then New space. The mark of the open space is large and in the
+   tint, with its own woven pattern. The other marks are folded rings. The name stands below each mark. A tap on a
+   mark opens its space. At an accessibility text size the marks are rows with a check mark for the open space.
+2. The notice of the example book, only in that book. The head names it Example book.
+3. Hide amounts. Its eye shows the state.
+4. This space: Unfinished changes (only while a change waits), Members and sharing, Categories and tags, Payees and
+   rules, Spending rules, Templates, Import and export, Trash, Rename space.
+5. Only you: Customize Overview, Default account. These settings belong to this person in this space.
+6. All spaces: Sync and backup, Spaces on this device, Connections, AI analysis, Privacy, Purchases and access.
+7. App: Appearance, Entry mode, Reporting currency, Language and region, Notifications. These settings also apply to
+   all spaces of this person.
+8. Help: What's new, Setup guides, Diagnostics, About Veyrandi.
+9. Delete local space, alone at the end.
+
+A row shows its current value at the trailing edge when the value answers a question without a tap: the last backup,
+the route of AI analysis, the appearance, the reporting currency, and the language. A value that is not read yet shows
+nothing. [Iconography](../../iconography.md) owns the icons, and
+[section 10](10-motion-and-feedback.md) owns the motion of the head and of the eye.
 
 Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).
 Show members and permitted actions. Invite previews identify the exact space and

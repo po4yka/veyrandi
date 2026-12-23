@@ -139,7 +139,7 @@ The typefaces, the text roles, and the Lumen values of section 2 and of the Lume
 
 ## Settings
 
-The Settings window has the scopes of section 12 in the same order and with the same row names. Sync and backup stays the first row of You across all spaces, and Agent access is a row of Connections. The toolbar of a book window shows the sync state and opens Sync and backup.
+The Settings window has the scopes of section 12 and the same row names. Its groups are This space, You in this space, and You across all spaces, with no space marks and no row icons. Sync and backup stays the first row of You across all spaces, and Agent access is a row of Connections. The toolbar of a book window shows the sync state and opens Sync and backup.
 
 A row of iPhone Settings that the Mac cannot apply does not show: the app icon choice, haptics, and the tilt and touch effects switch.
 

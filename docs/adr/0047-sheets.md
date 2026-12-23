@@ -20,3 +20,9 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: SwiftUI bindings
 
 - A hidden binding with a toggled setter would flip the state when SwiftUI sets the current value again. (`Sources/VeyrandiUI/Sheets/SettingsSheet.swift`)
+
+### VeyrandiUI: Settings root
+
+- A change of the space closes Settings, because the app mounts a new shell state for the other space. The animation of the marks starts with the tap and not after the result, so that the person sees it, and it never delays the change. (`Sources/VeyrandiUI/Sheets/SettingsSpaces.swift`)
+- A mark shows one state: the pattern is open for the open space and is a ring for another space. The petals and the threads only identify the space. They come from the identifier, so that they stay the same after a rename and need no stored value. (`Sources/VeyrandiUI/Sheets/SettingsSpaceWeave.swift`)
+- `SettingsRow` puts the icon beside each subview of its content. A link that shows nothing in the current state then leaves no icon behind, and the links that also serve other pages stay as they are. (`Sources/VeyrandiUI/Sheets/SettingsRow.swift`)

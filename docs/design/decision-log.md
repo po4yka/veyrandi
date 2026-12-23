@@ -526,3 +526,9 @@ saved profile opens. This replaces the rule that the scene leaves, which left an
 Owner decision (2026-12-23): each supported country has its own scene, in the style of the first four. A supported
 country is a country with a life table ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork),
 [requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-23): after a visual audit of the iPhone screens, the owner asked for a new root of Settings.
+The space is the head of the page and has its own mark, the rows have drawn icons and current values, and the groups
+have short names: This space, Only you, All spaces, App, and Help
+([section 12](spec/12-setup-spaces-and-privacy.md), [section 10](spec/10-motion-and-feedback.md),
+[requirement](../specs/app-shell.md)).
