@@ -111,7 +111,20 @@ These values are in the documents in `App/` (checked in the repository on 2026-1
 | Engine specular on a rim group | Made beads and a white pixel at 87 and 60 px. Specular off removes it | tool fact, 2026-12-05 |
 | Engine specular on a body group | A dark fringe at the coin edge in Clear. Specular off fixes it | tool fact, 2026-12-05 |
 
-An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers with `resvg`. Later marks use flat SVG layers with gradients and no blur. Use SVG.
+An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers with `resvg`. Later marks use flat SVG layers with gradients and no blur. Use SVG for a flat mark. For glass that bends a shape, use rendered glass.
+
+## Rendered glass
+
+Source of this section: the round of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
+
+- Cause: Icon Composer draws no refraction from the document (`refractivity-*` and `blur-material` have no visible effect). A lens drawn by hand from gradients looks like a draft. The reference icons use rendered glass.
+- Method: a small deterministic ray tracer in Swift computes the glass (Snell refraction through a rounded bevel, a refractive index that changes with the wavelength, a small frost, a directional rim light from the top left). It writes 1024 px pictures. This is not an image model, so the ban on generated pixels does not apply.
+- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of four marks with no seam.
+- Draw a thread as one line from edge to edge, and put the glass over it. Two drawings that meet at the rim read as disconnected (4 of 4 readers of the first V and S; 1 of 3 still says so for the joined V).
+- Let the bright shape touch the bevel. The bend and the colour fringe show only there. A shape that stays in the flat centre shows no glass.
+- Close the gaps between glass bars. A gap shows the raw shape behind the glass as a stray sliver.
+- Contrast at 29 px (standard deviation of Lab lightness, Default then Dark): money sign 22.4 and 31.2, V 19.4 and 29.8, bars 25.7 and 36.1, leaf 20.0 and 27.9. The Glass coin has 10.6 and 15.5, the references 24.0 (median).
+- Limits: the Tinted dark appearance stays dim, as in the current icons. No device check exists. The PNG layers get no live lighting from the system.
 
 ## Thread weight, count and pitch
 

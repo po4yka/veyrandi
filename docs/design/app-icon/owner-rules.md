@@ -186,6 +186,7 @@ Times of day are left out. Quotes are in the subject rules above. Rows that come
 | 2026-12-06 | Lens (all relayed by the time session): "Да, «Линзу»"; "Продолжай улучшать линзу ... физическое преломление"; "Да, объёмную"; "давай возвращаться к плоскому варианту"; "Да, передать" | Candidate in reserve |
 | 2026-12-06 | "Мне нравится этот концепт и реализация. Заведи sub-session для её доведения до продовой реализации." (Spindle) | Alternates |
 | 2026-12-06 | "Да, слей" (PR #105 and later PR #106); "Да, архивируй" (the change `add-spindle-app-icon`) | Process |
+| 2026-12-23 | "I want the icon for our app to be close in quality and appearance to the references we've studied. ... I'm open to either studying the current icons or starting the work from scratch". This opens a new round and permits glass as a separate object again. It does not name a concept | Direction |
 
 ## Conflicts between sources
 

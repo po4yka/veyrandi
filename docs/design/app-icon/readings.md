@@ -127,6 +127,11 @@ This file lists what readers, judges and the owner saw in each form, which conce
 | One glowing pool of light in a glass jar | Potion | Judges | object round 1 |
 | Glass plane family (C02, C11, C14, C16) | Stripes at 60 px; the glass vanishes in single-colour modes | Craft judge | evaluation, 2026-12-06 |
 | Glass body over threads on a pale ground (C03, C07, C12, C06) | Dome, pebble, mountain, bubble, orb; fails at 60 px | Craft judge | evaluation, 2026-12-06 |
+| Rendered glass coin, large S, two vertical threads as the stroke of the sign | Dollar sign (2 of 2); finance app at 85 and 75 percent; also a thread spool, racing stripes. With three threads the money reading fell to 70 and 45 percent | 2 readers, finish 3 and 3 | rendered glass, 2026-12-23 |
+| Rendered glass coin, threads that dip into a V | V; also a bird, wings, cables under a lens; finance or VPN at about 30 percent | 3 readers, finish 3 to 3.5 | rendered glass, 2026-12-23 |
+| Solid coin behind three rendered glass bars | Moon phases, eclipse, blinds; focus or sleep app at 25 percent; no money reading | 2 readers, finish 4 and 3.5 | rendered glass, 2026-12-23 |
+| Five overlapping glass leaves (the Spindle redrawn) | Feather, wing, hand fan; notes app at 30 percent | 2 readers, finish 3.5 and 4 | rendered glass, 2026-12-23 |
+| Controls of the same round | Glass coin (Dark): dollar coin, poker chip, finance at 85 percent, finish 2.5. Spindle (Default): muscle, comet, fitness app, finish 3. Reference Layerwise: copy window, letter L, finish 3.5 | 1 reader each | rendered glass, 2026-12-23 |
 
 ### Objects (stock objects and Norse objects)
 
