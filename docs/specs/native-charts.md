@@ -2,10 +2,7 @@
 paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
-  - Sources/VeyrandiUI/Subscriptions/NativeSubscriptionBeads.swift
-  - Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewCard.swift
-  - Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewPage.swift
-  - Sources/VeyrandiUI/Subscriptions/NativeSubscriptionTimeline.swift
+  - Sources/VeyrandiUI/Subscriptions/Review
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
   - Sources/VeyrandiUI/Destinations/NativeCapitalSnapshotsPage.swift

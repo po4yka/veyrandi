@@ -26,7 +26,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Localization
 
-- The percent text has a whole percent with its sign. Russian puts a narrow space before the percent sign. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewSections.swift`)
+- The percent text has a whole percent with its sign. Russian puts a narrow space before the percent sign. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewSections.swift`)
 
 ### VeyrandiUI: Money formatting
 
@@ -38,8 +38,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Subscription review
 
-- One ForEach draws the beads of both threads above the whole card. A bead keeps its identity when an answer changes its thread, so a changed answer or an interruption moves the same bead back. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionBeads.swift`)
-- The page does not reload for a new book while it saves an answer. The save changes the book before it returns, and that reload would replace the model with no animation. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewPage.swift`)
+- One ForEach draws the beads of both threads above the whole card. A bead keeps its identity when an answer changes its thread, so a changed answer or an interruption moves the same bead back. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
+- The page does not reload for a new book while it saves an answer. The save changes the book before it returns, and that reload would replace the model with no animation. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewPage.swift`)
 
 ### VeyrandiUI: Subscription discovery
 
