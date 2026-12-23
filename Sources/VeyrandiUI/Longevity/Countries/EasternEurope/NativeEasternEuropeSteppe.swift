@@ -73,10 +73,10 @@
 
         static func horses(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             let brush = NativeEasternEuropeBrush(context, ink)
-            for (index, place) in [(-2.0, -4.0, 0.7), (24.0, -6.0, 0.7), (10.0, 0.0, 0.92)].enumerated() {
+            for (index, place) in [(-14.0, -4.0, 0.7), (35.0, -6.0, 0.7), (9.0, 0.0, 0.92)].enumerated() {
                 let phase = travel * 34 + Double(index) * 1.7
                 let coat = [ink.ridge, ink.pale, ink.accent][index]
-                brush.moved(28 + 44 * travel + place.0, 128.4 + place.1 - abs(sin(phase * 0.5)) * 1.6, scale: place.2)
+                brush.moved(32 + 34 * travel + place.0, 128.4 + place.1 - abs(sin(phase * 0.5)) * 1.6, scale: place.2)
                     .horse(coat, index == 1 ? ink.stone : ink.deep, phase: phase, reach: 5)
             }
         }
