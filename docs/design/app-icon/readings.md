@@ -151,6 +151,12 @@ This file lists what readers, judges and the owner saw in each form, which conce
 | Third round: straight threads that the glass lifts | Stripes under a lens, river, rising chart; audio or data app at 30 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
 | Third round: two linked rings, one solid and one glass | Interlocking rings, wedding rings, chain; pairing or couples app at 35 percent | 1 reader, finish 3 (before the seam was removed) | rendered glass, 2026-12-23 |
 | Third round, dropped as drafts | Three coins in a row look like a face with glasses; three shifted layers of a coin look like a burger or a sofa; a V under a glass coin gets ears; glass steps and a rising edge under a coin were not clean | Author, no reader | rendered glass, 2026-12-23 |
+| Fourth round: plain round coin behind three glass bars | Coin behind bars, white plate in a dish rack, slider; savings tracker at 35 percent, meal or dishwashing app at 30 percent | 2 readers on two bar widths, finish 4 and 3.5 | rendered glass, 2026-12-23 |
+| Fourth round: the same coin behind violet and blue bars | White disc, plate in a rack, burst photo; camera app at 25 percent | 1 reader, finish 3 | rendered glass, 2026-12-23 |
+| Fourth round: coin with a V in relief behind clear bars | V coin behind bars, dispenser, sliding token; finance or crypto wallet at 45 percent; the bars look like a grille | 1 reader, finish 3 | rendered glass, 2026-12-23 |
+| Fourth round: coin with a V in relief behind coloured bars | V coin behind bars, Roman numeral VIII; personal finance at 45 percent | 1 reader, finish 3.5 | rendered glass, 2026-12-23 |
+| Fourth round: open glass leaf with soft ends, dark | Feather, seed pod, wing, comet; writing app at 30 percent; faint Swift bird | 2 readers on four and five blades, finish 4 | rendered glass, 2026-12-23 |
+| Fourth round: open glass leaf in a deeper colour, light | Leaf, seed pod, comet, feather; wellness or nature app at 30 percent; the soft ends look unfinished | 1 reader, finish 3 | rendered glass, 2026-12-23 |
 
 ### Objects (stock objects and Norse objects)
 
