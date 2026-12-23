@@ -19,3 +19,5 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Templates
 
 - A category that the new record type does not permit cannot be saved, so it leaves the template. (`Sources/VeyrandiUI/Catalog/NativeTemplateFields.swift`)
+- The form covers the list while it saves, so a new row keeps its open fields until the form is closed. The form uses the identity of its route for the new template, so the list knows the row before the save. (`Sources/VeyrandiUI/Catalog/NativeTemplateList.swift`)
+- The page offers the recent records of the entry form, because the app has no rule for a frequent record. (`Sources/VeyrandiUI/Catalog/NativeTemplateList.swift`)

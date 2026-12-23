@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
     import VeyrandiPresentation
 
@@ -8,27 +9,41 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
+        @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var editor: NativeCatalogEditorRoute?
+        @State private var unwritten: EntityID<EntryTemplate>?
+
         var body: some View {
             LumenList {
-                Section { Text(verbatim: shell.space.name) }
                 if let book = ledger.book {
-                    if book.catalog.templates.isEmpty { Text.shell("No templates in this space yet.") }
-                    ForEach(book.catalog.templates, id: \.id) { value in
-                        NavigationLink {
-                            NativeTemplateDetails(id: value.id)
-                        } label: {
-                            NativeTemplateRow(value: value)
-                        }.accessibilityIdentifier("native.templates.item.\(value.id.rawValue.uuidString)")
+                    let templates = book.catalog.templates
+                    Section {
+                        rows(templates.filter(\.metadata.state.isActive))
+                        if writable {
+                            Button {
+                                open(.init(template: nil, locale: locale))
+                            } label: {
+                                NativeTemplateBlankRow()
+                            }
+                            .accessibilityIdentifier("native.templates.new")
+                        } else if templates.isEmpty {
+                            Text.shell("No templates in this space yet.")
+                        }
+                    } footer: {
+                        if templates.isEmpty {
+                            Text.shell("A template fills a new record. You confirm each record.")
+                        }
                     }
-                    Button {
-                        editor = .init(template: nil, locale: locale)
-                    } label: {
-                        Text.shell("Add a template")
+                    if writable, templates.isEmpty { recentRecords(in: book) }
+                    let archived = templates.filter { !$0.metadata.state.isActive }
+                    if !archived.isEmpty {
+                        Section {
+                            rows(archived)
+                        } header: {
+                            Text.shell("Archived")
+                        }
                     }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.new")
-                    .nativeWriteControl()
-                    Text.shell("A template fills a new record. You confirm each record.")
                 } else {
                     Text.shell("Could not load records")
                     Button {
@@ -38,74 +53,130 @@
                     }
                 }
             }
-            .navigationTitle(Text.shell("Templates")).toolbarTitleDisplayMode(.inline)
-            .sheet(item: $editor) { NativeCatalogEditor(route: $0) }
+            .navigationTitle(Text.shell("Templates")).navigationSubtitle(Text(verbatim: shell.space.name))
+            .toolbarTitleDisplayMode(.inline)
+            .sheet(item: $editor, onDismiss: write) { NativeCatalogEditor(route: $0) }
             .accessibilityIdentifier("native.templates.list")
         }
-    }
 
-    private struct NativeTemplateRow: View {
-        let value: EntryTemplate
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
-        var body: some View {
-            VStack(alignment: .leading) {
-                if hidden {
-                    Text.shell("Template")
-                } else {
-                    Text(verbatim: value.name)
-                    HStack {
-                        Text.shell(value.candidate.purpose == .income ? "Income" : "Expense")
-                        Text(verbatim: value.currency.code)
-                    }.foregroundStyle(Lumen.secondaryInk)
-                    if let amount = value.candidate.amount {
-                        Text(verbatim: Localizer(locale: locale).money(amount)).monospacedDigit()
-                    } else {
-                        Text.shell("Not set")
-                    }
+        private func rows(_ templates: [EntryTemplate]) -> some View {
+            ForEach(templates, id: \.id) { value in
+                NavigationLink {
+                    NativeTemplateDetails(id: value.id)
+                } label: {
+                    NativeTemplateRow(value: value, fill: value.id == unwritten ? 0 : 1)
                 }
-                if !value.metadata.state.isActive { Text.shell("Archived") }
-            }.frame(minHeight: 44, alignment: .leading)
+                .accessibilityIdentifier("native.templates.item.\(value.id.rawValue.uuidString)")
+            }
+        }
+
+        @ViewBuilder private func recentRecords(in book: LedgerBook) -> some View {
+            let recent = recentSeeds(in: book)
+            if !recent.isEmpty {
+                Section {
+                    ForEach(recent, id: \.event.id) { event, seed in
+                        Button {
+                            open(.init(prefill: seed, locale: locale))
+                        } label: {
+                            NativeTransactionRow(event: event, showsDate: false).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("native.templates.recent.\(event.id.rawValue.uuidString)")
+                    }
+                } header: {
+                    Text.shell("Save as template")
+                }
+            }
+        }
+
+        private func recentSeeds(in book: LedgerBook) -> [(event: LedgerEvent, seed: EntryTemplate)] {
+            let now = ledger.now()
+            guard let today = ledger.financialDay(now) else { return [] }
+            do {
+                return try NativeEntryRecentOperation.recent(in: book, asOf: today).compactMap { operation in
+                    NativeTemplateSeed.templateIfAvailable(from: operation.event, in: book, at: now)
+                        .map { (operation.event, $0) }
+                }
+            } catch {
+                NativeFailureLog.record("template recent records", error)
+                return []
+            }
+        }
+
+        private func open(_ route: NativeCatalogEditorRoute) {
+            unwritten = .init(route.id)
+            editor = route
+        }
+
+        private func write() {
+            withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen) { unwritten = nil }
         }
     }
 
     private struct NativeTemplateDetails: View {
         let id: EntityID<EntryTemplate>
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeBookWritable) private var writable
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var editor: NativeCatalogEditorRoute?
         @State private var using: EntryTemplate?
+        @State private var edited: EntryTemplate?
+
+        private var value: EntryTemplate? { ledger.book?.catalog.templates.first { $0.id == id } }
+
         var body: some View {
             LumenForm {
-                if let value = ledger.book?.catalog.templates.first(where: { $0.id == id }) {
-                    if !hidden { Text(verbatim: value.name) }
-                    NativeTemplateCommandContent(value: value)
-                    Text.shell(value.metadata.state.isActive ? "Active" : "Archived")
-                    Button {
-                        using = value
-                    } label: {
-                        Text.shell("Use now")
+                if let value {
+                    Section {
+                        NativeTemplateRecord(value: value, fill: edited == nil || edited == value ? 1 : 0)
+                    } footer: {
+                        Text.shell("Opens as a draft with today's date.")
                     }
-                    .buttonStyle(.actionCapsule).disabled(!value.metadata.state.isActive)
-                    .accessibilityIdentifier("native.templates.use").nativeWriteControl()
-                    Button {
-                        editor = .init(template: value, locale: locale)
-                    } label: {
-                        Text.shell("Edit")
-                    }
-                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.templates.edit")
-                    .nativeWriteControl()
-                    Text.shell("A template fills a new record. You confirm each record.")
                 } else {
                     Text.shell("Unavailable").lumenOpenRows()
                 }
             }
+            .safeAreaBar(edge: .bottom) {
+                if writable, let value { useButton(value) }
+            }
             .navigationTitle(Text.shell("Template")).toolbarTitleDisplayMode(.inline)
-            .sheet(item: $editor) { NativeCatalogEditor(route: $0) }
+            .toolbar {
+                if writable, let value {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            edited = value
+                            editor = .init(template: value, locale: locale)
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.templates.edit")
+                    }
+                }
+            }
+            .sheet(item: $editor, onDismiss: write) { NativeCatalogEditor(route: $0) }
             .nativeAddSheet(
                 isPresented: Binding(get: { using != nil }, set: { if !$0 { using = nil } }),
-                initial: using.map { .template($0) })
+                initial: using.map { .template($0) }
+            )
+        }
+
+        private func useButton(_ value: EntryTemplate) -> some View {
+            Button {
+                using = value
+            } label: {
+                Text.shell("Use now").font(Font.allo(.body, weight: .medium))
+                    .foregroundStyle(ShellTint.ink(for: palette)).frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .lumenPrimaryAction()
+            .disabled(!value.metadata.state.isActive)
+            .accessibilityIdentifier("native.templates.use")
+            .padding()
+        }
+
+        private func write() {
+            withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.lumen) { edited = nil }
         }
     }
 #endif

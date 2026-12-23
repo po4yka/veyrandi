@@ -217,6 +217,31 @@ final class NativeTemplateTests: XCTestCase {
         captureCore(app, "Unsaved optional-amount template EUR")
     }
 
+    func testEmptyTemplatesOfferARecentRecord() async {
+        let app = launchPreparedShell(
+            .shellFixture.category("Coffee").income("900", note: "Salary", daysAgo: 1)
+                .expense("4.20", category: "Coffee", note: "Flat white"), ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        openSettingsPage("templates", in: app)
+        let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.recent."))
+        let coffee = recent.matching(NSPredicate(format: "label CONTAINS %@", "Flat white")).firstMatch
+        XCTAssertTrue(coffee.waitForExistence(timeout: shellTimeout))
+        captureCore(app, "Templates offer recent records")
+        coffee.tap()
+        let name = app.textFields["native.catalog.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Morning coffee")
+        await saveCoreCatalogEditor(app, rule: false)
+        let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
+            .firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout))
+        for part in ["Morning coffee", "4.20", "Coffee", "Shell fixture account"] {
+            XCTAssertTrue(item.label.contains(part), "The row must show \(part): \(item.label)")
+        }
+        XCTAssertFalse(recent.firstMatch.exists)
+        XCTAssertTrue(app.buttons["native.templates.new"].exists)
+        captureCore(app, "Template from a recent record")
+    }
+
     func testTemplateCreationRestartAndEditableUse() async {
         await templateJourney(arguments: ShellLaunch.english, amount: "12.30", capture: "EN")
     }
