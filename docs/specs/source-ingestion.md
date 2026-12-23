@@ -153,11 +153,22 @@ Capture SHALL refuse the whole of a number with multiplier characters that it do
 - **THEN** capture makes no draft with an amount
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish and Indonesian, the French "hier" in typed text, the French and Turkish bonus words, the Indonesian income words and the "k" for a thousand SHALL apply only when the locale has that language.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
 - **THEN** capture makes one draft
+
+### Requirement: Indonesian amounts, dates and bank files
+Capture SHALL read the rupiah signs "Rp" and "IDR", the units "rb", "ribu", "jt", "juta", "miliar", "milyar" and "triliun", the Indonesian month names and relative days, and the Indonesian words for a repeat. Bank import SHALL map Indonesian column names, read "Rp", "DB" and "CR" in an amount, join separate "Debet" and "Kredit" columns into one signed amount, read a period as a thousands separator when a value shows it, and read Indonesian month names in a date.
+
+#### Scenario: A rupiah amount in a sentence
+- **WHEN** a person enters "kopi 50rb kemarin" in an Indonesian locale
+- **THEN** the draft holds 50,000 with the date of the day before
+
+#### Scenario: A debit mark in a bank file
+- **WHEN** a bank file has the amount "50,000.00 DB"
+- **THEN** import reads an amount of 50,000 that leaves the account
 
 ### Requirement: No statement row is lost in silence
 Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.

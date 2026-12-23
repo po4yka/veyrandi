@@ -65,7 +65,8 @@ extension NativeImportSettings {
     private static func isPart(_ word: String, of heading: String, for target: NativeImportTarget) -> Bool {
         guard word.first.map(NativeEastAsianText.isUnspaced) != true, word != "valuta" else { return false }
         let parts = heading.split { !$0.isLetter }.map(String.init)
-        if target != .date, heading.contains("datum") || parts.contains(where: ["date", "fecha", "data"].contains) {
+        let dated = heading.contains("datum") || heading.contains("tanggal")
+        if target != .date, dated || parts.contains(where: ["date", "fecha", "data"].contains) {
             return false
         }
         return ["nom", "jour", "data", "conta", "grup"].contains(word) ? parts.contains(word) : heading.contains(word)

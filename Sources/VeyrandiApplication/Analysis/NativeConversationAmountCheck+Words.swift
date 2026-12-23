@@ -34,8 +34,8 @@ extension NativeConversationAmountCheck {
         .french: ["dois", "due", "sol"],
         .german: ["bin", "sei"],
         .italian: ["alti", "conto", "mio", "peso"],
-        .latinAmericanSpanish: ["ten"],
-        .brazilianPortuguese: ["doce", "peso"],
+        .latinAmericanSpanish: ["lima", "ten"],
+        .brazilianPortuguese: ["doce", "lima", "peso"],
         .turkish: ["sol", "ten"],
     ]
 }

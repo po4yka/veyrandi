@@ -32,14 +32,14 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "합계|총액|금액|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
         let before =
             [
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
                 letters,
-                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
+                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -51,10 +51,11 @@ extension NativeCaptureParser {
     ) -> (match: AmountMatch, weighs: Bool)? {
         guard let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
             let number = ExactDecimal(exactly: canonical),
-            let scaled = scaled(number, at: range, in: text, home: reading.homeCurrency),
-            !isWeight(after: scaled.end, in: text)
+            let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
-        let (value, end) = scaled
+        let thousands = indonesianScaled(plain.value, after: plain.end, in: text, language: reading.language)
+        let (value, end) = thousands ?? plain
+        guard !isWeight(after: end, in: text) else { return nil }
         let home = reading.homeCurrency
         let suffix = currencyAfter(end, in: text, home: home, language: reading.language)
         let kana = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) }

@@ -11,6 +11,7 @@ extension NativeCaptureParser {
 
     private static let marks: [(word: String, code: String)] = [
         ("NT$", "TWD"), ("HK$", "HKD"), ("US$", "USD"), ("R$", "BRL"), ("S/", "PEN"), ("NTD", "TWD"),
+        ("Rp", "IDR"), ("Rp.", "IDR"), ("rp", "IDR"), ("rp.", "IDR"), ("RP", "IDR"), ("RP.", "IDR"),
     ]
 
     private static let chineseCurrencies: [(word: String, code: String)] = [
@@ -38,6 +39,7 @@ extension NativeCaptureParser {
         "CHF": ["chf", "franken"],
         "TRY": ["tl"],
         "KRW": ["krw"],
+        "IDR": ["idr", "rupiah"],
         "PEN": ["sol", "soles"],
         "BOB": ["boliviano", "bolivianos"],
         "PYG": ["guaraní", "guaraníes"],

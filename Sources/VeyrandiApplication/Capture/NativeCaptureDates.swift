@@ -101,17 +101,25 @@ extension NativeCaptureParser {
     private static func addRelativeDays(_ add: DateRule, reading: Reading) {
         let hier = [nil, "fr"].contains(reading.language) ? "|hier" : ""
         let words: [(spaced: String, unspaced: String?, days: Int)] = [
-            ("today|сегодня|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0),
+            (
+                "today|сегодня|heute|aujourd['’]hui|oggi|hoje|hoy|bugün|"
+                    + "hari ini|tadi(?! malam)(?: pagi| siang| sore)?", "今天|今日(?!头条)|本日", 0
+            ),
             (
                 "day before yesterday|позавчера|vorgestern|avant-hier|l['’]altro ieri|ieri l['’]altro|"
-                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün",
+                    + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün|"
+                    + "kemarin dulu|kemarin lusa",
                 "(?<!大)前天|一昨日|おととい", -2
             ),
-            ("yesterday|вчера|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1),
-            ("depois de amanhã|pasado mañana", "后天", 2),
+            (
+                "yesterday|вчера|gestern|ieri|ontem|ayer|dün|"
+                    + "kemarin(?: pagi| siang| sore| malam)?|tadi malam|semalam" + hier,
+                "昨天|昨日|昨晚|きのう", -1
+            ),
+            ("depois de amanhã|pasado mañana|lusa", "后天", 2),
             (
                 "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )morgen|demain|domani|amanhã|"
-                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n",
+                    + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n|besok",
                 "明天|明日(?!葉)", 1
             ),
         ]
@@ -194,6 +202,10 @@ extension NativeCaptureParser {
             "ocak", "şubat", "mart", "nisan", "mayis", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim",
             "aralik",
         ],
+        [
+            "januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober",
+            "november", "desember",
+        ],
     ]
 
     private static func month(_ word: String) -> Int? {
@@ -209,6 +221,7 @@ extension NativeCaptureParser {
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if ["jän", "jänner", "mrz"].contains(lowered) { return lowered == "mrz" ? 3 : 1 }
+        if ["agt", "ags"].contains(lowered) { return 8 }
         for names in monthNames {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
