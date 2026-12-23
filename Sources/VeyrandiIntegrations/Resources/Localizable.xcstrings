@@ -47,6 +47,12 @@
             "value" : "%@ 봉투"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koperta „%@”"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -125,6 +131,12 @@
             "value" : "%2$@ 계좌에서 %1$@."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ z konta %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -201,6 +213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@시간"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ godz."
           }
         },
         "pt-BR" : {
@@ -353,6 +371,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Za %2$lld dzień płatność: %1$@"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Za %2$lld dni płatność: %1$@"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Za %2$lld dni płatność: %1$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Za %2$lld dnia płatność: %1$@"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -491,6 +539,12 @@
             "value" : "내일 납부: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jutro płatność: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -567,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@분"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "pt-BR" : {
@@ -647,6 +707,12 @@
             "value" : "근무일 %@일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dni rob."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +785,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -801,6 +873,12 @@
             "value" : "‘그만한 가치가 있었나요?’에 답할 구매가 있어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakup czeka na pytanie „Czy było warto?”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876,6 +954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결정할 때가 된 구매가 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakup czeka na decyzję."
           }
         },
         "pt-BR" : {
@@ -955,6 +1039,12 @@
             "value" : "반품 가능 기간이 2일 후에 끝나요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin zwrotu mija za 2 dni."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1030,6 +1120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 끝나는 보증이 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dziś kończy się gwarancja."
           }
         },
         "pt-BR" : {
@@ -1109,6 +1205,12 @@
             "value" : "금액이 숨겨져 있어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwoty są ukryte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1184,6 +1286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도를 넘은 봉투가 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koperta przekroczyła limit."
           }
         },
         "pt-BR" : {
@@ -1264,6 +1372,12 @@
             "value" : "예산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1340,6 +1454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매일 기록"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codzienne zapisywanie"
           }
         },
         "pt-BR" : {
@@ -1420,6 +1540,12 @@
             "value" : "남은 일수: ≈%@."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało dni: ≈%@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1498,6 +1624,12 @@
             "value" : "남은 일수: ≈%1$@. %2$@ 지출: 인생의 %3$@, %4$@ 기준."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało dni: ≈%1$@. Wydatki za %2$@: %3$@ twojego życia, stan na %4$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +1705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보증 종료까지 남은 일수: %lld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni do końca gwarancji: %lld."
           }
         },
         "pt-BR" : {
@@ -1725,6 +1863,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Termin za %lld dzień."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Termin za %lld dni."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Termin za %lld dni."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Termin za %lld dnia."
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -1863,6 +2031,12 @@
             "value" : "납부일이 내일이에요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin jutro."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1939,6 +2113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 계좌에서 납부해요. 금액은 숨겨져 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z konta %@. Kwoty są ukryte."
           }
         },
         "pt-BR" : {
@@ -2019,6 +2199,12 @@
             "value" : "지난달 검토가 준비됐어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzedni miesiąc jest gotowy."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간 가치"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas życia"
           }
         },
         "pt-BR" : {
@@ -2175,6 +2367,12 @@
             "value" : "월간 검토"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podsumowanie miesiąca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2250,6 +2448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 열어 오늘의 기록을 검토하세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi, aby sprawdzić dzisiejsze transakcje."
           }
         },
         "pt-BR" : {
@@ -2330,6 +2534,12 @@
             "value" : "이번 기간에 %@ 초과했어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponad limit w tym okresie o %@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2406,6 +2616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 납부"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planowana płatność"
           }
         },
         "pt-BR" : {
@@ -2486,6 +2702,12 @@
             "value" : "구매 검토"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocena zakupu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2562,6 +2784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반품 가능 기간"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin zwrotu"
           }
         },
         "pt-BR" : {
@@ -2642,6 +2870,12 @@
             "value" : "대기 종료"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec oczekiwania"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2718,6 +2952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보증"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gwarancja"
           }
         },
         "pt-BR" : {

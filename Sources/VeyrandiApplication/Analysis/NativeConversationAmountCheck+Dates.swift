@@ -12,6 +12,10 @@ extension NativeConversationAmountCheck {
         "septiembre", "setiembre", "octubre", "noviembre", "diciembre", "ocak", "şubat", "mart", "nisan", "mayis",
         "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik",
     ]
+    static let polishMonths: Set<String> = [
+        "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
+        "października", "listopada", "grudnia",
+    ]
     static let germanMonths: Set<String> = [
         "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
     ]
@@ -34,6 +38,7 @@ extension NativeConversationAmountCheck {
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
         return Self.isTurkishYearSuffix(after) || Self.yearLeads.contains(named) || Self.months.contains(named)
+            || Self.polishMonths.contains(named)
     }
 
     func isDate(_ count: Int, unit: String, before: Substring, tail: Substring) -> Bool {
@@ -41,7 +46,7 @@ extension NativeConversationAmountCheck {
             before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
-        let named = Self.months.contains(month) || Self.germanMonths.contains(month)
+        let named = [Self.months, Self.germanMonths, Self.polishMonths].contains { $0.contains(month) }
         let day =
             named || previous != "mai" && Self.months.contains(previous)
             || Self.isEastAsianDay(unit, previous: previous)
@@ -64,14 +69,17 @@ extension NativeConversationAmountCheck {
 extension NativeConversationAmountCheck {
     private static let yearWords: Set<String> = [
         "год", "года", "году", "годом", "годе", "year", "jahr", "jahre", "jahres", "anno", "année", "ano", "año",
-        "yil", "yili", "yilda", "yilinda",
+        "yil", "yili", "yilda", "yilinda", "rok", "roku", "rokiem",
     ]
     private static let yearLeads: Set<String> = [
         "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
         "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
         "im", "seit", "jahr", "januar", "februar", "märz", "juni", "juli", "oktober", "dezember",
-        "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año", "yil",
+        "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año", "yil", "w", "od",
+        "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku",
+        "listopadzie", "grudniu", "roku", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec",
+        "sierpień", "wrzesień", "październik", "listopad", "grudzień",
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

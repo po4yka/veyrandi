@@ -38,7 +38,7 @@ extension NativeCaptureParser {
     ]
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        for (words, unspaced, rule) in repeatWords {
+        for (words, unspaced, rule) in repeatWords + polishRepeatWords {
             let slash = rule == .monthly ? #"|/\s*(?:month|mese|mês|mes)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
@@ -59,7 +59,10 @@ extension NativeCaptureParser {
     }
 
     static func segments(of text: String, language: String? = nil) -> [Range<String.Index>] {
-        let shortJoiners = ["it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve"]
+        let shortJoiners = [
+            "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
+            "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
+        ]
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let joiners =
             "and|then|plus|и|потом|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|además|그리고"
@@ -85,11 +88,15 @@ extension NativeCaptureParser {
         return result
     }
 
+}
+
+extension NativeCaptureParser {
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
             [
                 #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#,
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
+                polishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
                 "importe|monto|suma|toplam|tutar|ödenecek|",
                 #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액)(?!\p{L})"#,
@@ -103,6 +110,7 @@ extension NativeCaptureParser {
             [
                 #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#,
                 "rechnung|fällig|zahlbar bis|zu zahlen|facture|échéance|à régler|à payer avant|",
+                polishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
                 #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액)(?!\p{L})"#,
@@ -114,7 +122,7 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|verfügbar|solde|"#
-            + "disponible|disponibile|disponível|bak[iİı]ye|kullan[iİı]lab[iİı]l[iİı]r|"
+            + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|kullan[iİı]lab[iİı]l[iİı]r|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
         guard
@@ -133,7 +141,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#,
                 #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*|"#,
                 "gehalt|lohn|einnahmen?|erhalten|bekommen|erstattung|rückerstattung|gutschrift|",
-                "salaire|revenus?|reçue?s?|",
+                "salaire|revenus?|reçue?s?|" + polishIncomeWords,
                 language.flatMap { localWords[$0] } ?? "",
                 #"remboursement|stipendio|entrat[ae]|reddito|ricevut[oi]|rimborso|rimborsat\p{L}*|premio|"#,
                 #"accredit\p{L}*|salários?|receitas?|recebi|recebid[oa]|bônus|reembolsos?|reembolsad[oa]|"#,
@@ -178,7 +186,9 @@ extension NativeCaptureParser {
     }
 
     private static func withoutFiller(_ value: String, language: String?) -> String {
-        let shortWords = ["es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez"]
+        let shortWords = [
+            "es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez", "pl": polishFillerWords,
+        ]
         let filler =
             [
                 #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#,

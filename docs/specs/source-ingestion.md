@@ -145,6 +145,14 @@ Capture from text, voice, receipts and documents SHALL read Japanese amounts wit
 - **WHEN** a person enters "りんご3つ500円"
 - **THEN** the draft holds 500 JPY
 
+### Requirement: Polish capture text
+Capture from text, voice, receipts and documents SHALL read Polish dates with a month name in the genitive or short form and with a `r.` or `roku` year mark, the days dzisiaj, dziś, wczoraj, przedwczoraj, jutro and pojutrze, amounts with `tys.`, `mln` and `mld`, the currency words of the złoty, and grosze as hundredths of a złoty. In a Polish locale `gr` SHALL mean grosze. A scaled number that goes on in words SHALL give no amount.
+
+#### Scenario: Złoty and grosze in a sentence
+- **WHEN** a person enters "kawa 12 zł 50 gr wczoraj"
+- **THEN** the draft holds 12.50 PLN with the date of the day before
+- Test: `NativeCapturePolishTests.polishDatesAmountsAndCurrencyWords`
+
 ### Requirement: A wrong amount is worse than no amount
 Capture SHALL refuse the whole of a number with multiplier characters that it does not understand completely. It SHALL NOT read a part of that number as an amount.
 
@@ -153,7 +161,7 @@ Capture SHALL refuse the whole of a number with multiplier characters that it do
 - **THEN** capture makes no draft with an amount
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish and Polish, the Polish filler words, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale

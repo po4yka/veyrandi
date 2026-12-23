@@ -47,6 +47,12 @@
             "value" : "근무일 %@일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dn. rob."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -122,6 +128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld개 중 %1$lld개 확인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaznaczono %1$lld z %2$lld"
           }
         },
         "pt-BR" : {
@@ -201,6 +213,12 @@
             "value" : "장보기 목록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista zakupów"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -277,6 +295,12 @@
             "value" : "업데이트 필요"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymagana aktualizacja"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -350,6 +374,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -433,6 +463,12 @@
             "value" : "월 %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ miesięcznie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 남음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało %@"
           }
         },
         "pt-BR" : {
@@ -589,6 +631,12 @@
             "value" : "%1$@ 남음 · %2$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało %1$@ · %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 %2$@ 중 %1$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: %1$@ z %2$@"
           }
         },
         "pt-BR" : {
@@ -745,6 +799,12 @@
             "value" : "%1$@ 초과 · %2$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponad limit %1$@ · %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanowano %@"
           }
         },
         "pt-BR" : {
@@ -901,6 +967,12 @@
             "value" : "%2$@부터 %1$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ od %2$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -979,6 +1051,12 @@
             "value" : "이번 달 %@, 금액 숨김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ w tym miesiącu, kwoty ukryte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1052,6 +1130,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1135,6 +1219,12 @@
             "value" : "%@ · 예정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · zaplanowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1213,6 +1303,12 @@
             "value" : "%@ · 갱신"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · odnowienie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1286,6 +1382,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -1369,6 +1471,12 @@
             "value" : "%1$@, 월 %2$@, %3$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ miesięcznie, %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1447,6 +1555,12 @@
             "value" : "카테고리 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez kategorii"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1520,6 +1634,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -1603,6 +1723,12 @@
             "value" : "%1$@, %2$@, %3$@ 남음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, do końca okresu: %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1679,6 +1805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ 남음, 금액 숨김"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, do końca okresu: %3$@, kwoty ukryte"
           }
         },
         "pt-BR" : {
@@ -1759,6 +1891,12 @@
             "value" : "%1$@, %2$@, 금액 숨김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, kwoty ukryte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1835,6 +1973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %5$@ 기준 %3$@ %4$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@, stan na %5$@"
           }
         },
         "pt-BR" : {
@@ -1915,6 +2059,12 @@
             "value" : "%1$@, %2$@: %5$@ 환율 기준 %3$@ %4$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ po kursach z %5$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 기준 %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, stan na %4$@"
           }
         },
         "pt-BR" : {
@@ -2071,6 +2227,12 @@
             "value" : "%1$@, %2$@: %4$@ 기준 %3$@, %6$@ 이후 %5$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, stan na %4$@, %5$@ od %6$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2147,6 +2309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: 앞으로 14일 예정 %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: zaplanowano %3$@ na najbliższe 14 dni"
           }
         },
         "pt-BR" : {
@@ -2227,6 +2395,12 @@
             "value" : "%1$@, %2$@: %4$@까지 예정 %3$@, %5$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: zaplanowano %3$@ do %4$@, %5$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2305,6 +2479,12 @@
             "value" : "남음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2378,6 +2558,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
@@ -2461,6 +2647,12 @@
             "value" : "%1$@, %2$@: %3$@, 금액 숨김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, kwoty ukryte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2537,6 +2729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 차액 %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: różnica %3$@ (%4$@)"
           }
         },
         "pt-BR" : {
@@ -2617,6 +2815,12 @@
             "value" : "%1$@, %2$@: %4$@ 차액 %3$@, 수입 %5$@, 지출 %6$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: różnica %3$@ (%4$@), przychody %5$@, wydatki %6$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +2897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 초과 %3$@, %5$@ 남음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: ponad limit o %3$@ (%4$@), do końca okresu: %5$@"
           }
         },
         "pt-BR" : {
@@ -2773,6 +2983,12 @@
             "value" : "초과"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponad limit"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2849,6 +3065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기본 예산에서 남은 금액이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile zostało z głównego budżetu."
           }
         },
         "pt-BR" : {
@@ -2929,6 +3151,12 @@
             "value" : "%@, 금액 숨김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, kwoty ukryte"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3005,6 +3233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 불러오는 중"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wczytywanie"
           }
         },
         "pt-BR" : {
@@ -3085,6 +3319,12 @@
             "value" : "%@, 잠김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, zablokowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3161,6 +3401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 앞으로 14일 예정 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nic nie zaplanowano na najbliższe 14 dni"
           }
         },
         "pt-BR" : {
@@ -3241,6 +3487,12 @@
             "value" : "%1$@, %3$@ 초과 %2$@, %4$@ 남음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ponad limit o %2$@ (%3$@), do końca okresu: %4$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3314,6 +3566,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
@@ -3397,6 +3655,12 @@
             "value" : "%1$@: %2$@, 다음 %3$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; następne: %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3470,6 +3734,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; %2$@"
@@ -3551,6 +3821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; 가장 큰 카테고리: %2$@, %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; największa kategoria: %2$@, %3$@"
           }
         },
         "pt-BR" : {
@@ -3698,6 +3974,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "계좌 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konto"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konta"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kont"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konta"
                 }
               }
             }
@@ -3913,6 +4219,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategoria"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategorie"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategorii"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategorii"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -4049,6 +4385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld일"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d."
           }
         },
         "pt-BR" : {
@@ -4196,6 +4538,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld일"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dzień"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dni"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dni"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dnia"
                 }
               }
             }
@@ -4411,6 +4783,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "został %lld dzień"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zostały %lld dni"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zostało %lld dni"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "zostało %lld dnia"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -4616,6 +5018,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "시작까지 %lld일"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dzień do startu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dni do startu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dni do startu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dnia do startu"
                 }
               }
             }
@@ -4831,6 +5263,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld koperta ponad limit"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld koperty ponad limit"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kopert ponad limit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld koperty ponad limit"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -5036,6 +5498,36 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "항목 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatność"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności"
                 }
               }
             }
@@ -5314,6 +5806,46 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "계좌 %arg개"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konta"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kont"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kont"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konta"
                     }
                   }
                 }
@@ -5651,6 +6183,46 @@
             }
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg koperty"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kopert"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kopert"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg koperty"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5981,6 +6553,46 @@
             }
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg płatności"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg płatności"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg płatności"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg płatności"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6241,6 +6853,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatność w tym tygodniu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności w tym tygodniu"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności w tym tygodniu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld płatności w tym tygodniu"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -6451,6 +7093,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Brak %lld kursu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Brak %lld kursów"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Brak %lld kursów"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Brak %lld kursu"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -6587,6 +7259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld개 표시"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pokazano: %lld"
           }
         },
         "pt-BR" : {
@@ -6739,6 +7417,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subskrypcja"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subskrypcje"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subskrypcji"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld subskrypcji"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -6877,6 +7585,12 @@
             "value" : "%1$lld~%2$lld"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6953,6 +7667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계좌"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
           }
         },
         "pt-BR" : {
@@ -7033,6 +7753,12 @@
             "value" : "계좌"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7109,6 +7835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록 추가"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wpis"
           }
         },
         "pt-BR" : {
@@ -7189,6 +7921,12 @@
             "value" : "균등 속도보다 %@ 빠름"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej równego tempa o %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7265,6 +8003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "속도 초과"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej tempa"
           }
         },
         "pt-BR" : {
@@ -7345,6 +8089,12 @@
             "value" : "속도보다 %@ 앞섬"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej tempa o %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7421,6 +8171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액 숨김"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwoty są ukryte"
           }
         },
         "pt-BR" : {
@@ -7501,6 +8257,12 @@
             "value" : "예산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7577,6 +8339,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet %@"
           }
         },
         "pt-BR" : {
@@ -7657,6 +8425,12 @@
             "value" : "예산 · %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet · %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7733,6 +8507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "현금 흐름"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przepływ pieniędzy"
           }
         },
         "pt-BR" : {
@@ -7813,6 +8593,12 @@
             "value" : "%lld일차"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień %lld"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7889,6 +8675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld일 중 %1$lld일차"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień %1$lld z %2$lld"
           }
         },
         "pt-BR" : {
@@ -7969,6 +8761,12 @@
             "value" : "다음 여행까지 남은 일수예요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dni do następnej podróży."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8045,6 +8843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "차액"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Różnica"
           }
         },
         "pt-BR" : {
@@ -8125,6 +8929,12 @@
             "value" : "예상"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szacunek"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8201,6 +9011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydatek"
           }
         },
         "pt-BR" : {
@@ -8281,6 +9097,12 @@
             "value" : "수입"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przychód"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8357,6 +9179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "합계 불완전"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niepełne"
           }
         },
         "pt-BR" : {
@@ -8437,6 +9265,12 @@
             "value" : "지난달"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeszły miesiąc"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8513,6 +9347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
           }
         },
         "pt-BR" : {
@@ -8593,6 +9433,12 @@
             "value" : "불러오는 중"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8669,6 +9515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "잠김"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokowane"
           }
         },
         "pt-BR" : {
@@ -8749,6 +9601,12 @@
             "value" : "순자산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majątek netto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8825,6 +9683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 순자산과 이번 달 변동이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Majątek netto dzisiaj i jego zmiana w tym miesiącu."
           }
         },
         "pt-BR" : {
@@ -8905,6 +9769,12 @@
             "value" : "앞으로 14일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne 14 dni"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8981,6 +9851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne: %@"
           }
         },
         "pt-BR" : {
@@ -9061,6 +9937,12 @@
             "value" : "계좌 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak kont"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9137,6 +10019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak budżetu"
           }
         },
         "pt-BR" : {
@@ -9217,6 +10105,12 @@
             "value" : "선택한 통화 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wybrano waluty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9293,6 +10187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 데이터 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak danych"
           }
         },
         "pt-BR" : {
@@ -9373,6 +10273,12 @@
             "value" : "환율 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak kursu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9449,6 +10355,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 기록 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak transakcji"
           }
         },
         "pt-BR" : {
@@ -9529,6 +10441,12 @@
             "value" : "아직 공간 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak przestrzeni"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9605,6 +10523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 여행 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak planowanej podróży"
           }
         },
         "pt-BR" : {
@@ -9685,6 +10609,12 @@
             "value" : "사용 불가"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedostępne"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9761,6 +10691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 없음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic w planach"
           }
         },
         "pt-BR" : {
@@ -9841,6 +10777,12 @@
             "value" : "Veyrandi 열기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9917,6 +10859,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "업데이트하려면 Veyrandi 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi, aby zaktualizować"
           }
         },
         "pt-BR" : {
@@ -9997,6 +10945,12 @@
             "value" : "열어서 잠금 해제"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz, aby odblokować"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10073,6 +11027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "열어서 보기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz, aby zobaczyć"
           }
         },
         "pt-BR" : {
@@ -10153,6 +11113,12 @@
             "value" : "Veyrandi에서 새 입력 화면을 열어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera nowy wpis w Veyrandi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10229,6 +11195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기타"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inne"
           }
         },
         "pt-BR" : {
@@ -10309,6 +11281,12 @@
             "value" : "%@ 초과"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponad limit %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10385,6 +11363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %3$@ 남은 금액 %2$@, %4$@ 남음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, zostało %2$@ (%3$@), do końca okresu: %4$@"
           }
         },
         "pt-BR" : {
@@ -10465,6 +11449,12 @@
             "value" : "기간"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okres"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10541,6 +11531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanowane"
           }
         },
         "pt-BR" : {
@@ -10621,6 +11617,12 @@
             "value" : "앞으로 14일의 예정 납부예요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanowane płatności na najbliższe 14 dni."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10697,6 +11699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@까지 예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanowane do %@"
           }
         },
         "pt-BR" : {
@@ -10777,6 +11785,12 @@
             "value" : "%@ 환율"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kursy z %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10853,6 +11867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu zwroty w kategorii %1$@ przekroczyły wydatki o %2$@"
           }
         },
         "pt-BR" : {
@@ -10933,6 +11953,12 @@
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많았어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu zwroty w kategorii %1$@ przekroczyły wydatki o %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11009,6 +12035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 환불이 지출보다 %@ 많음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu zwroty przekroczyły wydatki o %@"
           }
         },
         "pt-BR" : {
@@ -11089,6 +12121,12 @@
             "value" : "이번 달 환불이 지출보다 %@ 많았어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu zwroty przekroczyły wydatki o %@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11165,6 +12203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 남은 금액 %3$@, %5$@ 남음"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: zostało %3$@ (%4$@), do końca okresu: %5$@"
           }
         },
         "pt-BR" : {
@@ -11245,6 +12289,12 @@
             "value" : "공간"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przestrzeń"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11321,6 +12371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출액"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydano"
           }
         },
         "pt-BR" : {
@@ -11401,6 +12457,12 @@
             "value" : "예정 중 지출"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydano z planu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11477,6 +12539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달의 차액과 수입, 지출이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Różnica za miesiąc z przychodami i wydatkami."
           }
         },
         "pt-BR" : {
@@ -11557,6 +12625,12 @@
             "value" : "내 계좌의 합계예요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suma twoich kont."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11633,6 +12707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten miesiąc"
           }
         },
         "pt-BR" : {
@@ -11713,6 +12793,12 @@
             "value" : "오늘"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiaj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11789,6 +12875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podróż"
           }
         },
         "pt-BR" : {
@@ -11869,6 +12961,12 @@
             "value" : "여행 종료"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podróż zakończona"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11945,6 +13043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, 남은 금액, %2$@, %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, zostało, %2$@, %3$@"
           }
         },
         "pt-BR" : {
@@ -12025,6 +13129,12 @@
             "value" : "예정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadchodzące"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12103,6 +13213,12 @@
             "value" : "%@ 업데이트"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizacja: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12176,6 +13292,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "pl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -12258,6 +13380,12 @@
             "value" : "주말 예산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet na weekend"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12334,6 +13462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주별 지출 합계"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydatki tygodniowo"
           }
         },
         "pt-BR" : {
@@ -12414,6 +13548,12 @@
             "value" : "이번 달 %2$@에 %1$@ 지출"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu w kategorii %2$@ wydano %1$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12490,6 +13630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %2$@에 %1$@ 지출했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu w kategorii %2$@ wydano %1$@."
           }
         },
         "pt-BR" : {
@@ -12570,6 +13716,12 @@
             "value" : "이번 달 %@ 지출"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu wydano %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12646,6 +13798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달에 %@ 지출했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu wydano %@."
           }
         },
         "pt-BR" : {
@@ -12726,6 +13884,12 @@
             "value" : "이번 달 %@ 지출 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu brak wydatków w kategorii %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12802,6 +13966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달에는 %@ 지출이 없었어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu brak wydatków w kategorii %@."
           }
         },
         "pt-BR" : {
@@ -12882,6 +14052,12 @@
             "value" : "약 %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "około %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12960,6 +14136,12 @@
             "value" : "균등 속도보다 %@ 빠름"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "powyżej równego tempa o %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13036,6 +14218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액 숨김"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kwoty ukryte"
           }
         },
         "pt-BR" : {
@@ -13188,6 +14376,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "na %lld koncie"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "na %lld kontach"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "na %lld kontach"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "na %lld konta"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -13326,6 +14544,12 @@
             "value" : "수입"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "przychody"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13402,6 +14626,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "불완전한 합계"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "niepełna suma"
           }
         },
         "pt-BR" : {
@@ -13482,6 +14712,12 @@
             "value" : "잠김"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zablokowane"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13558,6 +14794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마이너스 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minus %@"
           }
         },
         "pt-BR" : {
@@ -13638,6 +14880,12 @@
             "value" : "환율 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brak kursu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13714,6 +14962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용 불가"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "niedostępne"
           }
         },
         "pt-BR" : {
@@ -13794,6 +15048,12 @@
             "value" : "예정 %@ 중"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z %@ w planie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13870,6 +15130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플러스 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
           }
         },
         "pt-BR" : {
@@ -13950,6 +15216,12 @@
             "value" : "앞으로 14일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "następne 14 dni"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14026,6 +15298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dzisiaj"
           }
         },
         "pt-BR" : {
@@ -14178,6 +15456,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tygodniowe sumy zapisanych wydatków, przychody w %lld tygodniu"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tygodniowe sumy zapisanych wydatków, przychody w %lld tygodniach"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tygodniowe sumy zapisanych wydatków, przychody w %lld tygodniach"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tygodniowe sumy zapisanych wydatków, przychody w %lld tygodnia"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -14316,6 +15624,12 @@
             "value" : "%1$@: %3$@에 %4$@에서 %2$@ 납부 예정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: płatność %2$@, termin %3$@, z konta %4$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14392,6 +15706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %3$@에 %2$@ 납부 예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: płatność %2$@, termin %3$@."
           }
         },
         "pt-BR" : {
@@ -14472,6 +15792,12 @@
             "value" : "%1$@: %2$@에 %3$@에서 납부 예정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: termin płatności %2$@, z konta %3$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14548,6 +15874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 납부 예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: termin płatności %2$@."
           }
         },
         "pt-BR" : {
@@ -14628,6 +15960,12 @@
             "value" : "앞으로 14일 동안 ‘%@’ 이름의 납부 예정은 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W ciągu następnych 14 dni nie ma płatności „%@”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14704,6 +16042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 납부 예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: termin płatności %2$@"
           }
         },
         "pt-BR" : {
@@ -14784,6 +16128,12 @@
             "value" : "%1$@: %3$@ 납부 예정, %2$@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: płatność %2$@, termin %3$@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14860,6 +16210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간 가치"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas życia"
           }
         },
         "pt-BR" : {
@@ -14940,6 +16296,12 @@
             "value" : "일수와 이번 달 근로 시간이에요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licznik dni i czas pracy w tym miesiącu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15016,6 +16378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수: ≈%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało dni: ≈%@"
           }
         },
         "pt-BR" : {
@@ -15096,6 +16464,12 @@
             "value" : "이번 달 지출: 인생의 %@, %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydano w tym miesiącu: %@ twojego życia, %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15172,6 +16546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ 기준"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, stan na %@"
           }
         },
         "pt-BR" : {
@@ -15252,6 +16632,12 @@
             "value" : "이번 달: %@"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten miesiąc: %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15328,6 +16714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zostało dni"
           }
         },
         "pt-BR" : {
@@ -15408,6 +16800,12 @@
             "value" : "%@ 기준"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stan na %@"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15484,6 +16882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 꺼짐"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wyłączone"
           }
         },
         "pt-BR" : {
@@ -15564,6 +16968,12 @@
             "value" : "Veyrandi에서 켜기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz w Veyrandi"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15640,6 +17050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "꺼짐"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączone"
           }
         },
         "pt-BR" : {
@@ -15720,6 +17136,12 @@
             "value" : "Veyrandi에서 켜기: 개인 정보, 남은 수명 추정."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz w Veyrandi: Fakty osobiste, Szacunek czasu życia."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15796,6 +17218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@분"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "pt-BR" : {
@@ -15876,6 +17304,12 @@
             "value" : "%@시간"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ godz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15954,6 +17388,12 @@
             "value" : "%@일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16030,6 +17470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수: 약 %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało dni: około %@"
           }
         },
         "pt-BR" : {

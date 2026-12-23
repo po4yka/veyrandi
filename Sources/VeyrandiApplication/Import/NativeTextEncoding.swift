@@ -1,7 +1,7 @@
 public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
-    case utf8, utf16, gb18030, shiftJIS, windows1250, windows1251, windows1252, windows1253, windows1257
+    case utf8, utf16, gb18030, shiftJIS, iso88592, windows1250, windows1251, windows1252, windows1253, windows1257
 
     var encoding: String.Encoding {
         switch self {
@@ -15,6 +15,7 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
                     CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
+        case .iso88592: .isoLatin2
         case .windows1250: .windowsCP1250
         case .windows1251: .windowsCP1251
         case .windows1252: .windowsCP1252
@@ -36,7 +37,9 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
         let script: [Self] = looksGreek(data) ? [.windows1253, .windows1251] : [.windows1251, .windows1253]
-        return (eastAsian + (looksLikeWords(data) ? script + latin : latin + script)).filter { $0.text(data) != nil }
+        let polish: [Self] = looksLatin2(data) ? [.iso88592] : []
+        return (eastAsian + polish + (looksLikeWords(data) ? script + latin : latin + script))
+            .filter { $0.text(data) != nil }
     }
 
     private static func looksChinese(_ data: Data) -> Bool {
@@ -91,6 +94,18 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             }
         }
         return false
+    }
+
+    static func looksLatin2(_ data: Data) -> Bool {
+        func isSmallLetter(_ byte: UInt8) -> Bool { (0x61...0x7A).contains(byte) }
+        let bytes = [UInt8](data)
+        guard !bytes.contains(where: (0x80...0x9F).contains) else { return false }
+        return bytes.indices.contains { index in
+            guard bytes[index] == 0xB1 || bytes[index] == 0xB6 else { return false }
+            let before = index > 0 ? bytes[index - 1] : 0
+            let after = index + 1 < bytes.count ? bytes[index + 1] : 0
+            return isSmallLetter(before) || before >= 0xC0 || isSmallLetter(after)
+        }
     }
 
     static func unmarkedWide(_ data: Data) -> String.Encoding? {

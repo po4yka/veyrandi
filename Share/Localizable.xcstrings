@@ -45,6 +45,12 @@
             "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać wszystkich udostępnionych rzeczy. Nic nie zachowano."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -119,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지를 저장할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować wiadomości."
           }
         },
         "pt-BR" : {
@@ -197,6 +209,12 @@
             "value" : "다시 시도"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
           }
         },
         "pt-BR" : {
@@ -350,6 +374,12 @@
             "value" : "완료"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zachowano. Udostępnij tekst z kwotą."
           }
         },
         "pt-BR" : {
@@ -504,6 +540,12 @@
             "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec udostępnionego tekstu był zbyt długi, aby go odczytać."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 검토용으로 저장했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowane do sprawdzenia w Veyrandi."
           }
         },
         "pt-BR" : {

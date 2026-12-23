@@ -46,6 +46,12 @@
             "value" : "${applicationName} 남은 예산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile zostało w budżecie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -121,6 +127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 구매 확인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} sprawdź zakup"
           }
         },
         "pt-BR" : {
@@ -200,6 +212,12 @@
             "value" : "${applicationName} 항목 찾기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} znajdź elementy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,6 +293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 새 지출"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nowy wydatek"
           }
         },
         "pt-BR" : {
@@ -354,6 +378,12 @@
             "value" : "${applicationName} 새 수입"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nowy przychód"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -429,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 새 이체"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nowy przelew"
           }
         },
         "pt-BR" : {
@@ -508,6 +544,12 @@
             "value" : "${applicationName} 장보기 목록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} lista zakupów"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${category} 지출"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} wydatki w kategorii ${category}"
           }
         },
         "pt-BR" : {
@@ -662,6 +710,12 @@
             "value" : "${applicationName} 구독 수"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} liczba subskrypcji"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -737,6 +791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 카테고리 지출"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydatki w kategorii w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -816,6 +876,12 @@
             "value" : "${applicationName}에서 구매 확인"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź zakup w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 재무 항목 찾기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajdź elementy finansowe w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -970,6 +1042,12 @@
             "value" : "${applicationName}에 구독이 몇 개야"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile mam subskrypcji w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에 예산이 얼마 남았어"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile pieniędzy zostało w budżecie w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -1124,6 +1208,12 @@
             "value" : "${applicationName}에서 이번 달 ${category} 지출이 얼마야"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile wydano w kategorii ${category} w tym miesiącu w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1199,6 +1289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 장보기 목록 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz listę zakupów w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -1278,6 +1374,12 @@
             "value" : "${applicationName}에 이체 기록해 줘"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz przelew w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +1455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에 지출 기록해 줘"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz wydatek w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -1432,6 +1540,12 @@
             "value" : "${applicationName}에 수입 기록해 줘"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz przychód w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1507,6 +1621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 내 남은 예산 알려 줘"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile zostało w budżecie w ${applicationName}"
           }
         },
         "pt-BR" : {
@@ -1586,6 +1706,12 @@
             "value" : "${applicationName}에서 ${payment} 납부일 알려 줘"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy przypada płatność ${payment} w ${applicationName}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +1787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${payment} 납부일 언제야"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} kiedy przypada płatność ${payment}"
           }
         },
         "pt-BR" : {

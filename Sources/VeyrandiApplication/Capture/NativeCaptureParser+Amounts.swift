@@ -32,6 +32,7 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
+            + "razem|do zapłaty|łącznie|"
             + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
@@ -54,9 +55,16 @@ extension NativeCaptureParser {
             let scaled = scaled(number, at: range, in: text, home: reading.homeCurrency),
             !isWeight(after: scaled.end, in: text)
         else { return nil }
-        let (value, end) = scaled
+        guard var (value, end) = polishScaled(scaled.value, after: scaled.end, in: text) else { return nil }
         let home = reading.homeCurrency
-        let suffix = currencyAfter(end, in: text, home: home, language: reading.language)
+        var suffix = currencyAfter(end, in: text, home: home, language: reading.language)
+        if let grosze = polishGrosze(
+            value, currency: suffix?.code, after: suffix?.end ?? end, in: text,
+            language: reading.language)
+        {
+            (value, end) = (grosze.value, grosze.end)
+            suffix = (grosze.end, grosze.code)
+        }
         let kana = text.unicodeScalars.contains { (0x3041...0x30FF).contains($0.value) }
         if suffix == nil, continuesWord(text[end...], home: home, inKanaText: kana) { return nil }
         let prefix = currencyBefore(range.lowerBound, in: text, home: home)

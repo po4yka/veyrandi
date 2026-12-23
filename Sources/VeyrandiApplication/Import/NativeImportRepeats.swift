@@ -13,24 +13,25 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
         .weekly: [
             "weekly", "every week", "each week", "еженедельно", "каждую неделю", "wöchentlich", "jede woche",
             "semanal", "semanalmente", "cada semana", "hebdomadaire", "chaque semaine", "toutes les semaines",
-            "ogni settimana", "settimanale", "toda semana", "매주", "每週", "每周", "毎週",
+            "ogni settimana", "settimanale", "toda semana", "co tydzień", "tygodniowo", "매주", "每週", "每周", "毎週",
         ],
         .monthly: [
             "monthly", "every month", "each month", "ежемесячно", "каждый месяц", "monatlich", "jeden monat",
             "mensual", "mensualmente", "cada mes", "mensuel", "chaque mois", "tous les mois",
-            "ogni mese", "mensile", "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
+            "ogni mese", "mensile", "co miesiąc", "miesięcznie",
+            "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
         ],
         .quarterly: [
             "quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал",
             "vierteljährlich", "quartalsweise", "jedes quartal",
             "trimestral", "trimestralmente", "cada trimestre", "trimestriel", "chaque trimestre",
-            "ogni trimestre", "trimestrale", "매분기", "분기마다", "每季", "四半期ごと",
+            "ogni trimestre", "trimestrale", "co kwartał", "kwartalnie", "매분기", "분기마다", "每季", "四半期ごと",
         ],
         .yearly: [
             "yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год", "jährlich",
             "jedes jahr",
             "anual", "anualmente", "cada año", "annuel", "chaque annee", "tous les ans", "ogni anno", "annuale",
-            "todo ano",
+            "todo ano", "co roku", "co rok", "rocznie",
             "매년", "每年", "毎年",
         ],
     ]

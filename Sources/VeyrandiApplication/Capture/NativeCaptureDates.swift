@@ -34,6 +34,7 @@ extension NativeCaptureParser {
             day(parts[1], parts[2], parts[3])
         }
         addEastAsianDates(add, reading: reading)
+        addPolishDates(add)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
         addRelativeDays(add, reading: reading)
@@ -151,7 +152,7 @@ extension NativeCaptureParser {
         }
     }
 
-    private static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
+    static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
         } catch {
@@ -159,7 +160,7 @@ extension NativeCaptureParser {
         }
     }
 
-    private static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
+    static func day(_ year: String, _ month: String, _ day: String) -> FinancialDate? {
         guard let year = Int(NativeEastAsianText.halfwidth(year)),
             let month = Int(NativeEastAsianText.halfwidth(month)),
             let day = Int(NativeEastAsianText.halfwidth(day))

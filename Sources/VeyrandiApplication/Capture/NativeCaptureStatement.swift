@@ -187,7 +187,8 @@ extension NativeCaptureParser {
     private static func containsBalanceWord(_ line: String) -> Bool {
         matches(
             #"(?<!\p{L})(balance|opening|closing|остаток|баланс|"#
-                + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월)(?!\p{L})"#
+                + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월|"#
+                + polishBalanceWords + #")(?!\p{L})"#
                 + #"|余额(?!支付|宝|付款)|餘額|残高"#, in: line)
     }
 }

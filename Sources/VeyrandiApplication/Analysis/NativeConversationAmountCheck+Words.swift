@@ -33,10 +33,11 @@ extension NativeConversationAmountCheck {
         .english: ["bin", "due", "once", "seize", "sept"],
         .french: ["dois", "due", "sol"],
         .german: ["bin", "sei"],
-        .italian: ["alti", "conto", "mio", "peso"],
+        .italian: ["alti", "conto", "mio", "peso", "sto"],
         .latinAmericanSpanish: ["ten"],
         .brazilianPortuguese: ["doce", "peso"],
         .turkish: ["sol", "ten"],
+        .polish: ["ten"],
     ]
 }
 

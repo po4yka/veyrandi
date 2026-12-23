@@ -30,7 +30,8 @@ extension NativeImportSettings {
     private static func isSpending(_ header: String?, amounts: [String]) -> Bool {
         guard let header else { return false }
         let key = NativeImportValues.key(header).replacing(#/\s*[(（][^)）]*[)）]\s*$/#, with: "")
-        guard NativeTableHeaders.spending.contains(key.trimmingCharacters(in: .whitespaces)) else { return false }
+        let name = key.trimmingCharacters(in: NativeTableHeaders.headerMarks)
+        guard NativeTableHeaders.spending.contains(name) else { return false }
         let values = amounts.map(NativeImportValues.plainAmount).filter { $0.contains(where: "123456789".contains) }
         let negative = values.filter { $0.contains(where: "-−(".contains) }
         return negative.count * 2 <= values.count
@@ -43,7 +44,7 @@ extension NativeImportSettings {
         for exact in [true, false] {
             for (target, words) in NativeTableHeaders.keys where result[target] == nil {
                 let match = headers.first { header in
-                    let key = NativeImportValues.key(header).trimmingCharacters(in: .whitespaces)
+                    let key = NativeImportValues.key(header).trimmingCharacters(in: NativeTableHeaders.headerMarks)
                     return !used.contains(header) && !(german && key == "valuta")
                         && words.contains { exact ? isWhole($0, heading: key) : isPart($0, of: key, for: target) }
                 }
