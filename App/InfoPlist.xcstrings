@@ -5,6 +5,12 @@
       "comment" : "The app name. It is the same in every language, so the file only declares the languages of the application bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22,6 +28,12 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +51,12 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Belegerfassung wird ein Beleg oder eine Rechnung fotografiert. Das Foto wird auf diesem Gerät gelesen. Du kannst wählen, es mit der Buchung aufzubewahren. Die Einrichtung der Synchronisierung liest den QR-Code eines Wiederherstellungskits. Der aus einem Beleg gelesene Text geht nur dann an einen KI-Anbieter, wenn du einen Cloud-Weg wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56,6 +74,12 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre deine geschützten Daten in Veyrandi."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +97,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi sichert den Ort und seine Kartenposition mit der Buchung. Apple Karten erhält deine Position, um den aktuellen Ort zu benennen. Die Karte der Orte kann zeigen, wo du bist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90,6 +120,12 @@
     "NSMicrophoneUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracheingabe hört zu, während du aufnimmst. Der Ton bleibt auf diesem Gerät und wird nicht gespeichert. Der Text deiner Sprache geht nur dann an einen KI-Anbieter, wenn du einen Cloud-Weg wählst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -107,6 +143,12 @@
     "NSSpeechRecognitionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Spracheingabe wandelt deine Sprache auf diesem Gerät in Text um."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -124,6 +166,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi liest deinen Schlaf, um den Anteil einer Ausgabe an deinen wachen Stunden zu berechnen. Die App hält nur einen Durchschnitt im Arbeitsspeicher und speichert oder sendet keine Health-Daten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

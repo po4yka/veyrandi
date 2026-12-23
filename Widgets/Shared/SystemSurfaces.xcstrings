@@ -5,6 +5,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ AT"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22,6 +28,12 @@
     "%lld of %lld checked" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld abgehakt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +51,12 @@
     "Shopping list" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55,6 +73,12 @@
     },
     "Update needed" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update nötig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +97,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -91,6 +121,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pro Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -109,6 +145,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -127,6 +169,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ übrig · %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +193,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von %@ geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +217,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zu viel · %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +241,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +265,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seit %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -217,6 +289,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in diesem Monat, Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -235,6 +313,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +337,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -271,6 +361,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · verlängert sich"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -289,6 +385,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +409,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ pro Monat, %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +433,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Kategorie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +457,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -361,6 +481,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@ übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +505,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@ übrig, Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +529,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +553,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ %@ Stand %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +577,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ %@ zu den Kursen vom %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -451,6 +601,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ Stand %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +625,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ Stand %@, %@ seit %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +649,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ in den nächsten 14 Tagen geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +673,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ geplant bis %@, %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +697,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -541,6 +721,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -559,6 +745,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@, Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -577,6 +769,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: Differenz %@ im %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +793,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: Differenz %@ im %@, Einnahmen %@, Ausgaben %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +817,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ zu viel im %@, %@ übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +841,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viel"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,6 +865,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was vom Hauptbudget übrig ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -667,6 +889,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +913,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, wird geladen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +937,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, gesperrt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +961,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, in den nächsten 14 Tagen nichts geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -739,6 +985,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ zu viel im %@, %@ übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +1009,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1033,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@; nächste am %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1057,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -811,6 +1081,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; größte Kategorie ist %@, %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -829,6 +1105,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -883,6 +1177,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kategorie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kategorien"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -937,6 +1249,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld T."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1273,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1009,6 +1345,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag übrig"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage übrig"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1063,6 +1417,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag bis zum Start"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage bis zum Start"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1117,6 +1489,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Umschlag überzogen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Umschläge überzogen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1171,6 +1561,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Posten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Posten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1225,6 +1633,34 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Konto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Konten"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1299,6 +1735,34 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Umschlag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Umschlägen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +1837,34 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Posten"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Posten"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1447,6 +1939,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld diese Woche geplant"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld diese Woche geplant"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1501,6 +2011,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kurs fehlt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kurse fehlen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1555,6 +2083,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld angezeigt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +2107,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Abo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Abos"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1627,6 +2179,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1645,6 +2203,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1663,6 +2227,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1681,6 +2251,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag hinzufügen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1699,6 +2275,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ über gleichmäßigem Tempo"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1717,6 +2299,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über Tempo"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1735,6 +2323,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ über Tempo"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1753,6 +2347,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beträge sind ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1771,6 +2371,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1789,6 +2395,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1807,6 +2419,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget · %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +2443,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geldfluss"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1843,6 +2467,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1861,6 +2491,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld von %2$lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1879,6 +2515,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage bis zu deiner nächsten Reise."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2539,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differenz"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1915,6 +2563,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1933,6 +2587,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgabe"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1951,6 +2611,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einnahme"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1969,6 +2635,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unvollständig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1987,6 +2659,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2005,6 +2683,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2023,6 +2707,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird geladen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2041,6 +2731,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesperrt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2059,6 +2755,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovermögen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2077,6 +2779,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovermögen heute und seine Änderung in diesem Monat."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +2803,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste 14 Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2827,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2131,6 +2851,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Konten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2149,6 +2875,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Budget"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,6 +2899,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Währung gewählt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +2923,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Daten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2947,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Kurs"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2221,6 +2971,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Buchungen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2239,6 +2995,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Bereich"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2257,6 +3019,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Reise geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2275,6 +3043,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +3067,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2311,6 +3091,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2329,6 +3115,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Aktualisieren Veyrandi öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2347,6 +3139,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Entsperren öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +3163,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Ansehen öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +3187,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine neue Erfassung in Veyrandi."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2401,6 +3211,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonstige"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2419,6 +3235,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zu viel"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2437,6 +3259,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ übrig im %@, noch %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2455,6 +3283,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +3307,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2491,6 +3331,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplante Zahlungen der nächsten 14 Tage."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +3355,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant bis %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2527,6 +3379,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurse vom %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +3403,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstattungen für %@ übersteigen die Ausgaben in diesem Monat um %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,6 +3427,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ waren die Rückerstattungen diesen Monat um %2$@ höher als die Ausgaben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2581,6 +3451,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstattungen übersteigen die Ausgaben in diesem Monat um %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2599,6 +3475,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstattungen übersteigen die Ausgaben in diesem Monat um %@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2617,6 +3499,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@ übrig im %@, noch %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +3523,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,6 +3547,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgegeben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2671,6 +3571,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgegeben vom Plan"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2689,6 +3595,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Differenz des Monats mit Einnahmen und Ausgaben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2707,6 +3619,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Summe deiner Konten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2725,6 +3643,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2743,6 +3667,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2761,6 +3691,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reise"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2779,6 +3715,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reise beendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2797,6 +3739,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Übrig, %@, %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2815,6 +3763,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anstehend"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2833,6 +3787,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiert %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2851,6 +3811,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2868,6 +3834,12 @@
     "Weekend budget" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenendbudget"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2886,6 +3858,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben pro Woche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2904,6 +3882,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast in diesem Monat %@ für %@ ausgegeben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2922,6 +3906,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Monat %1$@ für %2$@ ausgegeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2940,6 +3930,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast in diesem Monat %@ ausgegeben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2958,6 +3954,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast in diesem Monat %@ ausgegeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2976,6 +3978,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast in diesem Monat nichts für %@ ausgegeben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2994,6 +4002,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast diesen Monat nichts für %@ ausgegeben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3012,6 +4026,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3030,6 +4050,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ über gleichmäßigem Tempo"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3048,6 +4074,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beträge ausgeblendet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3066,6 +4098,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "auf %lld Konto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "auf %lld Konten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3120,6 +4170,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einnahmen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3138,6 +4194,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unvollständige Summe"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3156,6 +4218,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gesperrt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3174,6 +4242,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minus %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3192,6 +4266,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Kurs"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3210,6 +4290,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht verfügbar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3228,6 +4314,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von %@ geplant"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3246,6 +4338,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3264,6 +4362,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die nächsten 14 Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3282,6 +4386,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3300,6 +4410,24 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wochensummen der gebuchten Ausgaben, Einnahmen in %lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Wochensummen der gebuchten Ausgaben, Einnahmen in %lld Wochen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3354,6 +4482,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ über %2$@ ist am %3$@ fällig, von %4$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3372,6 +4506,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ über %2$@ ist am %3$@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3390,6 +4530,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist am %2$@ fällig, von %3$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3408,6 +4554,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist am %2$@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3426,6 +4578,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den nächsten 14 Tagen ist nichts mit dem Namen %@ fällig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3444,6 +4602,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist am %@ fällig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3462,6 +4626,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ über %2$@ ist am %3$@ fällig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3480,6 +4650,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebenszeit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3498,6 +4674,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tageszählung und Arbeitszeit dieses Monats."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3516,6 +4698,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbleibende Tage: ≈%@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3534,6 +4722,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat ausgegeben: %@ deines Lebens, %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3552,6 +4746,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Stand %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3570,6 +4770,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat: %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3588,6 +4794,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage übrig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3606,6 +4818,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3624,6 +4842,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ausgeschaltet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3642,6 +4866,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Veyrandi einschalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3660,6 +4890,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeschaltet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3678,6 +4914,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Veyrandi einschalten: Persönliche Angaben, Lebenszeitschätzung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3696,6 +4938,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Min."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3714,6 +4962,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Std."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3732,6 +4986,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ T."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3750,6 +5010,12 @@
       "extractionState" : "manual",
       "generatesSymbol" : false,
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbleibende Tage: etwa %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
