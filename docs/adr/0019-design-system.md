@@ -144,9 +144,10 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Lumen form controls
 
-- At accessibility sizes a sheet title is a `safeAreaBar` below the navigation bar. The system cuts its own inline title and its own large title to one line. A view in the `largeTitle` toolbar placement wraps, but it has no accessibility element, so VoiceOver does not read it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
-- The title row does not scroll, so it stops at AX3 to keep room for the form above the keyboard. In a compact height the bar is wide, and the inline title stays. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
-- At accessibility sizes a value picker of a form or a list uses the navigation link style. The system menu button cuts its value in the middle, also with a custom value label, and has no option to wrap it. A picker inside a `Menu` sets the inline style, because it takes the style of the form. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- A sheet title that does not fit the navigation bar is a `safeAreaBar` below the bar. The system cuts its own inline title and its own large title to one line. A view in the `largeTitle` toolbar placement wraps, but it has no accessibility element, so VoiceOver does not read it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `lumenSheetTitle` measures the title one time in the `principal` toolbar placement, because the free width depends on the language of the bar buttons. The measuring view then leaves the bar: a hidden copy of the title stays visible to VoiceOver. A new title, window width or text size starts a new measurement. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- The title row does not scroll, so it stops at AX3 to keep room for the form above the keyboard. In a compact height the bar is wide, and a title that fits stays in the bar. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `LumenPicker` is the value picker of a form. At accessibility sizes it is a `Menu` with its own label, because the system menu button cuts its value in the middle, also with a custom value label. It does not use the navigation link style: a pushed page makes the form disappear and appear again, and a form that loads its fields in `onAppear` then loses the new choice. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
 - `lumenSegmentedPicker()` is only for a form or a list. The inline style that it uses at accessibility sizes is a wheel in other containers. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
 
 ### VeyrandiUI: Lumen surface

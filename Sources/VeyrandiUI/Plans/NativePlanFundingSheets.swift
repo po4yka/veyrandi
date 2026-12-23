@@ -129,7 +129,7 @@
                 .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.plan.funding.mode")
                 if releasing, balances.count > 1 {
-                    Picker(selection: $releaseCurrency) {
+                    LumenPicker(selection: $releaseCurrency) {
                         ForEach(balances, id: \.currency.code) { held in
                             Text(verbatim: held.currency.code).tag(Optional(held.currency))
                         }

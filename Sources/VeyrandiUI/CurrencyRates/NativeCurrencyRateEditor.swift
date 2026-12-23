@@ -150,7 +150,7 @@
         private func currencyPicker(
             _ title: String, selection value: Binding<String?>, identifier: String
         ) -> some View {
-            Picker(selection: value) {
+            LumenPicker(selection: value) {
                 Text.shell("Not selected").tag(Optional<String>.none)
                 NativeCurrencyOptions(identifier: "native.settings.manualRate.\(identifier)")
             } label: {

@@ -79,7 +79,7 @@
                         verbatim: hidden
                             ? Localizer(locale: locale)("Investment holding")
                             : input.source.asset.definition.name)
-                    Picker(selection: currency) {
+                    LumenPicker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.investment.price.currency")
                     } label: {

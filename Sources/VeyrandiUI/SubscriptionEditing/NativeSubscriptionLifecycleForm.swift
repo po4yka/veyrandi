@@ -120,7 +120,7 @@
                         }
                     }
                     if choice == .cancel {
-                        Picker(selection: $cancelEnd) {
+                        LumenPicker(selection: $cancelEnd) {
                             ForEach(SubscriptionCancelEnd.allCases, id: \.self) { option in
                                 if option != .periodEnd || periodEnd != nil {
                                     Text.shell(LocalizedStringKey(option.rawValue)).tag(option)

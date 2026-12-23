@@ -149,7 +149,7 @@
         }
 
         private var sourcePicker: some View {
-            Picker(selection: $sourceKey) {
+            LumenPicker(selection: $sourceKey) {
                 Text.shell("Choose funding source").tag(Optional<String>.none)
                 Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.budget.cash.assignment.source.pool")

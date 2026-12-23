@@ -122,7 +122,7 @@
 
         @ViewBuilder private var decisions: some View {
             Section {
-                Picker(selection: $desire) {
+                LumenPicker(selection: $desire) {
                     Text.shell("Not rated").tag(0)
                     ForEach(1...5, id: \.self) { Text(verbatim: String($0)).tag($0) }
                 } label: {

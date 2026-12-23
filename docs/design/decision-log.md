@@ -507,3 +507,5 @@ The owner selected the reading of the page "Compared with last month". Two Swift
 ## 2026-12-23
 
 Owner decision (2026-12-23): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It replaces the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
+Owner decision (2026-12-23): at each text size, a sheet title that does not fit between the bar buttons takes its own row below them. Before, only the accessibility sizes had this row ([section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).

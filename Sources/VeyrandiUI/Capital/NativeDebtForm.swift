@@ -177,7 +177,7 @@
 
     extension NativeDebtForm {
         private var directionPicker: some View {
-            Picker(selection: direction) {
+            LumenPicker(selection: direction) {
                 Text.shell(direction.wrappedValue == nil && input.direction != nil ? "Selected" : "Choose").tag(
                     Optional<DebtDirection>.none)
                 Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
@@ -189,14 +189,14 @@
         }
 
         @ViewBuilder private var currencyAndInterest: some View {
-            Picker(selection: currency) {
+            LumenPicker(selection: currency) {
                 Text.shell("Choose").tag(Optional<String>.none)
                 NativeCurrencyOptions(identifier: "native.debt.currency")
             } label: {
                 Text.shell("Currency")
             }
             .disabled(!input.isNew).accessibilityIdentifier("native.debt.currency")
-            Picker(selection: accrual) {
+            LumenPicker(selection: accrual) {
                 Text.shell("No interest").tag(Optional(DebtAccrualPolicy.interestFree))
                 Text.shell("With interest").tag(Optional(DebtAccrualPolicy.datedTerms))
             } label: {

@@ -79,7 +79,7 @@
                     NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.record.amount")
                     let payable = plan.stages.filter { !plan.waivedStages.contains($0.id) }
                     if role == .payment, !payable.isEmpty {
-                        Picker(selection: $selectedStage) {
+                        LumenPicker(selection: $selectedStage) {
                             Text.shell("No stage").tag(EntityID<PaymentStage>?.none)
                             ForEach(payable) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                         } label: {

@@ -81,10 +81,12 @@ Accessibility is part of every screen contract:
   its longest word does not fit, the text takes the largest smaller text size that
   fits (`LumenWords`). A date control stops at AX3, so that a full date fits the card.
   A sheet navigation bar keeps Cancel and Done on its first row and puts the title
-  on a second row (`lumenSheetTitle`), which stops at AX3 and does not scroll. Toolbar and navigation bar items keep
+  on a second row (`lumenSheetTitle`), which stops at AX3 and does not scroll.
+  **Owner decision (2026-12-23):** at the other sizes, a sheet title that does not fit
+  between the bar buttons also takes the second row. Toolbar and navigation bar items keep
   their size and use the Large Content Viewer. A segmented control becomes a
   vertical list (`lumenSegmentedPicker` in a form). A menu picker of a form shows its
-  full value and opens its options as a list on the next page. A docked primary action stays on one line. Chart value callouts
+  full value under its label (`LumenPicker`). A docked primary action stays on one line. Chart value callouts
   are about half the body size; axis ticks and the average capsule are left out.
   **Owner decision (2026-10-19):** in a compact-height Transactions window, a
   record may keep its type, exact amount and complete date on one baseline when

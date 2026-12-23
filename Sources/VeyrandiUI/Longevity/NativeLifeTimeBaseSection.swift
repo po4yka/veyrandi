@@ -18,7 +18,7 @@
         var body: some View {
             let result = session.denominator(on: today)
             Section {
-                Picker(selection: base) {
+                LumenPicker(selection: base) {
                     Text.shell("All hours").tag(LifeTimeBase.allHours)
                     Group {
                         Text.shell("Waking hours").tag(LifeTimeBase.wakingHours)

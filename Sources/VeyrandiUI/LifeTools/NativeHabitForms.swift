@@ -56,7 +56,7 @@
             ) {
                 TextField(text: $name) { Text.shell("Habit name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.habit.name")
-                Picker(selection: $frequency) {
+                LumenPicker(selection: $frequency) {
                     ForEach(NativeHabitFrequency.allCases) { Text.shell($0.title).tag($0) }
                 } label: {
                     Text.shell("Repeats")
@@ -277,7 +277,7 @@
                         title: "Estimate for this time", text: $estimate, identifier: "native.life.outcome.estimate")
                 }
                 if choice == .consumed {
-                    Picker(selection: $actual) {
+                    LumenPicker(selection: $actual) {
                         Text.shell("None").tag(EntityID<LedgerEvent>?.none)
                         ForEach(sources) { source in
                             Text(

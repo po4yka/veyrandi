@@ -120,7 +120,7 @@
                 case .distribution:
                     field("Distribution amount", text: $first, id: "native.investment.action.amount")
                     Text(verbatim: currency.code)
-                    Picker(selection: unitID) {
+                    LumenPicker(selection: unitID) {
                         Text.shell("Choose account").tag(Optional<UUID>.none)
                         ForEach(units, id: \.id) { value in
                             Text(verbatim: accountName(value)).tag(Optional(value.id.rawValue))

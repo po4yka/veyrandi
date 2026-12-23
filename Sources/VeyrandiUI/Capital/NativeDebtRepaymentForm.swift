@@ -135,7 +135,7 @@
         }
         var fields: some View {
             Section {
-                Picker(selection: unit) {
+                LumenPicker(selection: unit) {
                     Text.shell("Choose account").tag(Optional<String>.none)
                     ForEach(availableUnits, id: \.id) { value in
                         Text(verbatim: accountName(value)).tag(Optional(value.id.rawValue.uuidString))

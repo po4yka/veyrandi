@@ -24,7 +24,6 @@
                 } label: {
                     Text.shell(title)
                 }
-                .pickerStyle(.inline)
             } label: {
                 ViewThatFits(in: .horizontal) {
                     if inline {

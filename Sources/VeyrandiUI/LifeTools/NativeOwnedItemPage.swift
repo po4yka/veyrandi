@@ -257,7 +257,7 @@
                 if hasAcquired {
                     DatePicker(selection: $acquired, displayedComponents: .date) { Text.shell("Acquired") }
                 }
-                Picker(selection: $job) {
+                LumenPicker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {

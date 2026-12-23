@@ -127,7 +127,7 @@
         @ViewBuilder var optionSection: some View {
             if !plan.options.isEmpty {
                 Section {
-                    Picker(selection: $option) {
+                    LumenPicker(selection: $option) {
                         Text.shell("As planned").tag(EntityID<PlanVariant>?.none)
                         ForEach(plan.options) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                     } label: {

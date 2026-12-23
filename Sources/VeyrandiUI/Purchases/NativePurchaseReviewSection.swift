@@ -138,7 +138,7 @@
             NavigationStack {
                 LumenForm {
                     if let binding = Binding($review) {
-                        Picker(selection: binding.answer) {
+                        LumenPicker(selection: binding.answer) {
                             Text.shell("Not answered").tag(NativeWorthAnswer?.none)
                             ForEach(NativeWorthAnswer.allCases, id: \.self) {
                                 Text.shell($0.label).tag(Optional($0))

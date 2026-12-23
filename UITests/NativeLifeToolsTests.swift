@@ -188,9 +188,9 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeReveal(value, in: app, inSheet: true)
         lifeRetain("Picker value at the largest text size", in: app)
         value.tap()
-        XCTAssertTrue(app.buttons[all].waitForExistence(timeout: shellTimeout), "The options open as a list.")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons[all].waitForExistence(timeout: shellTimeout), "The options open as a menu.")
+        app.buttons[all].tap()
+        XCTAssertTrue(app.buttons[all].waitForNonExistence(timeout: shellTimeout), "The menu must close.")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         lifeReveal(app.buttons["native.life.new.habit"], in: app)
@@ -212,6 +212,18 @@ final class NativeLifeToolsTests: XCTestCase {
         for (above, below) in zip(rows, rows.dropFirst()) {
             XCTAssertLessThanOrEqual(above.frame.maxY, below.frame.minY + 1, "Each choice takes its own row.")
         }
+    }
+
+    func testLongRussianTitleTakesItsOwnRowAtTheDefaultTextSize() {
+        let app = launchShell(
+            ShellLaunch.russian + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        lifeTap(app.buttons["native.life.new.list"], in: app)
+        let heading = app.staticTexts["Новый список покупок"].firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: shellTimeout))
+        let save = app.buttons["native.life.list.save"]
+        XCTAssertGreaterThanOrEqual(heading.frame.minY, save.frame.maxY - 8, "The title takes its own row.")
+        lifeRetain("Sheet title at the default text size", in: app)
     }
 
     private func addItem(_ name: String, price: String?, in app: XCUIApplication) {

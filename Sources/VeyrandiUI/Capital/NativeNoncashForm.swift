@@ -161,7 +161,7 @@
                 labeled("Freshness, days", text: $freshnessText, id: "native.noncash.freshness", integer: true)
                 Toggle(isOn: $input.included) { Text.shell("Include in net worth") }
                     .accessibilityIdentifier("native.noncash.included")
-                Picker(selection: $input.economicIdentity) {
+                LumenPicker(selection: $input.economicIdentity) {
                     Text.shell("None").tag(Optional<String>.none)
                     ForEach(economicChoices, id: \.id) { choice in
                         Text(verbatim: NativeNameMask.name(choice.name, hidden: hidden))

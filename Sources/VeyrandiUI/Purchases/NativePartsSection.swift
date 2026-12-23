@@ -56,7 +56,7 @@
                         case .week: Text.shell("\(fields.count) weekly payments")
                         }
                     }
-                    Picker(selection: $fields.every) {
+                    LumenPicker(selection: $fields.every) {
                         Text.shell("Every month").tag(NativePartsInterval.month)
                         Text.shell("Every week").tag(NativePartsInterval.week)
                     } label: {

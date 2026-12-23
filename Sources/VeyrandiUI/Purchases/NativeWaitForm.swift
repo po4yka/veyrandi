@@ -82,14 +82,14 @@
                 TextField(text: $name) { Text.shell("Item").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.purchases.wait.name")
                 NativePurchaseInputField(label: "Price", value: $amount, identifier: "native.purchases.wait.price")
-                Picker(selection: $currency) {
+                LumenPicker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.purchases.wait.currency")
                 if !hidden {
-                    Picker(selection: $category) {
+                    LumenPicker(selection: $category) {
                         Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                             Text(verbatim: $0.name).tag(Optional($0.id))
@@ -104,7 +104,7 @@
 
         @ViewBuilder private var noteSection: some View {
             Section {
-                Picker(selection: $desire) {
+                LumenPicker(selection: $desire) {
                     Text.shell("Not rated").tag(0)
                     ForEach(1...5, id: \.self) { Text(verbatim: String($0)).tag($0) }
                 } label: {

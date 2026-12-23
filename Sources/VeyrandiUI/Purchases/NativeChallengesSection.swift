@@ -193,7 +193,7 @@
                 DatePicker(selection: $end, in: start..., displayedComponents: .date) { Text.shell("End") }
                 TextField(text: $allowance) { Text.shell("Allowance").foregroundStyle(Lumen.secondaryInk) }
                     .keyboardType(.decimalPad)
-                Picker(selection: $currency) {
+                LumenPicker(selection: $currency) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")

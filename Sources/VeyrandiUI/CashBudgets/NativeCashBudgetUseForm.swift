@@ -201,7 +201,7 @@
             .accessibilityIdentifier("native.budget.cash.use.confirmProtected")
         }
         var actualPicker: some View {
-            Picker(selection: $actualKey) {
+            LumenPicker(selection: $actualKey) {
                 Text.shell("Choose actual record").tag(Optional<String>.none)
                 ForEach(Array(eligibleActuals.enumerated()), id: \.element.component.id) { index, actual in
                     Text(verbatim: actualLabel(actual))

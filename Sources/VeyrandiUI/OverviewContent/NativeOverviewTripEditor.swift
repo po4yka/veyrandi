@@ -137,7 +137,7 @@
                         style: .bare)
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Starts") }
                     DatePicker(selection: $end, in: start..., displayedComponents: .date) { Text.shell("Ends") }
-                    Picker(selection: $currencyCode) {
+                    LumenPicker(selection: $currencyCode) {
                         Text.shell("Choose").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.overview.trip.currency")
                     } label: {

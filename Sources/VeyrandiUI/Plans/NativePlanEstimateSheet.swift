@@ -43,7 +43,7 @@
                     .accessibilityIdentifier("native.plan.estimate.source")
                 optionalDay("Observed on", $observed)
                 optionalDay("Valid until", $validUntil)
-                Picker(selection: $confidence) {
+                LumenPicker(selection: $confidence) {
                     Text.shell("None").tag(NativePlanConfidence?.none)
                     ForEach(NativePlanConfidence.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.confidence($0))).tag(Optional($0))

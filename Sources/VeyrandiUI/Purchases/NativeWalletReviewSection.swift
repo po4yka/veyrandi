@@ -123,7 +123,7 @@
 
         @ViewBuilder private var accountSection: some View {
             Section {
-                Picker(selection: $unit) {
+                LumenPicker(selection: $unit) {
                     Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                     ForEach(units, id: \.unit.id) { Text(verbatim: $0.name).tag(Optional($0.unit.id)) }
                 } label: {
@@ -131,7 +131,7 @@
                 }
                 .accessibilityIdentifier("native.purchases.wallet.account")
                 if !hidden {
-                    Picker(selection: $category) {
+                    LumenPicker(selection: $category) {
                         Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                             Text(verbatim: $0.name).tag(Optional($0.id))

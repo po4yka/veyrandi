@@ -36,7 +36,6 @@
                         form
                     }
                 }
-                .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -114,7 +113,7 @@
                     }
                 }
                 Section {
-                    Picker(selection: $source) {
+                    LumenPicker(selection: $source) {
                         Text.shell("Select a source envelope").tag(EntityID<BudgetRule>?.none)
                         ForEach(donors, id: \.ruleID) { donor in
                             Text(verbatim: option(donor)).tag(Optional(donor.ruleID))
@@ -133,7 +132,7 @@
                     }
                 }
             }
-            .navigationTitle(Text.shell("Cover \(name)"))
+            .lumenSheetTitle("Cover \(name)")
             .safeAreaInset(edge: .bottom) {
                 Button(action: review) {
                     Text.shell("Review limits").frame(maxWidth: .infinity, minHeight: 44)
@@ -191,7 +190,7 @@
                 destinationBefore: value.destination.capacity, destinationAfter: value.destinationAfter,
                 total: value.total
             )
-            .navigationTitle(Text.shell("Budget limit preview"))
+            .lumenSheetTitle("Budget limit preview")
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
                     if let failure = submission?.failure { failureNote(failure) }

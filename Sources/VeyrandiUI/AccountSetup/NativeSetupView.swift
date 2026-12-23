@@ -169,7 +169,7 @@
                             .accessibilityIdentifier("native.setup.account")
                     }
                     .lumenRowID(SetupField.account)
-                    Picker(selection: $accountType) {
+                    LumenPicker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
                             Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
                         }

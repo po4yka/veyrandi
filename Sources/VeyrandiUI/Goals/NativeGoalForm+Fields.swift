@@ -40,7 +40,7 @@
         }
 
         var accountPicker: some View {
-            Picker(selection: $input.account) {
+            LumenPicker(selection: $input.account) {
                 Text.shell("None").tag(EntityID<AccountUnit>?.none)
                 ForEach(savingsUnits, id: \.id) { unit in
                     Text(verbatim: accountName(unit)).tag(Optional(unit.id))
@@ -94,7 +94,6 @@
                 } label: {
                     Text.shell("Currency")
                 }
-                .pickerStyle(.inline)
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Currency").foregroundStyle(Color.primary)

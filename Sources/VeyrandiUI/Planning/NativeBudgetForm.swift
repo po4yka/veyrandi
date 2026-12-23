@@ -186,7 +186,7 @@
         }
 
         @ViewBuilder var rolloverFields: some View {
-            Picker(selection: $input.rollover) {
+            LumenPicker(selection: $input.rollover) {
                 Text.shell("No rollover").tag(RolloverMode.none)
                 Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
                 Text.shell("Signed rollover").tag(RolloverMode.signed)
@@ -288,7 +288,7 @@
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")
-                Picker(
+                LumenPicker(
                     selection: Binding<String?>(
                         get: { input.currency?.code },
                         set: chooseCurrency)

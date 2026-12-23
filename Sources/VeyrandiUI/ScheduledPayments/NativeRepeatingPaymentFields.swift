@@ -80,7 +80,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            Picker(selection: $selection) {
+            LumenPicker(selection: $selection) {
                 ForEach(units, id: \.id) { unit in
                     if unit.metadata.state.isActive {
                         Text(verbatim: accountName(unit)).tag(Optional(unit.id))

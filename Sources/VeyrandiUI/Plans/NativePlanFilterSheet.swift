@@ -48,7 +48,7 @@
 
         private var typeSection: some View {
             Section {
-                Picker(selection: single(\.kinds)) {
+                LumenPicker(selection: single(\.kinds)) {
                     Text.shell("Any value").tag(PlanKind?.none)
                     ForEach(NativePlanText.kinds, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.kind($0))).tag(Optional($0))
@@ -56,7 +56,7 @@
                 } label: {
                     Text.shell("Plan type")
                 }
-                Picker(selection: single(\.statuses)) {
+                LumenPicker(selection: single(\.statuses)) {
                     Text.shell("Any value").tag(NativePlanStatus?.none)
                     ForEach(NativePlanText.statuses, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.status($0))).tag(Optional($0))
@@ -64,7 +64,7 @@
                 } label: {
                     Text.shell("Plan status")
                 }
-                Picker(selection: $draft.category) {
+                LumenPicker(selection: $draft.category) {
                     Text.shell("Any value").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                         Text(verbatim: $0.name).tag(Optional($0.id))
@@ -101,7 +101,7 @@
 
         private var archiveSection: some View {
             Section {
-                Picker(selection: $draft.archive) {
+                LumenPicker(selection: $draft.archive) {
                     Text.shell("Current plans").tag(NativePlanDiscovery.ArchiveVisibility.current)
                     Text.shell("Include archived").tag(NativePlanDiscovery.ArchiveVisibility.includeArchived)
                     Text.shell("Archived plans").tag(NativePlanDiscovery.ArchiveVisibility.archivedOnly)

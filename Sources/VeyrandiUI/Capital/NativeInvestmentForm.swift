@@ -95,7 +95,7 @@
 
         var openingSection: some View {
             Section {
-                Picker(selection: currency) {
+                LumenPicker(selection: currency) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.investment.currency")
                 } label: {
@@ -167,7 +167,7 @@
                     $focused, equals: .name
                 )
                 .accessibilityIdentifier("native.investment.name").id(Field.name)
-                Picker(selection: $input.kind) {
+                LumenPicker(selection: $input.kind) {
                     Text.shell("Shares").tag(AssetKind.share)
                     Text.shell("Fund").tag(AssetKind.fund)
                     Text.shell("Bond").tag(AssetKind.bond)

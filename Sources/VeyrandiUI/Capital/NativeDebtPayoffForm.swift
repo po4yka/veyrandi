@@ -54,7 +54,7 @@
                     title: "Horizon · months", text: $horizonText, id: "\(identifier).horizon", focused: $focused)
                 DatePicker(selection: start, displayedComponents: .date) { Text.shell("First payment date") }
                     .accessibilityIdentifier("\(identifier).start")
-                Picker(selection: $strategy) {
+                LumenPicker(selection: $strategy) {
                     Text.shell("Highest interest first").tag(RetainedDebtPayoffStrategy.avalanche)
                     Text.shell("Smallest balance first").tag(RetainedDebtPayoffStrategy.snowball)
                     Text.shell("Explicit priority").tag(RetainedDebtPayoffStrategy.priority)

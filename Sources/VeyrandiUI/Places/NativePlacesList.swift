@@ -171,7 +171,7 @@
                 }
                 if let report = session.report {
                     Section {
-                        Picker(selection: $session.filter.account) {
+                        LumenPicker(selection: $session.filter.account) {
                             Text.shell("All accounts").tag(EntityID<Account>?.none)
                             ForEach(report.filterAccounts) { option in
                                 Text(verbatim: option.name).tag(EntityID<Account>?.some(option.id))
@@ -180,7 +180,7 @@
                             Text.shell("Account")
                         }
                         .accessibilityIdentifier("native.places.filter.accountPicker")
-                        Picker(selection: $session.filter.category) {
+                        LumenPicker(selection: $session.filter.category) {
                             Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
                             ForEach(report.filterCategories) { option in
                                 Text(verbatim: option.name).tag(EntityID<VeyrandiCore.Category>?.some(option.id))

@@ -10,7 +10,7 @@
         var openRuns: (() -> Void)?
 
         private var languagePicker: some View {
-            Picker(selection: $language) {
+            LumenPicker(selection: $language) {
                 Text.shell("English").tag(NativeAnalysisLanguage.english)
                 Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
             } label: {

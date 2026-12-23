@@ -122,7 +122,7 @@
 
         var templateSection: some View {
             Section {
-                Picker(selection: $template) {
+                LumenPicker(selection: $template) {
                     Text.shell("None").tag(UUID?.none)
                     ForEach(templates) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
@@ -137,7 +137,7 @@
                 TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plans.form.name")
                 if kind != .purchase {
-                    Picker(selection: $kind) {
+                    LumenPicker(selection: $kind) {
                         ForEach(NativePlanText.expenseKinds, id: \.self) {
                             Text.shell(LocalizedStringKey(NativePlanText.kind($0))).tag($0)
                         }
@@ -204,7 +204,7 @@
                     fees = LocalizedMoneyInput.retained(fees, from: currency, to: next)
                     currency = next
                 })
-            return Picker(selection: selection) {
+            return LumenPicker(selection: selection) {
                 ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")
@@ -213,7 +213,7 @@
 
         @ViewBuilder var detailsSection: some View {
             Section {
-                Picker(selection: $category) {
+                LumenPicker(selection: $category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                         Text(verbatim: $0.name).tag(Optional($0.id))
@@ -222,7 +222,7 @@
                     Text.shell("Category")
                 }
                 if purchaseForm {
-                    Picker(selection: $confidence) {
+                    LumenPicker(selection: $confidence) {
                         Text.shell("None").tag(NativePlanConfidence?.none)
                         ForEach(NativePlanConfidence.allCases, id: \.self) {
                             Text.shell(LocalizedStringKey(NativePlanText.confidence($0))).tag(Optional($0))
@@ -231,7 +231,7 @@
                         Text.shell("Confidence")
                     }
                 }
-                Picker(selection: $priority) {
+                LumenPicker(selection: $priority) {
                     ForEach(NativePlanPriority.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.priority($0))).tag($0)
                     }

@@ -151,7 +151,7 @@
             } label: {
                 Text.shell("Before")
             }
-            Picker(selection: $row.category) {
+            LumenPicker(selection: $row.category) {
                 Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
                 ForEach(categories, id: \.id) { category in
                     Text(verbatim: category.name).tag(
