@@ -19,8 +19,8 @@
                 Button(action: toggle) {
                     HStack(spacing: 12) {
                         NativeRuleFace(summary: summary, passes: passes, captions: !open)
-                        Image(systemName: "chevron.forward").font(Font.allo(.footnote))
-                            .foregroundStyle(Lumen.secondaryInk).rotationEffect(.degrees(open ? 90 : 0))
+                        Image(systemName: "chevron.down").font(Font.allo(.footnote))
+                            .foregroundStyle(Lumen.secondaryInk).rotationEffect(.degrees(open ? 180 : 0))
                     }
                     .contentShape(.rect)
                 }
