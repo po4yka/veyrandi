@@ -8167,6 +8167,24 @@
         }
       }
     },
+    "%@ left until %@" : {
+      "comment" : "Line under the amount of an expense in the entry form: the amount that stays in the budget after this record, and the last day of the budget period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left until %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останется %@ до %@"
+          }
+        }
+      }
+    },
     "%@ left in %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8355,6 +8373,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ с %2$@"
+          }
+        }
+      }
+    },
+    "%@ over the budget" : {
+      "comment" : "Line under the amount of an expense in the entry form: the overspend of the budget after this record.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over the budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерасход бюджета: %@"
           }
         }
       }

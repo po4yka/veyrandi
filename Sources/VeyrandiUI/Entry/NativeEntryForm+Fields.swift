@@ -128,7 +128,7 @@
             else { return Text(verbatim: display) }
             var value = AttributedString(display)
             if let range = value.range(of: String(display[fraction.lowerBound...]), options: .backwards) {
-                value[range].font = Lumen.figureFont(24, weight: .semibold, relativeTo: .title2)
+                value[range].font = Lumen.figureFont(30, weight: .semibold, relativeTo: .title)
             }
             return Text(value)
         }
@@ -136,6 +136,8 @@
         private func amountDisplay(_ display: String, identifier: String, stacked: Bool) -> some View {
             ViewThatFits(in: .horizontal) {
                 styledAmount(display, identifier: identifier).fixedSize().allowsHitTesting(false)
+                Text(verbatim: display).font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title))
+                    .fixedSize().allowsHitTesting(false)
                 Text(verbatim: display).font(Font.allo(.body)).fixedSize().allowsHitTesting(false)
                 ScrollView(.horizontal) {
                     Button {
@@ -214,10 +216,14 @@
                 .modifier(tracking(identifier))
                 if let display { amountDisplay(display, identifier: identifier, stacked: stacked) }
             }
-            .font(large ? Lumen.figureFont(34, weight: .bold, relativeTo: .largeTitle) : .body).monospacedDigit()
+            .font(
+                large
+                    ? Lumen.figureFont(textSize.isAccessibilitySize ? 34 : 44, weight: .bold, relativeTo: .largeTitle)
+                    : .body
+            )
+            .monospacedDigit()
             if large {
-                quickAmount(title, field: field, currency: currency, wideValue: wideValue)
-                    .listRowInsets(quickInsets)
+                withBudgetLine(quickAmount(title, field: field, currency: currency, wideValue: wideValue))
             } else {
                 let layout =
                     stacked
@@ -232,7 +238,26 @@
                     if !stacked { currencyLabel(currency, keyPath: keyPath) }
                 }
             }
-            if keyPath == \.amountText { amountError }
+            if keyPath == \.amountText { belowAmount(large: large) }
+        }
+
+        private func withBudgetLine(_ amount: some View) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                amount
+                budgetLine
+            }
+            .listRowInsets(.vertical, quickRowInset)
+        }
+
+        @ViewBuilder private func belowAmount(large: Bool) -> some View {
+            if !large { budgetLine }
+            amountError
+        }
+
+        @ViewBuilder private var budgetLine: some View {
+            if !hidden, entry.draft?.kind == .expense, let amounts = parsedAmounts {
+                NativeEntryBudgetLine(entry: entry, amounts: amounts, rates: rates)
+            }
         }
 
         var amountInvalid: Bool {

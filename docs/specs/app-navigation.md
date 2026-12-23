@@ -3,6 +3,11 @@ paths:
   - Sources/VeyrandiUI/Entry/NativeEntryKindPicker.swift
   - Sources/VeyrandiUI/Entry/NativeEntryDetails.swift
   - Sources/VeyrandiUI/Entry/NativeEntryForm.swift
+  - Sources/VeyrandiUI/Entry/NativeEntryFormNotes.swift
+  - Sources/VeyrandiUI/Sheets/AddSheet.swift
+  - Sources/VeyrandiUI/Sheets/AddSheet+Flow.swift
+  - Sources/VeyrandiUI/Sheets/AddSheet+Opening.swift
+  - Sources/VeyrandiPresentation/EntryState/NativeEntrySession+Start.swift
   - Sources/VeyrandiUI/SummaryCard/DifferenceCard+Parts.swift
   - Sources/VeyrandiUI/Finance/NativeAccountList.swift
   - Sources/VeyrandiUI/Finance/NativeAccountDetail.swift
@@ -22,6 +27,37 @@ A person SHALL be able to open the hidden Record type menu with a center tap ins
 - **WHEN** a person taps the visible center of Record type
 - **THEN** the native menu exposes Expense, Income and Transfer
 - **AND** explicit transfer selection preserves the exact chosen source and destination identities
+
+### Requirement: Add opens the entry form at once
+The Add sheet SHALL show the entry form as its first content, with the title of the form from the first frame and the focus in the amount field. It SHALL NOT show the page of entry methods first, and SHALL NOT wait for the drafts or the entry defaults. When the defaults arrive, they SHALL fill only the fields that the person did not change. The page of entry methods SHALL show only after Entry method, or when the form cannot start.
+
+#### Scenario: Default Add
+- **WHEN** a person taps Add
+- **THEN** the sheet shows New record with the amount field in focus
+- **AND** the navigation bar has no Back button
+
+#### Scenario: Entry method and return
+- **WHEN** the person taps Entry method in a clean form, and then taps Full form
+- **THEN** the page of entry methods shows, and the form opens on it
+
+#### Scenario: Drafts are not readable
+- **WHEN** the drafts cannot be opened and the person typed nothing
+- **THEN** the sheet shows the page of entry methods with the reason and Retry
+
+#### Scenario: Typing before the defaults arrive
+- **WHEN** the person types an amount before the drafts and the defaults are read
+- **THEN** the form keeps the amount
+
+#### Scenario: Add from a trip
+- **WHEN** the person opens Add from a trip that has a travel account
+- **THEN** the form uses the travel account, also after the defaults arrive
+
+### Requirement: Category chips show the category
+Each category chip of the entry form SHALL show the icon of the category in the category color, and the name in the label color. The chip SHALL have a target of 44 points or more and a pressed state. An outline and the selected trait SHALL mark the selection. The chips SHALL NOT show when amounts are hidden.
+
+#### Scenario: Select a chip
+- **WHEN** the person taps the chip Groceries
+- **THEN** the chip has the outline and the selected trait, and a second tap clears both
 
 ### Requirement: Record Note uses native form focus
 The record Note field SHALL participate in the form focus state so keyboard Done dismisses the keyboard while keeping the exact entered note and amount.
