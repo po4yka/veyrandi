@@ -522,3 +522,8 @@ the same day to offer it at the first use of Time ([requirement](../specs/life-t
 Owner decision (2026-12-23): the country scene stays in the card as a still picture after its animation, also when a
 saved profile opens. This replaces the rule that the scene leaves, which left an empty area in the card
 ([section 10](spec/10-motion-and-feedback.md), [requirement](../specs/life-time-estimate.md)).
+
+The owner asked to finish the three thread ideas of life time: "Проработай до конца все 3 идеи и доведи их до
+совершенства". Analytics has the work days of a period, Planning has the promised time, and an owned item has its
+work time a day ([record](life-time-threads.md), [requirement](../specs/life-time-threads.md)). The owner did not
+select the forms and the places; the record names them.
