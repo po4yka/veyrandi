@@ -79,7 +79,8 @@ Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG 
 
 The line of a category glyph is a glass rod. The light comes from the upper left. The body of the rod is the
 primary layer. The strip of light is the secondary layer: it is on the side of the line away from the light, it
-stops before the rim, and it goes out where another line is near. `symbolRenderingMode(.hierarchical)` shows the
+stops before the rim, and it goes out where another line is near. A straight line almost parallel to the light
+also keeps its strip: the tool turns the light to 10 degrees off that line. `symbolRenderingMode(.hierarchical)` shows the
 glass, in one drawing for light and dark appearance. Monochrome rendering shows a plain line. Use the glass only in
 `NativeEntityMark`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
 

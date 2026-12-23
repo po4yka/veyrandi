@@ -1,7 +1,8 @@
 public import Foundation
 
 public enum NativeAIPriceList {
-    public static let listedAt = Date(timeIntervalSince1970: 1_795_651_200)
+    public static let openAIListedAt = Date(timeIntervalSince1970: 1_795_651_200)
+    public static let anthropicListedAt = Date(timeIntervalSince1970: 1_797_984_000)
 
     private struct Row {
         let prompt: String, completion: String
@@ -42,12 +43,14 @@ public enum NativeAIPriceList {
         "claude-mythos-5-1": .init(prompt: "10", completion: "50"),
         "claude-fable-5": .init(prompt: "10", completion: "50"),
         "claude-mythos-5": .init(prompt: "10", completion: "50"),
+        "claude-opus-5-6": .init(prompt: "4", completion: "20"),
         "claude-opus-5-5": .init(prompt: "4", completion: "20"),
         "claude-opus-5": .init(prompt: "5", completion: "25"),
         "claude-opus-4-8": .init(prompt: "5", completion: "25"),
         "claude-opus-4-7": .init(prompt: "5", completion: "25"),
         "claude-opus-4-6": .init(prompt: "5", completion: "25"),
         "claude-opus-4-5": .init(prompt: "5", completion: "25"),
+        "claude-sonnet-5-6": .init(prompt: "2", completion: "10"),
         "claude-sonnet-5-5": .init(prompt: "2", completion: "10"),
         "claude-sonnet-5": .init(prompt: "2", completion: "10"),
         "claude-sonnet-4-6": .init(prompt: "3", completion: "15"),
@@ -57,14 +60,14 @@ public enum NativeAIPriceList {
     ]
 
     public static func pricing(provider: NativeAIProvider, model: String) -> NativeAIPricing? {
-        let table: [String: Row]
+        let table: [String: Row], listedAt: Date
         switch provider {
-        case .openAI: table = openAI
-        case .anthropic: table = anthropic
+        case .openAI: (table, listedAt) = (openAI, openAIListedAt)
+        case .anthropic: (table, listedAt) = (anthropic, anthropicListedAt)
         case .openRouter, .chatGPTPlan: return nil
         }
         guard let row = table[model] ?? table[undated(model)] else { return nil }
-        return pricing(row)
+        return pricing(row, listedAt: listedAt)
     }
 
     public static func pricing(
@@ -87,7 +90,7 @@ public enum NativeAIPriceList {
         return model
     }
 
-    private static func pricing(_ row: Row) -> NativeAIPricing? {
+    private static func pricing(_ row: Row, listedAt: Date) -> NativeAIPricing? {
         let million = Decimal(1_000_000)
         guard let prompt = NativeAIPricing.decimal(row.prompt), let completion = NativeAIPricing.decimal(row.completion)
         else { return nil }

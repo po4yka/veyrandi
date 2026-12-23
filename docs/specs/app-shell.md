@@ -1105,6 +1105,7 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 - **THEN** each month reads as its full standalone name
 - **AND** the selected month and the last month of each year show their year in their caption
 - **AND** at an accessibility text size, the row reads the full month name and the year, for example "September 2026" or «Сентябрь 2026»
+- **AND** in Japanese, Korean, and Chinese the full name has the year first, for example "2026年9月"
 
 #### Scenario: No drawn marks
 

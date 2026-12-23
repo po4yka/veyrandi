@@ -65,6 +65,8 @@ text only:
   another period selects it. The selected period is a menu with the current period
   and, for months, each month by year. At accessibility text sizes show the
   selected period as one menu. Keep the adjustment actions and the full name.
+- A full period name puts the month before the year. In Japanese, Korean, and
+  Chinese it uses the system order, with the year first.
 - The row draws no glow, gradient, or colored mark. The light behind the page is
   the one luminous element of a root.
 - The collapsed navigation bar shows the selected period as its subtitle, only

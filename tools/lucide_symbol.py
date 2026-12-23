@@ -33,6 +33,7 @@ THREAD_WIDTH = 2.2
 LIGHT_FROM = (-0.498, -0.867)
 STRIP_CENTER, STRIP_HALF = 0.27, 0.21
 RIM = 0.86
+STRAIGHT, LEAST_TURN = 1.5, math.radians(10)
 
 STEP, MARGIN = 0.05, 2
 SIDE = round((24 + 2 * MARGIN) / STEP) + 1
@@ -159,6 +160,16 @@ def cells(points, reach):
             yield row * SIDE + column, column * STEP - MARGIN, row * STEP - MARGIN
 
 
+def light(ex, ey):
+    """The direction of the light for one segment. A straight line almost parallel to the light would show no strip."""
+    off = (math.atan2(LIGHT_FROM[1], LIGHT_FROM[0]) - math.atan2(ey, ex) + math.pi / 2) % math.pi - math.pi / 2
+    if math.hypot(ex, ey) < STRAIGHT or abs(off) >= LEAST_TURN:
+        return LIGHT_FROM
+    turn = math.copysign(LEAST_TURN, off) - off
+    return (LIGHT_FROM[0] * math.cos(turn) - LIGHT_FROM[1] * math.sin(turn),
+            LIGHT_FROM[0] * math.sin(turn) + LIGHT_FROM[1] * math.cos(turn))
+
+
 def fields(drawing, thread):
     """Signed distance to the edge of the drawing, and to the edge of the strip of light; inside is positive."""
     body, near = [-9.0] * (SIDE * SIDE), {}
@@ -171,12 +182,13 @@ def fields(drawing, thread):
             for a, b in itertools.pairwise(line) if len(line) > 1 else [(line[0], line[0])]:
                 ex, ey = b[0] - a[0], b[1] - a[1]
                 length = ex * ex + ey * ey
+                lx, ly = light(ex, ey)
                 for cell, x, y in cells((a, b), reach):
                     t = min(1, max(0, ((x - a[0]) * ex + (y - a[1]) * ey) / length)) if length else 0
                     vx, vy = x - a[0] - ex * t, y - a[1] - ey * t
                     distance = math.hypot(vx, vy)
                     if cell not in own or distance < own[cell][0]:
-                        own[cell] = (distance, vx, vy)
+                        own[cell] = (distance, vx, vy, vx * lx + vy * ly)
         filled = set()
         if solid:
             edges = [edge for line in lines for edge in itertools.pairwise(line + line[:1])]
@@ -187,7 +199,7 @@ def fields(drawing, thread):
                 if crossings % 2:
                     filled.add(cell)
         for cell in own.keys() | filled:
-            hit = own.get(cell, (reach, 0, 0))
+            hit = own.get(cell, (reach, 0, 0, 0))
             value = half + hit[0] if cell in filled else half - hit[0]
             if value > body[cell]:
                 body[cell] = value
@@ -195,12 +207,11 @@ def fields(drawing, thread):
     if not thread:
         return body, None
     strip = [-9.0] * (SIDE * SIDE)
-    for cell, (distance, vx, vy) in near.items():
+    for cell, (distance, vx, vy, toward) in near.items():
         rho = distance / radius
         if rho >= 1 or not distance:
             continue
-        side = (vx * LIGHT_FROM[0] + vy * LIGHT_FROM[1]) / radius
-        value = min(STRIP_HALF - abs(side + STRIP_CENTER), RIM - rho)
+        value = min(STRIP_HALF - abs(toward / radius + STRIP_CENTER), RIM - rho)
         if rho > 0.42:
             # A neighbor line shows in the rim and takes the light away.
             look = (radius * 0.9 + 3.2 * rho * rho) / distance

@@ -20703,7 +20703,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metodo di inserimento"
+            "value" : "Metodo"
           }
         },
         "ja" : {
@@ -20721,7 +20721,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forma de entrada"
+            "value" : "Método"
           }
         },
         "ru" : {
@@ -305862,7 +305862,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%3$@까지 한도 %2$@ 중 %1$@ 지출, 남은 금액 %4$@."
+            "value" : "%3$@까지 한도 %2$@ 중 %1$@ 지출, %4$@ 남음."
           }
         },
         "pt-BR" : {

@@ -110,6 +110,42 @@ struct NativeImportMergedRuleTests {
         #expect(preview.rows.map(\.state) == [.failed([.currency]), .ready, .ready])
     }
 
+    @Test(arguments: [
+        ("日付,摘要,出金,入金\n2026-10-01,昼食,1200,\n", ImportExpenseSign.positive),
+        ("利用日,利用店名,利用金額（円）\n2026-10-01,店,1200\n2026-10-02,店,-300\n", .positive),
+        ("거래일자,적요,출금액,입금액\n2026-10-01,점심,1200,\n", .positive),
+        ("거래일자,적요,출금액(원)\n2026-10-01,점심,1200\n", .positive),
+        ("거래일자,적요,출금액\n2026-10-01,점심,-1200\n", .negative),
+        ("利用日,利用店名,利用金額\n2026-10-01,店,-1200\n2026-10-02,店,-800\n2026-10-03,店,300\n", .negative),
+        ("日付,摘要,金額\n2026-10-01,昼食,1200\n", .negative),
+    ])
+    func aWithdrawalOrChargeColumnHoldsExpenses(text: String, sign: ImportExpenseSign) throws {
+        let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
+        #expect(NativeImportSettings.suggested(for: file).expenseSign == sign)
+    }
+
+    @Test func aWalletRowWithAnExtraCellKeepsItsCurrency() throws {
+        let text = "交易时间,收/支,金额(元),支付方式\n2026-01-02,支出,¥88.00,零钱,\n"
+        let sheet = try #require(try NativeDelimitedReader.read(Data(text.utf8), name: "w.csv").sheets.first)
+        #expect(sheet.rows.first?.last == "CNY")
+    }
+
+    @Test func aWalletWorkbookTakesTheDirectionOfEachRow() throws {
+        let rows = [["交易时间", "收/支", "金额(元)"], ["2026-01-02", "支出", "¥88.00"], ["2026-01-03", "收入", "¥5.00"]]
+        let cells = rows.enumerated().map { row, texts in
+            (row, Dictionary(uniqueKeysWithValues: texts.enumerated().map { ($0, NativeWorkbookCell.text($1)) }))
+        }
+        var budget = 100
+        let sheet = NativeWorkbookGrid.sheet(
+            name: "w", cells: Dictionary(uniqueKeysWithValues: cells), base1904: false, budget: &budget)
+        #expect(sheet?.rows.map { [$0[2], $0[3]] } == [["-88.00", "CNY"], ["5.00", "CNY"]])
+    }
+
+    @Test func aYenWordDoesNotFitTheYuan() throws {
+        #expect(!NativeImportValues.marksFit("1000円", currency: try #require(Currency(isoCode: "CNY"))))
+        #expect(NativeImportValues.marksFit("1000円", currency: try #require(Currency(isoCode: "JPY"))))
+    }
+
     @Test func aChineseMarkerKeepsTheOtherCharacterSets() throws {
         let data = try #require("日期,金额\n".data(using: NativeTextEncoding.gb18030.encoding))
         let choices = NativeTextEncoding.choices(for: data)

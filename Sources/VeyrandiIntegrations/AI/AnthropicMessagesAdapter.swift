@@ -3,8 +3,8 @@ import VeyrandiApplication
 
 struct AnthropicMessagesAdapter: NativeAIAdapter {
     let provider = NativeAIProvider.anthropic
-    static let version = "2023-06-01"
-    static let retainingFamilies = ["fable", "mythos"]
+    static let version = "2026-10-21"
+    static let retainingModels = ["fable", "mythos", "opus-5-6"]
 
     private func headers(_ key: String) -> [String: String] {
         ["x-api-key": key, "anthropic-version": Self.version, "Content-Type": "application/json"]
@@ -35,6 +35,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
     func parseGeneration(body: [String: Any], headers: [String: String]) throws -> NativeAIStructuredResponse {
         switch body["stop_reason"] as? String {
         case "refusal": throw NativeAIFailure.refused
+        case "schema_enforcement_failed": throw NativeAIFailure.invalidOutput
         case "max_tokens", "model_context_window_exceeded", "pause_turn": throw NativeAIFailure.truncated
         default: break
         }
@@ -84,7 +85,7 @@ struct AnthropicMessagesAdapter: NativeAIAdapter {
             }
             return .init(
                 id: model.id, displayName: model.displayName ?? model.id, contextTokens: model.maxInputTokens,
-                requiresRetention: Self.retainingFamilies.contains { model.id.contains($0) })
+                requiresRetention: Self.retainingModels.contains { model.id.contains($0) })
         }
         return (models, page.hasMore ? page.lastId : nil)
     }
