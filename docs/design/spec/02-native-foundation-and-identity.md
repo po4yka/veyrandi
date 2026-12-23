@@ -193,8 +193,9 @@ and the name always shows with it.
 **Owner decision (2026-12-23, glass thread):** a category icon is one line of glass:
 a dark rod with a narrow strip of light inside the line. It has the label color, no
 tile, and no category color. In a list row it is 20 pt in a column 24 pt wide. The
-planned ring, the calendar disc, the sentence chip, the category chips of the entry
-form, and the widget rows keep the category color. With Increase Contrast the line is plain and has its full color.
+planned ring, the calendar disc, the map pin, the sentence chip, and the category chips
+of the entry form keep the category color. A widget row has the secondary label color.
+With Increase Contrast the line is plain and has its full color.
 Uncategorized is a question mark in a circle, a transfer is two opposite arrows, and a
 subscription is two arrows in a loop.
 
