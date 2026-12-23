@@ -14,6 +14,7 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.accessibilityReduceMotion) var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
         @State var view = NativePlanDiscovery.View.all
         @State private var search = ""
         @State private var filters = NativePlanDiscovery.Filters()
@@ -277,9 +278,12 @@
         func row(_ plan: NativePlan, cash: Money?) -> some View {
             NavigationLink(value: ShellRoute.plan(root: root, spaceID: ledger.spaceID.rawValue, planID: plan.id)) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: plan.name)
-                        Spacer()
+                    let line =
+                        textSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                    line {
+                        Text(verbatim: plan.name).frame(maxWidth: .infinity, alignment: .leading)
                         if let cash {
                             NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate))
                         }

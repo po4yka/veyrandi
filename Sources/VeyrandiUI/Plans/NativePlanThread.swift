@@ -145,7 +145,7 @@
             let line = figure.line.trimmedPath(from: 0, to: min(travel / split, 1))
             context.stroke(line, with: .color(color), style: style)
             let front = line.currentPoint ?? .zero
-            for bead in figure.beads where travel >= 1 || front.x >= bead {
+            for bead in figure.beads where travel >= 1 || front.x + NativePlanThreadFigure.bead / 2 >= bead {
                 let dot = circle(CGPoint(x: bead, y: figure.end), NativePlanThreadFigure.bead)
                 context.fill(dot, with: .color(color))
             }
