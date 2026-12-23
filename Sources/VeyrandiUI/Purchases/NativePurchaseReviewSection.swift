@@ -14,50 +14,51 @@
         @Environment(\.nativeCurrencySession) private var currency
 
         var body: some View {
-            Section {
-                if due.isEmpty && upcoming.isEmpty { Text.shell("No purchase to review now.") }
-                ForEach(due) { purchase in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Button {
-                            present(.review(purchase))
+            if !due.isEmpty || !upcoming.isEmpty || !returns.isEmpty {
+                Section {
+                    ForEach(due) { dueRow($0) }
+                    ForEach(upcoming) { upcomingRow($0) }
+                    ForEach(returns) { reminder in
+                        LabeledContent {
+                            remindLine(reminder)
                         } label: {
-                            LabeledContent {
-                                Text(verbatim: text.money(purchase.amount)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
-                            } label: {
-                                Text(verbatim: purchase.title)
-                                Text(verbatim: text.day(purchase.day))
-                            }
-                        }
-                        HStack {
-                            ForEach(NativeWorthAnswer.allCases, id: \.self) { answer in
-                                Button {
-                                    Task { await self.answer(purchase.event, answer) }
-                                } label: {
-                                    Text.shell(answer.label)
-                                }
-                                .buttonStyle(.bordered)
-                            }
+                            Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
+                            Text.shell("Return by \(text.day(reminder.returnBy))")
                         }
                     }
-                    .accessibilityIdentifier("native.purchases.review.\(purchase.event.rawValue.uuidString)")
+                } header: {
+                    Text.shell("Was it worth it?")
                 }
-                ForEach(upcoming) { upcomingRow($0) }
-                ForEach(returns) { reminder in
-                    LabeledContent {
-                        remindLine(reminder)
-                    } label: {
-                        Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
-                        Text.shell("Return by \(text.day(reminder.returnBy))")
-                    }
-                }
-            } header: {
-                Text.shell("Was it worth it?")
-            } footer: {
-                Text.shell(
-                    "Purchases from the waiting list, and purchases of \(minimum) or more in the categories you chose."
-                )
             }
+        }
+
+        private func dueRow(_ purchase: NativeReviewablePurchase) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    present(.review(purchase))
+                } label: {
+                    LabeledContent {
+                        Text(verbatim: text.money(purchase.amount)).monospacedDigit().foregroundStyle(
+                            Lumen.secondaryInk)
+                    } label: {
+                        Text(verbatim: purchase.title)
+                        Text(verbatim: text.day(purchase.day))
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                NativeDecisionRow(spacing: 8) {
+                    ForEach(NativeWorthAnswer.allCases, id: \.self) { answer in
+                        Button {
+                            Task { await self.answer(purchase.event, answer) }
+                        } label: {
+                            Text.shell(answer.label).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+            }
+            .accessibilityIdentifier("native.purchases.review.\(purchase.event.rawValue.uuidString)")
         }
 
         private func upcomingRow(_ purchase: NativeReviewablePurchase) -> some View {
@@ -85,10 +86,6 @@
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
-        private var minimum: String {
-            NativePurchaseAmountInput.reviewMinimum(
-                reportingCurrency: currency?.value?.reportingCurrency, locale: locale)
-        }
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var due: [NativeReviewablePurchase] {
