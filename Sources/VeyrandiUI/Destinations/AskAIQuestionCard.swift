@@ -35,7 +35,7 @@ extension NativeAskAISuggestionText {
                         )
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                        .contentTransition(.opacity)
+                        .contentTransition(asked ? .identity : .opacity)
                     if !asked {
                         Spacer(minLength: 0)
                         Image(systemName: "arrow.up").font(Font.allo(.footnote, weight: .medium))

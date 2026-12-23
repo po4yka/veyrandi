@@ -83,7 +83,8 @@
 
         func followUp(_ pending: AskAIAsked, session: NativeAnalysisSession) -> some View {
             Section {
-                AskAIQuestionBubble(question: pending.question).lumenOpenRows()
+                AskAIQuestionBubble(question: pending.question)
+                    .accessibilityIdentifier("native.analysis.asked").lumenOpenRows()
                 AskAIThinking(session: session, arrive: provisionalArrival) {
                     ThinkingOrb(state: .weaving, isActive: !session.stopRequested)
                 }

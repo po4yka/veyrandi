@@ -86,6 +86,7 @@
         @Binding var language: AppLanguage
         let reload: () -> Void
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             NavigationStack {
@@ -110,7 +111,7 @@
                 }
             }
             .environment(\.settingsSheetDismiss, dismiss)
-            .presentationDetents([.medium, .large])
+            .presentationDetents(textSize.isAccessibilitySize ? [.large] : [.medium, .large])
         }
 
         private var route: some View {

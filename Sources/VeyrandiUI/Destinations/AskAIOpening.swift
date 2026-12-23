@@ -119,7 +119,10 @@
                                 awake: awake, moves: known, asked: asked != nil
                             ) { choose(index, question) }
                             .padding(.horizontal, asked == nil ? 0 : 20)
-                            .transition(.opacity)
+                            .transition(
+                                .asymmetric(
+                                    insertion: .opacity,
+                                    removal: .opacity.animation(Motion.settle(Motion.fast))))
                         }
                     }
                 }

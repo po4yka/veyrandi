@@ -25,8 +25,10 @@ final class NativeAnalysisContrastTests: XCTestCase {
         try assertContrast(app.shellElement("native.analysis.deviceOnly"), in: app)
         openAnalysisDetails(app)
         for identifier in ["native.analysis.modelRuntime", "native.analysis.authorityCaption"] {
-            show(app.shellElement(identifier), in: app)
-            try assertContrast(app.shellElement(identifier), in: app)
+            let text = app.shellElement(identifier)
+            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+            for _ in 0..<8 where !(text.exists && visible.contains(text.frame)) { app.swipeUp(velocity: .slow) }
+            try assertContrast(text, in: app)
         }
         app.buttons["native.analysis.route.done"].tap()
         askNativeQuestion("How much is left?", in: app)
