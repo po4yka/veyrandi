@@ -38,7 +38,10 @@
         }
 
         func slots(_ results: [NativePlan]) -> [NativePlanSlot] {
-            guard !results.isEmpty else { return [.init(id: NativePlanSlot.start, plan: nil)] }
+            guard !results.isEmpty else {
+                let saved = held == nil ? nil : matches.first { $0.id == first?.plan }
+                return [.init(id: NativePlanSlot.start, plan: saved)]
+            }
             return results.map {
                 .init(id: $0.id == first?.plan ? NativePlanSlot.start : $0.id.uuidString, plan: $0)
             }
@@ -49,7 +52,7 @@
             return NativePlanPath(
                 vacancy: vacancy, routes: vacancy?.routes ?? (plan?.id == first?.plan ? first?.routes ?? [] : []),
                 mark: plan.map { .init($0, waiting: open[$0.id] != nil) }, enabled: life?.isSaving == false,
-                choose: choose
+                choose: choose, landed: settle
             ) {
                 if let plan { row(plan, cash: cash) }
             }
@@ -70,11 +73,18 @@
 
         func land() {
             guard let routes = held?.routes else { return }
-            let plan = matches.first?.id
-            withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
-                first = plan.map { .init(plan: $0, routes: routes) }
+            guard let plan = matches.first?.id else {
                 held = nil
+                return
             }
+            withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
+                first = .init(plan: plan, routes: routes)
+            }
+        }
+
+        func settle() {
+            guard held != nil else { return }
+            withAnimation(reduceMotion ? nil : Motion.settle()) { held = nil }
         }
     }
 

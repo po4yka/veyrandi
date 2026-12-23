@@ -120,9 +120,11 @@
             if !results.isEmpty || view != .all || hasFilters { header(results: results) }
             if hasFilters, !results.isEmpty { Section { clearButton } }
             Section {
-                let figures = results.isEmpty ? nil : portfolio(results)?.plans
+                let slots = slots(results)
+                let shown = slots.compactMap(\.plan)
+                let figures = shown.isEmpty ? nil : portfolio(shown)?.plans
                 let open = waits
-                ForEach(slots(results)) { slot in
+                ForEach(slots) { slot in
                     path(slot.plan, open: open, cash: slot.plan.flatMap { figures?[$0.id]?.cost.cash })
                 }
             }
@@ -130,16 +132,6 @@
                 Section {
                     if view != .expenses { create(.purchase) }
                     if view != .purchases { create(.expense) }
-                }
-            } else if view != .all, view != .waiting, !book.plans.isEmpty {
-                Section {
-                    Button {
-                        view = .all
-                    } label: {
-                        Text.shell("Show all plans")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.plans.showAll")
                 }
             }
         }

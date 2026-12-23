@@ -36,7 +36,7 @@ The view control (All plans, Purchases, Expenses, Waiting) SHALL show only when 
 - Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
 
 ### Requirement: The first plan continues its path
-After the person saves a plan from the empty page and the form closes, the thread of the selected action SHALL become the mark of the new plan row, and the other threads SHALL go back to the dot. The page SHALL keep the empty card below the form until the form closes. With Reduce Motion the plan row SHALL show at once, and the drawing SHALL fade to the mark with no movement. The opening of the page SHALL start no motion: the empty card SHALL show its full drawing at once.
+After the person saves a plan from the empty page and the form closes, the thread of the selected action SHALL become the mark of the new plan row, and the other threads SHALL go back to the dot. The page SHALL keep the empty card below the form until the form closes. The card SHALL first become the row, and only then SHALL the summary, the view control, and the other actions show. With Reduce Motion the plan row SHALL show at once, and the drawing SHALL fade to the mark with no movement. The opening of the page SHALL start no motion: the empty card SHALL show its full drawing at once.
 
 #### Scenario: Save the first purchase
 - **WHEN** the person selects New purchase on the empty page and saves "Road bike"
@@ -56,7 +56,7 @@ Each plan row SHALL have a mark in the form of its action. A draft and a cancell
 - **THEN** its row shows the mark of a purchase with no lit part and the text "Draft"
 
 ### Requirement: An empty result names its way back
-When a search or a filter has no result, the page SHALL show "No matching plans" and one thread that turns back to Clear filters. New purchase and New planned expense SHALL stay below it. When one view has no plan, the page SHALL show the text of that view, the action that adds a plan to it, and Show all plans when the book has another plan. The Waiting view SHALL offer Check a purchase.
+When a search or a filter has no result, the page SHALL show "No matching plans" and one thread that turns back to Clear filters. New purchase and New planned expense SHALL stay below it. When one view has no plan, the page SHALL show the text of that view and the action that adds a plan to it. The view control SHALL stay above it. The Waiting view SHALL offer Check a purchase.
 
 #### Scenario: A filter with no result
 - **WHEN** the person filters for Completed and no plan is completed

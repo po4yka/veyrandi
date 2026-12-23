@@ -187,7 +187,6 @@ final class NativePlansTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.plans.summary").exists)
         XCTAssertTrue(app.buttons["native.plans.new.purchase"].exists)
         XCTAssertTrue(app.buttons["native.plans.new.expense"].exists)
-        XCTAssertFalse(app.buttons["native.plans.showAll"].exists)
         lifeTap(app.buttons["native.plans.filters"], in: app)
         lifeChoose(
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Archive visibility")).firstMatch,

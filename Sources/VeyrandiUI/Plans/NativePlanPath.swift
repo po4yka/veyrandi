@@ -15,6 +15,22 @@
         case route(NativePlanRoute)
     }
 
+    private struct NativePlanSize: Equatable, Sendable {
+        let height: CGFloat
+        let saved: Bool
+    }
+
+    private struct NativePlanFold: ViewModifier, Animatable {
+        var height: CGFloat?
+
+        var animatableData: CGFloat {
+            get { height ?? 0 }
+            set { if height != nil { height = newValue } }
+        }
+
+        func body(content: Content) -> some View { content.frame(height: height, alignment: .top) }
+    }
+
     private struct NativePlanPlaceKey: PreferenceKey {
         static var defaultValue: [NativePlanPlace: Anchor<CGPoint>] { [:] }
 
@@ -37,11 +53,13 @@
         var mark: NativePlanMark?
         var enabled = true
         let choose: (NativePlanRoute) -> Void
+        var landed: () -> Void = {}
         @ViewBuilder let row: Row
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
         @Environment(\.nativeBookWritable) private var writable
+        @State private var height: CGFloat?
 
         private var offered: [NativePlanRoute] { routes.filter { writable || !$0.creates } }
 
@@ -61,8 +79,9 @@
         }
 
         var body: some View {
+            let saved = mark != nil
             VStack(alignment: .leading, spacing: 0) {
-                if mark != nil {
+                if saved {
                     row.padding(.leading, width == 0 ? 0 : width + 12)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .planPlace(.plan)
@@ -84,6 +103,24 @@
             }
             .backgroundPreferenceValue(NativePlanPlaceKey.self) { places in
                 GeometryReader { proxy in drawing(places.mapValues { proxy[$0].y }) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: NativePlanSize.self) { proxy in
+                NativePlanSize(height: proxy.size.height, saved: saved)
+            } action: { size in
+                fold(size)
+            }
+            .modifier(NativePlanFold(height: folds ? height : nil))
+        }
+
+        private var folds: Bool { vacancy != nil || (mark != nil && !routes.isEmpty) }
+
+        private func fold(_ size: NativePlanSize) {
+            guard folds else { return }
+            withAnimation(height == nil || reduceMotion ? nil : Motion.settle(Motion.long)) {
+                height = size.height
+            } completion: {
+                if size.saved { landed() }
             }
         }
 
