@@ -2,9 +2,12 @@ import Foundation
 import VeyrandiCore
 
 extension NativeConversationAmountCheck {
+    private static let cyrillicApostrophe = #"(?<=\p{sc=Cyrillic})['’ʼ](?=\p{sc=Cyrillic})"#
+
     func containsAmount(_ text: Substring) -> Bool {
         let plain = Substring(
-            String(text).replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression))
+            String(text).replacingOccurrences(of: Self.chineseIdiom, with: " ", options: .regularExpression)
+                .replacingOccurrences(of: Self.cyrillicApostrophe, with: "", options: .regularExpression))
         if plain.contains("}") || containsUncountedNumber(plain) || containsAmountPhrase(plain) { return true }
         if plain.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
         let words = plain.split(whereSeparator: { !$0.isLetter })

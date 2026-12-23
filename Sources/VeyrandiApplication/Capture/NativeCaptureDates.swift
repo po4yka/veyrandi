@@ -101,13 +101,13 @@ extension NativeCaptureParser {
     private static func addRelativeDays(_ add: DateRule, reading: Reading) {
         let hier = [nil, "fr"].contains(reading.language) ? "|hier" : ""
         let words: [(spaced: String, unspaced: String?, days: Int)] = [
-            ("today|сегодня|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0),
+            ("today|сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0),
             (
-                "day before yesterday|позавчера|vorgestern|avant-hier|l['’]altro ieri|ieri l['’]altro|"
+                "day before yesterday|позавчера|позавчора|vorgestern|avant-hier|l['’]altro ieri|ieri l['’]altro|"
                     + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün",
                 "(?<!大)前天|一昨日|おととい", -2
             ),
-            ("yesterday|вчера|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1),
+            ("yesterday|вчера|вчора|учора|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1),
             ("depois de amanhã|pasado mañana", "后天", 2),
             (
                 "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )morgen|demain|domani|amanhã|"
@@ -209,7 +209,7 @@ extension NativeCaptureParser {
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if ["jän", "jänner", "mrz"].contains(lowered) { return lowered == "mrz" ? 3 : 1 }
-        for names in monthNames {
+        for names in monthNames + ukrainianMonthNames {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
         let folded = lowered.folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))

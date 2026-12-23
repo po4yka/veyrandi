@@ -63,6 +63,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?(?!\p{L})|"#,
                 #"(?<!\p{L})(пн|вт|ср|чт|пт|сб|вс|понедельник|вторник|среда|четверг|пятница|"#,
                 #"суббота|воскресенье)(?!\p{L})|"#,
+                "(?<!\\p{L})(?:\(ukrainianWeekdays))(?!\\p{L})|",
                 #"(?<!\p{L})(mo|di|mi|do|fr|sa|so|montag|dienstag|mittwoch|donnerstag|freitag|samstag|"#,
                 #"sonnabend|sonntag)(?!\p{L})|"#,
                 #"(?<!\p{L})(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lun|mar|mer|jeu|ven|sam|dim|"#,
@@ -107,6 +108,7 @@ extension NativeCaptureParser {
                 #"gastos?|disponível|recebido|despesas|receitas|gastado|ingresos|"#,
                 #"harcanan|kullan[iİı]lab[iİı]l[iİı]r|g[iİı]derler|gel[iİı]rler|지출|수입|사용 ?가능)(?!\p{L})"#,
                 #"|支出|收入|可用額度"#,
+                "|(?<!\\p{L})(?:\(ukrainianSummary))(?!\\p{L})",
             ].joined()
         return (showsCents(rest) || amounts.contains { $0.currencyCode != nil })
             && rest.contains(where: \.isLetter) && !containsTotalWord(line) && !containsBalanceWord(line)
@@ -123,6 +125,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(statement|transactions|(opening|closing) balance|account activity|"#,
                 #"выписк\p{L}*|операци[ий]|движени\p{L}+ (по|средств)|"#,
                 #"(входящий|исходящий) остаток|"#,
+                ukrainianStatement + "|",
                 #"kontoauszug|umsätze|umsatzübersicht|(anfangs|end)saldo|"#,
                 #"(alter|neuer) (saldo|kontostand)|"#,
                 #"relevé|opérations|(ancien|nouveau) solde|solde (initial|final)|"#,
@@ -169,6 +172,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(grand|total|amount|due|to|pay|sum|balance|opening|closing|as|of|"#,
                 #"brought|carried|forward|at|on|from|for|statement|date|period|printed|"#,
                 #"итого?|к|оплате|всего|сумма|остаток|баланс|на|начало|конец|начальный|конечный|"#,
+                ukrainianHeadingWords + "|",
                 #"выписка|выписки|дата|период|за|с|по|от|summe|gesamt|gesamtbetrag|betrag|zu|zahlen|saldo|"#,
                 #"kontostand|alter|neuer|am|vom|bis|datum|zeitraum|kontoauszug|"#,
                 #"ttc|ht|montant|net|à|payer|solde|initial|final|ancien|nouveau|relevé|de|compte|période|au|du|le|"#,
@@ -186,7 +190,7 @@ extension NativeCaptureParser {
 
     private static func containsBalanceWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(balance|opening|closing|остаток|баланс|"#
+            #"(?<!\p{L})(balance|opening|closing|остаток|баланс|залишок|"#
                 + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월)(?!\p{L})"#
                 + #"|余额(?!支付|宝|付款)|餘額|残高"#, in: line)
     }

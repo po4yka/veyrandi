@@ -152,8 +152,15 @@ Capture SHALL refuse the whole of a number with multiplier characters that it do
 - **WHEN** a person enters "1万2百円" or "1亿2000万元"
 - **THEN** capture makes no draft with an amount
 
+### Requirement: Ukrainian amounts and dates
+Capture SHALL read Ukrainian dates with month names, the words for today, yesterday, the day before yesterday and tomorrow, hryvnia words, "грн" and "₴" as UAH, the multipliers "тис.", "млн" and "млрд", and kopiykas after a hryvnia amount.
+
+#### Scenario: Hryvnias and kopiykas
+- **WHEN** a person enters "кава 12 грн 50 коп. вчора" in a Ukrainian locale
+- **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
+
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French and Turkish, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale

@@ -51,10 +51,12 @@ public enum NativeImportValues {
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
+        if text.contains("₴") || text.contains("грн") { return currency.code == "UAH" }
         if text.contains("円") { return currency.code == "JPY" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
