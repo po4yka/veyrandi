@@ -34,4 +34,6 @@
     #Preview("Marks") { CommitmentMarksPreview() }
 
     #Preview("Marks, dark") { CommitmentMarksPreview().preferredColorScheme(.dark) }
+
+    #Preview("Marks, right to left") { CommitmentMarksPreview().environment(\.layoutDirection, .rightToLeft) }
 #endif

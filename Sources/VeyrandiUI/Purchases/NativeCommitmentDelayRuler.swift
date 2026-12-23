@@ -73,7 +73,7 @@
                 context.stroke(strand.circle(front), with: .color(paint.ink), style: paint.style(lit: true))
                 paint.head(at: strand.point(now), color: paint.tint, in: &context)
             }
-            .frame(height: NativeCommitmentStrand.height(paint))
+            .commitmentStrand(paint)
         }
     }
 #endif

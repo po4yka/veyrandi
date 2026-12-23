@@ -90,7 +90,7 @@
                     style: paint.style(lit: true))
                 if spent > 0 { paint.head(at: strand.point(spent), color: over ? negative : lit, in: &context) }
             }
-            .frame(height: NativeCommitmentStrand.height(paint))
+            .commitmentStrand(paint)
         }
     }
 #endif

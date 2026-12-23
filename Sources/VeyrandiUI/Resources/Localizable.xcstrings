@@ -34812,7 +34812,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قاعدة الإنفاق حدّ تضعه لنفسك: انتظار قبل عملية شراء كبيرة، أو أقصى ما تنفقه على فئة كل أسبوع أو شهر. الميزانية تخطط للمال، والقاعدة تبيّن متى تخالفها. يسري التغيير الأكثر صرامة فورًا. أما رفع الحد أو تقصير الانتظار أو الإيقاف المؤقت أو الحذف فينتظر 48 ساعة."
+            "value" : "جدولة التغيير"
           }
         },
         "de" : {
@@ -34842,13 +34842,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च का नियम आपकी खुद के लिए तय की हुई सीमा है: बड़ी खरीद से पहले इंतज़ार, या किसी कैटेगरी में हर हफ़्ते या महीने का अधिकतम खर्च। बजट पैसे का प्लान बनाता है; नियम दिखाता है कि वह कब टूटा। सख्त बदलाव तुरंत लागू होता है। ऊँची सीमा, कम इंतज़ार, रोक या डिलीट 48 घंटे बाद लागू होता है।"
+            "value" : "बदलाव शेड्यूल करें"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aturan pengeluaran adalah batas yang Anda tetapkan sendiri: jeda sebelum pembelian besar, atau jumlah terbanyak yang Anda belanjakan dalam suatu kategori tiap minggu atau bulan. Anggaran merencanakan uang; aturan menunjukkan saat Anda melanggarnya. Perubahan yang lebih ketat langsung berlaku. Batas lebih tinggi, jeda lebih singkat, penghentian sementara, atau penghapusan menunggu 48 jam."
+            "value" : "Jadwalkan perubahan"
           }
         },
         "it" : {
@@ -34872,13 +34872,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een uitgavenregel is een grens die je jezelf stelt: een wachttijd vóór een grote aankoop, of het meeste dat je per week of maand in een categorie uitgeeft. Een budget plant geld; een regel laat zien wanneer je hem overtreedt. Een strengere wijziging geldt meteen. Een hogere limiet, een kortere wachttijd, een pauze of verwijderen gaat pas na 48 uur in."
+            "value" : "Plan wijziging"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zasada wydatków to limit, który ustalasz dla siebie: czas oczekiwania przed dużym zakupem lub najwyższa kwota na kategorię w tygodniu albo miesiącu. Budżet planuje pieniądze, a zasada pokazuje, kiedy ją łamiesz. Surowsza zmiana działa od razu. Wyższy limit, krótsze oczekiwanie, wstrzymanie lub usunięcie czekają 48 godzin."
+            "value" : "Zaplanuj zmianę"
           }
         },
         "pt-BR" : {
@@ -34896,7 +34896,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กฎการใช้จ่ายคือข้อจำกัดที่คุณตั้งให้ตัวเอง เช่น รอก่อนซื้อของราคาสูง หรือใช้จ่ายในหมวดหมู่หนึ่งไม่เกินจำนวนต่อสัปดาห์หรือเดือน งบประมาณใช้วางแผนเงิน ส่วนกฎจะแสดงเมื่อคุณทำผิดกฎ การเปลี่ยนให้เข้มขึ้นมีผลทันที การเพิ่มวงเงิน การลดเวลารอ การหยุดชั่วคราว หรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
+            "value" : "กำหนดเวลาเปลี่ยนแปลง"
           }
         },
         "tr" : {
@@ -34908,13 +34908,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Правило витрат — це обмеження, яке ви задаєте собі: зачекати перед великою покупкою або витрачати на категорію не більше певної суми на тиждень чи на місяць. Бюджет планує гроші, а правило показує, коли ви його порушили. Суворіша зміна діє одразу. Вищий ліміт, коротше очікування, пауза або видалення набувають чинності через 48 годин."
+            "value" : "Запланувати зміну"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quy tắc chi tiêu là giới hạn bạn tự đặt: chờ trước một khoản mua lớn, hoặc mức chi tối đa cho một danh mục mỗi tuần hoặc mỗi tháng. Ngân sách lên kế hoạch cho tiền; quy tắc cho thấy khi bạn vi phạm. Thay đổi chặt hơn áp dụng ngay. Hạn mức cao hơn, thời gian chờ ngắn hơn, tạm dừng hoặc xóa phải chờ 48 giờ."
+            "value" : "Lên lịch thay đổi"
           }
         },
         "zh-Hans" : {
@@ -82803,7 +82803,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسري الإيقاف المؤقت أو الحذف بعد 48 ساعة."
+            "value" : "يسري تخفيف القاعدة أو إيقافها مؤقتًا أو حذفها بعد 48 ساعة."
           }
         },
         "de" : {
@@ -82833,13 +82833,13 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोक या डिलीट 48 घंटे बाद लागू होता है।"
+            "value" : "नियम में ढील, रोक या डिलीट 48 घंटे बाद लागू होता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeda atau penghapusan berlaku setelah 48 jam."
+            "value" : "Aturan yang lebih longgar, jeda, atau penghapusan berlaku setelah 48 jam."
           }
         },
         "it" : {
@@ -82863,13 +82863,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een pauze of verwijderen gaat pas na 48 uur in."
+            "value" : "Een soepelere regel, een pauze of verwijderen gaat pas na 48 uur in."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymanie lub usunięcie zacznie działać po 48 godzinach."
+            "value" : "Złagodzenie, wstrzymanie lub usunięcie zasady zacznie obowiązywać po 48 godzinach."
           }
         },
         "pt-BR" : {
@@ -82887,7 +82887,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การหยุดชั่วคราวหรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
+            "value" : "การผ่อนปรนกฎ การหยุดชั่วคราว หรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
           }
         },
         "tr" : {
@@ -82899,13 +82899,13 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пауза або видалення набувають чинності через 48 годин."
+            "value" : "Пом’якшення, пауза або видалення набувають чинності через 48 годин."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Việc tạm dừng hoặc xóa có hiệu lực sau 48 giờ."
+            "value" : "Việc nới lỏng, tạm dừng hoặc xóa quy tắc có hiệu lực sau 48 giờ."
           }
         },
         "zh-Hans" : {

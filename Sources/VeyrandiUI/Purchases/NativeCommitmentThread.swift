@@ -24,8 +24,6 @@
         var startRing = false
         var endRing = false
 
-        static func height(_ paint: LumenThreadPaint) -> CGFloat { paint.line * 12 }
-
         var ring: CGFloat { paint.headSide * 1.3 }
         var ahead: GraphicsContext.Shading { .color(paint.ink.opacity(paint.dim)) }
         var dashed: StrokeStyle {
@@ -68,6 +66,10 @@
     }
 
     extension View {
+        func commitmentStrand(_ paint: LumenThreadPaint) -> some View {
+            frame(height: paint.line * 12).flipsForRightToLeftLayoutDirection(true)
+        }
+
         func commitmentRedraw<Value: Hashable>(_ value: Value) -> some View {
             modifier(NativeCommitmentRedraw(value: value))
         }

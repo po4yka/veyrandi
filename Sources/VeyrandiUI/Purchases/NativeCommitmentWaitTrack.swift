@@ -62,7 +62,7 @@
                 context.stroke(strand.circle(1), with: .color(paint.ink), style: paint.style(lit: true))
                 for share in waiting { paint.head(at: strand.point(share), color: paint.tint, in: &context) }
             }
-            .frame(height: NativeCommitmentStrand.height(paint))
+            .commitmentStrand(paint)
         }
     }
 #endif
