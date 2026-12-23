@@ -67,8 +67,10 @@ struct MacLifeEditor: View {
                     TextField("Quantity", text: $quantity)
                     Toggle("Purchase date", isOn: $dated)
                     if dated { DatePicker("Date", selection: $starts, displayedComponents: .date) }
-                    Toggle("I no longer have it", isOn: $limited)
-                    if limited { DatePicker("Last day", selection: $ends, displayedComponents: .date) }
+                    if edit.row != nil { Toggle("I no longer have it", isOn: $limited) }
+                    if limited {
+                        DatePicker("Last day", selection: $ends, in: ...Date(), displayedComponents: .date)
+                    }
                 case .weekends:
                     TextField("Budget", text: $amount)
                     dates

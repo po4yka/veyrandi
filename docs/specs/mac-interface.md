@@ -1121,7 +1121,7 @@ The first block and each group of consecutive tiles SHALL span the content width
 
 ### Requirement: Life tools in Planning
 
-Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data. The form of an owned item SHALL set its last day with the rules of [life-time-threads](life-time-threads.md), and the detail pane SHALL show that day.
+Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data. The form of an owned item SHALL set its last day with the order and the date limits of [life-time-threads](life-time-threads.md). The detail pane SHALL show that day and say when it is before the purchase date, and the table SHALL show the item as ended. The Mac app SHALL show no work time of an item.
 
 #### Scenario: Open a tool with no selection
 
@@ -1149,6 +1149,11 @@ Planning SHALL open a searchable table of shopping lists, weekend windows, jobs,
 
 - **WHEN** the person records a habit outcome, a weekend budget or a warranty
 - **THEN** the selected detail shows the result and the balance stays unchanged
+
+#### Scenario: An item that the person no longer has
+
+- **WHEN** the person edits an owned item and sets its last day
+- **THEN** the detail pane shows the last day and the table shows the item as ended
 
 ### Requirement: Transfer data from Settings
 
