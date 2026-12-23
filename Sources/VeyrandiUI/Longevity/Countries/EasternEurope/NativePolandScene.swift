@@ -102,35 +102,37 @@
         static func cargo(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             let base = NativeEasternEuropeBrush(context, ink), sail = min(1, travel / 0.55)
             let left = 18 + 102 * sail * (2 - sail), lift = max(0, (travel - 0.55) / 0.45)
-            let height = 116 - 21 * lift * lift * (3 - 2 * lift), wood = base.dim(ink.roof, 0.4)
-            let hook = travel < 0.55 ? 92 + 24 * max(0, (travel - 0.36) / 0.19) : height
+            let height = 105.4 - 21.4 * lift * lift * (3 - 2 * lift), wood = base.dim(ink.roof, 0.4)
+            let hook = travel < 0.55 ? 84 + 21.4 * max(0, (travel - 0.36) / 0.19) : height
             base.box(ink.deep, 133, 52.4, 12, 3)
-            base.wheel(139, 57.4, radius: 3, spokes: 3, turn: -travel * 14)
-            base.line(ink.stone, 0.9, [(139, 57), (139, hook - 8)])
+            base.wheel(139, 58.6, radius: 4, spokes: 3, turn: -travel * 14)
+            for side in [-1.0, 1] { base.line(ink.stone, 0.9, [(139 + side * 3, 55), (139 + side, hook - 8)]) }
             base.shape(ink.stone, [(137.6, hook - 9), (140.4, hook - 9), (139.8, hook - 6.6), (138.2, hook - 6.6)])
             let boat = base.moved(left, 126 + sin(travel * 14) * 0.3)
             if travel < 0.55 { boat.wake(-10, -1.4, 11, travel * 20) }
-            for spot in [3.0, 25] { barrel(boat, spot + 3.6, -2) }
-            if travel < 0.55 { barrel(boat, 19, -2) }
+            for spot in [10.6, 27] { barrel(boat, spot, -2) }
+            if travel < 0.55 { barrel(boat, 18.8, -11.4) }
             boat.shape(wood, [(-6, -5.6), (-1, -3.4), (37, -3.4), (43, -6), (39, 1.4), (-1, 1.4)])
             boat.line(boat.lit(wood, 0.4), 0.9, [(-4, -2.4), (0, -1.4), (37, -1.4), (41, -3.4)])
             if travel >= 0.55 {
-                base.line(ink.stone, 0.8, [(134.6, hook + 1), (139, hook - 7), (143.4, hook + 1)])
+                base.line(
+                    ink.stone, 0.8,
+                    [(133.8, hook + 6), (133.8, hook), (139, hook - 7), (144.2, hook), (144.2, hook + 6)])
                 barrel(base, 139, hook + 9.6)
             }
         }
 
         private static func barrel(_ brush: NativeEasternEuropeBrush, _ center: Double, _ base: Double) {
-            let wood = brush.dim(brush.ink.accent, 0.16), hoop = brush.dim(brush.ink.accent, 0.66)
-            brush.blob(
+            let wood = brush.dim(brush.ink.accent, 0.12), hoop = brush.dim(brush.ink.accent, 0.66)
+            let half = [(7.6, 2.4), (6.2, 1.3), (4, 0.5), (0, 0), (-4, 0.5), (-6.2, 1.3), (-7.6, 2.4)]
+            brush.shape(
                 wood,
-                [(-3.8, 0), (-5.2, -5.4), (-3.8, -10.8), (0, -11.2), (3.8, -10.8), (5.2, -5.4), (3.8, 0), (0, 0.3)]
-                    .map { ($0.0 + center, $0.1 + base) })
-            for stave in [-1.7, 1.7] {
-                brush.line(brush.dim(wood, 0.3), 0.7, [(center + stave, base - 9.8), (center + stave, base - 0.8)])
+                half.map { (center + $0.0, base - $0.1) } + half.reversed().map { (center + $0.0, base - 10.6 + $0.1) })
+            for stave in [3.6, 7] {
+                brush.line(brush.dim(wood, 0.3), 0.7, [(center - 7, base - stave), (center + 7, base - stave)])
             }
-            for (top, half) in [(0.9, 4.1), (3.6, 4.9), (8.2, 4.9), (10.9, 3.9)] {
-                brush.box(hoop, center - half, base - top - 0.4, half * 2, 0.9)
+            for (side, inset) in [(-7.4, 1.8), (-4, 0.4), (3, 0.4), (6.4, 1.8)] {
+                brush.box(hoop, center + side, base - 10.6 + inset, 1, 10.6 - inset * 2)
             }
         }
     }
