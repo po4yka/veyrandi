@@ -15,7 +15,7 @@
         @State private var rule: RuleRoute?
         @State private var edited: RuleRoute?
         @State private var opened: EntityID<ClassificationRule>?
-        @State private var passes: [EntityID<ClassificationRule>: Int] = [:]
+        @State private var playing: EntityID<ClassificationRule>?
         @State private var search = ""
 
         private static let searchFrom = 12
@@ -51,12 +51,10 @@
                         ForEach(rules, id: \.rule.id) { value in
                             NativeRuleRow(
                                 rule: value.rule, summary: value.summary, open: opened == value.rule.id && !hidden,
-                                passes: passes[value.rule.id, default: 0]
-                            ) {
-                                if hidden { edit(value.rule) } else { toggle(value.rule) }
-                            } edit: {
-                                edit(value.rule)
-                            }
+                                plays: playing == value.rule.id, played: { playing = nil },
+                                toggle: { if hidden { edit(value.rule) } else { toggle(value.rule) } },
+                                edit: { edit(value.rule) }
+                            )
                             .lumenRowID(value.rule.id)
                         }
                         Button {
@@ -75,7 +73,7 @@
         private func payeeSection(_ payees: [Counterparty]) -> some View {
             Section {
                 HStack(spacing: 12) {
-                    if payees.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
+                    if payees.isEmpty, term.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
                     Button {
                         payee = .init(counterparty: nil, locale: locale)
                     } label: {
@@ -100,7 +98,7 @@
 
         private var payees: [Counterparty] {
             (ledger.book?.catalog.counterparties ?? [])
-                .filter { term.isEmpty || $0.name.containsInSearch(term) }
+                .filter { term.isEmpty || NativeNameMask.name($0.name, hidden: hidden).containsInSearch(term) }
                 .sorted {
                     if $0.metadata.state.isActive != $1.metadata.state.isActive { return $0.metadata.state.isActive }
                     return $0.name.localizedStandardCompare($1.name) == .orderedAscending
@@ -137,7 +135,7 @@
         }
 
         private func showSaved(in proxy: ScrollViewProxy) {
-            guard let edited, let saved = ledger.book?.catalog.rules.first(where: { $0.id == edited.rule }),
+            guard let edited, let saved = rules.first(where: { $0.rule.id == edited.rule })?.rule,
                 saved != edited.value
             else { return }
             withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(saved.id) }
@@ -147,7 +145,7 @@
         private func play(_ value: ClassificationRule) {
             guard value.metadata.state.isActive, !hidden, !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled
             else { return }
-            passes[value.id, default: 0] += 1
+            playing = value.id
         }
 
         private struct RuleRoute: Identifiable {

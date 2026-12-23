@@ -65,6 +65,23 @@
             #expect(NativeRuleSummary.categories(of: shop, in: book).isEmpty)
         }
 
+        @Test func aRuleWithNoConditionsTakesEachNewRecord() throws {
+            let every = try ClassificationRule(
+                metadata: metadata(), rank: 1, conditions: [], action: .init(excludedFromReports: true))
+            let summary = NativeRuleSummary(every, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
+            #expect(summary.conditions.map(\.value) == ["New record"])
+            #expect(summary.outcomes.map(\.symbol) == ["eye.slash"])
+        }
+
+        @Test func aRuleOfAnAbsentAccountSaysSo() throws {
+            let account = ScopedReference<Account>(spaceID: space, id: .init(UUID()))
+            let rule = try ClassificationRule(
+                metadata: metadata(), rank: 1, conditions: [.account(account)],
+                action: .init(excludedFromReports: true))
+            let summary = NativeRuleSummary(rule, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
+            #expect(summary.spoken(Localizer(locale: locale)).hasPrefix("Account Unavailable, Then set"))
+        }
+
         @Test func aPayeeMarkUsesTheLettersOfItsName() {
             #expect(NativeRuleMark.payee("Пятёрочка", locale: locale) == .letters("Пя"))
             #expect(NativeRuleMark.payee("yandex plus", locale: locale) == .letters("YP"))

@@ -7,10 +7,12 @@
         let rule: ClassificationRule
         let summary: NativeRuleSummary
         let open: Bool
-        let passes: Int
+        let plays: Bool
+        let played: () -> Void
         let toggle: () -> Void
         let edit: () -> Void
         @Environment(\.locale) private var locale
+        @State private var passes = 0
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -29,6 +31,11 @@
                 if open { details.transition(.opacity) }
             }
             .padding(.vertical, 4)
+            .onChange(of: plays, initial: true) {
+                guard plays else { return }
+                passes += 1
+                played()
+            }
         }
 
         private var details: some View {
