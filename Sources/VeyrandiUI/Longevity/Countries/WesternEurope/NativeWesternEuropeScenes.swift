@@ -1,0 +1,92 @@
+#if os(iOS)
+    extension NativeCountryScene {
+        static let westernEurope: [String: NativeCountryScene] = [
+            "GB": NativeCountryScene(
+                layers: [NativeBritainScene.palace, NativeBritainScene.tower, NativeBritainScene.bridge],
+                movingLayer: 2, traveller: NativeBritainScene.bus),
+            "IE": NativeCountryScene(
+                layers: [NativeIrelandScene.cliffs, NativeIrelandScene.tower, NativeIrelandScene.sea],
+                movingLayer: 2, traveller: NativeIrelandScene.hooker),
+            "IM": NativeCountryScene(
+                layers: [NativeManxScene.glen, NativeManxScene.works, NativeManxScene.path],
+                movingLayer: 0, traveller: NativeManxScene.turning),
+            "GG": NativeCountryScene(
+                layers: [NativeGuernseyScene.sea, NativeGuernseyScene.castle, NativeGuernseyScene.meadow],
+                movingLayer: 2, traveller: NativeGuernseyScene.cow),
+            "JE": NativeCountryScene(
+                layers: [NativeJerseyScene.sunset, NativeJerseyScene.lighthouse, NativeJerseyScene.causeway],
+                movingLayer: 2, traveller: NativeJerseyScene.yacht),
+            "GI": NativeCountryScene(
+                layers: [NativeGibraltarScene.rock, NativeGibraltarScene.town, NativeGibraltarScene.strait],
+                movingLayer: 2, traveller: NativeGibraltarScene.dolphins),
+            "NO": NativeCountryScene(
+                layers: [NativeNorwayScene.fjord, NativeNorwayScene.church, NativeNorwayScene.shore],
+                movingLayer: 2, traveller: NativeNorwayScene.longship),
+            "SE": NativeCountryScene(
+                layers: [NativeSwedenScene.gate, NativeSwedenScene.cottage, NativeSwedenScene.meadow],
+                movingLayer: 2, traveller: NativeSwedenScene.moose),
+            "FI": NativeCountryScene(
+                layers: [NativeFinlandScene.square, NativeFinlandScene.cathedral, NativeFinlandScene.street],
+                movingLayer: 2, traveller: NativeFinlandScene.tram),
+            "IS": NativeCountryScene(
+                layers: [NativeIcelandScene.mountain, NativeIcelandScene.falls, NativeIcelandScene.moss],
+                movingLayer: 2, traveller: NativeIcelandScene.horse),
+            "FO": NativeCountryScene(
+                layers: [NativeFaroeScene.stacks, NativeFaroeScene.village, NativeFaroeScene.grass],
+                movingLayer: 1, traveller: NativeFaroeScene.puffin),
+            "GL": NativeCountryScene(
+                layers: [NativeGreenlandScene.mountain, NativeGreenlandScene.icebergs, NativeGreenlandScene.village],
+                movingLayer: 2, traveller: NativeGreenlandScene.whale),
+            "DK": NativeCountryScene(
+                layers: [NativeDenmarkScene.spire, NativeDenmarkScene.harbour, NativeDenmarkScene.quay],
+                movingLayer: 2, traveller: NativeDenmarkScene.ketch),
+            "BE": NativeCountryScene(
+                layers: [NativeBelgiumScene.belfry, NativeBelgiumScene.houses, NativeBelgiumScene.canal],
+                movingLayer: 2, traveller: NativeBelgiumScene.swan),
+            "NL": NativeCountryScene(
+                layers: [NativeNetherlandsScene.polder, NativeNetherlandsScene.mill, NativeNetherlandsScene.tulips],
+                movingLayer: 1, traveller: NativeNetherlandsScene.sails),
+            "CH": NativeCountryScene(
+                layers: [NativeSwitzerlandScene.matterhorn, NativeSwitzerlandScene.alp, NativeSwitzerlandScene.track],
+                movingLayer: 2, traveller: NativeSwitzerlandScene.train),
+            "AT": NativeCountryScene(
+                layers: [NativeAustriaScene.church, NativeAustriaScene.wheel, NativeAustriaScene.park],
+                movingLayer: 1, traveller: NativeAustriaScene.cabins),
+            "LI": NativeCountryScene(
+                layers: [
+                    NativeLiechtensteinScene.peaks, NativeLiechtensteinScene.castle, NativeLiechtensteinScene.vineyard,
+                ],
+                movingLayer: 2, traveller: NativeLiechtensteinScene.bus),
+            "FR": NativeCountryScene(
+                layers: [NativeFranceScene.city, NativeFranceScene.tower, NativeFranceScene.river],
+                movingLayer: 2, traveller: NativeFranceScene.balloon),
+            "LU": NativeCountryScene(
+                layers: [NativeLuxembourgScene.town, NativeLuxembourgScene.bridge, NativeLuxembourgScene.valley],
+                movingLayer: 1, traveller: NativeLuxembourgScene.tram),
+            "MC": NativeCountryScene(
+                layers: [NativeMonacoScene.bay, NativeMonacoScene.museum, NativeMonacoScene.road],
+                movingLayer: 2, traveller: NativeMonacoScene.car),
+            "ES": NativeCountryScene(
+                layers: [NativeSpainScene.sierra, NativeSpainScene.aqueduct, NativeSpainScene.plaza],
+                movingLayer: 1, traveller: NativeSpainScene.storks),
+            "PT": NativeCountryScene(
+                layers: [NativePortugalScene.river, NativePortugalScene.tower, NativePortugalScene.quay],
+                movingLayer: 2, traveller: NativePortugalScene.tram),
+            "AD": NativeCountryScene(
+                layers: [NativeAndorraScene.valley, NativeAndorraScene.church, NativeAndorraScene.meadow],
+                movingLayer: 1, traveller: NativeAndorraScene.vulture),
+            "IT": NativeCountryScene(
+                layers: [NativeItalyScene.salute, NativeItalyScene.piazza, NativeItalyScene.lagoon],
+                movingLayer: 2, traveller: NativeItalyScene.gondola),
+            "SM": NativeCountryScene(
+                layers: [NativeSanMarinoScene.titano, NativeSanMarinoScene.guaita, NativeSanMarinoScene.town],
+                movingLayer: 2, traveller: NativeSanMarinoScene.cabin),
+            "VA": NativeCountryScene(
+                layers: [NativeVaticanScene.dome, NativeVaticanScene.facade, NativeVaticanScene.square],
+                movingLayer: 2, traveller: NativeVaticanScene.doves),
+            "MT": NativeCountryScene(
+                layers: [NativeMaltaScene.church, NativeMaltaScene.city, NativeMaltaScene.harbour],
+                movingLayer: 2, traveller: NativeMaltaScene.luzzu),
+        ]
+    }
+#endif
