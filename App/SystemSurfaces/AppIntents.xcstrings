@@ -28,6 +28,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa kategori"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka daftar belanja"
           }
         },
         "it" : {
@@ -182,6 +194,12 @@
             "value" : "Ouvre votre liste de courses ouverte la plus récente."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka daftar belanja terbuka yang terbaru."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258,6 +276,12 @@
             "value" : "Le message était trop long. Aucun montant n’a été trouvé dans la partie lue. Rien n’a été enregistré."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan terlalu panjang. Tidak ada jumlah di bagian yang dibaca. Tidak ada yang disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -332,6 +356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seul le début du message a été enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya awal pesan yang disimpan untuk ditinjau di Veyrandi. Belum dikonfirmasi."
           }
         },
         "it" : {
@@ -411,6 +441,12 @@
             "value" : "%1$@ par jour · Il manque %2$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ per hari · Kurang %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -486,6 +522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · %5$@ par jour · Non confirmé"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@ · sisa %3$@ di %4$@ · %5$@ per hari · Belum dikonfirmasi"
           }
         },
         "it" : {
@@ -565,6 +607,12 @@
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · Non confirmé"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@ · sisa %3$@ di %4$@ · Belum dikonfirmasi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -640,6 +688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ par jour."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ per hari."
           }
         },
         "it" : {
@@ -719,6 +773,12 @@
             "value" : "%1$@ : reste %2$@ · reste %3$@ après."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: sisa %2$@ · sisa %3$@ setelahnya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -794,6 +854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : reste %2$@ · dépassement de %3$@ après."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: sisa %2$@ · Lebih %3$@ setelahnya."
           }
         },
         "it" : {
@@ -873,6 +939,12 @@
             "value" : "Montant non disponible. Rien n’a été enregistré."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah tidak tersedia. Tidak ada yang disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -948,6 +1020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran tidak tersedia."
           }
         },
         "it" : {
@@ -1027,6 +1105,12 @@
             "value" : "Budget non disponible : choisissez une catégorie."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran tidak tersedia: Pilih kategori."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1102,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible : aucun taux de %1$@ vers %2$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran tidak tersedia: Tidak ada kurs %1$@ ke %2$@."
           }
         },
         "it" : {
@@ -1181,6 +1271,12 @@
             "value" : "Budget non disponible : aucun budget ne couvre cette catégorie."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran tidak tersedia: Tidak ada anggaran untuk kategori ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1256,6 +1352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheter maintenant ou Passer dans Veyrandi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beli sekarang atau Lewati di Veyrandi."
           }
         },
         "it" : {
@@ -1335,6 +1437,12 @@
             "value" : "Acheter maintenant, Attendre ou Passer dans Veyrandi."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beli sekarang, Tunggu, atau Lewati di Veyrandi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1410,6 +1518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier un achat"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periksa pembelian"
           }
         },
         "it" : {
@@ -1489,6 +1603,12 @@
             "value" : "Saisissez le montant en %@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masukkan jumlah dalam %@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1564,6 +1684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une vérification d’achat avec l’article et le prix. Rien n’est enregistré avant votre décision."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka pemeriksaan pembelian dengan barang dan harganya. Tidak ada yang disimpan sampai Anda memutuskan."
           }
         },
         "it" : {
@@ -1643,6 +1769,12 @@
             "value" : "Article"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1718,6 +1850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prix"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harga"
           }
         },
         "it" : {
@@ -1797,6 +1935,12 @@
             "value" : "%1$@ : dépassement de %2$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lebih %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1872,6 +2016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %1$@ dans %2$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa %1$@ di %2$@."
           }
         },
         "it" : {
@@ -1951,6 +2101,12 @@
             "value" : "Compte"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekening"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2026,6 +2182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comptes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekening"
           }
         },
         "it" : {
@@ -2105,6 +2267,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah disembunyikan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2180,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Livre de comptes"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buku"
           }
         },
         "it" : {
@@ -2259,6 +2433,12 @@
             "value" : "Reste du budget"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisa anggaran"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2334,6 +2514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budgets"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggaran"
           }
         },
         "it" : {
@@ -2413,6 +2599,12 @@
             "value" : "Catégories"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2488,6 +2680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catégorie"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
           }
         },
         "it" : {
@@ -2567,6 +2765,12 @@
             "value" : "Dépenses par catégorie"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengeluaran kategori"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2642,6 +2846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un compte disponible."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih rekening yang tersedia."
           }
         },
         "it" : {
@@ -2721,6 +2931,12 @@
             "value" : "Choisissez une catégorie disponible."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih kategori yang tersedia."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2796,6 +3012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanggal"
           }
         },
         "it" : {
@@ -2875,6 +3097,12 @@
             "value" : "À payer"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jatuh tempo"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2950,6 +3178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un montant valide."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masukkan jumlah yang valid."
           }
         },
         "it" : {
@@ -3029,6 +3263,12 @@
             "value" : "Élément financier"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item keuangan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3104,6 +3344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type d’élément financier"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jenis item keuangan"
           }
         },
         "it" : {
@@ -3183,6 +3429,12 @@
             "value" : "Trouver des éléments financiers"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari item keuangan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3258,6 +3510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouve des opérations, comptes, catégories, budgets, objectifs, services ou échéances. Ne modifie rien."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mencari catatan, rekening, kategori, anggaran, target, layanan, atau item jatuh tempo. Tidak mengubah apa pun."
           }
         },
         "it" : {
@@ -3337,6 +3595,12 @@
             "value" : "%lld trouvé(s)."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditemukan %lld."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3412,6 +3676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld trouvé(s). Total : %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditemukan %lld. Total: %@."
           }
         },
         "it" : {
@@ -3491,6 +3761,12 @@
             "value" : "De"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3566,6 +3842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectifs"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target"
           }
         },
         "it" : {
@@ -3645,6 +3927,12 @@
             "value" : "Type d’élément"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jenis item"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3720,6 +4008,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batas"
           }
         },
         "it" : {
@@ -3799,6 +4093,12 @@
             "value" : "Nom"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3874,6 +4174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keterangan"
           }
         },
         "it" : {
@@ -3953,6 +4259,12 @@
             "value" : "Aucun résultat."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang ditemukan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4028,6 +4340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun résultat dans les opérations les plus récentes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang ditemukan di catatan terbaru."
           }
         },
         "it" : {
@@ -4107,6 +4425,12 @@
             "value" : "Ouvrez ce livre de comptes dans Veyrandi, puis réessayez. Le verrouillage de l’app bloque cette action."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka buku ini di Veyrandi, lalu coba lagi. Kunci app menutup tindakan ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4182,6 +4506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour voir ceci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi untuk melihatnya."
           }
         },
         "it" : {
@@ -4261,6 +4591,12 @@
             "value" : "Ouvrez Veyrandi pour le déverrouiller."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi untuk membuka kuncinya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4336,6 +4672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un virement dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka transfer di Veyrandi untuk ditinjau. Anda menyimpannya di sana."
           }
         },
         "it" : {
@@ -4415,6 +4757,12 @@
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Vous l’enregistrez là."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka pengeluaran di Veyrandi untuk ditinjau. Anda menyimpannya di sana."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4490,6 +4838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un revenu dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka pemasukan di Veyrandi untuk ditinjau. Anda menyimpannya di sana."
           }
         },
         "it" : {
@@ -4569,6 +4923,12 @@
             "value" : "Opération"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4644,6 +5004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat pengeluaran"
           }
         },
         "it" : {
@@ -4723,6 +5089,12 @@
             "value" : "Noter un revenu"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat pemasukan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4798,6 +5170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un virement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat transfer"
           }
         },
         "it" : {
@@ -4877,6 +5255,12 @@
             "value" : "Opérations"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4952,6 +5336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengembalian dana melebihi pengeluaran %1$@ bulan ini sebesar %2$@."
           }
         },
         "it" : {
@@ -5031,6 +5421,12 @@
             "value" : "Vérifiez dans Veyrandi. Pas encore enregistré."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinjau di Veyrandi. Belum disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5106,6 +5502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layanan"
           }
         },
         "it" : {
@@ -5185,6 +5587,12 @@
             "value" : "Les %lld premiers sont affichés. Il y en a d’autres."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menampilkan %lld pertama. Masih ada lagi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5260,6 +5668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre d’abonnements"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah langganan"
           }
         },
         "it" : {
@@ -5339,6 +5753,12 @@
             "value" : "Indique combien d’abonnements actifs vous avez."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memberi tahu berapa langganan aktif Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5414,6 +5834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique combien vous avez dépensé dans une catégorie ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memberi tahu pengeluaran Anda untuk suatu kategori bulan ini."
           }
         },
         "it" : {
@@ -5493,6 +5919,12 @@
             "value" : "Indique le montant restant dans votre budget principal."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memberi tahu sisa anggaran utama Anda."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5568,6 +6000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texte"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks"
           }
         },
         "it" : {
@@ -5647,6 +6085,12 @@
             "value" : "Le total est incomplet. Ouvrez Veyrandi pour le voir."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total belum lengkap. Buka Veyrandi untuk melihatnya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5722,6 +6166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de préparer cette opération. Rien n’a été enregistré."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan ini tidak dapat disiapkan. Tidak ada yang disimpan."
           }
         },
         "it" : {
@@ -5801,6 +6251,12 @@
             "value" : "Vers"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ke"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5876,6 +6332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À partir du"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari tanggal"
           }
         },
         "it" : {
@@ -5955,6 +6417,12 @@
             "value" : "Utilisez la devise du compte."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan mata uang rekening."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6032,6 +6500,12 @@
             "value" : "Quel est le prix ?"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berapa harganya?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6107,6 +6581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelle catégorie ?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori yang mana?"
           }
         },
         "it" : {
@@ -6229,6 +6709,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Vous avez %lld abonnements actifs."
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Anda memiliki %lld langganan aktif."
                 }
               }
             }
@@ -6395,6 +6887,12 @@
             "value" : "Vous n’avez pas encore de budget."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda belum memiliki anggaran."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6470,6 +6968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda mengeluarkan %1$@ untuk %2$@ bulan ini."
           }
         },
         "it" : {
@@ -6549,6 +7053,12 @@
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada pengeluaran untuk %@ bulan ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6624,6 +7134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un paiement Wallet"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat pembayaran Wallet"
           }
         },
         "it" : {
@@ -6703,6 +7219,12 @@
             "value" : "Enregistre un paiement Wallet pour vérification dans Veyrandi. Il n’est pas confirmé tant que vous ne l’avez pas vérifié."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyimpan pembayaran Wallet untuk ditinjau di Veyrandi. Belum dikonfirmasi sampai Anda meninjaunya."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6778,6 +7300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Montant"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah"
           }
         },
         "it" : {
@@ -6857,6 +7385,12 @@
             "value" : "Commerçant"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedagang"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6932,6 +7466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartu"
           }
         },
         "it" : {
@@ -7011,6 +7551,12 @@
             "value" : "Impossible d’enregistrer le paiement."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran tidak dapat disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7086,6 +7632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement enregistré pour vérification. Non confirmé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran disimpan untuk ditinjau. Belum dikonfirmasi."
           }
         },
         "it" : {
@@ -7165,6 +7717,12 @@
             "value" : "%1$@ chez %2$@ · Non confirmé"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@ · Belum dikonfirmasi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7240,6 +7798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement à venir"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran mendatang"
           }
         },
         "it" : {
@@ -7319,6 +7883,12 @@
             "value" : "Date d’échéance du paiement"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanggal jatuh tempo"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7394,6 +7964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique quand un paiement à venir arrive à échéance."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memberi tahu kapan pembayaran mendatang jatuh tempo."
           }
         },
         "it" : {
@@ -7473,6 +8049,12 @@
             "value" : "Paiement"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7548,6 +8130,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand arrive l’échéance de ${payment}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapan ${payment} jatuh tempo"
           }
         },
         "it" : {
@@ -7627,6 +8215,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada %@ yang jatuh tempo dalam 14 hari ke depan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7702,6 +8296,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sebesar %2$@ jatuh tempo pada %3$@."
           }
         },
         "it" : {
@@ -7781,6 +8381,12 @@
             "value" : "%1$@ : à payer le %2$@."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ jatuh tempo pada %2$@."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7856,6 +8462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter ${amount} depuis ${account} dans ${book}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat ${amount} dari ${account} di ${book}"
           }
         },
         "it" : {
@@ -7935,6 +8547,12 @@
             "value" : "Noter ${amount} vers ${account} dans ${book}"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat ${amount} ke ${account} di ${book}"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8010,6 +8628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virer ${amount} de ${source} vers ${destination} dans ${book}"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pindahkan ${amount} dari ${source} ke ${destination} di ${book}"
           }
         },
         "it" : {
@@ -8089,6 +8713,12 @@
             "value" : "Jusqu’au"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sampai"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8164,6 +8794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi, puis réessayez."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Veyrandi, lalu coba lagi."
           }
         },
         "it" : {
@@ -8243,6 +8879,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période sous forme de fichier CSV."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengembalikan catatan buku yang terbuka dalam suatu periode sebagai file CSV."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8318,6 +8960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une dépense avec un jeton"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tambah pengeluaran dengan token"
           }
         },
         "it" : {
@@ -8397,6 +9045,12 @@
             "value" : "Ce jeton concerne un autre livre de comptes."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ini untuk buku lain."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8472,6 +9126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce jeton a été révoqué."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ini sudah dicabut."
           }
         },
         "it" : {
@@ -8551,6 +9211,12 @@
             "value" : "L’exportation n’est pas disponible pour ce livre de comptes."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekspor tidak tersedia untuk buku ini."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8626,6 +9292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter les opérations"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekspor catatan"
           }
         },
         "it" : {
@@ -8705,6 +9377,12 @@
             "value" : "Ce jeton ne permet pas d’ajouter des opérations."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ini tidak dapat menambah catatan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8780,6 +9458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lit un paiement dans le texte d’un message bancaire. Vous le vérifiez et l’enregistrez dans Veyrandi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membaca pembayaran dari teks pesan bank. Anda meninjau dan menyimpannya di Veyrandi."
           }
         },
         "it" : {
@@ -8859,6 +9543,12 @@
             "value" : "Impossible d’enregistrer le message."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tidak dapat disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8934,6 +9624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Nécessite un jeton avec droit d’ajout."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka pengeluaran di Veyrandi untuk ditinjau. Perlu token dengan hak tambah."
           }
         },
         "it" : {
@@ -9013,6 +9709,12 @@
             "value" : "Ce jeton n’est pas valide."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ini tidak valid."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9088,6 +9790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan"
           }
         },
         "it" : {
@@ -9167,6 +9875,12 @@
             "value" : "Saisir un message bancaire"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catat pesan bank"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9244,6 +9958,12 @@
             "value" : "Lire les opérations avec un jeton"
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baca catatan dengan token"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9319,6 +10039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
           }
         },
         "it" : {
@@ -9441,6 +10167,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld opérations"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld catatan"
                 }
               }
             }
@@ -9607,6 +10345,12 @@
             "value" : "Ce jeton a expiré."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token ini sudah kedaluwarsa."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9682,6 +10426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disimpan untuk ditinjau di Veyrandi. Belum dikonfirmasi."
           }
         },
         "it" : {
@@ -9761,6 +10511,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période au format JSON. Nécessite un jeton avec droit de lecture."
           }
         },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengembalikan catatan buku yang terbuka dalam suatu periode sebagai JSON. Perlu token dengan hak baca."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9836,6 +10592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre vérification est prête dans Veyrandi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemeriksaan Anda sudah siap di Veyrandi."
           }
         },
         "it" : {
