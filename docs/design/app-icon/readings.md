@@ -157,6 +157,8 @@ This file lists what readers, judges and the owner saw in each form, which conce
 | Fourth round: coin with a V in relief behind coloured bars | V coin behind bars, Roman numeral VIII; personal finance at 45 percent | 1 reader, finish 3.5 | rendered glass, 2026-12-23 |
 | Fourth round: open glass leaf with soft ends, dark | Feather, seed pod, wing, comet; writing app at 30 percent; faint Swift bird | 2 readers on four and five blades, finish 4 | rendered glass, 2026-12-23 |
 | Fourth round: open glass leaf in a deeper colour, light | Leaf, seed pod, comet, feather; wellness or nature app at 30 percent; the soft ends look unfinished | 1 reader, finish 3 | rendered glass, 2026-12-23 |
+| Finished coin behind three bars (3Г), narrower rim | Disc behind glass bars, plates in a dish rack, coin in a slot, coin counted through slats; photo or motion app at 25 percent, focus or filter app at 25 percent | 2 readers, dark and light, finish 3 and 3.5 | rendered glass, 2026-12-23 |
+| Finished open leaf (4Г), light | Glass leaf or feather, cocoa pod, comet; notes app at 30 percent; the soft ends look like a masking error | 1 reader, finish 3.5 | rendered glass, 2026-12-23 |
 
 ### Objects (stock objects and Norse objects)
 

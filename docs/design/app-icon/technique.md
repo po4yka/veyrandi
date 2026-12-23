@@ -128,6 +128,11 @@ Source of this section: the four rounds of 2026-12-23. It is a tested technique,
 - Keep the coin round where it goes under the first glass bar: use no `warp` for that bar, and let each next bar show the edge of the coin again. A warp of the first bar pulls the coin into an egg.
 - A plain disc behind bars reads as a plate. A relief on its face makes it a coin. Keep the relief clear of the first bar.
 - For the light version of the leaf, make the fill deeper (`#4038B4` to `#1C62B2`, alpha 0.90) and lower the reflection (`env` 0.24). The contrast at 29 px goes from 15.0 to 21.7, and the dark version does not change.
+- Repeat one slice in every bar: end the coin 0.028 (of a half tile) before the right side of the first bar and shift the sample point by whole bar widths. A coin that touches the side of a bar, or that a joint cuts, looks like a mistake.
+- A wide flat rim (15 percent of the radius) helps the plate reading. The finished coin has 13.5 percent; 11 percent looked like a button to the author.
+- Build a curve from at least 700 points. A curve of 40 segments leaves a hair at each joint on the convex side of a glass blade.
+- Where several blades meet at one lit point, lower the light of each blade near the point and dissolve the lower blades under the top one. Else the light adds up and makes a hard white step.
+- Use 160 samples for a finished picture. At 48 samples the edge of a coin behind glass looks dotted at 1024 px.
 - Make the bevel wide. A bevel of almost half the width of the glass, with a matching thickness, lets the bright shape melt inside the glass. A narrow bevel with a flat centre looks like a sticker. (finding, second round)
 - Let the bevel follow the local width of a tapered body. A constant bevel leaves a crease along the centre line and a tear in the shape behind it.
 - Keep the frost below 0.004 where two glass bodies overlap. A frost of 0.012 leaves visible grain at 40 samples for each pixel.

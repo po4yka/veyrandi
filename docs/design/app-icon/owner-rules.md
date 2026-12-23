@@ -190,6 +190,7 @@ Times of day are left out. Quotes are in the subject rules above. Rows that come
 | 2026-12-23 | "Выполни более глубокую и качественную проработку вариантов 2, 3, 4" (V, coin behind bars, leaf). The money sign (variant 1) is not in this request and is not rejected by it | Direction |
 | 2026-12-23 | "Добавь больше идей и вариантов для сравнения" (after the second round; no variant was chosen or rejected) | Direction |
 | 2026-12-23 | "Мне нравится использование стекла в этих вариантах" (the coin behind three clear glass bars, 3В, and the open glass leaf, 4В) | Glass treatment; no mark is chosen |
+| 2026-12-23 | "Доводи 3Г и 4Г" (the plain round coin behind three clear bars, and the open leaf of four blades with soft ends; the answer to the question which mark to bring to a finished icon) | Direction; the role in the app is not decided |
 
 ## Conflicts between sources
 
