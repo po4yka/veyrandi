@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "${applicationName} сколько осталось в бюджете"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 預算剩多少"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} проверить покупку"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 檢查消費"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "${applicationName} найти записи"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 找項目"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый расход"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 新增支出"
           }
         }
       }
@@ -83,6 +107,12 @@
             "state" : "translated",
             "value" : "${applicationName} новый доход"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 新增收入"
+          }
         }
       }
     },
@@ -99,6 +129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый перевод"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 新增轉帳"
           }
         }
       }
@@ -117,6 +153,12 @@
             "state" : "translated",
             "value" : "${applicationName} список покупок"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 購物清單"
+          }
         }
       }
     },
@@ -133,6 +175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} расходы по категории ${category}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${category}花了多少"
           }
         }
       }
@@ -151,6 +199,12 @@
             "state" : "translated",
             "value" : "${applicationName} число подписок"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 有幾項訂閱"
+          }
         }
       }
     },
@@ -167,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы по категории в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 中的分類支出"
           }
         }
       }
@@ -185,6 +245,12 @@
             "state" : "translated",
             "value" : "Проверить покупку в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中檢查消費"
+          }
         }
       }
     },
@@ -201,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中尋找財務項目"
           }
         }
       }
@@ -219,6 +291,12 @@
             "state" : "translated",
             "value" : "Сколько у меня подписок в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在 ${applicationName} 中有幾項訂閱"
+          }
         }
       }
     },
@@ -235,6 +313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько денег осталось в бюджете в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中預算還剩多少"
           }
         }
       }
@@ -253,6 +337,12 @@
             "state" : "translated",
             "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 中我這個月在 ${category} 花了多少"
+          }
         }
       }
     },
@@ -269,6 +359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 ${applicationName} 打開購物清單"
           }
         }
       }
@@ -287,6 +383,12 @@
             "state" : "translated",
             "value" : "Записать перевод в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 ${applicationName} 記錄轉帳"
+          }
         }
       }
     },
@@ -303,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 ${applicationName} 記錄支出"
           }
         }
       }
@@ -321,6 +429,12 @@
             "state" : "translated",
             "value" : "Записать доход в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用 ${applicationName} 記錄收入"
+          }
         }
       }
     },
@@ -337,6 +451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 我的預算還剩多少"
           }
         }
       }
@@ -355,6 +475,12 @@
             "state" : "translated",
             "value" : "Когда срок платежа ${payment} в ${applicationName}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} 的${payment}什麼時候到期"
+          }
         }
       }
     },
@@ -371,6 +497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${payment}何時到期"
           }
         }
       }

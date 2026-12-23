@@ -15,6 +15,12 @@
             "state" : "translated",
             "value" : "Без категории"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分類"
+          }
         }
       }
     },
@@ -31,6 +37,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開購物清單"
           }
         }
       }
@@ -49,6 +61,12 @@
             "state" : "translated",
             "value" : "Открывает самый новый открытый список покупок."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開最新的未完成購物清單。"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
             "state" : "translated",
             "value" : "Сообщение слишком длинное. В начале сообщения сумма не найдена. Ничего не сохранено."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訊息過長。讀取的部分中找不到金額。未儲存任何內容。"
+          }
         }
       }
     },
@@ -80,6 +104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для проверки в Veyrandi сохранено только начало сообщения. Операция не подтверждена."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只儲存了訊息開頭，供在 Veyrandi 中核對。尚未確認。"
           }
         }
       }
@@ -98,6 +128,12 @@
             "state" : "translated",
             "value" : "%1$@ в день · Не хватает %2$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %1$@ · 不足 %2$@。"
+          }
         }
       }
     },
@@ -114,6 +150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · %5$@ в день · Не подтверждено"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%2$@」%1$@ · 「%4$@」剩餘 %3$@ · 每天 %5$@ · 未確認"
           }
         }
       }
@@ -132,6 +174,12 @@
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · осталось %3$@ в бюджете «%4$@» · Не подтверждено"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%2$@」%1$@ · 「%4$@」剩餘 %3$@ · 未確認"
+          }
         }
       }
     },
@@ -148,6 +196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ в день."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %1$@ → %2$@。"
           }
         }
       }
@@ -166,6 +220,12 @@
             "state" : "translated",
             "value" : "«%1$@»: осталось %2$@ · после покупки останется %3$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：剩餘 %2$@ · 消費後剩餘 %3$@。"
+          }
         }
       }
     },
@@ -182,6 +242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "«%1$@»: осталось %2$@ · после покупки перерасход %3$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：剩餘 %2$@ · 消費後超支 %3$@。"
           }
         }
       }
@@ -200,6 +266,12 @@
             "state" : "translated",
             "value" : "Сумма недоступна. Ничего не сохранено."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得金額。未儲存任何內容。"
+          }
         }
       }
     },
@@ -216,6 +288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得預算。"
           }
         }
       }
@@ -234,6 +312,12 @@
             "state" : "translated",
             "value" : "Бюджет недоступен: выберите категорию."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得預算：請選擇分類。"
+          }
         }
       }
     },
@@ -250,6 +334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет недоступен: нет курса %1$@ к %2$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得預算：沒有 %1$@ 兌 %2$@ 的匯率。"
           }
         }
       }
@@ -268,6 +358,12 @@
             "state" : "translated",
             "value" : "Бюджет недоступен: для этой категории нет бюджета."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法取得預算：沒有涵蓋此分類的預算。"
+          }
         }
       }
     },
@@ -284,6 +380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В Veyrandi: «Купить сейчас» или «Пропустить»."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中選擇「立即購買」或「略過」。"
           }
         }
       }
@@ -302,6 +404,12 @@
             "state" : "translated",
             "value" : "В Veyrandi: «Купить сейчас», «Ждать» или «Пропустить»."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中選擇「立即購買」、「等待」或「略過」。"
+          }
         }
       }
     },
@@ -318,6 +426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить покупку"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查消費"
           }
         }
       }
@@ -336,6 +450,12 @@
             "state" : "translated",
             "value" : "Введите сумму в %@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入 %@ 金額。"
+          }
         }
       }
     },
@@ -352,6 +472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает проверку покупки с товаром и ценой. Ничего не сохраняется, пока вы не решите."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以品項與價格打開消費查看。在你決定前不會儲存任何內容。"
           }
         }
       }
@@ -370,6 +496,12 @@
             "state" : "translated",
             "value" : "Покупка"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品項"
+          }
         }
       }
     },
@@ -386,6 +518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цена"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "價格"
           }
         }
       }
@@ -404,6 +542,12 @@
             "state" : "translated",
             "value" : "Перерасход бюджета «%1$@»: %2$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 超支 %2$@。"
+          }
         }
       }
     },
@@ -420,6 +564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В бюджете «%2$@» осталось %1$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 剩餘 %1$@。"
           }
         }
       }
@@ -438,6 +588,12 @@
             "state" : "translated",
             "value" : "Счёт"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
+          }
         }
       }
     },
@@ -454,6 +610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счета"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳戶"
           }
         }
       }
@@ -472,6 +634,12 @@
             "state" : "translated",
             "value" : "Суммы скрыты."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額已隱藏。"
+          }
         }
       }
     },
@@ -488,6 +656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Книга"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳本"
           }
         }
       }
@@ -506,6 +680,12 @@
             "state" : "translated",
             "value" : "Осталось в бюджете"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預算剩餘"
+          }
         }
       }
     },
@@ -522,6 +702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджеты"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預算"
           }
         }
       }
@@ -540,6 +726,12 @@
             "state" : "translated",
             "value" : "Категории"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類"
+          }
         }
       }
     },
@@ -556,6 +748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категория"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類"
           }
         }
       }
@@ -574,6 +772,12 @@
             "state" : "translated",
             "value" : "Расходы по категории"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類支出"
+          }
         }
       }
     },
@@ -590,6 +794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выберите доступный счёт."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇可用的帳戶。"
           }
         }
       }
@@ -608,6 +818,12 @@
             "state" : "translated",
             "value" : "Выберите доступную категорию."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇可用的分類。"
+          }
         }
       }
     },
@@ -624,6 +840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日期"
           }
         }
       }
@@ -642,6 +864,12 @@
             "state" : "translated",
             "value" : "К оплате"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "應付"
+          }
         }
       }
     },
@@ -658,6 +886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите корректную сумму."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請輸入有效的金額。"
           }
         }
       }
@@ -676,6 +910,12 @@
             "state" : "translated",
             "value" : "Финансовая запись"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "財務項目"
+          }
         }
       }
     },
@@ -692,6 +932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тип записи"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "財務項目類型"
           }
         }
       }
@@ -710,6 +956,12 @@
             "state" : "translated",
             "value" : "Найти финансовые записи"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找財務項目"
+          }
         }
       }
     },
@@ -726,6 +978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Находит записи, счета, категории, бюджеты, цели, сервисы и предстоящие платежи. Ничего не меняет."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尋找紀錄、帳戶、分類、預算、目標、服務或到期項目。不會變更任何內容。"
           }
         }
       }
@@ -744,6 +1002,12 @@
             "state" : "translated",
             "value" : "Найдено: %lld."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到 %lld 項。"
+          }
         }
       }
     },
@@ -760,6 +1024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найдено: %lld. Итого: %@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到 %lld 項。總計：%@。"
           }
         }
       }
@@ -778,6 +1048,12 @@
             "state" : "translated",
             "value" : "Откуда"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從"
+          }
         }
       }
     },
@@ -794,6 +1070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цели"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標"
           }
         }
       }
@@ -812,6 +1094,12 @@
             "state" : "translated",
             "value" : "Тип"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目類型"
+          }
         }
       }
     },
@@ -828,6 +1116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上限"
           }
         }
       }
@@ -846,6 +1140,12 @@
             "state" : "translated",
             "value" : "Название"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名稱"
+          }
         }
       }
     },
@@ -862,6 +1162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заметка"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "備註"
           }
         }
       }
@@ -880,6 +1186,12 @@
             "state" : "translated",
             "value" : "Ничего не найдено."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到任何結果。"
+          }
         }
       }
     },
@@ -896,6 +1208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В последних записях ничего не найдено."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新的紀錄中找不到任何結果。"
           }
         }
       }
@@ -914,6 +1232,12 @@
             "state" : "translated",
             "value" : "Откройте эту книгу в Veyrandi и повторите. Блокировка приложения закрывает это действие."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Veyrandi 中打開這本帳本，然後再試一次。App 鎖定阻擋了此動作。"
+          }
         }
       }
     },
@@ -930,6 +1254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы посмотреть."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Veyrandi 查看。"
           }
         }
       }
@@ -948,6 +1278,12 @@
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы разблокировать."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Veyrandi 解鎖。"
+          }
         }
       }
     },
@@ -964,6 +1300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает перевод в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中打開轉帳供核對。儲存需在 App 中完成。"
           }
         }
       }
@@ -982,6 +1324,12 @@
             "state" : "translated",
             "value" : "Открывает расход в Veyrandi для проверки. Сохранить его нужно там."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中打開支出供核對。儲存需在 App 中完成。"
+          }
         }
       }
     },
@@ -998,6 +1346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает доход в Veyrandi для проверки. Сохранить его нужно там."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中打開收入供核對。儲存需在 App 中完成。"
           }
         }
       }
@@ -1016,6 +1370,12 @@
             "state" : "translated",
             "value" : "Запись"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紀錄"
+          }
         }
       }
     },
@@ -1032,6 +1392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄支出"
           }
         }
       }
@@ -1050,6 +1416,12 @@
             "state" : "translated",
             "value" : "Записать доход"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄收入"
+          }
         }
       }
     },
@@ -1066,6 +1438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать перевод"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄轉帳"
           }
         }
       }
@@ -1084,6 +1462,12 @@
             "state" : "translated",
             "value" : "Записи"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紀錄"
+          }
         }
       }
     },
@@ -1100,6 +1484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月「%1$@」的退款超出支出 %2$@。"
           }
         }
       }
@@ -1118,6 +1508,12 @@
             "state" : "translated",
             "value" : "Проверьте в Veyrandi. Пока не сохранено."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Veyrandi 中核對。尚未儲存。"
+          }
         }
       }
     },
@@ -1134,6 +1530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сервисы"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務"
           }
         }
       }
@@ -1152,6 +1554,12 @@
             "state" : "translated",
             "value" : "Показаны первые: %lld. Есть ещё."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示前 %lld 項，還有更多。"
+          }
         }
       }
     },
@@ -1168,6 +1576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Число подписок"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱數量"
           }
         }
       }
@@ -1186,6 +1600,12 @@
             "state" : "translated",
             "value" : "Сообщает, сколько у вас активных подписок."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴你有多少個使用中的訂閱。"
+          }
         }
       }
     },
@@ -1202,6 +1622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сообщает, сколько вы потратили на категорию в этом месяце."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴你本月在某個分類花了多少。"
           }
         }
       }
@@ -1220,6 +1646,12 @@
             "state" : "translated",
             "value" : "Сообщает, сколько осталось в основном бюджете."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴你主要預算還剩多少。"
+          }
         }
       }
     },
@@ -1236,6 +1668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Текст"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字"
           }
         }
       }
@@ -1254,6 +1692,12 @@
             "state" : "translated",
             "value" : "Итог неполный. Откройте Veyrandi, чтобы посмотреть."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總額不完整。請打開 Veyrandi 查看。"
+          }
         }
       }
     },
@@ -1270,6 +1714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось подготовить запись. Ничего не сохранено."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法準備此紀錄。未儲存任何內容。"
           }
         }
       }
@@ -1288,6 +1738,12 @@
             "state" : "translated",
             "value" : "Куда"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轉至"
+          }
         }
       }
     },
@@ -1304,6 +1760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "С даты"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起始日期"
           }
         }
       }
@@ -1322,6 +1784,12 @@
             "state" : "translated",
             "value" : "Используйте валюту счёта."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請使用帳戶幣別。"
+          }
         }
       }
     },
@@ -1339,6 +1807,12 @@
             "state" : "translated",
             "value" : "Какая цена?"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "價格是多少？"
+          }
         }
       }
     },
@@ -1355,6 +1829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Какая категория?"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪個分類？"
           }
         }
       }
@@ -1409,6 +1889,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "你有 %lld 項使用中的訂閱。"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1425,6 +1917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджета пока нет."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你尚無預算。"
           }
         }
       }
@@ -1443,6 +1941,12 @@
             "state" : "translated",
             "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你本月在「%2$@」花了 %1$@。"
+          }
         }
       }
     },
@@ -1459,6 +1963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце в категории «%@» расходов нет."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你本月在「%@」沒有花費。"
           }
         }
       }
@@ -1477,6 +1987,12 @@
             "state" : "translated",
             "value" : "Записать платёж Wallet"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄「錢包」付款"
+          }
         }
       }
     },
@@ -1493,6 +2009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохраняет платёж Wallet для проверки в Veyrandi. Он не подтверждён, пока вы его не проверите."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存一筆 Wallet 付款，以便在 Veyrandi 中核對。核對前不算確認。"
           }
         }
       }
@@ -1511,6 +2033,12 @@
             "state" : "translated",
             "value" : "Сумма"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額"
+          }
         }
       }
     },
@@ -1527,6 +2055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продавец"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "商家"
           }
         }
       }
@@ -1545,6 +2079,12 @@
             "state" : "translated",
             "value" : "Карта"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卡片"
+          }
         }
       }
     },
@@ -1561,6 +2101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить платёж."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存款項。"
           }
         }
       }
@@ -1579,6 +2125,12 @@
             "state" : "translated",
             "value" : "Платёж сохранён для проверки. Не подтверждён."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "付款已儲存供核對。尚未確認。"
+          }
         }
       }
     },
@@ -1595,6 +2147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ в «%2$@» · Не подтверждено"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%2$@」%1$@ · 未確認"
           }
         }
       }
@@ -1613,6 +2171,12 @@
             "state" : "translated",
             "value" : "Предстоящий платёж"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即將付款"
+          }
         }
       }
     },
@@ -1629,6 +2193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок платежа"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繳款期限"
           }
         }
       }
@@ -1647,6 +2217,12 @@
             "state" : "translated",
             "value" : "Сообщает, когда наступает срок предстоящего платежа."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "告訴你即將到來的款項何時到期。"
+          }
         }
       }
     },
@@ -1663,6 +2239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платёж"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "款項"
           }
         }
       }
@@ -1681,6 +2263,12 @@
             "state" : "translated",
             "value" : "Когда срок платежа ${payment}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment}什麼時候到期"
+          }
         }
       }
     },
@@ -1697,6 +2285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В ближайшие 14 дней нет платежа «%@»."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未來 14 天沒有名為「%@」的到期款項。"
           }
         }
       }
@@ -1715,6 +2309,12 @@
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@ 將於 %3$@ 到期。"
+          }
         }
       }
     },
@@ -1731,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %2$@."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 將於 %2$@ 到期。"
           }
         }
       }
@@ -1749,6 +2355,12 @@
             "state" : "translated",
             "value" : "Записать ${amount} со счёта ${account} в книге ${book}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「${book}」帳本中，從 ${account} 記錄 ${amount}"
+          }
         }
       }
     },
@@ -1765,6 +2377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать ${amount} на счёт ${account} в книге ${book}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「${book}」帳本中，記錄 ${amount} 到 ${account}"
           }
         }
       }
@@ -1783,6 +2401,12 @@
             "state" : "translated",
             "value" : "Перевести ${amount} со счёта ${source} на счёт ${destination} в книге ${book}"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「${book}」帳本中，從 ${source} 轉 ${amount} 到 ${destination}"
+          }
         }
       }
     },
@@ -1799,6 +2423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至"
           }
         }
       }
@@ -1817,6 +2447,12 @@
             "state" : "translated",
             "value" : "Откройте Veyrandi и попробуйте снова."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Veyrandi，然後再試一次。"
+          }
         }
       }
     },
@@ -1833,6 +2469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Возвращает записи открытой книги за период в файле CSV."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 CSV 檔案傳回目前開啟的帳本在某期間的紀錄。"
           }
         }
       }
@@ -1851,6 +2493,12 @@
             "state" : "translated",
             "value" : "Добавить расход по токену"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用權杖新增支出"
+          }
         }
       }
     },
@@ -1867,6 +2515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот токен выдан для другой книги."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此權杖屬於其他帳本。"
           }
         }
       }
@@ -1885,6 +2539,12 @@
             "state" : "translated",
             "value" : "Токен отозван."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此權杖已撤銷。"
+          }
         }
       }
     },
@@ -1901,6 +2561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспорт этой книги недоступен."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個帳本無法匯出。"
           }
         }
       }
@@ -1919,6 +2585,12 @@
             "state" : "translated",
             "value" : "Экспортировать записи"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯出紀錄"
+          }
         }
       }
     },
@@ -1935,6 +2607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этот токен не может добавлять записи."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此權杖無法新增紀錄。"
           }
         }
       }
@@ -1953,6 +2631,12 @@
             "state" : "translated",
             "value" : "Находит платёж в тексте сообщения банка. Вы проверяете и сохраняете его в Veyrandi."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從銀行訊息文字中讀取付款。你在 Veyrandi 中核對並儲存。"
+          }
         }
       }
     },
@@ -1969,6 +2653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存訊息。"
           }
         }
       }
@@ -1987,6 +2677,12 @@
             "state" : "translated",
             "value" : "Открывает расход в Veyrandi для проверки. Нужен токен с правом добавления."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Veyrandi 中打開支出供核對。需要具有新增權限的權杖。"
+          }
         }
       }
     },
@@ -2003,6 +2699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен недействителен."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此權杖無效。"
           }
         }
       }
@@ -2021,6 +2723,12 @@
             "state" : "translated",
             "value" : "Сообщение"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訊息"
+          }
         }
       }
     },
@@ -2037,6 +2745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать сообщение банка"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄銀行訊息"
           }
         }
       }
@@ -2055,6 +2769,12 @@
             "state" : "translated",
             "value" : "Прочитать записи по токену"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以權杖讀取紀錄"
+          }
         }
       }
     },
@@ -2071,6 +2791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "權杖"
           }
         }
       }
@@ -2125,6 +2851,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 筆紀錄"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2141,6 +2879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок действия токена истёк."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此權杖已過期。"
           }
         }
       }
@@ -2159,6 +2903,12 @@
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi. Не подтверждено."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存，待在 Veyrandi 中核對。尚未確認。"
+          }
         }
       }
     },
@@ -2176,6 +2926,12 @@
             "state" : "translated",
             "value" : "Возвращает записи открытой книги за период в формате JSON. Нужен токен с правом чтения."
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 JSON 格式傳回目前開啟的帳本在某期間的紀錄。需要具備讀取權限的權杖。"
+          }
         }
       }
     },
@@ -2192,6 +2948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверка готова в Veyrandi."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的檢查已在 Veyrandi 中準備好。"
           }
         }
       }
