@@ -971,7 +971,7 @@ Ask AI and AI-assisted entry SHALL use the chosen provider and model, with the p
 
 ### Requirement: Provider failures stay visible
 
-Truncated, refused, or error answers SHALL NOT become a complete result. A rate limit with a short hint SHALL retry once; key, credit, and spend failures SHALL NOT retry.
+Truncated, refused, or error answers, and answers that the provider reports as outside the requested schema, SHALL NOT become a complete result. A rate limit with a short hint SHALL retry once; key, credit, and spend failures SHALL NOT retry.
 
 #### Scenario: Credit used up
 
