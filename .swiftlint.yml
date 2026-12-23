@@ -102,7 +102,7 @@ custom_rules:
     message: 'DESIGN.md section 9, Palette and appearance: no gradients. Use a palette color; an alpha mask goes directly in .mask.'
   native_date_calendar:
     name: Native date calendar
-    regex: '(?:\.dateTime|\.interval|Date\.(?:Interval)?FormatStyle\([^\n]{0,80}\))(?:\s{0,60}\.\w+(?:\([^()\n]{0,40}\))?){0,8}?\s{0,60}\.locale\('
+    regex: '(?:\.dateTime|\.interval|Date\.(?:Interval)?FormatStyle\([^\n]{0,80}\))(?:\s{0,60}\.\w+(?:\([^()\n]{0,40}\))?){0,8}?\s{0,60}\.locale\(|(?:\.formatted\(|AxisValueLabel\(format: )\s*\.dateTime(?![\s\S]{0,200}\.shown\(in:)'
     included: '/(App|Mac|Share|Sources/VeyrandiUI|Widgets)/'
     excluded: '/(Mac/Prototype/|Sources/VeyrandiUI/Ledger/NativeFinancialDay\.swift$)'
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]

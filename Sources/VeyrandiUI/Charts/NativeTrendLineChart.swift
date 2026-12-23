@@ -209,7 +209,8 @@
 
         private var xAxis: some AxisContent {
             AxisMarks(values: axisDays.compactMap(\.chartDate)) { _ in
-                AxisValueLabel(format: .dateTime.day().month()).foregroundStyle(OverviewColors.secondaryLabel)
+                AxisValueLabel(format: .dateTime.shown(in: locale).day().month()).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             }
         }
 

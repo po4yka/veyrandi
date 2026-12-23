@@ -139,7 +139,9 @@ struct MacDailyColumns: View {
                 .buttonStyle(.plain)
                 .disabled(!day.canSelect)
                 .accessibilityHidden(!day.canSelect)
-                .accessibilityLabel(MacFinancialDateText.label(day.date, locale: locale, calendar: .current) ?? "")
+                .accessibilityLabel(
+                    MacFinancialDateText.label(day.date, locale: locale, calendar: locale.calendar) ?? ""
+                )
                 .accessibilityValue(spoken(day))
                 .accessibilityAddTraits(selected == day.date ? .isSelected : [])
                 .onHover { inside in

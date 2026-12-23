@@ -138,6 +138,8 @@ class NativeDesignRuleTests(unittest.TestCase):
             "let day = date.formatted(.dateTime.day().month(.wide).locale(locale))",
             "let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))",
             "let days = (from..<until).formatted(.interval.day().locale(locale))",
+            "let day = date.formatted(.dateTime.day().month())" + " " * 200,
+            "let axis = AxisValueLabel(format: .dateTime.day().month())" + " " * 200,
         ],
         "native_color_literal": [
             "let ink = Color(red: 0.1, green: 0.2, blue: 0.3)",
