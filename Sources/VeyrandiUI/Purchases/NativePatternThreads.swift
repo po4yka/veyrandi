@@ -51,7 +51,7 @@
                 }
             } header: {
                 if !groups.isEmpty {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         NativeAnswerLoopKey()
                         Text.shell("Not worth it")
                     }

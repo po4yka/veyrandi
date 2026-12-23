@@ -423,11 +423,14 @@ The work-time insight SHALL show the hours over the paid hours of the pay period
 
 The purchase patterns SHALL show each group as one thread with one loop for each
 answered purchase. A thread SHALL have at least five places, and a place with no
-answer SHALL be a dotted loop. The loops SHALL have equal steps over the full
+answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
 width of the thread. The loops of the answers "Not worth it" SHALL come first and
 SHALL be filled, so from five answers the length of the filled part is the rate.
+`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
+the filled loops. When a loop has too little width for this line, the line SHALL
+become thinner with the step.
 A group with fewer than five answers SHALL show its count of five and no percent.
-With no answers, the page SHALL show one thread with five dotted loops.
+With no answers, the page SHALL show one thread with five dashed loops.
 
 The person SHALL select the groups: category, payee, weekday, time of day, or days
 after income. The page SHALL open on the groups that contain the highest rate, or
@@ -441,12 +444,12 @@ rate, the page SHALL also show the categories whose purchases get a question.
 #### Scenario: No answers
 
 - **WHEN** the person opens the page and no purchase has an answer
-- **THEN** it shows one thread with five dotted loops, "Answers: 0 of 5", the purchases to review, and the category switches
+- **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the category switches
 
 #### Scenario: Four and five answers
 
 - **WHEN** a group with four answers gets its fifth answer
-- **THEN** the last dotted loop becomes a drawn loop, and the percent replaces the count
+- **THEN** the last dashed loop becomes a drawn loop, and the percent replaces the count
 
 #### Scenario: A new answer keeps the order
 
@@ -456,7 +459,7 @@ rate, the page SHALL also show the categories whose purchases get a question.
 #### Scenario: Other groups
 
 - **WHEN** the person selects weekdays while categories show
-- **THEN** each thread stays at its place and changes to the loops of its new group on the settle curve, and with Reduce Motion it changes immediately
+- **THEN** each thread stays at its place and changes to the loops of its new group on the settle curve, and with Reduce Motion the old loops fade to the new loops with no movement
 
 #### Scenario: Answer in the review sheet
 

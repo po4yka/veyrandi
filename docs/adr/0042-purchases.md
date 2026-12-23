@@ -217,6 +217,7 @@ the decisions here. Each entry names the file that holds the code.
 - The order of categories and payees stays until the next selection. If the rows moved on each answer, the person would lose the thread that gets the new loop. (`Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift`)
 - The page holds its groups while the review sheet is open, so that the new loop is drawn after the sheet closes. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
 - All loops have the same step, and the filled loops come first. Thus the length of the filled part is the rate, and threads with different counts are comparable. (`Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift`)
+- The line of a loop is not wider than 22 % of its step. With many answers, the full line of `LumenThreadPaint` would close the loops. (`Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift`)
 
 ### VeyrandiUI: Purchase reminders
 

@@ -65,8 +65,7 @@
     private struct NativeAnswerThreadDrawing: View, Animatable {
         var answered: Double
         var marked: Double
-        let ink: Color
-        let guide: Color
+        let paint: LumenThreadPaint
 
         var animatableData: AnimatablePair<Double, Double> {
             get { AnimatablePair(answered, marked) }
@@ -77,22 +76,33 @@
         }
 
         var body: some View {
-            Canvas { [answered, marked, ink, guide] context, size in
+            Canvas { [answered, marked, paint] context, size in
                 let least = Double(NativePurchasePatterns.minimumAnswers)
-                let places = max(least, answered)
-                let step = (size.width - 6) / places
-                let loop = NativeAnswerLoop(step: step, width: min(20, step * 0.78), height: size.height - 6)
-                let pen = StrokeStyle(lineWidth: min(1.6, step * 0.22), lineCap: .round, lineJoin: .round)
-                let dots = StrokeStyle(lineWidth: 1.4, lineCap: .round, dash: [0.1, 3.6])
+                let whole = answered.rounded(.down)
+                let places = max(least, whole + min((answered - whole) * 2, 1))
+                let step = (size.width - 1 - size.height * 0.15) / places
+                let loop = NativeAnswerLoop(
+                    step: step, width: min(size.height * 0.6, step * 0.78), height: size.height - 6)
+                var pen = paint.style()
+                pen.lineWidth = min(pen.lineWidth, step * 0.22)
+                var lit = paint.style(lit: true)
+                lit.lineWidth = min(lit.lineWidth, step * 0.22)
+                let open = StrokeStyle(lineWidth: pen.lineWidth, lineCap: .butt, dash: LumenThreadPaint.dash)
                 for index in 0..<Int(places.rounded(.up)) {
                     let wound = min(max(answered - Double(index), 0), 1)
                     let filled = min(max(marked - Double(index), 0), 1) * Motion.phase(wound, in: 0.6...1)
                     let place = NativeAnswerLoop.place(
                         center: 1 + (Double(index) + 0.5) * step, base: size.height - 3)
                     let line = loop.line.applying(place)
-                    if wound < 1, Double(index) < least { context.stroke(line, with: .color(guide), style: dots) }
-                    context.fill(loop.eye.applying(place), with: .color(ink.opacity(filled)))
-                    context.stroke(line.trimmedPath(from: 0, to: wound), with: .color(ink), style: pen)
+                    if wound < 1, Double(index) < least {
+                        context.stroke(line, with: .color(paint.ink.opacity(paint.dim)), style: open)
+                    }
+                    context.stroke(line.trimmedPath(from: 0, to: wound), with: .color(paint.ink), style: pen)
+                    if filled > 0 {
+                        let shade = GraphicsContext.Shading.color(paint.tint.opacity(filled))
+                        context.fill(loop.eye.applying(place), with: shade)
+                        context.stroke(line, with: shade, style: lit)
+                    }
                 }
             }
         }
@@ -102,30 +112,45 @@
         let answered: Int
         let marked: Int
         @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @ScaledMetric(relativeTo: .body) private var height: CGFloat = 34
+        @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
         var body: some View {
-            NativeAnswerThreadDrawing(
-                answered: Double(answered), marked: Double(marked), ink: OverviewColors(palette: palette).ink,
-                guide: Lumen.secondaryInk
-            )
-            .frame(height: height).frame(maxWidth: 520)
-            .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: [answered, marked])
+            ZStack {
+                NativeAnswerThreadDrawing(
+                    answered: Double(answered), marked: Double(marked),
+                    paint: LumenThreadPaint(
+                        ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette),
+                        dark: colorScheme == .dark, plain: contrast == .increased,
+                        line: min(line, LumenReserveLook.weightLimit))
+                )
+                .id(reduceMotion ? [answered, marked] : [])
+                .transition(.opacity)
+            }
+            .frame(height: min(height, 60)).frame(maxWidth: 520)
+            .animation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long), value: [answered, marked])
             .accessibilityHidden(true)
         }
     }
 
     struct NativeAnswerLoopKey: View {
         @Environment(\.nativePalette) private var palette
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
         @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 16
+        @ScaledMetric(relativeTo: .footnote) private var line = LumenThreadPaint.line
 
         var body: some View {
-            Canvas { [ink = OverviewColors(palette: palette).ink] context, size in
+            let paint = LumenThreadPaint(
+                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
+            Canvas { [paint] context, size in
                 let loop = NativeAnswerLoop(step: size.width - 2, width: size.width * 0.6, height: size.height - 2)
                 let place = NativeAnswerLoop.place(center: size.width / 2, base: size.height - 1)
-                context.fill(loop.eye.applying(place), with: .color(ink))
-                context.stroke(loop.line.applying(place), with: .color(ink), lineWidth: 1.2)
+                context.fill(loop.eye.applying(place), with: .color(paint.tint))
+                context.stroke(loop.line.applying(place), with: .color(paint.tint), style: paint.style(lit: true))
             }
             .frame(width: side, height: side)
             .accessibilityHidden(true)
