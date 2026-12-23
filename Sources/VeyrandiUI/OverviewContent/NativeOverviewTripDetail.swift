@@ -103,6 +103,13 @@
                 if let day = projection?.day, !hidden {
                     NativeTripDayLead(
                         day: day, today: today, ends: trip.definition.dates.end, estimated: approximate(projection))
+                    ForEach(projection?.largeExpenses ?? []) { expense in
+                        NativeTripLargeExpenseRow(
+                            expense: expense, today: today, estimated: approximate(projection)
+                        ) {
+                            sheet = .largeExpense(trip, expense, estimated: approximate(projection))
+                        }
+                    }
                 } else if !loading {
                     NativeTripSentence(trip: trip, projection: projection, today: today)
                 }

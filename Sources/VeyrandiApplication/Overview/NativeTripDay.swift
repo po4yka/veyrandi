@@ -7,15 +7,17 @@ public struct NativeTripDay: Hashable, Sendable {
     public let later: Money?
 
     static func calculate(
-        trip: NativeOverviewTrip, on day: FinancialDate, before: ExactRational, during: ExactRational
+        trip: NativeOverviewTrip, on day: FinancialDate, before: ExactRational, during: ExactRational,
+        even: ExactRational = .zero
     ) throws -> Self? {
         let (dates, budget) = (trip.definition.dates, trip.definition.budget)
         guard !trip.isClosed, budget.isPositive, dates.contains(day) else { return nil }
         let capacity = try ExactRational(budget.amount).subtracting(before)
         let share = try DailyAllowance.evaluate(
-            capacity: .init(value: capacity, unit: .money(budget.currency)), today: day, period: dates)
+            capacity: .init(value: capacity.subtracting(even), unit: .money(budget.currency)), today: day,
+            period: dates)
         guard let allowance = share.allowance else { return nil }
-        let open = try allowance.value.subtracting(during)
+        let open = try allowance.value.subtracting(during.subtracting(even))
         let left = try nonnegative(capacity.subtracting(during))
         let available = try nonnegative(open).compared(to: left) == .orderedDescending ? left : nonnegative(open)
         func money(_ value: ExactRational) throws -> Money {

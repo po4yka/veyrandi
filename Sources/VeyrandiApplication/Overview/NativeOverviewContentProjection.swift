@@ -9,6 +9,7 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
     public let isEstimated: Bool
     public let life: NativeLifeTimeReportParts
     public let day: NativeTripDay?
+    public let largeExpenses: [NativeTripLargeExpense]
 
     public static func calculate(
         trip: NativeOverviewTrip, read: FinancialEngineRead, today: FinancialDate,
@@ -26,12 +27,21 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
         let financial = rows.filter { $0.expense || $0.refund }
         let unconverted = financial.filter { $0.value == nil }
         var before = ExactRational.zero
-        var during = ExactRational.zero
+        var todays: [UUID: ExactRational] = [:]
         for row in financial {
             guard let value = row.value else { continue }
             let amount = try row.refund ? value.value.negated() : value.value
-            if row.date < today { before = try before.adding(amount) } else { during = try during.adding(amount) }
+            if row.date < today {
+                before = try before.adding(amount)
+            } else {
+                todays[row.event.id.rawValue] = try (todays[row.event.id.rawValue] ?? .zero).adding(amount)
+            }
         }
+        todays = try NativeTripLargeExpense.nettingRefunds(todays, in: events)
+        let during = try NativeTripLargeExpense.sum(todays)
+        let even = try NativeTripLargeExpense.sum(
+            NativeTripLargeExpense.even(trip, before: before, during: todays))
+        let choices = try NativeTripLargeExpense.read(trip: trip, on: today, before: before, during: todays)
         let unavailable = missing.union(unconverted.map { $0.event.id.rawValue })
         let spent =
             try unavailable.isEmpty
@@ -45,6 +55,8 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
             life: NativeLifeTimeReportParts(
                 rows: financial, refunds: NativeLifeTimeRefunds(ledger: read.ledger)),
             day: try unavailable.isEmpty
-                ? NativeTripDay.calculate(trip: trip, on: today, before: before, during: during) : nil)
+                ? NativeTripDay.calculate(
+                    trip: trip, on: today, before: before, during: during, even: even) : nil,
+            largeExpenses: unavailable.isEmpty ? choices : [])
     }
 }

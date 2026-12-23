@@ -56,7 +56,7 @@ struct NativeTripCategoryPlanTests {
             definition: base.definition, linkedEventIDs: [event.rawValue, missing],
             extras: .init(
                 sharing: try .init(members: ["You", "Ana"], payers: [event.rawValue: 1, missing: 0]),
-                categoryPlan: [food, absent]))
+                categoryPlan: [food, absent]), evenExpenseIDs: [event.rawValue, missing])
         let scope = NativeOverviewScope(ownerID: .init(), spaceID: book.spaceID)
         let original = try NativeOverviewState(scope: scope, trips: [shared])
         let resolved = try original.resolvingLinks(in: book, owner: scope.ownerID)
@@ -64,6 +64,7 @@ struct NativeTripCategoryPlanTests {
         #expect(kept.linkedEventIDs == [event.rawValue])
         #expect(kept.extras.sharing.payers == [event.rawValue: 1])
         #expect(kept.extras.categoryPlan == [food])
+        #expect(kept.evenExpenseIDs == [event.rawValue])
 
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID())
         let copy = try resolved.restoring(using: restored, ownerID: scope.ownerID)
@@ -72,6 +73,7 @@ struct NativeTripCategoryPlanTests {
         let newCategory = try restored.reference(for: ScopedReference(spaceID: book.spaceID, id: food.category)).id
         #expect(copiedTrip.linkedEventIDs == [newEvent])
         #expect(copiedTrip.extras.sharing.payers == [newEvent: 1])
+        #expect(copiedTrip.evenExpenseIDs == [newEvent])
         #expect(
             copiedTrip.extras.categoryPlan == [
                 try NativeTripCategoryBudget(category: newCategory, planned: food.planned)
