@@ -90,11 +90,15 @@
         let over: Money
         let status: NativeCapStatus
         @Environment(\.nativePalette) private var palette
+        @Environment(\.dynamicTypeSize) private var textSize
         @CommitmentReadings private var readings
 
         var body: some View {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
             let amount = readings.amount(over, hours: readings.time(status)?.over, as: .cost)
-            HStack(spacing: 4) {
+            layout {
                 Image(systemName: "exclamationmark.circle").accessibilityHidden(true)
                 Text.shell("Over by \(amount.shown)").monospacedDigit()
             }
