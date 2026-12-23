@@ -63,7 +63,7 @@ final class NativeExampleCapitalTests: XCTestCase {
         let quantity = app.shellElement("native.investment.currentQuantity")
         lifeReveal(quantity, in: app)
         let before = quantity.label
-        openHoldingAction("action.split", in: app)
+        openHoldingAction("Stock split", in: app)
         lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app)
         lifeType("Broker notice", into: app.shellElement("native.investment.action.reason"), in: app)
         guard await review("native.investment.action", save: "save", saved: "saved", in: app) else { return }
@@ -97,7 +97,7 @@ final class NativeExampleCapitalTests: XCTestCase {
     func testInvestmentOpeningCorrectionSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)
-        openHoldingAction("opening.edit", in: app)
+        openHoldingAction("Edit opening", in: app)
         lifeType("0", into: app.textFields["native.investment.opening.quantity"], in: app)
         let done = app.buttons["native.investment.opening.inputDone"]
         if done.exists { done.tap() }

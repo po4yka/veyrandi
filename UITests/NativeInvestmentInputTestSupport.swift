@@ -229,9 +229,14 @@ extension XCTestCase {
 
 @MainActor
 extension XCTestCase {
-    func openHoldingAction(_ action: String, in app: XCUIApplication) {
+    func openHoldingAction(_ title: String, in app: XCUIApplication) {
+        let russian = [
+            "Stock split": "Дробление", "Edit opening": "Изменить начальные данные",
+            "Edit asset details": "Изменить сведения об активе",
+        ]
+        let titles = [title, russian[title]].compactMap(\.self)
         lifeTap(app.buttons["native.investment.more"], in: app)
-        lifeTap(app.buttons["native.investment." + action].firstMatch, in: app)
+        lifeTap(app.buttons.matching(NSPredicate(format: "label IN %@", titles)).firstMatch, in: app)
     }
 }
 
@@ -239,9 +244,10 @@ extension XCTestCase {
 extension NativeInvestmentOpeningTests {
     func positionInvestmentReadout(_ identifier: String, in app: XCUIApplication) -> Bool {
         let order = [
-            "currentValue", "trade.buy", "trade.sell", "selectedPrice", "price.edit", "currentQuantity", "quantityUnit",
-            "currentOwnership", "currentCost", "costCurrency", "positionDate",
-        ].map { "native.investment." + $0 }
+            ["currentValue"], ownsWhole ? ["currentCost"] : [],
+            ["trade.buy", "trade.sell", "selectedPrice", "price.edit", "currentQuantity", "quantityUnit"],
+            ["currentOwnership"], ownsWhole ? [] : ["currentCost"], ["costCurrency", "positionDate"],
+        ].flatMap(\.self).map { "native.investment." + $0 }
         guard let index = order.firstIndex(of: identifier) else {
             XCTFail("The current holding readout must have a known source position."); return false
         }

@@ -5,9 +5,9 @@ import VeyrandiCore
 
 struct NativeHoldingResultTests {
     private static func read(
-        _ fixture: NativeLedgerFixture, price: Money?, knownCost: Bool = true
+        _ fixture: NativeLedgerFixture, price: Money?, cost: String? = "100"
     ) throws -> FinancialEngineRead {
-        let read = try InvestmentTradeFixture.read(fixture, knownCost: knownCost)
+        let read = try InvestmentTradeFixture.read(fixture, cost: cost)
         guard let price else { return read }
         let asset = read.ledger.capital.assets[0].asset
         let quote = try PriceObservation(
@@ -109,18 +109,31 @@ struct NativeHoldingResultTests {
     func anUnknownCostOrAnotherCurrencyGivesNoGain() throws {
         let fixture = try NativeLedgerFixture()
         let unknown = try Self.result(
-            fixture, read: Self.read(fixture, price: Money("15", currency: .eur), knownCost: false))
+            fixture, read: Self.read(fixture, price: Money("15", currency: .eur), cost: nil))
         #expect(unknown.value == (try eur("75")))
         #expect(unknown.held?.paid == nil)
         #expect(unknown.total == nil)
-        #expect(unknown.held?.mixesCurrencies == false)
+        #expect(!unknown.mixesCurrencies)
         let foreign = try Self.result(fixture, read: Self.read(fixture, price: Money("15", currency: .usd)))
         #expect(foreign.value?.unit == .money(.usd))
         #expect(foreign.held?.paid == (try eur("50")))
-        #expect(foreign.held?.mixesCurrencies == true)
+        #expect(foreign.mixesCurrencies)
         #expect(foreign.total == nil)
         #expect(foreign.percent == nil)
         #expect(foreign.isHeldOnly)
+    }
+
+    @Test("Income in another currency than the price keeps its amount and gives no total")
+    func incomeInAnotherCurrencyGivesNoTotal() throws {
+        let fixture = try NativeLedgerFixture()
+        let read = try Self.receiving(
+            "5", fixture, read: Self.read(fixture, price: Money("15", currency: .usd), cost: nil))
+        let result = try Self.result(fixture, read: read)
+        #expect(result.value?.unit == .money(.usd))
+        #expect(result.income == [try eur("5")])
+        #expect(result.mixesCurrencies)
+        #expect(result.total == nil)
+        #expect(result.percent == nil)
     }
 
     @Test("A purchase fee and two sales count one time and the percent is whole")
@@ -156,7 +169,7 @@ struct NativeHoldingResultTests {
     @Test("Income with no held or sold units gives no total")
     func incomeAloneIsNoTotal() throws {
         let fixture = try NativeLedgerFixture()
-        var read = try Self.read(fixture, price: Money("15", currency: .eur), knownCost: false)
+        var read = try Self.read(fixture, price: Money("15", currency: .eur), cost: nil)
         read = try Self.receiving("5", fixture, read: read)
         let emptied = try InvestmentActionFixture.prepare(
             fixture, read: read, kind: .correction(quantity: .zero, addedCost: nil))
@@ -185,15 +198,9 @@ struct NativeHoldingResultTests {
     @Test("A holding with a zero cost has a total and no percent")
     func aZeroCostHasNoPercent() throws {
         let fixture = try NativeLedgerFixture()
-        var read = try Self.read(fixture, price: Money("15", currency: .eur))
-        let emptied = try InvestmentActionFixture.prepare(
-            fixture, read: read, kind: .correction(quantity: .zero, addedCost: nil))
-        read = try fixture.read(read.ledger.applying(emptied.command, at: fixture.instant).book)
-        let gifted = try InvestmentActionFixture.prepare(
-            fixture, read: read, kind: .correction(quantity: .init("4"), addedCost: Money("0", currency: .eur)))
-        read = try fixture.read(read.ledger.applying(gifted.command, at: fixture.instant).book)
-        let result = try Self.result(fixture, read: read)
-        #expect(result.total == (try eur("30")))
+        let result = try Self.result(
+            fixture, read: Self.read(fixture, price: Money("15", currency: .eur), cost: "0"))
+        #expect(result.total == (try eur("75")))
         #expect(result.percent == nil)
     }
 }

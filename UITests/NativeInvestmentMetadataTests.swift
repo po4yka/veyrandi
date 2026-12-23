@@ -11,7 +11,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         await addPrice(in: app)
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
-        openHoldingAction("asset.edit", in: app)
+        openHoldingAction("Edit asset details", in: app)
         let name = app.textFields["native.investment.asset.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Editable asset")
@@ -45,7 +45,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€500.00"))
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
-        openHoldingAction("asset.edit", in: app)
+        openHoldingAction("Edit asset details", in: app)
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Corrected asset")
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
@@ -77,7 +77,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
         let app = launchPreparedShell(.investmentCash.holding("Editable asset"), store: store, ShellLaunch.english)
         openHolding(in: app)
-        openHoldingAction("asset.edit", in: app)
+        openHoldingAction("Edit asset details", in: app)
         await replace("0", field: "native.investment.asset.freshness", in: app)
         let review = app.buttons["native.investment.asset.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
@@ -215,7 +215,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
         lifeReveal(target, in: app)
-        XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
+        XCTAssertTrue(target.wait(for: \.isHittable, toEqual: true, timeout: shellTimeout))
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {
         let element = app.shellElement(id)

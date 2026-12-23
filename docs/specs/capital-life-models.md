@@ -1740,7 +1740,7 @@ Holding detail SHALL show the gain or loss of the units that the person still ho
 - **THEN** the detail shows its value and no gain or loss
 
 ### Requirement: Holding result comes first
-Holding detail SHALL start with the name, the value of the share of the person, the date of the price in that value, and the total result with its sign and its percent. Each amount of the result SHALL count the share of the person:
+Holding detail SHALL start with the name of the asset, the value of the share of the person, the date of the price in that value, and the total result with its label, its sign and its percent. The label SHALL say that the result is a total, because the ledger does not know the period of a purchase cost. Each amount of the result SHALL count the share of the person:
 
 - The held part is the gain or loss of the units that the person still holds.
 - The sold part is the net proceeds of the sales minus the cost of the sold units.
@@ -1749,11 +1749,11 @@ Holding detail SHALL start with the name, the value of the share of the person, 
 
 A quantity correction says that the record was wrong. Thus the cost that it removes is not a loss and is not in the total.
 
-The total and the percent SHALL be absent when one existing part is unknown or has another currency, and when no unit is held or sold. The percent SHALL be absent when the cost is zero. The trade fees SHALL be a separate row that says that the result already includes them. The detail SHALL show no period result and no value history, because the ledger has no value for each day.
+The total and the percent SHALL be absent when one existing part is unknown or has another currency, and when no unit is held or sold. When known amounts of the result have different currencies, one sentence SHALL give the reason in place of the total, and the mark SHALL be absent. The percent SHALL be absent when the cost is zero. The trade fees SHALL be a separate row that says that the result already includes them. The detail SHALL show no period result and no value history, because the ledger has no value for each day.
 
 A mark below the result SHALL show how the paid money became the current value, the proceeds and the income. An unknown price or cost SHALL be an open part of the mark and SHALL NOT be a zero. When the other side is zero, the mark SHALL have only open threads. The mark SHALL be hidden from assistive technology, because the figure and the rows give the same facts. When only the held part exists, one row SHALL give the paid amount. When more parts exist, each part SHALL have a row: the held and the sold parts give the gain, the paid amount and the current or received amount, and the income part gives the income. When the share is less than 100 percent, the facts SHALL also give the cost for the whole holding and say that the value counts the share.
 
-Record purchase and Record sale SHALL be on the page. Record distribution, Stock split, Correct quantity, Edit opening and Edit asset details SHALL be in the More menu. The price facts, the facts of the holding, the histories and the picture SHALL follow the result. When the value is unknown, the reason and Add unit price SHALL be next to the value.
+Add unit price, Record purchase and Record sale SHALL be directly below the result. Record distribution, Stock split, Correct quantity, Edit opening and Edit asset details SHALL be in the More menu. The price facts, the facts of the holding, the histories and the picture SHALL follow the result. When the value is unknown, the reason and Add unit price SHALL be next to the value, and Add unit price SHALL NOT be below the result again. With hidden amounts, the name SHALL be absent, as in the list of holdings, and a tap on a part SHALL do nothing.
 
 #### Scenario: Held, sold and income parts
 - **GIVEN** a holding of 10 units with a share of 50 percent, a purchase cost of 100 EUR and a price of 15 EUR
@@ -1768,7 +1768,12 @@ Record purchase and Record sale SHALL be on the page. Record distribution, Stock
 
 #### Scenario: Price in another currency
 - **WHEN** the selected price and the purchase cost have different currencies
-- **THEN** the value has the currency of the price, no gain or loss shows, and one sentence gives the reason
+- **THEN** the value has the currency of the price, no gain or loss and no mark show, and one sentence gives the reason
+
+#### Scenario: Income in another currency than the price
+- **GIVEN** a holding with an unknown purchase cost and a price in USD
+- **WHEN** the person receives a distribution in EUR
+- **THEN** the value and the income part show, the total and the mark are absent, and one sentence gives the reason
 
 #### Scenario: Hidden amounts
 - **WHEN** amounts are hidden
@@ -1786,7 +1791,7 @@ Record purchase and Record sale SHALL be on the page. Record distribution, Stock
 #### Scenario: A saved price changes the result
 - **WHEN** the person saves a price and closes the form
 - **THEN** the value, the total and the mark change once from the old result to the new result
-- **AND** with Reduce Motion the new amounts show at once and the old mark fades to the new mark
+- **AND** with Reduce Motion the new amounts show with no movement and the old mark fades to the new mark
 
 ### Requirement: Linked principal bill settlement actuals
 A bill received settlement SHALL accept a repayment actual whose movements are all positive, or a debtPrincipal component whose movements net to zero and include a positive movement. For a share that links a receivable Debt with a linked position account, the claim limit of the balanced shape MUST be the amount on that linked side. Without a linked account the limit MUST be the sum of the positive movements. Other shapes MUST fail with an invalid-value error.

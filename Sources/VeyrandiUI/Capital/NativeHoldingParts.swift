@@ -12,6 +12,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.layoutDirection) private var direction
 
         private var parts: [NativeHoldingPart] {
             NativeHoldingPart.allCases.filter {
@@ -30,26 +31,27 @@
                         cost
                     } else {
                         ForEach(parts, id: \.self) { item in
-                            Button {
-                                part = part == item ? nil : item
-                            } label: {
-                                row(item).contentShape(.rect)
+                            if hidden {
+                                row(item).accessibilityElement(children: .combine).accessibilityIdentifier(id(item))
+                            } else {
+                                Button {
+                                    part = part == item ? nil : item
+                                } label: {
+                                    row(item).contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(part == item ? .isSelected : [])
+                                .accessibilityIdentifier(id(item))
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(part == item ? .isSelected : [])
-                            .accessibilityIdentifier(id(item))
                         }
                     }
                     if let fees = result.fees {
-                        plain(
-                            "Fees included", NativeHoldingText.money(fees, locale: locale), missing: "Unavailable",
-                            id: "native.investment.fees")
-                    }
-                    if result.held?.mixesCurrencies == true {
-                        Text.shell(
-                            "The price and the cost are in different currencies, so the gain or loss is unknown."
-                        )
-                        .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            if !result.isHeldOnly { NativeHoldingPartSwatch(part: .income, rises: nil).hidden() }
+                            plain(
+                                "Fees included", NativeHoldingText.money(fees, locale: locale),
+                                missing: "Unavailable", id: "native.investment.fees")
+                        }
                     }
                 }
                 .onChange(of: parts) { _, parts in
@@ -97,7 +99,8 @@
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                 layout {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text.shell(title(item)).foregroundStyle(Color.primary)
+                        Text.shell(title(item)).font(Font.allo(.body, weight: part == item ? .medium : .regular))
+                            .foregroundStyle(Color.primary)
                         if !hidden { flow(item) }
                     }
                     if !stacked { Spacer(minLength: 8) }
@@ -109,7 +112,8 @@
                         } else {
                             ForEach(gains, id: \.unit) { gain in
                                 Text(verbatim: NativeHoldingText.money(gain, signed: true, locale: locale) ?? "")
-                                    .monospacedDigit().foregroundStyle(ink(rises([gain]))).fixedSize()
+                                    .monospacedDigit().foregroundStyle(ink(rises([gain])))
+                                    .fittedFigure()
                                     .accessibilityLabel(
                                         Text(
                                             verbatim: NativeHoldingText.spoken(gain, signed: true, locale: locale)
@@ -117,6 +121,7 @@
                             }
                         }
                     }
+                    .layoutPriority(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,14 +133,15 @@
             let value = NativeHoldingText.money(source?.value, locale: locale)
             if paid != nil || value != nil {
                 let text = Localizer(locale: locale)
-                let after = text(item == .sold ? "Received" : "Now")
+                let arrow = direction == .rightToLeft ? " ← " : " → "
+                let after = { (amount: String) in item == .sold ? text("Received \(amount)") : text("Now \(amount)") }
                 let spoken = [
-                    NativeHoldingText.spoken(source?.paid, locale: locale).map { text("Paid") + " " + $0 },
-                    NativeHoldingText.spoken(source?.value, locale: locale).map { after + " " + $0 },
+                    NativeHoldingText.spoken(source?.paid, locale: locale).map { text("Paid \($0)") },
+                    NativeHoldingText.spoken(source?.value, locale: locale).map(after),
                 ].compactMap(\.self).joined(separator: ", ")
                 Text(
                     verbatim: paid == nil
-                        ? after + " " + (value ?? "") : [paid, value].compactMap(\.self).joined(separator: " → ")
+                        ? value.map(after) ?? "" : [paid, value].compactMap(\.self).joined(separator: arrow)
                 )
                 .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))

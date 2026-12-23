@@ -9,7 +9,6 @@
         let currency: Currency
         let result: NativeHoldingResult?
         let current: NativeHoldingResult?
-        let priceDay: FinancialDate?
         let missing: LocalizedStringKey
         @Binding var part: NativeHoldingPart?
         @ViewBuilder let priceAction: PriceAction
@@ -22,9 +21,10 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: hidden ? text("Investment holding") : name)
-                    .font(Font.allo(.title3, weight: .semibold)).foregroundStyle(Color.primary)
-                    .accessibilityAddTraits(.isHeader)
+                if !hidden {
+                    Text(verbatim: name).font(Font.allo(.body, weight: .medium))
+                        .foregroundStyle(Color.primary).accessibilityAddTraits(.isHeader)
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     caption.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     figure.id(figureKind).transition(.opacity)
@@ -37,11 +37,14 @@
                     priceAction.padding(.top, 8)
                 }
                 if !hidden, let total = result?.total?.quantizedMoney {
-                    outcome(total).id(total.money.amount.isNegative).transition(.opacity)
+                    outcome(total).padding(.top, 8)
+                } else if !hidden, result?.mixesCurrencies == true {
+                    Text.shell("The amounts are in different currencies, so the total gain or loss is unknown.")
+                        .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                 }
                 if let result {
-                    let threads = NativeHoldingThreads(result, currency: currency)
-                    if hidden || !threads.isEmpty {
+                    let threads = NativeHoldingThreads(result)
+                    if hidden || !result.mixesCurrencies && !threads.isEmpty {
                         NativeHoldingResultMark(threads: threads, part: part).padding(.top, 12)
                     }
                 }
@@ -50,10 +53,10 @@
         }
 
         private var caption: Text {
-            guard let priceDay, value != nil, let date = NativeFinancialDay.display(priceDay) else {
+            guard let date = result?.priceDay.flatMap(NativeFinancialDay.display) else {
                 return Text.shell("Value of your share")
             }
-            let day = text("As of \(date.formatted(.dateTime.day().month().year().locale(locale)))")
+            let day = text("As of \(date.formatted(.dateTime.day().month().year().shown(in: locale)))")
             return Text(verbatim: text("Value of your share") + " · " + day)
         }
 
@@ -76,9 +79,14 @@
             let ink =
                 total.money.amount.isZero
                 ? Color.primary : total.money.amount.isNegative ? colors.negative : colors.positive
-            return ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) { figures(total, ink: ink) }
-                VStack(alignment: .leading, spacing: 4) { figures(total, ink: ink) }
+            return VStack(alignment: .leading, spacing: 4) {
+                Text.shell("Total gain or loss").font(Font.allo(.subheadline))
+                    .foregroundStyle(OverviewColors.secondaryLabel).fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { figures(total, ink: ink) }
+                    VStack(alignment: .leading, spacing: 4) { figures(total, ink: ink) }
+                }
+                .id(total.money.amount.isNegative).transition(.opacity)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: spokenOutcome))
@@ -90,7 +98,7 @@
                 money: total.money, size: .card, signed: true, estimated: total.quantization.wasRounded, ink: ink)
             if let percent = result?.percent {
                 Text(verbatim: NativeHoldingText.percent(percent.value, locale: locale))
-                    .font(Font.allo(.title3, weight: .medium)).monospacedDigit().foregroundStyle(ink).lineLimit(1)
+                    .font(Font.allo(.body, weight: .medium)).monospacedDigit().foregroundStyle(ink).lineLimit(1)
             }
         }
 
@@ -102,7 +110,7 @@
 
         private var spokenOutcome: String {
             [
-                text("Gain or loss"), NativeHoldingText.spoken(current?.total, signed: true, locale: locale),
+                text("Total gain or loss"), NativeHoldingText.spoken(current?.total, signed: true, locale: locale),
                 current?.percent.map { NativeHoldingText.percent($0.value, locale: locale) },
             ].compactMap(\.self).joined(separator: ", ")
         }

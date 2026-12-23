@@ -33,9 +33,9 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         let holding = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
             .firstMatch
         lifeReveal(holding, in: app); holding.tap()
-        XCTAssertTrue(app.shellElement("native.investment.currentQuantity").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.investment.currentValue").waitForExistence(timeout: shellTimeout))
         try audit("Holding detail", in: app)
-        openHoldingAction("action.split", in: app)
+        openHoldingAction("Stock split", in: app)
         XCTAssertTrue(app.textFields["native.investment.action.numerator"].waitForExistence(timeout: shellTimeout))
         try audit("Split form", in: app)
         app.navigationBars.buttons.firstMatch.tap()

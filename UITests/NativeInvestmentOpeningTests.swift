@@ -3,6 +3,8 @@ import XCTest
 
 @MainActor
 final class NativeInvestmentOpeningTests: XCTestCase {
+    var ownsWhole = false
+
     func testFirstCreateKeepsExactSubCentFullCostWithoutChangingCash() async {
         let app = launchPreparedShell(.investmentCash, ShellLaunch.english)
         shellTabButton(.capital, in: app).tap()
@@ -50,6 +52,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
     private func verifyOpeningCorrection(arguments: [String], inspectInput: Bool = false) async {
         let store = UUID().uuidString, args = arguments + ["-native-test-store", store]
         let share = inspectInput ? "100" : "50"
+        ownsWhole = inspectInput
         let app = launchPreparedShell(
             inspectInput ? NativeTestBook.investmentCash : .investmentCash.holding("Correctable holding"), store: store,
             arguments)
@@ -60,7 +63,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
             assertValue("native.investment.currentOwnership", includes: "50%", in: app)
             assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         }
-        openHoldingAction("opening.edit", in: app)
+        openHoldingAction("Edit opening", in: app)
         let quantity = app.textFields["native.investment.opening.quantity"]
         XCTAssertTrue(quantity.waitForExistence(timeout: shellTimeout))
         guard positionHoldingControl("native.investment.opening.quantity", in: app) else { return }
@@ -100,7 +103,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
         attach(app, named: "Reopened corrected holding exact cost unchanged ownership EN")
-        openHoldingAction("opening.edit", in: app)
+        openHoldingAction("Edit opening", in: app)
         let reopenedCost = app.textFields["native.investment.opening.cost"]
         reach(reopenedCost, in: app)
         XCTAssertEqual(reopenedCost.value as? String, "0.0001")
@@ -114,7 +117,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
 extension NativeInvestmentOpeningTests {
     private func reviewCorrectedOpening(in app: XCUIApplication) async -> Bool {
         openHolding(in: app)
-        openHoldingAction("opening.edit", in: app)
+        openHoldingAction("Edit opening", in: app)
         await replace("12", field: "native.investment.opening.quantity", in: app)
         await replace("0.0001", field: "native.investment.opening.cost", in: app)
         let review = app.buttons["native.investment.opening.review"]

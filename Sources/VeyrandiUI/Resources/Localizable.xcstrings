@@ -8396,6 +8396,132 @@
         }
       }
     },
+    "Total gain or loss" : {
+      "comment" : "Caption above the total result of an investment holding: held, sold and income parts together, with no period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجمالي الربح أو الخسارة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewinn oder Verlust insgesamt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total gain or loss"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancia o pérdida total"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain ou perte au total"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल मुनाफ़ा या घाटा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total untung atau rugi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guadagno o perdita totale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "損益合計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 손익"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale winst of totaal verlies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączny zysk lub strata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganho ou perda total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая прибыль или убыток"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำไรหรือขาดทุนรวม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam kazanç veya kayıp"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальний прибуток або збиток"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng lãi hoặc lỗ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总盈亏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總損益"
+          }
+        }
+      }
+    },
     "Get a key from %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -304857,6 +304983,132 @@
         }
       }
     },
+    "Now %@" : {
+      "comment" : "The current value of a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الآن %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekarang %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bây giờ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在 %@"
+          }
+        }
+      }
+    },
     "Observed on" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -319367,6 +319619,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已付款"
+          }
+        }
+      }
+    },
+    "Paid %@" : {
+      "comment" : "An amount of money that the person paid for a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدفوع %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezahlt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payé %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुकाए गए %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibayar %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagato %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払い済み %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지불 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betaald %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opłacone %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระแล้ว %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödenen %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã trả %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已支付 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已付款 %@"
           }
         }
       }
@@ -349519,6 +349897,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已收到"
+          }
+        }
+      }
+    },
+    "Received %@" : {
+      "comment" : "An amount of money that the person received for a sold part of a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المستلَم %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhalten %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibido %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reçu %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मिले %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diterima %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricevuto %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受取済み %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받음 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvangen %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otrzymane %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recebido %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получено %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ได้รับแล้ว %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alınan %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримано %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nhận %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收到 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收到 %@"
           }
         }
       }
@@ -438996,128 +439500,128 @@
         }
       }
     },
-    "The price and the cost are in different currencies, so the gain or loss is unknown." : {
-      "comment" : "Shown on an investment holding whose unit price and purchase cost have different currencies.",
+    "The amounts are in different currencies, so the total gain or loss is unknown." : {
+      "comment" : "Shown on an investment holding in place of its total result.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السعر وتكلفة الشراء بعملتين مختلفتين، لذلك لا يمكن حساب الربح أو الخسارة."
+            "value" : "المبالغ بعملات مختلفة، لذلك لا يمكن حساب إجمالي الربح أو الخسارة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preis und Kaufkosten haben verschiedene Währungen, daher lässt sich kein Gewinn oder Verlust berechnen."
+            "value" : "Die Beträge haben verschiedene Währungen, daher lässt sich der gesamte Gewinn oder Verlust nicht berechnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The price and the cost are in different currencies, so the gain or loss is unknown."
+            "value" : "The amounts are in different currencies, so the total gain or loss is unknown."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El precio y el costo están en monedas distintas, por eso no se puede calcular la ganancia o pérdida."
+            "value" : "Los montos están en monedas distintas, por eso no se puede calcular la ganancia o pérdida total."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le prix et le coût sont dans des devises différentes : le gain ou la perte n’est donc pas calculé."
+            "value" : "Les montants sont dans des devises différentes : le gain ou la perte au total n’est donc pas calculé."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कीमत और खरीद की लागत अलग-अलग करेंसी में हैं, इसलिए मुनाफ़ा या घाटा नहीं निकाला जा सकता।"
+            "value" : "रकमें अलग-अलग करेंसी में हैं, इसलिए कुल मुनाफ़ा या घाटा नहीं निकाला जा सकता।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harga dan biaya pembelian memakai mata uang berbeda, jadi untung atau rugi tidak dapat dihitung."
+            "value" : "Jumlahnya memakai mata uang berbeda, jadi total untung atau rugi tidak dapat dihitung."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il prezzo e il costo sono in valute diverse, quindi non è possibile calcolare il guadagno o la perdita."
+            "value" : "Gli importi sono in valute diverse, quindi non è possibile calcolare il guadagno o la perdita totale."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "価格と取得費用の通貨が異なるため、損益は表示されません。"
+            "value" : "金額の通貨が異なるため、損益の合計は表示されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "가격과 매입 비용의 통화가 달라 손익을 표시하지 않습니다."
+            "value" : "금액의 통화가 서로 달라 전체 손익을 표시하지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De prijs en de aankoopkosten zijn in verschillende valuta’s, dus winst of verlies kan niet worden berekend."
+            "value" : "De bedragen zijn in verschillende valuta’s, dus de totale winst of het totale verlies kan niet worden berekend."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cena i koszt zakupu są w różnych walutach, więc nie można obliczyć zysku ani straty."
+            "value" : "Kwoty są w różnych walutach, więc nie można obliczyć łącznego zysku ani straty."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O preço e o custo estão em moedas diferentes, por isso não é possível calcular o ganho ou a perda."
+            "value" : "Os valores estão em moedas diferentes, por isso não é possível calcular o ganho ou a perda total."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цена и стоимость покупки в разных валютах, поэтому прибыль или убыток не рассчитаны."
+            "value" : "Суммы в разных валютах, поэтому общая прибыль или убыток не рассчитаны."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ราคาและต้นทุนการซื้อเป็นคนละสกุลเงิน จึงคำนวณกำไรหรือขาดทุนไม่ได้"
+            "value" : "ยอดเงินเป็นคนละสกุลเงิน จึงคำนวณกำไรหรือขาดทุนรวมไม่ได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fiyat ve maliyet farklı para birimlerinde olduğu için kazanç veya kayıp gösterilmiyor."
+            "value" : "Tutarlar farklı para birimlerinde olduğu için toplam kazanç veya kayıp gösterilmiyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ціна та вартість покупки в різних валютах, тому прибуток або збиток не можна обчислити."
+            "value" : "Суми в різних валютах, тому загальний прибуток або збиток не можна обчислити."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đơn giá và giá mua dùng hai loại tiền tệ khác nhau nên không tính được lãi hoặc lỗ."
+            "value" : "Các số tiền dùng những loại tiền tệ khác nhau nên không tính được tổng lãi hoặc lỗ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "价格与成本的币种不同，因此无法计算盈亏。"
+            "value" : "金额的币种不同，因此无法计算总盈亏。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "價格與成本的幣別不同，因此無法計算損益。"
+            "value" : "金額的幣別不同，因此無法計算總損益。"
           }
         }
       }

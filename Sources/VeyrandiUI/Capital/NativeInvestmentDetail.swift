@@ -30,6 +30,10 @@
             let input: NativeInvestmentTradeInput
             let spaceName: String?
         }
+        private struct ShownResult: Equatable {
+            let result: NativeHoldingResult?
+            let covered: Bool
+        }
         struct PriceRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentPriceInput
@@ -54,9 +58,9 @@
             let result = NativeHoldingResult.value(evaluated)
             return LumenList {
                 if let source, let asset {
-                    leadSection(source, asset: asset, evaluation: evaluated, result: result)
-                    actionSection(source)
-                    priceSection(asset, needsPrice: (shown ?? result)?.value == nil)
+                    leadSection(source, asset: asset, result: result)
+                    actionSection(source, asset: asset, hasValue: (shown ?? result)?.value != nil)
+                    if let selected { Section { priceFacts(selected, asset: asset) } }
                     ownerSection(
                         source, asset: asset, evaluation: evaluated,
                         costAbove: ownsWhole(source) && (shown ?? result)?.isHeldOnly == true)
@@ -74,14 +78,14 @@
                     Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
+            .listSectionSpacing(.custom(12)).contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let source, let asset {
                     ToolbarItem(placement: .primaryAction) { more(source, asset: asset) }
                 }
             }
-            .onChange(of: result, initial: true) { _, new in show(new, after: .zero) }
-            .onChange(of: covered) { _, covered in if !covered { show(result, after: Motion.medium) } }
+            .task(id: ShownResult(result: result, covered: covered)) { await show(result) }
             .sheet(item: $metadataRoute) { route in
                 NativeInvestmentMetadataForm(route: route, locale: locale)
             }
@@ -107,25 +111,31 @@
                 || tradeRoute != nil || reversalRoute != nil
         }
 
-        private func show(_ result: NativeHoldingResult?, after delay: Duration) {
+        private func show(_ result: NativeHoldingResult?) async {
             guard !covered, shown != result else { return }
-            let still = shown == nil || reduceMotion || hidden
-            withAnimation(still ? nil : Motion.settle(Motion.long).delay(Motion.seconds(delay))) { shown = result }
+            if shown == nil || hidden {
+                shown = result
+                return
+            }
+            do { try await Task.sleep(for: Motion.medium) } catch { return }
+            withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) { shown = result }
         }
 
         @ViewBuilder private func leadSection(
-            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, evaluation: InvestmentEvaluation?,
-            result: NativeHoldingResult?
+            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, result: NativeHoldingResult?
         ) -> some View {
             let displayed = shown ?? result
             Section {
                 NativeHoldingLead(
                     name: asset.asset.definition.name, currency: source.costCurrency, result: displayed,
-                    current: result, priceDay: evaluation?.valuation?.value?.quote?.basis.financialDate,
-                    missing: selected == nil ? "No selected price" : "A current price is needed for valuation.",
+                    current: result,
+                    missing: selected == nil || result?.value != nil
+                        ? "No selected price" : "A current price is needed for valuation.",
                     part: $part
                 ) { newPrice(asset) }
                 .lumenOpenRows()
+                if openingUnavailable { Text.shell("Opening changes are unavailable.").lumenOpenRows() }
+                if metadataUnavailable { Text.shell("Asset details are unavailable.").lumenOpenRows() }
             }
             if let displayed {
                 NativeHoldingParts(result: displayed, ownsWhole: ownsWhole(source), part: $part)
@@ -182,16 +192,7 @@
             }
         }
 
-        @ViewBuilder private func priceSection(_ asset: InvestmentAsset, needsPrice: Bool) -> some View {
-            if let selected {
-                Section {
-                    priceFacts(selected, asset: asset)
-                    if !needsPrice { newPrice(asset) }
-                }
-            }
-        }
-
-        private func newPrice(_ asset: InvestmentAsset) -> some View {
+        func newPrice(_ asset: InvestmentAsset) -> some View {
             Button {
                 openPrice(asset, editing: nil)
             } label: {

@@ -5,14 +5,10 @@ public struct NativeHoldingResult: Equatable, Sendable {
         public let paid: ExactQuantity?
         public let value: ExactQuantity?
         public let gain: ExactQuantity?
-
-        public var mixesCurrencies: Bool {
-            guard let paid, let value else { return false }
-            return paid.unit != value.unit
-        }
     }
 
     public let value: ExactQuantity?
+    public let priceDay: FinancialDate?
     public let held: Part?
     public let sold: Part?
     public let income: [ExactQuantity]
@@ -21,6 +17,10 @@ public struct NativeHoldingResult: Equatable, Sendable {
     public let percent: QuantizedDecimal?
 
     public var isHeldOnly: Bool { held != nil && sold == nil && income.isEmpty }
+    public var mixesCurrencies: Bool {
+        let amounts = [held, sold].flatMap { [$0?.paid, $0?.value] } + income
+        return Set(amounts.compactMap { $0?.unit }).count > 1
+    }
 
     public static func value(_ evaluation: InvestmentEvaluation?) -> Self? {
         guard let evaluation, let holding = evaluation.holding.value else { return nil }
@@ -33,6 +33,7 @@ public struct NativeHoldingResult: Equatable, Sendable {
             Self.known { try quantity?.scaled(by: share) }
         }
         value = evaluation.valuation?.value?.originalValue
+        priceDay = value == nil ? nil : evaluation.valuation?.value?.quote?.basis.financialDate
         held =
             holding.quantity.isPositive
             ? Part(paid: owned(holding.currentBasis), value: value, gain: Self.known(evaluation.gain)) : nil

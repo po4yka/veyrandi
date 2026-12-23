@@ -1,4 +1,4 @@
-import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import VeyrandiUI
@@ -89,7 +89,7 @@ struct NativeHoldingThreadsTests {
     func endedMoneyHasAHead() {
         let layout = layout(Self.whole)
         #expect(layout.lines(.held, width: Self.width).allSatisfy { !$0.ends })
-        #expect(layout.lines(.sold, width: Self.width).filter { $0.role != .lost }.allSatisfy(\.ends))
-        #expect(layout.lines(.income, width: Self.width).allSatisfy(\.ends))
+        #expect(layout.lines(.sold, width: Self.width).filter { $0.role != .lost }.allSatisfy { $0.ends })
+        #expect(layout.lines(.income, width: Self.width).allSatisfy { $0.ends })
     }
 }

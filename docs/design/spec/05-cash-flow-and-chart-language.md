@@ -412,8 +412,8 @@ records and indicate missing or stale valuation/rate inputs.
   straight to the right edge. A gain adds threads above them in the positive color. A
   loss breaks threads off below them in the negative color. The threads of sold units
   leave the bundle and end with a head, and the threads of income rise above it. An
-  unknown price or cost makes its side dashed; it is not a zero. The mark shows no
-  history and has no axis. The rows below it give each amount and are the list
+  unknown price or cost makes its side dashed; it is not a zero. Amounts in different
+  currencies have no mark. The mark shows no history and has no axis. The rows below it give each amount and are the list
   equivalent, and a tap on a row dims the other parts. With hidden amounts the mark
   shows neutral threads of one count.
 - Debt detail shows a repayment timeline. A planned step never changes the

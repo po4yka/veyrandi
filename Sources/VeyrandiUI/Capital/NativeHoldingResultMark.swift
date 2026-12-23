@@ -5,10 +5,9 @@
     import VeyrandiPresentation
 
     extension NativeHoldingThreads {
-        init(_ result: NativeHoldingResult, currency: Currency) {
+        init(_ result: NativeHoldingResult) {
             func plotted(_ quantity: ExactQuantity?) -> Double? {
-                guard let quantity, quantity.unit == .money(currency) else { return nil }
-                return quantity.quantizedMoney.map { NativeChartValue.plotted($0.money) }
+                quantity?.quantizedMoney.map { NativeChartValue.plotted($0.money) }
             }
             func flow(_ part: NativeHoldingResult.Part?) -> NativeHoldingFlow? {
                 part.map { .init(paid: plotted($0.paid), value: plotted($0.value)) }

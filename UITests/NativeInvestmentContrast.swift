@@ -34,7 +34,7 @@ extension NativeInvestmentTests {
             ("native.investment.positionDate", acceptedDate),
         ] {
             let row = app.shellElement(identifier)
-            showInvestmentFact(row, in: app)
+            showInvestmentFact(row, above: identifier.hasSuffix("currentValue"), in: app)
             let light = try await waitForShellCanvas(in: row, appearance: .light)
             XCTAssertTrue(light, "Measure the actual light canvas, not only the requested OS setting.")
             let image = try XCTUnwrap(row.screenshot().image.cgImage)
@@ -51,7 +51,7 @@ extension NativeInvestmentTests {
         try measureInvestmentFact(try XCTUnwrap(image.cropping(to: inside)), name: caption.label)
     }
 
-    private func showInvestmentFact(_ element: XCUIElement, in app: XCUIApplication) {
+    private func showInvestmentFact(_ element: XCUIElement, above: Bool = false, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
         let navigation = app.visibleNavigationBarBottom()
         let tabs = app.tabBars.firstMatch
@@ -63,7 +63,7 @@ extension NativeInvestmentTests {
         let viewport = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<16 {
             if element.exists && viewport.contains(element.frame) { break }
-            let moveDown = element.exists && element.frame.minY < viewport.minY
+            let moveDown = element.exists ? element.frame.minY < viewport.minY : above
             dragInvestmentForm(toward: element, viewport: viewport, absentStep: 120, down: moveDown, in: app)
         }
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
