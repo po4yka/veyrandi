@@ -27,46 +27,35 @@
         var ridge: Color { mid.mix(with: deep, by: 0.55) }
     }
 
-    enum NativeCountryScene: String, Sendable {
-        case georgia
-        case russia
-        case unitedStates
-        case germany
-        case neutral
+    struct NativeCountryScene: Sendable {
+        let layers: [NativeCountryDrawing]
+        let movingLayer: Int
+        let traveller: NativeCountryTravel
 
         static let size = CGSize(width: 220, height: 132)
 
-        init(country: String) {
-            self =
-                switch country {
-                case "GE": .georgia
-                case "RU": .russia
-                case "US": .unitedStates
-                case "DE": .germany
-                default: .neutral
-                }
-        }
+        static let neutral = NativeCountryScene(
+            layers: [NativeNeutralScene.hills, NativeNeutralScene.field, NativeNeutralScene.trees], movingLayer: 2,
+            traveller: NativeNeutralScene.birds)
 
-        var layers: [NativeCountryDrawing] {
-            switch self {
-            case .georgia: [NativeGeorgiaScene.mountain, NativeGeorgiaScene.fortress, NativeGeorgiaScene.houses]
-            case .russia: [NativeRussiaScene.fortress, NativeRussiaScene.bridge, NativeRussiaScene.quay]
-            case .unitedStates:
-                [NativeUnitedStatesScene.hills, NativeUnitedStatesScene.bridge, NativeUnitedStatesScene.shore]
-            case .germany: [NativeGermanyScene.tower, NativeGermanyScene.gate, NativeGermanyScene.viaduct]
-            case .neutral: [NativeNeutralScene.hills, NativeNeutralScene.field, NativeNeutralScene.trees]
-            }
-        }
-
-        var movingLayer: Int {
-            switch self {
-            case .georgia, .russia, .unitedStates: 1
-            case .germany, .neutral: 2
-            }
-        }
+        static let first: [String: NativeCountryScene] = [
+            "GE": NativeCountryScene(
+                layers: [NativeGeorgiaScene.mountain, NativeGeorgiaScene.fortress, NativeGeorgiaScene.houses],
+                movingLayer: 1, traveller: NativeGeorgiaScene.cable),
+            "RU": NativeCountryScene(
+                layers: [NativeRussiaScene.fortress, NativeRussiaScene.bridge, NativeRussiaScene.quay], movingLayer: 1,
+                traveller: NativeRussiaScene.boat),
+            "US": NativeCountryScene(
+                layers: [NativeUnitedStatesScene.hills, NativeUnitedStatesScene.bridge, NativeUnitedStatesScene.shore],
+                movingLayer: 1, traveller: NativeUnitedStatesScene.fog),
+            "DE": NativeCountryScene(
+                layers: [NativeGermanyScene.tower, NativeGermanyScene.gate, NativeGermanyScene.viaduct], movingLayer: 2,
+                traveller: NativeGermanyScene.train),
+        ]
     }
 
     typealias NativeCountryDrawing = @Sendable (inout GraphicsContext, NativeCountryInk) -> Void
+    typealias NativeCountryTravel = @Sendable (inout GraphicsContext, NativeCountryInk, Double) -> Void
 
     private struct NativeCountryLayer: View {
         let ink: NativeCountryInk
@@ -94,15 +83,7 @@
 
         var body: some View {
             let place = Motion.phase(Motion.settleTime(reaching: travel))
-            NativeCountryLayer(ink: ink) { [scene] context, ink in
-                switch scene {
-                case .georgia: NativeGeorgiaScene.cable(&context, ink, place)
-                case .russia: NativeRussiaScene.boat(&context, ink, place)
-                case .unitedStates: NativeUnitedStatesScene.fog(&context, ink, place)
-                case .germany: NativeGermanyScene.train(&context, ink, place)
-                case .neutral: NativeNeutralScene.birds(&context, ink, place)
-                }
-            }
+            NativeCountryLayer(ink: ink) { [scene] context, ink in scene.traveller(&context, ink, place) }
         }
     }
 
@@ -264,7 +245,7 @@
         }
     }
 
-    private enum NativeNeutralScene {
+    enum NativeNeutralScene {
         static let hills: NativeCountryDrawing = { context, ink in
             context.fill(
                 Path(ellipseIn: CGRect(x: 118, y: 30, width: 34, height: 34)),
