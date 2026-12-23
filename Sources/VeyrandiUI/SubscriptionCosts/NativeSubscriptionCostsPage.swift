@@ -88,14 +88,7 @@
             self.plan = plan
             self.today = today
             self.share = share
-            clusters = NativeChargeCluster.make(
-                plan.months.map { month in
-                    month.charges.map {
-                        .init(
-                            id: $0.id, subscriptionID: $0.subscriptionID, name: $0.name,
-                            amount: OverviewPresentation.geometry($0.amount))
-                    }
-                })
+            clusters = NativeChargeCluster.make(plan: plan)
             stream = try NativeSubscriptionStream.make(plan: plan)
         }
     }

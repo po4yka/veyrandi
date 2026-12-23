@@ -12,14 +12,16 @@
         var turnedOff = false
 
         private struct Loaded {
-            let data: NativeSubscriptionCostsData
+            let plan: NativeSubscriptionPlan
+            let today: FinancialDate
             let calendar: NativeSubscriptionCalendar?
         }
 
         private func makeFixture() throws -> Loaded {
-            let data = try NativeSubscriptionCostsData(plan: plan(), share: nil, today: Fixture.today())
+            let loaded = try plan()
             return Loaded(
-                data: data, calendar: try NativeSubscriptionCalendar.make(plan: data.plan.without(excluded(data.plan))))
+                plan: loaded, today: try Fixture.today(),
+                calendar: try NativeSubscriptionCalendar.make(plan: loaded.without(excluded(loaded))))
         }
 
         private func excluded(_ plan: NativeSubscriptionPlan) -> Set<EntityID<Subscription>> {
@@ -32,9 +34,9 @@
                     List {
                         Section {
                             NativeRenewalCalendar(
-                                calendar: calendar, clusters: fixture.data.clusters, selected: selected,
-                                focus: focused ? fixture.data.plan.rows.first : nil,
-                                excluded: excluded(fixture.data.plan), today: fixture.data.today
+                                calendar: calendar, clusters: NativeChargeCluster.make(plan: fixture.plan),
+                                selected: selected, focus: focused ? fixture.plan.rows.first : nil,
+                                excluded: excluded(fixture.plan), today: fixture.today
                             ) { key in
                                 selected = key == selected ? nil : key
                             }

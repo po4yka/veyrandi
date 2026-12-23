@@ -200,4 +200,17 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: state)
         }
     }
+
+    extension NativeChargeCluster {
+        static func make(plan: NativeSubscriptionPlan) -> [NativeChargeCluster] {
+            make(
+                plan.months.map { month in
+                    month.charges.map {
+                        .init(
+                            id: $0.id, subscriptionID: $0.subscriptionID, name: $0.name,
+                            amount: OverviewPresentation.geometry($0.amount))
+                    }
+                })
+        }
+    }
 #endif
