@@ -1,5 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
+public import VeyrandiCore
 
 public struct CloudCaptureExtractor: NativeCaptureExtractor {
     let service: any NativeAIService
@@ -162,7 +163,7 @@ public actor NativeAIRouter: NativeAnalysisModel, NativeCaptureCloudRouting {
 
     public func reviewsBeforeSending() async -> Bool { await read().reviewsBeforeSending }
 
-    public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+    public func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
         let value = await read()
         switch value.route {
         case .off: return .unavailable(.analysisOff)

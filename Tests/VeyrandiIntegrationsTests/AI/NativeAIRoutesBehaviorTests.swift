@@ -81,7 +81,7 @@ private actor RecordingService: NativeAIService {
 }
 
 private struct OnDeviceModel: NativeAnalysisModel {
-    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) async -> NativeAnalysisReadiness {
         .unavailable(.resourcesNotReady)
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {

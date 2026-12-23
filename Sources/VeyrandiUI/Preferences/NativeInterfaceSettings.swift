@@ -1,6 +1,7 @@
 #if os(iOS)
     public import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     public struct NativeInterfaceSettings: View {
         @Environment(\.nativeInterfaceSession) private var session
@@ -42,15 +43,16 @@
         private func languagePicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
             Picker(
                 selection: Binding(
-                    get: { session.value?.language ?? value.language },
+                    get: { value.language },
                     set: { language in
                         Task { await session.apply(language: language, regionCode: session.value?.regionCode) }
                     }
                 )
             ) {
-                Text.shell("System setting").tag(NativeInterfaceLanguage.system)
-                Text(verbatim: "English").tag(NativeInterfaceLanguage.english)
-                Text(verbatim: "Русский").tag(NativeInterfaceLanguage.russian)
+                Text.shell("System setting").tag(AppLanguage?.none)
+                ForEach(AppLanguage.available(in: Bundle.veyrandiUI.localizations), id: \.self) { language in
+                    Text(verbatim: language.nativeName).tag(Optional(language))
+                }
             } label: {
                 Text.shell("Interface language")
             }
@@ -142,12 +144,8 @@
             }
         }
 
-        private func languageName(_ value: NativeInterfaceLanguage) -> Text {
-            switch value {
-            case .system: Text.shell("System setting")
-            case .english: Text(verbatim: "English")
-            case .russian: Text(verbatim: "Русский")
-            }
+        private func languageName(_ value: AppLanguage?) -> Text {
+            value.map { Text(verbatim: $0.nativeName) } ?? Text.shell("System setting")
         }
     }
 #endif
