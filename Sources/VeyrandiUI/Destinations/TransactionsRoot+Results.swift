@@ -94,7 +94,7 @@
 
         @ViewBuilder fileprivate var noResults: some View {
             if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
-                let name = monthDate.formatted(.dateTime.year().month(.abbreviated))
+                let name = monthDate.formatted(.dateTime.shown(in: locale).year().month(.abbreviated))
                 ContentUnavailableView {
                     Text.shell("No records in \(name)")
                 }

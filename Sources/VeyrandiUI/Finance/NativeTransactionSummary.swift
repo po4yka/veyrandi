@@ -305,7 +305,7 @@
 
         func label(_ date: FinancialDate, today: FinancialDate?) -> String {
             guard let shown = NativeFinancialDay.display(date) else { return Localizer(locale: locale)("Unavailable") }
-            var style = Date.FormatStyle().locale(locale).weekday(.abbreviated).day().month(.abbreviated)
+            var style = Date.FormatStyle().shown(in: locale).weekday(.abbreviated).day().month(.abbreviated)
             if let today, today.year != date.year { style = style.year() }
             let text = shown.formatted(style)
             let localizer = Localizer(locale: locale)

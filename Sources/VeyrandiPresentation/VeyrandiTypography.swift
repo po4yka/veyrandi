@@ -112,8 +112,10 @@ public enum VeyrandiTypography {
         )
     }
 
-    public static func tracking(_ style: Style, scale: CGFloat) -> CGFloat {
-        guard let display = style.display, availableFaces.contains(display.name) else { return 0 }
+    public static func tracking(_ style: Style, scale: CGFloat, locale: Locale) -> CGFloat {
+        guard let display = style.display, availableFaces.contains(display.name),
+            let script = locale.language.script, [.latin, .cyrillic].contains(script)
+        else { return 0 }
         return display.tracking * display.size * scale
     }
 
