@@ -88,15 +88,9 @@
 
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
-                Text(verbatim: text.name(row.name)).font(Font.allo(.body, weight: .medium))
-                if !row.isOnce {
-                    Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
-                }
-                let amount = row.current.amount
-                let shown = text.money(
-                    amount, on: today, estimated: row.current.isEstimate, income: row.isIncome)
-                cell("Amount", shown)
-                if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
+                NativeRepeatingPaymentLead(row: row, text: text, today: today, held: isEditing || level != nil)
+            }
+            Section {
                 if let next = row.next { cell(row.isIncome ? "Next income" : "Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
                     let account = NativeAccountUnitLabel.textIfInBook(

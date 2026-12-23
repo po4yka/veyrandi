@@ -1784,6 +1784,22 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 - **WHEN** amounts are hidden
 - **THEN** the list keeps the dates, replaces the names with numbered labels, and omits the amounts, the totals, and the categories
 
+### Requirement: Links of the Planning page
+
+Each link row of the Planning page SHALL show a symbol and the state of its page
+when a state exists: the number of current plans for Plans, the kinds of kept
+records for Life tools, and the number of subscriptions to review.
+
+#### Scenario: Life tools with two kinds of records
+
+- **WHEN** the book has a habit and a job that are not archived, and no other life record
+- **THEN** the Life tools row names Jobs and Habits
+
+#### Scenario: No records
+
+- **WHEN** the book has no plan and no life record
+- **THEN** the Plans and Life tools rows show the symbol and the name only
+
 ### Requirement: Planning agenda detail
 
 The Upcoming heading in Planning SHALL open the current book's 14-day agenda on the Planning stack. The week SHALL use the calendar preference. The first item in date order SHALL supply the lead. Each row SHALL open its payment occurrence or subscription. Expand on the root SHALL still open the month.

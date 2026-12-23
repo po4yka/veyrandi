@@ -32,7 +32,8 @@
                             kind: .subscription(color: hidden ? nil : categoryColor(owner)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
                     if let today = ledger.financialDay(referenceDate) {
-                        NativeSubscriptionPageSections(plan: owner, today: today)
+                        NativeSubscriptionPageSections(
+                            plan: owner, today: today, held: editor != nil || lifecycle != nil)
                     }
                     allDetails(owner)
                     if let day = ledger.financialDay(referenceDate) {

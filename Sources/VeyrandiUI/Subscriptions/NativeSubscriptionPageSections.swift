@@ -5,20 +5,6 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
-    struct SubscriptionOwnerLabel: View {
-        let owner: SubscriptionPlan
-        let numbers: NativePlanNumbers
-        @Environment(\.locale) private var locale
-        @Environment(\.amountsHidden) private var hidden
-        var body: some View {
-            if hidden {
-                Text(verbatim: numbers.subscription(owner.subscription.id, locale: locale))
-            } else {
-                Text(verbatim: owner.subscription.name)
-            }
-        }
-    }
-
     enum NativeSubscriptionStateText {
         static func word(_ state: NativeSubscriptionState, locale: Locale) -> String {
             let localizer = Localizer(locale: locale)
@@ -76,23 +62,38 @@
     struct NativeSubscriptionPageSections: View {
         let plan: SubscriptionPlan
         let today: FinancialDate
+        let held: Bool
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
         @State private var paying: NativeSubscriptionPaidRoute?
 
         var body: some View {
             Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    if let charge = plan.terms(on: today)?.charge
-                        ?? plan.terms.last(where: { $0.metadata.state.hasFinancialEffect })?.charge
-                    {
-                        hero(charge)
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let charge = plan.terms(on: today)?.charge
+                            ?? plan.terms.last(where: { $0.metadata.state.hasFinancialEffect })?.charge
+                        {
+                            hero(charge)
+                        }
+                        if let schedule = plan.recurrence(on: today) ?? plan.recurrences.last {
+                            Text(
+                                verbatim: NativeRepeatingPaymentText(locale: locale, hidden: hidden)
+                                    .schedule(schedule.terms.settings.schedule)
+                            )
+                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                        }
+                        NativeSubscriptionStateChip(state: NativeSubscriptionStatus.state(plan, on: today))
                     }
-                    NativeSubscriptionStateChip(state: NativeSubscriptionStatus.state(plan, on: today))
+                    .accessibilityElement(children: .combine)
+                    if let course, !(course.past + course.planned).isEmpty {
+                        NativeChargeCourseView(course: course, income: false, held: held || paying != nil)
+                    }
                 }
-                .accessibilityElement(children: .combine)
+                .padding(.vertical, 4)
                 .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
             }
             due
@@ -129,6 +130,13 @@
             }
         }
 
+        private var course: NativeChargeCourse? {
+            NativeChargeCourse.value(
+                plan,
+                unpaid: ledger.book.flatMap { NativeSubscriptionPayment.due(plan, book: $0, on: today)?.day },
+                on: today)
+        }
+
         @ViewBuilder private var due: some View {
             if let book = ledger.book, let due = NativeSubscriptionPayment.due(plan, book: book, on: today),
                 let currency = due.amount?.currency ?? plan.terms(on: due.day)?.currency
@@ -159,15 +167,17 @@
         @ViewBuilder private func hero(_ charge: EstimateRange) -> some View {
             if let low = charge.low, let high = charge.high, low != high {
                 HStack(spacing: 4) {
-                    NativePlanAmount(value: low)
+                    NativePlanAmount(value: low, meaning: .cost, today: today)
                     Text(verbatim: "–")
-                    NativePlanAmount(value: high)
+                    NativePlanAmount(value: high, meaning: .cost, today: today)
                 }
-                .font(Font.allo(.body, weight: .medium))
+                .font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title2))
                 .accessibilityIdentifier("native.subscription.hero")
             } else if let target = charge.target {
-                NativePlanAmount(value: target).font(Font.allo(.body, weight: .medium))
-                    .accessibilityIdentifier("native.subscription.hero")
+                LumenMoneyText(
+                    money: target, size: .hero, time: figures.text(target, on: today, as: .cost, estimated: false)
+                )
+                .accessibilityIdentifier("native.subscription.hero")
             } else {
                 Text.shell("Charge amount is unknown").font(Font.allo(.body, weight: .medium))
             }
@@ -255,14 +265,11 @@
                                 root: root, spaceID: ledger.spaceID.rawValue,
                                 ownerID: plan.subscription.id.rawValue)
                         ) {
-                            VStack(alignment: .leading) {
-                                SubscriptionOwnerLabel(owner: plan, numbers: numbers)
-                                Text(
-                                    verbatim: NativeSubscriptionStateText.word(
-                                        NativeSubscriptionStatus.state(plan, on: today), locale: locale)
-                                )
-                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            }
+                            NativeSubscriptionRow(
+                                plan: plan,
+                                name: hidden
+                                    ? numbers.subscription(plan.subscription.id, locale: locale)
+                                    : plan.subscription.name, today: today)
                         }
                         .accessibilityIdentifier(
                             "native.subscriptions.row.\(plan.subscription.id.rawValue.uuidString)")

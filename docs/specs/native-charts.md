@@ -2,6 +2,11 @@
 paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
+  - Sources/VeyrandiApplication/Subscriptions/NativeChargeCourse.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargeCourseView.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargePins.swift
+  - Sources/VeyrandiUI/PlanningFields/NativePlanRow.swift
+  - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
   - Sources/VeyrandiUI/Destinations/NativeCapitalSnapshotsPage.swift
@@ -335,6 +340,61 @@ The subscription detail SHALL show the price of the subscription over time as a 
 
 - **WHEN** a subscription charges EUR 12.99 until 21 November and EUR 15.99 from 22 November, and today is 24 September
 - **THEN** the line steps up on 22 November after the today rule, the second step is dashed, and both steps are labeled with their amounts
+
+### Requirement: Charge course
+
+The subscription page and the sheet of a repeating payment SHALL show the price
+as the lead, then the charge course: at most 5 charges before today and at most
+6 after today, each as a pin at its true date. The height of a pin SHALL follow
+the amount. A charge before today SHALL be solid, a charge that is not paid
+SHALL be an outline, a skipped charge SHALL be a low mark, and a planned charge
+SHALL have the stripes of planned data. The tint SHALL mark today only. A tap on
+a pin SHALL show its date and its amount below the course, with the estimate mark
+and the sign of an income. A charge with an unknown price SHALL have a dashed
+outline and the text Price not set. With hidden amounts, or with more than one
+currency, the pins of all charges that are not skipped SHALL have the same height.
+
+After a saved change, a pause, or a resume, the pins SHALL move one time from the
+old course to the new course when the form is closed. With Reduce Motion, the new
+course SHALL show at once.
+
+#### Scenario: A price that rises
+
+- **WHEN** a monthly subscription of 10 EUR costs 12 EUR from 1 December
+- **THEN** the pins before December are lower than the pins from December
+- **AND** a tap on the December pin shows its date and 12 EUR
+
+#### Scenario: Pause a repeating payment
+
+- **WHEN** the person pauses a monthly payment for November and December and closes the form
+- **THEN** the first planned pin moves to 1 January
+- **AND** the pins do not move while the form is open
+
+#### Scenario: Read the course with VoiceOver
+
+- **WHEN** VoiceOver is on the course and the person swipes up
+- **THEN** VoiceOver reads the date and the amount of the next charge
+
+### Requirement: Rows of subscriptions and repeating payments
+
+A row of a subscription or of a repeating payment SHALL show the category icon,
+the name, the date of the next charge, the amount, and the repeat. A ring around
+the icon SHALL show the part of the current cycle that has passed from the last
+charge to the next charge; a skipped charge does not count. The ring SHALL be a
+thread mark: a solid line for the passed part, a dashed line for the rest, and a
+head in the tint at today. A paused, ending, ended, or archived plan SHALL have a
+dashed ring with no head, and its state in words. An active plan SHALL NOT show the word
+Active in its row.
+
+#### Scenario: Read the subscription list
+
+- **WHEN** a monthly subscription has its last charge on 24 October and today is 4 November
+- **THEN** its row shows the amount, 24 November, and a ring that is 11 of 31 days full
+
+#### Scenario: Paused subscription
+
+- **WHEN** a subscription is paused
+- **THEN** its row shows Paused, a dashed ring, and no next date
 
 ### Requirement: Subscription cost views
 

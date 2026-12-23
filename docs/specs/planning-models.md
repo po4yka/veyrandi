@@ -1582,7 +1582,7 @@ A subscription page SHALL show the latest charge on or before today as not paid 
 - **THEN** the records to link show only the 7.00 record after the start
 
 ### Requirement: Native subscription review and save
-The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate.
+The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate. The Details group of the page SHALL show the type, the category, the payment account, and the website only when the subscription has them.
 
 #### Scenario: Review a new subscription and save it
 - **WHEN** a person enters a new subscription, opens the review step, opens All details, returns, and saves
