@@ -115,15 +115,21 @@ An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers wit
 
 ## Rendered glass
 
-Source of this section: the round of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
+Source of this section: the two rounds of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
 
 - Cause: Icon Composer draws no refraction from the document (`refractivity-*` and `blur-material` have no visible effect). A lens drawn by hand from gradients looks like a draft. The reference icons use rendered glass.
 - Method: a small deterministic ray tracer in Swift computes the glass (Snell refraction through a rounded bevel, a refractive index that changes with the wavelength, a small frost, a directional rim light from the top left). It writes 1024 px pictures. This is not an image model, so the ban on generated pixels does not apply.
-- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of four marks with no seam.
+- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of 13 marks in two rounds with no seam.
 - Draw a thread as one line from edge to edge, and put the glass over it. Two drawings that meet at the rim read as disconnected (4 of 4 readers of the first V and S; 1 of 3 still says so for the joined V).
 - Let the bright shape touch the bevel. The bend and the colour fringe show only there. A shape that stays in the flat centre shows no glass.
 - Close the gaps between glass bars. A gap shows the raw shape behind the glass as a stray sliver.
+- Make the bevel wide. A bevel of almost half the width of the glass, with a matching thickness, lets the bright shape melt inside the glass. A narrow bevel with a flat centre looks like a sticker. (finding, second round)
+- Let the bevel follow the local width of a tapered body. A constant bevel leaves a crease along the centre line and a tear in the shape behind it.
+- Keep the frost below 0.004 where two glass bodies overlap. A frost of 0.012 leaves visible grain at 40 samples for each pixel.
+- Give the glass body a colour of its own when it carries the meaning. Clear columns disappear at 29 px, and blue columns stay.
+- For Clear and Tinted, raise the middle tones of the lightness before it becomes the alpha (`-level 10%,96%,1.55`). It makes glass bodies easier to see in Tinted dark.
 - Contrast at 29 px (standard deviation of Lab lightness, Default then Dark): money sign 22.4 and 31.2, V 19.4 and 29.8, bars 25.7 and 36.1, leaf 20.0 and 27.9. The Glass coin has 10.6 and 15.5, the references 24.0 (median).
+- Contrast of the second round, same measure: V with two glass arms 16.5 and 23.6, V with a solid arm 23.2 and 33.3, V of threads 19.3 and 30.2, coin with rising columns 22.4 and 34.0, coin with two bars 27.1 and 40.0, coin with three bars 26.6 and 39.4, leaf 15.5 and 26.4.
 - Limits: the Tinted dark appearance stays dim, as in the current icons. No device check exists. The PNG layers get no live lighting from the system.
 
 ## Thread weight, count and pitch

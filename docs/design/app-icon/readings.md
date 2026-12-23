@@ -132,6 +132,12 @@ This file lists what readers, judges and the owner saw in each form, which conce
 | Solid coin behind three rendered glass bars | Moon phases, eclipse, blinds; focus or sleep app at 25 percent; no money reading | 2 readers, finish 4 and 3.5 | rendered glass, 2026-12-23 |
 | Five overlapping glass leaves (the Spindle redrawn) | Feather, wing, hand fan; notes app at 30 percent | 2 readers, finish 3.5 and 4 | rendered glass, 2026-12-23 |
 | Controls of the same round | Glass coin (Dark): dollar coin, poker chip, finance at 85 percent, finish 2.5. Spindle (Default): muscle, comet, fitness app, finish 3. Reference Layerwise: copy window, letter L, finish 3.5 | 1 reader each | rendered glass, 2026-12-23 |
+| Second round: solid arm and glass arm as a V | V, checkmark, two pills; VPN or utility app at 25 percent; two arms of different material | 3 readers in three steps of the drawing, finish 3, 3.5 and 3.5 | rendered glass, 2026-12-23 |
+| Second round: two glass arms as a V, light at the base | V, checkmark, capsules; VPN app at 20 percent; a lone initial | 1 reader, finish 3.5 | rendered glass, 2026-12-23 |
+| Second round: straight threads that only the glass coin bends into a V | V, beams through a lens; VPN app at 35 percent | 1 reader, finish 3.5 | rendered glass, 2026-12-23 |
+| Second round: coin with a raised rim behind glass columns of rising height | Bar chart over a coin; finance app at 75 percent (clear columns) and 70 percent (blue columns); also signal bars, a hand, Google Analytics | 2 readers, finish 3.5 and 3.5 | rendered glass, 2026-12-23 |
+| Second round: coin behind glass bars of one height | Coin into slots, plates; camera app at 30 percent. A fluted sheet from edge to edge reads as a rendering fault | 2 readers, finish 3.5 (bars) and 3 (sheet) | rendered glass, 2026-12-23 |
+| Second round: closed leaf of four or five glass blades | Seed, shell, wing, feather; notes app at 25 to 30 percent (2 of 3), AI assistant at 30 percent (1 of 3). Rounded closed ends 4, dissolved ends 3.5 and 3.5 | 3 readers | rendered glass, 2026-12-23 |
 
 ### Objects (stock objects and Norse objects)
 
