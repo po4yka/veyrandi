@@ -14,6 +14,10 @@ paths:
   - Sources/VeyrandiUI/OverviewTiles/NativeCapitalBalanceBar.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift
+  - Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift
+  - Sources/VeyrandiUI/Purchases/NativePatternThreads.swift
+  - Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift
+  - Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
   - Sources/VeyrandiPresentation/Charts/NativeChartStyle.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartValue.swift
@@ -414,6 +418,50 @@ The work-time insight SHALL show the hours over the paid hours of the pay period
 
 - **WHEN** the insight has no net pay
 - **THEN** the track is empty and the hours figure says that it is unavailable
+
+### Requirement: Answer threads of the purchase patterns
+
+The purchase patterns SHALL show each group as one thread with one loop for each
+answered purchase. A thread SHALL have at least five places, and a place with no
+answer SHALL be a dotted loop. The loops SHALL have equal steps over the full
+width of the thread. The loops of the answers "Not worth it" SHALL come first and
+SHALL be filled, so from five answers the length of the filled part is the rate.
+A group with fewer than five answers SHALL show its count of five and no percent.
+With no answers, the page SHALL show one thread with five dotted loops.
+
+The person SHALL select the groups: category, payee, weekday, time of day, or days
+after income. The page SHALL open on the groups that contain the highest rate, or
+on categories when no group has a rate above zero. Categories and payees SHALL be
+in the order of their rate, then of their answers; the other groups keep their
+natural order. A new answer SHALL NOT change the order of categories or payees
+until the person selects groups again or opens the page again. The purchases that
+wait for an answer SHALL be on the same page below the threads. While no group has a
+rate, the page SHALL also show the categories whose purchases get a question.
+
+#### Scenario: No answers
+
+- **WHEN** the person opens the page and no purchase has an answer
+- **THEN** it shows one thread with five dotted loops, "Answers: 0 of 5", the purchases to review, and the category switches
+
+#### Scenario: Four and five answers
+
+- **WHEN** a group with four answers gets its fifth answer
+- **THEN** the last dotted loop becomes a drawn loop, and the percent replaces the count
+
+#### Scenario: A new answer keeps the order
+
+- **WHEN** an answer gives the second category a higher rate than the first one
+- **THEN** both categories keep their places, and the next selection of categories puts the higher rate first
+
+#### Scenario: Other groups
+
+- **WHEN** the person selects weekdays while categories show
+- **THEN** each thread stays at its place and changes to the loops of its new group on the settle curve, and with Reduce Motion it changes immediately
+
+#### Scenario: Answer in the review sheet
+
+- **WHEN** the person saves an answer in the review sheet
+- **THEN** the thread keeps its loops while the sheet is open and draws the new loop one time after the sheet closes
 
 ### Requirement: Chart accessibility and lists
 

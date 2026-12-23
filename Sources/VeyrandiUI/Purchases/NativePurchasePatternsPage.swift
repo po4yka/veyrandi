@@ -13,17 +13,30 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeLifeSession) private var life
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Figures private var figures
         @State private var threshold = ""
         @State private var pay = ""
         @State private var invalid: String?
         @State private var loaded = false
+        @State private var review: NativeReviewablePurchase?
+        @State private var held: [NativePatternGroup]?
 
         var body: some View {
-            LumenList {
+            let groups = held ?? groups
+            return LumenList {
                 if !hidden {
-                    leadSection
-                    groupsSection
+                    NativePatternThreads(groups: groups)
+                    if session.failed {
+                        Text.shell("Could not save. Your last change was not kept. Try again.")
+                            .accessibilityIdentifier("native.purchases.patterns.failed")
+                    }
+                    NativePurchaseReviewSection(session: session) { sheet in
+                        guard case .review(let purchase) = sheet else { return }
+                        held = groups
+                        review = purchase
+                    }
+                    if !report || groups.allSatisfy({ $0.percent == nil }) { categoriesSection }
                 }
                 if report && hidden { Text.shell("Amounts are hidden") }
                 if !report {
@@ -31,6 +44,11 @@
                     settingsSection
                     tiersSection
                 }
+            }
+            .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: groups)
+            .nativeChangeHaptic(.success, on: session.book.reviews.count { $0.answer != nil })
+            .sheet(item: $review) { purchase in
+                NativePurchaseReviewSheet(session: session, purchase: purchase).onDisappear { held = nil }
             }
             .navigationTitle(Text.shell(report ? "Purchase patterns" : "Spending patterns"))
             .toolbarTitleDisplayMode(.inline)
@@ -40,48 +58,6 @@
                 let settings = session.book.settings
                 threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
                 pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
-            }
-        }
-
-        @ViewBuilder private var leadSection: some View {
-            if let lead = leading {
-                Section {
-                    NavigationLink {
-                        NativeOverviewSourceRecords(eventIDs: Set(lead.records), title: "Answered purchases")
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            label(lead.key).font(Font.allo(.body, weight: .medium))
-                            Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
-                                .foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
-                    .accessibilityIdentifier("native.purchases.patterns.insight")
-                }
-            }
-        }
-
-        @ViewBuilder private var groupsSection: some View {
-            Section {
-                if groups.isEmpty { Text.shell("Answer a few Worth it? questions to see patterns.") }
-                ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                    NavigationLink {
-                        NativeOverviewSourceRecords(eventIDs: Set(group.records), title: "Answered purchases")
-                    } label: {
-                        LabeledContent {
-                            figure(group).foregroundStyle(Lumen.secondaryInk)
-                        } label: {
-                            label(group.key)
-                        }
-                    }
-                    .accessibilityIdentifier("native.purchases.patterns.group.\(index)")
-                }
-            } header: {
-                Text.shell("Not worth it, by group").foregroundStyle(Lumen.secondaryInk)
-            } footer: {
-                if !groups.isEmpty {
-                    Text.shell("A rate shows from 5 answers. A deleted record leaves every group.")
-                        .foregroundStyle(Lumen.secondaryInk)
-                }
             }
         }
 
@@ -105,47 +81,6 @@
         private var groups: [NativePatternGroup] {
             guard let book = ledger.book else { return [] }
             return NativePurchasePatterns.groups(ledger: book, book: session.book)
-        }
-
-        private var leading: NativePatternGroup? {
-            groups.filter { ($0.percent ?? 0) > 0 }.max { ($0.percent ?? 0) < ($1.percent ?? 0) }
-        }
-
-        private func figure(_ group: NativePatternGroup) -> Text {
-            if let percent = group.percent {
-                return Text.shell("Not worth it: \(group.notWorthIt) of \(group.answered) (\(percent)%)")
-            }
-            return Text.shell("Answers: \(group.answered) of 5")
-        }
-
-        private func label(_ key: NativePatternKey) -> Text {
-            switch key {
-            case .category(let name?): Text(verbatim: name)
-            case .category(nil): Text.shell("No category")
-            case .payee(let name?): Text(verbatim: name)
-            case .payee(nil): Text.shell("No payee")
-            case .weekday(let index):
-                Text(verbatim: weekdaySymbols[(index + 1) % 7])
-            case .timeBand(let band):
-                Text(verbatim: ["06:00–12:00", "12:00–18:00", "18:00–22:00", "22:00–06:00"][band])
-            default: incomeLabel(key)
-            }
-        }
-
-        private var weekdaySymbols: [String] {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.locale = locale
-            return calendar.standaloneWeekdaySymbols
-        }
-
-        private func incomeLabel(_ key: NativePatternKey) -> Text {
-            switch key {
-            case .noTime: Text.shell("No time")
-            case .afterIncome(0): Text.shell("0–2 days after income")
-            case .afterIncome(1): Text.shell("3–7 days after income")
-            case .afterIncome: Text.shell("8 or more days after income")
-            default: Text.shell("No income before")
-            }
         }
     }
 
@@ -187,9 +122,9 @@
             }
         }
 
-        @ViewBuilder private var settingsSection: some View {
+        @ViewBuilder private var categoriesSection: some View {
             let categories = NativePurchaseCatalog.categories(ledger.book)
-            if !hidden, !categories.isEmpty {
+            if !categories.isEmpty {
                 Section {
                     ForEach(categories, id: \.id) { category in
                         Toggle(isOn: reviewed(category.id)) { Text(verbatim: category.name) }
@@ -198,6 +133,9 @@
                     Text.shell("Review purchases of \(reviewMinimum) or more in").foregroundStyle(Lumen.secondaryInk)
                 }
             }
+        }
+
+        private var settingsSection: some View {
             Section {
                 if !hidden, let jobs = life?.book?.jobs.filter({ !$0.archived }), !jobs.isEmpty {
                     Picker(selection: payJob) {

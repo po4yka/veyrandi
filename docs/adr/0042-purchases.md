@@ -214,6 +214,9 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Purchase patterns
 
 - Patterns state facts about the Worth it answers. They state no causes, scores, or advice. A rate needs five answers. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
+- The order of categories and payees stays until the next selection. If the rows moved on each answer, the person would lose the thread that gets the new loop. (`Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift`)
+- The page holds its groups while the review sheet is open, so that the new loop is drawn after the sheet closes. (`Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift`)
+- All loops have the same step, and the filled loops come first. Thus the length of the filled part is the rate, and threads with different counts are comparable. (`Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift`)
 
 ### VeyrandiUI: Purchase reminders
 
