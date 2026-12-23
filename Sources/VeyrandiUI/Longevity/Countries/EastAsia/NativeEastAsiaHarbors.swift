@@ -3,184 +3,178 @@
 
     enum NativeMacaoScene {
         static let hill: NativeCountryDrawing = { context, ink in
+
             context.eastAsiaFill(
-                ink.leaf.mix(with: ink.deep, by: 0.35),
-                .eastAsiaLand([(40, 132), (66, 116), (92, 98), (116, 88), (160, 84), (196, 80), (220, 84)]))
-            for (center, base, height) in [(104.0, 98.0, 24.0), (118.0, 94.0, 30.0), (203.0, 92.0, 34.0)] {
-                context.tree(center, base: base, height: height, ink)
+                ink.eastAsiaGrove,
+                .eastAsiaLand([(40, 132), (66, 114), (92, 98), (116, 86), (136, 75), (160, 73.4), (190, 74), (220, 78)])
+            )
+            for (center, base, height) in [(100.0, 104.0, 30.0), (116.0, 98.0, 38.0), (206.0, 98.0, 44.0)] {
+                context.eastAsiaCrown(center, base: base, height: height, ink)
             }
         }
 
         static let facade: NativeCountryDrawing = { context, ink in
+            let tiers: [(CGRect, [Double])] = [
+                (CGRect(x: 126, y: 74, width: 68, height: 20), [6.4, 10.4, 15, 24, 31.6]),
+                (CGRect(x: 126, y: 57, width: 68, height: 17), [6.4, 10.4, 15, 24, 31.6]),
+                (CGRect(x: 137, y: 43, width: 46, height: 14), [5.4, 11.6, 20.4]),
+                (CGRect(x: 146.4, y: 32, width: 27.2, height: 11), [4.8, 11.2]),
+            ]
             var front = Path()
-            for tier: Path in [
-                .box(129, 68, 62, 18), .box(129, 50, 62, 18), .box(141, 36, 38, 14), .box(149, 25, 22, 11),
-            ] {
-                front.addPath(tier)
-            }
+            for tier in tiers { front.addPath(Path(tier.0)) }
             for opening: Path in [
-                .eastAsiaArch(155.4, 71, 9.2, 15), .eastAsiaArch(138.4, 73, 6.4, 13), .eastAsiaArch(175.2, 73, 6.4, 13),
-                .eastAsiaArch(157, 54, 6, 11), .eastAsiaArch(139, 54, 5.4, 11), .eastAsiaArch(175.6, 54, 5.4, 11),
+                .eastAsiaArch(155.6, 77.4, 8.8, 16.6), .eastAsiaArch(176.2, 79.6, 6.6, 14.4),
+                .eastAsiaArch(137.2, 79.6, 6.6, 14.4), .eastAsiaArch(156.4, 60, 7.2, 12.6),
+                .eastAsiaArch(176.6, 61, 5.8, 11), .eastAsiaArch(137.6, 61, 5.8, 11),
             ] { front.addPath(opening) }
             context.fill(front, with: .color(ink.pale), style: FillStyle(eoFill: true))
-            context.eastAsiaFill(
-                ink.pale, .polygon([(147, 25), (160, 14), (173, 25)]), .box(159.3, 6, 1.4, 9),
-                .box(156.8, 8.2, 6.4, 1.4), .polygon([(129, 50), (133, 47), (137, 41), (141, 38), (141, 50)]),
-                .polygon([(191, 50), (187, 47), (183, 41), (179, 38), (179, 50)]))
-            for center in [131.0, 189.0] {
-                context.eastAsiaFill(ink.stone, .polygon([(center - 1.8, 50), (center, 37), (center + 1.8, 50)]))
-            }
-            let columns: [([Double], Double, Double)] = [
-                ([7, 13.4, 23.6, 29], 68, 18), ([5.6, 13.4, 23.6, 29], 50, 18), ([6, 11, 16.6], 36, 14),
-                ([4.6, 9], 25, 11),
-            ]
-            for (offsets, top, height) in columns {
+            for side in [-1.0, 1.0] { scrolls(&context, ink, side) }
+            niches(&context, ink)
+            for (frame, offsets) in tiers {
+                let top = Double(frame.minY), height = Double(frame.height), half = Double(frame.width) / 2
                 for offset in offsets {
-                    context.eastAsiaFill(
-                        ink.stone, .box(159.2 - offset, top, 1.6, height), .box(159.2 + offset, top, 1.6, height))
+                    for side in [-1.0, 1.0] {
+                        let place = 160 + side * offset
+                        context.eastAsiaFill(ink.stone, .box(place - 0.9, top, 1.8, height))
+                        context.eastAsiaFill(
+                            ink.eastAsiaDusk, .box(place - 1.4, top + 1.4, 2.8, 1),
+                            .box(place - 1.4, top + height - 1.4, 2.8, 1.4))
+                    }
                 }
+                context.eastAsiaFill(ink.haze, .box(158.4 - half, top - 1.6, half * 2 + 3.2, 2))
+                context.eastAsiaFill(ink.eastAsiaDusk, .box(159.2 - half, top + 0.4, half * 2 + 1.6, 0.8))
             }
-            for (half, top) in [(33.0, 66.8), (33, 49), (21, 34.8), (13, 24)] {
-                context.eastAsiaFill(ink.stone, .box(160 - half, top, half * 2, 1.9))
-            }
-            context.eastAsiaFill(ink.mid, .eastAsiaArch(157.4, 39.4, 5.2, 9), .eastAsiaArch(157.8, 27.4, 4.4, 7))
-            context.disc(CGPoint(x: 160, y: 20.4), 1.6, ink.accent)
+            pediment(&context, ink)
         }
 
-        static let harbor: NativeCountryDrawing = { context, ink in
-            context.eastAsiaFill(ink.haze, .polygon([(126, 86), (194, 86), (206, 118), (114, 118)]))
-            for step in 0..<9 {
-                let share = Double(step) / 9, half = 34 + 12 * share
-                context.eastAsiaFill(ink.stone, .box(160 - half, 87.6 + 30 * share, half * 2, 1.3))
+        private static func niches(_ context: inout GraphicsContext, _ ink: NativeCountryInk) {
+            for side in [-1.0, 1.0] {
+                for (top, height) in [(80.0, 9.0), (61.0, 8.0)] {
+                    context.eastAsiaFill(
+                        ink.mid, .eastAsiaArch(160 + side * 12.7 - 1.4, top, 2.8, height),
+                        .eastAsiaArch(160 + side * 27.8 - 1.8, top, 3.6, height))
+                }
+                context.disc(CGPoint(x: 160 + side * 8.5, y: 50), 1.6, ink.eastAsiaDusk)
+                context.eastAsiaFill(
+                    ink.eastAsiaDusk,
+                    .polygon([
+                        (160 + side * 16, 46.6), (160 + side * 18, 50), (160 + side * 16, 53.4), (160 + side * 14, 50),
+                    ]))
+                context.eastAsiaFill(ink.eastAsiaDusk, .box(160 + side * 8 - 1.4, 35.6, 2.8, 4.6))
             }
-            for (left, top, width) in [(62.0, 103.0, 26.0), (88.0, 97.0, 28.0), (204.0, 94.0, 26.0)] {
-                house(&context, ink, CGRect(x: left, y: top, width: width, height: 118 - top))
-            }
-            context.eastAsiaFill(ink.ridge, .polygon([(44, 122), (50, 116), (220, 116), (220, 122)]))
-            context.eastAsiaFill(ink.stone, .box(50, 115.4, 170, 1.4))
-            context.water(top: 119, from: 24, ink)
-            context.ground(ink)
+            context.eastAsiaFill(ink.ridge, .eastAsiaArch(157, 45.4, 6, 10.4), .eastAsiaArch(157.6, 34.4, 4.8, 7.6))
         }
 
-        static func sampan(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let left = 34 + 122 * travel, sway = 3 * sin(travel * 26)
-            context.eastAsiaLine(ink.deep, [(left + 4, 112), (left - 5 - sway, 127)], width: 1.2)
-            context.eastAsiaFill(ink.deep, .eastAsiaArch(left + 12, 110, 17, 12))
-            context.eastAsiaFill(ink.accent, .eastAsiaOval(left + 19, 113, 21, 9), .box(left + 8.5, 113, 21, 6))
+        private static func scrolls(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ side: Double) {
             context.eastAsiaFill(
-                ink.accent.mix(with: ink.deep, by: 0.3), .box(left + 12.5, 109.4, 1.2, 9),
-                .box(left + 18.4, 108.6, 1.2, 10),
-                .box(left + 24.4, 109.4, 1.2, 9))
-            context.eastAsiaFill(
-                ink.roof,
+                side < 0 ? ink.pale : ink.stone,
                 .polygon([
-                    (left, 115), (left + 6, 118.4), (left + 32, 118.4), (left + 40, 113.6), (left + 34, 126),
-                    (left + 6, 126),
+                    (160 + side * 22, 57), (160 + side * 22, 44), (160 + side * 24.4, 48), (160 + side * 28, 50.4),
+                    (160 + side * 29.6, 53), (160 + side * 29.6, 57),
+                ]),
+                .polygon([
+                    (160 + side * 13, 43), (160 + side * 13, 33), (160 + side * 14.6, 36.4), (160 + side * 17.4, 38),
+                    (160 + side * 18.6, 40), (160 + side * 18.6, 43),
                 ]))
-            context.eastAsiaFill(ink.pale, .box(left + 5, 120, 31, 1))
+            for (offset, base, height) in [(32.2, 56.0, 13.0), (21.2, 42.0, 11.0)] {
+                let center = 160 + side * offset
+                context.eastAsiaFill(
+                    ink.haze, .box(center - 1.8, base - 2.4, 3.6, 2.4),
+                    .polygon([(center - 1.3, base - 2.4), (center, base - height), (center + 1.3, base - 2.4)]))
+                context.disc(CGPoint(x: center, y: base - height), 1, ink.stone)
+            }
         }
 
-        private static func house(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect) {
-            let wall = ink.pale.mix(with: ink.accent, by: 0.4)
-            context.fill(Path(frame), with: .color(wall))
-            context.hip(frame, height: 6, ink.roof)
-            context.eastAsiaFill(ink.pale, .box(frame.minX - 1, frame.minY, frame.width + 2, 1.4))
-            context.arches(
-                CGRect(x: frame.minX + 1, y: frame.maxY - 10, width: frame.width - 2, height: 10), count: 4, ink.pale)
-            context.arches(
-                CGRect(x: frame.minX + 1.4, y: frame.maxY - 8.6, width: frame.width - 2.8, height: 8.6), count: 4,
-                ink.ridge)
-            if frame.height > 18 {
-                context.windows(
-                    CGRect(x: frame.minX + 1, y: frame.minY + 2, width: frame.width - 2, height: 8), columns: 4,
-                    rows: 1, ink.leaf)
-            }
+        private static func pediment(_ context: inout GraphicsContext, _ ink: NativeCountryInk) {
+            context.eastAsiaFill(ink.haze, .polygon([(143.6, 31), (160, 20), (176.4, 31)]))
+            context.eastAsiaFill(ink.pale, .polygon([(149, 29.8), (160, 22.6), (171, 29.8)]))
+            context.disc(CGPoint(x: 160, y: 27), 1.6, ink.accent)
+            context.eastAsiaFill(
+                ink.haze, .box(159.3, 11, 1.4, 10), .box(156.9, 13.4, 6.2, 1.4), .box(157.8, 19.4, 4.4, 1.8))
         }
     }
 
-    enum NativeTaiwanScene {
-        static let coast: NativeCountryDrawing = { context, ink in
-            context.eastAsiaFill(
-                ink.slope,
-                .eastAsiaLand([(44, 116), (62, 98), (78, 66), (86, 60), (96, 72), (118, 96), (150, 116)], floor: 118))
-            context.eastAsiaFill(
-                ink.mid.mix(with: ink.pale, by: 0.2),
-                .polygon([(87, 63), (96, 74), (118, 98), (150, 116), (92, 116), (96, 98), (88, 84)]))
-            context.eastAsiaFill(ink.mid, .polygon([(20, 132), (32, 108), (220, 108), (220, 132)]))
-            for (left, top, width) in [(44.0, 113.0, 14.0), (66.0, 118.0, 18.0), (38.0, 123.0, 12.0)] {
-                context.eastAsiaFill(ink.pale, .box(left, top, width, 0.9))
+    extension NativeMacaoScene {
+        static let harbor: NativeCountryDrawing = { context, ink in
+            context.eastAsiaFill(ink.haze, .polygon([(124, 94), (196, 94), (208, 113), (112, 113)]))
+            for step in 0..<7 {
+                let share = Double(step) / 7, half = 37 + 11 * share
+                context.eastAsiaFill(ink.eastAsiaDusk, .box(160 - half, 95.6 + 18 * share, half * 2, 1))
             }
-        }
-
-        static let hillside: NativeCountryDrawing = { context, ink in
-            let shade = ink.leaf.mix(with: ink.deep, by: 0.35)
-            context.eastAsiaFill(
-                shade, .eastAsiaLand([(74, 132), (98, 116), (118, 92), (140, 62), (170, 36), (200, 26), (220, 24)]))
-            context.eastAsiaFill(
-                ink.leaf, .eastAsiaLand([(128, 132), (140, 84), (160, 58), (186, 46), (220, 42)]))
-            for (left, top) in [(156.0, 44.0), (174.0, 34.0), (196.0, 28.0)] {
-                context.wall(CGRect(x: left, y: top, width: 14, height: 14), ink)
-                context.hip(CGRect(x: left, y: top, width: 14, height: 10), height: 4, ink.roof)
-                context.windows(CGRect(x: left, y: top + 2, width: 14, height: 7), columns: 3, rows: 1, ink.ridge)
-            }
-            house(&context, ink, CGRect(x: 164, y: 58, width: 62, height: 22), bays: 6)
-        }
-
-        static let teahouses: NativeCountryDrawing = { context, ink in
-            house(&context, ink, CGRect(x: 140, y: 81, width: 88, height: 24), bays: 8)
-            for step in 0..<9 {
-                let place = Double(step)
+            for side in [-1.0, 1.0] {
                 context.eastAsiaFill(
-                    step.isMultiple(of: 2) ? ink.pale : ink.stone,
-                    .box(92 + place * 3.4, 126 - place * 3.6, 40 - place * 2.4, 3.7))
+                    ink.leaf,
+                    .polygon([
+                        (160 + side * 12, 97), (160 + side * 20, 97), (160 + side * 24, 111), (160 + side * 14, 111),
+                    ]))
+                for (reach, down) in [(15.0, 100.0), (18.6, 103.0), (17.0, 107.0), (21.0, 109.0)] {
+                    context.disc(CGPoint(x: 160 + side * reach, y: down), 1.2, ink.roof.mix(with: ink.pale, by: 0.3))
+                }
             }
-            context.eastAsiaBush(92, base: 131, width: 26, ink.leaf)
-            house(&context, ink, CGRect(x: 122, y: 106, width: 106, height: 26), bays: 10)
+            house(&context, ink, CGRect(x: 86, y: 86, width: 30, height: 27), ink.accent)
+            house(&context, ink, CGRect(x: 58, y: 93, width: 28, height: 20), ink.leaf)
+            house(&context, ink, CGRect(x: 204, y: 86, width: 30, height: 27), ink.roof)
+            context.eastAsiaFill(ink.pale, .polygon([(48, 118), (54, 112), (220, 112), (220, 118)]))
+            for wave in 0..<14 {
+                let left = 56 + Double(wave) * 12
+                context.eastAsiaFill(
+                    ink.ridge,
+                    .eastAsiaSoft([
+                        (left, 113.4), (left + 5, 113), (left + 8, 115), (left + 13, 116.8), (left + 7, 117.2),
+                        (left + 4, 115.4),
+                    ]))
+            }
+            context.eastAsiaFill(ink.eastAsiaDusk, .polygon([(44, 121.4), (48, 117.6), (220, 117.6), (220, 121.4)]))
+            context.water(top: 120, from: 24, ink)
             context.ground(ink)
         }
 
-        static func lantern(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let center = 64 + 38 * travel, top = 92 - 74 * travel, sway = 1.6 * sin(travel * 14)
+        private static func house(
+            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect, _ tint: Color
+        ) {
+            let left = Double(frame.minX), top = Double(frame.minY), width = Double(frame.width),
+                floor = Double(frame.maxY)
+            let wall = ink.pale.mix(with: tint, by: 0.46)
+            context.eastAsiaFill(wall, Path(frame))
+            context.eastAsiaFill(wall.mix(with: ink.mid, by: 0.34), .box(left + width - 5, top, 5, floor - top))
             context.eastAsiaFill(
-                ink.accent,
-                .eastAsiaOval(center, top + 5, 19, 10),
-                .polygon([
-                    (center - 9.5, top + 5), (center + 9.5, top + 5), (center + 6 + sway, top + 24),
-                    (center - 6 + sway, top + 24),
-                ]))
+                ink.roof,
+                .polygon([(left - 2, top), (left + 4, top - 7), (left + width - 4, top - 7), (left + width + 2, top)]))
             context.eastAsiaFill(
-                ink.accent.mix(with: ink.pale, by: 0.6),
-                .polygon([
-                    (center - 3.6, top + 4), (center + 3.6, top + 4), (center + 2.4 + sway, top + 24),
-                    (center - 2.4 + sway, top + 24),
-                ]))
-            context.eastAsiaFill(ink.roof, .eastAsiaOval(center + sway, top + 24, 12, 3.2))
-            context.eastAsiaFill(ink.pale, .eastAsiaOval(center + sway, top + 24.6, 4, 2.6))
+                ink.pale, .box(left - 1.6, top - 0.6, width + 3.2, 1.8), .box(left, floor - 12, width, 1.4))
+            for bay in 0..<3 {
+                let place = left + 3 + Double(bay) * (width - 5) / 3
+                context.eastAsiaFill(ink.pale, .eastAsiaArch(place - 0.9, floor - 10.2, 7.6, 10.2))
+                context.eastAsiaFill(ink.ridge, .eastAsiaArch(place, floor - 9.2, 5.8, 9.2))
+                guard frame.height > 24 else { continue }
+                context.eastAsiaFill(ink.pale, .eastAsiaArch(place - 0.6, top + 3.4, 7, 10))
+                context.eastAsiaFill(ink.leaf, .box(place + 0.2, top + 6, 2.2, 7), .box(place + 3.4, top + 6, 2.2, 7))
+                context.eastAsiaFill(ink.ridge, .box(place + 2.4, top + 6, 1, 7))
+            }
         }
 
-        private static func house(
-            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect, bays: Int
-        ) {
-            let left = frame.minX, top = frame.minY, width = frame.width, step = (width - 2) / Double(bays)
-            context.fill(Path(frame), with: .color(ink.ridge))
-            context.eastAsiaFill(ink.accent.mix(with: ink.pale, by: 0.62), .box(left + 2, top + 4, width - 3, 8))
-            for bay in 0...bays {
-                context.eastAsiaFill(ink.ridge, .box(left + 1 + Double(bay) * step, top + 3, 1.6, 10))
-                context.eastAsiaFill(ink.ridge, .box(left + 1 + (Double(bay) + 0.5) * step, top + 3, 0.8, 10))
+        static func sampan(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
+            let sway = sin(travel * 30), mat = ink.accent.mix(with: ink.pale, by: 0.24)
+            var local = context
+            local.translateBy(x: 40 + 108 * travel, y: 0.5 * sin(travel * 18))
+            local.eastAsiaRipples([(-18, 125.4, 14), (-26, 127.4, 18), (6, 128, 28)], ink.pale)
+            local.eastAsiaLine(ink.deep, [(5, 111.4), (-3 - 2.6 * sway, 119), (-9 - 4 * sway, 126)], width: 1.3)
+            local.eastAsiaLine(ink.pale, [(-6 - 3.4 * sway, 122.6), (-9 - 4 * sway, 126)], width: 2)
+            local.eastAsiaFill(ink.deep, .eastAsiaArch(11, 105.6, 18, 14))
+            local.eastAsiaFill(
+                mat, .eastAsiaSoft([(7, 120), (7, 106), (14, 102.4), (26, 102.4), (33, 106), (33, 120)]))
+            for rib in [11.4, 17, 22.6, 28.2] {
+                local.eastAsiaFill(ink.accent.mix(with: ink.deep, by: 0.3), .box(rib, 103.8, 1, 15))
             }
-            context.eastAsiaFill(ink.stone, .box(left - 2, top + 13, width + 4, 1.3))
-            context.eastAsiaFill(
-                ink.deep,
-                .polygon([
-                    (left - 6, top + 2.6), (left - 4, top + 0.6), (left + 6, top - 6), (left + width, top - 6),
-                    (left + width, top + 2.6),
+            local.eastAsiaFill(ink.accent.mix(with: ink.deep, by: 0.3), .box(8.6, 110.6, 23, 0.9))
+            local.eastAsiaFill(
+                ink.roof,
+                .eastAsiaSoft([
+                    (-2, 111), (2, 113), (10, 117.4), (30, 117.6), (38, 114.6), (47, 110.6), (43, 119), (36, 126.4),
+                    (18, 127.4), (5, 126), (-1, 118),
                 ]))
-            context.eastAsiaFill(ink.mid, .box(left + 5, top - 7, width - 5, 1.6))
-            for bay in 0..<bays {
-                let place = left + 3 + Double(bay) * step
-                context.eastAsiaFill(ink.roof, .eastAsiaOval(place, top + 6, 4.6, 5))
-                context.eastAsiaFill(ink.accent, .box(place - 0.5, top + 8.4, 1, 2.2))
-            }
+            local.eastAsiaLine(ink.accent, [(1, 116), (10, 120), (30, 120.2), (40, 116.6)], width: 1.3)
+            local.eastAsiaLine(ink.roof.mix(with: ink.deep, by: 0.4), [(5, 122.8), (18, 124.4), (34, 123.6)], width: 1)
         }
     }
 #endif

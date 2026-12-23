@@ -2,31 +2,57 @@
     import SwiftUI
 
     enum NativeEastAsiaAnimals {
-        static func ox(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ foot: CGPoint, _ swing: Double) {
-            let across = foot.x, down = foot.y - 11, shade = ink.stone.mix(with: ink.mid, by: 0.35)
-            for (shift, side, color) in [
-                (-6.0, 1.0, shade), (5.0, -1.0, shade), (-8.0, -1.0, ink.stone), (7.0, 1.0, ink.stone),
-            ] {
-                context.eastAsiaLine(
-                    color, [(across + shift, down + 2), (across + shift + side * swing, foot.y - 1)], width: 2)
+        static func step(_ distance: Double, _ offset: Double, stride: Double) -> CGPoint {
+            let count = distance / stride + offset, share = count - count.rounded(.down)
+            guard share > 0.6 else { return CGPoint(x: stride * (0.3 - share), y: 0) }
+            let swing = (share - 0.6) / 0.4
+            return CGPoint(x: stride * (0.6 * swing - 0.3), y: sin(swing * .pi))
+        }
+
+        static func leg(
+            _ context: inout GraphicsContext, _ color: Color, hip: CGPoint, foot: CGPoint, build: CGSize
+        ) {
+            let knee = CGPoint(x: (hip.x + foot.x) / 2 + build.height, y: (hip.y + foot.y) / 2)
+            var limb = Path()
+            limb.move(to: hip)
+            limb.addLine(to: knee)
+            limb.addLine(to: foot)
+            context.stroke(
+                limb, with: .color(color), style: StrokeStyle(lineWidth: build.width, lineCap: .round, lineJoin: .round)
+            )
+        }
+
+        static func ox(
+            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ foot: CGPoint, _ distance: Double, far: Bool
+        ) {
+            var local = context
+            local.translateBy(x: foot.x, y: foot.y)
+            let coat = far ? ink.eastAsiaDusk : ink.haze, shade = far ? ink.mid : ink.stone
+            for (shift, offset, color) in [(-7.0, 0.5, shade), (7.0, 0.0, shade), (-9.0, 0.0, coat), (8.6, 0.5, coat)] {
+                let step = step(distance, offset, stride: 11)
+                leg(
+                    &local, color, hip: CGPoint(x: shift, y: -9),
+                    foot: CGPoint(x: shift + step.x, y: -1 - step.y * 1.8),
+                    build: CGSize(width: 2, height: shift < 0 ? -0.8 : 0.7))
             }
-            context.eastAsiaLine(shade, [(across - 10.4, down - 2), (across - 12, down + 5)], width: 1)
-            context.eastAsiaFill(
-                ink.stone,
-                .polygon([
-                    (across - 11, down - 3), (across - 8, down - 5), (across + 2, down - 4.4), (across + 5, down - 7.6),
-                    (across + 9, down - 5),
-                    (across + 11, down), (across + 8, down + 4), (across - 9, down + 4), (across - 11, down + 1),
+            local.eastAsiaLine(shade, [(-12, -14), (-13.6, -7)], width: 0.9)
+            local.eastAsiaFill(ink.deep, .eastAsiaOval(-13.7, -6, 1.8, 3))
+            local.eastAsiaFill(
+                coat,
+                .eastAsiaSoft([
+                    (-12.4, -9), (-13, -14.6), (-8, -17), (1, -16), (5.6, -20.6), (9, -17.4), (13, -13), (11, -8),
+                    (4, -6.6), (-7, -6.6),
                 ]),
-                .polygon([
-                    (across + 7, down - 6), (across + 13, down - 8.4), (across + 16, down - 7.6),
-                    (across + 19, down - 2.6), (across + 17, down - 1.4),
-                    (across + 12, down - 2.4), (across + 9, down + 2),
+                .eastAsiaSoft([
+                    (7, -17), (13, -19.6), (17, -20.4), (20.4, -18), (23.4, -11.6), (21, -10), (17, -12.4), (13, -9),
+                    (8, -8),
                 ]))
-            context.eastAsiaLine(
-                ink.deep, [(across + 13.6, down - 8.4), (across + 15.4, down - 11.4), (across + 14.4, down - 14)],
-                width: 1.2)
-            context.disc(CGPoint(x: across + 15, y: down - 5.6), 0.8, ink.deep)
+            local.eastAsiaFill(shade, .eastAsiaSoft([(-11, -8), (4, -9.4), (12, -9.6), (5, -6), (-7, -6)]))
+            local.eastAsiaLine(ink.deep, [(17, -19.4), (19.2, -22.6), (18, -26)], width: 1.1)
+            local.eastAsiaLine(ink.deep, [(15.6, -19.4), (16, -22.6), (14, -25.4)], width: 1.1)
+            local.eastAsiaFill(shade, .eastAsiaOval(14, -17.6, 4, 1.8))
+            local.disc(CGPoint(x: 18.4, y: -16.4), 0.7, ink.deep)
+            local.disc(CGPoint(x: 21.8, y: -11.6), 0.9, ink.deep)
         }
 
         static func wheel(
@@ -50,36 +76,50 @@
         }
 
         static func elephant(
-            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ foot: CGPoint, _ swing: Double
+            _ context: inout GraphicsContext, _ ink: NativeCountryInk, _ foot: CGPoint, _ distance: Double
         ) {
-            let across = foot.x, down = foot.y - 14, skin = ink.slope, shade = ink.mid
-            let legs = [(-6.0, 1.0, shade), (6.0, -1.0, shade), (-10.0, -1.0, skin), (9.0, 1.0, skin)]
-            for (shift, side, color) in legs {
-                context.eastAsiaLine(
-                    color, [(across + shift, down + 3), (across + shift + side * swing, foot.y - 2.4)], width: 4.8)
+            var local = context
+            local.translateBy(x: foot.x, y: foot.y)
+            let skin = ink.slope, shade = ink.mid
+            for (shift, offset, color) in [
+                (-7.0, 0.5, shade), (6.0, 0.75, shade), (-11.0, 0.0, skin), (8.4, 0.25, skin),
+            ] {
+                let step = step(distance, offset, stride: 12)
+                leg(
+                    &local, color, hip: CGPoint(x: shift, y: -11),
+                    foot: CGPoint(x: shift + step.x, y: -2.4 - step.y * 1.8),
+                    build: CGSize(width: 4.8, height: 0.4))
             }
-            context.eastAsiaLine(shade, [(across - 14, down - 4), (across - 17, down + 5)], width: 1.2)
-            context.eastAsiaFill(
-                skin, .eastAsiaOval(across - 1, down - 2, 30, 18), .eastAsiaOval(across + 15, down - 6, 15, 14))
-            context.eastAsiaLine(
+            local.eastAsiaLine(shade, [(-15, -19), (-17.4, -10)], width: 1.1)
+            local.eastAsiaFill(ink.deep, .eastAsiaOval(-17.5, -8.6, 1.8, 3))
+            local.eastAsiaFill(
                 skin,
-                [
-                    (across + 20, down - 4), (across + 23, down + 3), (across + 22.6, down + 9),
-                    (across + 25.6, down + 11),
-                ], width: 3.4)
-            context.eastAsiaFill(
-                ink.pale,
-                .polygon([
-                    (across + 17.4, down + 0.6), (across + 20, down - 0.4), (across + 26, down + 2.4),
-                    (across + 27, down + 1), (across + 25.6, down + 4),
+                .eastAsiaSoft([
+                    (-15.6, -9), (-17, -17), (-12, -24), (-2, -27), (8, -24.6), (12.6, -18), (11, -9), (2, -7),
+                    (-9, -7),
+                ]),
+                .eastAsiaSoft([
+                    (8, -24), (10.6, -30), (14.6, -28.4), (18.4, -28.6), (21.6, -23), (21.4, -15), (17, -10.6),
+                    (10, -13),
                 ]))
-            context.eastAsiaFill(
-                shade,
-                .polygon([
-                    (across + 7, down - 11), (across + 13, down - 9.4), (across + 14, down - 3),
-                    (across + 9.4, down + 3.4), (across + 5, down - 2),
-                ]))
-            context.disc(CGPoint(x: across + 17.8, y: down - 6.4), 0.9, ink.deep)
+            elephantFace(&local, ink)
+        }
+
+        private static func elephantFace(_ local: inout GraphicsContext, _ ink: NativeCountryInk) {
+            local.eastAsiaLine(ink.slope, [(19.4, -19), (21.6, -12.4)], width: 4.4)
+            local.eastAsiaLine(ink.slope, [(21.6, -12.4), (22, -5.6), (25.4, -3.4)], width: 3)
+            local.eastAsiaLine(ink.mid, [(20.6, -10.6), (22.8, -10.8)], width: 0.8)
+            local.eastAsiaLine(ink.mid, [(20.7, -7.8), (22.9, -7.8)], width: 0.8)
+            local.eastAsiaFill(
+                ink.pale, .eastAsiaSoft([(17, -13.6), (19, -14.4), (22, -10.4), (26.6, -11.4), (21.6, -7.6)]))
+            local.eastAsiaFill(
+                ink.mid, .eastAsiaSoft([(7, -25), (13.6, -23.6), (14.6, -16), (11, -8.6), (7.4, -14)]))
+            local.disc(CGPoint(x: 17.4, y: -21), 0.9, ink.deep)
+            local.eastAsiaFill(
+                ink.roof, .polygon([(-10.6, -23.4), (-3, -25.4), (3.6, -24.8), (5, -12.4), (-11.4, -12.4)]))
+            local.eastAsiaFill(ink.accent, .polygon([(-11.2, -14.6), (4.8, -14.6), (5, -12.4), (-11.4, -12.4)]))
+            local.eastAsiaFill(ink.pale, .polygon([(-10.9, -17), (4.5, -17), (4.6, -15.8), (-11, -15.8)]))
+            for bead in 0..<4 { local.disc(CGPoint(x: -8.4 + Double(bead) * 3.6, y: -20), 0.8, ink.accent) }
         }
     }
 #endif
