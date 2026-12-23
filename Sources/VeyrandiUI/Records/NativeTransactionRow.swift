@@ -94,7 +94,7 @@
                 parts.insert(Localizer(locale: locale)("Refund"), at: 0)
             }
             if showsDate, let date = NativeFinancialDay.display(event.dates.financialDate) {
-                parts.append(date.formatted(.dateTime.year().month().day().locale(locale)))
+                parts.append(date.formatted(.dateTime.year().month().day().shown(in: locale)))
             }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         }

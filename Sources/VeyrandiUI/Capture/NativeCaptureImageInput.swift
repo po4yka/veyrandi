@@ -294,6 +294,7 @@
                         }
                     }
                 }
+                .environment(\.layoutDirection, .leftToRight)
                 .frame(maxHeight: 420)
                 .accessibilityElement()
                 .accessibilityLabel(Text.shell("Receipt image"))

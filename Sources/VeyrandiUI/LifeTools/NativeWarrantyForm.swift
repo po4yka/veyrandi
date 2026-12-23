@@ -65,7 +65,7 @@
                 starts =
                     item.acquired.flatMap(NativeFinancialDay.display)
                     ?? ledger.financialDay(referenceDate).flatMap(NativeFinancialDay.display) ?? starts
-                expires = Calendar.current.date(byAdding: .year, value: 1, to: starts) ?? starts
+                expires = Calendar(identifier: .gregorian).date(byAdding: .year, value: 1, to: starts) ?? starts
                 return
             }
             starts = NativeFinancialDay.display(warranty.starts) ?? starts

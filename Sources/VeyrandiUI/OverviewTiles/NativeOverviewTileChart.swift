@@ -46,7 +46,7 @@
         private var weekColumns: [LumenTileColumn] {
             snapshot.week.days.enumerated().map { index, day in
                 let label = NativeFinancialDay.display(day.date)?.formatted(
-                    .dateTime.locale(locale).weekday(.narrow))
+                    .dateTime.shown(in: locale).weekday(.narrow))
                 return LumenTileColumn(
                     id: index, label: label ?? "",
                     value: max(0, OverviewPresentation.geometry(day.netSpending)), state: weekState(day))

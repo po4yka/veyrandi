@@ -36,7 +36,7 @@
                 }
                 if let later = day.later, let last = NativeFinancialDay.display(ends) {
                     let amount = figures.tripAmount(later, on: today, estimated: estimated)
-                    let end = last.formatted(.dateTime.day().month(.wide).locale(locale))
+                    let end = last.formatted(.dateTime.day().month(.wide).shown(in: locale))
                     Text.shell("Then \(amount.shown) a day until \(end)").foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(Text.shell("Then \(amount.spoken) a day until \(end)"))
                 }

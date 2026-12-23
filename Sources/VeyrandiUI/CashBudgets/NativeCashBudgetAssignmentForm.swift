@@ -237,7 +237,7 @@
         private func periodDate(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
             LabeledContent {
                 if let date = NativeFinancialDay.display(day) {
-                    Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
+                    Text(verbatim: date.formatted(.dateTime.shown(in: inputLocale).year().month().day()))
                 } else {
                     Text.shell("Unavailable")
                 }
