@@ -72,7 +72,8 @@ extension NativeCaptureParser {
             guard !rest.contains(where: { $0.isLetter || $0.isNumber }) else { continue }
             let date = found[0].date
             let lastYear = FinancialDate(checkedYear: date.year - 1, month: date.month, day: date.day)
-            headings[index] = whole != line && date > today ? lastYear : date
+            let yearless = whole != line || (line.contains("月") && !line.contains("年"))
+            headings[index] = yearless && date > today ? lastYear : date
         }
         guard let first = headings.keys.min(), let last = headings.keys.max(), Set(headings.values).count > 1
         else { return [:] }
@@ -142,6 +143,6 @@ extension NativeCaptureParser {
     }
 
     private static func containsBalanceWord(_ line: String) -> Bool {
-        matches(#"(?<!\p{L})(balance|opening|closing|остаток|баланс)(?!\p{L})"#, in: line)
+        matches(#"(?<!\p{L})(balance|opening|closing|остаток|баланс)(?!\p{L})|残高"#, in: line)
     }
 }

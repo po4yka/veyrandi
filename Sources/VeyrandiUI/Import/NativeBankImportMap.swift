@@ -107,6 +107,7 @@
             case .windows1252: .shell("Western (Windows-1252)")
             case .windows1253: .shell("Greek (Windows-1253)")
             case .windows1257: .shell("Baltic (Windows-1257)")
+            case .shiftJIS: Text(verbatim: "Shift_JIS")
             case .utf8: Text(verbatim: "UTF-8")
             case .utf16: Text(verbatim: "UTF-16")
             }

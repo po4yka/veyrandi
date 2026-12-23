@@ -11,6 +11,12 @@
             "value" : "%@ wd"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@労働日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26,6 +32,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld checked"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld件をチェック済み"
           }
         },
         "ru" : {
@@ -45,6 +57,12 @@
             "value" : "Shopping list"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物リスト"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61,6 +79,12 @@
             "value" : "Update needed"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新が必要"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,6 +98,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -97,6 +127,12 @@
             "value" : "%@ a month"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ left"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り%@"
           }
         },
         "ru" : {
@@ -133,6 +175,12 @@
             "value" : "%1$@ left · %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り%@・%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定%2$@のうち%1$@"
           }
         },
         "ru" : {
@@ -169,6 +223,12 @@
             "value" : "%1$@ over · %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超過%@・%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定%@"
           }
         },
         "ru" : {
@@ -205,6 +271,12 @@
             "value" : "%1$@ since %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@から%1$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ this month, amounts hidden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月%@、金額は非表示"
           }
         },
         "ru" : {
@@ -241,6 +319,12 @@
             "value" : "%1$@ · %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@・%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@・予定"
           }
         },
         "ru" : {
@@ -277,6 +367,12 @@
             "value" : "%@ · renews"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@・更新"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@"
           }
         },
         "ru" : {
@@ -313,6 +415,12 @@
             "value" : "%1$@, %2$@ a month, %3$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、月%@、%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -329,6 +437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリなし"
           }
         },
         "ru" : {
@@ -349,6 +463,12 @@
             "value" : "%1$@, %2$@, %3$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@、%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -365,6 +485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ left"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@、残り%@"
           }
         },
         "ru" : {
@@ -385,6 +511,12 @@
             "value" : "%1$@, %2$@, %3$@ left, amounts hidden"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@、残り%@、金額は非表示"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +533,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, amounts hidden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@、金額は非表示"
           }
         },
         "ru" : {
@@ -421,6 +559,12 @@
             "value" : "%1$@, %2$@: %3$@ %4$@ as of %5$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%5$@時点で%3$@ %4$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ %4$@ at the rates of %5$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%5$@のレートで%3$@ %4$@"
           }
         },
         "ru" : {
@@ -457,6 +607,12 @@
             "value" : "%1$@, %2$@: %3$@ as of %4$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%4$@時点で%3$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ as of %4$@, %5$@ since %6$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%4$@時点で%3$@、%6$@から%5$@"
           }
         },
         "ru" : {
@@ -493,6 +655,12 @@
             "value" : "%1$@, %2$@: %3$@ planned in the next 14 days"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@：今後14日間の予定%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -509,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ planned through %4$@, %5$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@：%@の予定（%@まで）、%@"
           }
         },
         "ru" : {
@@ -529,6 +703,12 @@
             "value" : "Left"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@：%@、%@、%@"
           }
         },
         "ru" : {
@@ -565,6 +751,12 @@
             "value" : "%1$@, %2$@: %3$@, amounts hidden"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@：%@、金額は非表示"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: difference %3$@ in %4$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%4$@の収支%3$@"
           }
         },
         "ru" : {
@@ -601,6 +799,12 @@
             "value" : "%1$@, %2$@: difference %3$@ in %4$@, income %5$@, expense %6$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%4$@の収支%3$@、収入%5$@、支出%6$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -617,6 +821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: over by %3$@ in %4$@, %5$@ left"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$@：%4$@で%3$@超過、残り%5$@"
           }
         },
         "ru" : {
@@ -637,6 +847,12 @@
             "value" : "Over"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超過"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What is left of the main budget."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メインの予算の残りです。"
           }
         },
         "ru" : {
@@ -673,6 +895,12 @@
             "value" : "%@, amounts hidden"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、金額は非表示"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -689,6 +917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, loading"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、読み込み中"
           }
         },
         "ru" : {
@@ -709,6 +943,12 @@
             "value" : "%@, locked"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、ロック中"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, nothing planned in the next 14 days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、今後14日間の予定はありません"
           }
         },
         "ru" : {
@@ -745,6 +991,12 @@
             "value" : "%1$@, over by %2$@ in %3$@, %4$@ left"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%3$@で%2$@超過、残り%4$@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -761,6 +1013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：%@、%@、%@"
           }
         },
         "ru" : {
@@ -781,6 +1039,12 @@
             "value" : "%1$@: %2$@; next on %3$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：%@、次回%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -799,6 +1063,12 @@
             "value" : "%1$@; %2$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; the largest category is %2$@, %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、最大のカテゴリは%@で%@"
           }
         },
         "ru" : {
@@ -842,6 +1118,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld accounts"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld口座"
                 }
               }
             }
@@ -901,6 +1189,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lldカテゴリ"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -943,6 +1243,12 @@
             "value" : "%lld d"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -968,6 +1274,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld日"
                 }
               }
             }
@@ -1027,6 +1345,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "残り%lld日"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1076,6 +1406,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days to start"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "開始まで%lld日"
                 }
               }
             }
@@ -1135,6 +1477,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件の封筒が超過"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1184,6 +1538,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld項目"
                 }
               }
             }
@@ -1246,6 +1612,28 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg accounts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中%1$lld口座"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg口座"
                     }
                   }
                 }
@@ -1327,6 +1715,28 @@
             }
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中%1$lld件"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "封筒%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1811,28 @@
             }
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中%1$lld件"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg件"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1897,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今週の予定%lld件"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1519,6 +1963,18 @@
             }
           }
         },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "レート%lld件が不足"
+                }
+              }
+            }
+          }
+        },
         "ru" : {
           "variations" : {
             "plural" : {
@@ -1561,6 +2017,12 @@
             "value" : "%lld shown"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件を表示"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1586,6 +2048,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld subscriptions"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "サブスクリプション%lld件"
                 }
               }
             }
@@ -1633,6 +2107,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld～%lld"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1649,6 +2129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座"
           }
         },
         "ru" : {
@@ -1669,6 +2155,12 @@
             "value" : "Accounts"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add entry"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を追加"
           }
         },
         "ru" : {
@@ -1705,6 +2203,12 @@
             "value" : "Ahead of even pace by %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均等ペースを%@上回っています"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1721,6 +2225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahead of pace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペース超過"
           }
         },
         "ru" : {
@@ -1741,6 +2251,12 @@
             "value" : "Ahead of pace by %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペースを%@上回っています"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1757,6 +2273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amounts are hidden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額は非表示です"
           }
         },
         "ru" : {
@@ -1777,6 +2299,12 @@
             "value" : "Budget"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算・%@"
           }
         },
         "ru" : {
@@ -1813,6 +2347,12 @@
             "value" : "Budget · %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算・%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cash flow"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャッシュフロー"
           }
         },
         "ru" : {
@@ -1849,6 +2395,12 @@
             "value" : "Day %lld"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日目"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %1$lld of %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld日中%1$lld日目"
           }
         },
         "ru" : {
@@ -1885,6 +2443,12 @@
             "value" : "Days to your next trip."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の旅行までの日数です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +2465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Difference"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収支"
           }
         },
         "ru" : {
@@ -1921,6 +2491,12 @@
             "value" : "Estimate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見積もり"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出"
           }
         },
         "ru" : {
@@ -1957,6 +2539,12 @@
             "value" : "Income"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収入"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomplete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不完全"
           }
         },
         "ru" : {
@@ -1993,6 +2587,12 @@
             "value" : "Last month"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先月"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2009,6 +2609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上限"
           }
         },
         "ru" : {
@@ -2029,6 +2635,12 @@
             "value" : "Loading"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み中"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +2657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locked"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック中"
           }
         },
         "ru" : {
@@ -2065,6 +2683,12 @@
             "value" : "Net worth"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "純資産"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2081,6 +2705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Net worth today and its change this month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の純資産と今月の変化です。"
           }
         },
         "ru" : {
@@ -2101,6 +2731,12 @@
             "value" : "Next 14 days"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後14日間"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2117,6 +2753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次回：%@"
           }
         },
         "ru" : {
@@ -2137,6 +2779,12 @@
             "value" : "No accounts"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座なし"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,6 +2801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No budget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算なし"
           }
         },
         "ru" : {
@@ -2173,6 +2827,12 @@
             "value" : "No currency chosen"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通貨未選択"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2189,6 +2849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No data yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データはまだありません"
           }
         },
         "ru" : {
@@ -2209,6 +2875,12 @@
             "value" : "No rate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レートなし"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +2897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No records yet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はまだありません"
           }
         },
         "ru" : {
@@ -2245,6 +2923,12 @@
             "value" : "No space yet"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペースはまだありません"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2261,6 +2945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No trip planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行の予定なし"
           }
         },
         "ru" : {
@@ -2281,6 +2971,12 @@
             "value" : "Not available"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用不可"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2297,6 +2993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定なし"
           }
         },
         "ru" : {
@@ -2317,6 +3019,12 @@
             "value" : "Open Veyrandi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiを開く"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +3041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi to update"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新するにはVeyrandiを開いてください"
           }
         },
         "ru" : {
@@ -2353,6 +3067,12 @@
             "value" : "Open to unlock"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いてロックを解除"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2369,6 +3089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open to view"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いて表示"
           }
         },
         "ru" : {
@@ -2389,6 +3115,12 @@
             "value" : "Opens a new entry in Veyrandi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで新しい記録を開きます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +3137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他"
           }
         },
         "ru" : {
@@ -2425,6 +3163,12 @@
             "value" : "Over %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@超過"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2441,6 +3185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ left in %3$@, %4$@ to go"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@で残り%@、期間終了まで%@"
           }
         },
         "ru" : {
@@ -2461,6 +3211,12 @@
             "value" : "Period"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期間"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2477,6 +3233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planned"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定"
           }
         },
         "ru" : {
@@ -2497,6 +3259,12 @@
             "value" : "Planned payments in the next 14 days."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後14日間の支払い予定です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2513,6 +3281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planned through %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@までの予定"
           }
         },
         "ru" : {
@@ -2533,6 +3307,12 @@
             "value" : "Rates of %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のレート"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2549,6 +3329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は「%@」の返金が支出を%@上回りました"
           }
         },
         "ru" : {
@@ -2569,6 +3355,12 @@
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は「%@」の返金が支出を%@上回りました。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2585,6 +3377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending this month by %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は返金が支出を%@上回りました"
           }
         },
         "ru" : {
@@ -2605,6 +3403,12 @@
             "value" : "Refunds exceeded spending this month by %@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は返金が支出を%@上回りました。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2621,6 +3425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ left in %4$@, %5$@ to go"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@：%@で残り%@、期間終了まで%@"
           }
         },
         "ru" : {
@@ -2641,6 +3451,12 @@
             "value" : "Space"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペース"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2657,6 +3473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出額"
           }
         },
         "ru" : {
@@ -2677,6 +3499,12 @@
             "value" : "Spent of planned"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定に対する支出額"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +3521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The difference of the month, with income and expense."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の収支と、収入・支出です。"
           }
         },
         "ru" : {
@@ -2713,6 +3547,12 @@
             "value" : "The total of your accounts."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座の合計です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2729,6 +3569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月"
           }
         },
         "ru" : {
@@ -2749,6 +3595,12 @@
             "value" : "Today"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2765,6 +3617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trip"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行"
           }
         },
         "ru" : {
@@ -2785,6 +3643,12 @@
             "value" : "Trip ended"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行終了"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2801,6 +3665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, Left, %2$@, %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、残り、%@、%@"
           }
         },
         "ru" : {
@@ -2821,6 +3691,12 @@
             "value" : "Upcoming"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後の予定"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2837,6 +3713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Updated %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に更新"
           }
         },
         "ru" : {
@@ -2857,6 +3739,12 @@
             "value" : "Veyrandi. %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi。%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2872,6 +3760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekend budget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週末の予算"
           }
         },
         "ru" : {
@@ -2892,6 +3786,12 @@
             "value" : "Weekly expense totals"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週ごとの支出合計"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2908,6 +3808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %1$@ on %2$@ this month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の「%2$@」の支出は%1$@です"
           }
         },
         "ru" : {
@@ -2928,6 +3834,12 @@
             "value" : "You spent %1$@ on %2$@ this month."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の「%2$@」の支出は%1$@です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2944,6 +3856,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %@ this month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の支出は%@です"
           }
         },
         "ru" : {
@@ -2964,6 +3882,12 @@
             "value" : "You spent %@ this month."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の支出は%@です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2980,6 +3904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent nothing on %@ this month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は「%@」の支出がありません"
           }
         },
         "ru" : {
@@ -3000,6 +3930,12 @@
             "value" : "You spent nothing on %@ this month."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は「%@」の支出がありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3016,6 +3952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約%@"
           }
         },
         "ru" : {
@@ -3036,6 +3978,12 @@
             "value" : "ahead of even pace by %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均等ペースを%@上回る"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3052,6 +4000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "amounts hidden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額は非表示"
           }
         },
         "ru" : {
@@ -3079,6 +4033,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "in %lld accounts"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld口座内"
                 }
               }
             }
@@ -3126,6 +4092,12 @@
             "value" : "income"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収入"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3142,6 +4114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "incomplete total"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不完全な合計"
           }
         },
         "ru" : {
@@ -3162,6 +4140,12 @@
             "value" : "locked"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック中"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3178,6 +4162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "minus %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイナス%@"
           }
         },
         "ru" : {
@@ -3198,6 +4188,12 @@
             "value" : "no rate"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レートなし"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3214,6 +4210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "not available"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用不可"
           }
         },
         "ru" : {
@@ -3234,6 +4236,12 @@
             "value" : "of %@ planned"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予定%@のうち"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3250,6 +4258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "plus %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プラス%@"
           }
         },
         "ru" : {
@@ -3270,6 +4284,12 @@
             "value" : "the next 14 days"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後14日間"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3286,6 +4306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
           }
         },
         "ru" : {
@@ -3313,6 +4339,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "weekly totals of recorded expense, income in %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "記録した支出の週ごとの合計、収入のある週は%lld週"
                 }
               }
             }
@@ -3360,6 +4398,12 @@
             "value" : "%1$@ of %2$@ is due on %3$@ from %4$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%4$@から支払う%1$@（%2$@）の期日は%3$@です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3376,6 +4420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ is due on %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）の期日は%3$@です。"
           }
         },
         "ru" : {
@@ -3396,6 +4446,12 @@
             "value" : "%1$@ is due on %2$@ from %3$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%3$@から支払う%1$@の期日は%2$@です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3412,6 +4468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ is due on %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の期日は%@です。"
           }
         },
         "ru" : {
@@ -3432,6 +4494,12 @@
             "value" : "Nothing named %@ is due in the next 14 days."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後14日間に期日を迎える「%@」はありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3448,6 +4516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ is due on %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の期日は%@です"
           }
         },
         "ru" : {
@@ -3468,6 +4542,12 @@
             "value" : "%1$@ of %2$@ is due on %3$@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）の期日は%3$@です"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3484,6 +4564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Life time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人生の時間"
           }
         },
         "ru" : {
@@ -3504,6 +4590,12 @@
             "value" : "The day count and the work time of this month."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日数カウントと今月の労働時間です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3520,6 +4612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days left: ≈%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り日数：≈%@"
           }
         },
         "ru" : {
@@ -3540,6 +4638,12 @@
             "value" : "Spent this month: %@ of your life, %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の支出：人生の%@、%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3556,6 +4660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, as of %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、%@時点"
           }
         },
         "ru" : {
@@ -3576,6 +4686,12 @@
             "value" : "This month: %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月：%@"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3592,6 +4708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "days left"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り日数"
           }
         },
         "ru" : {
@@ -3612,6 +4734,12 @@
             "value" : "As of %@"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@時点"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3628,6 +4756,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, turned off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、オフ"
           }
         },
         "ru" : {
@@ -3648,6 +4782,12 @@
             "value" : "Turn on in Veyrandi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiでオンにする"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3664,6 +4804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turned off"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
           }
         },
         "ru" : {
@@ -3684,6 +4830,12 @@
             "value" : "Turn on in Veyrandi: Personal facts, Life-time estimate."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiでオンにしてください：「個人情報」の「人生の時間の推計」。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3700,6 +4852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@分"
           }
         },
         "ru" : {
@@ -3720,6 +4878,12 @@
             "value" : "%@ h"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@時間"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3738,6 +4902,12 @@
             "value" : "%@ d"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3754,6 +4924,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days left: about %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り日数：約%@"
           }
         },
         "ru" : {

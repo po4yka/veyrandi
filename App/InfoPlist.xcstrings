@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +29,12 @@
       "comment" : "Bundle name",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -45,6 +57,12 @@
             "value" : "Receipt entry takes a photo of a receipt or a bill. The photo is read on this device. You can choose to keep it with the record. Sync setup reads the QR code of a recovery kit. The text read from a receipt goes to an AI provider only on a cloud route that you choose."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシート入力では、レシートや請求書の写真を撮影します。写真はこのデバイス上で読み取られます。記録と一緒に保存することも選べます。同期の設定では、復旧キットのQRコードを読み取ります。レシートから読み取ったテキストがAIプロバイダに送られるのは、クラウド経由を選んだ場合のみです。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock your protected Veyrandi data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保護されたVeyrandiのデータのロックを解除します。"
           }
         },
         "ru" : {
@@ -79,6 +103,12 @@
             "value" : "Veyrandi saves the place and its map position with the record. Apple Maps receives your position to name the current place. The Places map can show where you are."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiは場所と地図上の位置を記録と一緒に保存します。現在地の名称を取得するため、位置情報がAppleの「マップ」に送られます。場所の地図には現在地を表示できます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94,6 +124,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voice entry listens while you record. Audio stays on this device and is not stored. The text of your speech goes to an AI provider only on a cloud route that you choose."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力は録音中に音声を聞き取ります。音声はこのデバイスから外に出ず、保存もされません。話した内容のテキストがAIプロバイダに送られるのは、クラウド経由を選んだ場合のみです。"
           }
         },
         "ru" : {
@@ -113,6 +149,12 @@
             "value" : "Voice entry turns your speech into text on this device."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音声入力は、このデバイス上で音声をテキストに変換します。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -128,6 +170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi reads your sleep to count the share of a cost in your waking hours. It keeps only an average in memory and stores or sends no Health data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiは睡眠データを読み取り、起きている時間のうち費用が占める割合を計算します。平均値のみをメモリ上に保持し、ヘルスケアのデータは保存も送信もしません。"
           }
         },
         "ru" : {

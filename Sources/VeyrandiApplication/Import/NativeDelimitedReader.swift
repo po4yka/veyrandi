@@ -94,20 +94,38 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "口座種別", "口座の種類"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
+                "日付", "取引日", "利用日", "ご利用日", "年月日", "お取引日", "計上日",
+            ]
+        ),
+        (
+            .amount,
+            [
+                "amount", "sum", "value", "сумма", "betrag", "金額", "利用金額", "ご利用金額", "取引金額", "お支払金額", "出金", "出金額",
+                "お支払い金額", "支払い金額",
+            ]
+        ),
+        (.currency, ["currency", "ccy", "валюта", "通貨"]),
+        (.account, ["account", "счет", "счёт", "konto", "口座", "口座名"]),
+        (.group, ["group", "category group", "группа", "カテゴリグループ", "大項目"]),
+        (.category, ["category", "категория", "kategorie", "カテゴリ", "費目", "分類", "中項目"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент", "支払先", "利用店名", "ご利用先",
+                "店名", "加盟店", "取引先",
+            ]
+        ),
+        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность", "繰り返し", "頻度"]),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "メモ", "備考", "摘要", "内容",
             ]
         ),
     ]
@@ -115,7 +133,10 @@ enum NativeTableHeaders {
     static func nameDate(_ cells: [String]) -> Bool {
         words.contains { target, words in
             target == .date
-                && cells.contains { words.contains(NativeImportValues.key($0).trimmingCharacters(in: .whitespaces)) }
+                && cells.contains {
+                    words.map(NativeImportValues.key)
+                        .contains(NativeImportValues.key($0).trimmingCharacters(in: .whitespaces))
+                }
         }
     }
 

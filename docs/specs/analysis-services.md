@@ -171,7 +171,7 @@ Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL 
 
 ### Requirement: Counts and periods in digits
 
-A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day), as a count that the request context bounds, or as a year or a day beside its month. Application SHALL refuse a number word in English or Russian, and each other number, as `unverifiedAmount`. The forms of `one` and `один` are also pronouns and are not number words here.
+A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day), as a count that the request context bounds, or as a year or a day beside its month. Japanese dates (月, 日, 年) and counters (件, 回, か月, 週間, 日間, 時間, 年間, 口座, カテゴリ, つ) count as dates and counts. Application SHALL refuse a number word in English or Russian, a Japanese money word or multiplier such as 円, 万 or ドル, and each other number, as `unverifiedAmount`. The forms of `one` and `один` are also pronouns and are not number words here.
 
 #### Scenario: Count and period in digits
 - **WHEN** a reply writes "Spending rose over 3 days in 2 categories since 2026-10-01." and the context holds two categories and a period of more than three days

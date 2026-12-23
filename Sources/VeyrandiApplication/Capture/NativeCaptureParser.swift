@@ -37,7 +37,9 @@ public enum NativeCaptureParser {
     public static let unknownCurrencyCode = "XXX"
 
     public static func parse(_ input: NativeCaptureInput) -> NativeCaptureResult {
-        switch input.source {
+        var input = input
+        input.text = halfWidthFigures(input.text)
+        return switch input.source {
         case .text, .voice: parseSentences(input)
         case .receipt, .document: statementRows(input) ?? parseDocument(input)
         }
@@ -50,7 +52,10 @@ public enum NativeCaptureParser {
     }
 
     public static func heardAmountCount(in text: String) -> Int {
-        amounts(in: text, excluding: dateCandidates(in: text, reading: .voice).map(\.range), reading: .voice).count
+        let figures = halfWidthFigures(text)
+        return amounts(
+            in: figures, excluding: dateCandidates(in: figures, reading: .voice).map(\.range), reading: .voice
+        ).count
     }
 
     static func parseSentences(_ input: NativeCaptureInput) -> NativeCaptureResult {
@@ -100,7 +105,7 @@ public enum NativeCaptureParser {
         ]
         for (words, rule) in patterns {
             let slash = rule == .monthly ? #"|/\s*month(?!\p{L})"# : ""
-            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash
+            let pattern = #"(?<!\p{L})(?:"# + words + #")(?!\p{L})"# + slash + "|" + japaneseRepeat(rule)
             guard
                 let match = regex(pattern, caseInsensitive: true).firstMatch(
                     in: quote, range: NSRange(quote.startIndex..., in: quote)),
@@ -113,7 +118,7 @@ public enum NativeCaptureParser {
 
     static func segments(of text: String) -> [Range<String.Index>] {
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
-        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)"#
+        let pattern = #"\n|;|,(?=\s)"# + inDate + #"|(?<=\s)(?:and|then|plus|и|потом|плюс)(?=\s)|[、。，]"#
         let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
         var start = text.startIndex
@@ -179,29 +184,23 @@ public enum NativeCaptureParser {
 
     static func containsTotalWord(_ line: String) -> Bool {
         matches(
-            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#,
+            #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма)(?!\p{L})"#
+                + #"|合\s*計|総額|お支払い?金額"#,
             in: line)
     }
 
     private static func isInvoice(_ text: String) -> Bool {
         matches(
-            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#,
+            #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате)(?!\p{L})"#
+                + #"|請求書|支払期限|お支払期限|ご請求"#,
             in: text)
-    }
-
-    static func balanceStart(in text: String) -> String.Index? {
-        let pattern = #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
-        guard
-            let match = regex(pattern, caseInsensitive: true).firstMatch(
-                in: text, range: NSRange(text.startIndex..., in: text))
-        else { return nil }
-        return Range(match.range, in: text)?.lowerBound
     }
 
     static func isIncome(_ text: String) -> Bool {
         matches(
             #"(?<!\p{L})(salary|income|paycheck|received|got paid|bonus|refund|refunded|"#
-                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#,
+                + #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*)(?!\p{L})"#
+                + #"|給料(?!日)|給与(?!日)|収入(?!印紙)|ボーナス(?!払い)|賞与(?!払い)|返金|受け取"#,
             in: text)
     }
 
@@ -212,13 +211,24 @@ public enum NativeCaptureParser {
             guard !key.isEmpty, let range = lowered.range(of: key) else { return false }
             let before = range.lowerBound == lowered.startIndex ? nil : lowered[lowered.index(before: range.lowerBound)]
             let after = range.upperBound == lowered.endIndex ? nil : lowered[range.upperBound]
-            return before?.isLetter != true && after?.isLetter != true
+            return before.map(isSpacedLetter) != true && after.map(isSpacedLetter) != true
         }
     }
 
 }
 
 extension NativeCaptureParser {
+    static func balanceStart(in text: String) -> String.Index? {
+        let pattern =
+            #"(?<!\p{L})(balance|available|остаток|баланс|доступно)(?!\p{L})"#
+            + #"|残高"#
+        guard
+            let match = regex(pattern, caseInsensitive: true).firstMatch(
+                in: text, range: NSRange(text.startIndex..., in: text))
+        else { return nil }
+        return Range(match.range, in: text)?.lowerBound
+    }
+
     static func cleanName(_ text: String, removing ranges: [Range<String.Index>]) -> String {
         var value = ""
         var cursor = text.startIndex
@@ -232,6 +242,7 @@ extension NativeCaptureParser {
             + #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около)(?!\p{L})"#
         value = regex(filler, caseInsensitive: true).stringByReplacingMatches(
             in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")
+        value = withoutJapaneseFiller(value)
         let words = value.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         return words.trimmingCharacters(in: .punctuationCharacters.union(.whitespaces).union(.symbols))
     }

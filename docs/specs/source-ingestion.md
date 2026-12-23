@@ -115,6 +115,17 @@ Receipt and PDF capture SHALL report failures and partial reads, support accessi
 - **THEN** the page gives the reason and a button that opens the entry form
 - **AND** the reason goes away when the person chooses another image
 
+### Requirement: Japanese capture text
+Capture from text, voice, receipts and documents SHALL read Japanese amounts with 円, ¥, full-width digits, 万 and 千, dates with 年月日 and 令和, and words beside an amount with no space. A number directly before another Japanese word SHALL be an amount only when a currency word, a particle or a payment verb follows it.
+
+#### Scenario: A yen amount in a sentence
+- **WHEN** a person enters "昨日ランチ800円"
+- **THEN** the draft holds 800 JPY with the date of the day before
+
+#### Scenario: A counter is not an amount
+- **WHEN** a person enters "りんご3つ500円"
+- **THEN** the draft holds 500 JPY
+
 ### Requirement: No statement row is lost in silence
 Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.
 

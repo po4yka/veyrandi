@@ -1,7 +1,7 @@
 public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
-    case utf8, utf16, windows1250, windows1251, windows1252, windows1253, windows1257
+    case utf8, utf16, windows1250, windows1251, windows1252, windows1253, windows1257, shiftJIS
 
     var encoding: String.Encoding {
         switch self {
@@ -15,6 +15,10 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
                     CFStringEncoding(CFStringEncodings.windowsBalticRim.rawValue)))
+        case .shiftJIS:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
         }
     }
 
@@ -23,11 +27,18 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             return utf16.text(data) == nil ? [] : [.utf16]
         }
         if utf8.text(data) != nil { return [.utf8] }
+        let japanese: [Self] = looksJapanese(data) ? [.shiftJIS] : []
         let latin: [Self] =
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
         let script: [Self] = looksGreek(data) ? [.windows1253, .windows1251] : [.windows1251, .windows1253]
-        return (looksLikeWords(data) ? script + latin : latin + script).filter { $0.text(data) != nil }
+        return (japanese + (looksLikeWords(data) ? script + latin : latin + script)).filter { $0.text(data) != nil }
+    }
+
+    static func looksJapanese(_ data: Data) -> Bool {
+        guard let text = shiftJIS.text(data) else { return false }
+        if ["日付", "金額", "残高", "利用日", "取引日", "年月日", "摘要", "出金"].contains(where: text.contains) { return true }
+        return text.matches(of: #/[\u3041-\u30FF]{2}/#).count >= 2
     }
 
     static func looksLikeWords(_ data: Data) -> Bool {

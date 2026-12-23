@@ -10,6 +10,12 @@
             "value" : "No category"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリなし"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25,6 +31,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open shopping list"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物リストを開く"
           }
         },
         "ru" : {
@@ -44,6 +56,12 @@
             "value" : "Opens your newest open shopping list."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完了の買い物リストのうち、最新のものを開きます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60,6 +78,12 @@
             "value" : "The message was too long. No amount was found in the part read. Nothing was saved."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージが長すぎます。読み取った範囲に金額が見つかりませんでした。何も保存されていません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74,6 +98,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only the start of the message was saved for review in Veyrandi. Not confirmed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージの冒頭部分のみを、Veyrandiでの確認用に保存しました。未確定です。"
           }
         },
         "ru" : {
@@ -93,6 +123,12 @@
             "value" : "%1$@ a day · Short by %2$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたり%1$@ · %2$@不足。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -108,6 +144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ at %2$@ · %3$@ left in %4$@ · %5$@ a day · Not confirmed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@で%1$@ · %4$@の残り%3$@ · 1日あたり%5$@ · 未確定"
           }
         },
         "ru" : {
@@ -127,6 +169,12 @@
             "value" : "%1$@ at %2$@ · %3$@ left in %4$@ · Not confirmed"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@で%1$@ · %4$@の残り%3$@ · 未確定"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -142,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ a day."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたり%1$@ → %2$@。"
           }
         },
         "ru" : {
@@ -161,6 +215,12 @@
             "value" : "%1$@: %2$@ left · %3$@ left after."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：残り%2$@ · 購入後の残り%3$@。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -176,6 +236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ left · Over by %3$@ after."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：残り%2$@ · 購入後は%3$@超過。"
           }
         },
         "ru" : {
@@ -195,6 +261,12 @@
             "value" : "Amount not available. Nothing was saved."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額を利用できません。何も保存されていません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -210,6 +282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget not available."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算は利用できません。"
           }
         },
         "ru" : {
@@ -229,6 +307,12 @@
             "value" : "Budget not available: Choose a category."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算は利用できません：カテゴリを選択してください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -244,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget not available: No %1$@ to %2$@ rate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算は利用できません：%1$@から%2$@への為替レートがありません。"
           }
         },
         "ru" : {
@@ -263,6 +353,12 @@
             "value" : "Budget not available: No budget covers this category."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算は利用できません：このカテゴリを対象とする予算がありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -278,6 +374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buy now or Skip in Veyrandi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで「今すぐ買う」か「見送る」を選んでください。"
           }
         },
         "ru" : {
@@ -297,6 +399,12 @@
             "value" : "Buy now, Wait, or Skip in Veyrandi."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで「今すぐ買う」「待つ」「見送る」のいずれかを選んでください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -312,6 +420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check a purchase"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入をチェック"
           }
         },
         "ru" : {
@@ -331,6 +445,12 @@
             "value" : "Enter the amount in %@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額を%@で入力してください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -346,6 +466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens a purchase check with the item and price. Nothing is saved until you decide."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "商品と価格を入力した購入チェックを開きます。決めるまで何も保存されません。"
           }
         },
         "ru" : {
@@ -365,6 +491,12 @@
             "value" : "Item"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品目"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -380,6 +512,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Price"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格"
           }
         },
         "ru" : {
@@ -399,6 +537,12 @@
             "value" : "%1$@ is over by %2$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@は%2$@超過しています。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -414,6 +558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ left in %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@の残りは%1$@です。"
           }
         },
         "ru" : {
@@ -433,6 +583,12 @@
             "value" : "Account"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,6 +604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座"
           }
         },
         "ru" : {
@@ -467,6 +629,12 @@
             "value" : "Amounts are hidden."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額は非表示です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -482,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Book"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帳簿"
           }
         },
         "ru" : {
@@ -501,6 +675,12 @@
             "value" : "Left in budget"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算の残り"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,6 +696,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budgets"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算"
           }
         },
         "ru" : {
@@ -535,6 +721,12 @@
             "value" : "Categories"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -550,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Category"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリ"
           }
         },
         "ru" : {
@@ -569,6 +767,12 @@
             "value" : "Category spending"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カテゴリの支出"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -584,6 +788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose an available account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用できる口座を選択してください。"
           }
         },
         "ru" : {
@@ -603,6 +813,12 @@
             "value" : "Choose an available category."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用できるカテゴリを選択してください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -618,6 +834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付"
           }
         },
         "ru" : {
@@ -637,6 +859,12 @@
             "value" : "Due"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払期日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -652,6 +880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter a valid amount."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有効な金額を入力してください。"
           }
         },
         "ru" : {
@@ -671,6 +905,12 @@
             "value" : "Finance item"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家計の項目"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -686,6 +926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finance item type"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目の種類"
           }
         },
         "ru" : {
@@ -705,6 +951,12 @@
             "value" : "Find finance items"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お金の項目を検索"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finds records, accounts, categories, budgets, goals, services, or due items. It changes nothing."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録、口座、カテゴリ、予算、目標、サービス、支払い予定を検索します。何も変更しません。"
           }
         },
         "ru" : {
@@ -739,6 +997,12 @@
             "value" : "Found %lld."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件見つかりました。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -754,6 +1018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Found %lld. Total: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld件見つかりました。合計：%@。"
           }
         },
         "ru" : {
@@ -773,6 +1043,12 @@
             "value" : "From"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動元"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -788,6 +1064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goals"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目標"
           }
         },
         "ru" : {
@@ -807,6 +1089,12 @@
             "value" : "Item type"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目の種類"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -822,6 +1110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上限"
           }
         },
         "ru" : {
@@ -841,6 +1135,12 @@
             "value" : "Name"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -856,6 +1156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモ"
           }
         },
         "ru" : {
@@ -875,6 +1181,12 @@
             "value" : "Nothing found."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何も見つかりませんでした。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -890,6 +1202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nothing found in the newest records."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近の記録には何も見つかりませんでした。"
           }
         },
         "ru" : {
@@ -909,6 +1227,12 @@
             "value" : "Open this book in Veyrandi, then try again. The app lock closes this action."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiでこの帳簿を開いてから、もう一度お試しください。アプリロックによりこの操作は実行できません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -924,6 +1248,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi to see this."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示するにはVeyrandiを開いてください。"
           }
         },
         "ru" : {
@@ -943,6 +1273,12 @@
             "value" : "Open Veyrandi to unlock it."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロックを解除するにはVeyrandiを開いてください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -958,6 +1294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens a transfer in Veyrandi for review. You save it there."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで振替を確認用に開きます。保存はアプリ内で行います。"
           }
         },
         "ru" : {
@@ -977,6 +1319,12 @@
             "value" : "Opens an expense in Veyrandi for review. You save it there."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで支出を確認用に開きます。保存はアプリ内で行います。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -992,6 +1340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens income in Veyrandi for review. You save it there."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで収入を確認用に開きます。保存はアプリ内で行います。"
           }
         },
         "ru" : {
@@ -1011,6 +1365,12 @@
             "value" : "Record"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1026,6 +1386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record expense"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出を記録"
           }
         },
         "ru" : {
@@ -1045,6 +1411,12 @@
             "value" : "Record income"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収入を記録"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1060,6 +1432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record transfer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "振替を記録"
           }
         },
         "ru" : {
@@ -1079,6 +1457,12 @@
             "value" : "Records"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1094,6 +1478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refunds exceeded spending on %1$@ this month by %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は%1$@の返金が支出を%2$@上回っています。"
           }
         },
         "ru" : {
@@ -1113,6 +1503,12 @@
             "value" : "Review it in Veyrandi. Not saved yet."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで確認してください。まだ保存されていません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1128,6 +1524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービス"
           }
         },
         "ru" : {
@@ -1147,6 +1549,12 @@
             "value" : "Showing the first %lld. There are more."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の%lld件を表示しています。ほかにもあります。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1162,6 +1570,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscription count"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプション数"
           }
         },
         "ru" : {
@@ -1181,6 +1595,12 @@
             "value" : "Tells how many active subscriptions you have."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用中のサブスクリプションの数を伝えます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1196,6 +1616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tells how much you spent on a category this month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月のカテゴリの支出額を伝えます。"
           }
         },
         "ru" : {
@@ -1215,6 +1641,12 @@
             "value" : "Tells the amount left in your main budget."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メイン予算の残りを伝えます。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1230,6 +1662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Text"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキスト"
           }
         },
         "ru" : {
@@ -1249,6 +1687,12 @@
             "value" : "The total is incomplete. Open Veyrandi to see it."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計は不完全です。確認するにはVeyrandiを開いてください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1264,6 +1708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This record could not be prepared. Nothing was saved."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を準備できませんでした。何も保存されていません。"
           }
         },
         "ru" : {
@@ -1283,6 +1733,12 @@
             "value" : "To"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移動先"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1298,6 +1754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From date"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始日"
           }
         },
         "ru" : {
@@ -1317,6 +1779,12 @@
             "value" : "Use the currency of the account."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "口座の通貨を使用してください。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1334,6 +1802,12 @@
             "value" : "What is the price?"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格はいくらですか？"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Which category?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのカテゴリですか？"
           }
         },
         "ru" : {
@@ -1375,6 +1855,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "You have %lld active subscriptions."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "利用中のサブスクリプションは%lld件です。"
                 }
               }
             }
@@ -1421,6 +1913,12 @@
             "value" : "You have no budget yet."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算はまだありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1436,6 +1934,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You spent %1$@ on %2$@ this month."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月の%2$@の支出額は%1$@です。"
           }
         },
         "ru" : {
@@ -1455,6 +1959,12 @@
             "value" : "You spent nothing on %@ this month."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月は%@の支出はありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1470,6 +1980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record a Wallet payment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walletの支払いを記録"
           }
         },
         "ru" : {
@@ -1489,6 +2005,12 @@
             "value" : "Saves a Wallet payment for review in Veyrandi. It is not confirmed until you review it."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walletの支払いをVeyrandiでの確認用に保存します。確認するまで未確定です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1504,6 +2026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amount"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額"
           }
         },
         "ru" : {
@@ -1523,6 +2051,12 @@
             "value" : "Merchant"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加盟店"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1538,6 +2072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Card"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カード"
           }
         },
         "ru" : {
@@ -1557,6 +2097,12 @@
             "value" : "The payment could not be saved."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払いを保存できませんでした。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1572,6 +2118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payment saved for review. Not confirmed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払いを確認用に保存しました。未確定です。"
           }
         },
         "ru" : {
@@ -1591,6 +2143,12 @@
             "value" : "%1$@ at %2$@ · Not confirmed"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@で%1$@ · 未確定"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1606,6 +2164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upcoming payment"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後の支払い"
           }
         },
         "ru" : {
@@ -1625,6 +2189,12 @@
             "value" : "Payment due date"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払期日"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1640,6 +2210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tells when an upcoming payment is due."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後の支払いの期日を伝えます。"
           }
         },
         "ru" : {
@@ -1659,6 +2235,12 @@
             "value" : "Payment"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払い"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1674,6 +2256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When is ${payment} due"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment}の支払期日はいつ"
           }
         },
         "ru" : {
@@ -1693,6 +2281,12 @@
             "value" : "Nothing named %@ is due in the next 14 days."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後14日間に期日を迎える%@の支払いはありません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1708,6 +2302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ of %2$@ is due on %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$@）の支払期日は%3$@です。"
           }
         },
         "ru" : {
@@ -1727,6 +2327,12 @@
             "value" : "%1$@ is due on %2$@."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の支払期日は%2$@です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1742,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record ${amount} from ${account} in ${book}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book}で${account}から${amount}を記録"
           }
         },
         "ru" : {
@@ -1761,6 +2373,12 @@
             "value" : "Record ${amount} to ${account} in ${book}"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book}で${account}へ${amount}を記録"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1776,6 +2394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move ${amount} from ${source} to ${destination} in ${book}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book}で${source}から${destination}へ${amount}を振替"
           }
         },
         "ru" : {
@@ -1795,6 +2419,12 @@
             "value" : "Through"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1810,6 +2440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Veyrandi, then try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiを開いてから、もう一度お試しください。"
           }
         },
         "ru" : {
@@ -1829,6 +2465,12 @@
             "value" : "Returns the records of the open book in a period as a CSV file."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いている帳簿の指定期間の記録をCSVファイルとして返します。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1844,6 +2486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add an expense with a token"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンで支出を追加"
           }
         },
         "ru" : {
@@ -1863,6 +2511,12 @@
             "value" : "This token is for another book."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このトークンは別の帳簿用です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1878,6 +2532,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This token was revoked."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このトークンは無効化されています。"
           }
         },
         "ru" : {
@@ -1897,6 +2557,12 @@
             "value" : "Export is unavailable for this book."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この帳簿は書き出せません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1912,6 +2578,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Export records"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を書き出す"
           }
         },
         "ru" : {
@@ -1931,6 +2603,12 @@
             "value" : "This token cannot add records."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このトークンでは記録を追加できません。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1946,6 +2624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reads a payment from the text of a bank message. You review and save it in Veyrandi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銀行のメッセージ本文から支払いを読み取ります。Veyrandiで確認して保存します。"
           }
         },
         "ru" : {
@@ -1965,6 +2649,12 @@
             "value" : "The message could not be saved."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージを保存できませんでした。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1980,6 +2670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens an expense in Veyrandi for review. It needs a token with add rights."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiで支出を確認用に開きます。追加権限のあるトークンが必要です。"
           }
         },
         "ru" : {
@@ -1999,6 +2695,12 @@
             "value" : "This token is not valid."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このトークンは無効です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2014,6 +2716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージ"
           }
         },
         "ru" : {
@@ -2033,6 +2741,12 @@
             "value" : "Capture a bank message"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銀行メッセージを記録"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2050,6 +2764,12 @@
             "value" : "Read records with a token"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンで記録を読み取る"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2065,6 +2785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Token"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークン"
           }
         },
         "ru" : {
@@ -2091,6 +2817,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld records"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld件の記録"
                 }
               }
             }
@@ -2137,6 +2875,12 @@
             "value" : "This token has expired."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このトークンは期限切れです。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2152,6 +2896,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved for review in Veyrandi. Not confirmed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiでの確認用に保存しました。未確定です。"
           }
         },
         "ru" : {
@@ -2171,6 +2921,12 @@
             "value" : "Returns the records of the open book in a period as JSON. It needs a token with read rights."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いている帳簿の指定期間の記録をJSONで返します。読み取り権限のあるトークンが必要です。"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2186,6 +2942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your check is ready in Veyrandi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandiでチェックの準備ができました。"
           }
         },
         "ru" : {

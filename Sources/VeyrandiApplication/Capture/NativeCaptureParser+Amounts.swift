@@ -6,24 +6,28 @@ extension NativeCaptureParser {
         in text: String, excluding excluded: [Range<String.Index>], reading: Reading
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
-        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
-        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
-        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
+        let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате|合計):)"#
+        let before = "(?:(?<![" + spacedLetter + #"\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
+        let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*(?:[万千](?:\d+(?:,\d{3})*)?)*)(?![\d:/%])"#
         let regex = regex(pattern)
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
-                let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
+                let canonical = number(String(text[range]), decimalSeparator: reading.decimalSeparator),
                 let value = ExactDecimal(exactly: canonical)
             else { continue }
             if isWeight(after: range.upperBound, in: text) { continue }
             let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
-            if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
+            if suffix == nil, let next = text[range.upperBound...].first, next.isLetter,
+                !endsUnspacedAmount(text[range.upperBound...])
+            {
+                continue
+            }
             let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
             if prefix == nil, range.lowerBound > text.startIndex,
-                text[text.index(before: range.lowerBound)].isLetter
+                isSpacedLetter(text[text.index(before: range.lowerBound)])
             {
                 continue
             }
@@ -97,7 +101,7 @@ extension NativeCaptureParser {
         if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
         guard cursor > text.startIndex else { return nil }
         let symbolIndex = text.index(before: cursor)
-        if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
+        if let code = symbolCode(text[symbolIndex], home: home) { return (symbolIndex, code) }
         let word = text[..<cursor].reversed().prefix { $0.isLetter }
         guard word.count == 3 else { return nil }
         let start = text.index(cursor, offsetBy: -3)
@@ -114,7 +118,8 @@ extension NativeCaptureParser {
             cursor = text.index(after: cursor)
         }
         guard cursor < text.endIndex else { return nil }
-        if let code = symbolCode(text[cursor]) { return (text.index(after: cursor), code) }
+        if let code = symbolCode(text[cursor], home: home) { return (text.index(after: cursor), code) }
+        if let unspaced = unspacedCurrency(text[cursor...]) { return unspaced }
         let word = text[cursor...].prefix { $0.isLetter }
         guard !word.isEmpty else { return nil }
         let code: String
@@ -130,7 +135,8 @@ extension NativeCaptureParser {
         return (end, code)
     }
 
-    private static func symbolCode(_ character: Character) -> String? {
+    private static func symbolCode(_ character: Character, home: String?) -> String? {
+        if character == "¥", let home, ["JPY", "CNY"].contains(home) { return home }
         if let code = symbols[character] { return code }
         let currencySymbol = character.unicodeScalars.first?.properties.generalCategory == .currencySymbol
         return currencySymbol ? unknownCurrencyCode : nil

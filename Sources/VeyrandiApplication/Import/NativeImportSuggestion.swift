@@ -30,7 +30,7 @@ extension NativeImportSettings {
                 let match = headers.first { header in
                     let key = NativeImportValues.key(header).trimmingCharacters(in: .whitespaces)
                     return !used.contains(header)
-                        && words.contains { exact ? key == $0 : key.contains($0) }
+                        && words.map(NativeImportValues.key).contains { exact ? key == $0 : key.contains($0) }
                 }
                 if let match {
                     result[target] = match

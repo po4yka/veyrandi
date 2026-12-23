@@ -28,12 +28,20 @@ extension NativeCaptureParser {
                 result.append(.init(range: range) { make(groups, $0) })
             }
         }
-        add(#"(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)"#) { parts, _ in
+        add(#"(?<!\d)(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?!\d)"#) { parts, _ in
             day(parts[1], parts[2], parts[3])
         }
         add(#"(?<![\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?![\d.])"#) { parts, _ in
             day(parts[3].count == 2 ? "20" + parts[3] : parts[3], parts[2], parts[1])
         }
+        add(#"(?<![\d年])(?:令和\s*(\d{1,2})年\s*|(\d{4})年\s*)?(\d{1,2})月\s*(\d{1,2})日"#) { parts, today in
+            let year = Int(parts[1]).map { String($0 + 2018) } ?? (parts[2].isEmpty ? String(today.year) : parts[2])
+            return day(year, parts[3], parts[4])
+        }
+        add("一昨日|おととい") { _, today in shifted(today, days: -2) }
+        add("昨日|きのう") { _, today in shifted(today, days: -1) }
+        add("今日|本日") { _, today in today }
+        add("明日(?!葉)") { _, today in shifted(today, days: 1) }
         let monthFirst = reading.monthFirst
         add(#"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])"#) { parts, _ in
             let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
