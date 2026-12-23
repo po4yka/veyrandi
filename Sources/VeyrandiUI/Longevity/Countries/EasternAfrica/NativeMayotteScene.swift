@@ -64,8 +64,10 @@
 
         private static func banga(_ context: GraphicsContext, _ ink: NativeCountryInk, _ wall: Color, _ paint: Color) {
             context.easternAfricaShade(.box(0, -17, 22, 18), wall, from: 17, wall.mix(with: ink.deep, by: 0.22))
-            let teeth = (0...10).map { (Double($0) * 2.2, $0.isMultiple(of: 2) ? 0.0 : -4.0) }
-            context.fill(.polygon(teeth), with: .color(paint))
+            for tooth in 0..<5 {
+                let left = Double(tooth) * 4.4
+                context.fill(.polygon([(left, 0), (left + 2.2, -4), (left + 4.4, 0)]), with: .color(paint))
+            }
             context.fill(.box(2, -14, 6, 6), with: .color(paint))
             context.fill(.box(3, -13, 4, 4), with: .color(ink.deep))
             context.fill(.box(11, -14.4, 6.4, 15.4), with: .color(paint))
