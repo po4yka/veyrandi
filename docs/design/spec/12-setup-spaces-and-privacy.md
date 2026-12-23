@@ -17,6 +17,12 @@ Transport, Housing, Health, Subscriptions) and Salary for income. The same save
 creates them, so the first record can take a category at once. A later account
 adds none, and a book that already has a category gets none.
 
+**Owner decision (2026-12-22):** at the first launch the app offers the life-time
+profile one time, in a full-screen form above the first screen. The form is not a
+setup step: Skip and Save are in its navigation bar, with no docked button. Save with
+a missing value saves nothing and names the value. The
+[life-time specification](../../specs/life-time-estimate.md) owns the behavior.
+
 **Owner decision (2026-10-05):** setup stays short and has no feature tour. A What's
 New sheet shows after an update with visible changes, starting with the first update
 after the first release. It never shows at first launch, over unsaved entry, or over

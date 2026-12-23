@@ -140,7 +140,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Lumen words
 
-- LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
+- LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. A caller can set a smaller last step below the accessibility sizes: the country name next to its scene can go down to xSmall. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
 
 ### VeyrandiUI: Lumen surface
 

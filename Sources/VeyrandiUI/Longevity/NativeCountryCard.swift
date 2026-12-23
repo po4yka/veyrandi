@@ -16,23 +16,33 @@
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.horizontalSizeClass) private var widthClass
 
+        private static let sky = 48.0
         private static let visit = Motion.lumenDuration * 2.4
+
+        private var sceneSize: CGSize {
+            let scale = widthClass == .regular ? 1.4 : 1
+            return CGSize(width: NativeCountryScene.size.width * scale, height: NativeCountryScene.size.height * scale)
+        }
 
         private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
         var body: some View {
             column
-                .frame(maxWidth: .infinity, minHeight: 148, alignment: .leading)
+                .frame(
+                    maxWidth: .infinity, minHeight: textSize.isAccessibilitySize ? nil : sceneSize.height + 16,
+                    alignment: .leading
+                )
                 .background(alignment: .bottomTrailing) {
                     if let scene, !textSize.isAccessibilitySize {
                         NativeCountrySceneView(
-                            scene: scene, ink: NativeCountryInk(palette: palette), raised: raised, travel: travel,
-                            still: still
+                            scene: scene, ink: NativeCountryInk(palette: palette, dark: colorScheme == .dark),
+                            raised: raised, travel: travel, still: still
                         )
                         .id(scene)
-                        .aspectRatio(NativeCountryScene.size, contentMode: .fit)
-                        .frame(height: NativeCountryScene.size.height)
+                        .frame(width: sceneSize.width, height: sceneSize.height)
                     }
                 }
                 .listRowInsets([.vertical, .trailing], 0)
@@ -47,7 +57,7 @@
                     besideScene {
                         VStack(alignment: .leading, spacing: 4) {
                             title("Country of residence")
-                            HStack(spacing: 4) {
+                            HStack(alignment: .lastTextBaseline, spacing: 4) {
                                 name.contentTransition(.opacity).animation(Motion.fade, value: country)
                                 Image(systemName: "chevron.forward").font(Font.allo(.footnote))
                                     .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
@@ -69,7 +79,7 @@
                     }
                     .buttonStyle(.plain)
                     .accessibilityHidden(true)
-                    TextField(text: $birthYear, prompt: Text.shell("Enter").foregroundStyle(Lumen.secondaryInk)) {
+                    TextField(text: $birthYear, prompt: Text(verbatim: "—").foregroundStyle(Lumen.secondaryInk)) {
                         Text.shell("Birth year")
                     }
                     .focused($typing)
@@ -89,15 +99,17 @@
                 text()
             } else {
                 text().containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in
-                    max(width - NativeCountryScene.size.width - 16, width * 0.36)
+                    width - sceneSize.width + Self.sky - 16
                 }
             }
         }
 
-        private var name: Text {
-            country.isEmpty
-                ? Text.shell("Select").foregroundStyle(Lumen.secondaryInk)
-                : Text(verbatim: Localizer(locale: locale).country(country))
+        private var name: some View {
+            let text = Localizer(locale: locale)
+            return LumenWords(verbatim: country.isEmpty ? text("Select") : text.country(country), smallest: .xSmall)
+                .lineLimit(textSize.isAccessibilitySize ? nil : 3)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(country.isEmpty ? Lumen.secondaryInk : Color.primary)
         }
 
         private func title(_ key: LocalizedStringKey) -> some View {
@@ -127,6 +139,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @State private var query = ""
+        private static let unions: Set = ["EU", "EZ", "QO", "UN"]
         @State private var countries: [(code: String, name: String)] = []
 
         private var shown: [(code: String, name: String)] {
@@ -149,7 +162,7 @@
             .task(id: locale) {
                 let text = Localizer(locale: locale)
                 countries = Locale.Region.isoRegions.map(\.identifier)
-                    .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) }
+                    .filter { $0.count == 2 && $0.allSatisfy(\.isLetter) && !Self.unions.contains($0) }
                     .map { (code: $0, name: text.country($0)) }
                     .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
             }

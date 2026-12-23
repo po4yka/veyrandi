@@ -5,15 +5,18 @@
 
     struct NativeCountryInk: Sendable {
         let deep: Color
+        let ground: Color
         let mid: Color
         let pale: Color
         let roof: Color
         let leaf: Color
         let accent: Color
 
-        init(palette: NativePalette) {
-            deep = NativeContextCoverColor.deep.color(palette)
+        init(palette: NativePalette, dark: Bool) {
+            let cover = NativeContextCoverColor.deep.color(palette)
             mid = NativeContextCoverColor.mid.color(palette)
+            deep = dark ? cover.mix(with: mid, by: 0.4) : cover
+            ground = dark ? mid : cover
             pale = NativeContextCoverColor.pale.color(palette)
             roof = Color.orange.mix(with: .red, by: 0.5).mix(with: mid, by: 0.4)
             leaf = Color.green.mix(with: deep, by: 0.5)
@@ -214,7 +217,7 @@
             house(&context, ink, CGRect(x: 118, y: 103, width: 34, height: 29), floors: 1)
             house(&context, ink, CGRect(x: 159, y: 92, width: 26, height: 40), floors: 2)
             house(&context, ink, CGRect(x: 192, y: 104, width: 25, height: 28), floors: 1)
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         private static func house(
@@ -287,7 +290,7 @@
             context.fill(.box(172, 114, 24, 18), with: .color(ink.pale))
             context.fill(.polygon([(169, 114), (184, 102), (199, 114)]), with: .color(ink.roof))
             context.fill(.box(181, 121, 6, 11), with: .color(ink.deep))
-            context.fill(.box(0, 129, 220, 3), with: .color(ink.deep))
+            context.fill(.box(0, 129, 220, 3), with: .color(ink.ground))
         }
 
         static func birds(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
