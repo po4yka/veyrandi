@@ -120,7 +120,7 @@
 
         static func foxes(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             for (index, start) in [(66.0, 74.0), (63.0, 86.0), (88.0, 64.0)].enumerated() {
-                let place = CGPoint(x: start.0 + 50 * travel, y: start.1 - 50 * sin(travel * .pi / 2))
+                let place = CGPoint(x: start.0 + 36 * travel, y: start.1 - 56 * sin(travel * .pi / 2))
                 let beat = 0.7 + 0.5 * sin(travel * 30 + Double(index) * 1.9)
                 let size = index == 0 ? 1.15 : 0.85
                 for side in [-1.0, 1.0] {
