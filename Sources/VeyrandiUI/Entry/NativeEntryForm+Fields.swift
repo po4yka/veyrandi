@@ -223,8 +223,7 @@
             )
             .monospacedDigit()
             if large {
-                quickAmount(title, field: field, currency: currency, wideValue: wideValue)
-                    .listRowInsets(.vertical, quickRowInset)
+                withBudgetLine(quickAmount(title, field: field, currency: currency, wideValue: wideValue))
             } else {
                 let layout =
                     stacked
@@ -239,7 +238,26 @@
                     if !stacked { currencyLabel(currency, keyPath: keyPath) }
                 }
             }
-            if keyPath == \.amountText { amountError }
+            if keyPath == \.amountText { belowAmount(large: large) }
+        }
+
+        private func withBudgetLine(_ amount: some View) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                amount
+                budgetLine
+            }
+            .listRowInsets(.vertical, quickRowInset)
+        }
+
+        @ViewBuilder private func belowAmount(large: Bool) -> some View {
+            if !large { budgetLine }
+            amountError
+        }
+
+        @ViewBuilder private var budgetLine: some View {
+            if !hidden, entry.draft?.kind == .expense, let amounts = parsedAmounts {
+                NativeEntryBudgetLine(entry: entry, amounts: amounts, rates: rates)
+            }
         }
 
         var amountInvalid: Bool {

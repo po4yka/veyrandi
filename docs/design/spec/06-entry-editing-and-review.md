@@ -95,6 +95,12 @@ Allo figure of 44 pt, or of 34 pt at the accessibility text sizes. The save
 destination is a footnote under the account, and the edge line of the form card is
 lighter than on a page ([surface layers](../../specs/surface-layers.md)).
 
+**Owner decision (2026-12-22):** below the amount of an expense, one footnote shows
+what is left in the budget after this record, "€57.50 left until Sep 30", or the
+overspend in words. It follows the typed amount with no digit animation, and it does
+not show when there is no applicable or complete value, or when amounts are hidden
+([requirement](../../specs/native-budgets.md)).
+
 **Design default:** the amount has a persistent label. The currency button
 moves above long values. An outline marks the selected category without
 covering its name. At standard phone widths the form has a direct

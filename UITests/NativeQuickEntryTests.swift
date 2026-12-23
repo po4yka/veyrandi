@@ -64,4 +64,43 @@ extension NativeEntryTests {
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.chooser").waitForNonExistence(timeout: shellTimeout))
     }
+
+    func testExpenseShowsWhatIsLeftInTheBudgetWhileTyping() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Cash", opening: "500"), ShellLaunch.english)
+        shellTabButton(.planning, in: app).tap()
+        revealRootMoreItem("native.budget.new", in: app).tap()
+        let name = app.textFields["native.budget.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Month")
+        await selectNativeBudgetEuro(after: name, raw: "Month", in: app)
+        let limit = app.textFields["native.budget.limit"]
+        limit.tap(); limit.typeText("80")
+        await completeNativeBudgetInput(limit, raw: "80", in: app, numeric: true)
+        app.buttons["native.budget.save"].tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.budget.done"].tap()
+        XCTAssertTrue(app.shellElement("native.budget.saved").waitForNonExistence(timeout: shellTimeout))
+        shellTabButton(.overview, in: app).tap()
+
+        app.shellElement("shell.toolbar.add").tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        let line = app.staticTexts["native.entry.budgetLeft"]
+        XCTAssertFalse(line.exists)
+        amount.typeText("12")
+        await expect(line, toContain: "68")
+        XCTAssertTrue(line.label.contains("left until"), line.label)
+        capture(app, name: "Entry budget left EN")
+        amount.typeText("0")
+        await expect(line, toContain: "40")
+        XCTAssertTrue(line.label.contains("over the budget"), line.label)
+        app.buttons["Income"].tap()
+        XCTAssertTrue(line.waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func expect(_ line: XCUIElement, toContain text: String) async {
+        let match = NSPredicate(format: "exists == true AND label CONTAINS %@", text)
+        await fulfillment(of: [expectation(for: match, evaluatedWith: line)], timeout: shellTimeout)
+    }
 }
