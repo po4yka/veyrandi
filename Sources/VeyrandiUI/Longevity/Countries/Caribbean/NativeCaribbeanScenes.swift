@@ -30,7 +30,7 @@
                 movingLayer: 2, traveller: NativeBahamasScene.pig),
             "CU": NativeCountryScene(
                 layers: [NativeCubaScene.castle, NativeCubaScene.sea, NativeCubaScene.promenade],
-                movingLayer: 2, traveller: NativeCubaScene.convertible),
+                movingLayer: 2, traveller: NativeCubaScene.classicCar),
             "CW": NativeCountryScene(
                 layers: [NativeCuracaoScene.houses, NativeCuracaoScene.quay, NativeCuracaoScene.bridge],
                 movingLayer: 2, traveller: NativeCuracaoScene.ferry),
@@ -63,15 +63,15 @@
                 movingLayer: 2, traveller: NativeCaymanScene.stingray),
             "LC": NativeCountryScene(
                 layers: [NativeSaintLuciaScene.pitons, NativeSaintLuciaScene.town, NativeSaintLuciaScene.shore],
-                movingLayer: 2, traveller: NativeSaintLuciaScene.yacht),
+                movingLayer: 2, traveller: NativeSaintLuciaScene.brig),
             "MF": NativeCountryScene(
-                layers: [NativeSaintMartinScene.fort, NativeSaintMartinScene.houses, NativeSaintMartinScene.quay],
+                layers: [NativeSaintMartinScene.fort, NativeSaintMartinScene.market, NativeSaintMartinScene.quay],
                 movingLayer: 2, traveller: NativeSaintMartinScene.ferry),
             "MQ": NativeCountryScene(
                 layers: [NativeMartiniqueScene.coast, NativeMartiniqueScene.rock, NativeMartiniqueScene.sea],
                 movingLayer: 2, traveller: NativeMartiniqueScene.yole),
             "MS": NativeCountryScene(
-                layers: [NativeMontserratScene.volcano, NativeMontserratScene.valley, NativeMontserratScene.cottages],
+                layers: [NativeMontserratScene.volcano, NativeMontserratScene.valley, NativeMontserratScene.hamlet],
                 movingLayer: 0, traveller: NativeMontserratScene.steam),
             "PR": NativeCountryScene(
                 layers: [NativePuertoRicoScene.walls, NativePuertoRicoScene.bastion, NativePuertoRicoScene.shore],
@@ -82,14 +82,14 @@
                 ],
                 movingLayer: 2, traveller: NativeSintMaartenScene.pelican),
             "TC": NativeCountryScene(
-                layers: [NativeTurksCaicosScene.lighthouse, NativeTurksCaicosScene.salt, NativeTurksCaicosScene.shore],
+                layers: [NativeTurksCaicosScene.headland, NativeTurksCaicosScene.sea, NativeTurksCaicosScene.shore],
                 movingLayer: 1, traveller: NativeTurksCaicosScene.whale),
             "TT": NativeCountryScene(
                 layers: [NativeTrinidadScene.range, NativeTrinidadScene.mangrove, NativeTrinidadScene.swamp],
                 movingLayer: 2, traveller: NativeTrinidadScene.ibises),
             "VC": NativeCountryScene(
                 layers: [
-                    NativeSaintVincentScene.volcano, NativeSaintVincentScene.arcades, NativeSaintVincentScene.harbour,
+                    NativeSaintVincentScene.volcano, NativeSaintVincentScene.cathedral, NativeSaintVincentScene.harbour,
                 ],
                 movingLayer: 2, traveller: NativeSaintVincentScene.whaleboat),
             "VG": NativeCountryScene(
