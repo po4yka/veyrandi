@@ -10,14 +10,12 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currencySession
-        @State private var spending = ""
-        @State private var saving = ""
-        @State private var savings = ""
-        @State private var withdrawal = ""
-        @State private var real = ""
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
+        @State private var draft: NativeIndependenceDraft?
         @State private var cost = ""
         @State private var yearly = false
-        @State private var problem: LocalizedStringKey?
+        @State private var saveFailed = false
 
         private var stored: NativeIndependenceInputs? { session.book.settings.independence }
 
@@ -26,180 +24,162 @@
                 ?? ledger.book?.units.first(where: { $0.metadata.state.isActive })?.currency
         }
 
+        private var fields: Binding<NativeIndependenceDraft> {
+            Binding(
+                get: { draft ?? NativeIndependenceDraft(stored, locale: locale) },
+                set: {
+                    draft = $0
+                    saveFailed = false
+                })
+        }
+
+        private var inputs: NativeIndependenceInputs? { fields.wrappedValue.inputs(currency: currency, locale: locale) }
+
+        private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
+
         var body: some View {
-            LumenForm {
-                if hidden {
+            if hidden {
+                LumenForm {
                     Section {
                         Text.shell("Amounts are hidden").accessibilityIdentifier("native.independence.hidden")
                         NativeShowAmountsButton(identifier: "native.independence.showAmounts")
                     }
-                } else {
-                    inputs
-                    if let stored { NativeIndependenceResult(inputs: stored, cost: $cost, yearly: $yearly) }
                 }
-            }
-            .accessibilityIdentifier("native.independence")
-            .navigationTitle(Text.shell("Financial independence")).toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
-            .onAppear(perform: fill)
-        }
-
-        private var inputs: some View {
-            Section {
-                field("Yearly spending", $spending, id: "spending")
-                field("Yearly saving", $saving, id: "saving")
-                field("Current savings", $savings, id: "savings")
-                field("Withdrawal rate, %", $withdrawal, id: "withdrawal", unit: "")
-                field("Real yearly return, %", $real, id: "return", unit: "")
-                Button {
-                    Task { await save() }
-                } label: {
-                    Text.shell("Save")
-                }
-                .accessibilityIdentifier("native.independence.save")
-                if let problem {
-                    Text.shell(problem).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("native.independence.invalid")
-                }
-            } header: {
-                Text.shell("Scenario")
-            } footer: {
-                Text.shell("independence.references")
-            }
-        }
-
-        private func field(
-            _ title: LocalizedStringKey, _ text: Binding<String>, id: String, unit: String? = nil
-        ) -> some View {
-            LabeledContent {
-                HStack(spacing: 8) {
-                    TextField(text: text, prompt: Text(verbatim: "0")) { Text.shell(title) }
-                        .keyboardType(.numbersAndPunctuation)
-                        .multilineTextAlignment(.trailing)
-                        .accessibilityIdentifier("native.independence.\(id)")
-                    if let shown = unit ?? currency?.code, !shown.isEmpty {
-                        Text(verbatim: shown).foregroundStyle(Lumen.secondaryInk)
+                .independencePage()
+            } else {
+                form.independencePage()
+                    .safeAreaBar(edge: .top, spacing: 0) {
+                        if pinned { lead.padding(.top, 8) }
                     }
-                }
-            } label: {
-                Text.shell(title)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button {
+                                Task { await save() }
+                            } label: {
+                                Text.shell("Save")
+                            }
+                            .disabled(inputs == nil || inputs == stored || session.isSaving)
+                            .accessibilityIdentifier("native.independence.save")
+                        }
+                    }
             }
         }
 
-        private func fill() {
-            guard let stored, spending.isEmpty else { return }
-            spending = LocalizedMoneyInput.text(stored.spending, locale: locale)
-            saving = LocalizedMoneyInput.text(stored.saving, locale: locale)
-            savings = LocalizedMoneyInput.text(stored.savings, locale: locale)
-            withdrawal = NativeIndependenceText.percent(stored.withdrawalPercent, locale: locale)
-            real = NativeIndependenceText.percent(stored.realReturnPercent, locale: locale)
+        private var form: some View {
+            LumenForm {
+                if textSize.isAccessibilitySize {
+                    Section { lead }
+                } else if !pinned {
+                    lead.listRowInsets(.init()).lumenOpenRows()
+                }
+                Section {
+                    NativeIndependenceField(
+                        title: "Yearly spending", unit: currency?.code, id: "spending", text: fields.spending)
+                    NativeIndependenceField(
+                        title: "Yearly saving", unit: currency?.code, id: "saving", text: fields.saving)
+                    NativeIndependenceField(
+                        title: "Current savings", unit: currency?.code, id: "savings", text: fields.savings)
+                } footer: {
+                    amountsFooter
+                }
+                rates
+                trial
+            }
+        }
+
+        @ViewBuilder private var rates: some View {
+            Section {
+                NativeIndependenceField(
+                    title: "Withdrawal rate", unit: "%", id: "withdrawal", text: fields.withdrawal)
+                ForEach(NativePublishedWithdrawalRate.all) { rate in
+                    NativePublishedWithdrawalRateRow(rate: rate, text: fields.withdrawal)
+                }
+            } footer: {
+                if NativeIndependenceDraft.rejectsPercent(fields.wrappedValue.withdrawal, locale) {
+                    problem("Enter a valid percent.")
+                }
+            }
+            Section {
+                NativeIndependenceField(
+                    title: "Real yearly return", note: "After inflation", unit: "%", id: "return",
+                    text: fields.real)
+            } footer: {
+                if NativeIndependenceDraft.rejectsPercent(fields.wrappedValue.real, locale) {
+                    problem("Enter a valid percent.")
+                }
+            }
+        }
+
+        private var trial: some View {
+            Section {
+                NativeIndependenceField(title: "Cost", unit: currency?.code, id: "cost", text: $cost)
+                Toggle(isOn: $yearly) { Text.shell("Every year") }
+                    .accessibilityIdentifier("native.independence.yearly")
+            } header: {
+                Text.shell("Try a cost")
+            } footer: {
+                if currency != nil, NativeIndependenceDraft.rejectsAmount(cost, currency, locale) {
+                    problem("Enter a valid amount.")
+                }
+            }
+        }
+
+        private var lead: some View {
+            let inputs = inputs
+            let money = NativeIndependenceDraft.money(cost, currency, locale)
+            let available =
+                if let scenario = inputs?.scenario, case .success = IndependenceEngine.scenario(scenario) {
+                    true
+                } else {
+                    false
+                }
+            return NativeIndependenceLead(
+                preview: NativeIndependencePreview(
+                    target: fields.wrappedValue.target(currency: currency, locale: locale), inputs: inputs?.scenario,
+                    cost: available
+                        ? money.map {
+                            let amount = $0.amount.doubleApproximation
+                            return yearly ? .yearly(amount) : .once(amount)
+                        } : nil),
+                delay: available ? money.flatMap { inputs?.delay(of: $0, yearly: yearly) } : nil, currency: currency)
+        }
+
+        @ViewBuilder private var amountsFooter: some View {
+            if saveFailed {
+                problem("The scenario could not be saved. Try again.")
+            } else if currency == nil {
+                problem("Set a reporting currency in Settings.")
+            } else if fields.wrappedValue.hasInvalidAmount(currency: currency, locale: locale) {
+                problem("Enter a valid amount.")
+            } else {
+                Text.shell("A scenario from your inputs, not a forecast.")
+            }
+        }
+
+        private func problem(_ key: LocalizedStringKey) -> some View {
+            Text.shell(key).accessibilityIdentifier("native.independence.invalid")
         }
 
         private func save() async {
-            guard let currency else {
-                problem = "Set a reporting currency in Settings."
-                return
-            }
-            guard let spent = LocalizedMoneyInput.money(spending, currency: currency, locale: locale),
-                let saved = LocalizedMoneyInput.money(saving, currency: currency, locale: locale),
-                let held = LocalizedMoneyInput.money(savings, currency: currency, locale: locale)
-            else {
-                problem = "Enter a valid amount."
-                return
-            }
-            guard let rate = Self.decimal(withdrawal, locale: locale), let growth = Self.decimal(real, locale: locale)
-            else {
-                problem = "Enter a valid percent."
-                return
-            }
-            do {
-                let value = try NativeIndependenceInputs(
-                    spending: spent, saving: saved, savings: held, withdrawalPercent: rate,
-                    realReturnPercent: growth)
-                let saved = await session.update { $0.settings.independence = value }
-                problem = saved ? nil : "The scenario could not be saved. Try again."
-            } catch {
-                problem = "Enter a valid amount."
-            }
-        }
-
-        static func decimal(_ text: String, locale: Locale) -> ExactDecimal? {
-            NativeLocalizedDecimalInput.value(text, maximumFractionDigits: 4, localeIdentifier: locale.identifier)
-        }
-    }
-
-    struct NativeIndependenceResult: View {
-        let inputs: NativeIndependenceInputs
-        @Binding var cost: String
-        @Binding var yearly: Bool
-        @Environment(\.locale) private var locale
-
-        var body: some View {
-            let text = Localizer(locale: locale)
-            Section {
-                switch IndependenceEngine.scenario(inputs.scenario) {
-                case .success(let scenario):
-                    LabeledContent {
-                        Text(verbatim: NativeIndependenceText.target(scenario.target, inputs: inputs, locale: locale))
-                            .monospacedDigit()
-                    } label: {
-                        Text.shell("Target")
-                    }
-                    .accessibilityIdentifier("native.independence.target")
-                    LabeledContent {
-                        Text(verbatim: text.scenarioYears(scenario.years)).monospacedDigit()
-                    } label: {
-                        Text.shell("Time to target")
-                    }
-                    .accessibilityIdentifier("native.independence.time")
-                case .failure(let gap):
-                    NativeIndependenceText.gap(.independence(gap))
-                        .accessibilityIdentifier("native.independence.unavailable")
-                }
-            } header: {
-                Text.shell("Result")
-            } footer: {
-                Text.shell("A scenario from your inputs, not a forecast.")
-            }
-            Section {
-                LabeledContent {
-                    HStack(spacing: 8) {
-                        TextField(text: $cost, prompt: Text(verbatim: "0")) { Text.shell("Cost") }
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .accessibilityIdentifier("native.independence.cost")
-                        Text(verbatim: inputs.currency.code).foregroundStyle(Lumen.secondaryInk)
-                    }
-                } label: {
-                    Text.shell("Cost")
-                }
-                Toggle(isOn: $yearly) { Text.shell("Every year") }
-                    .accessibilityIdentifier("native.independence.yearly")
-                if let money = LocalizedMoneyInput.money(cost, currency: inputs.currency, locale: locale) {
-                    LabeledContent {
-                        NativeIndependenceText.line(inputs.delay(of: money, yearly: yearly), locale: locale)
-                            .monospacedDigit()
-                    } label: {
-                        Text.shell("Delay")
-                    }
-                    .accessibilityIdentifier("native.independence.delay")
-                }
-            } header: {
-                Text.shell("Try a cost")
+            guard let inputs else { return }
+            let saved = fields.wrappedValue
+            if await session.update({ $0.settings.independence = inputs }) {
+                if draft == saved { draft = nil }
+            } else {
+                saveFailed = true
             }
         }
     }
 
-    @MainActor enum NativeIndependenceText {
-        static func percent(_ value: ExactDecimal, locale: Locale) -> String {
-            value.decimalValue.formatted(.number.locale(locale).grouping(.never))
+    extension View {
+        fileprivate func independencePage() -> some View {
+            accessibilityIdentifier("native.independence")
+                .navigationTitle(Text.shell("Financial independence")).toolbarTitleDisplayMode(.inline)
+                .settingsSheetClose()
         }
+    }
 
-        static func target(_ target: Double, inputs: NativeIndependenceInputs, locale: Locale) -> String {
-            ExactDecimal(integer: Int64(target.rounded(.up))).decimalValue.formatted(
-                .currency(code: inputs.currency.code).locale(locale).precision(.fractionLength(0)))
-        }
-
+    @MainActor extension NativeIndependenceText {
         static func assumptions(_ inputs: NativeIndependenceInputs, locale: Locale) -> String {
             let rate = percent(inputs.withdrawalPercent, locale: locale)
             let real = percent(inputs.realReturnPercent, locale: locale)

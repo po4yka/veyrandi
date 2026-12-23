@@ -317630,310 +317630,310 @@
         }
       }
     },
-    "Withdrawal rate, %" : {
+    "Withdrawal rate" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entnahmerate, %"
+            "value" : "Entnahmerate"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Withdrawal rate, %"
+            "value" : "Withdrawal rate"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasa de retiro, %"
+            "value" : "Tasa de retiro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taux de retrait, %"
+            "value" : "Taux de retrait"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasso di prelievo, %"
+            "value" : "Tasso di prelievo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り崩し率（%）"
+            "value" : "取り崩し率"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인출률(%)"
+            "value" : "인출률"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taxa de retirada, %"
+            "value" : "Taxa de retirada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставка изъятия, %"
+            "value" : "Ставка изъятия"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çekim oranı, %"
+            "value" : "Çekim oranı"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提取率（%）"
+            "value" : "提取率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提領率（%）"
+            "value" : "提領率"
           }
         }
       }
     },
-    "Real yearly return, %" : {
+    "Real yearly return" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reale Jahresrendite, %"
+            "value" : "Reale Jahresrendite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Real yearly return, %"
+            "value" : "Real yearly return"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendimiento anual real, %"
+            "value" : "Rendimiento anual real"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendement réel annuel, %"
+            "value" : "Rendement réel annuel"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendimento annuo reale, %"
+            "value" : "Rendimento annuo reale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実質年間利回り（%）"
+            "value" : "実質年間利回り"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연간 실질 수익률(%)"
+            "value" : "연간 실질 수익률"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retorno real anual, %"
+            "value" : "Retorno real anual"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Реальная доходность в год, %"
+            "value" : "Реальная доходность в год"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yıllık reel getiri, %"
+            "value" : "Yıllık reel getiri"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实际年回报率（%）"
+            "value" : "实际年回报率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "實質年報酬率，%"
+            "value" : "實質年報酬率"
           }
         }
       }
     },
-    "Scenario" : {
+    "Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szenario"
+            "value" : "Anarkulova et al. 2025, 38 Industrieländer, 5% Ruinwahrscheinlichkeit"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario"
+            "value" : "Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escenario"
+            "value" : "Anarkulova et al. 2025, 38 países desarrollados, 5% de probabilidad de ruina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scénario"
+            "value" : "Anarkulova et al. 2025, 38 pays développés, 5 % de risque de ruine"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario"
+            "value" : "Anarkulova et al. 2025, 38 paesi sviluppati, 5% di rischio di esaurire il capitale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シナリオ"
+            "value" : "Anarkulova et al. 2025、先進38か国、資金が尽きる確率5%"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시나리오"
+            "value" : "Anarkulova et al. 2025, 38개 선진국, 자산 고갈 확률 5%"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cenário"
+            "value" : "Anarkulova et al. 2025, 38 países desenvolvidos, 5% de chance de ruína"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сценарий"
+            "value" : "Anarkulova et al. 2025, 38 развитых стран, вероятность разорения 5 %"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senaryo"
+            "value" : "Anarkulova ve diğ. 2025, 38 gelişmiş ülke, %5 tükenme olasılığı"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "情景"
+            "value" : "Anarkulova et al. 2025，38个发达国家，资金耗尽概率5%"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "情境"
+            "value" : "Anarkulova et al. 2025，38 個已開發國家，破產機率 5%"
           }
         }
       }
     },
-    "independence.references" : {
+    "After inflation" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi gibt keine Standardrate vor. Veröffentlichte Entnahmeraten: 4% (Bengen 1994, US-Daten) und 2,31% (Anarkulova et al. 2025, 38 Industrieländer, 5% Ruinwahrscheinlichkeit). Die reale Rendite ist die Rendite nach Inflation."
+            "value" : "Nach Inflation"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi sets no default rate. Published withdrawal rates: 4% (Bengen 1994, United States data) and 2.31% (Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin). The real return is the return after inflation."
+            "value" : "After inflation"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi no define una tasa predeterminada. Tasas de retiro publicadas: 4% (Bengen 1994, datos de Estados Unidos) y 2.31% (Anarkulova et al. 2025, 38 países desarrollados, 5% de probabilidad de ruina). El rendimiento real es el rendimiento después de la inflación."
+            "value" : "Después de la inflación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi ne fixe aucun taux par défaut. Taux de retrait publiés : 4 % (Bengen 1994, données des États-Unis) et 2,31 % (Anarkulova et al. 2025, 38 pays développés, 5 % de risque de ruine). Le rendement réel est le rendement après inflation."
+            "value" : "Après inflation"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi non imposta un tasso predefinito. Tassi di prelievo pubblicati: 4% (Bengen 1994, dati degli Stati Uniti) e 2,31% (Anarkulova et al. 2025, 38 paesi sviluppati, 5% di rischio di esaurire il capitale). Il rendimento reale è il rendimento al netto dell’inflazione."
+            "value" : "Al netto dell’inflazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandiは既定の率を設定しません。公表されている取り崩し率は4%（Bengen 1994、米国データ）と2.31%（Anarkulova et al. 2025、先進38か国、資金が尽きる確率5%）です。実質利回りはインフレ後の利回りです。"
+            "value" : "インフレ後"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi는 기본 비율을 정하지 않아요. 발표된 인출률: 4%(Bengen 1994, 미국 데이터), 2.31%(Anarkulova et al. 2025, 38개 선진국, 자산 고갈 확률 5%). 실질 수익률은 물가 상승을 뺀 수익률이에요."
+            "value" : "물가 상승을 뺀 값"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Veyrandi não define uma taxa padrão. Taxas de retirada publicadas: 4% (Bengen 1994, dados dos Estados Unidos) e 2,31% (Anarkulova et al. 2025, 38 países desenvolvidos, 5% de chance de ruína). O retorno real é o retorno depois da inflação."
+            "value" : "Depois da inflação"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi не задаёт ставку по умолчанию. Опубликованные ставки изъятия: 4% (Bengen 1994, данные США) и 2,31% (Anarkulova et al. 2025, 38 развитых стран, вероятность разорения 5%). Реальная доходность — доходность за вычетом инфляции."
+            "value" : "За вычетом инфляции"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi varsayılan oran belirlemez. Yayımlanmış çekim oranları: %4 (Bengen 1994, ABD verileri) ve %2,31 (Anarkulova ve diğ. 2025, 38 gelişmiş ülke, %5 tükenme olasılığı). Reel getiri, enflasyondan sonraki getiridir."
+            "value" : "Enflasyondan sonra"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi不设默认比率。已发表的提取率：4%（Bengen 1994，美国数据）和2.31%（Anarkulova et al. 2025，38个发达国家，资金耗尽概率5%）。实际回报率是扣除通胀后的回报率。"
+            "value" : "扣除通胀后"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi 不設定預設比率。已發表的提領率：4%（Bengen 1994，美國資料）和 2.31%（Anarkulova et al. 2025，38 個已開發國家，破產機率 5%）。實質報酬是扣除通膨後的報酬。"
+            "value" : "扣除通膨後"
           }
         }
       }
@@ -318169,79 +318169,79 @@
         }
       }
     },
-    "Delay" : {
+    "Bengen 1994, United States data" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verzögerung"
+            "value" : "Bengen 1994, US-Daten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delay"
+            "value" : "Bengen 1994, United States data"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retraso"
+            "value" : "Bengen 1994, datos de Estados Unidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retard"
+            "value" : "Bengen 1994, données des États-Unis"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ritardo"
+            "value" : "Bengen 1994, dati degli Stati Uniti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "遅れ"
+            "value" : "Bengen 1994、米国データ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지연"
+            "value" : "Bengen 1994, 미국 데이터"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atraso"
+            "value" : "Bengen 1994, dados dos Estados Unidos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задержка"
+            "value" : "Bengen 1994, данные США"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gecikme"
+            "value" : "Bengen 1994, ABD verileri"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推迟"
+            "value" : "Bengen 1994，美国数据"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "延遲"
+            "value" : "Bengen 1994，美國資料"
           }
         }
       }

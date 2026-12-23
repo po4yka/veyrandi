@@ -3,6 +3,11 @@ paths:
   - Sources/VeyrandiCore/Domain/Analytics/IndependenceDelay.swift
   - Sources/VeyrandiApplication/Purchases/NativeIndependence.swift
   - Sources/VeyrandiUI/Purchases/NativeIndependencePage.swift
+  - Sources/VeyrandiUI/Purchases/NativeIndependenceDraft.swift
+  - Sources/VeyrandiUI/Purchases/NativeIndependenceFields.swift
+  - Sources/VeyrandiUI/Purchases/NativeIndependenceLead.swift
+  - Sources/VeyrandiUI/Purchases/NativeIndependencePlot.swift
+  - Sources/VeyrandiUI/Purchases/NativeIndependenceScene.swift
   - Sources/VeyrandiCore/Domain/Longevity/HealthyYears.swift
   - Sources/VeyrandiApplication/Longevity/NativeHealthyYears.swift
   - Sources/VeyrandiApplication/Resources/HealthyYears.json
@@ -20,6 +25,8 @@ Show how long a cost delays financial independence from the person's own inputs,
 
 The app SHALL show how long a cost delays financial independence from the yearly spending, yearly saving, current savings, withdrawal rate, and real yearly return. The target SHALL be the spending divided by the withdrawal rate. The delay SHALL be the time to the target with the cost minus the time without it; a scenario at or above its target SHALL have a time of zero. The page SHALL show each assumption with the result; the purchase check line SHALL show the two rates.
 
+The page SHALL calculate the result from the typed inputs before a save, and only Save SHALL store them. It SHALL show the time to the target first, then the amount left, and a plot where the savings line meets the target line. The app SHALL set no input by default: an input that the person did not give SHALL show "Not set". The page SHALL offer the published withdrawal rates as choices, each with its source: 4% (Bengen 1994) and 2.31% (Anarkulova et al. 2025).
+
 #### Scenario: Hide a known delay
 
 - **WHEN** a person has a calculated delay and turns on Hide amounts
@@ -30,6 +37,27 @@ The app SHALL show how long a cost delays financial independence from the yearly
 - **WHEN** amounts are hidden and the person opens the Financial independence page
 - **THEN** the page offers Show amounts
 - **AND** after the person chooses it, the amounts show across the app and the page shows the inputs and the result
+
+#### Scenario: No input yet
+
+- **WHEN** a person opens the page with no saved scenario
+- **THEN** the time and each input show "Not set", no published rate is selected, and Save is not available
+
+#### Scenario: Result before a save
+
+- **WHEN** a person types a yearly spending of 24,000 and selects the published rate 4%
+- **THEN** the page shows the target 600,000 while the time stays "Not set"
+- **AND** after the person types a yearly saving of 20,000, current savings of 100,000, and a real return of 0, the page shows 25.0 years and 500,000 left with no save
+
+#### Scenario: Target already reached
+
+- **WHEN** the current savings are at or above the target
+- **THEN** the time shows "Reached" and the page shows no amount left
+
+#### Scenario: Target out of reach
+
+- **WHEN** savings approach the target without reaching it
+- **THEN** the page shows the reason in place of the time, and the savings line stays below the target line
 
 #### Scenario: Short purchase check line
 

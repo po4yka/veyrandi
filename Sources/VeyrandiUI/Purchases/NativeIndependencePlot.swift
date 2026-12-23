@@ -1,0 +1,269 @@
+#if os(iOS)
+    import Accessibility
+    import SwiftUI
+    import VeyrandiCore
+    import VeyrandiPresentation
+
+    struct NativeIndependencePlot: View, Animatable {
+        var scene: NativeIndependenceScene
+        let target: String?
+        let ink: NativeIndependenceInk
+        let locale: Locale
+
+        static let height: CGFloat = 148
+
+        var animatableData: NativeIndependenceScene.AnimatableData {
+            get { scene.animatableData }
+            set { scene.animatableData = newValue }
+        }
+
+        var body: some View {
+            let frame = NativeIndependenceFrame(height: Self.height, width: 1)
+            let gap = scene.raised - scene.target
+            let edge = scene.target + gap * (1 - Motion.phase(gap, in: 0.1...0.22)) * (1 - scene.passed)
+            Canvas { [scene, ink, locale] context, size in
+                let frame = NativeIndependenceFrame(height: size.height, width: size.width - Lumen.pageMargin)
+                NativeIndependenceDrawing(scene: scene, ink: ink, frame: frame, locale: locale).draw(in: &context)
+            }
+            .overlay(alignment: .topLeading) {
+                if let target {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text.shell("Target").foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: target).monospacedDigit()
+                    }
+                    .font(Font.allo(.subheadline))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.independence.target")
+                    .alignmentGuide(.top) { [passed = scene.passed] in ($0.height + 5) * (1 - passed) - 5 * passed }
+                    .offset(y: frame.point(0, edge).y)
+                    .padding(.horizontal, Lumen.pageMargin)
+                }
+            }
+            .frame(height: Self.height)
+        }
+    }
+
+    struct NativeIndependenceInk {
+        let line: Color
+        let neutral: Color
+        let stripes: ImagePaint?
+    }
+
+    struct NativeIndependenceFrame {
+        static let axis: CGFloat = 20
+
+        let height: CGFloat
+        let width: CGFloat
+
+        var floor: CGFloat { height - Self.axis }
+
+        func point(_ place: Double, _ level: Double) -> CGPoint {
+            CGPoint(x: Lumen.pageMargin + CGFloat(place) * width, y: floor * CGFloat(1 - level))
+        }
+    }
+
+    struct NativeIndependenceDrawing {
+        let scene: NativeIndependenceScene
+        let ink: NativeIndependenceInk
+        let frame: NativeIndependenceFrame
+        let locale: Locale
+
+        private static let samples = 48
+        private static let dashed = StrokeStyle(
+            lineWidth: NativeChartStyle.earlierLineWidth, lineJoin: .round, dash: NativeChartStyle.dash)
+        private static let steps = [1.0, 5, 10, 50, 100, 500, 1_000]
+
+        func draw(in context: inout GraphicsContext) {
+            drawAxis(in: &context)
+            drawTracks(in: &context)
+            var plot = context
+            plot.clip(to: Path(CGRect(x: 0, y: 0, width: frame.width + Lumen.pageMargin, height: frame.floor)))
+            drawSavings(in: &plot)
+            drawCost(in: &plot)
+            drawMeetings(in: &context)
+        }
+
+        private func level(_ value: Double) -> Path {
+            var path = Path()
+            path.move(to: frame.point(0, value))
+            path.addLine(to: frame.point(1, value))
+            return path
+        }
+
+        private func path(_ curve: NativeIndependenceCurve, from start: Double, to end: Double) -> Path {
+            var path = Path()
+            for index in 0...Self.samples {
+                let place = start + (end - start) * Double(index) / Double(Self.samples)
+                let point = frame.point(place, min(max(curve.level(at: place), -1), 2))
+                if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            return path
+        }
+
+        private func drawTracks(in context: inout GraphicsContext) {
+            context.stroke(level(scene.target), with: .color(ink.neutral.opacity(1 - scene.aimed)), style: Self.dashed)
+            context.stroke(
+                path(scene.saved, from: 0, to: 1), with: .color(ink.neutral.opacity(1 - scene.known)),
+                style: Self.dashed)
+            context.stroke(
+                level(scene.target), with: .color(ink.neutral.opacity(scene.aimed)),
+                lineWidth: NativeChartStyle.earlierLineWidth)
+        }
+
+        private func drawSavings(in context: inout GraphicsContext) {
+            guard scene.known > 0 else { return }
+            let end = min(scene.meeting ?? 1, 1)
+            if end > 0 {
+                let line = path(scene.saved, from: 0, to: end)
+                var area = line
+                area.addLine(to: frame.point(end, 0))
+                area.addLine(to: frame.point(0, 0))
+                area.closeSubpath()
+                var fill = context
+                fill.opacity = scene.known
+                fill.fill(area, with: .color(ink.line.opacity(NativeChartStyle.plannedBaseOpacity)))
+                if let stripes = ink.stripes { fill.fill(area, with: .style(stripes)) }
+                fill.stroke(
+                    line, with: .color(ink.line),
+                    style: StrokeStyle(lineWidth: NativeChartStyle.currentLineWidth, lineJoin: .round))
+            }
+            if end < 1 {
+                let dim = NativeChartStyle.dimOpacity
+                context.stroke(
+                    path(scene.saved, from: end, to: 1),
+                    with: .color(ink.line.opacity((dim + (1 - dim) * scene.passed) * scene.known)),
+                    lineWidth: NativeChartStyle.earlierLineWidth)
+            }
+        }
+
+        private func drawCost(in context: inout GraphicsContext) {
+            guard scene.forked > 0 else { return }
+            var fork = context
+            fork.opacity = scene.forked
+            fork.stroke(level(scene.raised), with: .color(ink.neutral), style: Self.dashed)
+            fork.stroke(
+                path(scene.spent, from: 0, to: min(scene.spentMeeting ?? 1, 1)), with: .color(ink.line),
+                style: Self.dashed)
+        }
+
+        private func drawMeetings(in context: inout GraphicsContext) {
+            if let later = scene.spentMeeting, let first = scene.meeting, first <= 1 {
+                var delay = Path()
+                delay.move(to: frame.point(first, 0))
+                delay.addLine(to: frame.point(min(later, 1), 0))
+                context.stroke(
+                    delay, with: .color(ink.line.opacity(scene.forked)),
+                    style: StrokeStyle(lineWidth: NativeChartStyle.columnWidth, lineCap: .round))
+                if later <= 1 {
+                    drawMeeting(later, scene.raised, hollow: true, opacity: scene.forked, in: &context)
+                }
+            }
+            if let first = scene.meeting, first <= 1 {
+                drawMeeting(
+                    first, max(scene.target, scene.saved.level(at: first)), hollow: false, opacity: scene.known,
+                    in: &context)
+            }
+        }
+
+        private func drawMeeting(
+            _ place: Double, _ level: Double, hollow: Bool, opacity: Double, in context: inout GraphicsContext
+        ) {
+            let center = frame.point(place, level)
+            var layer = context
+            layer.opacity = opacity
+            var guide = Path()
+            guide.move(to: center)
+            guide.addLine(to: frame.point(place, 0))
+            layer.stroke(
+                guide, with: .color(ink.line.opacity(NativeChartStyle.guideOpacity * (1 - scene.passed))),
+                style: StrokeStyle(
+                    lineWidth: NativeChartStyle.ruleWidth, lineCap: .round, dash: NativeChartStyle.guideDash))
+            let radius = NativeChartStyle.endDotDiameter / 2 + 1
+            let dot = Path(
+                ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
+            layer.stroke(dot, with: .color(Lumen.page), lineWidth: NativeChartStyle.columnWidth)
+            layer.fill(dot, with: .color(hollow ? Lumen.page : ink.line))
+            layer.stroke(dot, with: .color(ink.line), lineWidth: NativeChartStyle.earlierLineWidth)
+        }
+
+        private func drawAxis(in context: inout GraphicsContext) {
+            context.stroke(
+                level(0), with: .color(ink.neutral.opacity(NativeChartStyle.guideOpacity)),
+                lineWidth: NativeChartStyle.ruleWidth)
+            guard scene.known > 0 else { return }
+            var labels = context
+            labels.opacity = scene.known
+            let text = Localizer(locale: locale)
+            let top = frame.floor + 5
+            let now = labels.resolve(label(text("Now")))
+            let nowWidth = now.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width
+            labels.draw(now, at: CGPoint(x: frame.point(0, 0).x, y: top), anchor: .topLeading)
+            for index in Self.steps.indices {
+                drawTicks(index, after: frame.point(0, 0).x + nowWidth + 10, top: top, text: text, in: &labels)
+            }
+        }
+
+        private static let lineRoom: CGFloat = 40
+
+        private func drawTicks(
+            _ index: Int, after start: CGFloat, top: CGFloat, text: Localizer, in context: inout GraphicsContext
+        ) {
+            let step = Self.steps[index]
+            let steps = scene.years / step
+            guard steps >= 1, steps < 60 else { return }
+            let count = Int(steps)
+            let widest = context.resolve(label(text.years(count * Int(step))))
+            let room = widest.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width + 12
+            let gap = Double(frame.width) * step / scene.years
+            let shown = Motion.phase(gap / Double(room), in: 1...1.3)
+            guard shown > 0 else { return }
+            let coarser = index + 1 < Self.steps.count ? Self.steps[index + 1] : nil
+            for tick in 1...count {
+                let years = Double(tick) * step
+                if let coarser, years.truncatingRemainder(dividingBy: coarser) == 0 { continue }
+                let across = frame.point(years / scene.years, 0).x
+                let resolved = context.resolve(label(text.years(Int(years))))
+                let half = resolved.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width / 2
+                guard across - half > start, across + half < frame.width + Lumen.pageMargin - 6 else { continue }
+                var layer = context
+                layer.opacity *= shown
+                layer.draw(resolved, at: CGPoint(x: across, y: top), anchor: .top)
+            }
+        }
+
+        private func label(_ text: String) -> Text {
+            Text(verbatim: text).font(Font.allo(.caption2)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+        }
+    }
+
+    struct NativeIndependenceDescriptor: AXChartDescriptorRepresentable {
+        let scene: NativeIndependenceScene
+        let currency: Currency
+        let locale: Locale
+
+        func makeChartDescriptor() -> AXChartDescriptor {
+            let text = Localizer(locale: locale)
+            func amount(_ level: Double) -> String? {
+                NativeIndependenceText.whole(level * scene.amount, currency: currency, locale: locale)
+            }
+            let end = min(scene.meeting.flatMap { $0 > 0 ? $0 : nil } ?? 1, 1)
+            let levels = (0...4).map { end * Double($0) / 4 }.map { ($0, scene.saved.level(at: $0)) }
+            let points = levels.compactMap { place, level in
+                amount(level).map { AXDataPoint(x: place * scene.years, y: level * scene.amount, label: $0) }
+            }
+            let shown = levels.map(\.1).filter { amount($0) != nil } + [scene.target]
+            let years = AXNumericDataAxisDescriptor(
+                title: text("Years"), range: 0...(end * scene.years), gridlinePositions: []
+            ) { $0 > 0 ? text.scenarioYears($0) : text("Now") }
+            let amounts = AXNumericDataAxisDescriptor(
+                title: text("Target"), range: ((shown.min() ?? 0) * scene.amount)...((shown.max() ?? 1) * scene.amount),
+                gridlinePositions: [scene.target * scene.amount]
+            ) { amount($0 / scene.amount) ?? "" }
+            return AXChartDescriptor(
+                title: text("Financial independence"), summary: nil, xAxis: years, yAxis: amounts, additionalAxes: [],
+                series: [AXDataSeriesDescriptor(name: text("Current savings"), isContinuous: true, dataPoints: points)])
+        }
+    }
+#endif
