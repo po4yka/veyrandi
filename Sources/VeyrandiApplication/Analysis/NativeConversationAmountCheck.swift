@@ -2,6 +2,7 @@ import Foundation
 import VeyrandiCore
 
 struct NativeConversationAmountCheck {
+    private let language: AppLanguage
     private let values: [String: NativeConversationValue]
     private let records: [String: NativeConversationRecord]
     private let currencies: Set<String>
@@ -10,8 +11,9 @@ struct NativeConversationAmountCheck {
 
     init(
         values: [NativeConversationValue], context: NativeConversationContext, window: NativeSpendingWindow,
-        forecast: NativeSubscriptionForecast?
+        forecast: NativeSubscriptionForecast?, language: AppLanguage
     ) {
+        self.language = language
         let records = context.records
         let workValue = values.first { $0.work != nil }
         var byID = Dictionary(uniqueKeysWithValues: values.map { ($0.id, $0) })
@@ -98,6 +100,7 @@ struct NativeConversationAmountCheck {
                 || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
                 || Self.wordStarts.contains { lower.hasPrefix($0) } || Self.numberWords.contains(lower)
                 || Self.numberStarts.contains { lower.hasPrefix($0) }
+                || (language == .latinAmericanSpanish && lower == "once")
         }
     }
 
@@ -167,7 +170,9 @@ extension NativeConversationAmountCheck {
         "dollar", "dollars", "euro", "euros", "pound", "pounds", "lari", "ruble", "rubles", "rouble", "roubles",
         "cent", "cents", "buck", "bucks", "yen", "yuan", "bn", "mn", "евро", "лари", "иен", "йен", "юань", "юаней",
         "млн", "млрд", "трлн", "тыс", "руб", "долл", "коп", "dólar", "dólares", "peso", "pesos", "sol", "soles",
-        "centavo", "centavos", "céntimo", "céntimos", "mil",
+        "centavo", "centavos", "céntimo", "céntimos", "mil", "miles", "boliviano", "bolivianos", "guaraní",
+        "guaraníes", "quetzal", "quetzales", "colones", "lempira", "lempiras", "córdoba", "córdobas", "bolívar",
+        "bolívares", "balboa", "balboas", "reales",
     ]
     private static let wordParts = [
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",

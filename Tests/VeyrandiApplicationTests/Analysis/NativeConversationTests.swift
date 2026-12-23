@@ -70,10 +70,10 @@ private struct ConversationHarness {
 
     func ask(
         _ question: String = "Why did I spend more?", thread: EntityID<AIConversation>? = nil,
-        units: Set<EntityID<AccountUnit>>? = nil
+        units: Set<EntityID<AccountUnit>>? = nil, language: AppLanguage = .english
     ) async throws -> NativeAnalysisRecord {
         let prepared = try await service.prepare(
-            try fixture.request(units: units, conversation: question, thread: thread))
+            try fixture.request(units: units, conversation: question, thread: thread, language: language))
         await model.set(prepared)
         guard case .saved(let record, _) = try await service.perform(prepared) else {
             throw NativeAnalysisFailure.generationFailed
@@ -153,7 +153,7 @@ struct NativeConversationTests {
         "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
         "There was a 2026 charge.",
         "Gastaste cincuenta en comida.", "Fueron doscientos dólares.", "Gastaste 50 en comida.",
-        "Costó mil pesos.", "Fueron 1500 compras.",
+        "Costó mil pesos.", "Fueron 1500 compras.", "Fueron miles de quetzales.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
@@ -162,6 +162,14 @@ struct NativeConversationTests {
         #expect(record.failure == .unverifiedAmount)
         #expect(record.selection == nil)
         #expect(record.answer == nil)
+    }
+
+    @Test(arguments: [(AppLanguage.latinAmericanSpanish, false), (.english, true)])
+    func onceIsAnAmountOnlyInSpanish(language: AppLanguage, passes: Bool) async throws {
+        let harness = try ConversationHarness { _ in
+            .init(sentences: [.init(text: "You paid once, en total once.", evidence: [])])
+        }
+        #expect((try await harness.ask(language: language).state == .validated) == passes)
     }
 
     @Test func ordinaryWordsPass() async throws {
