@@ -186,7 +186,7 @@
                     (146, 88), (154, 98), (164, 84), (172, 92), (182, 78), (196, 88), (220, 104), (220, 124), (76, 124),
                 ],
             ] { context.americasShape(ink.leaf.mix(with: ink.deep, by: 0.3), moss) }
-            for (left, top, width) in [(66.0, 92.0, 46.0)] {
+            for (left, top, width) in [(112.0, 52.0, 46.0)] {
                 context.americasPill(ink.pale, left, top, width, 6)
                 context.americasPill(ink.pale, left + width * 0.25, top - 4, width * 0.45, 7)
             }
