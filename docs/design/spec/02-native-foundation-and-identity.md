@@ -180,14 +180,29 @@ value says "about" before the amount. Planned keeps its own word (section 5).
 
 ### Icon roles
 
-Use **SF Symbols** for navigation and actions, including tabs, toolbars, menus,
-and native controls. Use **Lucide** for category and context identity, including
-expense categories and trips. Keep one icon family within category and context
-collections. These content icons do not replace the symbols of native controls.
+Use **SF Symbols** for actions, including toolbars, menus, and native controls.
+Use the five Veyrandi tab symbols for the root destinations. Use **Lucide** for
+category and context identity, including expense categories and trips. Keep one icon
+family within category and context collections. These content icons do not replace
+the symbols of native controls.
 
 **Owner decision (2026-10-05):** a category uses a Lucide icon; Veyrandi offers no emoji
 category icons. A category color comes from the category identity set of section 9,
-and the icon and the name always show with it.
+and the name always shows with it.
+
+**Owner decision (2026-12-23, glass thread):** a category icon is one line of glass:
+a dark rod with a narrow strip of light inside the line. It has the label color, no
+tile, and no category color. In a list row it is 20 pt in a column 24 pt wide. The
+planned ring, the calendar disc, the sentence chip, and the widget rows keep the
+category color. With Increase Contrast the line is plain and has its full color.
+Uncategorized is a question mark in a circle, a transfer is two opposite arrows, and a
+subscription is two arrows in a loop.
+
+**Owner decision (2026-12-23, tab symbols):** each tab symbol shows the object of its
+screen with one solid part: four tiles, a list, a calendar page, a bank building, and
+a line chart. It is flat, so it is different from a category icon. The Accounts and
+Upcoming widgets and the notification of a due payment use the same bank and calendar.
+App Intents accept system symbols only and keep the system calendar.
 
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment

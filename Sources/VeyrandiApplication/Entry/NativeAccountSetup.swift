@@ -36,7 +36,7 @@ public enum NativeStarterCategory: CaseIterable, Hashable, Sendable {
         case .transport: .bus
         case .housing: .house
         case .health: .heartPulse
-        case .subscriptions: .calendarSync
+        case .subscriptions: .refreshCw
         case .salary: .receiptText
         }
     }

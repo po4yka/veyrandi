@@ -4,7 +4,7 @@ extension NativeOverviewSampleLedger {
     private static let sampleCategories: [(String, CategoryIcon, CategoryColor)] = [
         ("Housing", .house, .housing), ("Groceries", .shoppingBasket, .groceries), ("Eating out", .utensils, .eating),
         ("Transport", .bus, .transport), ("Travel", .plane, .travel), ("Health", .heartPulse, .health),
-        ("Subscriptions", .calendarSync, .subscriptions),
+        ("Subscriptions", .refreshCw, .subscriptions),
     ]
 
     private typealias SampleEntry = (day: Int, amount: String, category: Int?)

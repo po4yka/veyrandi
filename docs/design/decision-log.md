@@ -501,3 +501,7 @@ Owner decision (2026-12-22): the app offers the life-time profile at the first u
 The owner asked for a calmer first screen of Overview and one visual language for its charts and amounts. The budget is above the month comparison, a comparison with nothing to compare is not shown, and the hero caption holds the day of the period. The columns of the daily, Week, Net worth, and Upcoming charts are thin and plain, with no gradient ([section 5](spec/05-cash-flow-and-chart-language.md)); the owner confirmed this chart rule on 2026-12-22. A row amount has one size ([Lumen foundation](overview-visual-foundation.md)).
 
 Proposal, to be confirmed by the owner (2026-12-22): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It changes the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
+## 2026-12-23
+
+The owner selected the glass thread for the category icons: one line of glass in the label color, 20 pt in a list row, with no tile and no category color. This replaces the tinted category tile of the rows. The owner also selected five flat Veyrandi symbols for the root destinations in place of SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles)). [Iconography](../iconography.md) owns the drawings and their pipeline.

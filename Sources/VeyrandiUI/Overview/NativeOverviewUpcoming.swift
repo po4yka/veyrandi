@@ -130,7 +130,8 @@
 
         private var row: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                NativeEntityMark(identity: item.identity, form: item.kind == .recorded ? .tile : .ring)
+                NativeEntityMark(identity: item.identity, form: item.kind == .recorded ? .row : .ring)
+                    .frame(width: 40)
                 rowLayout {
                     descriptiveText
                     if !textSize.isAccessibilitySize { Spacer(minLength: 8) }

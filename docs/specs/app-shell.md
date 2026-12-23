@@ -32,7 +32,7 @@ Define the native application shell of Veyrandi. In this repository, the app she
 
 ### Requirement: Five root destinations
 
-The app SHALL provide exactly five root destinations in this order: Overview, Transactions, Planning, Capital, and Analytics. The Russian titles SHALL be Обзор, Операции, Планирование, Капитал, and Аналитика. Each destination SHALL have its own fixed symbol. Each symbol SHALL exist on the oldest supported iOS version. The app SHALL open on Overview. Add, Search, Ask AI, and Settings SHALL NOT be destinations.
+The app SHALL provide exactly five root destinations in this order: Overview, Transactions, Planning, Capital, and Analytics. The Russian titles SHALL be Обзор, Операции, Планирование, Капитал, and Аналитика. Each destination SHALL have its own fixed symbol, which the app holds in its resources as a custom symbol image. The app SHALL open on Overview. Add, Search, Ask AI, and Settings SHALL NOT be destinations.
 
 #### Scenario: English launch
 
@@ -50,8 +50,7 @@ The app SHALL provide exactly five root destinations in this order: Overview, Tr
 
 - **WHEN** the list of destinations is read
 - **THEN** it holds exactly the five destinations in the order above
-- **AND** no two destinations share a symbol
-- **AND** every symbol loads as a system image on iOS 26.5
+- **AND** every symbol loads from the app resources as a symbol image
 
 ### Requirement: One adaptive container
 

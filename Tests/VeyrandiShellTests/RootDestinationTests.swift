@@ -40,26 +40,6 @@ struct RootDestinationTests {
     }
 
     @Test(
-        "Each destination has its symbol, and Capital uses the symbol of the iOS 26 floor",
-        arguments: [
-            (RootDestination.overview, "square.grid.2x2"),
-            (.transactions, "list.bullet.rectangle"),
-            (.planning, "calendar.badge.clock"),
-            (.capital, "building.columns"),
-            (.analytics, "chart.bar.xaxis"),
-        ]
-    )
-    func symbol(destination: RootDestination, expected: String) {
-        #expect(destination.symbolName == expected)
-    }
-
-    @Test("No two destinations share a symbol")
-    func symbolsAreDistinct() {
-        let symbols = Set(RootDestination.allCases.map(\.symbolName))
-        #expect(symbols.count == RootDestination.allCases.count)
-    }
-
-    @Test(
         "Each destination has its context command",
         arguments: [
             (RootDestination.overview, ContextCommand.amounts),

@@ -105,7 +105,7 @@
                         Label {
                             Text.shell(LocalizedStringKey(destination.titleKey))
                         } icon: {
-                            Image(systemName: destination.symbolName)
+                            Image(destination.symbolName, bundle: .presentation)
                         }
                     }
                     .accessibilityIdentifier(destination.accessibilityIdentifier)

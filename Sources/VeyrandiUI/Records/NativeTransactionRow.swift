@@ -20,7 +20,7 @@
 
     struct NativeTransactionRow: View {
         let event: LedgerEvent
-        var markForm = NativeEntityMark.Form.tile
+        var markForm = NativeEntityMark.Form.row
         var showsDate = true
         var showsAccount = true
         @Environment(\.locale) private var locale
