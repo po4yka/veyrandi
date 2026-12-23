@@ -20,6 +20,9 @@ paths:
   - Sources/VeyrandiUI/Shell/TransactionsPanesView.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
+  - Sources/VeyrandiUI/Destinations/NativeEmptyMonth.swift
+  - Sources/VeyrandiUI/Destinations/NativeMonthThreads.swift
+  - Sources/VeyrandiUI/Destinations/NativeFirstMarkMotion.swift
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
   - Sources/VeyrandiPresentation/Optics/LumenLight.metal
@@ -76,6 +79,22 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** returning to the previous query restores the matching detail and an explicit record choice stays open
 - **AND** only the current result is available for export
 - **AND** a change to another book or to hidden amounts discards the previous layout
+
+#### Scenario: Save the first record of an empty month
+
+- **WHEN** a save by the person adds one record to a month that had none, and the entry sheet closes
+- **THEN** the row of the record, the summary and the spoken value of the day line are final before the motion starts
+- **AND** the threads of the empty month let go of the new mark one time, from its day to the two ends of the line, and the line takes its full strength behind them
+- **AND** the motion has the medium duration, or the Lumen duration for the first record of the book
+- **AND** an import, a sync, an undo, a first view or a change of the month shows the final state
+- **AND** a filter or another month stops the motion and shows the final state
+- **AND** with Reduce Motion the final state shows at once
+
+#### Scenario: Change between two months without records
+
+- **WHEN** the person changes from one month without records to another
+- **THEN** the threads move to the days of the new month in the short duration, and a later change continues from the visible position
+- **AND** with Reduce Motion the threads of the old month fade to the threads of the new month in the reduced duration
 
 #### Scenario: Return from a record moved to Trash
 

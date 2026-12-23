@@ -1492,6 +1492,42 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 - **WHEN** the selected month has no record
 - **THEN** the day line shows the thread and no strand, above the text "No records in" with the month
 
+### Requirement: Month without records
+
+When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL NOT show before the current query returns.
+
+#### Scenario: New book
+
+- **WHEN** the book has no record
+- **THEN** the month offers "Add a record" and "Import a bank file", and no other month
+
+#### Scenario: Month without records in a book with records
+
+- **WHEN** the selected month has no record and August 2026 is the nearest month with records
+- **THEN** the month also offers "August 2026" with its count of records, and a tap selects August 2026
+- **AND** the earlier month shows when an earlier and a later month are at the same distance
+
+#### Scenario: Month after today
+
+- **WHEN** the selected month starts after today and has no record
+- **THEN** the month offers "Add a record" with its first day as the date, and does not offer the import
+
+#### Scenario: Filters without a result
+
+- **WHEN** the filters or the search return no record
+- **THEN** Transactions shows "No matching records", with "Clear filters" when a filter is on
+- **AND** "Clear filters" keeps the text of an open search
+
+#### Scenario: Day without records
+
+- **WHEN** the day filter is the only filter and the day has no record
+- **THEN** Transactions shows "No records on this day" and "Add a record", which uses that day as the date
+
+#### Scenario: Book that the person can only read
+
+- **WHEN** the person cannot write to the book
+- **THEN** the month offers no Add and no import
+
 ### Requirement: Day line appearance
 
 The end of a strand SHALL take the color of the category with the largest expense of its slot, and a stem SHALL use the positive color. With Increase Contrast the thread, the strands, and the stems SHALL use the label color with heavier strokes and no category color. In a right-to-left layout the first day SHALL be at the right.

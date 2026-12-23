@@ -19,14 +19,34 @@
 
         @ViewBuilder var dayLineRow: some View {
             @Bindable var shell = shell
-            if let dayLine, let key = dayLineKey, dayLine.key.canBridge(to: key),
+            if showsEmptyMonth, let month, let today, let book = ledger.book {
+                let state = NativeEmptyMonthState(period: month, today: today, events: book.events)
+                NativeEmptyMonth(
+                    state: state, waiting: !refreshing,
+                    add: { shell.presentAdd(on: state.entry, from: "native.transactions.empty.add") },
+                    importFile: { importPresented = true },
+                    open: { if let date = $0.displayDate(in: .current) { shell.selectMonth(date) } }
+                )
+                .lumenOpenRows()
+            } else if let dayLine, let key = dayLineKey, dayLine.key.canBridge(to: key),
                 let line = dayLine.line, let book = ledger.book
             {
-                NativeTransactionDayLineRow(data: line, query: $shell.transactions.query, book: book, today: today)
-                    .environment(\.amountsHidden, hidden || dayLine.key != key)
-                    .lumenPending(dayLine.key != key)
-                    .lumenOpenRows()
+                NativeTransactionDayLineRow(
+                    data: line, query: $shell.transactions.query, book: book, today: today,
+                    landing: firstMark?.query == resultsKey?.query ? firstMark : nil,
+                    covered: shell.sheet != nil || rowEditing, landed: { firstMark = nil }
+                )
+                .environment(\.amountsHidden, hidden || dayLine.key != key)
+                .lumenPending(dayLine.key != key)
+                .lumenOpenRows()
             }
+        }
+
+        var showsEmptyMonth: Bool {
+            guard monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty else {
+                return false
+            }
+            return (shownResults ?? pendingResults)?.days.isEmpty == true
         }
 
         func loadDayLine() async {

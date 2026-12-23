@@ -9,6 +9,9 @@
         @Binding var query: NativeTransactionQuery
         let book: LedgerBook
         let today: FinancialDate?
+        var landing: NativeFirstMark?
+        var covered = false
+        var landed: () -> Void = {}
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.locale) private var locale
@@ -50,13 +53,14 @@
             let layout =
                 textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             return layout {
                 HStack(spacing: 8) {
                     Image(systemName: selection == slot ? "checkmark.circle.fill" : "calendar")
                     Text(verbatim: name(dates)).fixedSize(horizontal: false, vertical: true)
                 }
                 .font(Font.allo(.subheadline))
+                .frame(minHeight: textSize.isAccessibilitySize ? nil : 44)
                 .layoutPriority(1)
                 mark.frame(minWidth: 80).allowsHitTesting(false)
             }
@@ -68,6 +72,9 @@
             LumenDayLineMark(
                 line: data.line, selection: selection, hidden: hidden, kinds: colors, amount: quiet ? nil : peak
             ) { choose($0, toggles: true) }
+            .modifier(
+                NativeFirstMarkMotion(
+                    line: data.line, hidden: hidden, landing: landing, covered: covered, landed: landed))
         }
 
         private var colors: [Color] {

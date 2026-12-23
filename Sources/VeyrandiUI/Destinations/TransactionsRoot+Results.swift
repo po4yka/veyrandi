@@ -93,21 +93,24 @@
         }
 
         @ViewBuilder fileprivate var noResults: some View {
-            if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
-                let name = monthDate.formatted(.dateTime.year().month(.abbreviated))
-                ContentUnavailableView {
-                    Text.shell("No records in \(name)")
-                }
+            if showsEmptyMonth {
+                EmptyView()
             } else if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
-                Text.shell("No records on this day")
-                Button {
-                    shell.presentAdd(on: day, from: "native.transactions.dayAdd")
-                } label: {
-                    Text.shell("Add a record")
+                VStack(spacing: 12) {
+                    Text.shell("No records on this day")
+                        .font(Font.allo(.body, weight: .medium))
+                        .multilineTextAlignment(.center)
+                    Button {
+                        shell.presentAdd(on: day, from: "native.transactions.dayAdd")
+                    } label: {
+                        Text.shell("Add a record")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.transactions.dayAdd")
+                    .nativeWriteControl()
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.transactions.dayAdd")
-                .nativeWriteControl()
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
             } else {
                 ContentUnavailableView {
                     if verticalSizeClass == .compact && textSize.isAccessibilitySize {
@@ -118,6 +121,18 @@
                         } icon: {
                             Image(systemName: "magnifyingglass")
                         }
+                    }
+                } actions: {
+                    if !query.appliedFilters(amountsHidden: hidden).isEmpty {
+                        Button {
+                            var cleared = NativeTransactionQuery()
+                            if isSearchPresented { cleared.text = query.text }
+                            shell.transactions.query = cleared
+                        } label: {
+                            Text.shell("Clear filters")
+                        }
+                        .buttonStyle(.actionCapsule)
+                        .accessibilityIdentifier("native.transactions.empty.clear")
                     }
                 }
             }
