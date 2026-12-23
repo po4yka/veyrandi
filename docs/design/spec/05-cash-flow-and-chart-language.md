@@ -116,6 +116,11 @@ of the day, Show operations, and Clear selection. List rows make the same select
   share in the on-identity color when the segment is at least 90 pt wide and the
   text fits. Otherwise the rows name the segment. The strip stays hidden from
   VoiceOver; the rows are its equivalent.
+- **Owner decision (2026-12-22):** the rows of a change by category have a bar with
+  a sign. All bars share one scale and one zero line, which is a thin tick. An
+  increase goes to the trailing side and a decrease goes to the leading side of a
+  neutral track. The bar has the category color, and the signed amount states the
+  direction in text. It has no status color and no entrance motion.
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   even-pace share of the limit (the even-pace rule below).
 - A trend line of one measure, such as net worth or a balance, draws the earlier

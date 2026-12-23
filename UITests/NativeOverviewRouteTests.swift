@@ -29,6 +29,36 @@ final class NativeOverviewRouteTests: XCTestCase {
         XCTAssertFalse(app.segmentedControls["native.overview.mode"].isHittable, "The Overview root must stay below.")
     }
 
+    func testMonthComparisonExpandsItsRestAndOpensTheRecordsOfACategory() throws {
+        let today = Date.now
+        let month = try XCTUnwrap(Calendar.current.dateInterval(of: .month, for: today)?.start)
+        let previous = try XCTUnwrap(Calendar.current.date(byAdding: .month, value: -1, to: month))
+        let daysAgo = try XCTUnwrap(Calendar.current.dateComponents([.day], from: previous, to: today).day)
+        var book = NativeTestBook().account("Everyday", opening: "5000", openedDaysAgo: daysAgo)
+        for (index, name) in ["Home", "Food", "Travel", "Health", "Gifts", "Books", "Pets"].enumerated() {
+            book = book.category(name)
+                .expense("\(100 + index)", category: name, daysAgo: daysAgo)
+                .expense("\(index.isMultiple(of: 2) ? 150 + index * 20 : 90 - index * 10)", category: name)
+        }
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        let line = app.buttons["native.overview.month.change"]
+        XCTAssertTrue(line.waitForExistence(timeout: shellTimeout))
+        reveal(line, in: app)
+        line.tap()
+        XCTAssertTrue(app.shellElement("native.overview.month.page").waitForExistence(timeout: shellTimeout))
+        let more = app.buttons["native.overview.month.more"]
+        XCTAssertTrue(revealLazyRow(more, in: app), "Seven changed categories must fold.")
+        let rows = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.month.category."))
+        more.tap()
+        XCTAssertTrue(more.waitForNonExistence(timeout: shellTimeout), "A tap must replace the folded row.")
+        XCTAssertTrue(revealLazyRow(rows.firstMatch, in: app))
+        rows.firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.overview.month.records").waitForExistence(timeout: shellTimeout))
+        let records = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.overview.source."))
+        XCTAssertEqual(records.count, 2, "A changed category must show the records of the two periods.")
+    }
+
     func testTripDetailStaysOnTheSameTripAfterClosingIt() {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
