@@ -502,6 +502,8 @@ The owner asked for a calmer first screen of Overview and one visual language fo
 
 After a review of the running entry form, the owner asked for a form that opens at once and reads as one form: the form is the first content of the Add sheet, all rows start at one leading edge, Payee has the style of Account in place of the caption style of 2026-10-05, a category chip has its icon and a pressed state, and the amount is the main element ([section 6](spec/06-entry-editing-and-review.md)). Below the amount of an expense, the form shows what is left in the budget after this record.
 
+The owner selected the reading of the page "Compared with last month". Two SwiftUI variants used the same synthetic data: each category bar from one zero line, and each bar from the end of the previous bar. The owner selected the bars from one zero line, because the size and the direction of each change are clear at once. The page, its route, and its three entries stay. A comparison with a usual month, as an average of some months, is not part of this decision ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
 ## 2026-12-23
 
 Owner decision (2026-12-23): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It replaces the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).

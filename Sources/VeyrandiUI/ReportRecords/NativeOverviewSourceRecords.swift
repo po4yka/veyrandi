@@ -42,6 +42,18 @@
         }
     }
 
+    extension SummaryChip {
+        static func categoryTitle(_ id: UUID?, in book: LedgerBook?, locale: Locale) -> SummaryChip? {
+            guard let id else {
+                return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
+            }
+            guard let stored = book?.catalog.categories.first(where: { $0.id.rawValue == id }) else { return nil }
+            return .init(
+                kind: .category(stored.id, color: OverviewColors.category(stored.color)), name: stored.name,
+                glyph: stored.icon.rawValue)
+        }
+    }
+
     struct NativeOverviewSourceRecords: View {
         @Environment(\.nativeOverviewRouteRoot) var routeRoot
         let eventIDs: Set<EntityID<LedgerEvent>>
@@ -56,15 +68,7 @@
 
         private var titleChip: SummaryChip? {
             guard let category, !category.isOther else { return nil }
-            guard let id = category.categoryID else {
-                return .init(kind: .uncategorized, name: Localizer(locale: locale)("Uncategorized"))
-            }
-            guard let stored = ledger.book?.catalog.categories.first(where: { $0.id.rawValue == id }) else {
-                return nil
-            }
-            return .init(
-                kind: .category(stored.id, color: OverviewColors.category(stored.color)), name: stored.name,
-                glyph: stored.icon.rawValue)
+            return .categoryTitle(category.categoryID, in: ledger.book, locale: locale)
         }
         var events: [LedgerEvent] {
             (ledger.book?.events ?? []).filter { eventIDs.contains($0.id) && $0.metadata.state.hasFinancialEffect }

@@ -2732,23 +2732,6 @@
         }
       }
     },
-    "Spent on the same days of each month, by financial date." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spent on the same days of each month, by financial date."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потрачено за одни и те же дни каждого месяца, по финансовой дате."
-          }
-        }
-      }
-    },
     "Spent the same as in %@." : {
       "comment" : "Overview month comparison. The value is a date range of the previous month.",
       "extractionState" : "manual",
@@ -4567,6 +4550,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тема"
+          }
+        }
+      }
+    },
+    "Was %@, now %@" : {
+      "comment" : "VoiceOver: spending of a category in the previous and the selected period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was %@, now %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %@, стало %@"
           }
         }
       }
@@ -9556,6 +9557,59 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ещё %lld"
+          }
+        }
+      }
+    },
+    "%lld more categories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more category"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more categories"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категории"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категорий"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категория"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ещё %lld категории"
+                }
+              }
+            }
           }
         }
       }
