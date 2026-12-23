@@ -109,13 +109,16 @@
     private struct NativeCapitalGrowthResultSection: View {
         let result: NativeCapitalGrowthResult?
         let years: Int
+        @Environment(\.locale) private var locale
 
         var body: some View {
             Section {
                 if let result {
                     if let depletion = result.depletion, let date = NativeFinancialDay.display(depletion.date) {
-                        Text.shell("Capital runs out in \(date.formatted(.dateTime.month(.wide).year()))")
-                            .accessibilityIdentifier("native.growth.depleted")
+                        Text.shell(
+                            "Capital runs out in \(date.formatted(.dateTime.shown(in: locale).month(.wide).year()))"
+                        )
+                        .accessibilityIdentifier("native.growth.depleted")
                     }
                     row("Value", result.nominal, id: "native.growth.nominal")
                     row("In today's money", result.real, id: "native.growth.real")

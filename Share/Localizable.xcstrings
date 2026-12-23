@@ -3,6 +3,12 @@
   "strings" : {
     "Could not read all shared items. Nothing was saved." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة كل العناصر المشتركة. لم يُحفظ شيء."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27,6 +33,18 @@
             "value" : "Impossible de lire tous les éléments partagés. Rien n’a été enregistré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए सभी आइटम नहीं पढ़े जा सके। कुछ भी सेव नहीं हुआ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat membaca semua item yang dibagikan. Tidak ada yang disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -45,6 +63,18 @@
             "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet alle gedeelde onderdelen konden worden gelezen. Er is niets bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać wszystkich udostępnionych rzeczy. Nic nie zachowano."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57,10 +87,28 @@
             "value" : "Не удалось прочитать все материалы. Ничего не сохранено."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อ่านรายการที่แชร์ได้ไม่ครบ ไม่ได้บันทึกสิ่งใด"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paylaşılan öğelerin tümü okunamadı. Hiçbir şey kaydedilmedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося прочитати всі надіслані об’єкти. Нічого не збережено."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể đọc hết mục được chia sẻ. Chưa lưu gì."
           }
         },
         "zh-Hans" : {
@@ -79,6 +127,12 @@
     },
     "The message could not be saved." : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ الرسالة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +157,18 @@
             "value" : "Impossible d’enregistrer le message."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश सेव नहीं हो सका।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tidak dapat disimpan."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -121,6 +187,18 @@
             "value" : "메시지를 저장할 수 없어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bericht kon niet worden bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować wiadomości."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,10 +211,28 @@
             "value" : "Не удалось сохранить сообщение."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกข้อความไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesaj kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти повідомлення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu tin nhắn."
           }
         },
         "zh-Hans" : {
@@ -155,6 +251,12 @@
     },
     "Retry" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة المحاولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -179,6 +281,18 @@
             "value" : "Réessayer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर कोशिश करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba lagi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +311,18 @@
             "value" : "다시 시도"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,10 +335,28 @@
             "value" : "Повторить"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลองอีกครั้ง"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeniden dene"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторити"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử lại"
           }
         },
         "zh-Hans" : {
@@ -231,6 +375,12 @@
     },
     "Cancel" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -255,6 +405,18 @@
             "value" : "Annuler"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batal"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -273,6 +435,18 @@
             "value" : "취소"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -285,10 +459,28 @@
             "value" : "Отмена"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิก"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vazgeç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy"
           }
         },
         "zh-Hans" : {
@@ -308,6 +500,12 @@
     "Done" : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -332,6 +530,18 @@
             "value" : "Terminé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selesai"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -350,6 +560,18 @@
             "value" : "완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereed"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gotowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -362,10 +584,28 @@
             "value" : "Готово"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เสร็จสิ้น"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bitti"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
           }
         },
         "zh-Hans" : {
@@ -385,6 +625,12 @@
     "Nothing was saved. Share text with an amount." : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُحفظ شيء. يمكنك مشاركة نص يتضمن مبلغًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -409,6 +655,18 @@
             "value" : "Rien n’a été enregistré. Partagez un texte contenant un montant."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी सेव नहीं हुआ। रकम वाला टेक्स्ट शेयर करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang disimpan. Bagikan teks yang berisi jumlah."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,6 +685,18 @@
             "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets bewaard. Deel tekst met een bedrag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie zachowano. Udostępnij tekst z kwotą."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,10 +709,28 @@
             "value" : "Ничего не сохранено. Поделитесь текстом с суммой."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้บันทึกสิ่งใด โปรดแชร์ข้อความที่มีจำนวนเงิน"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiçbir şey kaydedilmedi. Tutar içeren bir metin paylaşın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не збережено. Поділіться текстом із сумою."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa lưu gì. Hãy chia sẻ văn bản có số tiền."
           }
         },
         "zh-Hans" : {
@@ -462,6 +750,12 @@
     "The end of the shared text was too long to read." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كانت نهاية النص المشترك أطول من أن تُقرأ."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -486,6 +780,18 @@
             "value" : "La fin du texte partagé était trop longue pour être lue."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए टेक्स्ट का आखिरी हिस्सा इतना लंबा था कि पढ़ा नहीं जा सका।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akhir teks yang dibagikan terlalu panjang untuk dibaca."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -504,6 +810,18 @@
             "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het einde van de gedeelde tekst was te lang om te lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koniec udostępnionego tekstu był zbyt długi, aby go odczytać."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516,10 +834,28 @@
             "value" : "Конец текста не поместился и не был прочитан."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนท้ายของข้อความที่แชร์ยาวเกินกว่าจะอ่านได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paylaşılan metnin sonu okunamayacak kadar uzundu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кінець надісланого тексту задовгий, щоб його прочитати."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần cuối văn bản chia sẻ quá dài nên không đọc được."
           }
         },
         "zh-Hans" : {
@@ -539,6 +875,12 @@
     "Saved for review in Veyrandi." : {
       "extractionState" : "stale",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظ للمراجعة في Veyrandi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +905,18 @@
             "value" : "Enregistré pour vérification dans Veyrandi."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में सेव हुआ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disimpan untuk ditinjau di Veyrandi."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +935,18 @@
             "value" : "Veyrandi에 검토용으로 저장했어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ter controle bewaard in Veyrandi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowane do sprawdzenia w Veyrandi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,10 +959,28 @@
             "value" : "Сохранено для проверки в Veyrandi."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกไว้ให้ตรวจสอบใน Veyrandi แล้ว"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "İnceleme için Veyrandi’ye kaydedildi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережено на перевірку у Veyrandi."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã lưu để xem lại trong Veyrandi."
           }
         },
         "zh-Hans" : {

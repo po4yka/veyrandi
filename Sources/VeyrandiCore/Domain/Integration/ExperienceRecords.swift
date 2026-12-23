@@ -3,7 +3,8 @@ public import Foundation
 public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
     case english = "en", russian = "ru", latinAmericanSpanish = "es-419", brazilianPortuguese = "pt-BR"
     case french = "fr", german = "de", italian = "it", turkish = "tr", japanese = "ja", korean = "ko"
-    case simplifiedChinese = "zh-Hans", traditionalChinese = "zh-Hant"
+    case simplifiedChinese = "zh-Hans", traditionalChinese = "zh-Hant", arabic = "ar", indonesian = "id"
+    case hindi = "hi", vietnamese = "vi", thai = "th", polish = "pl", ukrainian = "uk", dutch = "nl"
 
     public var locale: Locale { Locale(identifier: rawValue) }
 

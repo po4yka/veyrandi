@@ -280,7 +280,7 @@
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     if let date = NativeFinancialDay.display(day.date) {
-                        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+                        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).shown(in: locale))
                             .font(Font.allo(.subheadline, weight: isToday || isSelected ? .medium : .regular))
                     }
                     if isToday { Text.shell("Today").font(Font.allo(.footnote)) }

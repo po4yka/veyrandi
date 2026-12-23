@@ -12,6 +12,8 @@ public enum NativeImportValues {
             }
             negative = true
         }
+        let punctuationGroup = decimalSeparator == "," ? "." : ","
+        value = value.replacing("٫", with: decimalSeparator).replacing("٬", with: punctuationGroup)
         var signs = 0
         if value.hasSuffix("-") { negative.toggle(); value.removeLast(); signs += 1 }
         if value.hasPrefix("-") || value.hasPrefix("−") {
@@ -20,7 +22,6 @@ public enum NativeImportValues {
             value.removeFirst(); signs += 1
         }
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
-        let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
         let whole = (parts.first ?? "")
             .replacingOccurrences(of: "\u{00A0}", with: " ")
@@ -29,6 +30,7 @@ public enum NativeImportValues {
         let groups = marks.first.map { whole.components(separatedBy: $0) } ?? [whole]
         guard (1...2).contains(parts.count), marks.count <= 1,
             groups.count == 1 || ((1...3).contains(groups[0].count) && groups.dropFirst().allSatisfy { $0.count == 3 })
+                || marks == [","] && NativeCaptureParser.isIndianGrouping(groups.map { $0[...] })
         else { throw DomainValidationError.invalidValue("import amount") }
         let integer = groups.joined()
         guard !integer.isEmpty || parts.count == 2,
@@ -40,22 +42,41 @@ public enum NativeImportValues {
         return negative ? decimal.negated() : decimal
     }
 
+    private static let dongMark = "(?i:₫|đ|vnđ|vnd)"
+    private static let trailingDongMark = #"\s*"# + dongMark + #"(?=\s*[)\-]?\s*$)"#
+    private static let indianRupeeMark = #"(?i)₹|(?<![a-z])INR(?![a-z])"#
+    private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
+
     static func plainAmount(_ text: String) -> String {
-        NativeEastAsianText.halfwidth(text)
+        indonesianAmount(NativeEastAsianText.halfwidth(text))
             .replacing("\u{FF0B}", with: "+")
             .replacing("\u{FF0C}", with: ",")
             .replacing("\u{FF08}", with: "(")
             .replacing("\u{FF09}", with: ")")
             .replacing("\u{FFE5}", with: "")
             .replacing("¥", with: "")
+            .replacingOccurrences(of: indianRupeeMark, with: "", options: .regularExpression)
+            .replacingOccurrences(of: anyRupeeMark, with: "", options: .regularExpression)
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
-            .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/\s*(?:[円元]|บาท)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing("฿", with: "")
+            .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/(?i)\s*(?:zł|PLN)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacingOccurrences(of: trailingDongMark, with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
+        if text.contains("₴") || text.contains("грн") { return currency.code == "UAH" }
+        if text.range(of: dongMark, options: .regularExpression) != nil { return currency.code == "VND" }
+        if text.range(of: indianRupeeMark, options: .regularExpression) != nil { return currency.code == "INR" }
+        if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
+            return NativeCaptureParser.rupeeHomes.contains(currency.code)
+        }
         if text.contains("円") { return currency.code == "JPY" }
+        if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
+        if text.contains("฿") || text.contains("บาท") { return currency.code == "THB" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
     }
@@ -75,10 +96,11 @@ public enum NativeImportValues {
     }
 
     static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
-        let value = NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = westernThaiDate(
+            NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
-            ?? westernDate(value).flatMap { parsed($0, formatter: formatter) }
+            ?? (westernDate(value) ?? indonesianDate(value)).flatMap { parsed($0, formatter: formatter) }
     }
 
     private static func parsed(_ value: String, formatter: DateFormatter) -> FinancialDate? {
@@ -101,16 +123,19 @@ public enum NativeImportValues {
     public static func dateFormats(for values: [String]) -> [String] {
         let filled = values.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         guard !filled.isEmpty else { return [] }
-        return ImportMapping.dateFormats.filter { format in
+        let fitting = ImportMapping.dateFormats.filter { format in
             let formatter = formatter(format)
             return filled.allSatisfy { date($0, formatter: formatter) != nil }
         }
+        guard let mark = filled[0].first(where: "-/.".contains) else { return fitting }
+        return fitting.filter { $0.contains(mark) } + fitting.filter { !$0.contains(mark) }
     }
 
     public static func decimalSeparator(for values: [String]) -> String {
+        if values.contains(where: hasIndonesianGroups) { return "," }
         var commas = 0
         var stops = 0
-        for value in values.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) {
+        for value in values.map(plainAmount) {
             let comma = value.lastIndex(of: ","), stop = value.lastIndex(of: ".")
             switch (comma, stop) {
             case (let comma?, let stop?): if comma > stop { commas += 1 } else { stops += 1 }
@@ -153,5 +178,6 @@ public enum NativeImportValues {
             options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
         )
         .replacingOccurrences(of: "ı", with: "i")
+        .replacingOccurrences(of: "đ", with: "d")
     }
 }

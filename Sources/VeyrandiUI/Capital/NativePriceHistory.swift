@@ -49,7 +49,7 @@
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     if let date = NativeFinancialDay.display(quote.basis.financialDate) {
-                        Text(date, format: .dateTime.day().month().year().locale(locale))
+                        Text(date, format: .dateTime.day().month().year().shown(in: locale))
                     }
                     Spacer(minLength: 8)
                     if hidden {

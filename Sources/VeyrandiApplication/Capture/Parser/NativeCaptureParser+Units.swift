@@ -9,13 +9,29 @@ extension NativeCaptureParser {
     private static let unitsRefusedBeforeYen = Set("亿億百")
     private static let unitsNeedingClose = Set("百毛角")
 
+    private static func withoutUnits(
+        _ value: ExactDecimal, end: String.Index, in text: String, home: String?
+    ) -> (value: ExactDecimal, end: String.Index)? {
+        if let thai = NativeThaiText.scaled(value.decimalValue, at: end, in: text) {
+            return ExactDecimal(exactly: "\(thai.value)").map { ($0, thai.end) }
+        }
+        if let indian = indianScaled(value, at: end, in: text) { return indian }
+        return hasDetachedUnits(end, in: text, home: home) ? nil : (value, end)
+    }
+
     static func scaled(
         _ value: ExactDecimal, at range: Range<String.Index>, in text: String, home: String?
     ) -> (value: ExactDecimal, end: String.Index)? {
         guard !followsUnit(text[..<range.lowerBound]) else { return nil }
         let units = text[range.upperBound...].prefix { unitFactors[$0] != nil }
+        switch NativeArabicText.spokenUnit(after: text[range.upperBound...]) {
+        case .scaled(let factor, let end):
+            return ExactDecimal(exactly: "\(value.decimalValue * factor)").map { ($0, end) }
+        case .unreadable: return nil
+        case .none: break
+        }
         guard !units.isEmpty else {
-            return hasDetachedUnits(range.upperBound, in: text, home: home) ? nil : (value, range.upperBound)
+            return withoutUnits(value, end: range.upperBound, in: text, home: home)
         }
         if units.contains(where: { unitsNeedingClose.contains($0) }), !closes(units.endIndex, in: text, home: home) {
             let quantity = units.count > 1 || text[range].count == 1

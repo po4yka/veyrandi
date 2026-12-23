@@ -6,6 +6,7 @@
 
     struct NativeRetainedFactsPage: View {
         @Environment(\.nativeStatisticsSession) private var session
+        @Environment(\.locale) private var locale
 
         var body: some View {
             LumenList {
@@ -16,7 +17,9 @@
                             NativeIncomeFactText(fact: fact.fact, source: fact.source, geography: fact.geography)
                             Text(verbatim: "\(fact.source.localizedPublisher), \(fact.year)")
                                 .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            Text.shell("Saved \(fact.savedAt.formatted(date: .abbreviated, time: .omitted))")
+                            let time = fact.savedAt.formatted(
+                                Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale))
+                            Text.shell("Saved \(time)")
                                 .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             if value.isOld(fact) {
                                 Text.shell("The source has changed since this fact was saved.")

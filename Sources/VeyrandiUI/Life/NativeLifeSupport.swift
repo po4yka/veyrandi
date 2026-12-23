@@ -56,7 +56,7 @@
     @MainActor
     enum NativeLifeFormat {
         static func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: .current).day().month().year()) ?? ""
         }
 
         static func range(_ value: FinancialDateRange) -> String {

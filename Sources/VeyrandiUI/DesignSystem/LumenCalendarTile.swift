@@ -20,7 +20,10 @@
             calendar.locale = locale
             let names =
                 abbreviated
-                ? calendar.shortStandaloneWeekdaySymbols.map { String($0.prefix(2)).capitalized(with: locale) }
+                ? calendar.shortStandaloneWeekdaySymbols.map {
+                    locale.language.languageCode?.identifier == "hi"
+                        ? $0 : String($0.prefix(2)).capitalized(with: locale)
+                }
                 : calendar.veryShortStandaloneWeekdaySymbols
             return (0..<7).map { names[(firstWeekday - 1 + $0) % 7] }
         }
