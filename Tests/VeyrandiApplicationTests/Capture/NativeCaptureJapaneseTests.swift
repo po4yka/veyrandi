@@ -41,6 +41,11 @@ struct NativeCaptureJapaneseTests {
         #expect(NativeCaptureParser.parse(try input(text)).items.isEmpty)
     }
 
+    @Test func aLongChainOfMultipliersIsNotAnAmount() throws {
+        let chain = "1" + String(repeating: "千", count: 500) + "円"
+        #expect(NativeCaptureParser.parse(try input(chain)).items.isEmpty)
+    }
+
     @Test func anEraDateAndARevenueStampAreRead() throws {
         let item = try #require(NativeCaptureParser.parse(try input("令和8年3月5日 収入印紙200円")).items.first)
         #expect(item.date == (try day(3, 5)))

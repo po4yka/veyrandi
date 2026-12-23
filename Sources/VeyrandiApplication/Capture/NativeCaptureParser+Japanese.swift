@@ -36,6 +36,7 @@ extension NativeCaptureParser {
     static func number(_ token: String, decimalSeparator: Character?) -> String? {
         for (unit, factor) in [(Character("万"), Decimal(10_000)), (Character("千"), Decimal(1_000))] {
             guard let index = token.firstIndex(of: unit) else { continue }
+            guard token.count <= 32 else { return nil }
             let head = String(token[..<index])
             let tail = String(token[token.index(after: index)...])
             guard let high = decimal(head, decimalSeparator: decimalSeparator),
