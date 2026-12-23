@@ -24,6 +24,25 @@ struct OverviewChartGeometryTests {
         #expect(flow.targetShares.allSatisfy { $0 > 0 })
     }
 
+    @Test func signedBarsShareOneZeroLineAndOneScale() {
+        let scale = OverviewSignedScale([210, -70, 0])
+        #expect(scale.zero(width: 100, minimum: 4) == 25)
+        #expect(scale.bar(210, width: 100, minimum: 4) == (25, 75))
+        #expect(scale.bar(-70, width: 100, minimum: 4) == (0, 25))
+        #expect(scale.bar(0, width: 100, minimum: 4) == (25, 0))
+        #expect(OverviewSignedScale([-5, -10]).bar(-10, width: 100, minimum: 4) == (0, 100))
+        #expect(OverviewSignedScale([]).bar(0, width: 100, minimum: 4) == (0, 0))
+    }
+
+    @Test func aTinySignedBarStaysOnItsSideOfTheZeroLine() {
+        let increase = OverviewSignedScale([600, -3])
+        #expect(increase.bar(-3, width: 100, minimum: 4) == (0, 4))
+        #expect(increase.bar(600, width: 100, minimum: 4) == (4, 96))
+        let decrease = OverviewSignedScale([-1000, 1])
+        #expect(decrease.bar(1, width: 100, minimum: 4) == (96, 4))
+        #expect(decrease.bar(-1000, width: 100, minimum: 4) == (0, 96))
+    }
+
     @Test func exactGeometryPreservesSignedZeroAndNonmoneyValues() throws {
         let zero = try money("0")
         let negative = try money("-0.005")

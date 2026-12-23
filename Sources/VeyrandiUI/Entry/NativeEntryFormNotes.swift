@@ -109,7 +109,7 @@
                             Image(style.glyph, bundle: .presentation)
                                 .resizable().scaledToFit()
                                 .frame(width: glyphSize, height: glyphSize)
-                                .foregroundStyle(style.color)
+                                .foregroundStyle(style.disc)
                                 .accessibilityHidden(true)
                             Text(verbatim: category.name)
                                 .font(Font.allo(.subheadline))

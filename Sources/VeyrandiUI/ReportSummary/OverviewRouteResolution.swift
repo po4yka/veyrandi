@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiApplication
 import VeyrandiCore
 
@@ -17,6 +18,12 @@ enum OverviewRouteResolution {
         let grouped = selector.isOther ? NativeOverviewProjection.chartCategoriesIfAvailable(categories) : nil
         let match = categories.first(where: matches) ?? grouped?.first(where: matches)
         return match.map { Set($0.eventIDs) }
+    }
+
+    static func monthChange(
+        _ categoryID: UUID?, in month: NativeOverviewMonthChange
+    ) -> NativeOverviewMonthChange.Category? {
+        month.categories.first { $0.categoryID?.rawValue == categoryID }
     }
 
     static func flow(

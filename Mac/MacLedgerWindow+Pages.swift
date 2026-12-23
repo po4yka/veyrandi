@@ -281,16 +281,24 @@ extension MacLedgerWindow {
             if ledger.books.count == 1, let book = ledger.books.first {
                 Text(verbatim: book.name).font(Font.allo(.subheadline)).foregroundStyle(.secondary)
             }
-            Label("Overview", systemImage: "square.grid.2x2").tag(MacPage.overview)
-            Label("Transactions", systemImage: "list.bullet.rectangle").tag(MacPage.transactions)
-            Label("Planning", systemImage: "calendar.badge.clock").tag(MacPage.planning)
-            Label("Capital", systemImage: "building.columns").tag(MacPage.capital)
-            Label("Analytics", systemImage: "chart.bar.xaxis").tag(MacPage.analytics)
+            destination("Overview", symbol: "tab-overview").tag(MacPage.overview)
+            destination("Transactions", symbol: "tab-transactions").tag(MacPage.transactions)
+            destination("Planning", symbol: "tab-planning").tag(MacPage.planning)
+            destination("Capital", symbol: "tab-capital").tag(MacPage.capital)
+            destination("Analytics", symbol: "tab-analytics").tag(MacPage.analytics)
             Section {
                 Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
             }
         }
         .navigationSplitViewColumnWidth(min: 160, ideal: 195, max: 260)
+    }
+
+    private func destination(_ title: LocalizedStringKey, symbol: String) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(symbol, bundle: .presentation)
+        }
     }
 }
 

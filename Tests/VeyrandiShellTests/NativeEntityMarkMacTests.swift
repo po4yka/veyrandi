@@ -23,16 +23,16 @@
         }
 
         @Test(arguments: [
-            (NativeEntityMark.Form.tile, 40), (.lead, 56), (.ring, 40), (.disc, 30),
+            (NativeEntityMark.Form.row, 24, 40), (.lead, 32, 40), (.ring, 40, 40), (.disc, 30, 30),
         ])
-        func eachFormHasItsSize(form: NativeEntityMark.Form, side: Int) throws {
+        func eachFormHasItsSize(form: NativeEntityMark.Form, width: Int, height: Int) throws {
             let render = try PresentationRender(NativeEntityMark(identity: .income, form: form))
-            #expect(render.width == side)
-            #expect(render.height == side)
+            #expect(render.width == width)
+            #expect(render.height == height)
             #expect(render.pixels.contains { $0 > 0 })
         }
 
-        @Test(arguments: [NativeEntityMark.Form.tile, .lead, .ring, .disc])
+        @Test(arguments: [NativeEntityMark.Form.row, .lead, .ring, .disc])
         func hiddenAmountsShowTheSameMarkForEachIdentity(form: NativeEntityMark.Form) throws {
             for identity in Self.identities {
                 _ = try PresentationRender(NativeEntityMark(identity: identity, form: form))

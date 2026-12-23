@@ -24,8 +24,8 @@
             var draft = entry.draft
             draft?.note = ""
             return Key(
-                draft: draft, amounts: amounts, basis: entry.ledger.financialRead?.basis,
-                today: entry.ledger.financialDay(referenceDate), rates: rates)
+                draft: draft, amounts: amounts, basis: entry.financialBasis,
+                today: NativeFinancialDay.from(entry.instant(referenceDate)), rates: rates)
         }
 
         var body: some View {
@@ -49,18 +49,12 @@
         }
 
         private func update(_ key: Key) async {
-            guard let draft = key.draft, let read = entry.ledger.financialRead, read.basis == key.basis,
-                let today = key.today
+            guard let draft = key.draft, let today = key.today,
+                let projection = entry.budgetProjection(today: today, rates: key.rates, basis: key.basis)
             else { shown = (key, nil); return }
             do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
-            let device = entry.ledger.deviceID
-            let now = entry.ledger.now()
             let outcome: NativeEntryBudgetOutcome? = await offMainActor {
-                do {
-                    return try NativeEntryBudgetProjection(
-                        read: read, today: today, rates: key.rates, deviceID: device, instant: now
-                    ).evaluate(draft, amounts: key.amounts)
-                } catch { return nil }
+                do { return try projection.evaluate(draft, amounts: key.amounts) } catch { return nil }
             }
             guard !Task.isCancelled else { return }
             shown = (key, outcome)

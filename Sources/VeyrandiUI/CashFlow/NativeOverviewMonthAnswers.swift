@@ -57,7 +57,7 @@
         ) -> String? {
             guard let money = OverviewPresentation.money(row.change) else { return nil }
             let localizer = Localizer(locale: locale)
-            let name = row.name ?? localizer("No category")
+            let name = row.name ?? localizer("Uncategorized")
             let amount =
                 spoken
                 ? OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true)
@@ -109,86 +109,6 @@
                     top, estimated: month.estimates.change, locale: locale, spoken: true)
             else { return sentence }
             return sentence + " " + line
-        }
-    }
-
-    struct NativeOverviewMonthChangePage: View {
-        let snapshot: NativeOverviewSnapshot
-        let month: NativeOverviewMonthChange
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
-
-        var body: some View {
-            LumenList {
-                if hidden {
-                    Text.shell("Amounts are hidden")
-                } else {
-                    Section {
-                        Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: false))
-                            .accessibilityLabel(
-                                Text(verbatim: NativeOverviewMonthText.change(month, locale: locale, spoken: true)))
-                        total(month.period, month.total, estimated: month.estimates.current)
-                        total(month.comparisonPeriod, month.previousTotal, estimated: month.estimates.previous)
-                    } footer: {
-                        Text.shell("Spent on the same days of each month, by financial date.")
-                            .foregroundStyle(Lumen.secondaryInk)
-                    }
-                    if !month.categories.isEmpty {
-                        Section {
-                            ForEach(month.categories, id: \.categoryID) { row in
-                                category(row)
-                            }
-                        } header: {
-                            Text.shell("Change by category").foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
-                }
-            }
-            .accessibilityIdentifier("native.overview.month.page")
-            .navigationTitle(Text.shell("Compared with last month")).toolbarTitleDisplayMode(.inline)
-        }
-
-        private func total(_ period: FinancialDateRange, _ total: ExactQuantity?, estimated: Bool) -> some View {
-            LabeledContent {
-                if let money = OverviewPresentation.money(total) {
-                    OverviewAmount(money: money, estimated: estimated)
-                } else {
-                    Text.shell("Unavailable").foregroundStyle(OverviewColors.secondaryLabel)
-                }
-            } label: {
-                Text(verbatim: OverviewPresentation.period(period, locale: locale))
-            }
-        }
-
-        @ViewBuilder private func category(_ row: NativeOverviewMonthChange.Category) -> some View {
-            let label = LabeledContent {
-                OverviewAmount(money: OverviewPresentation.money(row.change), signed: true, estimated: estimated)
-            } label: {
-                Text(verbatim: row.name ?? Localizer(locale: locale)("No category"))
-                Text(verbatim: values(row)).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-            }
-            if let current = snapshot.categories.first(where: { $0.categoryID == row.categoryID && !$0.isOther }) {
-                NavigationLink(
-                    value: ledger.spaceID.overviewRoute(
-                        in: routeRoot, .categoryRecords(OverviewRouteResolution.selector(for: current, scope: .month)))
-                ) { label }
-            } else {
-                label
-            }
-        }
-
-        private var estimated: Bool { month.estimates.change }
-
-        private func values(_ row: NativeOverviewMonthChange.Category) -> String {
-            [(row.previous, month.estimates.previous), (row.current, month.estimates.current)]
-                .compactMap { quantity, estimated in
-                    OverviewPresentation.money(quantity).map {
-                        NativeAnalyticsText.amount($0, estimated: estimated, locale: locale)
-                    }
-                }
-                .joined(separator: " → ")
         }
     }
 

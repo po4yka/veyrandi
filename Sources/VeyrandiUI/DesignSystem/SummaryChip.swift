@@ -37,8 +37,8 @@ public struct SummaryChip: Hashable, Sendable {
     }
 
     public static let bundledGlyphs: Set<String> = [
-        "house", "shopping-basket", "utensils", "bus", "calendar-sync", "heart-pulse", "receipt-text", "plane",
-        "circle-dashed", "wallet", "tag",
+        "house", "shopping-basket", "utensils", "bus", "refresh-cw", "heart-pulse", "receipt-text", "plane",
+        "circle-question-mark", "wallet", "tag",
     ]
 
     static func capsuleName(_ name: String) -> String {
@@ -53,11 +53,11 @@ public struct SummaryChip: Hashable, Sendable {
         case .category(_, let color):
             let glyph = glyph.flatMap { Self.bundledGlyphs.contains($0) ? $0 : nil } ?? "tag"
             return Style(glyph: glyph, tone: .category(color))
-        case .uncategorized: return Style(glyph: "circle-dashed", tone: .label)
+        case .uncategorized: return Style(glyph: "circle-question-mark", tone: .label)
         case .account: return Style(glyph: "wallet", tone: .label)
         case .trip: return Style(glyph: "plane", tone: .label)
-        case .subscription(let color?): return Style(glyph: "calendar-sync", tone: .category(color))
-        case .subscription(nil): return Style(glyph: "calendar-sync", tone: .label)
+        case .subscription(let color?): return Style(glyph: "refresh-cw", tone: .category(color))
+        case .subscription(nil): return Style(glyph: "refresh-cw", tone: .label)
         }
     }
 }

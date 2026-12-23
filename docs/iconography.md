@@ -1,8 +1,8 @@
 # Iconography for Veyrandi
 
-Status: owner-approved design policy, recorded on 2026-10-04. This document
-defines asset and motion requirements. It does not claim that Lucide assets or
-custom icon animations are imported, implemented, or tested.
+Status: owner-approved design policy, recorded on 2026-10-04 and changed on
+2026-12-23. This document defines asset and motion requirements. It does not claim
+that custom icon animations are implemented or tested.
 
 [DESIGN.md](../DESIGN.md) owns the product design baseline. The
 [development workflow](development-workflow.md) owns implementation and evidence.
@@ -11,7 +11,8 @@ custom icon animations are imported, implemented, or tested.
 
 | Role | Source | Use |
 | --- | --- | --- |
-| Navigation and actions | SF Symbols | Tabs, sidebar destinations, toolbars, menus, search, Add, Edit, Delete, and other commands |
+| Root destinations | Veyrandi tab symbols | Tabs, sidebar destinations, the Accounts and Upcoming widgets, and the notification of a due payment |
+| Actions | SF Symbols | Toolbars, menus, search, Add, Edit, Delete, and other commands |
 | Categories and contexts | Lucide | Category identity, category breakdowns, trips, and other life contexts |
 
 Keep native navigation and control behavior. A category picker can show a Lucide
@@ -29,13 +30,10 @@ the SF Symbols inspector. [Apple SF Symbols](https://developer.apple.com/sf-symb
 
 ## Lucide resource boundary
 
-Select only the Lucide icons required by an implemented feature. Bundle the
-selected SVG files in Image Sets in `.xcassets` and load them with `Image` by
-asset name. Use template rendering for monochrome category and context images.
-**Owner decision (2026-10-07):** the glyph of a summary sentence chip (DESIGN.md
-section 4) is the Lucide icon as a custom symbol in a Symbol Image Set. Only a symbol
-image scales with Dynamic Type and aligns with the text baseline inside a SwiftUI
-`Text`; an ordinary Image Set keeps its own size.
+Select only the Lucide icons required by an implemented feature. Bundle each one
+as a custom symbol in a Symbol Image Set and load it with `Image` by asset name.
+Only a symbol image scales with Dynamic Type, aligns with the text baseline inside a
+SwiftUI `Text`, and has layers; an ordinary Image Set keeps its own size.
 Validate each exported SVG through the actual Xcode asset build and rendered
 screen. Asset-catalog support does not establish support for arbitrary SVG
 markup at runtime. No Lucide JavaScript package, runtime SVG parser, network
@@ -62,17 +60,28 @@ the resource notice. The research report does not replace these notices.
 
 ### Imported assets
 
-The summary sentence chip glyphs (DESIGN.md section 4) are in
-`Sources/VeyrandiPresentation/Resources/Symbols.xcassets`, with the complete upstream license in
+The category glyphs and the tab symbols are in
+`Sources/VeyrandiPresentation/Resources/Symbols.xcassets`, with the complete upstream Lucide license in
 `Sources/VeyrandiPresentation/Resources/Lucide-LICENSE.txt`.
 
-| Files | Source revision | Local changes |
+| Files | Source | Local changes |
 | --- | --- | --- |
-| `house`, `shopping-basket`, `utensils`, `bus`, `calendar-sync`, `heart-pulse`, `receipt-text`, `plane`, `circle-dashed`, `wallet`, `tag` (`icons/<name>.svg`) | `500620a2e8123f8d1db191538886dc0c223f69a9` | Strokes converted to filled outlines with picosvg 0.23.0 (arcs to cubic curves for `tag`); written as SF Symbols template v4.0 by `tools/lucide_symbol.py` at scale 3.6, centered on the cap height, with one outline for the Ultralight, Regular, and Black variants |
+| `house`, `shopping-basket`, `utensils`, `bus`, `refresh-cw`, `heart-pulse`, `receipt-text`, `plane`, `circle-question-mark`, `wallet`, `arrow-left-right`, `tag` | Lucide `icons/<name>.svg` at `500620a2e8123f8d1db191538886dc0c223f69a9` | Drawn as a glass thread by `tools/lucide_symbol.py --thread`: filled outlines with a line width of 2.2 units in place of 2, and a strip of light as a second layer |
+| `tab-overview`, `tab-transactions`, `tab-planning`, `tab-capital`, `tab-analytics` | Veyrandi drawings in [`docs/design/tab-symbols`](design/tab-symbols) | Filled outlines by `tools/lucide_symbol.py` |
 
-To add a glyph, fetch the SVG at the recorded revision, run `picosvg icon.svg > outlined.svg`, convert any arc
-with picosvg `SVGPath.arcs_to_cubics`, run `tools/lucide_symbol.py outlined.svg name`, put the result and a
-`Contents.json` in `name.symbolset`, and check it with `xcrun actool`.
+Each result is an SF Symbols template v4.0 at scale 3.6, centered on the cap height, with one outline for the
+Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG at the recorded revision, run
+`tools/lucide_symbol.py --thread icon.svg "Lucide name" > name.svg`, put the result and a `Contents.json` in
+`name.symbolset`, and check it with `xcrun actool`. For a tab symbol, edit its drawing and run the tool without
+`--thread` and with the name `"Veyrandi tab-<destination>"`; a test compares the symbol with the drawing.
+
+### Glass thread
+
+The line of a category glyph is a glass rod. The light comes from the upper left. The body of the rod is the
+primary layer. The strip of light is the secondary layer: it is on the side of the line away from the light, it
+stops before the rim, and it goes out where another line is near. `symbolRenderingMode(.hierarchical)` shows the
+glass, in one drawing for light and dark appearance. Monochrome rendering shows a plain line. Use the glass only in
+`NativeEntityMark`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
 
 ## Native animation and interactive response
 
@@ -104,8 +113,8 @@ when a view merely appears. [Apple motion guidance](https://developer.apple.com/
 An ordinary Lucide SVG Image Set is not a symbol image. Do not apply
 `.symbolEffect` and assume that its internal paths will animate. An optional
 custom-symbol route requires a valid SF Symbols template, layer annotations,
-export, and validation as a Symbol Image Set. Use that route only for a selected
-icon whose effect needs symbol behavior, or for a summary sentence chip glyph.
+export, and validation as a Symbol Image Set. The category
+glyphs and the tab symbols use this route.
 [Symbol effects](https://developer.apple.com/documentation/swiftui/view/symboleffect(_:options:isactive:)),
 [Custom symbols](https://developer.apple.com/documentation/uikit/creating-custom-symbol-images-for-your-app),
 [Layer annotations](https://developer.apple.com/documentation/technologyoverviews/annotating-sf-symbols).
