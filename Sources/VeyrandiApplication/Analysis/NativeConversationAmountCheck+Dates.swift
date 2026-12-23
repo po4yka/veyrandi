@@ -10,7 +10,9 @@ extension NativeConversationAmountCheck {
         "agosto", "settembre", "ottobre", "dicembre", "janeiro", "fevereiro", "março", "abril", "maio", "junho",
         "julho", "setembro", "outubro", "novembro", "dezembro", "enero", "febrero", "mayo", "junio", "julio",
         "septiembre", "setiembre", "octubre", "noviembre", "diciembre", "ocak", "şubat", "mart", "nisan", "mayis",
-        "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik",
+        "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik", "يناير", "فبراير", "مارس", "أبريل",
+        "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "كانون", "شباط",
+        "آذار", "نيسان", "أيار", "حزيران", "تموز", "أيلول", "تشرين",
     ]
     static let germanMonths: Set<String> = [
         "januar", "februar", "märz", "mai", "juni", "juli", "oktober", "dezember",
@@ -71,7 +73,8 @@ extension NativeConversationAmountCheck {
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
         "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
         "im", "seit", "jahr", "januar", "februar", "märz", "juni", "juli", "oktober", "dezember",
-        "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año", "yil",
+        "en", "depuis", "nel", "dal", "em", "desde", "até", "ano", "hasta", "durante", "año", "yil", "في", "منذ",
+        "حتى", "عام", "سنة",
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

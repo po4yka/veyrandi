@@ -81,6 +81,8 @@ extension NativeCaptureParser {
         guard cursor < text.endIndex else { return nil }
         if let code = symbolCode(text[cursor], home: home) { return (text.index(after: cursor), code) }
         if let named = unspacedCurrency(cursor, in: text, home: home) { return named }
+        let arabic = NativeArabicText.currency(at: text[cursor...], home: home, unknown: unknownCurrencyCode)
+        if let arabic { return arabic }
         let word = text[cursor...].prefix { NativeEastAsianText.joinsWords($0) }
         guard !word.isEmpty else { return nil }
         let code: String
@@ -106,7 +108,8 @@ extension NativeCaptureParser {
         before cursor: String.Index, in text: String
     ) -> (start: String.Index, code: String)? {
         let head = text[..<cursor]
-        guard let named = (marks + chineseCurrencies).first(where: { head.hasSuffix($0.word) }) else { return nil }
+        let known = marks + chineseCurrencies + NativeArabicText.marks
+        guard let named = known.first(where: { head.hasSuffix($0.word) }) else { return nil }
         let start = text.index(cursor, offsetBy: -named.word.count)
         if named.word.first?.isASCII == true, NativeEastAsianText.joinsWords(text[..<start].last) { return nil }
         return (start, named.code)

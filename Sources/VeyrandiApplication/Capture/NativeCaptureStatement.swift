@@ -105,7 +105,8 @@ extension NativeCaptureParser {
                 #"ausgegeben|verfügbar|ausgaben|einnahmen|"#,
                 #"dépensé|disponible|reçu|dépenses|revenus|speso|disponibile|ricevuto|spese|entrate|"#,
                 #"gastos?|disponível|recebido|despesas|receitas|gastado|ingresos|"#,
-                #"harcanan|kullan[iİı]lab[iİı]l[iİı]r|g[iİı]derler|gel[iİı]rler|지출|수입|사용 ?가능)(?!\p{L})"#,
+                #"harcanan|kullan[iİı]lab[iİı]l[iİı]r|g[iİı]derler|gel[iİı]rler|지출|수입|사용 ?가능|"#,
+                #"المصروفات|الإيرادات|المنفق|المتاح|المستلم)(?!\p{L})"#,
                 #"|支出|收入|可用額度"#,
             ].joined()
         return (showsCents(rest) || amounts.contains { $0.currencyCode != nil })
@@ -114,7 +115,7 @@ extension NativeCaptureParser {
     }
 
     private static func showsCents(_ text: String) -> Bool {
-        matches(#"\d[.,]\d{2}(?!\d)"#, in: text)
+        matches(#"\d[.,٫]\d{2}(?!\d)"#, in: text)
     }
 
     private static func namesStatement(_ text: String) -> Bool {
@@ -131,7 +132,7 @@ extension NativeCaptureParser {
                 #"estado de cuenta|movimientos|transacciones|"#,
                 #"ekstre\p{L}*|hesap özet[iİı]|hesap hareketler[iİı]|[iİı]şlemler|"#,
                 #"(aç[iİı]l[iİı]ş|devreden) bak[iİı]ye|"#,
-                #"(거래|이용|사용) ?내역)(?!\p{L})"#,
+                #"(거래|이용|사용) ?내역|كشف (?:ال)?حساب|حركات الحساب|العمليات)(?!\p{L})"#,
                 #"|交易明细|账单明细|对账单|流水(?!号)|對帳單|交易明細|帳戶明細|消費明細"#,
             ].joined(),
             in: text)
@@ -176,7 +177,9 @@ extension NativeCaptureParser {
                 #"movimenti|a|pagar|valor|em|do|até|extrato|período|anterior|inicial|emitido|"#,
                 #"importe|monto|suma|desde|hasta|fecha|estado|cuenta|"#,
                 #"toplam|genel|tutar|ödenecek|bak[iİı]ye|tar[iİı]h|dönem|ekstre|aç[iİı]l[iİı]ş|kapan[iİı]ş|"#,
-                #"devreden|hesap|özet[iİı]|총|합계|총액|금액|잔액|내역|기간|날짜|일자)(?!\p{L})"#,
+                #"devreden|hesap|özet[iİı]|"#
+                    + #"الإجمالي|المجموع|المبلغ|المستحق|كشف|حساب|الحساب|"#
+                    + #"الرصيد|تاريخ|الفترة|من|إلى|총|합계|총액|금액|잔액|내역|기간|날짜|일자)(?!\p{L})"#,
                 #"|合计|总计|余额|日期|账单|合計|總計|總額|金額|應付|實付|應繳|餘額|期初|期末|本期"#,
             ].joined()
         let rest = regex(words, caseInsensitive: true).stringByReplacingMatches(
@@ -187,7 +190,8 @@ extension NativeCaptureParser {
     private static func containsBalanceWord(_ line: String) -> Bool {
         matches(
             #"(?<!\p{L})(balance|opening|closing|остаток|баланс|"#
-                + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월)(?!\p{L})"#
+                + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월|"#
+                + #"الرصيد(?: الافتتاحي| الختامي| السابق)?|رصيد (?:أول|آخر) المدة)(?!\p{L})"#
                 + #"|余额(?!支付|宝|付款)|餘額|残高"#, in: line)
     }
 }

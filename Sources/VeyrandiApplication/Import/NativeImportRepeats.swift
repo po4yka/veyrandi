@@ -9,22 +9,26 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "daily", "every day", "each day", "ежедневно", "каждый день", "täglich", "jeden tag",
             "diario", "diariamente", "cada día", "quotidien", "chaque jour", "tous les jours",
             "ogni giorno", "giornaliero", "quotidiano", "diário", "todo dia", "매일", "每天", "每日", "毎日",
+            "يوميًا", "كل يوم",
         ],
         .weekly: [
             "weekly", "every week", "each week", "еженедельно", "каждую неделю", "wöchentlich", "jede woche",
             "semanal", "semanalmente", "cada semana", "hebdomadaire", "chaque semaine", "toutes les semaines",
             "ogni settimana", "settimanale", "toda semana", "매주", "每週", "每周", "毎週",
+            "أسبوعيًا", "كل أسبوع",
         ],
         .monthly: [
             "monthly", "every month", "each month", "ежемесячно", "каждый месяц", "monatlich", "jeden monat",
             "mensual", "mensualmente", "cada mes", "mensuel", "chaque mois", "tous les mois",
             "ogni mese", "mensile", "mensal", "mensalmente", "todo mês", "매달", "매월", "每月", "每個月", "毎月",
+            "شهريًا", "كل شهر",
         ],
         .quarterly: [
             "quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал",
             "vierteljährlich", "quartalsweise", "jedes quartal",
             "trimestral", "trimestralmente", "cada trimestre", "trimestriel", "chaque trimestre",
             "ogni trimestre", "trimestrale", "매분기", "분기마다", "每季", "四半期ごと",
+            "ربع سنوي", "كل ربع سنة", "كل ثلاثة أشهر",
         ],
         .yearly: [
             "yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год", "jährlich",
@@ -32,6 +36,7 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
             "anual", "anualmente", "cada año", "annuel", "chaque annee", "tous les ans", "ogni anno", "annuale",
             "todo ano",
             "매년", "每年", "毎年",
+            "سنويًا", "كل سنة", "كل عام",
         ],
     ]
 

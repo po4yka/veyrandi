@@ -159,6 +159,22 @@ The short joining words of Italian, Portuguese, Spanish, French and Turkish, the
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
 - **THEN** capture makes one draft
 
+### Requirement: Arabic entry text is read
+The capture parser SHALL read Arabic-Indic digits with the separators `٫` and `٬`, the Arabic names of the Gregorian months in their Egyptian, Gulf, Levantine and Maghreb forms, the Arabic words for relative days and repeats, `ألف` and `مليون` after a number, and Arabic currency words and abbreviations. A currency word that several countries share SHALL take the currency of the region when that region uses the word, and no known currency otherwise, except that `دولار` is US dollars and `يورو` is euros.
+
+#### Scenario: Arabic amount, currency and date
+- **GIVEN** a device with Arabic (Saudi Arabia) as its locale
+- **WHEN** the person enters `قهوة ٢٥ ريال أمس`
+- **THEN** the draft holds 25 SAR with the date of the day before and the name `قهوة`
+- Test: `NativeCaptureArabicTests.amountsAndCurrenciesAreRead`
+- Test: `NativeCaptureArabicTests.datesAreRead`
+
+#### Scenario: Arabic bank file
+- **WHEN** the person imports a CSV file with Arabic column names in Windows-1256 or ISO-8859-6 bytes
+- **THEN** the map step shows the text and proposes the columns
+- Test: `NativeImportArabicTests.arabicEncodingsAreDetected`
+- Test: `NativeImportArabicTests.columnAccountAndRepeatWords`
+
 ### Requirement: No statement row is lost in silence
 Capture of a statement SHALL make a draft from each row that it understands and SHALL list each other row that has a date or an amount. A heading, a period, a total and a balance are not rows. This applies to a file, a photo and a camera scan. In a photo, a line that holds only a day gives its date to the rows below it when the text has two or more different days. Such a day without a year SHALL be the latest one that is not after today. When the rows come before their days, the review SHALL ask for the dates. A photo with a total and no word of a statement SHALL stay one record. When its rows do not add up to the total, the review SHALL list them. The review SHALL name each scanned page that has no readable text. A file of a table type (CSV, TSV, TAB, XLS, XLSX, OFX, QFX or QIF) in Add > File SHALL open the bank import with that file, not capture.
 

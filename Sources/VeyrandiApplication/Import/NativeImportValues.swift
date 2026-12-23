@@ -12,6 +12,8 @@ public enum NativeImportValues {
             }
             negative = true
         }
+        let punctuationGroup = decimalSeparator == "," ? "." : ","
+        value = value.replacing("٫", with: decimalSeparator).replacing("٬", with: punctuationGroup)
         var signs = 0
         if value.hasSuffix("-") { negative.toggle(); value.removeLast(); signs += 1 }
         if value.hasPrefix("-") || value.hasPrefix("−") {
@@ -20,7 +22,6 @@ public enum NativeImportValues {
             value.removeFirst(); signs += 1
         }
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
-        let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
         let whole = (parts.first ?? "")
             .replacingOccurrences(of: "\u{00A0}", with: " ")

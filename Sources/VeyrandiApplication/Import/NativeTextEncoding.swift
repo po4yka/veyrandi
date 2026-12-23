@@ -1,7 +1,8 @@
 public import Foundation
 
 public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
-    case utf8, utf16, gb18030, shiftJIS, windows1250, windows1251, windows1252, windows1253, windows1257
+    case utf8, utf16, gb18030, shiftJIS, windows1250, windows1251, windows1252, windows1253, windows1256, windows1257
+    case iso88596
 
     var encoding: String.Encoding {
         switch self {
@@ -19,6 +20,14 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
         case .windows1251: .windowsCP1251
         case .windows1252: .windowsCP1252
         case .windows1253: .windowsCP1253
+        case .windows1256:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.windowsArabic.rawValue)))
+        case .iso88596:
+            .init(
+                rawValue: CFStringConvertEncodingToNSStringEncoding(
+                    CFStringEncoding(CFStringEncodings.isoLatinArabic.rawValue)))
         case .windows1257:
             .init(
                 rawValue: CFStringConvertEncodingToNSStringEncoding(
@@ -36,7 +45,10 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
             looksCentralEuropean(data)
             ? [.windows1250, .windows1252, .windows1257] : [.windows1252, .windows1250, .windows1257]
         let script: [Self] = looksGreek(data) ? [.windows1253, .windows1251] : [.windows1251, .windows1253]
-        return (eastAsian + (looksLikeWords(data) ? script + latin : latin + script)).filter { $0.text(data) != nil }
+        let arabic = [Self.windows1256, .iso88596].filter { looksArabic(data, as: $0) }
+        let others = looksLikeWords(data) ? script + latin : latin + script
+        let unnamed = [Self.windows1256, .iso88596].filter { !arabic.contains($0) }
+        return (eastAsian + arabic + others + unnamed).filter { $0.text(data) != nil }
     }
 
     private static func looksChinese(_ data: Data) -> Bool {
@@ -48,6 +60,12 @@ public enum NativeTextEncoding: String, Hashable, Sendable, CaseIterable {
         guard let text = shiftJIS.text(data) else { return false }
         if ["日付", "金額", "残高", "利用日", "取引日", "年月日", "摘要", "出金"].contains(where: text.contains) { return true }
         return text.matches(of: #/[\u3041-\u30FF]{2}/#).count >= 2
+    }
+
+    private static func looksArabic(_ data: Data, as candidate: Self) -> Bool {
+        guard let text = candidate.text(data) else { return false }
+        let columns = ["تاريخ", "مبلغ", "الرصيد", "الوصف", "الحساب", "العملة", "البيان"]
+        return columns.contains(where: text.contains)
     }
 
     static func looksLikeWords(_ data: Data) -> Bool {
