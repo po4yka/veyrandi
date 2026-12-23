@@ -506,6 +506,8 @@ The owner selected the reading of the page "Compared with last month". Two Swift
 
 ## 2026-12-23
 
+The owner selected a new primary app icon: "Сделай 3Г основной". Drawing 3Г is a round coin with no sign behind three clear glass bars. It replaces the glass coin with the dollar sign in the iPhone, iPad, and Mac apps. The owner made the choice after the report that no blind reader took the mark for a finance app and that the coin with the dollar sign shows money most clearly. On the same day the owner removed the coin with the dollar sign and the coin with no sign from the app: "Удали иконки Dollar Sign и No Sign". The spindle is the only other icon that the person selects ([section 3](spec/03-information-architecture.md#system-surfaces)).
+
 Owner decision (2026-12-23): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It replaces the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).
 
 The owner selected the glass thread for the category icons: one line of glass in the label color, 20 pt in a list row, with no tile and no category color. This replaces the tinted category tile of the rows. The owner also selected five flat Veyrandi symbols for the root destinations in place of SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles)). [Iconography](../iconography.md) owns the drawings and their pipeline.

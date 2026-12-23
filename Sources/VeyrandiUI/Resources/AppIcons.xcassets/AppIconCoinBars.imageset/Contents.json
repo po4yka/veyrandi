@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "AppIconNoSign@2x.png",
+      "filename" : "AppIconCoinBars@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "AppIconNoSign@3x.png",
+      "filename" : "AppIconCoinBars@3x.png",
       "idiom" : "universal",
       "scale" : "3x"
     }
