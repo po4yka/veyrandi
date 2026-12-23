@@ -83,11 +83,11 @@
                 if let total, let first = payoff.rows.first, let last = payoff.rows.last {
                     paragraph(
                         Text(
-                            """
-                            The plan pays \(amount(total, as: .cost)) in \(payoff.spanMonths) months, \
-                            from \(month(first.date)) to \(month(last.date)).
-                            """,
-                            bundle: Bundle.veyrandiUI))
+                            verbatim: Localizer(locale: locale)(
+                                """
+                                The plan pays \(amount(total, as: .cost)) in \(payoff.spanMonths) months, \
+                                from \(month(first.date)) to \(month(last.date)).
+                                """)))
                 }
                 if payoff.interest.isPositive {
                     paragraph(

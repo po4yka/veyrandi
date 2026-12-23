@@ -11,13 +11,14 @@
             hidden ? "••••" : "$" + value.formatted(.number.precision(.fractionLength(0...6)).locale(locale))
         }
 
-        func source(_ pricing: NativeAIPricing) -> LocalizedStringKey {
+        func source(_ pricing: NativeAIPricing) -> String {
             var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
             if pricing.source == .priceTable, let utc = TimeZone(identifier: "UTC") { style.timeZone = utc }
             let date = pricing.listedAt.formatted(style)
+            let localizer = Localizer(locale: locale)
             return switch pricing.source {
-            case .modelList: "Prices from the model list of \(date)."
-            case .priceTable: "Prices from the provider's price page of \(date)."
+            case .modelList: localizer("Prices from the model list of \(date).")
+            case .priceTable: localizer("Prices from the provider's price page of \(date).")
             }
         }
     }
@@ -40,7 +41,7 @@
                     Text.shell("Reported charge: \(dollars(cost))")
                 } else if let cost = usage.calculatedCostUSD, let pricing = usage.calculatedFrom {
                     Text.shell("Calculated charge: about \(dollars(cost))")
-                    Text.shell(dollars.source(pricing))
+                    Text(verbatim: dollars.source(pricing))
                     Text.shell("Your provider account shows the exact charge.")
                 } else {
                     Text.shell("The provider did not report a charge. See your provider account.")
@@ -100,7 +101,7 @@
             Group {
                 if let pricing {
                     Text.shell("Estimate: at most \(dollars(maximum(pricing))), with up to \(output) output tokens.")
-                    Text.shell(dollars.source(pricing))
+                    Text(verbatim: dollars.source(pricing))
                     Text.shell("The provider bills the actual use.")
                 } else {
                     Text.shell("No prices are known for this model. Your provider account shows the charge.")

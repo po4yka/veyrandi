@@ -21,6 +21,11 @@ extension StringProtocol {
             .replacingOccurrences(of: "ı", with: "i")
     }
 
+    public var withSinglePeriods: String {
+        guard contains("..") else { return String(self) }
+        return replacingOccurrences(of: "(?<!\\.)\\.\\.(?=\\s|$)", with: ".", options: .regularExpression)
+    }
+
     public func containsInSearch(_ term: some StringProtocol) -> Bool {
         searchKey.range(of: term.searchKey) != nil
     }

@@ -258,7 +258,7 @@
                 let shown = step.isPlanned ? localizer("Planned \(amount)") : amount
                 return localizer("\(shown) from \(day)")
             }
-            .joined(separator: ". ")
+            .joined(separator: ". ").withSinglePeriods
         }
     }
 #endif

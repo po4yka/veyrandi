@@ -19,6 +19,10 @@
             return Localizer(locale: locale).money(value)
         }
 
+        func sentence(_ value: String.LocalizationValue) -> Text {
+            Text(verbatim: Localizer(locale: locale)(value))
+        }
+
         func day(_ value: FinancialDate) -> String {
             NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
         }
@@ -59,7 +63,7 @@
                 let name = accounts.first { $0.id == id }?.name ?? ""
                 return Text.shell("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
-                if hidden { return Text.shell("The price changes on \(text.day(from)).") }
+                if hidden { return text.sentence("The price changes on \(text.day(from)).") }
                 let percent =
                     point.percentChange.map { value in
                         value.formatted(.percent.scale(1).locale(text.locale).sign(strategy: .always()))
@@ -68,9 +72,9 @@
                 let (before, after, day) = (text.money(old), text.money(new), text.day(from))
                 return Text.shell("The price changes from \(before) to \(after) (\(percent)) on \(day).")
             case .largeRenewal(let charge, let day):
-                if hidden || charge == nil { return Text.shell("The plan renews on \(text.day(day)).") }
+                if hidden || charge == nil { return text.sentence("The plan renews on \(text.day(day)).") }
                 let cost = text.cost(charge, on: today)
-                return Text.shell("The plan renews for \(cost) on \(text.day(day)).")
+                return text.sentence("The plan renews for \(cost) on \(text.day(day)).")
             }
         }
     }
@@ -117,7 +121,7 @@
                     : Text.shell("A record on \(day) is \(cost) more than planned.")
             case .multiple(let found):
                 let days = found.map { text.day($0.date) }.formatted(.list(type: .and))
-                return Text.shell("\(found.count) records could match: \(days).")
+                return text.sentence("\(found.count) records could match: \(days).")
             case .waiting: return Text.shell("Waiting for the charge.")
             case .notFound: return Text.shell("No matching record.")
             }
