@@ -75,8 +75,7 @@
                     if cardScope?.spending.period.requiresAccounts != false { accountsSection }
                     if cardScope == nil { dataSection }
                 }
-                .navigationTitle(Text.shell("Data scope"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Data scope")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -209,8 +208,7 @@
                     }
                     recipientSection
                 }
-                .navigationTitle(Text.shell("Review request"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review request")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(action: cancel) { Text.shell("Cancel") }

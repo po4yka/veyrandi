@@ -142,6 +142,13 @@ the decisions here. Each entry names the file that holds the code.
 
 - LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
 
+### VeyrandiUI: Lumen form controls
+
+- At accessibility sizes a sheet title is a `safeAreaBar` below the navigation bar. The system cuts its own inline title and its own large title to one line. A view in the `largeTitle` toolbar placement wraps, but it has no accessibility element, so VoiceOver does not read it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- The title row does not scroll, so it stops at AX3 to keep room for the form above the keyboard. In a compact height the bar is wide, and the inline title stays. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- At accessibility sizes a value picker of a form or a list uses the navigation link style. The system menu button cuts its value in the middle, also with a custom value label, and has no option to wrap it. A picker inside a `Menu` sets the inline style, because it takes the style of the form. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `lumenSegmentedPicker()` is only for a form or a list. The inline style that it uses at accessibility sizes is a wheel in other containers. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+
 ### VeyrandiUI: Lumen surface
 
 - The Lumen card has no shadow, because a shadow shows through a translucent fill. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)

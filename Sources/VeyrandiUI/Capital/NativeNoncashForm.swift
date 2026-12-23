@@ -96,8 +96,7 @@
                         editor
                     }
                 }
-                .navigationTitle(title)
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {
@@ -121,10 +120,10 @@
             }
         }
 
-        private var title: Text {
-            if input.corrects != nil { return Text.shell("Correct valuation") }
-            if input.source != nil { return Text.shell("Edit") }
-            return Text.shell("New asset")
+        private var title: String.LocalizationValue {
+            if input.corrects != nil { return "Correct valuation" }
+            if input.source != nil { return "Edit" }
+            return "New asset"
         }
 
         private var editor: some View {

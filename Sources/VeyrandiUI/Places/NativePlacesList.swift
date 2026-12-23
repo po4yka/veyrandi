@@ -135,7 +135,7 @@
         var body: some View {
             NavigationStack {
                 form
-                    .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Filters")
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button {
@@ -153,13 +153,13 @@
             LumenForm {
                 Section {
                     Picker(selection: range) {
-                        Text.shell("Week").tag(NativeAnalyticsRange.week)
-                        Text.shell("Month").tag(NativeAnalyticsRange.month)
-                        Text.shell("Year").tag(NativeAnalyticsRange.year)
+                        LumenWords("Week").tag(NativeAnalyticsRange.week)
+                        LumenWords("Month").tag(NativeAnalyticsRange.month)
+                        LumenWords("Year").tag(NativeAnalyticsRange.year)
                     } label: {
                         Text.shell("Period")
                     }
-                    .pickerStyle(.segmented)
+                    .lumenSegmentedPicker()
                     if let scope = analytics.input?.scope {
                         HStack {
                             step(scope, by: -1)

@@ -59,8 +59,7 @@
         var body: some View {
             NavigationStack {
                 form
-                    .navigationTitle(Text.shell(title))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(title)
                     .toolbar { toolbar }
                     .modifier(
                         NativeDraftCancellation(

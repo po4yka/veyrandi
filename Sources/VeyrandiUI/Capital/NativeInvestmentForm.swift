@@ -41,8 +41,7 @@
         var body: some View {
             NavigationStack {
                 Group { if saved { completion } else { editor } }
-                    .navigationTitle(Text.shell("New investment holding"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("New investment holding")
                     .toolbar {
                         if !saved {
                             ToolbarItem(placement: .cancellationAction) {

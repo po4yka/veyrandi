@@ -24,8 +24,7 @@
                     }
                     if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
                 }
-                .navigationTitle(Text.shell("Invite to \(session.bookName)"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Invite to \(session.bookName)")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -136,8 +135,7 @@
                             .accessibilityIdentifier("native.members.joinFailure")
                     }
                 }
-                .navigationTitle(Text.shell("Join with an invitation"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Join with an invitation")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

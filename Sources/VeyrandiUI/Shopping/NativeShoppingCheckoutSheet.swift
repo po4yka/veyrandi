@@ -49,8 +49,7 @@
                     }
                     actions
                 }
-                .navigationTitle(Text.shell("Review checkout"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review checkout")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

@@ -62,12 +62,12 @@
 
         var body: some View {
             Picker(selection: $direction) {
-                Text.shell("Expense").tag(ObligationDirection.payable)
-                Text.shell("Income").tag(ObligationDirection.receivable)
+                LumenWords("Expense").tag(ObligationDirection.payable)
+                LumenWords("Income").tag(ObligationDirection.receivable)
             } label: {
                 Text.shell("Type")
             }
-            .pickerStyle(.segmented)
+            .lumenSegmentedPicker()
             .accessibilityIdentifier("native.repeating.direction")
         }
     }

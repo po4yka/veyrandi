@@ -46,8 +46,7 @@
                         } action: { _ in
                             if focused == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
-                        .navigationTitle(Text.shell(route.title))
-                        .toolbarTitleDisplayMode(.inline)
+                        .lumenSheetTitle(route.title)
                         .toolbar { controls }
                 }
             }

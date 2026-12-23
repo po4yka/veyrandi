@@ -66,8 +66,7 @@
                         date = today
                         originalDate = today
                     }
-                    .navigationTitle(Text.shell(selection.previous == nil ? "New rate" : "Edit rate"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(selection.previous == nil ? "New rate" : "Edit rate")
                     .toolbar { toolbarItems }
                     .interactiveDismissDisabled(dirty || session.isSaving)
                     .confirmationDialog(Text.shell("Discard manual rate changes?"), isPresented: $discard) {

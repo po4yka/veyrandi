@@ -156,8 +156,7 @@
                     if let failure { Text.shell(failure) }
                     refunds
                 }
-                .navigationTitle(Text(verbatim: purchase.title))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(verbatim: purchase.title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

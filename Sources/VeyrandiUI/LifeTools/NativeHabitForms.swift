@@ -228,7 +228,7 @@
         enum Choice: String, CaseIterable, Identifiable {
             case unknown, avoided, consumed
             var id: String { rawValue }
-            var title: LocalizedStringKey {
+            var title: String.LocalizationValue {
                 switch self {
                 case .unknown: "Not recorded"
                 case .avoided: "Avoided"
@@ -266,11 +266,11 @@
             ) {
                 Text(verbatim: NativeLifeFormat.day(slot))
                 Picker(selection: $choice) {
-                    ForEach(Choice.allCases) { Text.shell($0.title).tag($0) }
+                    ForEach(Choice.allCases) { LumenWords($0.title).tag($0) }
                 } label: {
                     Text.shell("Result")
                 }
-                .pickerStyle(.segmented)
+                .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.life.outcome.choice")
                 if choice == .avoided {
                     NativeLifeAmountField(

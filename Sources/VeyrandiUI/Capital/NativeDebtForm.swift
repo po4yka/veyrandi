@@ -58,8 +58,7 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell(input.isNew ? "New debt" : "Edit debt"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.isNew ? "New debt" : "Edit debt")
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {

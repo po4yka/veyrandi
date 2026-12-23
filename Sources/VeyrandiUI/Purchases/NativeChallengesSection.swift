@@ -164,8 +164,7 @@
                         }
                     }
                 }
-                .navigationTitle(Text.shell(original == nil ? "Add challenge" : "Edit challenge"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(original == nil ? "Add challenge" : "Edit challenge")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

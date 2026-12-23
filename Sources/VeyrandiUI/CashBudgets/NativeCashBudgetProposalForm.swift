@@ -62,8 +62,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Fund envelopes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Fund envelopes")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

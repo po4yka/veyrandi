@@ -47,7 +47,7 @@
                     }
                     .interactiveDismissDisabled(draft != nil)
                     .accessibilityIdentifier("native.longevity.offer")
-                    .navigationTitle(Text.shell("Life-time estimate")).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Life-time estimate")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {

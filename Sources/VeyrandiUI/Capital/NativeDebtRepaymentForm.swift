@@ -52,7 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Record repayment")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Record repayment")
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {

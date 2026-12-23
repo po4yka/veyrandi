@@ -47,8 +47,7 @@
                         if failed { Text.shell("Check the amount, the currency, and the category.") }
                     }
                 }
-                .navigationTitle(Text.shell(original == nil ? "Add spending rule" : "Change spending rule"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(original == nil ? "Add spending rule" : "Change spending rule")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         NativePurchaseCancel(edited: edited, saving: session.isSaving)

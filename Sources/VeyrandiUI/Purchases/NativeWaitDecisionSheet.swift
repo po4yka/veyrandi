@@ -30,8 +30,7 @@
                     if current.outcome == .skipped { NativeMoveToGoalSection(session: session, wait: current) }
                     reopen
                 }
-                .navigationTitle(Text.shell("Decide"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Decide")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

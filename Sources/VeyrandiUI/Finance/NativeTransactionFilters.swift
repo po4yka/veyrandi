@@ -28,8 +28,7 @@
                         minimumText = inputText(draft.minimumAmount)
                         maximumText = inputText(draft.maximumAmount)
                     }
-                    .navigationTitle(Text.shell("Filters"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Filters")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {

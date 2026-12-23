@@ -94,6 +94,7 @@
                 } label: {
                     Text.shell("Currency")
                 }
+                .pickerStyle(.inline)
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text.shell("Currency").foregroundStyle(Color.primary)

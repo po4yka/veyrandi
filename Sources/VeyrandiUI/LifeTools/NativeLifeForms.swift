@@ -9,7 +9,7 @@
         let draft: () -> [AnyHashable]
         var prepare: () -> Void = {}
         @Environment(\.dismiss) private var dismiss
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let session: NativeLifeSession
         let error: String.LocalizationValue?
         let identifier: String
@@ -27,8 +27,7 @@
                             .accessibilityIdentifier("native.life.form.error")
                     }
                 }
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

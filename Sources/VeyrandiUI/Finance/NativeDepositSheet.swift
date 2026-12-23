@@ -38,8 +38,7 @@
                         Text.shell("The original deposit is unavailable.")
                     }
                 }
-                .navigationTitle(Text.shell("Refundable deposit"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Refundable deposit")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }

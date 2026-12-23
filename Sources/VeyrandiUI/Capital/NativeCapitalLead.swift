@@ -171,7 +171,7 @@
                         ratesSection
                     }
                 }
-                .navigationTitle(Text.shell("Valuation basis")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Valuation basis")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

@@ -87,8 +87,7 @@ struct NativeAnalysisMoneyText {
                         }
                     }
                 }
-                .navigationTitle(Text.shell("Evidence"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Evidence")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

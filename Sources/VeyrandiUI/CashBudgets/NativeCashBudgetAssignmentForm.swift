@@ -51,8 +51,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Set aside"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Set aside")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

@@ -38,8 +38,7 @@
                     .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
                 }
                 .lumenSheet()
-                .navigationTitle(Text.shell("Review changes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review changes")
                 .toolbar {
                     if results == nil {
                         ToolbarItem(placement: .cancellationAction) {

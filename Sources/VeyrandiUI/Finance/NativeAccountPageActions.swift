@@ -199,7 +199,7 @@
                     }
                 }
                 .searchable(text: $search)
-                .navigationTitle(Text.shell("Add currency unit")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Add currency unit")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

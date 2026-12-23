@@ -32,7 +32,7 @@
         var body: some View {
             NavigationStack {
                 Group { if saved { completion } else if let pending { review(pending) } else { editor } }
-                    .navigationTitle(Text.shell("Manual unit price")).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Manual unit price")
                     .toolbar {
                         if !saved {
                             ToolbarItem(placement: .cancellationAction) {

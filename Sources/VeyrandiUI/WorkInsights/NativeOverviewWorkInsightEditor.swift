@@ -75,8 +75,7 @@
                 failureRows
             }
             .accessibilityIdentifier("native.overview.insight.editor")
-            .navigationTitle(Text.shell("Work equivalent"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Work equivalent")
             .toolbar { toolbar }
             .onAppear { initializeInputs() }
             .interactiveDismissDisabled(writable)

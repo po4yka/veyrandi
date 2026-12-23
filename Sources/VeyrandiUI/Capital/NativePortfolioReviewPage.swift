@@ -189,7 +189,7 @@
                 if pending != nil { Text.shell("Account balances stay unchanged.") }
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
             }
-            .navigationTitle(Text.shell("Allocation targets")).toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Allocation targets")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {

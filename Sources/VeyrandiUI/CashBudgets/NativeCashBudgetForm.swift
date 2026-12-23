@@ -69,8 +69,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New cash budget" : "Edit cash budget"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.original == nil ? "New cash budget" : "Edit cash budget")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

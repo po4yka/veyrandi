@@ -166,6 +166,54 @@ final class NativeLifeToolsTests: XCTestCase {
         lifeRetain("Weekend dates at the largest text size", in: app)
     }
 
+    func testLargestRussianTextKeepsFormTitlesChoicesAndValuesWhole() {
+        let title = "Новый список покупок"
+        let all = "Все категории"
+        let app = launchShell(
+            ShellLaunch.russian + ShellLaunch.largestText
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        openPlanningLink("native.life.open", page: "native.life.tools", in: app)
+        lifeTap(app.buttons["native.life.new.list"], in: app)
+        let heading = app.staticTexts[title].firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: shellTimeout))
+        let save = app.buttons["native.life.list.save"]
+        XCTAssertGreaterThanOrEqual(heading.frame.minY, save.frame.maxY - 8, "The title takes its own row.")
+        lifeRetain("Sheet title at the largest text size", in: app)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        lifeReveal(app.buttons["native.life.new.window"], in: app)
+        lifeTap(app.buttons["native.life.new.window"], in: app)
+        let value = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", all, all))
+            .firstMatch
+        lifeReveal(value, in: app, inSheet: true)
+        lifeRetain("Picker value at the largest text size", in: app)
+        value.tap()
+        XCTAssertTrue(app.buttons[all].waitForExistence(timeout: shellTimeout), "The options open as a list.")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        lifeReveal(app.buttons["native.life.new.habit"], in: app)
+        lifeTap(app.buttons["native.life.new.habit"], in: app)
+        lifeType("Tea", into: app.textFields["native.life.habit.name"], in: app)
+        lifeReveal(app.textFields["native.life.habit.baseline"], in: app, inSheet: true)
+        lifeType("4", into: app.textFields["native.life.habit.baseline"], in: app)
+        lifeTap(app.buttons["native.life.habit.save"], in: app, inSheet: true)
+        let row = lifeRow("native.life.habit.row.", containing: "Tea", in: app)
+        lifeReveal(row, in: app)
+        lifeTap(row, in: app)
+        let slot = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.life.habit.slot."))
+            .firstMatch
+        lifeReveal(slot, in: app)
+        lifeTap(slot, in: app)
+        let rows = ["Не отмечено", "Воздержались", "Потрачено"].map { app.buttons[$0].firstMatch }
+        XCTAssertTrue(rows[0].waitForExistence(timeout: shellTimeout))
+        lifeRetain("Habit outcome at the largest text size", in: app)
+        for (above, below) in zip(rows, rows.dropFirst()) {
+            XCTAssertLessThanOrEqual(above.frame.maxY, below.frame.minY + 1, "Each choice takes its own row.")
+        }
+    }
+
     private func addItem(_ name: String, price: String?, in app: XCUIApplication) {
         lifeTap(app.buttons["native.life.item.add"], in: app)
         lifeType(name, into: app.textFields["native.life.item.name"], in: app)

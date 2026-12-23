@@ -117,8 +117,7 @@
                     editor
                 }
             }
-            .navigationTitle(Text.shell("Move assigned money"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Move assigned money")
             .toolbar {
                 if !saved {
                     NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

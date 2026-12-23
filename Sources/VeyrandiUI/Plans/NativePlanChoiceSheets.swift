@@ -53,8 +53,7 @@
                         if !plan.archived { choices(result) }
                     }
                 }
-                .navigationTitle(Text.shell("Compare options"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Compare options")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

@@ -89,8 +89,7 @@
                 }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
-            .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(original == nil ? "New trip or event" : "Edit trip or event")
             .toolbar {
                 if let identifier = focused {
                     ToolbarItem(placement: .confirmationAction) {

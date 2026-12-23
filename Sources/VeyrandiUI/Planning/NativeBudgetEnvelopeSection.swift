@@ -187,8 +187,7 @@
                         .accessibilityIdentifier("native.budget.envelope.category." + option.id.rawValue.uuidString)
                     }
                 }
-                .navigationTitle(Text.shell("Choose a category"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Choose a category")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

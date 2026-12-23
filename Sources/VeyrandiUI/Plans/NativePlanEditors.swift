@@ -31,7 +31,7 @@
 
     struct NativePlanEditor<Content: View>: View {
         let draft: () -> [AnyHashable]
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         var message: LocalizedStringKey?
         var canSave: Bool = true
         let save: () async -> Bool
@@ -43,8 +43,7 @@
         var body: some View {
             NavigationStack {
                 form
-                    .navigationTitle(Text.shell(title))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(title)
                     .toolbar { actions }
                     .modifier(NativeDraftCancellation(fields: draft, busy: saving, dismiss: dismiss))
             }

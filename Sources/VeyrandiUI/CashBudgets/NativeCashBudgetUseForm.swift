@@ -52,8 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(isRelease ? "Release reserved cash" : "Use reserved cash"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(isRelease ? "Release reserved cash" : "Use reserved cash")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

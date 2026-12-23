@@ -214,7 +214,7 @@
                     .accessibilityIdentifier("native.analytics.filter.categoryPicker")
                 }
             }
-            .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Filters")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {

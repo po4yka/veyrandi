@@ -23,8 +23,7 @@
                     archiveSection
                     clearSection
                 }
-                .navigationTitle(Text.shell("Plan filters"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Plan filters")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

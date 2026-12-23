@@ -87,8 +87,9 @@
                             .accessibilityIdentifier("native.purchases.wallet.unmarked")
                     }
                 }
-                .navigationTitle(hidden ? Text.shell("Wallet payment") : Text(verbatim: capture.merchant))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(
+                    verbatim: hidden ? Localizer(locale: locale)("Wallet payment") : capture.merchant
+                )
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

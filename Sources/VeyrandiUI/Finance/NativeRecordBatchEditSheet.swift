@@ -18,8 +18,7 @@
                 LumenList {
                     listContent
                 }
-                .navigationTitle(Text.shell("Edit"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Edit")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

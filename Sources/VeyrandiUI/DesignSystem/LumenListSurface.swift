@@ -55,6 +55,7 @@
         func body(content: Content) -> some View {
             if active {
                 rows(content).labeledContentStyle(LumenLabeledContentStyle()).datePickerStyle(LumenDatePickerStyle())
+                    .modifier(LumenValuePickers())
             } else {
                 content
             }

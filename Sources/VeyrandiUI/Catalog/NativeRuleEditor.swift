@@ -60,7 +60,7 @@
                     }
                 }
                 .safeAreaBar(edge: .bottom) { reviewFooter }
-                .navigationTitle(Text.shell("Rule")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Rule")
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(submission?.saved != true)

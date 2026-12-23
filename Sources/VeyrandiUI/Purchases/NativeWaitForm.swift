@@ -46,8 +46,7 @@
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .accessibilityIdentifier("native.purchases.inputForm")
-                .navigationTitle(Text.shell("Add to waiting list"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Add to waiting list")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         NativePurchaseCancel(edited: edited, saving: session.isSaving)

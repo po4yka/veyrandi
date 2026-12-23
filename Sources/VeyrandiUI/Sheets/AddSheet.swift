@@ -177,7 +177,7 @@
                 if let book = ledger.book {
                     NavigationLink {
                         LumenForm { NativeEntrySettings(page: .account(book.spaceID)) }
-                            .navigationTitle(Text.shell("Default account")).toolbarTitleDisplayMode(.inline)
+                            .lumenSheetTitle("Default account")
                     } label: {
                         Text.shell("Default account")
                     }
@@ -189,8 +189,7 @@
             .listSectionSpacing(.compact)
             .contentMargins(.top, 0, for: .scrollContent)
             .lumenSheetGround()
-            .navigationTitle(Text.shell("Add"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Add")
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {

@@ -100,7 +100,7 @@
                 LumenForm {
                     tokenForm
                 }
-                .navigationTitle(Text.shell("New token")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("New token")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         if issued == nil {
