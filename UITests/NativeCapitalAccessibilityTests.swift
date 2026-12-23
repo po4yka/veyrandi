@@ -35,8 +35,7 @@ final class NativeCapitalAccessibilityTests: XCTestCase {
         lifeReveal(holding, in: app); holding.tap()
         XCTAssertTrue(app.shellElement("native.investment.currentQuantity").waitForExistence(timeout: shellTimeout))
         try audit("Holding detail", in: app)
-        let split = app.buttons["native.investment.action.split"]
-        lifeReveal(split, in: app); lifeTap(split, in: app)
+        openHoldingAction("action.split", in: app)
         XCTAssertTrue(app.textFields["native.investment.action.numerator"].waitForExistence(timeout: shellTimeout))
         try audit("Split form", in: app)
         app.navigationBars.buttons.firstMatch.tap()

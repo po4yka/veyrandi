@@ -11,8 +11,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         await addPrice(in: app)
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         let name = app.textFields["native.investment.asset.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Editable asset")
@@ -46,24 +45,9 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€500.00"))
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
-        let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
-        let windowBottom = app.windows.firstMatch.frame.maxY
-        let tabTop = min(windowBottom, app.tabBars.allElementsBoundByIndex.map(\.frame.minY).min() ?? windowBottom)
-        for _ in 0..<6 {
-            if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
-                break
-            }
-            if edit.exists && edit.frame.maxY > tabTop { app.swipeUp() } else { app.swipeDown() }
-        }
-        XCTAssertTrue(edit.exists && edit.isHittable)
-        XCTAssertGreaterThanOrEqual(edit.frame.minY, navigationBottom)
-        XCTAssertLessThanOrEqual(edit.frame.maxY, tabTop)
-        guard edit.exists, edit.isHittable, edit.frame.minY >= navigationBottom, edit.frame.maxY <= tabTop else {
-            return
-        }
-        attach(app, named: "Reopened asset Edit after bounded positioning")
-        edit.tap()
-        XCTAssertEqual(app.textFields["native.investment.asset.name"].value as? String, "Corrected asset")
+        openHoldingAction("asset.edit", in: app)
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Corrected asset")
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "units")
     }
@@ -93,8 +77,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let store = UUID().uuidString, args = ShellLaunch.english + ["-native-test-store", store]
         let app = launchPreparedShell(.investmentCash.holding("Editable asset"), store: store, ShellLaunch.english)
         openHolding(in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         await replace("0", field: "native.investment.asset.freshness", in: app)
         let review = app.buttons["native.investment.asset.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
@@ -231,7 +214,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
     }
 
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 { guard !target.exists || !target.isHittable else { break }; app.swipeUp() }
+        lifeReveal(target, in: app)
         XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {

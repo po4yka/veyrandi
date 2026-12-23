@@ -19,8 +19,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         let app = launchPreparedShell(
             .recoveryHolding, store: store[1], ShellLaunch.english + ["-native-test-review-save-failure"])
         openHolding(in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         await type("CORR", into: "native.investment.asset.symbol", done: "native.investment.asset.inputDone", in: app)
         guard await tap("native.investment.asset.review", in: app) else { return }
         guard await tap("native.investment.asset.save", in: app) else { return }
@@ -42,7 +41,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         XCTAssertEqual(reviews.count, 0, "A discarded review leaves no unfinished change.")
         app.terminate(); app.launchArguments = ShellLaunch.english + store; app.launch()
         openHolding(in: app)
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         XCTAssertNotEqual(
             app.textFields["native.investment.asset.symbol"].value as? String, "CORR", "Nothing was saved.")
     }
@@ -52,8 +51,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         let failure = language + ["-native-test-review-save-failure"]
         let app = launchPreparedShell(.recoveryHolding, store: store[1], failure)
         openHolding(in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         await type("CORR", into: "native.investment.asset.symbol", done: "native.investment.asset.inputDone", in: app)
         guard await tap("native.investment.asset.review", in: app) else { return }
         guard await tap("native.investment.asset.save", in: app) else { return }
@@ -84,7 +82,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50", in: app)
         assertValue("native.investment.currentCost", includes: "100", in: app)
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("asset.edit", in: app)
         let name = app.textFields["native.investment.asset.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Editable asset")

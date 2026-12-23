@@ -23,11 +23,8 @@
                     Text.shell("This price is older than its freshness limit.")
                         .accessibilityIdentifier("native.investment.price.stale")
                 }
-                LabeledContent {
-                    Text(verbatim: selected.basis.unitPrice.currency.code).foregroundStyle(Color.primary)
-                } label: {
-                    Text.shell("Price currency")
-                }
+                fact(
+                    "Price currency", selected.basis.unitPrice.currency.code, id: "native.investment.priceCurrency")
                 priceOriginFacts(selected)
                 if case .manual = selected.basis.origin {
                     Button {
@@ -96,41 +93,76 @@
             guard let asset else { return nil }
             return asset.quotes.first { $0.id == asset.selectedQuote?.id }
         }
-        func tradeSection(_ source: InvestmentHoldingPlan) -> some View {
+        func actionSection(_ source: InvestmentHoldingPlan) -> some View {
             Section {
-                Button {
-                    openTrade(source, side: .buy)
-                } label: {
-                    Text.shell("Record purchase")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { trades(source) }
+                    VStack(alignment: .leading, spacing: 8) { trades(source) }
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.investment.trade.buy").nativeWriteControl()
-                Button {
-                    openTrade(source, side: .sell)
-                } label: {
-                    Text.shell("Record sale")
+                .disabled(!source.position.metadata.state.isActive).lumenOpenRows()
+                if openingUnavailable { Text.shell("Opening changes are unavailable.").lumenOpenRows() }
+                if metadataUnavailable { Text.shell("Asset details are unavailable.").lumenOpenRows() }
+            }
+        }
+        @ViewBuilder private func trades(_ source: InvestmentHoldingPlan) -> some View {
+            Button {
+                openTrade(source, side: .buy)
+            } label: {
+                Text.shell("Record purchase")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.investment.trade.buy").nativeWriteControl()
+            Button {
+                openTrade(source, side: .sell)
+            } label: {
+                Text.shell("Record sale")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.investment.trade.sell").nativeWriteControl()
+        }
+        func more(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) -> some View {
+            Menu {
+                Section {
+                    action("Record distribution", .distribution, id: "distribution", source: source)
+                    action("Stock split", .split, id: "split", source: source)
+                    action("Correct quantity", .correction, id: "correction", source: source)
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.investment.trade.sell").nativeWriteControl()
-                Button {
-                    openAction(source, .distribution)
-                } label: {
-                    Text.shell("Record distribution")
+                .disabled(!source.position.metadata.state.isActive)
+                Section {
+                    Button {
+                        openOpening(source, asset: asset)
+                    } label: {
+                        Text.shell("Edit opening")
+                    }
+                    .disabled(!source.position.metadata.state.isActive || !asset.asset.metadata.state.isActive)
+                    .accessibilityIdentifier("native.investment.opening.edit")
+                    Button {
+                        openMetadata(asset)
+                    } label: {
+                        Text.shell("Edit asset details")
+                    }
+                    .disabled(!asset.asset.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
+                    .accessibilityIdentifier("native.investment.asset.edit")
                 }
-                .accessibilityIdentifier("native.investment.action.distribution").nativeWriteControl()
-                Button {
-                    openAction(source, .split)
-                } label: {
-                    Text.shell("Stock split")
+            } label: {
+                Label {
+                    Text.shell("More")
+                } icon: {
+                    Image(systemName: "ellipsis")
                 }
-                .accessibilityIdentifier("native.investment.action.split").nativeWriteControl()
-                Button {
-                    openAction(source, .correction)
-                } label: {
-                    Text.shell("Correct quantity")
-                }
-                .accessibilityIdentifier("native.investment.action.correction").nativeWriteControl()
-            }.disabled(!source.position.metadata.state.isActive)
+            }
+            .accessibilityIdentifier("native.investment.more").nativeWriteControl()
+        }
+        private func action(
+            _ title: LocalizedStringKey, _ kind: NativeInvestmentActionRoute.Kind, id: String,
+            source: InvestmentHoldingPlan
+        ) -> some View {
+            Button {
+                openAction(source, kind)
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityIdentifier("native.investment.action." + id)
         }
         func openAction(_ source: InvestmentHoldingPlan, _ kind: NativeInvestmentActionRoute.Kind) {
             guard let cutoff = ledger.financialDay(referenceDate), ledger.financialRead != nil else { return }
@@ -163,27 +195,6 @@
                     ).monospacedDigit().foregroundStyle(Color.primary)
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
-                }
-            } label: {
-                Text.shell(title)
-            }
-            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
-        }
-        func money(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String,
-            missing: LocalizedStringKey = "Unavailable"
-        ) -> some View {
-            let projected = value?.quantizedMoney
-            return LabeledContent {
-                if hidden {
-                    HiddenCapitalValue()
-                } else if let projected {
-                    Text(
-                        verbatim: (projected.quantization.wasRounded ? "≈ " : "")
-                            + Localizer(locale: locale).money(projected.money)
-                    ).monospacedDigit().foregroundStyle(Color.primary)
-                } else {
-                    Text.shell(missing).foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
