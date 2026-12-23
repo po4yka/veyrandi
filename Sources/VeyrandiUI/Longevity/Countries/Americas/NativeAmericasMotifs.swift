@@ -25,6 +25,12 @@
             fill(.americasRound(points), with: .color(color))
         }
 
+        func americasSmooth(_ color: Color, _ points: NativeAmericasPoints) {
+            var path = Path.americasFlow(points)
+            path.closeSubpath()
+            fill(path, with: .color(color))
+        }
+
         func americasLand(_ color: Color, _ points: NativeAmericasPoints, floor: Double = 132) {
             fill(.americasSlope(points, floor: floor), with: .color(color))
         }

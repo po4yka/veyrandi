@@ -5,16 +5,16 @@
                 layers: [NativeArgentinaScene.massif, NativeArgentinaScene.glacier, NativeArgentinaScene.lake],
                 movingLayer: 0, traveller: NativeArgentinaScene.condor),
             "BO": NativeCountryScene(
-                layers: [NativeBoliviaScene.illimani, NativeBoliviaScene.island, NativeBoliviaScene.lake],
+                layers: [NativeBoliviaScene.cordillera, NativeBoliviaScene.island, NativeBoliviaScene.lake],
                 movingLayer: 2, traveller: NativeBoliviaScene.reedBoat),
             "BR": NativeCountryScene(
-                layers: [NativeBrazilScene.hills, NativeBrazilScene.sugarloaf, NativeBrazilScene.promenade],
-                movingLayer: 1, traveller: NativeBrazilScene.glider),
+                layers: [NativeBrazilScene.bay, NativeBrazilScene.sugarloaf, NativeBrazilScene.promenade],
+                movingLayer: 1, traveller: NativeBrazilScene.cableCar),
             "BZ": NativeCountryScene(
-                layers: [NativeBelizeScene.sea, NativeBelizeScene.caye, NativeBelizeScene.reef],
-                movingLayer: 1, traveller: NativeBelizeScene.sloop),
+                layers: [NativeBelizeScene.sea, NativeBelizeScene.hole, NativeBelizeScene.caye],
+                movingLayer: 2, traveller: NativeBelizeScene.sloop),
             "CA": NativeCountryScene(
-                layers: [NativeCanadaScene.cape, NativeCanadaScene.chateau, NativeCanadaScene.lowerTown],
+                layers: [NativeCanadaScene.chateau, NativeCanadaScene.cape, NativeCanadaScene.lowerTown],
                 movingLayer: 1, traveller: NativeCanadaScene.geese),
             "CL": NativeCountryScene(
                 layers: [NativeChileScene.andes, NativeChileScene.houses, NativeChileScene.harbor],
