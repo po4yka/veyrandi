@@ -54,6 +54,7 @@
             let results = read?.input == input ? read?.captions : nil
             let index = months.firstIndex(of: selected) ?? 0
             let name = Self.names(in: locale)
+            let title = Self.titles(in: locale)
             RootPeriodRow(
                 identifier: identifier,
                 items: months.enumerated().map { offset, month in
@@ -62,14 +63,14 @@
                     return RootPeriodItem(
                         id: offset, name: monthName, caption: caption(month, result: result),
                         selectedCaption: String(month.year),
-                        spokenLabel: ["\(monthName) \(month.year)", result]
+                        spokenLabel: [title(month), result]
                             .compactMap { $0 }.joined(separator: ", "))
                 },
                 selection: index,
                 select: { select(months[$0]) },
                 label: Text.shell("Month"),
-                value: "\(name(selected)) \(selected.year)",
-                subtitle: "\(name(selected)) \(selected.year)", inset: inset,
+                value: title(selected),
+                subtitle: title(selected), inset: inset,
                 choices: {
                     let current = NativeStoryMonth(containing: today)
                     Button {
@@ -106,11 +107,24 @@
 
         static func names(in locale: Locale) -> (NativeStoryMonth) -> String {
             let formatter = DateFormatter()
+            formatter.calendar = Calendar(identifier: .gregorian)
             formatter.locale = locale
             let symbols = formatter.standaloneMonthSymbols.map {
                 $0.prefix(1).uppercased(with: locale) + $0.dropFirst()
             }
             return { symbols[$0.month - 1] }
+        }
+
+        static func titles(in locale: Locale) -> (NativeStoryMonth) -> String {
+            let name = names(in: locale)
+            guard ["ja", "ko", "zh"].contains(locale.language.languageCode?.identifier) else {
+                return { "\(name($0)) \($0.year)" }
+            }
+            let style = Date.FormatStyle(locale: locale, calendar: Calendar(identifier: .gregorian)).month(.wide).year()
+            return { month in
+                let day = FinancialDate(checkedYear: month.year, month: month.month, day: 1)
+                return day.flatMap(NativeFinancialDay.display)?.formatted(style) ?? "\(month.year) \(name(month))"
+            }
         }
 
         private func caption(_ month: NativeStoryMonth, result: String?) -> String? {

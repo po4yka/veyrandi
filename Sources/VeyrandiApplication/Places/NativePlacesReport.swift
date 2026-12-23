@@ -5,7 +5,7 @@ public struct NativePlaceRow: Hashable, Sendable, Identifiable {
     public struct LeadingCategory: Hashable, Sendable {
         public let id: EntityID<VeyrandiCore.Category>
         public let name: String
-        public var color: CategoryColor?
+        public let identity: NativeEntityIdentity
     }
 
     public let id: EntityID<Place>
@@ -150,7 +150,7 @@ public enum NativePlacesProjection {
         let total = spending.allSatisfy { $0.value != nil } ? group.netSpending : nil
         let categories = try categories(spending, unit: group.netSpending.unit)
         let leading = categories.first.flatMap { value in
-            stored[value.id].map { NativePlaceRow.LeadingCategory(id: value.id, name: $0.name, color: $0.color) }
+            stored[value.id].map { NativePlaceRow.LeadingCategory(id: value.id, name: $0.name, identity: .of($0)) }
         }
         return try .init(
             id: place.id, name: place.name, address: place.address, location: location, total: total,

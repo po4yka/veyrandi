@@ -187,6 +187,7 @@ struct NativePlacesReportTests {
         let mixed = try #require(report.places.first { $0.id == market.id })
         #expect(mixed.category?.id == ledger.fixture.home.id)
         #expect(mixed.category?.name == "Home")
+        #expect(mixed.category?.identity == .of(ledger.fixture.home))
         #expect(mixed.hasOtherCategories)
         let single = try #require(report.places.first { $0.id == shop.id })
         #expect(single.category?.name == "Food")

@@ -59,6 +59,12 @@ class LucideSymbolTests(unittest.TestCase):
         self.assertEqual(text.count("hierarchical-1:secondary"), 3)
         self.assertNotIn('d=""', text)
 
+    def test_a_line_parallel_to_the_light_keeps_its_strip(self):
+        drawing = lucide_symbol.elements(icon('<path d="m14 16-4-7"/>'))
+        _, strip = lucide_symbol.fields(drawing, True)
+        row = round((12.5 + lucide_symbol.MARGIN) / lucide_symbol.STEP) * lucide_symbol.SIDE
+        self.assertGreater(max(strip[row:row + lucide_symbol.SIDE]), 0)
+
     def test_a_solid_shape_without_a_stroke_is_filled(self):
         shape = '<path fill="currentColor" stroke-width="0" d="M8 8H16V16H8Z"/>'
         body, _ = lucide_symbol.fields(lucide_symbol.elements(icon(shape)), False)
