@@ -52,6 +52,12 @@
             "value" : "${applicationName} 남은 예산"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hoeveel budget is er over"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 구매 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} controleer een aankoop"
           }
         },
         "pl" : {
@@ -242,6 +254,12 @@
             "value" : "${applicationName} 항목 찾기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} zoek items"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -335,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 새 지출"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nieuwe uitgave"
           }
         },
         "pl" : {
@@ -432,6 +456,12 @@
             "value" : "${applicationName} 새 수입"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nieuwe inkomst"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} 새 이체"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} nieuwe overboeking"
           }
         },
         "pl" : {
@@ -622,6 +658,12 @@
             "value" : "${applicationName} 장보기 목록"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} boodschappenlijst"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +757,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${category} 지출"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uitgaven aan ${category}"
           }
         },
         "pl" : {
@@ -812,6 +860,12 @@
             "value" : "${applicationName} 구독 수"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} aantal abonnementen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 카테고리 지출"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgaven per categorie in ${applicationName}"
           }
         },
         "pl" : {
@@ -1002,6 +1062,12 @@
             "value" : "${applicationName}에서 구매 확인"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer een aankoop in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 재무 항목 찾기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek financiële items in ${applicationName}"
           }
         },
         "pl" : {
@@ -1192,6 +1264,12 @@
             "value" : "${applicationName}에 구독이 몇 개야"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel abonnementen heb ik in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에 예산이 얼마 남았어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel budget is er nog over in ${applicationName}"
           }
         },
         "pl" : {
@@ -1382,6 +1466,12 @@
             "value" : "${applicationName}에서 이번 달 ${category} 지출이 얼마야"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel heb ik deze maand aan ${category} uitgegeven in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +1565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 장보기 목록 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open boodschappenlijst in ${applicationName}"
           }
         },
         "pl" : {
@@ -1572,6 +1668,12 @@
             "value" : "${applicationName}에 이체 기록해 줘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noteer een overboeking in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1665,6 +1767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에 지출 기록해 줘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noteer een uitgave in ${applicationName}"
           }
         },
         "pl" : {
@@ -1762,6 +1870,12 @@
             "value" : "${applicationName}에 수입 기록해 줘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noteer inkomsten in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +1969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName}에서 내 남은 예산 알려 줘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoeveel budget heb ik nog in ${applicationName}"
           }
         },
         "pl" : {
@@ -1952,6 +2072,12 @@
             "value" : "${applicationName}에서 ${payment} 납부일 알려 줘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanneer vervalt ${payment} in ${applicationName}"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +2171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} ${payment} 납부일 언제야"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} wanneer vervalt ${payment}"
           }
         },
         "pl" : {

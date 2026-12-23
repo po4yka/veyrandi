@@ -30,7 +30,8 @@ extension NativeCaptureParser {
 
     private static func amountPattern(integer: String) -> String {
         let totals =
-            "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
+            "totaal|totaalbedrag|bedrag|te betalen|"
+            + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
             + "razem|do zapłaty|łącznie|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
@@ -45,7 +46,8 @@ extension NativeCaptureParser {
                 afterTotal,
                 ")",
             ].joined()
-        return before + #"(?>"# + integer + #"(?:[.,٫٬]\d+)*)(?![\d:/%٪]|،\d|[ \u00A0\u202F][%٪])"#
+        return before + #"(?>"# + integer + #"(?:[.,٫٬]\d+)*(?:,[-–—]{1,2}(?![\d\p{L}]))?)"#
+            + #"(?![\d:/%٪]|،\d|[ \u00A0\u202F][%٪])"#
     }
 
     private static func amount(
@@ -56,7 +58,7 @@ extension NativeCaptureParser {
             let plain = scaled(number, at: range, in: text, home: reading.homeCurrency),
             !isWeight(after: plain.end, in: text)
         else { return nil }
-        let grouped = multiplied(plain, in: text)
+        let grouped = dutchScaled(multiplied(plain, in: text), in: text)
         guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
         let home = reading.homeCurrency
         var suffix = currencyAfter(end, in: text, home: home, language: reading.language)
@@ -99,7 +101,8 @@ extension NativeCaptureParser {
 
     private static func pointedNumber(_ token: String, decimalSeparator: Character?) -> String? {
         let decimalSeparator = decimalSeparator == "٫" ? "." : decimalSeparator
-        let digits = NativeEastAsianText.halfwidth(token).filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
+        let digits = NativeEastAsianText.halfwidth(token).replacing(#/,[-–—]+$/#, with: "")
+            .filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
         let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
         guard let last = separators.last else { return digits }
         let groups = digits.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "." || $0 == "," })

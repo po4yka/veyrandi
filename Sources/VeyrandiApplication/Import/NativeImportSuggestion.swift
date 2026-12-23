@@ -70,6 +70,7 @@ extension NativeImportSettings {
         if target != .date, heading.contains("datum") || parts.contains(where: dates.contains) {
             return false
         }
-        return ["nom", "jour", "data", "conta", "grup"].contains(word) ? parts.contains(word) : heading.contains(word)
+        return ["nom", "jour", "data", "conta", "grup", "rekening"].contains(word)
+            ? parts.contains(word) : heading.contains(word)
     }
 }

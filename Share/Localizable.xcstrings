@@ -51,6 +51,12 @@
             "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet alle gedeelde onderdelen konden worden gelezen. Er is niets bewaard."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지를 저장할 수 없어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bericht kon niet worden bewaard."
           }
         },
         "pl" : {
@@ -239,6 +251,12 @@
             "value" : "다시 시도"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer opnieuw"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -331,6 +349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuleer"
           }
         },
         "pl" : {
@@ -428,6 +452,12 @@
             "value" : "완료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gereed"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -521,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets bewaard. Deel tekst met een bedrag."
           }
         },
         "pl" : {
@@ -618,6 +654,12 @@
             "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het einde van de gedeelde tekst was te lang om te lezen."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 검토용으로 저장했어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ter controle bewaard in Veyrandi."
           }
         },
         "pl" : {

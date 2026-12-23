@@ -4,7 +4,8 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let repeatWords: [(spaced: String, unspaced: String, rule: NativeCaptureRepeat)] = [
         (
-            "regularly|from time to time|every few weeks|регулярно|время от времени|regelmäßig|ab und zu|"
+            "regelmatig|af en toe|om de paar weken|"
+                + "regularly|from time to time|every few weeks|регулярно|время от времени|regelmäßig|ab und zu|"
                 + "régulièrement|de temps en temps|regolarmente|di tanto in tanto|ogni tanto|regularmente|"
                 + "de vez em quando|de vez en cuando|cada pocas semanas|düzenl[iİı] olarak|ara s[iİı]ra|zaman zaman|"
                 + #"정기적으로|가끔|때때로|(?:\d+|두|세|네) ?(?:주|달|개월|년|일)마다|\d{1,2}월마다|"#
@@ -18,6 +19,7 @@ extension NativeCaptureParser {
                 "mensuel(?:le)?(?:ment)?|par mois|ogni mese|mensilmente|mensile|",
                 #"al mese(?!\s+scorso)|una volta al mese|todo mês|todos os meses|cada mês|mensalmente|mensal|"#,
                 "por mês|ao mês|cada mes|mensual|mensualmente|al mes|por mes|todos los meses|",
+                "elke maand|iedere maand|maandelijks|per maand|",
                 "her ay|ayl[iİı]k|ayda(?: b[iİı]r)?|매달|매월|달마다|월마다|한 ?달에 한 ?번|",
                 "كل شهر|شهري(?:ًا|اً|ا)|",
                 ukrainianMonthly,
@@ -25,7 +27,8 @@ extension NativeCaptureParser {
             "每个月|每個?月|毎月|月々", .monthly
         ),
         (
-            "every week|each week|weekly|каждую неделю|еженедельно|wöchentlich|jede woche|pro woche|"
+            "elke week|iedere week|wekelijks|per week|"
+                + "every week|each week|weekly|каждую неделю|еженедельно|wöchentlich|jede woche|pro woche|"
                 + "chaque semaine|toutes les semaines|hebdomadaire(?:ment)?|par semaine|ogni settimana|"
                 + "settimanalmente|settimanale|toda semana|todas as semanas|cada semana|semanalmente|semanal|"
                 + "por semana|todas las semanas|her hafta|haftal[iİı]k|매주|주마다|كل أسبوع|أسبوعي(?:ًا|اً|ا)|"
@@ -33,7 +36,8 @@ extension NativeCaptureParser {
             "每个星期|每星期|每个周|每周|每個?(?:週|周|星期|禮拜)|毎週", .weekly
         ),
         (
-            "every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
+            "elk jaar|ieder jaar|jaarlijks|per jaar|"
+                + "every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
                 + "chaque année|tous les ans|annuel(?:le)?(?:ment)?|par an|ogni anno|annualmente|annuale|"
                 + "all['’]anno|todo ano|todos os anos|cada ano|anualmente|anual|por ano|cada año|"
                 + "todos los años|al año|her y[iİı]l|y[iİı]ll[iİı]k|매년|해마다|كل سنة|كل عام|سنوي(?:ًا|اً|ا)|"
@@ -44,7 +48,7 @@ extension NativeCaptureParser {
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
         for (words, unspaced, rule) in repeatWords + polishRepeatWords {
-            let slash = rule == .monthly ? #"|/\s*(?:month|mese|mês|mes)(?!\p{L})"# : ""
+            let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
                 words,
@@ -67,7 +71,9 @@ extension NativeCaptureParser {
         let shortJoiners = [
             "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
             "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
+            "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#,
         ]
+        .merging(ukrainianJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let joiners =
             "and|then|plus|и|потом|потім|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|además|그리고"
@@ -101,6 +107,7 @@ extension NativeCaptureParser {
         matches(
             [
                 #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#,
+                "totaal|totaalbedrag|eindtotaal|te betalen|",
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
                 polishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
@@ -117,6 +124,7 @@ extension NativeCaptureParser {
         matches(
             [
                 #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#,
+                "factuur|vervaldatum|vervaldag|betaaltermijn|",
                 "rechnung|fällig|zahlbar bis|zu zahlen|facture|échéance|à régler|à payer avant|",
                 polishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
@@ -131,7 +139,7 @@ extension NativeCaptureParser {
 
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
-            #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|verfügbar|solde|"#
+            #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
             + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|kullan[iİı]lab[iİı]l[iİı]r|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
@@ -146,6 +154,7 @@ extension NativeCaptureParser {
     static func isIncome(_ text: String, language: String? = nil) -> Bool {
         let localWords = [
             "fr": "(?<!amazon )(?<!video )primes?(?! (?:rib|video|member))|", "tr": "pr[iİı]m|",
+            "nl": "salaris|loon|inkomsten|ontvangen|teruggave|terugbetaling|uitkering|vakantiegeld|",
         ]
         return matches(
             [
@@ -168,6 +177,9 @@ extension NativeCaptureParser {
             in: text)
     }
 
+}
+
+extension NativeCaptureParser {
     static func categoryHint(_ text: String, names: [String]) -> String? {
         let lowered = text.caseKey
         return names.first { name in
@@ -205,11 +217,14 @@ extension NativeCaptureParser {
     private static func withoutFiller(_ value: String, language: String?) -> String {
         let shortWords = [
             "es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez", "pl": polishFillerWords,
+            "nl": "|voor|bij|op|aan|ik|heb|kost|kostte|kocht|betaalde",
         ]
+        .merging(ukrainianShortWords) { first, _ in first }
         let filler =
             [
                 #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#,
                 #"за|на|потратил\p{L}?|заплатил\p{L}?|купил\p{L}?|стоил\p{L}?|около|"#,
+                "uitgegeven|betaald|gekocht|gekost|ongeveer|",
                 "für|auf|bei|ausgegeben|bezahlt|gekauft|gekostet|kostet|ungefähr|etwa|",
                 "j['’]ai|dépensée?s?|payée?s?|achetée?s?|coûte|coûté|environ|",
                 "speso|spesi|pagato|pagati|comprato|comprati|costato|circa|",

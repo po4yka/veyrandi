@@ -53,6 +53,12 @@
             "value" : "근무일 %@일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wd"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -146,6 +152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld개 중 %1$lld개 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %2$lld afgevinkt"
           }
         },
         "pl" : {
@@ -243,6 +255,12 @@
             "value" : "장보기 목록"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boodschappenlijst"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +355,12 @@
             "value" : "업데이트 필요"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update nodig"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -428,6 +452,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -529,6 +559,12 @@
             "value" : "월 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per maand"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 남음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog %@ over"
           }
         },
         "pl" : {
@@ -721,6 +763,12 @@
             "value" : "%1$@ 남음 · %2$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nog %1$@ over · %2$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 %2$@ 중 %1$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ gepland"
           }
         },
         "pl" : {
@@ -913,6 +967,12 @@
             "value" : "%1$@ 초과 · %2$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te veel · %2$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1007,6 +1067,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gepland"
           }
         },
         "pl" : {
@@ -1105,6 +1171,12 @@
             "value" : "%2$@부터 %1$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sinds %2$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1201,6 +1273,12 @@
             "value" : "이번 달 %@, 금액 숨김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ deze maand, bedragen verborgen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1292,6 +1370,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1393,6 +1477,12 @@
             "value" : "%@ · 예정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · gepland"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1579,12 @@
             "value" : "%@ · 갱신"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · verlenging"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1580,6 +1676,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -1681,6 +1783,12 @@
             "value" : "%1$@, 월 %2$@, %3$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ per maand, %3$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1777,6 +1885,12 @@
             "value" : "카테고리 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen categorie"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1868,6 +1982,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -1969,6 +2089,12 @@
             "value" : "%1$@, %2$@, %3$@ 남음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, nog %3$@ over"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +2189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ 남음, 금액 숨김"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, nog %3$@ over, bedragen verborgen"
           }
         },
         "pl" : {
@@ -2161,6 +2293,12 @@
             "value" : "%1$@, %2$@, 금액 숨김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, bedragen verborgen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2255,6 +2393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %5$@ 기준 %3$@ %4$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ per %5$@"
           }
         },
         "pl" : {
@@ -2353,6 +2497,12 @@
             "value" : "%1$@, %2$@: %5$@ 환율 기준 %3$@ %4$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ tegen de koersen van %5$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2447,6 +2597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 기준 %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ per %4$@"
           }
         },
         "pl" : {
@@ -2545,6 +2701,12 @@
             "value" : "%1$@, %2$@: %4$@ 기준 %3$@, %6$@ 이후 %5$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ per %4$@, %5$@ sinds %6$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2639,6 +2801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: 앞으로 14일 예정 %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ gepland in de komende 14 dagen"
           }
         },
         "pl" : {
@@ -2737,6 +2905,12 @@
             "value" : "%1$@, %2$@: %4$@까지 예정 %3$@, %5$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ gepland tot en met %4$@, %5$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2833,6 +3007,12 @@
             "value" : "남음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog over"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2924,6 +3104,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
@@ -3025,6 +3211,12 @@
             "value" : "%1$@, %2$@: %3$@, 금액 숨김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, bedragen verborgen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3119,6 +3311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 차액 %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: verschil %3$@ in %4$@"
           }
         },
         "pl" : {
@@ -3217,6 +3415,12 @@
             "value" : "%1$@, %2$@: %4$@ 차액 %3$@, 수입 %5$@, 지출 %6$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: verschil %3$@ in %4$@, inkomsten %5$@, uitgaven %6$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3311,6 +3515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 초과 %3$@, %5$@ 남음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ te veel in %4$@, nog %5$@ over"
           }
         },
         "pl" : {
@@ -3409,6 +3619,12 @@
             "value" : "초과"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3503,6 +3719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기본 예산에서 남은 금액이에요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er nog over is van het hoofdbudget."
           }
         },
         "pl" : {
@@ -3601,6 +3823,12 @@
             "value" : "%@, 금액 숨김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, bedragen verborgen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3695,6 +3923,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 불러오는 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, laden"
           }
         },
         "pl" : {
@@ -3793,6 +4027,12 @@
             "value" : "%@, 잠김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, vergrendeld"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3887,6 +4127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 앞으로 14일 예정 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, niets gepland in de komende 14 dagen"
           }
         },
         "pl" : {
@@ -3985,6 +4231,12 @@
             "value" : "%1$@, %3$@ 초과 %2$@, %4$@ 남음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ te veel in %3$@, nog %4$@ over"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4076,6 +4328,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
@@ -4177,6 +4435,12 @@
             "value" : "%1$@: %2$@, 다음 %3$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; volgende op %3$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4268,6 +4532,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; %2$@"
@@ -4367,6 +4637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; 가장 큰 카테고리: %2$@, %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; de grootste categorie is %2$@, %3$@"
           }
         },
         "pl" : {
@@ -4568,6 +4844,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "계좌 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rekening"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rekeningen"
                 }
               }
             }
@@ -4885,6 +5179,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld categorie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld categorieën"
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "variations" : {
             "plural" : {
@@ -5089,6 +5401,12 @@
             "value" : "%lld일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5288,6 +5606,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld일"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dagen"
                 }
               }
             }
@@ -5605,6 +5941,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld dagen"
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "variations" : {
             "plural" : {
@@ -5912,6 +6266,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "시작까지 %lld일"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld dag tot de start"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nog %lld dagen tot de start"
                 }
               }
             }
@@ -6229,6 +6601,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld envelop boven limiet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld enveloppen boven limiet"
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "variations" : {
             "plural" : {
@@ -6536,6 +6926,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "항목 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld betaling"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld betalingen"
                 }
               }
             }
@@ -6926,6 +7334,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "계좌 %arg개"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rekening"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg rekeningen"
                     }
                   }
                 }
@@ -7395,6 +7831,34 @@
             }
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg envelop"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg enveloppen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7857,6 +8321,34 @@
             }
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg betaling"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg betalingen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8239,6 +8731,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gepland deze week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gepland deze week"
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "variations" : {
             "plural" : {
@@ -8551,6 +9061,24 @@
             }
           }
         },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld koers ontbreekt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld koersen ontbreken"
+                }
+              }
+            }
+          }
+        },
         "pl" : {
           "variations" : {
             "plural" : {
@@ -8755,6 +9283,12 @@
             "value" : "%lld개 표시"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld getoond"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8954,6 +9488,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "구독 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnementen"
                 }
               }
             }
@@ -9163,6 +9715,12 @@
             "value" : "%1$lld~%2$lld"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9257,6 +9815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계좌"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekening"
           }
         },
         "pl" : {
@@ -9355,6 +9919,12 @@
             "value" : "계좌"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekeningen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9449,6 +10019,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg invoer toe"
           }
         },
         "pl" : {
@@ -9547,6 +10123,12 @@
             "value" : "균등 속도보다 %@ 빠름"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ boven gelijkmatig tempo"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9641,6 +10223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "속도 초과"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor op tempo"
           }
         },
         "pl" : {
@@ -9739,6 +10327,12 @@
             "value" : "속도보다 %@ 앞섬"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ voor op tempo"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9833,6 +10427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액 숨김"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedragen zijn verborgen"
           }
         },
         "pl" : {
@@ -9931,6 +10531,12 @@
             "value" : "예산"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10025,6 +10631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget %@"
           }
         },
         "pl" : {
@@ -10123,6 +10735,12 @@
             "value" : "예산 · %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget · %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10217,6 +10835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "현금 흐름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geldstroom"
           }
         },
         "pl" : {
@@ -10315,6 +10939,12 @@
             "value" : "%lld일차"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag %lld"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10409,6 +11039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld일 중 %1$lld일차"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag %1$lld van %2$lld"
           }
         },
         "pl" : {
@@ -10507,6 +11143,12 @@
             "value" : "다음 여행까지 남은 일수예요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen tot je volgende reis."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10601,6 +11243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "차액"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschil"
           }
         },
         "pl" : {
@@ -10699,6 +11347,12 @@
             "value" : "예상"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schatting"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10793,6 +11447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgave"
           }
         },
         "pl" : {
@@ -10891,6 +11551,12 @@
             "value" : "수입"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkomsten"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10985,6 +11651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "합계 불완전"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onvolledig"
           }
         },
         "pl" : {
@@ -11083,6 +11755,12 @@
             "value" : "지난달"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige maand"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11177,6 +11855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet"
           }
         },
         "pl" : {
@@ -11275,6 +11959,12 @@
             "value" : "불러오는 중"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laden"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11369,6 +12059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "잠김"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergrendeld"
           }
         },
         "pl" : {
@@ -11467,6 +12163,12 @@
             "value" : "순자산"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovermogen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11561,6 +12263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘의 순자산과 이번 달 변동이에요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovermogen van vandaag en de verandering deze maand."
           }
         },
         "pl" : {
@@ -11659,6 +12367,12 @@
             "value" : "앞으로 14일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komende 14 dagen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11753,6 +12467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "다음: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgende: %@"
           }
         },
         "pl" : {
@@ -11851,6 +12571,12 @@
             "value" : "계좌 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen rekeningen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11945,6 +12671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen budget"
           }
         },
         "pl" : {
@@ -12043,6 +12775,12 @@
             "value" : "선택한 통화 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen valuta gekozen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12137,6 +12875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 데이터 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen gegevens"
           }
         },
         "pl" : {
@@ -12235,6 +12979,12 @@
             "value" : "환율 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen koers"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12329,6 +13079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 기록 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen transacties"
           }
         },
         "pl" : {
@@ -12427,6 +13183,12 @@
             "value" : "아직 공간 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen ruimte"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12521,6 +13283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 여행 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen reis gepland"
           }
         },
         "pl" : {
@@ -12619,6 +13387,12 @@
             "value" : "사용 불가"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet beschikbaar"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12713,6 +13487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets gepland"
           }
         },
         "pl" : {
@@ -12811,6 +13591,12 @@
             "value" : "Veyrandi 열기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Veyrandi"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12905,6 +13691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "업데이트하려면 Veyrandi 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Veyrandi om bij te werken"
           }
         },
         "pl" : {
@@ -13003,6 +13795,12 @@
             "value" : "열어서 잠금 해제"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open om te ontgrendelen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13097,6 +13895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "열어서 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open om te bekijken"
           }
         },
         "pl" : {
@@ -13195,6 +13999,12 @@
             "value" : "Veyrandi에서 새 입력 화면을 열어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent een nieuwe invoer in Veyrandi."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13289,6 +14099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기타"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overig"
           }
         },
         "pl" : {
@@ -13387,6 +14203,12 @@
             "value" : "%@ 초과"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te veel"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13481,6 +14303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %3$@ 남은 금액 %2$@, %4$@ 남음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nog %2$@ over in %3$@, nog %4$@ te gaan"
           }
         },
         "pl" : {
@@ -13579,6 +14407,12 @@
             "value" : "기간"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13673,6 +14507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepland"
           }
         },
         "pl" : {
@@ -13771,6 +14611,12 @@
             "value" : "앞으로 14일의 예정 납부예요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplande betalingen in de komende 14 dagen."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13865,6 +14711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@까지 예정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepland tot en met %@"
           }
         },
         "pl" : {
@@ -13963,6 +14815,12 @@
             "value" : "%@ 환율"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koersen van %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14057,6 +14915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand waren de terugbetalingen in %1$@ %2$@ hoger dan de uitgaven"
           }
         },
         "pl" : {
@@ -14155,6 +15019,12 @@
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많았어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand waren de terugbetalingen in %1$@ %2$@ hoger dan de uitgaven."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14249,6 +15119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 환불이 지출보다 %@ 많음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand waren de terugbetalingen %@ hoger dan de uitgaven"
           }
         },
         "pl" : {
@@ -14347,6 +15223,12 @@
             "value" : "이번 달 환불이 지출보다 %@ 많았어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand waren de terugbetalingen %@ hoger dan de uitgaven."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14441,6 +15323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %4$@ 남은 금액 %3$@, %5$@ 남음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: nog %3$@ over in %4$@, nog %5$@ te gaan"
           }
         },
         "pl" : {
@@ -14539,6 +15427,12 @@
             "value" : "공간"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruimte"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14633,6 +15527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출액"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgegeven"
           }
         },
         "pl" : {
@@ -14731,6 +15631,12 @@
             "value" : "예정 중 지출"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgegeven van gepland"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14825,6 +15731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달의 차액과 수입, 지출이에요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het verschil van de maand, met inkomsten en uitgaven."
           }
         },
         "pl" : {
@@ -14923,6 +15835,12 @@
             "value" : "내 계좌의 합계예요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het totaal van je rekeningen."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15017,6 +15935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand"
           }
         },
         "pl" : {
@@ -15115,6 +16039,12 @@
             "value" : "오늘"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15209,6 +16139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "여행"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reis"
           }
         },
         "pl" : {
@@ -15307,6 +16243,12 @@
             "value" : "여행 종료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reis voorbij"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15401,6 +16343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, 남은 금액, %2$@, %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, nog over, %2$@, %3$@"
           }
         },
         "pl" : {
@@ -15499,6 +16447,12 @@
             "value" : "예정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aankomend"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15595,6 +16549,12 @@
             "value" : "%@ 업데이트"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bijgewerkt %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15686,6 +16646,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "nl" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -15786,6 +16752,12 @@
             "value" : "주말 예산"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekendbudget"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15880,6 +16852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "주별 지출 합계"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgaven per week"
           }
         },
         "pl" : {
@@ -15978,6 +16956,12 @@
             "value" : "이번 달 %2$@에 %1$@ 지출"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand %1$@ uitgegeven aan %2$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16072,6 +17056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %2$@에 %1$@ 지출했어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand %1$@ uitgegeven aan %2$@."
           }
         },
         "pl" : {
@@ -16170,6 +17160,12 @@
             "value" : "이번 달 %@ 지출"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand %@ uitgegeven"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16264,6 +17260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달에 %@ 지출했어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand %@ uitgegeven."
           }
         },
         "pl" : {
@@ -16362,6 +17364,12 @@
             "value" : "이번 달 %@ 지출 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand niets uitgegeven aan %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16456,6 +17464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달에는 %@ 지출이 없었어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt deze maand niets uitgegeven aan %@."
           }
         },
         "pl" : {
@@ -16554,6 +17568,12 @@
             "value" : "약 %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ongeveer %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16650,6 +17670,12 @@
             "value" : "균등 속도보다 %@ 빠름"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ voor op gelijkmatig tempo"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16744,6 +17770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액 숨김"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bedragen verborgen"
           }
         },
         "pl" : {
@@ -16945,6 +17977,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "계좌 %lld개"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "op %lld rekening"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "op %lld rekeningen"
                 }
               }
             }
@@ -17154,6 +18204,12 @@
             "value" : "수입"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inkomsten"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17248,6 +18304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "불완전한 합계"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "onvolledig totaal"
           }
         },
         "pl" : {
@@ -17346,6 +18408,12 @@
             "value" : "잠김"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vergrendeld"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17440,6 +18508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마이너스 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min %@"
           }
         },
         "pl" : {
@@ -17538,6 +18612,12 @@
             "value" : "환율 없음"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen koers"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17632,6 +18712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용 불가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "niet beschikbaar"
           }
         },
         "pl" : {
@@ -17730,6 +18816,12 @@
             "value" : "예정 %@ 중"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "van %@ gepland"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17824,6 +18916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "플러스 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
           }
         },
         "pl" : {
@@ -17922,6 +19020,12 @@
             "value" : "앞으로 14일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de komende 14 dagen"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18016,6 +19120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vandaag"
           }
         },
         "pl" : {
@@ -18217,6 +19327,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld주의 주별 기록 지출 및 수입 합계"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "weektotalen van genoteerde uitgaven, inkomsten in %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "weektotalen van genoteerde uitgaven, inkomsten in %lld weken"
                 }
               }
             }
@@ -18426,6 +19554,12 @@
             "value" : "%1$@: %3$@에 %4$@에서 %2$@ 납부 예정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ vervalt op %3$@ van %4$@."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18520,6 +19654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %3$@에 %2$@ 납부 예정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ vervalt op %3$@."
           }
         },
         "pl" : {
@@ -18618,6 +19758,12 @@
             "value" : "%1$@: %2$@에 %3$@에서 납부 예정"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vervalt op %2$@ van %3$@."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18712,6 +19858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 납부 예정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vervalt op %2$@."
           }
         },
         "pl" : {
@@ -18810,6 +19962,12 @@
             "value" : "앞으로 14일 동안 ‘%@’ 이름의 납부 예정은 없어요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er vervalt in de komende 14 dagen niets met de naam %@."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18904,6 +20062,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 납부 예정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vervalt op %2$@"
           }
         },
         "pl" : {
@@ -19002,6 +20166,12 @@
             "value" : "%1$@: %3$@ 납부 예정, %2$@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ vervalt op %3$@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19096,6 +20266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간 가치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levenstijd"
           }
         },
         "pl" : {
@@ -19194,6 +20370,12 @@
             "value" : "일수와 이번 달 근로 시간이에요."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het aantal dagen en de werktijd van deze maand."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19288,6 +20470,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수: ≈%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen resterend: ≈%@"
           }
         },
         "pl" : {
@@ -19386,6 +20574,12 @@
             "value" : "이번 달 지출: 인생의 %@, %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand uitgegeven: %@ van je leven, %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19480,6 +20674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ 기준"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, per %@"
           }
         },
         "pl" : {
@@ -19578,6 +20778,12 @@
             "value" : "이번 달: %@"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand: %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19672,6 +20878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dagen resterend"
           }
         },
         "pl" : {
@@ -19770,6 +20982,12 @@
             "value" : "%@ 기준"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19864,6 +21082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 꺼짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, uitgezet"
           }
         },
         "pl" : {
@@ -19962,6 +21186,12 @@
             "value" : "Veyrandi에서 켜기"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet aan in Veyrandi"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20056,6 +21286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "꺼짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitgezet"
           }
         },
         "pl" : {
@@ -20154,6 +21390,12 @@
             "value" : "Veyrandi에서 켜기: 개인 정보, 남은 수명 추정."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet aan in Veyrandi: Persoonlijke feiten, Schatting van levenstijd."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20248,6 +21490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@분"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "pl" : {
@@ -20346,6 +21594,12 @@
             "value" : "%@시간"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ u"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20442,6 +21696,12 @@
             "value" : "%@일"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20536,6 +21796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "남은 일수: 약 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagen resterend: ongeveer %@"
           }
         },
         "pl" : {

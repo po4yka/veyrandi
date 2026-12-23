@@ -38,6 +38,7 @@ extension NativeCaptureParser {
         addPolishDates(add)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
+        addDashedDates(add, reading: reading)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
@@ -54,7 +55,7 @@ extension NativeCaptureParser {
             return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
         add(
-            #"(?<!\d)(\d{1,2})(?:er)?\.?\s+(?:de\s+)?(\p{L}{3,10})\.?,?\s+(?:del?\s+)?((?:19|20)\d{2})(?!\d)"#
+            #"(?<!\d)(\d{1,2})(?:er|ste|de|e)?\.?\s+(?:de\s+)?(\p{L}{3,10})\.?,?\s+(?:del?\s+)?((?:19|20)\d{2})(?!\d)"#
         ) { parts, _ in
             month(parts[2]).flatMap { day(parts[3], String($0), parts[1]) }
         }
@@ -103,16 +104,24 @@ extension NativeCaptureParser {
     private static func addRelativeDays(_ add: DateRule, reading: Reading) {
         let hier = [nil, "fr"].contains(reading.language) ? "|hier" : ""
         let words: [(spaced: String, unspaced: String?, days: Int)] = [
-            ("today|сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0),
             (
-                "day before yesterday|позавчера|позавчора|vorgestern|avant-hier|l['’]altro ieri|ieri l['’]altro|"
+                "today|vandaag|vanmorgen|vanochtend|vanmiddag|vanavond|"
+                    + "сегодня|сьогодні|heute|aujourd['’]hui|oggi|hoje|hoy|bugün", "今天|今日(?!头条)|本日", 0
+            ),
+            (
+                "day before yesterday|eergisteren|позавчера|позавчора|vorgestern|avant-hier|l['’]altro ieri|"
+                    + "ieri l['’]altro|"
                     + "avant['’]?ieri|anteontem|antes de ontem|anteayer|antier|evvels[iİı] gün|öncek[iİı] gün",
                 "(?<!大)前天|一昨日|おととい", -2
             ),
-            ("yesterday|вчера|вчора|учора|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1),
-            ("depois de amanhã|pasado mañana", "后天", 2),
             (
-                "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )morgen|demain|domani|amanhã|"
+                "yesterday|gisteren|gisterochtend|gistermiddag|gisteravond|gisterenavond|gisterenochtend|gistermorgen|"
+                    + "вчера|вчора|учора|gestern|ieri|ontem|ayer|dün" + hier, "昨天|昨日|昨晚|きのう", -1
+            ),
+            ("overmorgen|depois de amanhã|pasado mañana", "后天", 2),
+            (
+                "tomorrow|завтра|(?<!am )(?<!jeden )(?<!guten )(?<!deze )(?<!elke )(?<!goede )morgen|"
+                    + "morgenochtend|morgenmiddag|morgenavond|demain|domani|amanhã|"
                     + "(?<!(?:la|esta|una|cada) )mañana|yar[iİı]n",
                 "明天|明日(?!葉)", 1
             ),
@@ -150,6 +159,14 @@ extension NativeCaptureParser {
             add(#"(?<!\p{L})(?:"# + words + #")(?:은|는|도|의|에|부터|까지)?(?!\p{L})"#) { _, today in
                 shifted(today, days: days)
             }
+        }
+    }
+
+    private static func addDashedDates(_ add: DateRule, reading: Reading) {
+        let monthFirst = reading.monthFirst
+        add(#"(?<![\d-])(\d{1,2})-(\d{1,2})-(\d{4}|\d{2})(?![\d-])"#) { parts, _ in
+            let year = parts[3].count == 2 ? "20" + parts[3] : parts[3]
+            return monthFirst ? day(year, parts[1], parts[2]) : day(year, parts[2], parts[1])
         }
     }
 
@@ -196,6 +213,10 @@ extension NativeCaptureParser {
             "ocak", "şubat", "mart", "nisan", "mayis", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim",
             "aralik",
         ],
+        [
+            "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
+            "november", "december",
+        ],
     ]
 
     private static func month(_ word: String) -> Int? {
@@ -210,7 +231,7 @@ extension NativeCaptureParser {
         let lowered = word.caseKey
         guard lowered.count >= 3 else { return nil }
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
-        if ["jän", "jänner", "mrz"].contains(lowered) { return lowered == "mrz" ? 3 : 1 }
+        if ["jän", "jänner", "mrz", "mrt"].contains(lowered) { return lowered.hasPrefix("m") ? 3 : 1 }
         for names in monthNames + ukrainianMonthNames {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
