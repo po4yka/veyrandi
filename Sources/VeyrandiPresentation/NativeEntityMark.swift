@@ -4,7 +4,7 @@ import VeyrandiCore
 
 public struct NativeEntityMark: View {
     public enum Form: Sendable {
-        case tile
+        case row
         case lead
         case ring
         case disc
@@ -14,8 +14,10 @@ public struct NativeEntityMark: View {
     let form: Form
     let discSize: CGFloat
     @Environment(\.amountsHidden) private var hidden
+    @Environment(\.colorSchemeContrast) private var contrast
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
-    public init(identity: NativeEntityIdentity, form: Form = .tile, discSize: CGFloat = 30) {
+    public init(identity: NativeEntityIdentity, form: Form = .row, discSize: CGFloat = 30) {
         self.identity = identity
         self.form = form
         self.discSize = discSize
@@ -26,37 +28,42 @@ public struct NativeEntityMark: View {
         ZStack {
             surface(style)
             Image(style.glyph, bundle: .presentation)
-                .resizable().scaledToFit()
-                .frame(width: glyphSize, height: glyphSize)
-                .foregroundStyle(form == .disc ? style.onDisc : style.color)
+                .font(.system(size: glyphSize / Self.glyphBox))
+                .imageScale(.small)
+                .symbolRenderingMode(isGlass ? .hierarchical : .monochrome)
+                .foregroundStyle(form == .disc ? style.onDisc : .primary)
+                .opacity(isGlass ? 0.88 : 1)
         }
-        .frame(width: size, height: size)
+        .frame(width: size.width, height: size.height)
         .accessibilityHidden(true)
     }
 
     @ViewBuilder private func surface(_ style: NativeEntityStyle) -> some View {
         switch form {
-        case .tile, .lead:
-            RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).fill(style.tile)
-        case .ring:
-            Circle().strokeBorder(style.disc, lineWidth: 1.5)
-        case .disc:
-            Circle().fill(style.disc)
+        case .row, .lead: EmptyView()
+        case .ring: Circle().strokeBorder(style.disc, lineWidth: 1.5)
+        case .disc: Circle().fill(style.disc)
         }
     }
 
-    private var size: CGFloat {
+    private static let glyphBox: CGFloat = 0.864
+
+    private var isGlass: Bool { form != .disc && contrast == .standard }
+
+    private var size: CGSize {
         switch form {
-        case .tile, .ring: 40
-        case .lead: 56
-        case .disc: discSize
+        case .row: CGSize(width: 24 * min(scale, 1.4), height: 40)
+        case .lead: CGSize(width: 32 * min(scale, 1.4), height: 40)
+        case .ring: CGSize(width: 40, height: 40)
+        case .disc: CGSize(width: discSize, height: discSize)
         }
     }
 
     private var glyphSize: CGFloat {
         switch form {
-        case .tile, .ring: 22
-        case .lead: 28
+        case .row: 20 * min(scale, 1.4)
+        case .lead: 28 * min(scale, 1.4)
+        case .ring: 20
         case .disc: discSize * 16 / 30
         }
     }
@@ -64,7 +71,6 @@ public struct NativeEntityMark: View {
 
 public struct NativeEntityStyle {
     public let glyph: String
-    public let color: Color
     public let tile: AnyShapeStyle
     public let disc: Color
     public let onDisc = Color("OverviewOnIdentity", bundle: .presentation)
@@ -74,23 +80,21 @@ public struct NativeEntityStyle {
         case .category(_, let icon, let color):
             self.init(colored: icon.rawValue, Lumen.category(color))
         case .income: self.init(colored: "wallet", Color("OverviewPositive", bundle: .presentation))
-        case .uncategorized: self.init(neutral: hideCategory ? "tag" : "circle-dashed")
-        case .transfer: self.init(neutral: "wallet")
-        case .subscription(let color?): self.init(colored: "calendar-sync", Lumen.category(color))
-        case .subscription(nil): self.init(neutral: "calendar-sync")
+        case .uncategorized: self.init(neutral: hideCategory ? "tag" : "circle-question-mark")
+        case .transfer: self.init(neutral: "arrow-left-right")
+        case .subscription(let color?): self.init(colored: "refresh-cw", Lumen.category(color))
+        case .subscription(nil): self.init(neutral: "refresh-cw")
         }
     }
 
     private init(colored glyph: String, _ color: Color) {
         self.glyph = glyph
-        self.color = color
         tile = AnyShapeStyle(NativeTileMix(color))
         disc = color
     }
 
     private init(neutral glyph: String) {
         self.glyph = glyph
-        color = .primary
         tile = AnyShapeStyle(.fill.tertiary)
         disc = Color("OverviewCategoryUncat", bundle: .presentation)
     }

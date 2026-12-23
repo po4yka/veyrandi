@@ -20,17 +20,18 @@
 
     struct NativeTransactionRow: View {
         let event: LedgerEvent
-        var markForm = NativeEntityMark.Form.tile
+        var markForm = NativeEntityMark.Form.row
         var showsDate = true
         var showsAccount = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @Environment(\.verticalSizeClass) private var verticalSizeClass
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         var body: some View {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                 if let book = ledger?.book { NativeEntityMark(identity: .record(event, in: book), form: markForm) }
                 content.frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -44,18 +44,18 @@
         let entry: NativeInboxEntry
         @Environment(\.amountsHidden) private var hidden
 
-        private var symbol: String {
+        private var symbol: Image {
             switch entry.kind {
-            case .due: "calendar.badge.clock"
-            case .budget: "exclamationmark.circle"
-            case .logging: "square.and.pencil"
-            case .purchase: "bag"
+            case .due: Image("tab-planning", bundle: .presentation)
+            case .budget: Image(systemName: "exclamationmark.circle")
+            case .logging: Image(systemName: "square.and.pencil")
+            case .purchase: Image(systemName: "bag")
             }
         }
 
         var body: some View {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol)
+                symbol
                     .font(Font.allo(.subheadline, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .frame(width: 32, height: 32)

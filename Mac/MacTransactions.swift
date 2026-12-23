@@ -254,7 +254,7 @@ extension MacTransactions {
 extension MacTransactions {
     private func cell(_ row: MacTransaction) -> some View {
         HStack {
-            NativeEntityMark(identity: row.mark, form: .disc)
+            NativeEntityMark(identity: row.mark).frame(height: 30)
             VStack(alignment: .leading) {
                 Text(verbatim: row.title)
                 if compact { Text(verbatim: row.account).foregroundStyle(.secondary) }

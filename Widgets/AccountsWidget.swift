@@ -104,7 +104,7 @@ struct AccountsLines {
             ForEach(rows, id: \.unitID) { row in
                 Link(destination: SystemSurfaceLink.account(spaceID: page.content.spaceID, unitID: row.unitID).url) {
                     SurfaceRow(
-                        symbol: "building.columns", name: row.name, detail: detail(row),
+                        symbol: "building.columns", asset: "tab-capital", name: row.name, detail: detail(row),
                         amount: page.amount(row.converted) ?? text("No rate"), isSensitive: page.isSensitive)
                 }
             }

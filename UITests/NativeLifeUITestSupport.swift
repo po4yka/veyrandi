@@ -156,6 +156,20 @@ extension XCTestCase {
         return bottom - element.frame.minY
     }
 
+    func lifeCountry(_ code: String, in app: XCUIApplication) {
+        let country = app.buttons["native.longevity.country"]
+        lifeReveal(country, in: app, inSheet: true)
+        country.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "The country list must have a search.")
+        search.tap()
+        search.typeText(Locale(identifier: "en_US").localizedString(forRegionCode: code) ?? code)
+        let row = app.buttons["native.longevity.country.\(code)"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The country list must offer \(code).")
+        row.tap()
+        XCTAssertTrue(country.waitForExistence(timeout: shellTimeout), "A selection must return to the form.")
+    }
+
     func lifeType(_ text: String, into element: XCUIElement, in app: XCUIApplication, inSheet: Bool = true) {
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), "\(element) must exist.")
         lifeReveal(element, in: app, inSheet: inSheet)
