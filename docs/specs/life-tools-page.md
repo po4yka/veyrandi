@@ -1,14 +1,7 @@
 ---
 paths:
   - Sources/VeyrandiUI/LifeTools/NativeLifeToolsPage.swift
-  - Sources/VeyrandiUI/LifeTools/NativeLifeToolRows.swift
-  - Sources/VeyrandiUI/LifeTools/NativeLifeToolStates.swift
-  - Sources/VeyrandiUI/LifeTools/NativeLifeToolMark.swift
-  - Sources/VeyrandiUI/LifeTools/NativeSheafDrawing.swift
-  - Sources/VeyrandiUI/LifeTools/NativeArchDrawing.swift
-  - Sources/VeyrandiUI/LifeTools/NativeRosterDrawing.swift
-  - Sources/VeyrandiUI/LifeTools/NativeLoopDrawing.swift
-  - Sources/VeyrandiUI/LifeTools/NativeRingsDrawing.swift
+  - Sources/VeyrandiUI/LifeTools/ToolMarks
 ---
 # life-tools-page Specification
 
