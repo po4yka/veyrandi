@@ -22,6 +22,7 @@ paths:
   - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
   - App/NativeAppViewProtection.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashList.swift
 ---
 # app-shell Specification
 
@@ -843,6 +844,26 @@ Move to Trash on a record page and in the swipe actions of a record row SHALL mo
 #### Scenario: Record with a refund
 - **WHEN** the person moves a purchase that has a refund to Trash from its page
 - **THEN** the review sheet lists the purchase and the refund before the move
+
+### Requirement: Trash page
+The Trash page SHALL show each removed group with the rows of its records, the count of the days that are left before the removal is final, and a Restore button. The newest removal SHALL be first. The count of days SHALL come from the purge deadline of the group. Restore on the page and on the detail of a group SHALL restore one record with no linked movements at once, with no review sheet. For a group with more records, and when the restore at once does not succeed, the review sheet SHALL open. The page SHALL have the same content when it opens from Settings and from Transactions.
+
+#### Scenario: Restore one record from the list
+- **WHEN** the person taps Restore on a group with one record
+- **THEN** the record leaves Trash and no review sheet opens
+
+#### Scenario: Restore a group
+- **WHEN** the person taps Restore on a purchase and its refund
+- **THEN** the review sheet lists the two records before the restore
+
+#### Scenario: Restore from the detail
+- **WHEN** the person restores a record from its page in Trash
+- **THEN** the departing page keeps the record with its action disabled
+- **AND** the Trash page shows the result
+
+#### Scenario: Empty Trash
+- **WHEN** the Trash has no records
+- **THEN** the page says that Trash is empty and that deleted records stay for 30 days, on the open page with no card
 
 ### Requirement: Increase Contrast toolbar ink
 Rasterized toolbar glyphs SHALL use the Increase Contrast variant of the palette ink when Increase Contrast is on.

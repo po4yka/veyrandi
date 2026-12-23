@@ -15,6 +15,8 @@ paths:
   - Sources/VeyrandiUI/ReportSummary/NativeAnalyticsSession.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashList.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashThread.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot.swift
   - Sources/VeyrandiUI/Navigation/TransactionsPresentation.swift
   - Sources/VeyrandiUI/Shell/TransactionsPanesView.swift
@@ -109,6 +111,36 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** in each fan label the amount and percentage fit on the same line without truncation
 - **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
+
+### Requirement: Trash thread
+The Trash page SHALL show one thread with a loop for each removed group, the newest removal first in the reading direction. The lit part of a loop SHALL show the share of the 30 days that is left. The thread SHALL show at most twelve loops; a waiting group SHALL get a loop when the page opens again or when no visible loop is left. The thread SHALL use the shared thread paint. It SHALL move only after a restore, one time, and SHALL have no loop of motion. VoiceOver SHALL skip the thread, because the rows and the text of the page state the same facts.
+
+#### Scenario: First view
+- **WHEN** the Trash page opens
+- **THEN** the thread shows its still picture with no entrance
+
+#### Scenario: Restore a record
+- **WHEN** a restore succeeds while the page is visible
+- **THEN** the loop of the record goes back into the thread one time, in the Lumen duration
+- **AND** the other loops keep their places
+- **AND** the row leaves the list at once and does not wait for the thread
+
+#### Scenario: Restore the last record
+- **WHEN** the last record leaves Trash through a restore
+- **THEN** the thread becomes straight
+- **AND** the same thread moves to the center of the page above the text of the empty state
+
+#### Scenario: Restore from a covering page
+- **WHEN** the restore occurs on the detail or in the review sheet
+- **THEN** the loop of the record starts to move the long duration after the Trash page is visible again
+
+#### Scenario: Final removal
+- **WHEN** the deadline of a record passes or the book changes without a restore
+- **THEN** the thread shows the new still picture with no movement
+
+#### Scenario: Reduce Motion or Low Power Mode in Trash
+- **WHEN** Reduce Motion or Low Power Mode is on
+- **THEN** the old thread fades to the new one in the reduced duration, with no movement
 
 ### Requirement: Category branch to its page
 
