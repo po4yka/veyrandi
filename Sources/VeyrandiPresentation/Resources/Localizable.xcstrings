@@ -27,6 +27,12 @@
             "value" : "Environ %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम छिपी हुई है"
           }
         },
         "it" : {
@@ -178,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non disponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपलब्ध नहीं"
           }
         },
         "it" : {

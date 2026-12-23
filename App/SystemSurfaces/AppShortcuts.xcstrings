@@ -28,6 +28,12 @@
             "value" : "${applicationName} reste du budget"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में कितना बजट बाकी है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} vérifier un achat"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} खरीदारी जाँचें"
           }
         },
         "it" : {
@@ -182,6 +194,12 @@
             "value" : "${applicationName} trouver des éléments"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} आइटम खोजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -257,6 +275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouvelle dépense"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} नया खर्च"
           }
         },
         "it" : {
@@ -336,6 +360,12 @@
             "value" : "${applicationName} nouveau revenu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} नई आय"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -411,6 +441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouveau virement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} नया ट्रांसफ़र"
           }
         },
         "it" : {
@@ -490,6 +526,12 @@
             "value" : "${applicationName} liste de courses"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} खरीदारी की सूची"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} dépenses en ${category}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${category} पर खर्च"
           }
         },
         "it" : {
@@ -644,6 +692,12 @@
             "value" : "${applicationName} nombre d’abonnements"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} सब्सक्रिप्शन की संख्या"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -719,6 +773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépenses par catégorie dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में कैटेगरी का खर्च"
           }
         },
         "it" : {
@@ -798,6 +858,12 @@
             "value" : "Vérifier un achat dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में खरीदारी जाँचें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -873,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouver des éléments financiers dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में फ़ाइनेंस आइटम खोजें"
           }
         },
         "it" : {
@@ -952,6 +1024,12 @@
             "value" : "Combien d’abonnements ai-je dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में मेरे कितने सब्सक्रिप्शन हैं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1027,6 +1105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combien reste-t-il de budget dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में कितना बजट बाकी है"
           }
         },
         "it" : {
@@ -1106,6 +1190,12 @@
             "value" : "Combien ai-je dépensé en ${category} ce mois-ci dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में इस महीने ${category} पर कितना खर्च हुआ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1181,6 +1271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में खरीदारी की सूची खोलें"
           }
         },
         "it" : {
@@ -1260,6 +1356,12 @@
             "value" : "Noter un virement dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में ट्रांसफ़र रिकॉर्ड करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1335,6 +1437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में खर्च रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -1414,6 +1522,12 @@
             "value" : "Noter un revenu dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में आय रिकॉर्ड करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1489,6 +1603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quel est le reste de mon budget dans ${applicationName}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में मेरा कितना बजट बाकी है"
           }
         },
         "it" : {
@@ -1568,6 +1688,12 @@
             "value" : "Quand arrive l’échéance de ${payment} dans ${applicationName}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} में ${payment} कब देय है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1643,6 +1769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} quand arrive l’échéance de ${payment}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ${payment} कब देय है"
           }
         },
         "it" : {

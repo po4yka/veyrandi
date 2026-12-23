@@ -32,14 +32,15 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|कुल|योग|राशि"
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
         let before =
             [
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
                 letters,
-                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
+                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|(?<=रु\.)|(?<=रू\.)|"#,
+                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -106,6 +107,8 @@ extension NativeCaptureParser {
         if integerGroups.count > 1 {
             guard (1...3).contains(integerGroups.first?.count ?? 0),
                 integerGroups.dropFirst().allSatisfy({ $0.count == 3 })
+                    || kinds.first == "," && !decimal && isIndianGrouping(Array(integerGroups))
+                    || digits[separators[0]] == "," && decimal && isIndianGrouping(Array(integerGroups))
             else { return nil }
         }
         let integer = integerGroups.joined()

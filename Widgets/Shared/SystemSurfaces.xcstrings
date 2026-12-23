@@ -29,6 +29,12 @@
             "value" : "%@ j. trav."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का.दि."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -104,6 +110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld cochés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld पर निशान"
           }
         },
         "it" : {
@@ -183,6 +195,12 @@
             "value" : "Liste de courses"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी की सूची"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -259,6 +277,12 @@
             "value" : "Mise à jour requise"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपडेट ज़रूरी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -332,6 +356,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -415,6 +445,12 @@
             "value" : "%@ par mois"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ प्रति महीना"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -491,6 +527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बाकी"
           }
         },
         "it" : {
@@ -571,6 +613,12 @@
             "value" : "Reste %1$@ · %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ बाकी · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -647,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ sur %2$@ prévus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान %2$@ में से %1$@"
           }
         },
         "it" : {
@@ -727,6 +781,12 @@
             "value" : "Dépassement %1$@ · %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ज़्यादा · %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ prévus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान %@"
           }
         },
         "it" : {
@@ -883,6 +949,12 @@
             "value" : "%1$@ depuis le %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ से %1$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -961,6 +1033,12 @@
             "value" : "%@ ce mois-ci, montants masqués"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने %@, रकम छिपी है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1034,6 +1112,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1117,6 +1201,12 @@
             "value" : "%@ · prévu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · प्लान किया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1195,6 +1285,12 @@
             "value" : "%@ · renouvellement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · नवीनीकरण"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1268,6 +1364,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -1351,6 +1453,12 @@
             "value" : "%1$@, %2$@ par mois, %3$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ प्रति महीना, %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1429,6 +1537,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना कैटेगरी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1502,6 +1616,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -1585,6 +1705,12 @@
             "value" : "%1$@, %2$@, encore %3$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@ बाकी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1661,6 +1787,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, encore %3$@, montants masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@ बाकी, रकम छिपी है"
           }
         },
         "it" : {
@@ -1741,6 +1873,12 @@
             "value" : "%1$@, %2$@, montants masqués"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, रकम छिपी है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1817,6 +1955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ %4$@ au %5$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@, %5$@ तक"
           }
         },
         "it" : {
@@ -1897,6 +2041,12 @@
             "value" : "%1$@, %2$@ : %3$@ %4$@ aux taux du %5$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@, %5$@ के रेट पर"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +2123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ au %4$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@ तक"
           }
         },
         "it" : {
@@ -2053,6 +2209,12 @@
             "value" : "%1$@, %2$@ : %3$@ au %4$@, %5$@ depuis le %6$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@ तक, %6$@ से %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2129,6 +2291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ prévus dans les 14 prochains jours"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: अगले 14 दिनों में %3$@ प्लान किया"
           }
         },
         "it" : {
@@ -2209,6 +2377,12 @@
             "value" : "%1$@, %2$@ : %3$@ prévus jusqu’au %4$@, %5$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %4$@ तक %3$@ प्लान किया, %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2285,6 +2459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाकी"
           }
         },
         "it" : {
@@ -2365,6 +2545,12 @@
             "value" : "%1$@, %2$@ : %3$@, %4$@, %5$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2441,6 +2627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@, montants masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, रकम छिपी है"
           }
         },
         "it" : {
@@ -2521,6 +2713,12 @@
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %4$@ में अंतर %3$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2597,6 +2795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@, revenus %5$@, dépenses %6$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %4$@ में अंतर %3$@, आय %5$@, खर्च %6$@"
           }
         },
         "it" : {
@@ -2677,6 +2881,12 @@
             "value" : "%1$@, %2$@ : dépassement de %3$@ en %4$@, encore %5$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %4$@ में %3$@ ज़्यादा, %5$@ बाकी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2753,6 +2963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépassement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़्यादा"
           }
         },
         "it" : {
@@ -2833,6 +3049,12 @@
             "value" : "Ce qu’il reste du budget principal."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मुख्य बजट में कितना बाकी है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2909,6 +3131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, montants masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, रकम छिपी है"
           }
         },
         "it" : {
@@ -2989,6 +3217,12 @@
             "value" : "%@, chargement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, लोड हो रहा है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3065,6 +3299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, लॉक है"
           }
         },
         "it" : {
@@ -3145,6 +3385,12 @@
             "value" : "%@, rien de prévu dans les 14 prochains jours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, अगले 14 दिनों में कुछ तय नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3221,6 +3467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, dépassement de %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %3$@ में %2$@ ज़्यादा, %4$@ बाकी"
           }
         },
         "it" : {
@@ -3301,6 +3553,12 @@
             "value" : "%1$@ : %2$@, %3$@, %4$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3377,6 +3635,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ ; prochain le %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; अगला %3$@"
           }
         },
         "it" : {
@@ -3457,6 +3721,12 @@
             "value" : "%1$@ ; %2$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3533,6 +3803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ ; la plus grosse catégorie est %2$@, %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; सबसे बड़ी कैटेगरी: %2$@, %3$@"
           }
         },
         "it" : {
@@ -3656,6 +3932,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खाता"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खाते"
                 }
               }
             }
@@ -3871,6 +4165,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld कैटेगरी"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld कैटेगरी"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -4033,6 +4345,12 @@
             "value" : "%lld j"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld दिन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4154,6 +4472,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन"
                 }
               }
             }
@@ -4369,6 +4705,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन बाकी"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन बाकी"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -4574,6 +4928,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours avant le début"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "शुरू होने में %lld दिन"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "शुरू होने में %lld दिन"
                 }
               }
             }
@@ -4789,6 +5161,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लिफ़ाफ़ा सीमा से ऊपर"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld लिफ़ाफ़े सीमा से ऊपर"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -4994,6 +5384,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld paiements"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld भुगतान"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld भुगतान"
                 }
               }
             }
@@ -5242,6 +5650,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg comptes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@ में से %1$lld"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg खाते"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg खातों"
                     }
                   }
                 }
@@ -5579,6 +6015,34 @@
             }
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@ में से %1$lld"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg लिफ़ाफ़े"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg लिफ़ाफ़ों"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5909,6 +6373,34 @@
             }
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@ में से %1$lld"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg आइटम"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg आइटम"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6199,6 +6691,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "इस हफ़्ते %lld प्लान किया भुगतान"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "इस हफ़्ते %lld प्लान किए भुगतान"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -6409,6 +6919,24 @@
             }
           }
         },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld रेट मौजूद नहीं"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld रेट मौजूद नहीं"
+                }
+              }
+            }
+          }
+        },
         "it" : {
           "variations" : {
             "plural" : {
@@ -6571,6 +7099,12 @@
             "value" : "%lld affichés"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld दिखाए गए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6692,6 +7226,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld abonnements"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld सब्सक्रिप्शन"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld सब्सक्रिप्शन"
                 }
               }
             }
@@ -6859,6 +7411,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6935,6 +7493,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाता"
           }
         },
         "it" : {
@@ -7015,6 +7579,12 @@
             "value" : "Comptes"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाते"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7091,6 +7661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une saisie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एंट्री जोड़ें"
           }
         },
         "it" : {
@@ -7171,6 +7747,12 @@
             "value" : "Au-dessus du rythme régulier de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समान रफ़्तार से %@ आगे"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7247,6 +7829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En avance sur le rythme"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रफ़्तार से आगे"
           }
         },
         "it" : {
@@ -7327,6 +7915,12 @@
             "value" : "En avance sur le rythme de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रफ़्तार से %@ आगे"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7403,6 +7997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम छिपी हुई है"
           }
         },
         "it" : {
@@ -7483,6 +8083,12 @@
             "value" : "Budget"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7559,6 +8165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट %@"
           }
         },
         "it" : {
@@ -7639,6 +8251,12 @@
             "value" : "Budget · %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट · %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7715,6 +8333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flux de trésorerie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैश फ़्लो"
           }
         },
         "it" : {
@@ -7795,6 +8419,12 @@
             "value" : "Jour %lld"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन %lld"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7871,6 +8501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %1$lld sur %2$lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन %1$lld / %2$lld"
           }
         },
         "it" : {
@@ -7951,6 +8587,12 @@
             "value" : "Jours avant votre prochain voyage."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी अगली यात्रा में बचे दिन।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8027,6 +8669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Différence"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतर"
           }
         },
         "it" : {
@@ -8107,6 +8755,12 @@
             "value" : "Estimation"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनुमान"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8183,6 +8837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépense"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खर्च"
           }
         },
         "it" : {
@@ -8263,6 +8923,12 @@
             "value" : "Revenu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आय"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8339,6 +9005,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomplet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा"
           }
         },
         "it" : {
@@ -8419,6 +9091,12 @@
             "value" : "Mois dernier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला महीना"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8495,6 +9173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीमा"
           }
         },
         "it" : {
@@ -8575,6 +9259,12 @@
             "value" : "Chargement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोड हो रहा है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8651,6 +9341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouillé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉक है"
           }
         },
         "it" : {
@@ -8731,6 +9427,12 @@
             "value" : "Patrimoine net"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नेट वर्थ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8807,6 +9509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patrimoine net du jour et sa variation ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज की नेट वर्थ और इस महीने उसका बदलाव।"
           }
         },
         "it" : {
@@ -8887,6 +9595,12 @@
             "value" : "14 prochains jours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 14 दिन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8963,6 +9677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivant : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला: %@"
           }
         },
         "it" : {
@@ -9043,6 +9763,12 @@
             "value" : "Aucun compte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई खाता नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9119,6 +9845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun budget"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई बजट नहीं"
           }
         },
         "it" : {
@@ -9199,6 +9931,12 @@
             "value" : "Aucune devise choisie"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "करेंसी नहीं चुनी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9275,6 +10013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de données"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई डेटा नहीं"
           }
         },
         "it" : {
@@ -9355,6 +10099,12 @@
             "value" : "Aucun taux"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई रेट नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9431,6 +10181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune opération pour l’instant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई रिकॉर्ड नहीं"
           }
         },
         "it" : {
@@ -9511,6 +10267,12 @@
             "value" : "Pas encore d’espace"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई स्पेस नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9587,6 +10349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun voyage prévu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई यात्रा तय नहीं"
           }
         },
         "it" : {
@@ -9667,6 +10435,12 @@
             "value" : "Non disponible"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपलब्ध नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9743,6 +10517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de prévu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ तय नहीं"
           }
         },
         "it" : {
@@ -9823,6 +10603,12 @@
             "value" : "Ouvrez Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9899,6 +10685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour actualiser"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपडेट के लिए Veyrandi खोलें"
           }
         },
         "it" : {
@@ -9979,6 +10771,12 @@
             "value" : "Ouvrir pour déverrouiller"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक के लिए खोलें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10055,6 +10853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir pour voir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "देखने के लिए खोलें"
           }
         },
         "it" : {
@@ -10135,6 +10939,12 @@
             "value" : "Ouvre une nouvelle saisie dans Veyrandi."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में नई एंट्री खोलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10211,6 +11021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य"
           }
         },
         "it" : {
@@ -10291,6 +11107,12 @@
             "value" : "Dépassement %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ज़्यादा"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10367,6 +11189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, reste %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %3$@ में %2$@ बाकी, %4$@ और"
           }
         },
         "it" : {
@@ -10447,6 +11275,12 @@
             "value" : "Période"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवधि"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10523,6 +11357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तय"
           }
         },
         "it" : {
@@ -10603,6 +11443,12 @@
             "value" : "Paiements prévus dans les 14 prochains jours."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 14 दिनों के प्लान किए भुगतान।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10679,6 +11525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu jusqu’au %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक प्लान किया"
           }
         },
         "it" : {
@@ -10759,6 +11611,12 @@
             "value" : "Taux du %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के रेट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10835,6 +11693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses « %1$@ » ce mois-ci de %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने “%1$@” में रिफ़ंड खर्च से %2$@ ज़्यादा रहे"
           }
         },
         "it" : {
@@ -10915,6 +11779,12 @@
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने %1$@ में रिफ़ंड खर्च से %2$@ ज़्यादा रहे।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10991,6 +11861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने रिफ़ंड खर्च से %@ ज़्यादा रहे"
           }
         },
         "it" : {
@@ -11071,6 +11947,12 @@
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने रिफ़ंड खर्च से %@ ज़्यादा रहे।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11147,6 +12029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : reste %3$@ en %4$@, encore %5$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %4$@ में %3$@ बाकी, %5$@ और"
           }
         },
         "it" : {
@@ -11227,6 +12115,12 @@
             "value" : "Espace"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेस"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11303,6 +12197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépensé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खर्च हुआ"
           }
         },
         "it" : {
@@ -11383,6 +12283,12 @@
             "value" : "Dépensé sur le prévu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान में से खर्च"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11459,6 +12365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La différence du mois, avec les revenus et les dépenses."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महीने का अंतर, आय और खर्च के साथ।"
           }
         },
         "it" : {
@@ -11539,6 +12451,12 @@
             "value" : "Le total de vos comptes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके खातों का कुल।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11615,6 +12533,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce mois-ci"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने"
           }
         },
         "it" : {
@@ -11695,6 +12619,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11771,6 +12701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voyage"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यात्रा"
           }
         },
         "it" : {
@@ -11851,6 +12787,12 @@
             "value" : "Voyage terminé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यात्रा खत्म"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11927,6 +12869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, Reste, %2$@, %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, बाकी, %2$@, %3$@"
           }
         },
         "it" : {
@@ -12007,6 +12955,12 @@
             "value" : "À venir"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आने वाले भुगतान"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12085,6 +13039,12 @@
             "value" : "Mis à jour à %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपडेट: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12158,6 +13118,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -12240,6 +13206,12 @@
             "value" : "Budget du week-end"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वीकेंड बजट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12316,6 +13288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Totaux des dépenses par semaine"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साप्ताहिक कुल खर्च"
           }
         },
         "it" : {
@@ -12396,6 +13374,12 @@
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने “%2$@” पर आपने %1$@ खर्च किए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12472,6 +13456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %2$@ पर %1$@ खर्च किए।"
           }
         },
         "it" : {
@@ -12552,6 +13542,12 @@
             "value" : "Vous avez dépensé %@ ce mois-ci"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %@ खर्च किए"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12628,6 +13624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %@ ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %@ खर्च किए।"
           }
         },
         "it" : {
@@ -12708,6 +13710,12 @@
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने “%@” पर आपने कुछ खर्च नहीं किया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12784,6 +13792,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %@ पर कुछ खर्च नहीं किया।"
           }
         },
         "it" : {
@@ -12864,6 +13878,12 @@
             "value" : "environ %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12942,6 +13962,12 @@
             "value" : "au-dessus du rythme régulier de %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समान रफ़्तार से %@ आगे"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13018,6 +14044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "montants masqués"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम छिपी है"
           }
         },
         "it" : {
@@ -13141,6 +14173,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "sur %lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खाते में"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld खातों में"
                 }
               }
             }
@@ -13308,6 +14358,12 @@
             "value" : "revenus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आय"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13384,6 +14440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "total incomplet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधूरा कुल"
           }
         },
         "it" : {
@@ -13464,6 +14526,12 @@
             "value" : "verrouillé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉक है"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13540,6 +14608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "moins %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "माइनस %@"
           }
         },
         "it" : {
@@ -13620,6 +14694,12 @@
             "value" : "aucun taux"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रेट नहीं"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13696,6 +14776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "indisponible"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपलब्ध नहीं"
           }
         },
         "it" : {
@@ -13776,6 +14862,12 @@
             "value" : "sur %@ prévus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लान के %@ में से"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13852,6 +14944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "plus %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्लस %@"
           }
         },
         "it" : {
@@ -13932,6 +15030,12 @@
             "value" : "les 14 prochains jours"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 14 दिन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14008,6 +15112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aujourd’hui"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज"
           }
         },
         "it" : {
@@ -14131,6 +15241,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "totaux hebdomadaires des dépenses, revenus sur %lld semaines"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "दर्ज खर्च का साप्ताहिक कुल, %lld हफ़्ते में आय"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "दर्ज खर्च का साप्ताहिक कुल, %lld हफ़्तों में आय"
                 }
               }
             }
@@ -14298,6 +15426,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@ depuis %4$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ का भुगतान %3$@ को होना है, खाता: %4$@।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14374,6 +15508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@: %1$@, देय तारीख %3$@।"
           }
         },
         "it" : {
@@ -14454,6 +15594,12 @@
             "value" : "%1$@ : à payer le %2$@ depuis %3$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: भुगतान की तारीख %2$@, खाता: %3$@।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14530,6 +15676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: देय तारीख %2$@।"
           }
         },
         "it" : {
@@ -14610,6 +15762,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 14 दिनों में %@ नाम का कोई भुगतान देय नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14686,6 +15844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: भुगतान की तारीख %2$@"
           }
         },
         "it" : {
@@ -14766,6 +15930,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: भुगतान की तारीख %3$@, रकम %2$@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14842,6 +16012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जीवन का समय"
           }
         },
         "it" : {
@@ -14922,6 +16098,12 @@
             "value" : "Le décompte des jours et le temps de travail de ce mois."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिनों की गिनती और इस महीने का काम का समय।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14998,6 +16180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : ≈%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बचे दिन: ≈%@"
           }
         },
         "it" : {
@@ -15078,6 +16266,12 @@
             "value" : "Dépensé ce mois-ci : %@ de votre vie, %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने खर्च: आपके जीवन के %@, %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15154,6 +16348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, au %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ तक"
           }
         },
         "it" : {
@@ -15234,6 +16434,12 @@
             "value" : "Ce mois-ci : %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15310,6 +16516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "jours restants"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन बाकी"
           }
         },
         "it" : {
@@ -15390,6 +16602,12 @@
             "value" : "Au %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक की स्थिति"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15466,6 +16684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, désactivé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, बंद है"
           }
         },
         "it" : {
@@ -15546,6 +16770,12 @@
             "value" : "Activez dans Veyrandi"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में चालू करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15622,6 +16852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद है"
           }
         },
         "it" : {
@@ -15702,6 +16938,12 @@
             "value" : "Activez dans Veyrandi : Faits personnels, Estimation du temps de vie."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में चालू करें: निजी तथ्य, जीवन-समय का अनुमान।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15778,6 +17020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ मिनट"
           }
         },
         "it" : {
@@ -15858,6 +17106,12 @@
             "value" : "%@ h"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ घं."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15936,6 +17190,12 @@
             "value" : "%@ j"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ दिन"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16012,6 +17272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : environ %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बचे दिन: लगभग %@"
           }
         },
         "it" : {

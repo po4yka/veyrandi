@@ -27,6 +27,12 @@
             "value" : "Impossible de lire tous les éléments partagés. Rien n’a été enregistré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए सभी आइटम नहीं पढ़े जा सके। कुछ भी सेव नहीं हुआ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer le message."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश सेव नहीं हो सका।"
           }
         },
         "it" : {
@@ -179,6 +191,12 @@
             "value" : "Réessayer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर कोशिश करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
           }
         },
         "it" : {
@@ -332,6 +356,12 @@
             "value" : "Terminé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो गया"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’a été enregistré. Partagez un texte contenant un montant."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी सेव नहीं हुआ। रकम वाला टेक्स्ट शेयर करें।"
           }
         },
         "it" : {
@@ -486,6 +522,12 @@
             "value" : "La fin du texte partagé était trop longue pour être lue."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए टेक्स्ट का आखिरी हिस्सा इतना लंबा था कि पढ़ा नहीं जा सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -561,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में सेव हुआ।"
           }
         },
         "it" : {

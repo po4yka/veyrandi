@@ -29,6 +29,7 @@ public enum NativeImportValues {
         let groups = marks.first.map { whole.components(separatedBy: $0) } ?? [whole]
         guard (1...2).contains(parts.count), marks.count <= 1,
             groups.count == 1 || ((1...3).contains(groups[0].count) && groups.dropFirst().allSatisfy { $0.count == 3 })
+                || marks == [","] && NativeCaptureParser.isIndianGrouping(groups.map { $0[...] })
         else { throw DomainValidationError.invalidValue("import amount") }
         let integer = groups.joined()
         guard !integer.isEmpty || parts.count == 2,
@@ -48,6 +49,7 @@ public enum NativeImportValues {
             .replacing("\u{FF09}", with: ")")
             .replacing("\u{FFE5}", with: "")
             .replacing("¥", with: "")
+            .replacing(#/₹|(?<![A-Za-z])(?:Rs\.?|INR)(?![A-Za-z])/#.ignoresCase(), with: "")
             .replacing("▲", with: "-")
             .replacing("△", with: "-")
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
@@ -55,6 +57,7 @@ public enum NativeImportValues {
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
+        if text.contains("₹") { return currency.code == "INR" }
         if text.contains("円") { return currency.code == "JPY" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)

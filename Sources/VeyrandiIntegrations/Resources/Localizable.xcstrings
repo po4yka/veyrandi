@@ -29,6 +29,12 @@
             "value" : "Enveloppe %@"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिफ़ाफ़ा: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -107,6 +113,12 @@
             "value" : "%1$@ depuis le compte %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ से %1$@।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ घं."
           }
         },
         "it" : {
@@ -306,6 +324,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ : échéance dans %2$lld jours"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld दिन में देय: %1$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$lld दिन में देय: %1$@"
                 }
               }
             }
@@ -473,6 +509,12 @@
             "value" : "%@ : échéance demain"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल देय: %@"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ मि."
           }
         },
         "it" : {
@@ -629,6 +677,12 @@
             "value" : "%@ j trav."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का.दि."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -704,6 +758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@।"
           }
         },
         "it" : {
@@ -783,6 +843,12 @@
             "value" : "Un achat attend la question « Cela en valait-il la peine ? »."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक खरीदारी “क्या यह फ़ायदे का रहा?” के लिए तैयार है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -858,6 +924,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat attend votre décision."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक खरीदारी फ़ैसले के लिए तैयार है।"
           }
         },
         "it" : {
@@ -937,6 +1009,12 @@
             "value" : "Un délai de retour se termine dans 2 jours."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक रिटर्न की अवधि 2 दिन में खत्म होती है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1012,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une garantie se termine aujourd’hui."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक वारंटी आज खत्म होती है।"
           }
         },
         "it" : {
@@ -1091,6 +1175,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम छिपी हुई है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1166,6 +1256,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une enveloppe a dépassé son plafond."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक लिफ़ाफ़ा सीमा से ज़्यादा हो गया है।"
           }
         },
         "it" : {
@@ -1246,6 +1342,12 @@
             "value" : "Budget"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1322,6 +1424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie quotidienne"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़ का रिमाइंडर"
           }
         },
         "it" : {
@@ -1402,6 +1510,12 @@
             "value" : "Jours restants : ≈%@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाकी दिन: ≈%@।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1480,6 +1594,12 @@
             "value" : "Jours restants : ≈%1$@. Dépenses pour %2$@ : %3$@ de votre vie, au %4$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाकी दिन: ≈%1$@। खर्च (%2$@): आपके जीवन के %3$@, %4$@ तक।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1555,6 +1675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours avant la fin d’une garantie : %lld."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वारंटी खत्म होने में बाकी दिन: %lld।"
           }
         },
         "it" : {
@@ -1678,6 +1804,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Échéance dans %lld jours."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन में देय।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दिन में देय।"
                 }
               }
             }
@@ -1845,6 +1989,12 @@
             "value" : "Échéance demain."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कल देय।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis le compte %@. Les montants sont masqués."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाता: %@। रकम छिपी हुई है।"
           }
         },
         "it" : {
@@ -2001,6 +2157,12 @@
             "value" : "Le mois dernier est prêt."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछले महीने की समीक्षा तैयार है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2077,6 +2239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जीवन का समय"
           }
         },
         "it" : {
@@ -2157,6 +2325,12 @@
             "value" : "Bilan mensuel"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महीने की समीक्षा"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2232,6 +2406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour vérifier les opérations du jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज के रिकॉर्ड जाँचने के लिए Veyrandi खोलें।"
           }
         },
         "it" : {
@@ -2312,6 +2492,12 @@
             "value" : "Dépassement de %@ sur cette période."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस अवधि में %@ ज़्यादा।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2388,6 +2574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement prévu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तय भुगतान"
           }
         },
         "it" : {
@@ -2468,6 +2660,12 @@
             "value" : "Bilan d’achat"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी की समीक्षा"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2544,6 +2742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Délai de retour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लौटाने की अवधि"
           }
         },
         "it" : {
@@ -2624,6 +2828,12 @@
             "value" : "Fin de l’attente"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंतज़ार खत्म"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2700,6 +2910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garantie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वारंटी"
           }
         },
         "it" : {

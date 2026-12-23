@@ -28,6 +28,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना कैटेगरी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी की सूची खोलें"
           }
         },
         "it" : {
@@ -182,6 +194,12 @@
             "value" : "Ouvre votre liste de courses ouverte la plus récente."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी सबसे नई खुली खरीदारी सूची खोलता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -258,6 +276,12 @@
             "value" : "Le message était trop long. Aucun montant n’a été trouvé dans la partie lue. Rien n’a été enregistré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश बहुत लंबा था। पढ़े गए हिस्से में कोई रकम नहीं मिली। कुछ भी सेव नहीं हुआ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -332,6 +356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seul le début du message a été enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में संदेश का सिर्फ़ शुरुआती हिस्सा सेव हुआ। पुष्टि नहीं हुई।"
           }
         },
         "it" : {
@@ -411,6 +441,12 @@
             "value" : "%1$@ par jour · Il manque %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ प्रति दिन · %2$@ कम।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -486,6 +522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · %5$@ par jour · Non confirmé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ पर · %4$@ में %3$@ बाकी · %5$@ प्रति दिन · पुष्टि बाकी"
           }
         },
         "it" : {
@@ -565,6 +607,12 @@
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · Non confirmé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ पर · %4$@ में %3$@ बाकी · पुष्टि बाकी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -640,6 +688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ par jour."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ प्रति दिन।"
           }
         },
         "it" : {
@@ -719,6 +773,12 @@
             "value" : "%1$@ : reste %2$@ · reste %3$@ après."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ बाकी · बाद में %3$@ बाकी।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -794,6 +854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : reste %2$@ · dépassement de %3$@ après."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ बाकी · बाद में %3$@ ज़्यादा।"
           }
         },
         "it" : {
@@ -873,6 +939,12 @@
             "value" : "Montant non disponible. Rien n’a été enregistré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम उपलब्ध नहीं है। कुछ भी सेव नहीं हुआ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -948,6 +1020,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट उपलब्ध नहीं है।"
           }
         },
         "it" : {
@@ -1027,6 +1105,12 @@
             "value" : "Budget non disponible : choisissez une catégorie."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट उपलब्ध नहीं: कैटेगरी चुनें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1102,6 +1186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible : aucun taux de %1$@ vers %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट उपलब्ध नहीं: %1$@ से %2$@ का एक्सचेंज रेट नहीं है।"
           }
         },
         "it" : {
@@ -1181,6 +1271,12 @@
             "value" : "Budget non disponible : aucun budget ne couvre cette catégorie."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट उपलब्ध नहीं: कोई बजट इस कैटेगरी को शामिल नहीं करता।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1256,6 +1352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheter maintenant ou Passer dans Veyrandi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में अभी खरीदें या छोड़ें।"
           }
         },
         "it" : {
@@ -1335,6 +1437,12 @@
             "value" : "Acheter maintenant, Attendre ou Passer dans Veyrandi."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में अभी खरीदें, रुकें या छोड़ें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1410,6 +1518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier un achat"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खरीदारी जाँचें"
           }
         },
         "it" : {
@@ -1489,6 +1603,12 @@
             "value" : "Saisissez le montant en %@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम %@ में डालें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1564,6 +1684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une vérification d’achat avec l’article et le prix. Rien n’est enregistré avant votre décision."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आइटम और कीमत के साथ खरीदारी की जाँच खोलता है। आपके फ़ैसला करने तक कुछ सेव नहीं होता।"
           }
         },
         "it" : {
@@ -1643,6 +1769,12 @@
             "value" : "Article"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आइटम"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1718,6 +1850,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prix"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीमत"
           }
         },
         "it" : {
@@ -1797,6 +1935,12 @@
             "value" : "%1$@ : dépassement de %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ ज़्यादा।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1872,6 +2016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %1$@ dans %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ में %1$@ बाकी।"
           }
         },
         "it" : {
@@ -1951,6 +2101,12 @@
             "value" : "Compte"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाता"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2026,6 +2182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comptes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाते"
           }
         },
         "it" : {
@@ -2105,6 +2267,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम छिपी हुई है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2180,6 +2348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Livre de comptes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बुक"
           }
         },
         "it" : {
@@ -2259,6 +2433,12 @@
             "value" : "Reste du budget"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट में बाकी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2334,6 +2514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budgets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बजट"
           }
         },
         "it" : {
@@ -2413,6 +2599,12 @@
             "value" : "Catégories"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटेगरी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2488,6 +2680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catégorie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटेगरी"
           }
         },
         "it" : {
@@ -2567,6 +2765,12 @@
             "value" : "Dépenses par catégorie"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैटेगरी का खर्च"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2642,6 +2846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un compte disponible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई उपलब्ध खाता चुनें।"
           }
         },
         "it" : {
@@ -2721,6 +2931,12 @@
             "value" : "Choisissez une catégorie disponible."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई उपलब्ध कैटेगरी चुनें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2796,6 +3012,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तारीख"
           }
         },
         "it" : {
@@ -2875,6 +3097,12 @@
             "value" : "À payer"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "देय"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2950,6 +3178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un montant valide."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सही रकम डालें।"
           }
         },
         "it" : {
@@ -3029,6 +3263,12 @@
             "value" : "Élément financier"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइनेंस आइटम"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3104,6 +3344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type d’élément financier"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइनेंस आइटम का प्रकार"
           }
         },
         "it" : {
@@ -3183,6 +3429,12 @@
             "value" : "Trouver des éléments financiers"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइनेंस आइटम खोजें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3258,6 +3510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouve des opérations, comptes, catégories, budgets, objectifs, services ou échéances. Ne modifie rien."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड, खाते, कैटेगरी, बजट, लक्ष्य, सेवाएँ या देय आइटम खोजता है। कुछ नहीं बदलता।"
           }
         },
         "it" : {
@@ -3337,6 +3595,12 @@
             "value" : "%lld trouvé(s)."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld मिले।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3412,6 +3676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld trouvé(s). Total : %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld मिले। कुल: %@।"
           }
         },
         "it" : {
@@ -3491,6 +3761,12 @@
             "value" : "De"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहाँ से"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3566,6 +3842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectifs"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लक्ष्य"
           }
         },
         "it" : {
@@ -3645,6 +3927,12 @@
             "value" : "Type d’élément"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आइटम का प्रकार"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3720,6 +4008,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीमा"
           }
         },
         "it" : {
@@ -3799,6 +4093,12 @@
             "value" : "Nom"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3874,6 +4174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नोट"
           }
         },
         "it" : {
@@ -3953,6 +4259,12 @@
             "value" : "Aucun résultat."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ नहीं मिला।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4028,6 +4340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun résultat dans les opérations les plus récentes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे नए रिकॉर्ड में कुछ नहीं मिला।"
           }
         },
         "it" : {
@@ -4107,6 +4425,12 @@
             "value" : "Ouvrez ce livre de comptes dans Veyrandi, puis réessayez. Le verrouillage de l’app bloque cette action."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में यह बुक खोलें, फिर दोबारा कोशिश करें। ऐप लॉक इस ऐक्शन को रोकता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4182,6 +4506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour voir ceci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे देखने के लिए Veyrandi खोलें।"
           }
         },
         "it" : {
@@ -4261,6 +4591,12 @@
             "value" : "Ouvrez Veyrandi pour le déverrouiller."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करने के लिए Veyrandi खोलें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4336,6 +4672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un virement dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में ट्रांसफ़र खोलता है। इसे वहीं सेव करें।"
           }
         },
         "it" : {
@@ -4415,6 +4757,12 @@
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Vous l’enregistrez là."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में खर्च खोलता है। इसे वहीं सेव करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4490,6 +4838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un revenu dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में आय खोलता है। इसे वहीं सेव करें।"
           }
         },
         "it" : {
@@ -4569,6 +4923,12 @@
             "value" : "Opération"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4644,6 +5004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खर्च रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -4723,6 +5089,12 @@
             "value" : "Noter un revenu"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आय रिकॉर्ड करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4798,6 +5170,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un virement"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ट्रांसफ़र रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -4877,6 +5255,12 @@
             "value" : "Opérations"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4952,6 +5336,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने %1$@ में रिफ़ंड खर्च से %2$@ ज़्यादा रहे।"
           }
         },
         "it" : {
@@ -5031,6 +5421,12 @@
             "value" : "Vérifiez dans Veyrandi. Pas encore enregistré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi में इसे जाँचें। अभी सेव नहीं हुआ।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5106,6 +5502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेवाएँ"
           }
         },
         "it" : {
@@ -5185,6 +5587,12 @@
             "value" : "Les %lld premiers sont affichés. Il y en a d’autres."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले %lld दिखाए जा रहे हैं। और भी हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5260,6 +5668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre d’abonnements"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब्सक्रिप्शन की संख्या"
           }
         },
         "it" : {
@@ -5339,6 +5753,12 @@
             "value" : "Indique combien d’abonnements actifs vous avez."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बताता है कि आपके कितने सक्रिय सब्सक्रिप्शन हैं।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5414,6 +5834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique combien vous avez dépensé dans une catégorie ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बताता है कि इस महीने किसी कैटेगरी में आपने कितना खर्च किया।"
           }
         },
         "it" : {
@@ -5493,6 +5919,12 @@
             "value" : "Indique le montant restant dans votre budget principal."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके मुख्य बजट में बाकी रकम बताता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5568,6 +6000,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट"
           }
         },
         "it" : {
@@ -5647,6 +6085,12 @@
             "value" : "Le total est incomplet. Ouvrez Veyrandi pour le voir."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल रकम अधूरी है। देखने के लिए Veyrandi खोलें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5722,6 +6166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de préparer cette opération. Rien n’a été enregistré."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह रिकॉर्ड तैयार नहीं हो सका। कुछ भी सेव नहीं हुआ।"
           }
         },
         "it" : {
@@ -5801,6 +6251,12 @@
             "value" : "Vers"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कहाँ"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5876,6 +6332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À partir du"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस तारीख से"
           }
         },
         "it" : {
@@ -5955,6 +6417,12 @@
             "value" : "Utilisez la devise du compte."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाते की करेंसी इस्तेमाल करें।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6032,6 +6500,12 @@
             "value" : "Quel est le prix ?"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीमत क्या है?"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6107,6 +6581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelle catégorie ?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कौन-सी कैटेगरी?"
           }
         },
         "it" : {
@@ -6229,6 +6709,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Vous avez %lld abonnements actifs."
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आपका %lld सक्रिय सब्सक्रिप्शन है।"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "आपके %lld सक्रिय सब्सक्रिप्शन हैं।"
                 }
               }
             }
@@ -6395,6 +6893,12 @@
             "value" : "Vous n’avez pas encore de budget."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी आपका कोई बजट नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6470,6 +6974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %2$@ पर %1$@ खर्च किए।"
           }
         },
         "it" : {
@@ -6549,6 +7059,12 @@
             "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस महीने आपने %@ पर कुछ खर्च नहीं किया।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6624,6 +7140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un paiement Wallet"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallet भुगतान रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -6703,6 +7225,12 @@
             "value" : "Enregistre un paiement Wallet pour vérification dans Veyrandi. Il n’est pas confirmé tant que vous ne l’avez pas vérifié."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में Wallet भुगतान सेव करता है। आपके जाँचने तक इसकी पुष्टि नहीं होती।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6778,6 +7306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Montant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकम"
           }
         },
         "it" : {
@@ -6857,6 +7391,12 @@
             "value" : "Commerçant"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मर्चेंट"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6932,6 +7472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कार्ड"
           }
         },
         "it" : {
@@ -7011,6 +7557,12 @@
             "value" : "Impossible d’enregistrer le paiement."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भुगतान सेव नहीं हो सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7086,6 +7638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement enregistré pour vérification. Non confirmé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भुगतान जाँच के लिए सेव हुआ। पुष्टि नहीं हुई।"
           }
         },
         "it" : {
@@ -7165,6 +7723,12 @@
             "value" : "%1$@ chez %2$@ · Non confirmé"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ पर · पुष्टि बाकी"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7240,6 +7804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement à venir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आने वाला भुगतान"
           }
         },
         "it" : {
@@ -7319,6 +7889,12 @@
             "value" : "Date d’échéance du paiement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भुगतान की देय तारीख"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7394,6 +7970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique quand un paiement à venir arrive à échéance."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बताता है कि आने वाला भुगतान कब देय है।"
           }
         },
         "it" : {
@@ -7473,6 +8055,12 @@
             "value" : "Paiement"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भुगतान"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7548,6 +8136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand arrive l’échéance de ${payment}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${payment} कब देय है"
           }
         },
         "it" : {
@@ -7627,6 +8221,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 14 दिनों में %@ नाम का कोई भुगतान देय नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7702,6 +8302,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@: %1$@, देय तारीख %3$@।"
           }
         },
         "it" : {
@@ -7781,6 +8387,12 @@
             "value" : "%1$@ : à payer le %2$@."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: देय तारीख %2$@।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7856,6 +8468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter ${amount} depuis ${account} dans ${book}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} में ${account} से ${amount} रिकॉर्ड करें"
           }
         },
         "it" : {
@@ -7935,6 +8553,12 @@
             "value" : "Noter ${amount} vers ${account} dans ${book}"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} में ${account} में ${amount} रिकॉर्ड करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8010,6 +8634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virer ${amount} de ${source} vers ${destination} dans ${book}"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${book} में ${source} से ${destination} में ${amount} भेजें"
           }
         },
         "it" : {
@@ -8089,6 +8719,12 @@
             "value" : "Jusqu’au"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस तारीख तक"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8164,6 +8800,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi, puis réessayez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi खोलें, फिर दोबारा कोशिश करें।"
           }
         },
         "it" : {
@@ -8243,6 +8885,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période sous forme de fichier CSV."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुली बुक के किसी अवधि के रिकॉर्ड CSV फ़ाइल के रूप में देता है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8318,6 +8966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une dépense avec un jeton"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टोकन से खर्च जोड़ें"
           }
         },
         "it" : {
@@ -8397,6 +9051,12 @@
             "value" : "Ce jeton concerne un autre livre de comptes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह टोकन किसी दूसरी बुक का है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8472,6 +9132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce jeton a été révoqué."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह टोकन रद्द कर दिया गया है।"
           }
         },
         "it" : {
@@ -8551,6 +9217,12 @@
             "value" : "L’exportation n’est pas disponible pour ce livre de comptes."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बुक के लिए एक्सपोर्ट उपलब्ध नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8626,6 +9298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter les opérations"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिकॉर्ड एक्सपोर्ट करें"
           }
         },
         "it" : {
@@ -8705,6 +9383,12 @@
             "value" : "Ce jeton ne permet pas d’ajouter des opérations."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टोकन से रिकॉर्ड नहीं जोड़े जा सकते।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8780,6 +9464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lit un paiement dans le texte d’un message bancaire. Vous le vérifiez et l’enregistrez dans Veyrandi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैंक संदेश के टेक्स्ट से भुगतान पढ़ता है। इसे Veyrandi में जाँचकर सेव करें।"
           }
         },
         "it" : {
@@ -8859,6 +9549,12 @@
             "value" : "Impossible d’enregistrer le message."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश सेव नहीं हो सका।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8934,6 +9630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Nécessite un jeton avec droit d’ajout."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में खर्च खोलता है। इसके लिए जोड़ने की अनुमति वाला टोकन चाहिए।"
           }
         },
         "it" : {
@@ -9013,6 +9715,12 @@
             "value" : "Ce jeton n’est pas valide."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह टोकन मान्य नहीं है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9088,6 +9796,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश"
           }
         },
         "it" : {
@@ -9167,6 +9881,12 @@
             "value" : "Saisir un message bancaire"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैंक संदेश दर्ज करें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9244,6 +9964,12 @@
             "value" : "Lire les opérations avec un jeton"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टोकन से रिकॉर्ड पढ़ें"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9319,6 +10045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टोकन"
           }
         },
         "it" : {
@@ -9441,6 +10173,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld opérations"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld रिकॉर्ड"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld रिकॉर्ड"
                 }
               }
             }
@@ -9607,6 +10357,12 @@
             "value" : "Ce jeton a expiré."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस टोकन की अवधि खत्म हो गई है।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9682,6 +10438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जाँच के लिए Veyrandi में सेव हुआ। पुष्टि नहीं हुई।"
           }
         },
         "it" : {
@@ -9761,6 +10523,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période au format JSON. Nécessite un jeton avec droit de lecture."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुली बुक के किसी अवधि के रिकॉर्ड JSON के रूप में देता है। इसके लिए पढ़ने की अनुमति वाला टोकन चाहिए।"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9836,6 +10604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre vérification est prête dans Veyrandi."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी जाँच Veyrandi में तैयार है।"
           }
         },
         "it" : {

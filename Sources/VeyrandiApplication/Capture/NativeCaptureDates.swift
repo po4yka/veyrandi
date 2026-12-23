@@ -36,6 +36,7 @@ extension NativeCaptureParser {
         addEastAsianDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
+        addHindiDates(add, text: text)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
@@ -151,7 +152,7 @@ extension NativeCaptureParser {
         }
     }
 
-    private static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
+    static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
         } catch {

@@ -4,7 +4,8 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let repeatWords: [(spaced: String, unspaced: String, rule: NativeCaptureRepeat)] = [
         (
-            "regularly|from time to time|every few weeks|регулярно|время от времени|regelmäßig|ab und zu|"
+            hindiUnclearRepeat + "|regularly|from time to time|every few weeks|регулярно|время от времени|"
+                + "regelmäßig|ab und zu|"
                 + "régulièrement|de temps en temps|regolarmente|di tanto in tanto|ogni tanto|regularmente|"
                 + "de vez em quando|de vez en cuando|cada pocas semanas|düzenl[iİı] olarak|ara s[iİı]ra|zaman zaman|"
                 + #"정기적으로|가끔|때때로|(?:\d+|두|세|네) ?(?:주|달|개월|년|일)마다|\d{1,2}월마다"#,
@@ -12,7 +13,8 @@ extension NativeCaptureParser {
         ),
         (
             [
-                #"each month|every month|monthly|a month(?!\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц|"#,
+                hindiMonthly,
+                #"|each month|every month|monthly|a month(?!\s+ago)|per month|ежемесячно|каждый месяц|раз в месяц|"#,
                 "в месяц|monatlich|jeden monat|pro monat|im monat|chaque mois|tous les mois|",
                 "mensuel(?:le)?(?:ment)?|par mois|ogni mese|mensilmente|mensile|",
                 #"al mese(?!\s+scorso)|una volta al mese|todo mês|todos os meses|cada mês|mensalmente|mensal|"#,
@@ -22,14 +24,14 @@ extension NativeCaptureParser {
             "每个月|每個?月|毎月|月々", .monthly
         ),
         (
-            "every week|each week|weekly|каждую неделю|еженедельно|wöchentlich|jede woche|pro woche|"
+            hindiWeekly + "|every week|each week|weekly|каждую неделю|еженедельно|wöchentlich|jede woche|pro woche|"
                 + "chaque semaine|toutes les semaines|hebdomadaire(?:ment)?|par semaine|ogni settimana|"
                 + "settimanalmente|settimanale|toda semana|todas as semanas|cada semana|semanalmente|semanal|"
                 + "por semana|todas las semanas|her hafta|haftal[iİı]k|매주|주마다",
             "每个星期|每星期|每个周|每周|每個?(?:週|周|星期|禮拜)|毎週", .weekly
         ),
         (
-            "every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
+            hindiYearly + "|every year|each year|yearly|annually|ежегодно|каждый год|jährlich|jedes jahr|pro jahr|"
                 + "chaque année|tous les ans|annuel(?:le)?(?:ment)?|par an|ogni anno|annualmente|annuale|"
                 + "all['’]anno|todo ano|todos os anos|cada ano|anualmente|anual|por ano|cada año|"
                 + "todos los años|al año|her y[iİı]l|y[iİı]ll[iİı]k|매년|해마다",
@@ -62,7 +64,7 @@ extension NativeCaptureParser {
         let shortJoiners = ["it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve"]
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let joiners =
-            "and|then|plus|и|потом|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|además|그리고"
+            "और|फिर|and|then|plus|и|потом|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|además|그리고"
             + (language.flatMap { shortJoiners[$0] } ?? "")
         let pattern =
             [
@@ -71,7 +73,7 @@ extension NativeCaptureParser {
                 #"|(?<=\s)(?:"#,
                 joiners,
                 #")(?=\s)"#,
-                #"|[、；。，]|,(?=\p{Han})|然后|还有|然後|還有|另外"#,
+                #"|[、；。，।]|,(?=\p{Han})|然后|还有|然後|還有|另外"#,
             ].joined()
         let regex = regex(pattern, caseInsensitive: true)
         var result: [Range<String.Index>] = []
@@ -93,7 +95,8 @@ extension NativeCaptureParser {
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
                 "importe|monto|suma|toplam|tutar|ödenecek|",
                 #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액)(?!\p{L})"#,
-                #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額"#,
+                #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額|"#,
+                hindiTotalWords,
             ].joined(),
             in: line)
     }
@@ -106,7 +109,8 @@ extension NativeCaptureParser {
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
                 #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액)(?!\p{L})"#,
-                "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求",
+                "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求|",
+                hindiInvoiceWords,
             ].joined(),
             in: text)
     }
@@ -117,6 +121,7 @@ extension NativeCaptureParser {
             + "disponible|disponibile|disponível|bak[iİı]ye|kullan[iİı]lab[iİı]l[iİı]r|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
+            + #"|(?<!\p{L})avl\.? ?bal(?!\p{L})|"# + hindiBalanceWords
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(
                 in: text, range: NSRange(text.startIndex..., in: text))
@@ -142,11 +147,15 @@ extension NativeCaptureParser {
                 #"(?:월급|급여|수입|입금|환불|보너스|상여금)(?:이|은|는|을|를|도)?"#,
                 #"(?:됨|됐\p{L}*|되었\p{L}*|받\p{L}*|들어\p{L}*)?|용돈(?:을)? ?받\p{L}*)(?!\p{L})"#,
                 "|工资(?!卡)|薪水|收入|奖金|退款|收到|收款(?!人|方)|报销|进账|薪資|獎金|退費|入帳|",
-                "給料(?!日)|給与(?!日)|収入(?!印紙)|ボーナス(?!払い)|賞与(?!払い)|返金|受け取",
+                "給料(?!日)|給与(?!日)|収入(?!印紙)|ボーナス(?!払い)|賞与(?!払い)|返金|受け取|",
+                hindiIncomeWords,
             ].joined(),
             in: text)
     }
 
+}
+
+extension NativeCaptureParser {
     static func categoryHint(_ text: String, names: [String]) -> String? {
         let lowered = text.caseKey
         return names.first { name in
@@ -195,7 +204,8 @@ extension NativeCaptureParser {
                 #"|(?<=\p{sc=Hangul}{2})(?:에서|에|를|(?<!마|가|노)을)(?!\p{L})"#,
                 "|花费了?|花了|花費|支付了?|付了|买了|買了|用了|大約",
                 "|(?:で|に|を)?(?:使った|使いました|払った|払いました|支払った|支払いました|買った|買いました)",
-                #"|約(?=\s)|(?<=[\p{Han}\p{Katakana}\u30FC])(?:で|に|を)(?=\s|$)|^\s*の"#,
+                #"|約(?=\s)|(?<=[\p{Han}\p{Katakana}\u30FC])(?:で|に|を)(?=\s|$)|^\s*の|"#,
+                hindiDailySpending,
             ].joined()
         return regex(filler, caseInsensitive: true).stringByReplacingMatches(
             in: value, range: NSRange(value.startIndex..., in: value), withTemplate: " ")

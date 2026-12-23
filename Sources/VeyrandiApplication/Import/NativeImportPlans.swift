@@ -151,6 +151,8 @@ enum NativeImportAccountTypes {
     static func type(_ word: String) -> AccountType? {
         let key = NativeImportValues.key(word).trimmingCharacters(in: .whitespaces)
         if let exact = AccountType(rawValue: key) { return exact }
-        return words.first { $0.value.contains { NativeImportValues.key($0) == key } }?.key
+        return words.first { type, names in
+            (names + hindiWords[type, default: []]).contains { NativeImportValues.key($0) == key }
+        }?.key
     }
 }

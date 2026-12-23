@@ -5,6 +5,7 @@ enum NativeEastAsianText {
         var result = String.UnicodeScalarView()
         for scalar in text.unicodeScalars {
             switch scalar.value {
+            case 0x0966...0x096F: result.append(Unicode.Scalar(scalar.value - 0x0936) ?? scalar)
             case 0xFFE5: result.append("\u{00A5}")
             case 0xFF04, 0xFF05, 0xFF0B, 0xFF0D...0xFF19, 0xFF21...0xFF3A, 0xFF41...0xFF5A:
                 result.append(Unicode.Scalar(scalar.value - 0xFEE0) ?? scalar)
