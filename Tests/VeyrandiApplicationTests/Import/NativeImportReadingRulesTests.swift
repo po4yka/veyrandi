@@ -39,11 +39,11 @@ struct NativeImportReadingRulesTests {
         let western = try #require("Zürich, café, señor, naïve\n".data(using: .windowsCP1252))
         #expect(
             NativeTextEncoding.choices(for: western)
-                == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253])
+                == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253, .windows1256])
         let cyrillic = try #require("Кофе и чай, 5 руб\n".data(using: .windowsCP1251))
         #expect(
             NativeTextEncoding.choices(for: cyrillic)
-                == [.windows1251, .windows1253, .windows1252, .windows1250, .windows1257])
+                == [.windows1251, .windows1253, .windows1252, .windows1250, .windows1257, .windows1256])
         #expect(NativeTextEncoding.choices(for: Data("Date,Кофе\n".utf8)) == [.utf8])
         #expect(NativeTextEncoding.choices(for: Data("Date,Amount\n".utf8)) == [.utf8], "ASCII is UTF-8")
         let wide = try #require("Date,Кофе\n".data(using: .utf16))
@@ -56,7 +56,8 @@ struct NativeImportReadingRulesTests {
         let data = try #require("Date,Amount,Payee\n2026-10-01,-12.50,Müller\n".data(using: .windowsCP1252))
         let detected = try NativeImportFile.open(data, fileName: "Bank.csv")
         #expect(detected.table.encoding == .windows1252)
-        #expect(detected.encodings == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253])
+        #expect(
+            detected.encodings == [.windows1252, .windows1250, .windows1257, .windows1251, .windows1253, .windows1256])
         #expect(NativeImportSettings.suggested(for: detected).encoding == .windows1252)
         let chosen = try NativeImportFile.open(data, fileName: "Bank.csv", encoding: .windows1251)
         #expect(chosen.table.sheets[0].rows[0][2] == "Mьller")
@@ -91,7 +92,7 @@ struct NativeImportReadingRulesTests {
             "Data;Kwota;Odbiorca\n01.10.2026;-12,50;Piekarnia, zapłata kartą\n".data(using: .windowsCP1250))
         #expect(
             NativeTextEncoding.choices(for: polish)
-                == [.windows1250, .windows1252, .windows1257, .windows1251, .windows1253])
+                == [.windows1250, .windows1252, .windows1257, .windows1251, .windows1253, .windows1256])
         #expect(
             try NativeBankFileReader.read(polish, fileName: "Bank.csv").sheets[0].rows[0][2].hasSuffix("zapłata kartą"))
         let city = try #require("Date,Payee\n2026-10-01,Źródło\n".data(using: .windowsCP1250))

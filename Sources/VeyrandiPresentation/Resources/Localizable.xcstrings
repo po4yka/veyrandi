@@ -3,6 +3,12 @@
   "strings" : {
     "About %@" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حوالي %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -79,6 +85,12 @@
     },
     "Amounts are hidden" : {
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبالغ مخفية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -156,6 +168,12 @@
     "Unavailable" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متاح"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

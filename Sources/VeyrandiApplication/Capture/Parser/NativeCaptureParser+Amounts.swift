@@ -32,18 +32,18 @@ extension NativeCaptureParser {
         let totals =
             "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
-            + "합계|총액|금액|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
+            + "합계|총액|금액|الإجمالي|المجموع|المبلغ|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳"
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F]]"#
         let before =
             [
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：)(?:(?<![[",
                 letters,
-                #"]\d.,:/*•%])|(?<=\p{Lu}{3})|(?<=S/)|"#,
+                #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|"#,
                 afterTotal,
                 ")",
             ].joined()
-        return before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%]|[ \u00A0\u202F]%)"#
+        return before + #"(?>"# + integer + #"(?:[.,٫٬]\d+)*)(?![\d:/%٪]|،\d|[ \u00A0\u202F][%٪])"#
     }
 
     private static func amount(
@@ -61,7 +61,8 @@ extension NativeCaptureParser {
         if suffix == nil, continuesWord(text[end...], home: home, inKanaText: kana) { return nil }
         let prefix = currencyBefore(range.lowerBound, in: text, home: home)
         if prefix == nil, range.lowerBound > text.startIndex,
-            NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)])
+            NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)]),
+            !NativeArabicText.isPrefix(text[..<range.lowerBound])
         {
             return nil
         }
@@ -82,6 +83,11 @@ extension NativeCaptureParser {
     }
 
     static func canonicalNumber(_ token: String, decimalSeparator: Character? = nil) -> String? {
+        NativeArabicText.number(token) ?? pointedNumber(token, decimalSeparator: decimalSeparator)
+    }
+
+    private static func pointedNumber(_ token: String, decimalSeparator: Character?) -> String? {
+        let decimalSeparator = decimalSeparator == "٫" ? "." : decimalSeparator
         let digits = NativeEastAsianText.halfwidth(token).filter { ![" ", "\u{00A0}", "\u{202F}"].contains($0) }
         let separators = digits.indices.filter { digits[$0] == "." || digits[$0] == "," }
         guard let last = separators.last else { return digits }

@@ -14,6 +14,12 @@ extension NativeCaptureParser {
     ) -> (value: ExactDecimal, end: String.Index)? {
         guard !followsUnit(text[..<range.lowerBound]) else { return nil }
         let units = text[range.upperBound...].prefix { unitFactors[$0] != nil }
+        switch NativeArabicText.spokenUnit(after: text[range.upperBound...]) {
+        case .scaled(let factor, let end):
+            return ExactDecimal(exactly: "\(value.decimalValue * factor)").map { ($0, end) }
+        case .unreadable: return nil
+        case .none: break
+        }
         guard !units.isEmpty else {
             return hasDetachedUnits(range.upperBound, in: text, home: home) ? nil : (value, range.upperBound)
         }

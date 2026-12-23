@@ -5,6 +5,12 @@
       "comment" : "The name of the widget extension. It is the same in every language, so the file only declares the languages of the extension bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

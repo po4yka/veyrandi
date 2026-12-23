@@ -11,7 +11,7 @@ enum NativeEastAsianText {
             default: result.append(scalar)
             }
         }
-        return String(result)
+        return NativeArabicText.westernDigits(String(result))
             .replacingOccurrences(
                 of: "(?<=[0-9])\u{FF0C}(?=[0-9]{3}(?![0-9]))", with: ",", options: .regularExpression
             )

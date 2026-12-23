@@ -5,6 +5,12 @@
       "comment" : "The app name. It is the same in every language, so the file only declares the languages of the application bundle.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
     "CFBundleName" : {
       "comment" : "Bundle name",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +171,12 @@
     "NSCameraUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في إدخال الإيصالات تُلتقط صورة لإيصال أو فاتورة. تُقرأ الصورة على هذا الجهاز. يمكنك اختيار الاحتفاظ بها مع السجل. يقرأ إعداد المزامنة رمز QR الخاص بمجموعة الاستعادة. لا يُرسل النص المقروء من الإيصال إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -236,6 +254,12 @@
     "NSFaceIDUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء قفل بيانات Veyrandi المحمية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +337,12 @@
     "NSLocationWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ Veyrandi المكان وموقعه على الخريطة مع السجل. تتلقى خرائط Apple موقعك لتسمية المكان الحالي. ويمكن لخريطة الأماكن إظهار مكانك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -390,6 +420,12 @@
     "NSMicrophoneUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستمع الإدخال الصوتي أثناء التسجيل. يبقى الصوت على هذا الجهاز ولا يُخزّن. لا يُرسل نص كلامك إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -467,6 +503,12 @@
     "NSSpeechRecognitionUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحوّل الإدخال الصوتي كلامك إلى نص على هذا الجهاز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -544,6 +586,12 @@
     "NSHealthShareUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ Veyrandi بيانات نومك لحساب حصة التكلفة من ساعات يقظتك. يحتفظ بالمتوسط فقط في الذاكرة، ولا يخزّن أي بيانات من “صحتي” ولا يرسلها."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

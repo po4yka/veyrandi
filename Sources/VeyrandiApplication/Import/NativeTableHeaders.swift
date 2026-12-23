@@ -9,6 +9,7 @@ enum NativeTableHeaders {
                 "kontotyp", "kontoart",
                 "tipo de cuenta", "type de compte", "tipo conto", "tipo di conto", "tipo de conta", "hesap turu",
                 "계좌 유형", "계좌 종류", "账户类型", "帳戶類型", "口座種別", "口座の種類",
+                "نوع الحساب",
             ]
         ),
         (
@@ -25,6 +26,7 @@ enum NativeTableHeaders {
                 "日期", "交易日期", "交易时间", "记账日期",
                 "記帳日期", "消費日期", "入帳日期",
                 "日付", "取引日", "利用日", "ご利用日", "年月日", "お取引日", "計上日",
+                "التاريخ", "تاريخ", "تاريخ العملية", "تاريخ المعاملة", "تاريخ القيد",
             ]
         ),
         (
@@ -36,6 +38,7 @@ enum NativeTableHeaders {
                 "금액", "출금액", "출금금액", "거래금액", "이용금액", "승인금액", "결제금액",
                 "金额", "交易金额", "金额(元)", "金额（元）", "金額", "交易金額",
                 "利用金額", "ご利用金額", "取引金額", "お支払金額", "出金", "出金額", "お支払い金額", "支払い金額",
+                "المبلغ", "مبلغ", "القيمة", "مبلغ العملية", "مبلغ المعاملة", "مدين", "مبلغ السحب",
             ]
         ),
         (
@@ -44,6 +47,7 @@ enum NativeTableHeaders {
                 "currency", "ccy", "валюта", "wahrung",
                 "moneda", "divisa", "devise", "monnaie", "valuta", "moeda", "para birimi", "doviz",
                 "통화", "币种", "货币", "幣別", "通貨",
+                "العملة", "عملة",
             ]
         ),
         (
@@ -52,6 +56,7 @@ enum NativeTableHeaders {
                 "account", "счет", "счёт", "konto",
                 "cuenta", "compte", "conto", "conta", "hesap", "hesap adi",
                 "계좌", "계좌명", "账户", "支付方式", "收/付款方式", "帳戶", "口座", "口座名",
+                "الحساب", "اسم الحساب",
             ]
         ),
         (
@@ -60,6 +65,7 @@ enum NativeTableHeaders {
                 "group", "category group", "группа", "gruppe",
                 "grupo", "grupo de categorias", "groupe", "gruppo", "grup", "kategori grubu",
                 "그룹", "分类组", "群組", "分類群組", "カテゴリグループ", "大項目",
+                "المجموعة", "مجموعة الفئات",
             ]
         ),
         (
@@ -68,6 +74,7 @@ enum NativeTableHeaders {
                 "category", "категория", "kategorie",
                 "categoria", "categorie", "kategori",
                 "카테고리", "분류", "分类", "类别", "交易分类", "分類", "類別", "カテゴリ", "費目", "中項目",
+                "الفئة", "التصنيف",
             ]
         ),
         (
@@ -82,6 +89,7 @@ enum NativeTableHeaders {
                 "거래처", "가맹점", "가맹점명", "이용처", "받는 곳",
                 "交易对方", "对方户名", "商户名称", "收款方", "商家", "交易對象", "名稱",
                 "支払先", "利用店名", "ご利用先", "店名", "加盟店", "取引先",
+                "المستفيد", "التاجر", "اسم التاجر", "الطرف الآخر", "الاسم",
             ]
         ),
         (
@@ -93,6 +101,7 @@ enum NativeTableHeaders {
                 "ripetizione", "frequenza", "ricorrenza", "repeticao", "frequencia", "periodicidade", "tekrar",
                 "siklik",
                 "반복", "주기", "重複", "頻率", "繰り返し", "頻度",
+                "التكرار", "متكرر",
             ]
         ),
         (
@@ -108,6 +117,7 @@ enum NativeTableHeaders {
                 "메모", "비고", "적요", "내용", "설명",
                 "备注", "摘要", "商品说明", "商品", "備註", "說明", "附註",
                 "メモ", "備考", "内容",
+                "ملاحظة", "ملاحظات", "الوصف", "البيان", "التفاصيل",
             ]
         ),
     ]
@@ -116,7 +126,7 @@ enum NativeTableHeaders {
 
     static let spending = [
         "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
-        "お支払金額", "お支払い金額", "支払い金額",
+        "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب",
     ].map(NativeImportValues.key)
 
     private static let walletAmounts = ["金额", "金额(元)", "金额（元）", "交易金额"]

@@ -22,7 +22,12 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .korean: .init(refused: ["두 건이 있었어요.", "달러로 냈어요."], counted: "3일 동안 지출이 늘었어요."),
     .simplifiedChinese: .init(refused: ["花了三百。", "用美元支付。"], counted: "支出在 3 天内增加。"),
     .traditionalChinese: .init(refused: ["花了兩天。", "以日圓支付。"], counted: "支出在 3 天內增加。"),
-    .arabic: .init(refused: ["كان عشرين.", "دفعت بالدولار.", "دفعت ٧٠."], counted: "ارتفع الإنفاق خلال 3 أيام."),
+    .arabic: .init(
+        refused: [
+            "كان عشرين.", "دفعت بالدولار.", "دفعت ٧٠.", "كانت خمسة وعشرين.", "أنفقت ثلاثة آلاف.",
+            "كانت خمسمئة.", "أنفقت بألفين.",
+        ],
+        counted: "ارتفع الإنفاق خلال 3 أيام."),
     .indonesian: .init(refused: ["Jumlahnya dua ratus.", "Dibayar dalam rupiah."], counted: "Naik selama 3 hari."),
     .hindi: .init(refused: ["यह बीस था।", "रुपये में भुगतान।"], counted: "खर्च 3 दिन में बढ़ा।"),
     .vietnamese: .init(refused: ["Đó là hai mươi.", "Trả bằng đồng."], counted: "Chi tiêu tăng trong 3 ngày."),

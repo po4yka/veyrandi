@@ -5,6 +5,12 @@
       "comment" : "Title of a notification: the name of a budget envelope.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ظرف “%@”"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +89,12 @@
       "comment" : "Text of a notification: the amount of a planned payment, then the name of the account that pays.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ من حساب %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -161,6 +173,12 @@
       "comment" : "Hours of working time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ س"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +257,48 @@
       "comment" : "Title of a notification: the name of a planned payment, then the number of days.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: تاريخ الاستحقاق اليوم"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: الاستحقاق بعد يوم واحد"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: الاستحقاق بعد يومين"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: الاستحقاق بعد %2$lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: الاستحقاق بعد %2$lld يومًا"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: الاستحقاق بعد %2$lld يوم"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -449,6 +509,12 @@
       "comment" : "Title of a notification. The value is the name of a planned payment.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: الاستحقاق غدًا"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -527,6 +593,12 @@
       "comment" : "Minutes of working time.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ د"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +677,12 @@
       "comment" : "Working days, abbreviated.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ يوم عمل"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -682,6 +760,12 @@
     "%@." : {
       "comment" : "Text of a notification: an amount as a complete sentence.",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -759,6 +843,12 @@
     "A purchase is ready for “Was it worth it?”." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملية شراء جاهزة لسؤال “هل كان يستحق؟”."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -836,6 +926,12 @@
     "A purchase is ready to decide." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عملية شراء جاهزة لاتخاذ القرار."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -913,6 +1009,12 @@
     "A return window closes in 2 days." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنتهي مهلة الإرجاع بعد يومين."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -990,6 +1092,12 @@
     "A warranty ends today." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتهي ضمان اليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1067,6 +1175,12 @@
     "Amounts are hidden." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبالغ مخفية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1144,6 +1258,12 @@
     "An envelope is over its limit." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاوز أحد الأظرف حده."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1222,6 +1342,12 @@
       "comment" : "Title of a notification.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميزانية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1300,6 +1426,12 @@
       "comment" : "Title of the daily reminder to record transactions.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسجيل اليومي"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1378,6 +1510,12 @@
       "comment" : "Text of a life time notification: an approximate number of days.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية: ≈%@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1456,6 +1594,12 @@
       "comment" : "Text of a life time notification: days, period, spending as working time, date of the figures.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية: ≈%1$@. الإنفاق خلال %2$@: %3$@ من حياتك، حتى %4$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +1677,12 @@
     "Days until a warranty ends: %lld." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام المتبقية على انتهاء أحد الضمانات: %lld."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1611,6 +1761,48 @@
       "comment" : "Text of a notification about a planned payment.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق اليوم."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق بعد يوم واحد."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق بعد يومين."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق بعد %lld أيام."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق بعد %lld يومًا."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "يستحق بعد %lld يوم."
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -1821,6 +2013,12 @@
       "comment" : "Text of a notification about a planned payment.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستحق غدًا."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,6 +2097,12 @@
       "comment" : "Text of a notification: the name of the account that pays.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من حساب %@. المبالغ مخفية."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1977,6 +2181,12 @@
       "comment" : "Text of the monthly review notification.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقرير الشهر الماضي جاهز."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2055,6 +2265,12 @@
       "comment" : "Title of a notification of the life time feature.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العمر"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +2349,12 @@
       "comment" : "Title of a notification: the review of the last month is ready.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المراجعة الشهرية"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2210,6 +2432,12 @@
     "Open Veyrandi to review today's records." : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك فتح Veyrandi لمراجعة سجلات اليوم."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2288,6 +2516,12 @@
       "comment" : "Text of a notification: the amount over the budget limit.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التجاوز %@ في هذه الفترة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2366,6 +2600,12 @@
       "comment" : "Title of a notification when the name of the payment is hidden.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دفعة مخططة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2444,6 +2684,12 @@
       "comment" : "Title of a notification.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقييم عملية شراء"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2522,6 +2768,12 @@
       "comment" : "Title of a notification: the time in which a shop accepts a return.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مهلة الإرجاع"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2600,6 +2852,12 @@
       "comment" : "Title of a notification: the wait before a purchase decision ended.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهى الانتظار"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2678,6 +2936,12 @@
       "comment" : "Title of a notification.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الضمان"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",

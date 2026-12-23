@@ -236,6 +236,7 @@
                                     .combined(with: .opacity))
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
             .animation(
                 hidden ? nil : Motion.settle(reduceMotion ? Motion.reduced : Motion.fast),
                 value: selectedPoint == nil
