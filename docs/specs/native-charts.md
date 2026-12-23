@@ -4,7 +4,7 @@ paths:
   - Sources/VeyrandiUI/SubscriptionCharts
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
-  - Sources/VeyrandiUI/Capital/NativeCapitalReading.swift
+  - Sources/VeyrandiUI/Destinations/NativeCapitalSnapshotsPage.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPaceChart.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPaceDaysPage.swift
   - Sources/VeyrandiUI/Planning/NativeBudgetPacePlot.swift

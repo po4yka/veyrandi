@@ -5,6 +5,24 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct NativeCapitalSnapshotsPage: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @State private var snapshot: NativeOverviewSnapshot?
+        @State private var failed = false
+
+        var body: some View {
+            LumenList {
+                Section {
+                    NativeCapitalSnapshotRows(
+                        values: NativeCapitalSnapshots.saved(in: ledger.book), snapshot: snapshot)
+                }
+            }
+            .accessibilityIdentifier("native.capital.snapshots.page")
+            .navigationTitle(Text.shell("Snapshots")).toolbarTitleDisplayMode(.inline)
+            .modifier(NativeCapitalReading(now: ledger.now(), snapshot: $snapshot, failed: $failed))
+        }
+    }
+
     struct NativeCapitalReading: ViewModifier {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
