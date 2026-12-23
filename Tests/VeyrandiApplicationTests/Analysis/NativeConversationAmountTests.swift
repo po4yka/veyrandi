@@ -22,6 +22,14 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .korean: .init(refused: ["두 건이 있었어요.", "달러로 냈어요."], counted: "3일 동안 지출이 늘었어요."),
     .simplifiedChinese: .init(refused: ["花了三百。", "用美元支付。"], counted: "支出在 3 天内增加。"),
     .traditionalChinese: .init(refused: ["花了兩天。", "以日圓支付。"], counted: "支出在 3 天內增加。"),
+    .arabic: .init(refused: ["كان عشرين.", "دفعت بالدولار.", "دفعت ٧٠."], counted: "ارتفع الإنفاق خلال 3 أيام."),
+    .indonesian: .init(refused: ["Jumlahnya dua ratus.", "Dibayar dalam rupiah."], counted: "Naik selama 3 hari."),
+    .hindi: .init(refused: ["यह बीस था।", "रुपये में भुगतान।"], counted: "खर्च 3 दिन में बढ़ा।"),
+    .vietnamese: .init(refused: ["Đó là hai mươi.", "Trả bằng đồng."], counted: "Chi tiêu tăng trong 3 ngày."),
+    .thai: .init(refused: ["ใช้ไปยี่สิบ", "จ่ายเป็นบาท"], counted: "รายจ่ายเพิ่มขึ้นใน 3 วัน"),
+    .polish: .init(refused: ["To było dwadzieścia.", "Zapłacono w złotych."], counted: "Wydatki rosły przez 3 dni."),
+    .ukrainian: .init(refused: ["Це було двадцять.", "Сплачено в гривнях."], counted: "Витрати зростали 3 дні."),
+    .dutch: .init(refused: ["Het was twintig.", "Betaald in dollars."], counted: "De uitgaven stegen in 3 dagen."),
 ]
 
 struct NativeConversationAmountTests {
