@@ -19,6 +19,7 @@
         @State private var drawn: NativeBalanceHistoryPlot?
         @State private var old: NativeBalanceLevel?
         @State private var turn = 0
+        @State private var motion: Animation?
         @State private var seenChecks: Int?
         @State private var confirmed = 0
         @State private var selection: Int?
@@ -63,7 +64,7 @@
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         caption
-                        figure
+                        figure.animation(motion, value: turn).geometryGroup()
                         if !notes.isEmpty { note(notes.joined(separator: " · ")) }
                     }
                     if balance == nil {
@@ -78,7 +79,10 @@
                         .accessibilityIdentifier("native.chart.balanceHistory.unavailable")
                     } else {
                         NativeBalanceLevelView(
-                            plot: drawn, old: old, turn: turn, confirmed: confirmed, selection: $selection)
+                            plot: drawn, old: old, turn: turn, confirmed: confirmed, selection: $selection
+                        )
+                        .animation(motion, value: turn)
+                        .geometryGroup()
                     }
                     NativeBalanceMilestones(
                         opening: opening, balance: balance, plot: balance == nil ? nil : drawn)
@@ -122,7 +126,9 @@
                 time: stored(shown?.balance ?? balance, on: shown?.day ?? today)
             )
             .accessibilityRepresentation {
-                LumenMoneyText(money: balance, currency: currency, size: .hero, time: stored(balance, on: today))
+                LumenMoneyText(
+                    money: selected?.balance ?? balance, currency: currency, size: .hero,
+                    time: stored(selected?.balance ?? balance, on: selected?.day ?? today))
             }
             .accessibilityIdentifier("native.account.detail.balance")
         }
@@ -154,17 +160,18 @@
             }
             guard cover?.isCovered != true else { return }
             guard !reduceMotion else {
-                withAnimation(Motion.settle(Motion.reduced)) { show(plot) }
+                show(plot, motion: Motion.settle(Motion.reduced))
                 return
             }
             do { try await Task.sleep(for: Motion.long) } catch { return }
             if plot == drawn { confirmed += 1 }
-            withAnimation(Motion.settle(Motion.long)) { show(plot) }
+            show(plot, motion: Motion.settle(Motion.long))
         }
 
-        private func show(_ plot: NativeBalanceHistoryPlot?) {
+        private func show(_ plot: NativeBalanceHistoryPlot?, motion: Animation? = nil) {
             seenChecks = checks
             guard plot != drawn else { return }
+            self.motion = motion
             old = drawn?.level
             drawn = plot
             turn += 1

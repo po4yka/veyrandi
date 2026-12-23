@@ -126,12 +126,15 @@
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .environment(\.layoutDirection, .leftToRight)
                 .contentShape(.rect)
-                .gesture(scrub(in: area))
+                .gesture(tap(in: area).exclusively(before: scrub(in: area)))
             }
             .frame(height: min(max(height, 96), 180))
             .nativeScrubHaptic(selection)
             .onChange(of: held) { select(held) }
-            .onChange(of: plot) { spokenDay = nil }
+            .onChange(of: plot) {
+                spokenDay = nil
+                selection = nil
+            }
             .accessibilityElement()
             .accessibilityLabel(Text.shell("Balance history"))
             .accessibilityValue(Text(verbatim: spoken))
@@ -183,13 +186,23 @@
             .allowsHitTesting(false)
         }
 
+        private func place(of touch: CGPoint, in area: CGRect) -> Double? {
+            guard area.width > 0 else { return nil }
+            let part = min(max((touch.x - area.minX) / area.width, 0), 1)
+            return direction == .rightToLeft ? 1 - part : part
+        }
+
+        private func tap(in area: CGRect) -> some Gesture {
+            SpatialTapGesture().onEnded { tap in
+                select(selection == nil ? place(of: tap.location, in: area) : nil)
+            }
+        }
+
         private func scrub(in area: CGRect) -> some Gesture {
             LongPressGesture(minimumDuration: 0.25)
                 .sequenced(before: DragGesture(minimumDistance: 0))
                 .updating($held) { value, state, _ in
-                    guard case .second(true, let drag?) = value, area.width > 0 else { return }
-                    let part = min(max((drag.location.x - area.minX) / area.width, 0), 1)
-                    state = direction == .rightToLeft ? 1 - part : part
+                    if case .second(true, let drag?) = value { state = place(of: drag.location, in: area) }
                 }
         }
 

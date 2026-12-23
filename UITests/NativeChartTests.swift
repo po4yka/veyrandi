@@ -49,7 +49,9 @@ final class NativeChartTests: XCTestCase {
     }
 
     func testAccountPageShowsALevelBalanceUntilAReconciliationBendsIt() async {
-        let app = await openStore(opening: "500")
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: "500", openedDaysAgo: 20),
+            ShellLaunch.english)
         app.shellRootControl(.capital).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
@@ -58,7 +60,10 @@ final class NativeChartTests: XCTestCase {
         rows.firstMatch.tap()
         let balance = app.shellElement("native.account.detail.balance")
         let opening = app.shellElement("native.account.detail.opening")
-        XCTAssertTrue(app.shellElement("native.chart.balanceHistory.plot").waitForExistence(timeout: shellTimeout))
+        let level = app.shellElement("native.chart.balanceHistory.plot")
+        XCTAssertTrue(level.waitForExistence(timeout: shellTimeout))
+        let hasPeriod = becomes { (level.value as? String)?.contains("EUR") == true }
+        XCTAssertTrue(hasPeriod, "The line speaks its period. Value: \(String(describing: level.value))")
         XCTAssertTrue(balance.label.contains("500.00"), balance.label)
         XCTAssertTrue(
             becomes { !opening.label.contains("500.00") },
@@ -77,6 +82,10 @@ final class NativeChartTests: XCTestCase {
         XCTAssertTrue(becomes { opening.label.contains("500.00") }, opening.label)
         XCTAssertFalse(
             app.shellElement("native.chart.balanceHistory.lowest").exists, "The balance today is the lowest.")
+        level.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).tap()
+        XCTAssertTrue(becomes { balance.label.contains("500.00") }, "The first day shows its balance: \(balance.label)")
+        level.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).tap()
+        XCTAssertTrue(becomes { balance.label.contains("380.00") }, "A second tap shows today: \(balance.label)")
         attach(app, "Account page after a reconciliation", hierarchy: true)
     }
 

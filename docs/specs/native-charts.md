@@ -232,10 +232,13 @@ over the long duration. The bend starts at the first changed day and moves to bo
 ends, and the changed digits of the figure roll at the same time. A reconciliation
 with no difference SHALL draw one ring from the end dot. The first display of the
 page, a new day, a new rate, another unit, and another language SHALL have no motion. With Reduce Motion the old line SHALL fade to the new
-line in the reduced duration, and the new figure SHALL show at once, with no ring. A touch hold on the line SHALL show the balance
-and the date of the day below the finger, and a release SHALL return the figure
-and the date to today. The date SHALL always be the day of the balance that the
-figure shows.
+line in the reduced duration, and the new figure SHALL show at once, with no ring.
+
+A tap on the line SHALL show the balance and the date of that day, and a second
+tap SHALL return the figure and the date to today. A touch hold SHALL show the day
+below the finger as it moves, and a release SHALL return to today. A vertical
+swipe that starts on the line SHALL scroll the page. The date SHALL always be the
+day of the balance that the figure shows.
 
 #### Scenario: Save a record from the account page
 
