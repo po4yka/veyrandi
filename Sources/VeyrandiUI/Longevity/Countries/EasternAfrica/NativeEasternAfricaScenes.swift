@@ -8,13 +8,13 @@
                 layers: [NativeBotswanaScene.delta, NativeBotswanaScene.island, NativeBotswanaScene.channel],
                 movingLayer: 2, traveller: NativeBotswanaScene.elephants),
             "DJ": NativeCountryScene(
-                layers: [NativeDjiboutiScene.steam, NativeDjiboutiScene.chimneys, NativeDjiboutiScene.saltLake],
+                layers: [NativeDjiboutiScene.plain, NativeDjiboutiScene.chimneys, NativeDjiboutiScene.saltLake],
                 movingLayer: 1, traveller: NativeDjiboutiScene.flamingos),
             "ER": NativeCountryScene(
-                layers: [NativeEritreaScene.cathedral, NativeEritreaScene.garage, NativeEritreaScene.avenue],
+                layers: [NativeEritreaScene.cathedral, NativeEritreaScene.station, NativeEritreaScene.avenue],
                 movingLayer: 2, traveller: NativeEritreaScene.car),
             "ET": NativeCountryScene(
-                layers: [NativeEthiopiaScene.highlands, NativeEthiopiaScene.pit, NativeEthiopiaScene.church],
+                layers: [NativeEthiopiaScene.highlands, NativeEthiopiaScene.pit, NativeEthiopiaScene.rim],
                 movingLayer: 1, traveller: NativeEthiopiaScene.vulture),
             "KE": NativeCountryScene(
                 layers: [NativeKenyaScene.mountain, NativeKenyaScene.acacia, NativeKenyaScene.plain],
@@ -50,7 +50,7 @@
                 layers: [NativeSeychellesScene.lagoon, NativeSeychellesScene.boulders, NativeSeychellesScene.beach],
                 movingLayer: 2, traveller: NativeSeychellesScene.tortoise),
             "SO": NativeCountryScene(
-                layers: [NativeSomaliaScene.cape, NativeSomaliaScene.camp, NativeSomaliaScene.foreground],
+                layers: [NativeSomaliaScene.ocean, NativeSomaliaScene.oldTown, NativeSomaliaScene.beach],
                 movingLayer: 2, traveller: NativeSomaliaScene.camels),
             "SS": NativeCountryScene(
                 layers: [NativeSouthSudanScene.river, NativeSouthSudanScene.homestead, NativeSouthSudanScene.swamp],
