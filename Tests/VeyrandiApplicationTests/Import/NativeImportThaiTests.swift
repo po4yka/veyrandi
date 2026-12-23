@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import VeyrandiApplication
+@testable import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeImportThaiTests {
@@ -27,7 +27,7 @@ struct NativeImportThaiTests {
     }
 
     @Test func aThaiBankFileInWindows874IsReadWithItsColumns() throws {
-        let text = "วันที่,รายการ,ถอนเงิน,หมวดหมู่\n01/09/2569,กาแฟ,50.00,อาหาร\n"
+        let text = "วันที่,รายการ,ถอนเงิน,หมวดหมู่\n13/09/2569,กาแฟ,50.00,อาหาร\n"
         let data = try #require(text.data(using: NativeTextEncoding.windows874.encoding))
         #expect(NativeTextEncoding.choices(for: data).first == .windows874)
         let file = try NativeImportFile.open(data, fileName: "a.csv")
@@ -37,6 +37,9 @@ struct NativeImportThaiTests {
         #expect(settings.columns[.category] == "หมวดหมู่")
         #expect(settings.columns[.note] == "รายการ")
         #expect(settings.expenseSign == .positive)
-        #expect(settings.dateFormat == "dd/MM/yyyy")
+        #expect(
+            NativeImportValues.date("13/09/2569", format: settings.dateFormat)
+                == (try FinancialDate(year: 2026, month: 9, day: 13)))
+        #expect(settings.ambiguousDateFormats.isEmpty)
     }
 }

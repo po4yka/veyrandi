@@ -77,7 +77,7 @@ public enum NativeImportValues {
     }
 
     static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
-        let value = NativeThaiText.westernDate(
+        let value = westernThaiDate(
             NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
