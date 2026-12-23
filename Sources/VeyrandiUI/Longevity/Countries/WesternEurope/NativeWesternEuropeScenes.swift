@@ -2,18 +2,16 @@
     extension NativeCountryScene {
         static let westernEurope: [String: NativeCountryScene] = [
             "GB": NativeCountryScene(
-                layers: [
-                    NativeUnitedKingdomScene.palace, NativeUnitedKingdomScene.tower, NativeUnitedKingdomScene.bridge,
-                ],
-                movingLayer: 2, traveller: NativeUnitedKingdomScene.bus),
+                layers: [NativeBritainScene.palace, NativeBritainScene.tower, NativeBritainScene.bridge],
+                movingLayer: 2, traveller: NativeBritainScene.bus),
             "IE": NativeCountryScene(
-                layers: [NativeIrelandScene.headlands, NativeIrelandScene.cliff, NativeIrelandScene.sea],
+                layers: [NativeIrelandScene.cliffs, NativeIrelandScene.tower, NativeIrelandScene.sea],
                 movingLayer: 2, traveller: NativeIrelandScene.hooker),
             "IM": NativeCountryScene(
-                layers: [NativeIsleOfManScene.hills, NativeIsleOfManScene.wheel, NativeIsleOfManScene.glen],
-                movingLayer: 2, traveller: NativeIsleOfManScene.train),
+                layers: [NativeManxScene.glen, NativeManxScene.works, NativeManxScene.path],
+                movingLayer: 0, traveller: NativeManxScene.turning),
             "GG": NativeCountryScene(
-                layers: [NativeGuernseyScene.sea, NativeGuernseyScene.fort, NativeGuernseyScene.meadow],
+                layers: [NativeGuernseyScene.sea, NativeGuernseyScene.castle, NativeGuernseyScene.meadow],
                 movingLayer: 2, traveller: NativeGuernseyScene.cow),
             "JE": NativeCountryScene(
                 layers: [NativeJerseyScene.sunset, NativeJerseyScene.lighthouse, NativeJerseyScene.causeway],
