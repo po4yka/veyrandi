@@ -14,6 +14,12 @@
             "state" : "translated",
             "value" : "Не удалось прочитать все материалы. Ничего не сохранено."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取所有共享项目。未保存任何内容。"
+          }
         }
       }
     },
@@ -29,6 +35,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存这条消息。"
           }
         }
       }
@@ -46,6 +58,12 @@
             "state" : "translated",
             "value" : "Повторить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
         }
       }
     },
@@ -61,6 +79,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
           }
         }
       }
@@ -79,6 +103,12 @@
             "state" : "translated",
             "value" : "Готово"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
         }
       }
     },
@@ -95,6 +125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не сохранено. Поделитесь текстом с суммой."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未保存任何内容。请共享包含金额的文字。"
           }
         }
       }
@@ -113,6 +149,12 @@
             "state" : "translated",
             "value" : "Конец текста не поместился и не был прочитан."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享文字过长，无法读取结尾部分。"
+          }
         }
       }
     },
@@ -129,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存到Veyrandi，待核对。"
           }
         }
       }

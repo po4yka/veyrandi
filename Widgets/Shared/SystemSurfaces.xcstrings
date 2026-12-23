@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "%@ раб. дн."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@个工作日"
+          }
         }
       }
     },
@@ -32,6 +38,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмечено %1$lld из %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已勾选%1$lld/%2$lld"
           }
         }
       }
@@ -50,6 +62,12 @@
             "state" : "translated",
             "value" : "Список покупок"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购物清单"
+          }
         }
       }
     },
@@ -66,6 +84,12 @@
             "state" : "translated",
             "value" : "Нужно обновить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要更新"
+          }
         }
       }
     },
@@ -80,6 +104,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -102,6 +132,12 @@
             "state" : "translated",
             "value" : "%@ в месяц"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月%@"
+          }
         }
       }
     },
@@ -119,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余%@"
           }
         }
       }
@@ -138,6 +180,12 @@
             "state" : "translated",
             "value" : "осталось %1$@ · %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余%1$@ · %2$@"
+          }
         }
       }
     },
@@ -155,6 +203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ из %2$@ по плану"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，计划%2$@"
           }
         }
       }
@@ -174,6 +228,12 @@
             "state" : "translated",
             "value" : "перерасход %1$@ · %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超支%1$@ · %2$@"
+          }
         }
       }
     },
@@ -191,6 +251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "запланировано %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划%@"
           }
         }
       }
@@ -210,6 +276,12 @@
             "state" : "translated",
             "value" : "%1$@ с %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自%2$@起%1$@"
+          }
         }
       }
     },
@@ -228,6 +300,12 @@
             "state" : "translated",
             "value" : "%@ за этот месяц, суммы скрыты"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月%@，金额已隐藏"
+          }
         }
       }
     },
@@ -242,6 +320,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -264,6 +348,12 @@
             "state" : "translated",
             "value" : "%@ · запланировано"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 计划"
+          }
         }
       }
     },
@@ -281,6 +371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · продление"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 续订"
           }
         }
       }
@@ -300,6 +396,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@"
+          }
         }
       }
     },
@@ -317,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ в месяц, %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，每月%2$@，%3$@"
           }
         }
       }
@@ -336,6 +444,12 @@
             "state" : "translated",
             "value" : "Без категории"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未分类"
+          }
         }
       }
     },
@@ -353,6 +467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@，%3$@"
           }
         }
       }
@@ -372,6 +492,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ до конца периода"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@，剩余%3$@"
+          }
         }
       }
     },
@@ -389,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@ до конца периода, суммы скрыты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@，剩余%3$@，金额已隐藏"
           }
         }
       }
@@ -408,6 +540,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@, суммы скрыты"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@，金额已隐藏"
+          }
         }
       }
     },
@@ -425,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ %4$@ на %5$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@%4$@，截至%5$@"
           }
         }
       }
@@ -444,6 +588,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ %4$@ по курсам на %5$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@%4$@，按%5$@的汇率"
+          }
         }
       }
     },
@@ -461,6 +611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ на %4$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@，截至%4$@"
           }
         }
       }
@@ -480,6 +636,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@ на %4$@, %5$@ с %6$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@，截至%4$@，自%6$@起%5$@"
+          }
         }
       }
     },
@@ -497,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: на ближайшие 14 дней запланировано %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：未来14天计划%3$@"
           }
         }
       }
@@ -516,6 +684,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: запланировано %3$@ по %4$@, %5$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：截至%4$@计划%3$@，%5$@"
+          }
         }
       }
     },
@@ -533,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余"
           }
         }
       }
@@ -552,6 +732,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@，%4$@，%5$@"
+          }
         }
       }
     },
@@ -569,6 +755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, суммы скрыты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%3$@，金额已隐藏"
           }
         }
       }
@@ -588,6 +780,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: разница %3$@ за %4$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%4$@结余%3$@"
+          }
         }
       }
     },
@@ -605,6 +803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: разница %3$@ за %4$@, доход %5$@, расход %6$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%4$@结余%3$@，收入%5$@，支出%6$@"
           }
         }
       }
@@ -624,6 +828,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: перерасход %3$@ за %4$@, %5$@ до конца периода"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%4$@超支%3$@，剩余%5$@"
+          }
         }
       }
     },
@@ -641,6 +851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перерасход"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超支"
           }
         }
       }
@@ -660,6 +876,12 @@
             "state" : "translated",
             "value" : "Сколько осталось в основном бюджете."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主预算的剩余金额。"
+          }
         }
       }
     },
@@ -677,6 +899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, суммы скрыты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，金额已隐藏"
           }
         }
       }
@@ -696,6 +924,12 @@
             "state" : "translated",
             "value" : "%@, загрузка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，正在载入"
+          }
         }
       }
     },
@@ -713,6 +947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, заблокировано"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，已锁定"
           }
         }
       }
@@ -732,6 +972,12 @@
             "state" : "translated",
             "value" : "%@, на ближайшие 14 дней ничего не запланировано"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，未来14天无计划事项"
+          }
         }
       }
     },
@@ -749,6 +995,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, перерасход %2$@ за %3$@, %4$@ до конца периода"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%3$@超支%2$@，剩余%4$@"
           }
         }
       }
@@ -768,6 +1020,12 @@
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@，%3$@，%4$@"
+          }
         }
       }
     },
@@ -785,6 +1043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@; далее %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@；下次%3$@"
           }
         }
       }
@@ -804,6 +1068,12 @@
             "state" : "translated",
             "value" : "%1$@; %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@；%2$@"
+          }
         }
       }
     },
@@ -821,6 +1091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; самая крупная категория — %2$@, %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@；最大分类是%2$@，%3$@"
           }
         }
       }
@@ -872,6 +1148,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld счёта"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld个账户"
                 }
               }
             }
@@ -930,6 +1218,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld个分类"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -947,6 +1247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld дн."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld天"
           }
         }
       }
@@ -998,6 +1304,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld дня"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld天"
                 }
               }
             }
@@ -1056,6 +1374,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "剩余%lld天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1106,6 +1436,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld дня до начала"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld天后开始"
                 }
               }
             }
@@ -1164,6 +1506,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld个信封超支"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1214,6 +1568,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld платежа"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld项"
                 }
               }
             }
@@ -1286,6 +1652,28 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg счёта"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中的%1$lld个"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg个账户"
                     }
                   }
                 }
@@ -1366,6 +1754,28 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中的%1$lld个"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg个信封"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1440,6 +1850,28 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@total@中的%1$lld项"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg项"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1490,6 +1922,18 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld платежа на этой неделе"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "本周计划%lld项"
                 }
               }
             }
@@ -1548,6 +1992,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "缺少%lld个汇率"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1565,6 +2021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "показано %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示%lld项"
           }
         }
       }
@@ -1620,6 +2082,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld个订阅"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1634,6 +2108,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld–%2$lld"
@@ -1656,6 +2136,12 @@
             "state" : "translated",
             "value" : "Счёт"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
+          }
         }
       }
     },
@@ -1673,6 +2159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счета"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "账户"
           }
         }
       }
@@ -1692,6 +2184,12 @@
             "state" : "translated",
             "value" : "Добавить запись"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记一笔"
+          }
         }
       }
     },
@@ -1709,6 +2207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выше ровного темпа на %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超出匀速进度%@"
           }
         }
       }
@@ -1728,6 +2232,12 @@
             "state" : "translated",
             "value" : "Выше темпа"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超出进度"
+          }
         }
       }
     },
@@ -1745,6 +2255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выше темпа на %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超出进度%@"
           }
         }
       }
@@ -1764,6 +2280,12 @@
             "state" : "translated",
             "value" : "Суммы скрыты"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金额已隐藏"
+          }
         }
       }
     },
@@ -1781,6 +2303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预算"
           }
         }
       }
@@ -1800,6 +2328,12 @@
             "state" : "translated",
             "value" : "Бюджет · %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预算%@"
+          }
         }
       }
     },
@@ -1817,6 +2351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预算 · %@"
           }
         }
       }
@@ -1836,6 +2376,12 @@
             "state" : "translated",
             "value" : "Движение денег"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现金流"
+          }
         }
       }
     },
@@ -1853,6 +2399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "День %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第%lld天"
           }
         }
       }
@@ -1872,6 +2424,12 @@
             "state" : "translated",
             "value" : "День %1$lld из %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第%1$lld天，共%2$lld天"
+          }
         }
       }
     },
@@ -1889,6 +2447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дни до следующей поездки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距下次旅行的天数。"
           }
         }
       }
@@ -1908,6 +2472,12 @@
             "state" : "translated",
             "value" : "Разница"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结余"
+          }
         }
       }
     },
@@ -1925,6 +2495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оценка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估计"
           }
         }
       }
@@ -1944,6 +2520,12 @@
             "state" : "translated",
             "value" : "Расход"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支出"
+          }
         }
       }
     },
@@ -1961,6 +2543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Доход"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收入"
           }
         }
       }
@@ -1980,6 +2568,12 @@
             "state" : "translated",
             "value" : "Неполный итог"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不完整"
+          }
         }
       }
     },
@@ -1997,6 +2591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прошлый месяц"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上月"
           }
         }
       }
@@ -2016,6 +2616,12 @@
             "state" : "translated",
             "value" : "Лимит"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限额"
+          }
         }
       }
     },
@@ -2033,6 +2639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Загрузка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入"
           }
         }
       }
@@ -2052,6 +2664,12 @@
             "state" : "translated",
             "value" : "Заблокировано"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已锁定"
+          }
         }
       }
     },
@@ -2069,6 +2687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чистый капитал"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "净资产"
           }
         }
       }
@@ -2088,6 +2712,12 @@
             "state" : "translated",
             "value" : "Чистый капитал на сегодня и его изменение за месяц."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的净资产及本月变化。"
+          }
         }
       }
     },
@@ -2105,6 +2735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ближайшие 14 дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来14天"
           }
         }
       }
@@ -2124,6 +2760,12 @@
             "state" : "translated",
             "value" : "Далее: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一项：%@"
+          }
         }
       }
     },
@@ -2141,6 +2783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет счетов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有账户"
           }
         }
       }
@@ -2160,6 +2808,12 @@
             "state" : "translated",
             "value" : "Нет бюджета"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无预算"
+          }
         }
       }
     },
@@ -2177,6 +2831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Валюта не выбрана"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选择货币"
           }
         }
       }
@@ -2196,6 +2856,12 @@
             "state" : "translated",
             "value" : "Данных пока нет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无数据"
+          }
         }
       }
     },
@@ -2213,6 +2879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет курса"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无汇率"
           }
         }
       }
@@ -2232,6 +2904,12 @@
             "state" : "translated",
             "value" : "Записей пока нет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无记录"
+          }
         }
       }
     },
@@ -2249,6 +2927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пространства пока нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无空间"
           }
         }
       }
@@ -2268,6 +2952,12 @@
             "state" : "translated",
             "value" : "Поездок не запланировано"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有计划中的旅行"
+          }
         }
       }
     },
@@ -2285,6 +2975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Недоступно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不可用"
           }
         }
       }
@@ -2304,6 +3000,12 @@
             "state" : "translated",
             "value" : "Планов нет"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无计划事项"
+          }
         }
       }
     },
@@ -2321,6 +3023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开Veyrandi"
           }
         }
       }
@@ -2340,6 +3048,12 @@
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы обновить"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开Veyrandi以更新"
+          }
         }
       }
     },
@@ -2357,6 +3071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте, чтобы разблокировать"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开以解锁"
           }
         }
       }
@@ -2376,6 +3096,12 @@
             "state" : "translated",
             "value" : "Откройте, чтобы посмотреть"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开查看"
+          }
         }
       }
     },
@@ -2393,6 +3119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открывает новую запись в Veyrandi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在Veyrandi中新建一条记录。"
           }
         }
       }
@@ -2412,6 +3144,12 @@
             "state" : "translated",
             "value" : "Остальные"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他"
+          }
         }
       }
     },
@@ -2429,6 +3167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перерасход %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超支%@"
           }
         }
       }
@@ -2448,6 +3192,12 @@
             "state" : "translated",
             "value" : "%1$@, осталось %2$@ за %3$@, %4$@ до конца периода"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%3$@剩余%2$@，还有%4$@"
+          }
         }
       }
     },
@@ -2465,6 +3215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Период"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周期"
           }
         }
       }
@@ -2484,6 +3240,12 @@
             "state" : "translated",
             "value" : "Запланировано"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划中"
+          }
         }
       }
     },
@@ -2501,6 +3263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Плановые платежи на ближайшие 14 дней."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来14天的计划付款。"
           }
         }
       }
@@ -2520,6 +3288,12 @@
             "state" : "translated",
             "value" : "Запланировано по %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划至%@"
+          }
         }
       }
     },
@@ -2537,6 +3311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Курсы на %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@的汇率"
           }
         }
       }
@@ -2556,6 +3336,12 @@
             "state" : "translated",
             "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月%1$@的退款比开支多%2$@"
+          }
         }
       }
     },
@@ -2573,6 +3359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце возвраты в категории «%1$@» превысили расходы на %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月%1$@的退款超出开支%2$@。"
           }
         }
       }
@@ -2592,6 +3384,12 @@
             "state" : "translated",
             "value" : "В этом месяце возвраты превысили расходы на %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月退款比开支多%@"
+          }
         }
       }
     },
@@ -2609,6 +3407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце возвраты превысили расходы на %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月退款比开支多%@。"
           }
         }
       }
@@ -2628,6 +3432,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@: осталось %3$@ за %4$@, %5$@ до конца периода"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$@：%4$@剩余%3$@，还有%5$@"
+          }
         }
       }
     },
@@ -2645,6 +3455,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пространство"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
           }
         }
       }
@@ -2664,6 +3480,12 @@
             "state" : "translated",
             "value" : "Потрачено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已支出"
+          }
         }
       }
     },
@@ -2681,6 +3503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрачено из плана"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划已支出"
           }
         }
       }
@@ -2700,6 +3528,12 @@
             "state" : "translated",
             "value" : "Разница за месяц с доходом и расходом."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月结余，含收入和支出。"
+          }
         }
       }
     },
@@ -2717,6 +3551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Итог по вашим счетам."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你各账户的合计。"
           }
         }
       }
@@ -2736,6 +3576,12 @@
             "state" : "translated",
             "value" : "Этот месяц"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月"
+          }
         }
       }
     },
@@ -2753,6 +3599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -2772,6 +3624,12 @@
             "state" : "translated",
             "value" : "Поездка"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行"
+          }
         }
       }
     },
@@ -2789,6 +3647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поездка завершена"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行已结束"
           }
         }
       }
@@ -2808,6 +3672,12 @@
             "state" : "translated",
             "value" : "%1$@, осталось, %2$@, %3$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，剩余，%2$@，%3$@"
+          }
         }
       }
     },
@@ -2825,6 +3695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Предстоящие платежи"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "即将到来"
           }
         }
       }
@@ -2844,6 +3720,12 @@
             "state" : "translated",
             "value" : "Обновлено в %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新于%@"
+          }
         }
       }
     },
@@ -2862,6 +3744,12 @@
             "state" : "translated",
             "value" : "Veyrandi. %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi。%@"
+          }
         }
       }
     },
@@ -2878,6 +3766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет выходных"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周末预算"
           }
         }
       }
@@ -2897,6 +3791,12 @@
             "state" : "translated",
             "value" : "Расходы по неделям"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周支出合计"
+          }
         }
       }
     },
@@ -2914,6 +3814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце в категории «%2$@» потрачено %1$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你在%2$@上支出%1$@"
           }
         }
       }
@@ -2933,6 +3839,12 @@
             "state" : "translated",
             "value" : "В этом месяце в категории «%2$@» потрачено %1$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你在%2$@上支出了%1$@。"
+          }
         }
       }
     },
@@ -2950,6 +3862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце ушло %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你支出了%@"
           }
         }
       }
@@ -2969,6 +3887,12 @@
             "state" : "translated",
             "value" : "В этом месяце ушло %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你支出了%@。"
+          }
         }
       }
     },
@@ -2986,6 +3910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В этом месяце в категории «%@» расходов нет"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你在%@上没有支出"
           }
         }
       }
@@ -3005,6 +3935,12 @@
             "state" : "translated",
             "value" : "В этом месяце в категории «%@» расходов нет."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月你在%@上没有任何支出。"
+          }
         }
       }
     },
@@ -3022,6 +3958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "около %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约%@"
           }
         }
       }
@@ -3041,6 +3983,12 @@
             "state" : "translated",
             "value" : "выше ровного темпа на %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超出匀速进度%@"
+          }
         }
       }
     },
@@ -3058,6 +4006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "суммы скрыты"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金额已隐藏"
           }
         }
       }
@@ -3113,6 +4067,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "在%lld个账户中"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3130,6 +4096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "доход"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收入"
           }
         }
       }
@@ -3149,6 +4121,12 @@
             "state" : "translated",
             "value" : "неполный итог"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合计不完整"
+          }
         }
       }
     },
@@ -3166,6 +4144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "заблокировано"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已锁定"
           }
         }
       }
@@ -3185,6 +4169,12 @@
             "state" : "translated",
             "value" : "минус %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "负%@"
+          }
         }
       }
     },
@@ -3202,6 +4192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "нет курса"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无汇率"
           }
         }
       }
@@ -3221,6 +4217,12 @@
             "state" : "translated",
             "value" : "недоступно"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不可用"
+          }
         }
       }
     },
@@ -3238,6 +4240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "из %@ по плану"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划%@"
           }
         }
       }
@@ -3257,6 +4265,12 @@
             "state" : "translated",
             "value" : "плюс %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正%@"
+          }
         }
       }
     },
@@ -3275,6 +4289,12 @@
             "state" : "translated",
             "value" : "ближайшие 14 дней"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来14天"
+          }
         }
       }
     },
@@ -3292,6 +4312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -3347,6 +4373,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已记录支出的每周合计，%lld周内有收入"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -3364,6 +4402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@ со счёта %4$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（共%2$@）应于%3$@从%4$@支付。"
           }
         }
       }
@@ -3383,6 +4427,12 @@
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@的%2$@将于%3$@到期。"
+          }
         }
       }
     },
@@ -3400,6 +4450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %2$@, со счёта %3$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@应于%2$@从%3$@支付。"
           }
         }
       }
@@ -3419,6 +4475,12 @@
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@将于%2$@到期。"
+          }
         }
       }
     },
@@ -3436,6 +4498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "В ближайшие 14 дней нет платежа «%@»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来14天内没有名为%@的到期项目。"
           }
         }
       }
@@ -3455,6 +4523,12 @@
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %2$@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@应于%2$@支付"
+          }
         }
       }
     },
@@ -3472,6 +4546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: срок оплаты — %3$@, %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（共%2$@）应于%3$@支付"
           }
         }
       }
@@ -3491,6 +4571,12 @@
             "state" : "translated",
             "value" : "Время жизни"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命时间"
+          }
         }
       }
     },
@@ -3508,6 +4594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Счётчик дней и рабочее время за этот месяц."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天数计数和本月工作时间。"
           }
         }
       }
@@ -3527,6 +4619,12 @@
             "state" : "translated",
             "value" : "Осталось дней: ≈%@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余天数：≈%@"
+          }
         }
       }
     },
@@ -3544,6 +4642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потрачено за месяц: %@ вашей жизни, %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月已支出：你生命中的%@，%@"
           }
         }
       }
@@ -3563,6 +4667,12 @@
             "state" : "translated",
             "value" : "%@, на %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，截至%@"
+          }
         }
       }
     },
@@ -3580,6 +4690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "За месяц: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月：%@"
           }
         }
       }
@@ -3599,6 +4715,12 @@
             "state" : "translated",
             "value" : "осталось дней"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余天数"
+          }
         }
       }
     },
@@ -3616,6 +4738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截至%@"
           }
         }
       }
@@ -3635,6 +4763,12 @@
             "state" : "translated",
             "value" : "%@, выключено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，已关闭"
+          }
         }
       }
     },
@@ -3652,6 +4786,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включите в Veyrandi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在Veyrandi中开启"
           }
         }
       }
@@ -3671,6 +4811,12 @@
             "state" : "translated",
             "value" : "Выключено"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已关闭"
+          }
         }
       }
     },
@@ -3688,6 +4834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Включите в Veyrandi: Личные факты, Оценка времени жизни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在Veyrandi中开启：个人信息，生命时间估算。"
           }
         }
       }
@@ -3707,6 +4859,12 @@
             "state" : "translated",
             "value" : "%@ мин"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@分钟"
+          }
         }
       }
     },
@@ -3724,6 +4882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ч"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@小时"
           }
         }
       }
@@ -3743,6 +4907,12 @@
             "state" : "translated",
             "value" : "%@ дн."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@天"
+          }
         }
       }
     },
@@ -3760,6 +4930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось дней: около %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余天数：约%@"
           }
         }
       }
