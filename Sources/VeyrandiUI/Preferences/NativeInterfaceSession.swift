@@ -1,6 +1,6 @@
 public import Observation
 public import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiCore
 
 @MainActor
 @Observable
