@@ -166,7 +166,7 @@ enum NativeAskAISuggestionText {
         }
 
         private func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
         }
 
         private func range(_ value: FinancialDateRange) -> String { day(value.start) + " – " + day(value.end) }
@@ -219,7 +219,7 @@ enum NativeAskAISuggestionText {
                 LabeledContent {
                     Text(
                         verbatim: NativeFinancialDay.display(detail.details.cutoff)?.formatted(
-                            .dateTime.day().month().year().locale(locale)) ?? ""
+                            .dateTime.day().month().year().shown(in: locale)) ?? ""
                     ).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Data as of")

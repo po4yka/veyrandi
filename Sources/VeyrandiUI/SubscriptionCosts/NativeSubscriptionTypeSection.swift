@@ -105,7 +105,7 @@
             }
             .chartXAxis {
                 AxisMarks(values: .stride(by: .month, count: 3)) { _ in
-                    AxisValueLabel(format: .dateTime.month(.abbreviated).locale(locale))
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).shown(in: locale))
                 }
             }
             .chartYAxis(.hidden)

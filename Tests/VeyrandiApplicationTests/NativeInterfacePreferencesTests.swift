@@ -33,7 +33,8 @@ struct NativeInterfacePreferencesTests {
     @Test(arguments: [
         ("es_ES", AppLanguage.latinAmericanSpanish), ("es_MX", .latinAmericanSpanish), ("pt_PT", .brazilianPortuguese),
         ("zh_CN", .simplifiedChinese), ("zh_TW", .traditionalChinese), ("zh_HK", .traditionalChinese),
-        ("zh_SG", .simplifiedChinese), ("fr_CA", .french), ("uk_UA", .english),
+        ("zh_SG", .simplifiedChinese), ("fr_CA", .french), ("uk_UA", .ukrainian), ("sv_SE", .english),
+        ("ar_EG", .arabic), ("hi_IN", .hindi), ("nl_BE", .dutch),
     ])
     func aRegionalLocaleUsesTheNearestLanguage(identifier: String, language: AppLanguage) {
         #expect(AppLanguage(matching: Locale(identifier: identifier)) == language)
@@ -48,6 +49,20 @@ struct NativeInterfacePreferencesTests {
         let region = try NativeInterfacePreferences(regionCode: "US").displayLocale(overriding: original)
         #expect(region.language.languageCode?.identifier == "ru")
         #expect(region.region?.identifier == "US")
+    }
+
+    @Test(arguments: [
+        ("ar_SA@calendar=islamic-umalqura", Calendar.Identifier.gregorian), ("he_IL@calendar=hebrew", .gregorian),
+        ("fa_IR@calendar=persian", .gregorian), ("th_TH@calendar=buddhist", .buddhist),
+        ("ja_JP@calendar=japanese", .japanese), ("en_US", .gregorian),
+    ])
+    func otherMonthsGiveWayToFinancialMonths(identifier: String, calendar: Calendar.Identifier) throws {
+        let system = Locale(identifier: identifier)
+        let shown = try NativeInterfacePreferences().displayLocale(overriding: system)
+        #expect(shown.calendar.identifier == calendar)
+        #expect(shown.region == system.region)
+        #expect(shown.language.languageCode == system.language.languageCode)
+        #expect(shown.calendar.firstWeekday == system.calendar.firstWeekday)
     }
 
     @Test(arguments: [(NativeWeekStart.monday, 2), (.sunday, 1)])

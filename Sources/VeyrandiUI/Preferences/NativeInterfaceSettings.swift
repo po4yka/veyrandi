@@ -129,7 +129,8 @@
 
         private var example: String {
             let sample = Date(timeIntervalSinceReferenceDate: 820_411_200)
-            let style = Date.FormatStyle(date: .complete, time: .omitted, locale: locale, timeZone: .gmt)
+            let style = Date.FormatStyle(
+                date: .complete, time: .omitted, locale: locale, calendar: locale.calendar, timeZone: .gmt)
             let day = sample.formatted(style)
             return day + " · " + 1234.5.formatted(.number.precision(.fractionLength(2)).locale(locale))
         }

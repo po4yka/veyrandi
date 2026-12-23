@@ -258,13 +258,13 @@
         private func periodTitle(_ range: FinancialDateRange) -> String? {
             guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
             else { return nil }
-            return start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
-                + end.formatted(.dateTime.locale(locale).year().month().day())
+            return start.formatted(.dateTime.shown(in: locale).year().month().day()) + " – "
+                + end.formatted(.dateTime.shown(in: locale).year().month().day())
         }
         private func date(_ title: LocalizedStringKey, _ value: FinancialDate) -> some View {
             LabeledContent {
                 if let date = NativeFinancialDay.display(value) {
-                    Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day()))
+                    Text(verbatim: date.formatted(.dateTime.shown(in: locale).year().month().day()))
                 } else {
                     Text.shell("Unavailable")
                 }

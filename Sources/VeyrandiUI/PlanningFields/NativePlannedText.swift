@@ -180,7 +180,8 @@
         func date(_ day: FinancialDate) -> String {
             guard let date = NativeFinancialDay.display(day) else { return localizer("Unavailable") }
             return date.formatted(
-                Date.FormatStyle(locale: locale, capitalizationContext: .beginningOfSentence).weekday(.wide).day()
+                Date.FormatStyle(locale: locale, calendar: locale.calendar, capitalizationContext: .beginningOfSentence)
+                    .weekday(.wide).day()
                     .month(.wide))
         }
 
@@ -189,20 +190,22 @@
         func month(_ day: FinancialDate) -> String { part(day) { $0.month(.abbreviated) } }
 
         private func part(_ day: FinancialDate, _ field: (Date.FormatStyle) -> Date.FormatStyle) -> String {
-            let style = Date.FormatStyle(locale: locale, capitalizationContext: .beginningOfSentence)
+            let style = Date.FormatStyle(
+                locale: locale, calendar: locale.calendar, capitalizationContext: .beginningOfSentence)
             return NativeFinancialDay.display(day)?.formatted(field(style)) ?? ""
         }
 
         func shortDate(_ day: FinancialDate) -> String {
             guard let date = NativeFinancialDay.display(day) else { return localizer("Unavailable") }
-            return date.formatted(.dateTime.locale(locale).day().month(.abbreviated))
+            return date.formatted(.dateTime.shown(in: locale).day().month(.abbreviated))
         }
 
         func weekRange(_ week: NativeCalendarWeek) -> String {
             guard let first = week.days.first.flatMap(NativeFinancialDay.display),
                 let last = week.days.last.flatMap(NativeFinancialDay.display)
             else { return "" }
-            return Date.IntervalFormatStyle(locale: locale).day().month(.abbreviated).format(first..<last)
+            return Date.IntervalFormatStyle(locale: locale, calendar: locale.calendar).day().month(.abbreviated).format(
+                first..<last)
         }
 
         func tileLabel(_ day: NativePlannedDay, today: FinancialDate) -> String {
