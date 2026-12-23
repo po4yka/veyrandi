@@ -9,6 +9,7 @@
         let target: String?
         let ink: NativeIndependenceInk
         let locale: Locale
+        @Environment(\.layoutDirection) private var direction
 
         static let height: CGFloat = 148
 
@@ -21,8 +22,9 @@
             let frame = NativeIndependenceFrame(height: Self.height, width: 1)
             let gap = scene.raised - scene.target
             let edge = scene.target + gap * (1 - Motion.phase(gap, in: 0.1...0.22)) * (1 - scene.passed)
-            Canvas { [scene, ink, locale] context, size in
-                let frame = NativeIndependenceFrame(height: size.height, width: size.width - Lumen.pageMargin)
+            Canvas { [scene, ink, locale, direction] context, size in
+                let frame = NativeIndependenceFrame(
+                    height: size.height, width: size.width - Lumen.pageMargin, mirrored: direction == .rightToLeft)
                 NativeIndependenceDrawing(scene: scene, ink: ink, frame: frame, locale: locale).draw(in: &context)
             }
             .overlay(alignment: .topLeading) {
@@ -56,12 +58,17 @@
 
         let height: CGFloat
         let width: CGFloat
+        var mirrored = false
 
         var floor: CGFloat { height - Self.axis }
 
         func point(_ place: Double, _ level: Double) -> CGPoint {
-            CGPoint(x: Lumen.pageMargin + CGFloat(place) * width, y: floor * CGFloat(1 - level))
+            CGPoint(x: across(offset(place)), y: floor * CGFloat(1 - level))
         }
+
+        func offset(_ place: Double) -> CGFloat { Lumen.pageMargin + CGFloat(place) * width }
+
+        func across(_ offset: CGFloat) -> CGFloat { mirrored ? Lumen.pageMargin + width - offset : offset }
     }
 
     struct NativeIndependenceDrawing {
@@ -199,9 +206,10 @@
             let top = frame.floor + 5
             let now = labels.resolve(label(text("Now")))
             let nowWidth = now.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width
-            labels.draw(now, at: CGPoint(x: frame.point(0, 0).x, y: top), anchor: .topLeading)
+            labels.draw(
+                now, at: CGPoint(x: frame.point(0, 0).x, y: top), anchor: UnitPoint(x: frame.mirrored ? 1 : 0, y: 0))
             for index in Self.steps.indices {
-                drawTicks(index, after: frame.point(0, 0).x + nowWidth + 10, top: top, text: text, in: &labels)
+                drawTicks(index, after: frame.offset(0) + nowWidth + 10, top: top, text: text, in: &labels)
             }
         }
 
@@ -223,13 +231,13 @@
             for tick in 1...count {
                 let years = Double(tick) * step
                 if let coarser, years.truncatingRemainder(dividingBy: coarser) == 0 { continue }
-                let across = frame.point(years / scene.years, 0).x
+                let offset = frame.offset(years / scene.years)
                 let resolved = context.resolve(label(text.years(Int(years))))
                 let half = resolved.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width / 2
-                guard across - half > start, across + half < frame.width + Lumen.pageMargin - 6 else { continue }
+                guard offset - half > start, offset + half < frame.width + Lumen.pageMargin - 6 else { continue }
                 var layer = context
                 layer.opacity *= shown
-                layer.draw(resolved, at: CGPoint(x: across, y: top), anchor: .top)
+                layer.draw(resolved, at: CGPoint(x: frame.across(offset), y: top), anchor: .top)
             }
         }
 
