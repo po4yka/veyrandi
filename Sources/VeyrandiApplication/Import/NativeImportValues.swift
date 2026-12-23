@@ -53,12 +53,14 @@ public enum NativeImportValues {
             .replacing("△", with: "-")
             .replacing(#/\s*[円元](?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
+            .replacing(#/(?i)\s*(?:zł|PLN)(?=\s*[)\-]?\s*$)/#, with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func marksFit(_ text: String, currency: Currency) -> Bool {
         if text.contains("₴") || text.contains("грн") { return currency.code == "UAH" }
         if text.contains("円") { return currency.code == "JPY" }
+        if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
         return !text.contains("元") || ["CNY", "TWD"].contains(currency.code)
     }
@@ -113,7 +115,7 @@ public enum NativeImportValues {
     public static func decimalSeparator(for values: [String]) -> String {
         var commas = 0
         var stops = 0
-        for value in values.map({ $0.trimmingCharacters(in: .whitespacesAndNewlines) }) {
+        for value in values.map(plainAmount) {
             let comma = value.lastIndex(of: ","), stop = value.lastIndex(of: ".")
             switch (comma, stop) {
             case (let comma?, let stop?): if comma > stop { commas += 1 } else { stops += 1 }

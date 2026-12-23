@@ -52,6 +52,12 @@
             "value" : "카테고리 없음"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez kategorii"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -139,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장보기 목록 열기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz listę zakupów"
           }
         },
         "pt-BR" : {
@@ -230,6 +242,12 @@
             "value" : "가장 최근의 진행 중인 장보기 목록을 열어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera najnowszą otwartą listę zakupów."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -318,6 +336,12 @@
             "value" : "메시지가 너무 길어요. 읽은 부분에서 금액을 찾지 못했어요. 저장한 내용은 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomość była zbyt długa. W odczytanej części nie znaleziono kwoty. Nic nie zachowano."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -404,6 +428,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지의 앞부분만 Veyrandi에 검토용으로 저장했어요. 확정되지 않았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do sprawdzenia w Veyrandi zachowano tylko początek wiadomości. Niepotwierdzone."
           }
         },
         "pt-BR" : {
@@ -495,6 +525,12 @@
             "value" : "하루 %1$@ · %2$@ 부족해요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ dziennie · Brakuje %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -582,6 +618,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ %1$@ · %4$@ 남은 금액 %3$@ · 하루 %5$@ · 미확정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ w „%2$@” · zostało %3$@ w budżecie „%4$@” · %5$@ dziennie · Niepotwierdzone"
           }
         },
         "pt-BR" : {
@@ -673,6 +715,12 @@
             "value" : "%2$@ %1$@ · %4$@ 남은 금액 %3$@ · 미확정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ w „%2$@” · zostało %3$@ w budżecie „%4$@” · Niepotwierdzone"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -760,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하루 %1$@ → %2$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ dziennie."
           }
         },
         "pt-BR" : {
@@ -851,6 +905,12 @@
             "value" : "%1$@: %2$@ 남음 · 이후 %3$@ 남음."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@”: zostało %2$@ · po zakupie zostanie %3$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -938,6 +998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 남음 · 이후 %3$@ 초과."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@”: zostało %2$@ · po zakupie ponad limit o %3$@."
           }
         },
         "pt-BR" : {
@@ -1029,6 +1095,12 @@
             "value" : "금액을 알 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwota niedostępna. Nic nie zachowano."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1116,6 +1188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산을 확인할 수 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet niedostępny."
           }
         },
         "pt-BR" : {
@@ -1207,6 +1285,12 @@
             "value" : "예산을 확인할 수 없어요: 카테고리를 선택해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet niedostępny: wybierz kategorię."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1294,6 +1378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산을 확인할 수 없어요: %1$@에서 %2$@ 환산 환율이 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet niedostępny: brak kursu %1$@ do %2$@."
           }
         },
         "pt-BR" : {
@@ -1385,6 +1475,12 @@
             "value" : "예산을 확인할 수 없어요: 이 카테고리를 포함하는 예산이 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet niedostępny: żaden budżet nie obejmuje tej kategorii."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1472,6 +1568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 지금 구매 또는 건너뛰기를 선택해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Kup teraz” lub „Pomiń” w Veyrandi."
           }
         },
         "pt-BR" : {
@@ -1563,6 +1665,12 @@
             "value" : "Veyrandi에서 지금 구매, 기다리기 또는 건너뛰기를 선택해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Kup teraz”, „Poczekaj” lub „Pomiń” w Veyrandi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1650,6 +1758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매 확인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź zakup"
           }
         },
         "pt-BR" : {
@@ -1741,6 +1855,12 @@
             "value" : "%@ 단위로 금액을 입력해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz kwotę w %@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1828,6 +1948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "품목과 가격으로 구매 확인을 열어요. 결정하기 전에는 아무것도 저장하지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera sprawdzenie zakupu z produktem i ceną. Nic nie jest zachowywane, dopóki nie zdecydujesz."
           }
         },
         "pt-BR" : {
@@ -1919,6 +2045,12 @@
             "value" : "품목"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkt"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2006,6 +2138,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가격"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena"
           }
         },
         "pt-BR" : {
@@ -2097,6 +2235,12 @@
             "value" : "“%1$@” 예산 %2$@ 초과."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżet „%1$@” przekroczony o %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2184,6 +2328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%2$@” 예산 남은 금액: %1$@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W budżecie „%2$@” zostało %1$@."
           }
         },
         "pt-BR" : {
@@ -2275,6 +2425,12 @@
             "value" : "계좌"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2362,6 +2518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계좌"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konta"
           }
         },
         "pt-BR" : {
@@ -2453,6 +2615,12 @@
             "value" : "금액이 가려져 있어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwoty są ukryte."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2540,6 +2708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장부"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Księga"
           }
         },
         "pt-BR" : {
@@ -2631,6 +2805,12 @@
             "value" : "남은 예산"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostało w budżecie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2718,6 +2898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budżety"
           }
         },
         "pt-BR" : {
@@ -2809,6 +2995,12 @@
             "value" : "카테고리"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorie"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2896,6 +3088,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "카테고리"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoria"
           }
         },
         "pt-BR" : {
@@ -2987,6 +3185,12 @@
             "value" : "카테고리 지출"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydatki w kategorii"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3074,6 +3278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용할 수 있는 계좌를 선택해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz dostępne konto."
           }
         },
         "pt-BR" : {
@@ -3165,6 +3375,12 @@
             "value" : "사용할 수 있는 카테고리를 선택해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz dostępną kategorię."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3252,6 +3468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날짜"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
           }
         },
         "pt-BR" : {
@@ -3343,6 +3565,12 @@
             "value" : "납부일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do zapłaty"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3430,6 +3658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "올바른 금액을 입력해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz prawidłową kwotę."
           }
         },
         "pt-BR" : {
@@ -3521,6 +3755,12 @@
             "value" : "재무 항목"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Element finansowy"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3608,6 +3848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재무 항목 유형"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ elementu finansowego"
           }
         },
         "pt-BR" : {
@@ -3699,6 +3945,12 @@
             "value" : "금융 항목 찾기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajdź elementy finansowe"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3786,6 +4038,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록, 계좌, 카테고리, 예산, 목표, 서비스, 납부 예정 항목을 찾아요. 아무것도 바꾸지 않아요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znajduje transakcje, konta, kategorie, budżety, cele, usługi i nadchodzące płatności. Niczego nie zmienia."
           }
         },
         "pt-BR" : {
@@ -3877,6 +4135,12 @@
             "value" : "%lld개 찾음."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znaleziono: %lld."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3964,6 +4228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld개 찾음. 합계: %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znaleziono: %lld. Razem: %@."
           }
         },
         "pt-BR" : {
@@ -4055,6 +4325,12 @@
             "value" : "보내는 곳"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4142,6 +4418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목표"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cele"
           }
         },
         "pt-BR" : {
@@ -4233,6 +4515,12 @@
             "value" : "항목 유형"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ elementu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4320,6 +4608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit"
           }
         },
         "pt-BR" : {
@@ -4411,6 +4705,12 @@
             "value" : "이름"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4498,6 +4798,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notatka"
           }
         },
         "pt-BR" : {
@@ -4589,6 +4895,12 @@
             "value" : "찾은 항목이 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie znaleziono."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4676,6 +4988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근 기록에서 찾은 항목이 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W najnowszych transakcjach nic nie znaleziono."
           }
         },
         "pt-BR" : {
@@ -4767,6 +5085,12 @@
             "value" : "Veyrandi에서 이 장부를 연 다음 다시 시도해 주세요. 앱 잠금 때문에 이 작업을 할 수 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz tę księgę w Veyrandi i spróbuj ponownie. Blokada aplikacji nie pozwala na tę czynność."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4854,6 +5178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 열어 확인해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi, aby to zobaczyć."
           }
         },
         "pt-BR" : {
@@ -4945,6 +5275,12 @@
             "value" : "Veyrandi를 열어 잠금 해제해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi, aby odblokować."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5032,6 +5368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 이체를 열어요. 저장은 앱에서 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera przelew w Veyrandi do sprawdzenia. Zachowujesz go tam."
           }
         },
         "pt-BR" : {
@@ -5123,6 +5465,12 @@
             "value" : "Veyrandi에서 검토할 지출을 열어요. 저장은 앱에서 해요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera wydatek w Veyrandi do sprawdzenia. Zachowujesz go tam."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5210,6 +5558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 수입을 열어요. 저장은 앱에서 해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera przychód w Veyrandi do sprawdzenia. Zachowujesz go tam."
           }
         },
         "pt-BR" : {
@@ -5301,6 +5655,12 @@
             "value" : "기록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transakcja"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5388,6 +5748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출 기록"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz wydatek"
           }
         },
         "pt-BR" : {
@@ -5479,6 +5845,12 @@
             "value" : "수입 기록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz przychód"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5566,6 +5938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이체 기록"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz przelew"
           }
         },
         "pt-BR" : {
@@ -5657,6 +6035,12 @@
             "value" : "기록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transakcje"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5744,6 +6128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많았어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu zwroty w kategorii „%1$@” przekroczyły wydatki o %2$@."
           }
         },
         "pt-BR" : {
@@ -5835,6 +6225,12 @@
             "value" : "Veyrandi에서 검토해 주세요. 아직 저장되지 않았어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź w Veyrandi. Jeszcze niezachowane."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5922,6 +6318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서비스"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługi"
           }
         },
         "pt-BR" : {
@@ -6013,6 +6415,12 @@
             "value" : "처음 %lld개를 표시해요. 더 있어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczba pokazanych pierwszych wyników: %lld. Jest ich więcej."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6100,6 +6508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구독 수"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczba subskrypcji"
           }
         },
         "pt-BR" : {
@@ -6191,6 +6605,12 @@
             "value" : "활성 구독이 몇 개인지 알려 줘요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mówi, ile masz aktywnych subskrypcji."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6278,6 +6698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 카테고리 지출액을 알려 줘요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mówi, ile wydano w tym miesiącu w danej kategorii."
           }
         },
         "pt-BR" : {
@@ -6369,6 +6795,12 @@
             "value" : "주 예산의 남은 금액을 알려 줘요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mówi, ile zostało w głównym budżecie."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6456,6 +6888,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "텍스트"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst"
           }
         },
         "pt-BR" : {
@@ -6547,6 +6985,12 @@
             "value" : "합계가 완전하지 않아요. Veyrandi를 열어 확인해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suma jest niepełna. Otwórz Veyrandi, aby ją zobaczyć."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6634,6 +7078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기록을 준비할 수 없어요. 저장한 내용은 없어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przygotować transakcji. Nic nie zachowano."
           }
         },
         "pt-BR" : {
@@ -6725,6 +7175,12 @@
             "value" : "받는 곳"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6812,6 +7268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작 날짜"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od dnia"
           }
         },
         "pt-BR" : {
@@ -6903,6 +7365,12 @@
             "value" : "계좌 통화를 사용해 주세요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj waluty konta."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6992,6 +7460,12 @@
             "value" : "가격이 얼마예요?"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaka jest cena?"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7079,6 +7553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "어떤 카테고리예요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Która kategoria?"
           }
         },
         "pt-BR" : {
@@ -7278,6 +7758,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Masz %lld aktywną subskrypcję."
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Masz %lld aktywne subskrypcje."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Masz %lld aktywnych subskrypcji."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Masz %lld aktywnej subskrypcji."
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -7451,6 +7961,12 @@
             "value" : "아직 예산이 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie masz jeszcze budżetu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7538,6 +8054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %2$@에 %1$@ 지출했어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu w kategorii „%2$@” wydano %1$@."
           }
         },
         "pt-BR" : {
@@ -7629,6 +8151,12 @@
             "value" : "이번 달에는 %@ 지출이 없었어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym miesiącu w kategorii „%@” nie ma wydatków."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7716,6 +8244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wallet 결제 기록"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz płatność z Wallet"
           }
         },
         "pt-BR" : {
@@ -7807,6 +8341,12 @@
             "value" : "Wallet 결제를 Veyrandi에 검토용으로 저장해요. 검토하기 전에는 확정되지 않아요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowuje płatność Wallet do sprawdzenia w Veyrandi. Pozostaje niepotwierdzona, dopóki jej nie sprawdzisz."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7894,6 +8434,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwota"
           }
         },
         "pt-BR" : {
@@ -7985,6 +8531,12 @@
             "value" : "가맹점"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprzedawca"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8072,6 +8624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "카드"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karta"
           }
         },
         "pt-BR" : {
@@ -8163,6 +8721,12 @@
             "value" : "결제를 저장할 수 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować płatności."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8250,6 +8814,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결제를 검토용으로 저장했어요. 미확정 상태예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płatność zachowana do sprawdzenia. Niepotwierdzona."
           }
         },
         "pt-BR" : {
@@ -8341,6 +8911,12 @@
             "value" : "%2$@ %1$@ · 미확정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ w „%2$@” · Niepotwierdzone"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8428,6 +9004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 결제"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadchodząca płatność"
           }
         },
         "pt-BR" : {
@@ -8519,6 +9101,12 @@
             "value" : "결제 납부일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termin płatności"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8606,6 +9194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 결제의 납부일을 알려 줘요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mówi, kiedy przypada termin nadchodzącej płatności."
           }
         },
         "pt-BR" : {
@@ -8697,6 +9291,12 @@
             "value" : "결제"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płatność"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8784,6 +9384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${payment} 납부일 알려 줘"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiedy przypada płatność ${payment}"
           }
         },
         "pt-BR" : {
@@ -8875,6 +9481,12 @@
             "value" : "앞으로 14일 동안 ‘%@’ 이름의 납부 예정은 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W ciągu najbliższych 14 dni nie ma płatności „%@”."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8962,6 +9574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %3$@에 %2$@ 납부 예정"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: kwota %2$@, termin %3$@."
           }
         },
         "pt-BR" : {
@@ -9053,6 +9671,12 @@
             "value" : "%1$@: %2$@ 납부 예정"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: termin płatności %2$@."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9140,6 +9764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${book}에서 ${account} 지출 ${amount} 기록"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz ${amount} z konta ${account} w księdze ${book}"
           }
         },
         "pt-BR" : {
@@ -9231,6 +9861,12 @@
             "value" : "${book}에서 ${account} 수입 ${amount} 기록"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz ${amount} na konto ${account} w księdze ${book}"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9318,6 +9954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${book}에서 ${source} → ${destination} ${amount} 이체"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przelej ${amount} z konta ${source} na konto ${destination} w księdze ${book}"
           }
         },
         "pt-BR" : {
@@ -9409,6 +10051,12 @@
             "value" : "종료일"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do dnia"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9496,6 +10144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 연 다음 다시 시도해 주세요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Veyrandi i spróbuj ponownie."
           }
         },
         "pt-BR" : {
@@ -9587,6 +10241,12 @@
             "value" : "열린 장부의 기간별 기록을 CSV 파일로 반환해요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwraca transakcje z otwartej księgi za wybrany okres jako plik CSV."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9674,6 +10334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "토큰으로 지출 추가"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj wydatek za pomocą tokenu"
           }
         },
         "pt-BR" : {
@@ -9765,6 +10431,12 @@
             "value" : "이 토큰은 다른 장부용이에요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten token jest przeznaczony dla innej księgi."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9852,6 +10524,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "해지된 토큰이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten token został unieważniony."
           }
         },
         "pt-BR" : {
@@ -9943,6 +10621,12 @@
             "value" : "이 장부는 내보낼 수 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksport tej księgi jest niedostępny."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10030,6 +10714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록 내보내기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksportuj transakcje"
           }
         },
         "pt-BR" : {
@@ -10121,6 +10811,12 @@
             "value" : "이 토큰으로는 기록을 추가할 수 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten token nie pozwala dodawać transakcji."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10208,6 +10904,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "은행 메시지 텍스트에서 결제를 읽어요. Veyrandi에서 검토하고 저장해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytuje płatność z tekstu wiadomości z banku. Sprawdzasz ją i zachowujesz w Veyrandi."
           }
         },
         "pt-BR" : {
@@ -10299,6 +11001,12 @@
             "value" : "메시지를 저장할 수 없어요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zachować wiadomości."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10386,6 +11094,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 지출을 열어요. 추가 권한이 있는 토큰이 필요해요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera wydatek w Veyrandi do sprawdzenia. Wymaga tokena z prawem dodawania."
           }
         },
         "pt-BR" : {
@@ -10477,6 +11191,12 @@
             "value" : "유효하지 않은 토큰이에요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten token jest nieprawidłowy."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10564,6 +11284,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomość"
           }
         },
         "pt-BR" : {
@@ -10655,6 +11381,12 @@
             "value" : "은행 메시지 캡처"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przechwyć wiadomość z banku"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10744,6 +11476,12 @@
             "value" : "토큰으로 기록 읽기"
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczytaj transakcje za pomocą tokenu"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10831,6 +11569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "토큰"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
           }
         },
         "pt-BR" : {
@@ -11030,6 +11774,36 @@
             }
           }
         },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transakcja"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transakcje"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transakcji"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transakcji"
+                }
+              }
+            }
+          }
+        },
         "pt-BR" : {
           "variations" : {
             "plural" : {
@@ -11203,6 +11977,12 @@
             "value" : "만료된 토큰이에요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten token wygasł."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11290,6 +12070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 검토용으로 저장했어요. 미확정 상태예요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowane do sprawdzenia w Veyrandi. Niepotwierdzone."
           }
         },
         "pt-BR" : {
@@ -11381,6 +12167,12 @@
             "value" : "열린 장부의 기간별 기록을 JSON으로 반환해요. 읽기 권한이 있는 토큰이 필요해요."
           }
         },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwraca transakcje z otwartej księgi za wybrany okres w formacie JSON. Wymaga tokena z prawem odczytu."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11468,6 +12260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 구매 확인이 준비됐어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzenie jest gotowe w Veyrandi."
           }
         },
         "pt-BR" : {

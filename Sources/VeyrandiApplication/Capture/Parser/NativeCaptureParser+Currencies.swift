@@ -28,14 +28,21 @@ extension NativeCaptureParser {
     private static let currencyWords: [String: Set<String>] = [
         "EUR": ["eur", "euro", "euros", "евро", "avro"],
         "USD": [
-            "usd", "dollar", "dollars", "dollaro", "dollari", "доллар", "доллара", "долларов", "dólar", "dólares",
+            "usd", "dollar", "dollars", "dolara", "dolary", "dolarów", "dollaro", "dollari", "доллар", "доллара",
+            "долларов", "dólar", "dólares",
             "dolar", "dolares",
         ],
         "RUB": ["rub", "руб", "рубль", "рубля", "рублей", "р", "rouble", "roubles", "rublo", "rubli", "rubel"],
         "GEL": ["gel", "lari", "лари"],
-        "GBP": ["gbp", "pound", "pounds", "sterlina", "sterline", "libra", "libras", "sterlin"],
-        "PLN": ["pln", "zł", "zl", "złoty"],
-        "CHF": ["chf", "franken"],
+        "GBP": [
+            "gbp", "pound", "pounds", "funt", "funty", "funtów", "funta", "sterlina", "sterline", "libra", "libras",
+            "sterlin",
+        ],
+        "PLN": [
+            "pln", "zł", "zl", "złoty", "złote", "złotych", "złotego", "złotówka", "złotówki", "złotówek",
+            "złotówkę", "złotym", "złotymi",
+        ],
+        "CHF": ["chf", "franken", "frank", "franki", "franków", "franka"],
         "TRY": ["tl"],
         "KRW": ["krw"],
         "PEN": ["sol", "soles"],
@@ -48,7 +55,10 @@ extension NativeCaptureParser {
         "VES": ["bolívar", "bolívares"],
         "PAB": ["balboa", "balboas"],
         "BRL": ["brl", "reais", "reales"],
-        unknownCurrencyCode: ["kr", "fr", "franc", "francs", "lei", "lira", "yen", "yuan", "rupee", "rupees"],
+        unknownCurrencyCode: [
+            "kr", "fr", "franc", "francs", "lei", "lira", "yen", "yuan", "rupee", "rupees", "korona", "korony",
+            "koron",
+        ],
     ]
 
     static func currencyBefore(
