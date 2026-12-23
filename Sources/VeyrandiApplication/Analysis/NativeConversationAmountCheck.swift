@@ -35,7 +35,7 @@ struct NativeConversationAmountCheck {
         "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
         "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
     ]
-    private enum Counted { case day, week, month, year, hour, record, category, account, subscription, budget, plan }
+    enum Counted { case day, week, month, year, hour, record, category, account, subscription, budget, plan }
     private static let units: [String: (plural: String, kind: Counted)] = [
         "day": ("days", .day), "week": ("weeks", .week), "month": ("months", .month), "year": ("years", .year),
         "hour": ("hours", .hour), "record": ("records", .record), "transaction": ("transactions", .record),
@@ -55,22 +55,10 @@ struct NativeConversationAmountCheck {
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
         "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре",
     ]
-    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
     private static let months: Set<String> = [
         "january", "february", "march", "april", "june", "july", "august", "september", "october", "november",
         "december", "января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
         "ноября", "декабря",
-    ]
-    private static let countedForms: Set<String> = [
-        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
-        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
-        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
-        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
-        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
-        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
-        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
-        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
-        "списаний", "списаниях", "раз", "раза",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
 
@@ -158,7 +146,8 @@ struct NativeConversationAmountCheck {
     private func containsAmount(_ text: Substring) -> Bool {
         if text.contains("}") || containsUncountedNumber(text) { return true }
         if text.unicodeScalars.contains(where: { $0.properties.generalCategory == .currencySymbol }) { return true }
-        return text.split(whereSeparator: { !$0.isLetter }).contains { word in
+        if text.contains(Self.hanMoney) || text.contains(Self.hanNumber) { return true }
+        return text.split(whereSeparator: { !NativeEastAsianText.joinsWords($0) }).contains { word in
             let lower = word.lowercased()
             return Self.isoCodes.contains(String(word)) || currencies.contains(lower.uppercased())
                 || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
@@ -170,8 +159,8 @@ struct NativeConversationAmountCheck {
     private func containsUncountedNumber(_ text: Substring) -> Bool {
         let plain = text.replacing(#/\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b/#, with: " ")
         var rest = Substring(plain)
-        while let start = rest.firstIndex(where: \.isNumber) {
-            let digits = rest[start...].prefix(while: \.isNumber)
+        while let start = rest.firstIndex(where: Self.isDigit) {
+            let digits = rest[start...].prefix(while: Self.isDigit)
             var tail = rest[digits.endIndex...]
             if let gap = tail.first, gap == " " || gap == "\u{00A0}" || gap == "-" { tail = tail.dropFirst() }
             var unit = tail.prefix(while: \.isLetter).lowercased()
@@ -181,7 +170,7 @@ struct NativeConversationAmountCheck {
                 unit = tail.prefix(while: \.isLetter).lowercased()
             }
             let before = plain[..<start]
-            let joined = before.last?.isLetter == true
+            let joined = NativeEastAsianText.joinsWords(before.last)
             guard !joined, digits.count <= 4, digits.allSatisfy(\.isASCII), let count = Int(digits) else { return true }
             let kind = Self.kind(of: unit, count: count)
             let lead = String(
@@ -191,12 +180,16 @@ struct NativeConversationAmountCheck {
             let dated = Self.yearLeads.contains(lead) || Self.months.contains(lead)
             let year =
                 digits.count == 4 && years.contains(count)
-                && (Self.yearWords.contains(unit) || (kind == nil && dated))
+                && (Self.yearWords.contains(unit) || unit.hasPrefix("年") || (kind == nil && dated))
             let previous = String(
                 before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
             )
             .lowercased()
-            let day = (1...31).contains(count) && (Self.months.contains(unit) || Self.months.contains(previous))
+            let day =
+                (1...31).contains(count)
+                && (Self.months.contains(unit) || Self.months.contains(previous)
+                    || (unit.hasPrefix("日") || unit.hasPrefix("號")) && previous.hasSuffix("月"))
+                || (1...12).contains(count) && unit.hasPrefix("月")
             let counted = kind.map { count <= limits[$0, default: 0] } ?? false
             guard year || day || counted || isPart(count, unit: unit, rest: tail.dropFirst(unit.count)) else {
                 return true
@@ -209,6 +202,19 @@ struct NativeConversationAmountCheck {
 }
 
 extension NativeConversationAmountCheck {
+    private static let countedForms: Set<String> = [
+        "день", "дня", "дней", "дни", "днях", "дням", "неделя", "недели", "недель", "неделю", "неделях", "неделям",
+        "месяц", "месяца", "месяцев", "месяцах", "месяцам", "год", "года", "лет", "годах", "годам", "час", "часа",
+        "часов", "часах", "запись", "записи", "записей", "записях", "записям", "операция", "операции", "операций",
+        "операциях", "операциям", "транзакция", "транзакции", "транзакций", "транзакциях", "платёж", "платеж",
+        "платежа", "платежей", "платежах", "платежам", "покупка", "покупки", "покупок", "покупках", "покупкам",
+        "покупку", "категория", "категории", "категорий", "категориях", "категориям", "категорию", "счёт", "счет",
+        "счёта", "счета", "счетов", "счётах", "счетах", "подписка", "подписки", "подписок", "подписках",
+        "подпискам", "подписку", "бюджет", "бюджета", "бюджетов", "бюджетах", "бюджетам", "списание", "списания",
+        "списаний", "списаниях", "раз", "раза",
+    ]
+    private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
+
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
         guard unit == "of" || unit == "из" else { return false }
         let tail = rest.drop(while: { $0 == " " })
@@ -220,6 +226,7 @@ extension NativeConversationAmountCheck {
     }
 
     private static func kind(of unit: String, count: Int) -> Counted? {
+        if let entry = hanUnits.first(where: { unit.hasPrefix($0.0) }) { return entry.1 }
         if let entry = units[unit] { return count == 1 ? entry.kind : nil }
         if let entry = units.values.first(where: { $0.plural == unit }) { return entry.kind }
         guard countedForms.contains(unit) else { return nil }

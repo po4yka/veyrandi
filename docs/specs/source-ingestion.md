@@ -96,6 +96,14 @@ Shared capture SHALL preserve complete amount tokens and SHALL import each messa
 - **THEN** the app reads the amount with the original locale and formats the draft with the current locale
 - **AND** a failed parse or draft write leaves the request in the queue
 
+### Requirement: Traditional Chinese input
+
+The capture rules and the bank file import SHALL read Traditional Chinese text with no spaces between words, with full-width digits, with dates in 年月日 form or in Minguo years, with the amount words 元, 塊, 千, 萬 and 億 and the marks NT$ and HK$, and with Chinese column, account type and repeat words. In a Taiwan or Hong Kong locale, "$" and 元 mean the currency of the locale.
+
+#### Scenario: A sentence with no spaces
+- **WHEN** the text "民國115年9月3日午餐120元" is captured in a Taiwan locale
+- **THEN** the draft has the name "午餐", the amount 120 in TWD, and the date 2026-09-03
+
 ### Requirement: Document capture feedback
 
 Receipt and PDF capture SHALL report failures and partial reads, support accessible cropping and explain optional image retention.

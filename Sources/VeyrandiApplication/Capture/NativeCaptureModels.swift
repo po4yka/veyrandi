@@ -51,7 +51,7 @@ public struct NativeCaptureInput: Hashable, Sendable {
     public static let documentLimit = 20_000
     public static let maximumDocumentPages = 10
     public let source: NativeCaptureSource
-    public let text: String
+    public internal(set) var text: String
     public let today: FinancialDate
     public let localeIdentifier: String
     public let categoryNames: [String]

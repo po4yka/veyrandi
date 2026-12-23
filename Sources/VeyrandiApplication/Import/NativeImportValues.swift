@@ -3,7 +3,7 @@ public import VeyrandiCore
 
 public enum NativeImportValues {
     public static func amount(_ text: String, decimalSeparator: String) throws -> ExactDecimal {
-        var value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var value = NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines)
         var negative = false
         if value.hasPrefix("("), value.hasSuffix(")") {
             value = String(value.dropFirst().dropLast()).trimmingCharacters(in: .whitespaces)
@@ -20,6 +20,7 @@ public enum NativeImportValues {
             value.removeFirst(); signs += 1
         }
         guard signs <= 1 else { throw DomainValidationError.invalidValue("import amount") }
+        value = value.replacing(#/^(NT\$|HK\$|NTD)\s*|\s*元$/#, with: "")
         let punctuationGroup = decimalSeparator == "," ? "." : ","
         let parts = value.components(separatedBy: decimalSeparator)
         let whole = (parts.first ?? "")
@@ -55,13 +56,22 @@ public enum NativeImportValues {
     }
 
     static func date(_ text: String, formatter: DateFormatter) -> FinancialDate? {
-        let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let value = westernDate(NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         guard let date = formatter.date(from: value), let calendar = formatter.calendar else { return nil }
         let parts = calendar.dateComponents(in: formatter.timeZone, from: date)
         guard let year = parts.year, let month = parts.month, let day = parts.day, (1900...2200).contains(year)
         else { return nil }
         return FinancialDate(checkedYear: year, month: month, day: day)
+    }
+
+    private static func westernDate(_ value: String) -> String {
+        let named = #/(?:民國\s?)?(\d{3,4})\s?年\s?(\d{1,2})\s?月\s?(\d{1,2})\s?日?/#
+        let minguo = #/(1\d{2})[\/.](\d{1,2})[\/.](\d{1,2})/#
+        guard let match = value.wholeMatch(of: named) ?? value.wholeMatch(of: minguo),
+            let year = NativeEastAsianText.year(String(match.1))
+        else { return value }
+        return "\(year)/\(match.2)/\(match.3)"
     }
 
     public static func dateFormats(for values: [String]) -> [String] {

@@ -299,3 +299,22 @@ struct NativeImportReadingRulesTests {
         #expect(again.rows.map(\.state) == [.duplicate, .duplicate])
     }
 }
+
+@Suite("Native bank import of Chinese files")
+struct NativeImportChineseTests {
+    @Test(arguments: ["2026年5月3日", "民國115年5月3日", "115/05/03", "２０２６／０５／０３"])
+    func dates(text: String) throws {
+        #expect(
+            NativeImportValues.date(text, format: "yyyy/MM/dd") == (try FinancialDate(year: 2026, month: 5, day: 3)))
+    }
+
+    @Test(arguments: ["-NT$1,200", "－1,200元", "-HK$ 1,200"])
+    func amounts(text: String) throws {
+        #expect(try NativeImportValues.amount(text, decimalSeparator: ".") == ExactDecimal("-1200"))
+    }
+
+    @Test func columnAndRepeatWords() {
+        #expect(NativeTableHeaders.nameDate(["交易日期", "金額"]))
+        #expect(NativeImportAccountTypes.type("信用卡") == .credit)
+    }
+}

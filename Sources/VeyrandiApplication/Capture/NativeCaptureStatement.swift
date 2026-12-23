@@ -87,7 +87,7 @@ extension NativeCaptureParser {
         let found = dates(in: line, today: today, reading: reading).map(\.range)
         let amounts = amounts(in: line, excluding: found, reading: reading)
         let rest = cleanName(line, removing: found)
-        let summary = #"(?<!\p{L})(spent|available|received|потрачено|доступно|расходы|доходы)(?!\p{L})"#
+        let summary = #"(?<!\p{L})(spent|available|received|потрачено|доступно|расходы|доходы)(?!\p{L})|總支出|總收入|可用額度"#
         return (showsCents(rest) || amounts.contains { $0.currencyCode != nil })
             && rest.contains(where: \.isLetter) && !containsTotalWord(line) && !containsBalanceWord(line)
             && !matches(summary, in: line)
@@ -101,7 +101,7 @@ extension NativeCaptureParser {
         matches(
             #"(?<!\p{L})(statement|transactions|(opening|closing) balance|account activity|"#
                 + #"выписк\p{L}*|операци[ий]|движени\p{L}+ (по|средств)|"#
-                + #"(входящий|исходящий) остаток)(?!\p{L})"#, in: text)
+                + #"(входящий|исходящий) остаток)(?!\p{L})|對帳單|交易明細|帳戶明細|消費明細"#, in: text)
     }
 
     private static func bill(
@@ -136,12 +136,13 @@ extension NativeCaptureParser {
             + #"brought|carried|forward|at|on|from|for|statement|date|period|printed|"#
             + #"итого?|к|оплате|всего|сумма|остаток|баланс|на|начало|конец|начальный|конечный|"#
             + #"выписка|выписки|дата|период|за|с|по|от)(?!\p{L})"#
+            + #"|合計|總計|總額|金額|應付|實付|應繳|餘額|日期|期初|期末|本期"#
         let rest = regex(words, caseInsensitive: true).stringByReplacingMatches(
             in: name, range: NSRange(name.startIndex..., in: name), withTemplate: "")
         return !rest.contains(where: \.isLetter)
     }
 
     private static func containsBalanceWord(_ line: String) -> Bool {
-        matches(#"(?<!\p{L})(balance|opening|closing|остаток|баланс)(?!\p{L})"#, in: line)
+        matches(#"(?<!\p{L})(balance|opening|closing|остаток|баланс)(?!\p{L})|餘額"#, in: line)
     }
 }

@@ -253,3 +253,42 @@ struct NativeCaptureDocumentParserTests {
         #expect(NativeCaptureParser.parse(try input(text, .receipt)).items.count == 1)
     }
 }
+
+struct NativeCaptureChineseTests {
+    @Test(arguments: [
+        ("午餐120元", "午餐", "120", "TWD"), ("午餐１２０元", "午餐", "120", "TWD"), ("咖啡NT$80", "咖啡", "80", "TWD"),
+        ("機票HK$1,200", "機票", "1200", "HKD"), ("晚餐花了350塊", "晚餐", "350", "TWD"),
+        ("房租1.5萬", "房租", "15000", nil), ("車款3萬5000元", "車款", "35000", "TWD"),
+        ("美金30訂閱", "訂閱", "30", "USD"),
+    ])
+    func amountsWithoutSpaces(text: String, name: String, amount: String, currency: String?) throws {
+        let item = try #require(NativeCaptureParser.parse(try input(text, locale: "zh_TW")).items.first)
+        #expect(item.name == name)
+        #expect(item.amount == (try decimal(amount)))
+        #expect(item.currencyCode == currency)
+    }
+
+    @Test(arguments: [
+        ("2026年9月3日午餐120元", 9, 3), ("民國115年9月3日午餐120元", 9, 3), ("115/09/03 午餐120元", 9, 3),
+        ("9月3號午餐120元", 9, 3), ("昨天午餐120元", 9, 23), ("前天午餐120元", 9, 22),
+    ])
+    func dates(text: String, month: Int, dayOfMonth: Int) throws {
+        let item = try #require(NativeCaptureParser.parse(try input(text, locale: "zh_TW")).items.first)
+        #expect(item.date == (try day(month, dayOfMonth)))
+        #expect(item.amount == (try decimal("120")))
+        #expect(item.name == "午餐")
+    }
+
+    @Test func punctuationSplitsEntriesAndWordsMarkIncomeAndRepeats() throws {
+        let items = NativeCaptureParser.parse(try input("薪水50000元，房租每月15000元。", locale: "zh_TW")).items
+        #expect(items.map(\.kind) == [.income, .expense])
+        #expect(items.map(\.repeatRule) == [nil, .monthly])
+    }
+
+    @Test func aReceiptTotalIsFoundByItsWord() throws {
+        let item = try #require(
+            NativeCaptureParser.parse(try input("好咖啡\n2杯 拿鐵 180\n總計：180元", .receipt, locale: "zh_TW")).items.first)
+        #expect(item.name == "好咖啡")
+        #expect(item.amount == (try decimal("180")))
+    }
+}

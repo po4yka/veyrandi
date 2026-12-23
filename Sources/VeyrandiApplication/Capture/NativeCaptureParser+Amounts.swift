@@ -7,7 +7,7 @@ extension NativeCaptureParser {
     ) -> [AmountMatch] {
         let integer = reading.spaceGroups ? #"(?:\d{1,3}(?:[ \u00A0\u202F]\d{3})+|\d+)"# : #"\d+"#
         let afterTotal = #"(?<=(?i:total|sum|due|to pay|итог|итого|всего|сумма|к оплате):)"#
-        let before = #"(?:(?<![\p{L}\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
+        let before = #"(?:(?<![[\p{L}&&[^\p{Han}]]\d.,:/*•])|(?<=\p{Lu}{3})|"# + afterTotal + ")"
         let pattern = before + #"(?>"# + integer + #"(?:[.,]\d+)*)(?![\d:/%])"#
         let regex = regex(pattern)
         var result: [AmountMatch] = []
@@ -15,22 +15,28 @@ extension NativeCaptureParser {
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
             guard let range = Range(match.range, in: text),
                 !excluded.contains(where: { $0.overlaps(range) }),
+                result.last.map({ $0.range.upperBound <= range.lowerBound }) ?? true,
                 let canonical = canonicalNumber(String(text[range]), decimalSeparator: reading.decimalSeparator),
                 let value = ExactDecimal(exactly: canonical)
             else { continue }
             if isWeight(after: range.upperBound, in: text) { continue }
-            let suffix = currencyAfter(range.upperBound, in: text, home: reading.homeCurrency)
-            if suffix == nil, let next = text[range.upperBound...].first, next.isLetter { continue }
+            let scaled = scaled(value, after: range.upperBound, in: text)
+            let suffix = currencyAfter(scaled.end, in: text, home: reading.homeCurrency)
+            if suffix == nil, let next = text[scaled.end...].first,
+                NativeEastAsianText.joinsWords(next) || counters.contains(next)
+            {
+                continue
+            }
             let prefix = currencyBefore(range.lowerBound, in: text, home: reading.homeCurrency)
             if prefix == nil, range.lowerBound > text.startIndex,
-                text[text.index(before: range.lowerBound)].isLetter
+                NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)])
             {
                 continue
             }
             let lower = prefix?.start ?? range.lowerBound
-            let upper = suffix?.end ?? range.upperBound
-            if prefix == nil, isProductWeight(after: range.upperBound, in: text) { weights.append(result.count) }
-            result.append(.init(range: lower..<upper, value: value, currencyCode: prefix?.code ?? suffix?.code))
+            let upper = suffix?.end ?? scaled.end
+            if prefix == nil, isProductWeight(after: scaled.end, in: text) { weights.append(result.count) }
+            result.append(.init(range: lower..<upper, value: scaled.value, currencyCode: prefix?.code ?? suffix?.code))
         }
         let hasPrice = result.indices.contains { index in
             !weights.contains(index)
@@ -72,6 +78,33 @@ extension NativeCaptureParser {
     }
 
     private static let symbols: [Character: String] = ["€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL"]
+    private static let counters = Set("個杯張次份本件位人號日月年歲碗瓶包盒雙臺台部筆週周點天")
+    private static let scales: [Character: Int] = ["千": 3, "萬": 4, "億": 8]
+    private static let localWords = ["塊錢", "元", "塊", "圓"]
+    private static let namedWords: [(String, String)] = [
+        ("新台幣", "TWD"), ("新臺幣", "TWD"), ("台幣", "TWD"), ("臺幣", "TWD"), ("港幣", "HKD"), ("港元", "HKD"),
+        ("美元", "USD"), ("美金", "USD"), ("日圓", "JPY"), ("日幣", "JPY"), ("歐元", "EUR"), ("英鎊", "GBP"),
+        ("人民幣", "CNY"), ("盧布", "RUB"),
+    ]
+    private static let dollarPrefixes = [("NT$", "TWD"), ("HK$", "HKD"), ("US$", "USD"), ("NTD", "TWD")]
+
+    private static func scaled(
+        _ value: ExactDecimal, after index: String.Index, in text: String
+    ) -> (value: ExactDecimal, end: String.Index) {
+        guard index < text.endIndex, let places = scales[text[index]] else {
+            return (value, index)
+        }
+        var product = value.decimalValue * pow(10 as Decimal, places)
+        var end = text.index(after: index)
+        let rest = text[end...].prefix { $0.isASCII && $0.isNumber }
+        if places == 4, rest.count == 4, let remainder = Decimal(string: String(rest)) {
+            product += remainder
+            end = rest.endIndex
+        }
+        guard let scaled = ExactDecimal(exactly: "\(product)") else { return (value, index) }
+        return (scaled, end)
+    }
+
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
 
@@ -96,9 +129,13 @@ extension NativeCaptureParser {
         var cursor = index
         if cursor > text.startIndex, text[text.index(before: cursor)] == " " { cursor = text.index(before: cursor) }
         guard cursor > text.startIndex else { return nil }
+        let head = text[..<cursor]
+        if let (word, code) = (dollarPrefixes + namedWords).first(where: { head.hasSuffix($0.0) }) {
+            return (text.index(cursor, offsetBy: -word.count), code)
+        }
         let symbolIndex = text.index(before: cursor)
-        if let code = symbolCode(text[symbolIndex]) { return (symbolIndex, code) }
-        let word = text[..<cursor].reversed().prefix { $0.isLetter }
+        if let code = symbolCode(text[symbolIndex], home: home) { return (symbolIndex, code) }
+        let word = head.reversed().prefix { NativeEastAsianText.joinsWords($0) }
         guard word.count == 3 else { return nil }
         let start = text.index(cursor, offsetBy: -3)
         let code = String(text[start..<cursor])
@@ -114,11 +151,20 @@ extension NativeCaptureParser {
             cursor = text.index(after: cursor)
         }
         guard cursor < text.endIndex else { return nil }
-        if let code = symbolCode(text[cursor]) { return (text.index(after: cursor), code) }
-        let word = text[cursor...].prefix { $0.isLetter }
+        if let code = symbolCode(text[cursor], home: home) { return (text.index(after: cursor), code) }
+        let tail = text[cursor...]
+        if let (word, code) = namedWords.first(where: { tail.hasPrefix($0.0) }) {
+            return (text.index(cursor, offsetBy: word.count), code)
+        }
+        if let word = localWords.first(where: { tail.hasPrefix($0) }) {
+            return (text.index(cursor, offsetBy: word.count), home ?? unknownCurrencyCode)
+        }
+        let word = tail.prefix { NativeEastAsianText.joinsWords($0) }
         guard !word.isEmpty else { return nil }
         let code: String
-        if let known = currencyWord(word.lowercased()) {
+        if word == "NTD" {
+            code = "TWD"
+        } else if let known = currencyWord(word.lowercased()) {
             code = known
         } else if word.count == 3, isCode(String(word), home: home) {
             code = String(word)
@@ -130,7 +176,8 @@ extension NativeCaptureParser {
         return (end, code)
     }
 
-    private static func symbolCode(_ character: Character) -> String? {
+    private static func symbolCode(_ character: Character, home: String?) -> String? {
+        if character == "$", let home, ["TWD", "HKD"].contains(home) { return home }
         if let code = symbols[character] { return code }
         let currencySymbol = character.unicodeScalars.first?.properties.generalCategory == .currencySymbol
         return currencySymbol ? unknownCurrencyCode : nil
