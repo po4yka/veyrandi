@@ -6,7 +6,7 @@
                 movingLayer: 1, traveller: NativeAustraliaScene.ferry),
             "NZ": NativeCountryScene(
                 layers: [NativeNewZealandScene.peak, NativeNewZealandScene.fiord, NativeNewZealandScene.bank],
-                movingLayer: 1, traveller: NativeNewZealandScene.boat),
+                movingLayer: 1, traveller: NativeNewZealandScene.kea),
             "PG": NativeCountryScene(
                 layers: [
                     NativePapuaNewGuineaScene.forest, NativePapuaNewGuineaScene.house, NativePapuaNewGuineaScene.river,
@@ -33,7 +33,7 @@
                 traveller: NativeTongaScene.foxes),
             "AS": NativeCountryScene(
                 layers: [
-                    NativeAmericanSamoaScene.mountain, NativeAmericanSamoaScene.stacks, NativeAmericanSamoaScene.reef,
+                    NativeAmericanSamoaScene.headland, NativeAmericanSamoaScene.stacks, NativeAmericanSamoaScene.shore,
                 ], movingLayer: 1, traveller: NativeAmericanSamoaScene.tropicbird),
             "CK": NativeCountryScene(
                 layers: [NativeCookIslandsScene.needle, NativeCookIslandsScene.church, NativeCookIslandsScene.shore],
@@ -48,14 +48,14 @@
                 traveller: NativeNiueScene.whale),
             "WF": NativeCountryScene(
                 layers: [
-                    NativeWallisFutunaScene.grove, NativeWallisFutunaScene.cathedral, NativeWallisFutunaScene.quay,
-                ], movingLayer: 2, traveller: NativeWallisFutunaScene.boat),
+                    NativeWallisFutunaScene.upland, NativeWallisFutunaScene.crater, NativeWallisFutunaScene.forest,
+                ], movingLayer: 2, traveller: NativeWallisFutunaScene.pigeons),
             "TK": NativeCountryScene(
                 layers: [NativeTokelauScene.sky, NativeTokelauScene.atoll, NativeTokelauScene.village],
                 movingLayer: 0, traveller: NativeTokelauScene.ship),
             "TV": NativeCountryScene(
                 layers: [NativeTuvaluScene.palms, NativeTuvaluScene.church, NativeTuvaluScene.lagoon],
-                movingLayer: 2, traveller: NativeTuvaluScene.boat),
+                movingLayer: 2, traveller: NativeTuvaluScene.fishes),
             "KI": NativeCountryScene(
                 layers: [NativeKiribatiScene.palms, NativeKiribatiScene.maneaba, NativeKiribatiScene.beach],
                 movingLayer: 0, traveller: NativeKiribatiScene.frigatebird),
@@ -69,7 +69,7 @@
                 traveller: NativeNauruScene.train),
             "FM": NativeCountryScene(
                 layers: [NativeMicronesiaScene.hills, NativeMicronesiaScene.ruins, NativeMicronesiaScene.canal],
-                movingLayer: 2, traveller: NativeMicronesiaScene.canoe),
+                movingLayer: 2, traveller: NativeMicronesiaScene.heron),
             "PW": NativeCountryScene(
                 layers: [NativePalauScene.islands, NativePalauScene.rocks, NativePalauScene.reef], movingLayer: 0,
                 traveller: NativePalauScene.turtle),
@@ -80,7 +80,7 @@
                 layers: [
                     NativeNorthernMarianasScene.shore, NativeNorthernMarianasScene.stones,
                     NativeNorthernMarianasScene.lawn,
-                ], movingLayer: 0, traveller: NativeNorthernMarianasScene.plane),
+                ], movingLayer: 0, traveller: NativeNorthernMarianasScene.crab),
         ]
     }
 #endif

@@ -4,176 +4,146 @@
     enum NativeMicronesiaScene {
         static let hills: NativeCountryDrawing = { context, ink in
             context.oceania(
-                ink.slope, [56, 132], [78, 104], [90, 96], [96, 62], [102, 50], [118, 46], [130, 52], [138, 70],
-                [160, 82], [190, 74, 220, 80], [220, 132])
+                ink.stone, [48, 124], [66, 98, 84, 88], [94, 74, 104, 70], [116, 74], [130, 56], [142, 48], [150, 56],
+                [170, 44], [222, 40], [222, 124])
             context.oceania(
-                ink.mid, [118, 46], [130, 52], [138, 70], [160, 82], [166, 112], [120, 112], [126, 84], [116, 66])
-            context.oceaniaBush(72...224, base: 104, size: 14, ink.oceaniaForest)
-            context.palm(150, base: 90, height: 52, lean: -6, ink)
-            context.palm(196, base: 80, height: 60, lean: 5, ink)
-            context.oceaniaCanopy(172, base: 82, height: 44, ink)
+                ink.slope, [84, 88], [94, 74, 104, 70], [100, 84, 108, 96], [96, 104, 100, 124], [80, 124],
+                [88, 104, 84, 88])
+            context.oceaniaThicket(62...104, base: 116, height: 11, ink)
+            context.oceaniaPalm(CGPoint(x: 134, y: 64), height: 44, lean: -6, ink)
+            context.oceaniaPalm(CGPoint(x: 206, y: 64), height: 52, lean: 4, ink)
+            context.oceaniaTree(CGPoint(x: 170, y: 66), CGSize(width: 50, height: 52), ink)
+            context.oceaniaTree(CGPoint(x: 212, y: 68), CGSize(width: 36, height: 40), ink)
+            context.oceaniaThicket(116...224, base: 66, height: 13, ink)
+        }
+
+        private static func sweep(_ left: Double, _ level: Double) -> Double {
+            let reach = max(150 - left, 0) / 52
+            return -reach * reach * 15 * (1 - level * 0.86)
         }
 
         static let ruins: NativeCountryDrawing = { context, ink in
-            context.fill(.box(150, 62, 70, 30), with: .color(ink.ridge))
-            courses(context, ink, CGRect(x: 150, y: 60, width: 76, height: 28))
-            context.oceania(ink.ridge, [109, 88], [107, 62], [136, 62], [136, 88])
-            courses(context, ink, CGRect(x: 109, y: 62, width: 26, height: 21))
-            context.oceaniaLine(ink.pale, 4, [104, 61], [120, 61.6, 137, 59])
-            context.fill(.box(112, 82, 108, 38), with: .color(ink.ridge))
-            courses(context, ink, CGRect(x: 112, y: 82, width: 114, height: 36))
-            context.fill(.box(160, 90, 24, 30), with: .color(ink.pale))
-            context.fill(.box(163.4, 94, 17.2, 26), with: .color(ink.deep))
-            context.oceaniaPill(ink.haze, 154, 86, (36, 5))
+            context.oceania(ink.mid, [0, 132], [28, 114, 74, 112], [222, 111], [222, 132])
+            context.oceania(ink.ridge, [98, 43], [124, 54, 150, 57], [222, 57], [222, 114], [102, 114])
+            let rows = 9, tall = 6.3
+            for row in 0..<rows {
+                let top = 57 + Double(row) * tall, level = Double(row) / Double(rows - 1)
+                if row % 2 == 0 { logs(context, ink, top, level, row) } else { ends(context, ink, top, level, row) }
+            }
+            portal(context, ink)
+            context.oceaniaCanopy([[126, 53, 8], [152, 56, 7], [199, 55, 8], [215, 56, 7]], ink)
+            context.oceaniaLine(ink.leaf, 1.2, [150, 57], [147, 66, 151, 74])
+            context.oceaniaLine(ink.leaf, 1.2, [214, 57], [217, 68, 213, 80])
         }
 
-        private static func courses(_ context: GraphicsContext, _ ink: NativeCountryInk, _ frame: CGRect) {
-            let rows = Int(frame.height / 5)
-            for row in 0..<rows {
-                let level = frame.minY + Double(row) * 5.1
-                if row % 2 == 0 {
-                    var left = frame.minX - 4 + Double(row % 4) * 1.5, index = row
-                    while left < frame.maxX {
-                        let width = min(18 + Double((index * 7) % 13), frame.maxX + 3 - left)
-                        context.oceaniaPill([ink.stone, ink.slope, ink.pale][index % 3], left, level, (width, 4.4))
-                        left += width + 0.8
-                        index += 1
-                    }
-                } else {
-                    for index in 0..<Int(frame.width / 5.4) {
-                        let left = frame.minX + Double(index) * 5.4
-                        context.oceania(
-                            index % 4 == 1 ? ink.stone : ink.slope, [left, level + 2.2], [left + 1.3, level],
-                            [left + 3.4, level], [left + 4.7, level + 2.2], [left + 3.4, level + 4.4],
-                            [left + 1.3, level + 4.4])
-                    }
-                }
+        private static func logs(
+            _ context: GraphicsContext, _ ink: NativeCountryInk, _ top: Double, _ level: Double, _ row: Int
+        ) {
+            var left = 97 + level * 5 - Double(row % 4) * 3, index = row
+            while left < 222 {
+                let right = min(left + [31.0, 24, 37, 27][index % 4], 226), from = max(left, 97 + level * 5)
+                let start = top + sweep(from, level), end = top + sweep(right, level)
+                let bend = top + sweep((from + right) / 2, level), middle = (from + right) / 2
+                let color = [ink.stone, ink.slope, ink.haze, ink.stone][index % 4]
+                context.oceania(
+                    color, [from, start + 0.6], [middle, bend, right - 1, end + 0.4], [right - 0.6, end + 5.2],
+                    [middle, bend + 5.4, from, start + 5.4])
+                context.oceania(
+                    index % 4 == 1 ? ink.mid : ink.slope, [from, start + 3.6],
+                    [middle, bend + 3.4, right - 0.8, end + 3.4],
+                    [right - 0.6, end + 5.2], [middle, bend + 5.4, from, start + 5.4])
+                left = right
+                index += 1
+            }
+        }
+
+        private static func ends(
+            _ context: GraphicsContext, _ ink: NativeCountryInk, _ top: Double, _ level: Double, _ row: Int
+        ) {
+            for index in 0..<21 {
+                let left = 100 + level * 5 + Double(index) * 6.2, middle = top + 2.8 + sweep(left, level)
+                guard left < 222 else { return }
+                let color = [ink.pale, ink.stone, ink.haze, ink.slope, ink.pale][(index + row) % 5]
+                context.oceania(
+                    color, [left - 2.9, middle], [left - 1.4, middle - 2.6], [left + 1.4, middle - 2.6],
+                    [left + 2.9, middle],
+                    [left + 1.4, middle + 2.6], [left - 1.4, middle + 2.6])
+                context.oceania(
+                    ink.slope, [left + 1.4, middle - 2.6], [left + 2.9, middle], [left + 1.4, middle + 2.6],
+                    [left + 0.4, middle])
+            }
+        }
+
+        private static func portal(_ context: GraphicsContext, _ ink: NativeCountryInk) {
+            context.fill(.box(170, 78, 26, 36), with: .color(ink.deep))
+            context.oceania(ink.ridge, [174, 114], [176, 88], [190, 88], [192, 114])
+            context.oceania(ink.leaf, [177, 114], [179, 98, 184, 96], [189, 98, 190, 114])
+            for (left, top) in [(164.0, 74.0), (163.0, 79.4)] {
+                context.oceaniaPill(ink.pale, left, top, (39, 5))
+                context.oceaniaPill(ink.slope, left + 1, top + 3, (37, 2))
+            }
+            for step in 0..<3 {
+                let top = 103 + Double(step) * 4, inset = Double(2 - step) * 3
+                context.fill(.box(166 + inset, top, 34 - inset * 2, 4), with: .color(ink.stone))
+                context.fill(.box(166 + inset, top, 34 - inset * 2, 1.2), with: .color(ink.pale))
             }
         }
 
         static let canal: NativeCountryDrawing = { context, ink in
-            context.oceania(ink.mid, [18, 132], [30, 119, 50, 117], [220, 117], [220, 132])
-            context.oceaniaWaves(ink, [54, 120, 14], [110, 121, 18], [150, 125, 20], [66, 126, 14])
-            for center in [202.0, 214.0] {
-                for foot in [-8.0, -4.0, 0.0, 4.0, 8.0] {
-                    context.oceaniaLine(
-                        ink.deep, 1.3, [center, 108], [center + foot * 0.9, 112, center + foot, 130])
-                }
+            context.oceaniaStones(
+                CGRect(x: 100, y: 110, width: 124, height: 9), course: 4.6, [ink.slope, ink.mid, ink.stone, ink.slope])
+            context.oceania(ink.mid, [0, 132], [24, 118.6, 80, 118], [222, 117], [222, 132])
+            context.oceania(
+                ink.ridge, [110, 118], [222, 117.4], [222, 122], [196, 121], [176, 123.4], [150, 120.6], [128, 122])
+            context.oceaniaWaves(
+                ink.pale, [26, 123, 15], [64, 121.4, 14], [106, 124.6, 17], [142, 126.4, 19], [184, 125, 18],
+                [78, 127.4, 15])
+            for (left, wide, tall) in [(94.0, 12.0, 7.0), (82.0, 8.0, 4.4)] {
+                context.oceaniaRock(CGPoint(x: left, y: 120), CGSize(width: wide, height: tall), ink)
             }
-            context.oceaniaBush(190...224, base: 111, size: 12, ink.leaf)
-            context.oceaniaBush(196...224, base: 104, size: 11, ink.leaf)
+            mangrove(context, ink)
             context.ground(ink)
         }
 
-        static func canoe(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let left = 36 + 64 * travel
-            for (offset, lift) in [
-                (14.0, 0.0), (19.0, 0.0), (24.0, 0.0), (29.0, 0.0), (16.6, 4.0), (21.6, 4.0), (26.6, 4.0),
-            ] {
-                context.disc(
-                    CGPoint(x: left + offset, y: 116.4 - lift), 2.8, lift > 0 ? ink.leaf : ink.oceaniaForest)
+        private static func mangrove(_ context: GraphicsContext, _ ink: NativeCountryInk) {
+            for (root, reach) in [(214.0, -10.0), (214.0, -5.0), (214.0, 4.0), (214.0, 9.0), (208.0, -9.0)] {
+                context.oceaniaLine(ink.oceaniaHusk, 1.2, [root, 108], [root + reach, 112, root + reach, 126])
             }
-            context.oceania(
-                ink.accent, [left - 1, 113.4], [left + 8, 117.4], [left + 36, 117.4], [left + 46, 112.6],
-                [left + 40, 124], [left + 5, 124])
-            context.fill(.box(left + 5, 119, 36, 1.2), with: .color(ink.pale))
-            for beam in [12.0, 31.0] {
-                context.oceaniaLine(ink.oceaniaHusk, 1.3, [left + beam, 118], [left + beam + 1, 126])
-            }
-            context.oceania(
-                ink.deep, [left + 6, 125], [left + 22, 126.4, left + 39, 124.6], [left + 36, 128], [left + 9, 128])
-        }
-    }
-
-    enum NativePalauScene {
-        static let islands: NativeCountryDrawing = { context, ink in
-            context.oceania(ink.stone, [70, 92], [74, 80, 86, 78], [100, 76, 104, 92])
-            context.oceania(ink.stone, [128, 92], [132, 66, 146, 64], [160, 66, 164, 92])
-            context.cloud(92, 40, width: 34, ink)
-            context.oceania(ink.mid, [14, 132], [22, 96, 48, 90], [220, 90], [220, 132])
-            context.oceania(ink.slope, [28, 105], [34, 92, 50, 90], [220, 90], [220, 97], [60, 97, 28, 105])
+            context.oceaniaLine(ink.oceaniaHusk, 2.2, [213, 111], [214, 96])
+            context.oceaniaCanopy([[204, 100, 14], [220, 98, 16], [212, 92, 18]], ink)
         }
 
-        static let rocks: NativeCountryDrawing = { context, ink in
-            rock(context, ink, center: 122, half: 19, top: 58)
-            rock(context, ink, center: 188, half: 36, top: 24)
-            context.palm(176, base: 34, height: 18, lean: -3, ink)
-            context.palm(201, base: 36, height: 20, lean: 3, ink)
-        }
-
-        private static func rock(
-            _ context: GraphicsContext, _ ink: NativeCountryInk, center: Double, half: Double, top: Double
-        ) {
-            context.oceania(
-                ink.ridge, [center - half * 0.6, 90], [center - half * 0.7, 110, center - half * 1.1, 132],
-                [center + half * 1.1, 132], [center + half * 0.7, 110, center + half * 0.6, 90])
-            context.oceania(
-                ink.pale, [center - half * 0.94, 80], [center - half * 0.6, 86, center - half * 0.6, 93],
-                [center + half * 0.6, 93], [center + half * 0.6, 86, center + half * 0.94, 80])
-            context.oceania(
-                ink.stone, [center + half * 0.1, 80], [center + half * 0.16, 93], [center + half * 0.6, 93],
-                [center + half * 0.6, 86, center + half * 0.94, 80])
-            let tall = 82 - top
-            context.oceania(
-                ink.leaf, [center - half, 82],
-                [center - half * 1.08, top + tall * 0.4, center - half * 0.6, top + tall * 0.24],
-                [center - half * 0.3, top - tall * 0.02, center + half * 0.1, top],
-                [center + half * 0.5, top, center + half * 0.72, top + tall * 0.26],
-                [center + half * 1.08, top + tall * 0.44, center + half, 82])
-            context.oceania(
-                ink.oceaniaForest, [center + half * 0.1, top],
-                [center + half * 0.5, top, center + half * 0.72, top + tall * 0.26],
-                [center + half * 1.08, top + tall * 0.44, center + half, 82], [center + half * 0.2, 82],
-                [center + half * 0.5, top + tall * 0.6, center + half * 0.1, top])
-            context.oceaniaBush((center - half)...(center + half * 0.3), base: 82, size: half * 0.24, ink.leaf)
-            context.oceaniaBush((center + half * 0.3)...(center + half), base: 82, size: half * 0.24, ink.oceaniaForest)
-            for (across, down) in [(-0.6, 0.62), (-0.24, 0.36), (-0.2, 0.74)] {
-                context.oceaniaOval(
-                    ink.oceaniaForest, center + half * across, top + tall * down, (half * 0.34, half * 0.13))
+        static func heron(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
+            let rise = travel.oceaniaRise
+            let bird = context.oceaniaPlaced(
+                CGPoint(x: 50 + 28 * rise, y: 100 - 64 * rise), turn: -0.24 + 0.1 * travel, scale: 1.12)
+            let lift = 0.16 - 0.84 * cos(travel * 5 * .pi)
+            let blade = [
+                [4.0, -1.4], [12.4, -12], [6, -24], [1.6, -25.4], [-2.6, -24], [-6.2, -20.6], [-8.6, -16], [-9.6, -11],
+                [-9.4, -6],
+                [-7, 0.8],
+            ]
+            bird.oceaniaWing(ink.slope, blade.map { [$0[0] + 3.4, $0[1] * 0.92] }, lift: lift, notch: 0.1)
+            for drop in [1.6, 2.8] {
+                bird.oceaniaLine(ink.accent, 1.1, [-7, drop], [-21, drop + 0.8 + 0.5 * sin(travel * 15)])
+                bird.oceaniaLine(ink.accent, 0.9, [-21, drop + 0.8 + 0.5 * sin(travel * 15)], [-24, drop + 2])
             }
-        }
-
-        static let reef: NativeCountryDrawing = { context, ink in
-            context.oceania(
-                ink.ridge, [22, 132], [56, 121, 90, 124], [130, 118, 160, 122], [190, 116, 220, 119], [220, 132])
-            for (center, base, height) in [(64.0, 125.0, 11.0), (148.0, 122.0, 15.0), (206.0, 120.0, 17.0)] {
-                for side in [-1.0, -0.4, 0.4, 1.0] {
-                    context.oceaniaLine(
-                        center == 148 ? ink.accent : ink.roof, 2, [center, base],
-                        [
-                            center + side * height * 0.5, base - height * 0.4, center + side * height * 0.6,
-                            base - height * (1.1 - abs(side) * 0.3),
-                        ])
-                }
-            }
-            for (center, base, width, color) in [
-                (94.0, 126.0, 17.0, ink.leaf), (166.0, 124.0, 20.0, ink.stone), (118.0, 124.0, 11.0, ink.slope),
-                (188.0, 122.0, 13.0, ink.oceaniaMeadow),
-            ] {
-                context.dome(center, base: base + 3, width: width, height: width * 0.58, color)
-            }
-            for (left, top) in [(158.0, 101.0), (168.0, 105.0), (156.0, 107.0)] {
-                context.oceania(
-                    ink.pale, [left, top], [left + 4, top - 3, left + 8, top], [left + 11, top - 2.2],
-                    [left + 11, top + 2.2], [left + 8, top], [left + 4, top + 3, left, top])
-            }
-            context.ground(ink)
-        }
-
-        static func turtle(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let place = CGPoint(x: 52 + 62 * travel, y: 109 - 3 * sin(travel * 7))
-            let local = context.oceaniaPlaced(place, turn: -0.14, scale: 1.1), stroke = 3 * sin(travel * 22)
-            local.oceania(ink.oceaniaStraw, [-10, 1], [-17, 3, -18, 6.4 - stroke * 0.4], [-12, 6, -8, 3])
-            local.oceania(ink.oceaniaThatch, [6, 1], [4, 9 + stroke, -4, 13 + stroke], [-3, 7 + stroke * 0.5, 1, 2])
-            local.oceaniaOval(ink.oceaniaStraw, 10.6, -4, (8.6, 6))
-            local.oceania(ink.accent, [-13, 2], [-10, -8, 0, -8.4], [9, -8, 13, 0.6], [6, 4, -13, 2])
-            for left in [-7.6, -1.2, 5.0] {
-                local.oceania(
-                    ink.roof, [left, -1.6], [left + 1.2, -5], [left + 3.8, -5], [left + 5, -1.6], [left + 2.5, 0.8])
-            }
-            local.oceania(ink.oceaniaStraw, [-12, 2.4], [0, 6.6, 12, 1.4], [0, 3.4, -12, 2.4])
-            local.oceania(ink.oceaniaStraw, [8, 1], [11, 8 + stroke, 6, 13 + stroke], [4, 7 + stroke * 0.5, 4, 2])
-            local.disc(CGPoint(x: 16, y: -1.8), 0.9, ink.deep)
+            bird.oceania(ink.ridge, [-7, -1], [-13.6, -1], [-13, 2.6], [-6, 3])
+            bird.oceania(
+                ink.mid, [-10, 0.8], [-4, -4, 4, -3.6], [9, -3, 9.6, 0.4], [6, 4, -1, 4], [-6, 3.8, -10, 0.8])
+            bird.oceania(
+                ink.mid, [5, -3], [9, -4, 8.6, -7], [8.4, -11.4, 13, -11], [16.4, -10.6, 16, -8.4],
+                [12.6, -8.6, 12.6, -5.4], [13, 0, 7, 2.6])
+            bird.oceania(
+                ink.slope, [8, 1.4], [11.4, -1.6, 10.8, -5.4], [10.6, -8, 12.6, -8.8], [12.4, -6, 12.6, -5.4],
+                [13, 0, 8, 1.4])
+            bird.oceania(ink.accent, [15.4, -10.4], [25, -8.6], [15.4, -7.8])
+            bird.oceania(ink.ridge, [13, -11], [8.4, -12.6, 5, -10.6], [9, -10, 11.6, -9])
+            bird.disc(CGPoint(x: 13.8, y: -9.6), 0.8, ink.pale)
+            bird.oceaniaWing(ink.ridge, blade, lift: lift, notch: 0.1)
+            bird.oceaniaWing(
+                ink.mid, [[3.4, -1.4], [9.6, -9], [4.4, -16], [0, -16.4], [-3.8, -13.6], [-5.8, -9], [-5, 0.4]],
+                lift: lift, notch: 0.1)
         }
     }
 #endif
