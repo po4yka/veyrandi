@@ -8,8 +8,7 @@
         @State private var reviews = true
 
         private var preferences: NativeAIPreferences {
-            NativeAIPreferences(
-                route: route, models: [.openRouter: "sample/model"], reviewsBeforeSending: reviews)
+            NativeAIPreferences(route: route, reviewsBeforeSending: reviews)
         }
 
         var body: some View {

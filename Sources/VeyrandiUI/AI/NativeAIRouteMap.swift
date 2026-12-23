@@ -7,16 +7,12 @@
         enum Stop: Sendable { case nowhere, device, review, recipient }
 
         let route: NativeAIRoute
-        let author: String?
         let reviews: Bool
         let deviceReady: Bool
         let entryCanLeave: Bool
 
         init(_ preferences: NativeAIPreferences, deviceReady: Bool = true) {
             route = preferences.route
-            author = preferences.route.provider.flatMap { provider in
-                preferences.models[provider].flatMap { provider.upstreamAuthor(model: $0) }
-            }
             reviews = preferences.reviewsBeforeSending
             self.deviceReady = deviceReady
             entryCanLeave =
@@ -141,8 +137,10 @@
                 place(Text.shell("On this device"), .leading).foregroundStyle(Lumen.secondaryInk)
                 if let provider = route.route.provider {
                     if route.relays { place(Text(verbatim: provider.name), .center) }
-                    place(recipient(provider, author: route.author), .trailing)
-                        .id(provider.recipientName + (route.author ?? ""))
+                    place(
+                        route.relays ? Text.shell("Model provider") : Text(verbatim: provider.recipientName), .trailing
+                    )
+                    .id(provider)
                 }
             }
             .font(Font.allo(.footnote))
@@ -154,11 +152,6 @@
                     maxWidth: .infinity, alignment: side == .leading ? .leading : side == .center ? .center : .trailing
                 )
                 .transition(.opacity)
-        }
-
-        private func recipient(_ provider: NativeAIProvider, author: String?) -> Text {
-            guard provider == .openRouter else { return Text(verbatim: provider.recipientName) }
-            return author.map { Text(verbatim: $0) } ?? Text.shell("Model provider")
         }
 
         private func play(_ next: NativeAIDataRoute) {

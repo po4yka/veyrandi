@@ -54,7 +54,8 @@ infer consent or silently use another model route.
 The analysis settings page SHALL draw the selected route: the data stays on
 the device, or it leaves for a named recipient. For a cloud route, the page
 SHALL name the payer. For OpenRouter, it SHALL show OpenRouter as a stop
-before the model provider. Each route row SHALL give its recipient and its
+before the model provider, and SHALL NOT name that provider: a request does not
+select it, and the prefix of a model identifier names only the author. Each route row SHALL give its recipient and its
 payer, also to VoiceOver and at the accessibility text sizes. The page SHALL
 state that the app never changes the route itself. The drawing SHALL show the
 stored preference and SHALL NOT start a request. It SHALL move only after a
