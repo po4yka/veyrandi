@@ -120,7 +120,7 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 
 ### Requirement: Thai input
 
-The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits, with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
+The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when a column name is Thai), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
 
 #### Scenario: A Thai sentence with a Buddhist year
 - **WHEN** the text "12ก.ย.69 กาแฟ 2 แก้ว 90 บาท" is captured in a Thailand locale
@@ -203,7 +203,7 @@ Capture SHALL read Ukrainian dates with month names, the words for today, yester
 - **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French, Turkish and Polish, the Polish filler words Turkish and Dutch Turkish and Indonesian, the French "hier" in typed text, and the French and Turkish bonus words SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it. the French and Turkish bonus words, the Indonesian income words and the "k" for a thousand SHALL apply only when the locale has that language.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale

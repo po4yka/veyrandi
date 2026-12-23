@@ -29,9 +29,7 @@ extension NativeImportSettings {
 
     private static func isSpending(_ header: String?, amounts: [String]) -> Bool {
         guard let header else { return false }
-        let key = NativeImportValues.key(header).replacing(#/\s*[(（][^)）]*[)）]\s*$/#, with: "")
-        let name = key.trimmingCharacters(in: NativeTableHeaders.headerMarks)
-        guard NativeTableHeaders.spending.contains(name) else { return false }
+        guard NativeTableHeaders.spending.contains(NativeTableHeaders.heading(header)) else { return false }
         let values = amounts.map(NativeImportValues.plainAmount).filter { $0.contains(where: "123456789".contains) }
         let negative = values.filter { $0.contains(where: "-−(".contains) }
         return negative.count * 2 <= values.count
@@ -40,6 +38,10 @@ extension NativeImportSettings {
     static func guessColumns(_ headers: [String]) -> [NativeImportTarget: String] {
         var result: [NativeImportTarget: String] = [:]
         var used: Set<String> = []
+        if let joined = headers.first(where: NativeTableHeaders.isJoined) {
+            result[.amount] = joined
+            used.insert(joined)
+        }
         let german = headers.map(NativeImportValues.key).contains { $0.contains("buchung") || $0.contains("betrag") }
         for exact in [true, false] {
             for (target, words) in NativeTableHeaders.keys where result[target] == nil {

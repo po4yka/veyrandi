@@ -159,36 +159,6 @@ enum NativeTableHeaders {
         (target, (words + (hindiWords[target] ?? [])).map(NativeImportValues.key))
     }
 
-    static let spending =
-        ([
-            "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
-            "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
-            "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
-        ] + hindiSpending).map(NativeImportValues.key)
-
-    private static let walletAmounts = ["金额", "金额(元)", "金额（元）", "交易金额"]
-
-    static func signedByDirection(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
-        let (headers, rows) = signedByDutchDirection(rows, headers: headers)
-        guard let direction = headers.firstIndex(of: "收/支"),
-            let amount = headers.firstIndex(where: walletAmounts.contains)
-        else { return signedByIndonesianColumns(rows, headers: headers) }
-        let currencies = keys.first { $0.0 == .currency }?.1 ?? []
-        let named = headers.contains { currencies.contains(NativeImportValues.key($0)) }
-        let added = named ? [] : ["CNY"]
-        let signed = rows.map { row in
-            var row = Array(row.prefix(headers.count)) + Array(repeating: "", count: max(0, headers.count - row.count))
-            let value = named ? row[amount] : row[amount].replacing(#/[¥￥]/#, with: "")
-            switch row[direction].trimmingCharacters(in: .whitespaces) {
-            case "支出": row[amount] = "-" + value
-            case "收入": row[amount] = value
-            default: row[amount] = ""
-            }
-            return row + added
-        }
-        return (headers + added.map { _ in "币种" }, signed)
-    }
-
     static func nameDate(_ cells: [String]) -> Bool {
         keys.contains { target, words in
             target == .date

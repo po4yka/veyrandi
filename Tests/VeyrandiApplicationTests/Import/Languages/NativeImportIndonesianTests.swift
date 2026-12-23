@@ -28,11 +28,11 @@ struct NativeImportIndonesianTests {
     }
 
     @Test func debitAndCreditColumnsBecomeOneSignedColumn() {
-        let (headers, rows) = NativeTableHeaders.signedByDirection(
+        let (headers, rows) = NativeTableHeaders.normalized(
             [["20.000", "0"], ["", "30.000"]], headers: ["Debet", "Kredit"])
-        #expect(headers.last == "Jumlah")
+        #expect(headers.last == "Debet / Kredit")
         #expect(rows.map(\.last) == ["-20.000", "30.000"])
-        let marked = NativeTableHeaders.signedByDirection(
+        let marked = NativeTableHeaders.normalized(
             [["20.000", "DB"], ["30.000", "CR"]], headers: ["Jumlah", "DB/CR"])
         #expect(marked.1.map(\.first) == ["-20.000", "30.000"])
     }

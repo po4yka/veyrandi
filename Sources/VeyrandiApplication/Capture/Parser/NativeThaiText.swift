@@ -21,6 +21,11 @@ enum NativeThaiText {
         return months.firstIndex { $0.0 == key || $0.1.filter { $0 != "." } == key }.map { $0 + 1 }
     }
 
+    static func withFullYear(_ cell: String) -> String {
+        cell.trimmingCharacters(in: .whitespaces)
+            .replacing(#/^(\d{1,2}[\/.\-]\d{1,2}[\/.\-])([67]\d)$/#) { "\($0.1)25\($0.2)" }
+    }
+
     static func commonEra(_ year: Int) -> Int { year >= 2400 ? year - 543 : year }
 
     static func year(_ digits: String) -> Int? {

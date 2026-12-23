@@ -5,12 +5,18 @@ import VeyrandiCore
 
 struct NativeImportThaiTests {
     @Test(arguments: [
-        ("01/09/2569", "dd/MM/yyyy"), ("01-09-2569", "dd/MM/yyyy"), ("01/09/69", "dd/MM/yyyy"),
+        ("01/09/2569", "dd/MM/yyyy"), ("01-09-2569", "dd/MM/yyyy"),
         ("01.09.2569", "dd.MM.yyyy"), ("๐๑/๐๙/๒๕๖๙", "dd/MM/yyyy"), ("1 ก.ย. 2569", "yyyy/MM/dd"),
         ("1 กันยายน พ.ศ. 2569", "yyyy/MM/dd"), ("1 ก.ย. 69", "yyyy/MM/dd"),
     ])
     func buddhistYearsBecomeCommonEra(text: String, format: String) throws {
         #expect(NativeImportValues.date(text, format: format) == (try FinancialDate(year: 2026, month: 9, day: 1)))
+    }
+
+    @Test func aShortBuddhistYearIsReadOnlyInAThaiTable() {
+        let row = [["01/09/69"]]
+        #expect(NativeTableHeaders.normalized(row, headers: ["วันที่"]).1 == [["01/09/2569"]])
+        #expect(NativeTableHeaders.normalized(row, headers: ["Date"]).1 == row)
     }
 
     @Test func aLeapDayOfABuddhistYearIsRead() throws {

@@ -3,7 +3,7 @@ import Foundation
 extension NativeImportValues {
     static func westernThaiDate(_ value: String) -> String {
         let named = #"^(\d{1,2})\s*("# + NativeThaiText.monthNames + #")\s*(?:พ\.ศ\.|ค\.ศ\.)?\s*(\d{4}|\d{2})$"#
-        let numbered = #"^(\d{1,2})([/.\-])(\d{1,2})\2((?:24|25)\d{2}|[67]\d)$"#
+        let numbered = #"^(\d{1,2})([/.\-])(\d{1,2})\2((?:24|25)\d{2})$"#
         let yearFirst = #"^((?:24|25)\d{2})([/.\-].*)$"#
         if let parts = groups(named, in: value),
             let month = NativeThaiText.month(parts[2]),
