@@ -115,14 +115,16 @@ An older route (2026-12-04) rendered SVG with `feGaussianBlur` to PNG layers wit
 
 ## Rendered glass
 
-Source of this section: the two rounds of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
+Source of this section: the three rounds of 2026-12-23. It is a tested technique, not a production route: no `App/*.icon` uses it and the renderer is not in the repository.
 
 - Cause: Icon Composer draws no refraction from the document (`refractivity-*` and `blur-material` have no visible effect). A lens drawn by hand from gradients looks like a draft. The reference icons use rendered glass.
 - Method: a small deterministic ray tracer in Swift computes the glass (Snell refraction through a rounded bevel, a refractive index that changes with the wavelength, a small frost, a directional rim light from the top left). It writes 1024 px pictures. This is not an image model, so the ban on generated pixels does not apply.
-- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of 13 marks in two rounds with no seam.
+- Document: three PNG layers in one group, with glass, specular, shadow and translucency off. The light picture is visible in Default, the dark picture in Dark, and a white picture with the lightness as its alpha in Clear and Tinted. `ictool` rendered all six appearances of 25 marks in three rounds with no seam.
 - Draw a thread as one line from edge to edge, and put the glass over it. Two drawings that meet at the rim read as disconnected (4 of 4 readers of the first V and S; 1 of 3 still says so for the joined V).
 - Let the bright shape touch the bevel. The bend and the colour fringe show only there. A shape that stays in the flat centre shows no glass.
 - Close the gaps between glass bars. A gap shows the raw shape behind the glass as a stray sliver.
+- Keep the dispersion low (0.10) where a long straight glass edge lies on a bright shape. A dispersion of 0.42 gives an orange line along the edge, and the reader of each of the two marks with such an edge called it a rendering artefact. A curved bevel can keep 0.34 to 0.42.
+- Do not cut a shape at a line to put one half over the glass. The shadow of the glass falls on one half only and leaves a seam. Fade the upper copy out round the crossing.
 - Make the bevel wide. A bevel of almost half the width of the glass, with a matching thickness, lets the bright shape melt inside the glass. A narrow bevel with a flat centre looks like a sticker. (finding, second round)
 - Let the bevel follow the local width of a tapered body. A constant bevel leaves a crease along the centre line and a tear in the shape behind it.
 - Keep the frost below 0.004 where two glass bodies overlap. A frost of 0.012 leaves visible grain at 40 samples for each pixel.

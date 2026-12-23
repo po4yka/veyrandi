@@ -188,6 +188,7 @@ Times of day are left out. Quotes are in the subject rules above. Rows that come
 | 2026-12-06 | "Да, слей" (PR #105 and later PR #106); "Да, архивируй" (the change `add-spindle-app-icon`) | Process |
 | 2026-12-23 | "I want the icon for our app to be close in quality and appearance to the references we've studied. ... I'm open to either studying the current icons or starting the work from scratch". This opens a new round and permits glass as a separate object again. It does not name a concept | Direction |
 | 2026-12-23 | "Выполни более глубокую и качественную проработку вариантов 2, 3, 4" (V, coin behind bars, leaf). The money sign (variant 1) is not in this request and is not rejected by it | Direction |
+| 2026-12-23 | "Добавь больше идей и вариантов для сравнения" (after the second round; no variant was chosen or rejected) | Direction |
 
 ## Conflicts between sources
 

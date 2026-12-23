@@ -138,6 +138,19 @@ This file lists what readers, judges and the owner saw in each form, which conce
 | Second round: coin with a raised rim behind glass columns of rising height | Bar chart over a coin; finance app at 75 percent (clear columns) and 70 percent (blue columns); also signal bars, a hand, Google Analytics | 2 readers, finish 3.5 and 3.5 | rendered glass, 2026-12-23 |
 | Second round: coin behind glass bars of one height | Coin into slots, plates; camera app at 30 percent. A fluted sheet from edge to edge reads as a rendering fault | 2 readers, finish 3.5 (bars) and 3 (sheet) | rendered glass, 2026-12-23 |
 | Second round: closed leaf of four or five glass blades | Seed, shell, wing, feather; notes app at 25 to 30 percent (2 of 3), AI assistant at 30 percent (1 of 3). Rounded closed ends 4, dissolved ends 3.5 and 3.5 | 3 readers | rendered glass, 2026-12-23 |
+| Third round: V in relief on a coin | V on a coin, badge, poker chip; finance or crypto wallet at 40 percent | 1 reader, finish 3 | rendered glass, 2026-12-23 |
+| Third round: coin with a glass quarter (share) | Dial with a blue quarter, countdown timer; time tracking or finance chart at 40 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: two halves of a coin moved along the cut | Slashed circle, letter S, sliced pill; bill splitting or finance at 30 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: cascade of three coins | Rising glass coins, motion trail; savings or money app at 40 percent; faint Mastercard | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: coin behind a tilted glass card | Coin that slips into a card; wallet or budget app at 75 percent; Apple Wallet | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: coin half under a glass surface | Coin that sinks into water, moon over the sea; savings or money app at 40 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: coin behind two glass waves | Moon in waves, sunset; sleep or meditation app at 55 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: glass V filled to two levels | V with liquid, test tubes, checkmark; savings or goal app at 30 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: V of two petals | V of petals, seedling, rabbit ears; AI or wellness app at 30 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: one strand that the glass divides into three | Lens over lines that split, prism, railway junction; money flow or data routing at 40 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: straight threads that the glass lifts | Stripes under a lens, river, rising chart; audio or data app at 30 percent | 1 reader, finish 4 | rendered glass, 2026-12-23 |
+| Third round: two linked rings, one solid and one glass | Interlocking rings, wedding rings, chain; pairing or couples app at 35 percent | 1 reader, finish 3 (before the seam was removed) | rendered glass, 2026-12-23 |
+| Third round, dropped as drafts | Three coins in a row look like a face with glasses; three shifted layers of a coin look like a burger or a sofa; a V under a glass coin gets ears; glass steps and a rising edge under a coin were not clean | Author, no reader | rendered glass, 2026-12-23 |
 
 ### Objects (stock objects and Norse objects)
 
