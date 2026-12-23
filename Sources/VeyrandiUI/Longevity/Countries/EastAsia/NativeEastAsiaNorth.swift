@@ -181,7 +181,7 @@
         }
 
         static func magpie(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
-            let across = 66 + 112 * travel, down = 52 - 28 * travel, lift = 9 * cos(travel * 31.4)
+            let across = 34 + 100 * travel, down = 48 - 28 * travel, lift = 9 * cos(travel * 31.4)
             context.eastAsiaFill(
                 ink.mid,
                 .polygon([

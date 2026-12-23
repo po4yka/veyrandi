@@ -78,7 +78,7 @@
         static func flamingos(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             for (index, start) in [(60.0, 92.0), (35.0, 84.0), (38.0, 102.0), (17.0, 93.0)].enumerated() {
                 let bird = context.easternAfricaPlaced(
-                    start.0 + 78 * travel, start.1 - 64 * travel, scale: 0.95 - Double(index) * 0.06)
+                    start.0 + 68 * travel, start.1 - 64 * sin(travel * .pi / 2), scale: 0.95 - Double(index) * 0.06)
                 let lift = 7 + 5 * sin(travel * 30 + Double(index) * 1.3)
                 bird.easternAfricaLine([(-4, 0), (-17, 1.8)], 1, ink.roof)
                 bird.easternAfricaLine([(4, -0.4), (14, -2)], 1.5, ink.roof)

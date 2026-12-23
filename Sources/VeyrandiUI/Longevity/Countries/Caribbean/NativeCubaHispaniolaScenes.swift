@@ -83,7 +83,7 @@
 
     enum NativeDominicanRepublicScene {
         static let palms = NativeCaribbeanPen.layer { pen, ink in
-            pen.context.sun(CGPoint(x: 152, y: 47), radius: 19, ink)
+            pen.context.sun(CGPoint(x: 152, y: 68), radius: 24, ink)
             pen.royalPalm(98, base: 124, height: 76)
             pen.royalPalm(215, base: 124, height: 96)
             for (across, width) in [(76.0, 30.0), (204.0, 40.0)] { pen.bush(across, 124, width) }
