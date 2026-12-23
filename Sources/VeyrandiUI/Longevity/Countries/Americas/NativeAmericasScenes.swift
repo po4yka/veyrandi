@@ -27,9 +27,9 @@
                 movingLayer: 1, traveller: NativeCostaRicaScene.morpho),
             "EC": NativeCountryScene(
                 layers: [NativeEcuadorScene.ocean, NativeEcuadorScene.pinnacle, NativeEcuadorScene.lava],
-                movingLayer: 2, traveller: NativeEcuadorScene.tortoise),
+                movingLayer: 1, traveller: NativeEcuadorScene.tortoise),
             "FK": NativeCountryScene(
-                layers: [NativeFalklandsScene.hills, NativeFalklandsScene.settlement, NativeFalklandsScene.shore],
+                layers: [NativeFalklandsScene.hills, NativeFalklandsScene.whalebone, NativeFalklandsScene.shore],
                 movingLayer: 2, traveller: NativeFalklandsScene.penguins),
             "GF": NativeCountryScene(
                 layers: [NativeGuianaScene.forest, NativeGuianaScene.kapok, NativeGuianaScene.river],
@@ -47,11 +47,11 @@
                 layers: [NativeMexicoScene.hill, NativeMexicoScene.pyramid, NativeMexicoScene.avenue],
                 movingLayer: 0, traveller: NativeMexicoScene.balloon),
             "NI": NativeCountryScene(
-                layers: [NativeNicaraguaScene.ometepe, NativeNicaraguaScene.village, NativeNicaraguaScene.lake],
-                movingLayer: 2, traveller: NativeNicaraguaScene.ferry),
+                layers: [NativeNicaraguaScene.mombacho, NativeNicaraguaScene.cathedral, NativeNicaraguaScene.front],
+                movingLayer: 0, traveller: NativeNicaraguaScene.carriage),
             "PA": NativeCountryScene(
-                layers: [NativePanamaScene.hills, NativePanamaScene.lock, NativePanamaScene.gates],
-                movingLayer: 2, traveller: NativePanamaScene.ship),
+                layers: [NativePanamaScene.hills, NativePanamaScene.controlHouse, NativePanamaScene.lock],
+                movingLayer: 1, traveller: NativePanamaScene.ship),
             "PE": NativeCountryScene(
                 layers: [NativePeruScene.peaks, NativePeruScene.citadel, NativePeruScene.terraces],
                 movingLayer: 2, traveller: NativePeruScene.llama),
@@ -62,7 +62,7 @@
                 layers: [NativeParaguayScene.plain, NativeParaguayScene.mission, NativeParaguayScene.yard],
                 movingLayer: 1, traveller: NativeParaguayScene.oxCart),
             "SR": NativeCountryScene(
-                layers: [NativeSurinameScene.cathedral, NativeSurinameScene.houses, NativeSurinameScene.green],
+                layers: [NativeSurinameScene.green, NativeSurinameScene.cathedral, NativeSurinameScene.houses],
                 movingLayer: 1, traveller: NativeSurinameScene.ibises),
             "SV": NativeCountryScene(
                 layers: [NativeSalvadorScene.coast, NativeSalvadorScene.stack, NativeSalvadorScene.surf],
