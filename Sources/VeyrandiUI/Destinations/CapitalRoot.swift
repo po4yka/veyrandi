@@ -8,18 +8,16 @@
     struct CapitalRoot: View {
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Figures private var figures
-        @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.scenePhase) private var scenePhase
         @State private var creating = false
         @State private var investmentRoute: InvestmentRoute?
         @State private var noncashRoute: NativeNoncashRoute?
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
-        @State private var now: Date
         @State private var debtTimelines: [EntityID<Debt>: NativeDebtPaymentTimeline] = [:]
         @State private var growth = false
         @State private var addingAccount = false
@@ -27,45 +25,22 @@
         @State private var snapshotRequest = 0
         @State private var snapshotFailed = false
 
-        init(now: Date) { _now = State(initialValue: now) }
-
         private struct InvestmentRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentInput
         }
 
-        private var input: NativeOverviewInput? {
-            let day = referenceDate ?? now
-            guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
-                let period = OverviewPresentation.month(containing: day),
-                let today = NativeFinancialDay.from(day)
-            else { return nil }
-            do {
-                let query = try NativeOverviewQuery(
-                    period: period, today: today,
-                    firstWeekday: referenceDate == nil ? (locale.calendar.firstWeekday + 5) % 7 + 1 : 1,
-                    reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
-                    valuationInstant: valuationInstant ?? now, timeZone: .current)
-                return .init(read: read, query: query)
-            } catch {
-                return nil
-            }
-        }
-
         var body: some View {
-            ScrollViewReader { proxy in
-                NativeAccountList {
-                    NativeCapitalLead(
-                        snapshot: snapshot, failed: failed,
-                        showList: NativeCapitalSnapshots.saved(in: ledger.book).first.map { first in
-                            { proxy.scrollTo(first.id, anchor: .top) }
-                        })
-                } supplementary: {
-                    investmentSection
-                    noncashSection
-                    debtSection
-                    NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
-                }
+            NativeAccountList {
+                NativeCapitalLead(
+                    snapshot: snapshot, failed: failed,
+                    showList: NativeCapitalSnapshots.saved(in: ledger.book).isEmpty
+                        ? nil : { shell.open(.capitalSnapshots(spaceID: ledger.spaceID.rawValue)) })
+            } supplementary: {
+                investmentSection
+                noncashSection
+                debtSection
+                NativeCapitalSnapshots(snapshot: snapshot, failed: snapshotFailed)
             }
             .modifier(
                 NativeCapitalSnapshotSaving(snapshot: snapshot, saveRequest: snapshotRequest, failed: $snapshotFailed)
@@ -82,11 +57,7 @@
                 NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
             }
             .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
-            .task(id: input) { await reload() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { now = ledger.now() }
-            }
-            .onChange(of: ledger.financialRead?.basis) { _, _ in now = ledger.now() }
+            .modifier(NativeCapitalReading(now: ledger.now(), snapshot: $snapshot, failed: $failed))
             .sheet(item: $investmentRoute) { route in NativeInvestmentForm(input: route.input, locale: locale) }
             .sheet(item: $noncashRoute) { route in NativeNoncashForm(route: route, locale: locale) }
             .sheet(isPresented: $creating) {
@@ -98,19 +69,6 @@
                 } else {
                     Text.shell("Unavailable")
                 }
-            }
-        }
-
-        private func reload() async {
-            guard let input else { snapshot = nil; return }
-            do {
-                let result = try await offMainActor {
-                    try NativeOverviewProjection.calculate(read: input.read, query: input.query)
-                }
-                try Task.checkCancellation()
-                snapshot = result; failed = false
-            } catch {
-                if !Task.isCancelled { snapshot = nil; failed = true }
             }
         }
 

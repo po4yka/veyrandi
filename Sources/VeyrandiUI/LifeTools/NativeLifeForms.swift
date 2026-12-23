@@ -11,7 +11,7 @@
         @Environment(\.dismiss) private var dismiss
         let title: LocalizedStringKey
         let session: NativeLifeSession
-        let error: LocalizedStringKey?
+        let error: String.LocalizationValue?
         let identifier: String
         let save: () async -> Void
         @ViewBuilder let content: Content
@@ -22,7 +22,7 @@
                 LumenForm {
                     content
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                        LumenWords(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.form.error")
                     }
@@ -57,7 +57,7 @@
         @State private var name = ""
         @State private var note = ""
         @State private var currency: Currency?
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
 
         private func draftValues() -> [AnyHashable] {
             [name, note, currency as AnyHashable]
@@ -125,7 +125,7 @@
     }
 
     struct NativeLifeCategoryPicker: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let none: LocalizedStringKey
         @Binding var category: EntityID<VeyrandiCore.Category>?
         @Environment(NativeLedgerSession.self) private var ledger
@@ -137,7 +137,7 @@
                     Text(verbatim: $0.name).tag(Optional($0.id))
                 }
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
         }
     }
@@ -161,7 +161,7 @@
     }
 
     struct NativeLifeGoalPicker: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         @Binding var goal: EntityID<SavingsGoal>?
         @Environment(NativeLedgerSession.self) private var ledger
 
@@ -172,13 +172,13 @@
                     Text(verbatim: $0.name).tag(Optional($0.id))
                 }
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
         }
     }
 
     struct NativeLifeHabitPicker: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let habits: [NativeHabit]
         @Binding var habit: EntityID<HabitRule>?
 
@@ -189,7 +189,7 @@
                     Text(verbatim: $0.name).tag(Optional($0.id))
                 }
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
         }
     }

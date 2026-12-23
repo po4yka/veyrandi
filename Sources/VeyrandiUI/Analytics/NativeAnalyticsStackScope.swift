@@ -13,6 +13,7 @@
         @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.nativeDevicePreferences) private var devicePreferences
         @State private var session = NativeAnalyticsSession()
+        @Namespace private var categoryZoom
 
         private var today: FinancialDate? {
             ledger?.financialDay(referenceDate ?? shell?.now)
@@ -62,6 +63,7 @@
         var body: some View {
             content
                 .environment(\.nativeAnalytics, session)
+                .environment(\.nativeCategoryZoom, categoryZoom)
                 .environment(\.nativeOverviewRouteRoot, .analytics)
                 .nativeOverviewSnapshots(session.snapshots)
                 .onChange(of: shell?.selectedMonth, initial: true) { followShellMonth() }

@@ -20,7 +20,7 @@
         @State private var tax = ""
         @State private var inBasket = false
         @State private var category: EntityID<VeyrandiCore.Category>?
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
         @State private var loaded = false
 
         private func draftValues() -> [AnyHashable] {
@@ -107,7 +107,7 @@
             do { return try NativeShoppingEstimate.preview(candidate) } catch { return nil }
         }
 
-        private func item(report: (LocalizedStringKey) -> Void) -> NativeShoppingItem? {
+        private func item(report: (String.LocalizationValue) -> Void) -> NativeShoppingItem? {
             guard let valid = NativeLifeFormat.name(name) else {
                 report("Enter a name of up to 80 characters.")
                 return nil

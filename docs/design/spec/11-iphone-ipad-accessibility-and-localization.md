@@ -77,8 +77,11 @@ Accessibility is part of every screen contract:
   flow facts and goal tile text then take one line each. Check the sizes AX3 and
   AX5 in previews and on the Simulator.
   **Design defaults at accessibility sizes:** a row puts its trailing figure and its
-  action under the text. A sheet navigation bar keeps Cancel and Done on its first
-  row and puts the title on a second row. Toolbar and navigation bar items keep
+  action under the text. A name or a label of a row wraps between words only: when
+  its longest word does not fit, the text takes the largest smaller text size that
+  fits (`LumenWords`). A date control stops at AX3, so that a full date fits the card.
+  A sheet navigation bar keeps Cancel and Done on its first row and puts the title
+  on a second row. Toolbar and navigation bar items keep
   their size and use the Large Content Viewer. A segmented control becomes a
   vertical list. A docked primary action stays on one line. Chart value callouts
   are about half the body size; axis ticks and the average capsule are left out.

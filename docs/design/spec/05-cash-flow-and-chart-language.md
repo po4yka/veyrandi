@@ -309,8 +309,13 @@ records and indicate missing or stale valuation/rate inputs.
   week controls. Selecting a day scrolls the list. Scrolling leaves the selection
   unchanged. Use two letters for weekday headings. Keep the locale and
   week start of the book. A past day with no item has no tile fill and no action. Its number
-  keeps the secondary ink. In the agenda, show a day total only for multiple payments. Keep
-  the total in the month grid list.
+  keeps the secondary ink. Show a day total only for multiple payments, also in the
+  month grid list.
+- **Proposal (2026-12-22, to be confirmed by the owner):** the payments below the
+  week, on the Upcoming page, and in the Planned month are one card. The day number and the
+  short weekday are at the leading edge, and the payments of the day are beside them.
+  A day with no payment takes no space. This replaces the card per day, and the date
+  below the amount on the Upcoming page. The collapse of the decision below stays.
 - **Owner decision (2026-12-17):** Upcoming in Planning keeps the collapse in
   [the timetable reference](https://appllama.io/r/e9ta8z) and uses the app's
   design system. The native bar keeps Back, the title, and the book control.
@@ -397,7 +402,8 @@ records and indicate missing or stale valuation/rate inputs.
   The part between the zero line and the net worth is lit in the mood colors, and
   the net worth line is the edge of that light. The mark has no amount axis; the
   readout of a selection gives the date, the net worth, the assets, and the
-  liabilities. A Snapshots list is the list equivalent. An incomplete snapshot
+  liabilities. A Snapshots list is the list equivalent. On Capital the root shows its
+  three newest rows, and "Show all" and "Show as list" open the full list. An incomplete snapshot
   breaks the line and the light. The line follows the trend-line rule above. With
   hidden amounts the mark shows tracks of one height with no line. The Capital
   lead has no balance bar: the rays of the newest snapshot state the two parts.

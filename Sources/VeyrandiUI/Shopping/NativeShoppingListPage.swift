@@ -148,7 +148,7 @@
                 Button {
                     Task { await change { try $0.toggleArchive(listID: listID) } }
                 } label: {
-                    Text.shell(list.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(list.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.list.archive")

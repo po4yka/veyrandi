@@ -7,7 +7,7 @@
         @ViewBuilder var transferDestination: some View {
             if let draft = entry.draft, draft.kind == .transfer {
                 accountPicker("To account", selection: \.destination, identifier: "native.entry.destination")
-                    .listRowInsets(quickInsets)
+                    .listRowInsets(.vertical, quickRowInset)
                 previousAccount(destination: true)
                 if draft.source != nil, draft.source == draft.destination {
                     Text.shell("Choose two different accounts.").font(Font.allo(.footnote))

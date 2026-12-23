@@ -865,7 +865,13 @@ personal data SHALL open normally and MUST NOT be replaced, seeded or deleted.
 One shared synthetic dataset SHALL supply the demonstration and explicit test
 fixtures through the real accepted storage and calculation paths. The fixture
 date SHALL be explicit, and examples MUST NOT appear as the person's financial
-records.
+records. The dataset SHALL contain at least two complete months before the month of
+the fixture date.
+
+#### Scenario: Compare with complete earlier months
+- **WHEN** a person selects July or August 2026 in the example book, or compares September with the days before it
+- **THEN** each earlier month has income and usual expenses, and its category totals differ from the other months
+- **AND** the net worth of each month end from June agrees with the records and the fund price of that day
 
 #### Scenario: Replace the designated example book
 - **WHEN** the user replaces the designated example book with another local book inside the demonstration namespace, records an ordinary dated opening balance and expense, and relaunches
