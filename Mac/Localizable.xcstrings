@@ -14193,22 +14193,6 @@
         }
       }
     },
-    "English": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "英語"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Английский"
-          }
-        }
-      }
-    },
     "History": {
       "localizations": {
         "ja": {
@@ -14429,22 +14413,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повторить сохранение"
-          }
-        }
-      }
-    },
-    "Russian": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロシア語"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Русский"
           }
         }
       }

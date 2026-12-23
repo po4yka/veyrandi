@@ -7,7 +7,7 @@ private actor ProposalModel: NativeAnalysisModel {
     private(set) var prompts: [String] = []
     private let reply: @Sendable (NativeConversationInput) -> NativeConversationReply
     init(reply: @escaping @Sendable (NativeConversationInput) -> NativeConversationReply) { self.reply = reply }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {

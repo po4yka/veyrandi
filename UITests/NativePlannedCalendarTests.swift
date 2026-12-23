@@ -230,6 +230,7 @@ final class NativePlannedCalendarTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         selectShellRoot(.planning, in: app)
         let range = app.shellElement("native.planning.agenda.range")
+        lifeReveal(app.buttons["native.planning.agenda.expand"], in: app)
         XCTAssertTrue(range.waitForExistence(timeout: shellTimeout))
         let first = range.label
         let next = app.buttons["native.planning.agenda.next"]

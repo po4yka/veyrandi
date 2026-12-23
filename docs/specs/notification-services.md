@@ -178,6 +178,15 @@ Settings SHALL show a native localized progress state when its notification sess
 - **THEN** the existing real permission and pending-request checks remain valid
 - **AND** accepted opt-in persists across relaunch without claiming delivery
 
+### Requirement: Notification text in the interface language
+
+Each notification SHALL take its complete title and text from the String Catalog of `VeyrandiIntegrations` in the interface language, with the amounts, numbers, and dates in the format of the display locale. A language without a translation SHALL use the English text. A language picker SHALL offer only the languages whose translation is in the catalog.
+
+#### Scenario: Count of days in Russian
+
+- **WHEN** a planned payment is due in 2 or 5 days and the interface language is Russian
+- **THEN** the title has the plural form of that number
+
 ### Requirement: Bounded real notification readback
 
 The real notification adapter SHALL bound each read-only authorization-settings and pending-request wait to five seconds and honor caller cancellation. The first callback, timeout or cancellation SHALL complete the app wait once. Late and duplicate callbacks SHALL NOT resume it again or alter accepted application state. The app SHALL NOT claim that canceling its wait cancels the OS query.

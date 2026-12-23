@@ -43,6 +43,7 @@ let package = Package(
         .target(
             name: "VeyrandiIntegrations",
             dependencies: ["VeyrandiApplication", "VeyrandiCore"],
+            resources: [.process("Resources")],
             swiftSettings: swiftSettings
         ),
         .target(

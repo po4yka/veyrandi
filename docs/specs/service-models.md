@@ -1149,7 +1149,7 @@ revision.
 
 ### Requirement: Native Overview accessible private presentation
 
-Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native
+Overview and its details SHALL support the languages of F-083, Dynamic Type, iPad widths, native
 keyboard and accessible alternatives to chart gestures and drag. Reduce Motion
 SHALL preserve final state without overshoot. Financial data SHALL remain local;
 no new permission or network route is needed.

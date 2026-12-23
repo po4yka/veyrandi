@@ -227,7 +227,7 @@ actor CaptureAuthenticationPreference {
 }
 
 private actor CaptureBoundaryModel: NativeAnalysisModel {
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4096, runtime: "Controlled capture boundary"))
     }
     func converse(_ input: NativeConversationInput) -> NativeAnalysisSelection {

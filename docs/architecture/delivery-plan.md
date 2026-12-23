@@ -66,7 +66,7 @@ not another general product interview.
 | Gate | Required before |
 | --- | --- |
 | Atomic related effects, command replay, failed save, restore, protected files | First persistent flow; verify SwiftData candidate |
-| EN/RU complete strings and adaptive interaction on iPhone/iPad | First release; no store-listing-only language claim |
+| Complete strings in each language of F-083 and adaptive interaction on iPhone/iPad | First release; no store-listing-only language claim |
 | Execution process, protected handoff and concurrent writers | Each write-capable system action/extension |
 | Direct native authorization, regional rights, coverage and bounded requests | Each financial source; no application backend allowed |
 | Metric/population/year compatibility, license, cadence and declared maximum payload | Each statistical series |

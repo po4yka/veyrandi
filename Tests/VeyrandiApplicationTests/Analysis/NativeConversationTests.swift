@@ -17,7 +17,7 @@ private actor ConversationModel: NativeAnalysisModel {
     func set(_ value: NativeAnalysisPrepared) { prepared = value }
     private var usage: NativeAIUsage?
     func report(_ value: NativeAIUsage) { usage = value }
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness {
         .available(.init(contextSize: 4_096, runtime: "Synthetic"))
     }
     func converse(_ input: NativeConversationInput) async throws -> NativeAnalysisSelection {
