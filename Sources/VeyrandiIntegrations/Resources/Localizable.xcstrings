@@ -219,7 +219,6 @@
     },
     "%@." : {
       "comment" : "Text of a notification: an amount as a complete sentence.",
-      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
