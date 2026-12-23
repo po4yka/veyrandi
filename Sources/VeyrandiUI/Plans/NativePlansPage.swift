@@ -6,23 +6,26 @@
 
     struct NativePlansPage: View {
         let root: RootDestination
-        @Environment(\.nativeLifeSession) private var life
-        @Environment(\.nativePurchases) private var purchases
+        @Environment(\.nativeLifeSession) var life
+        @Environment(\.nativePurchases) var purchases
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @State private var view = NativePlanDiscovery.View.all
+        @Environment(\.accessibilityReduceMotion) var reduceMotion
+        @State var view = NativePlanDiscovery.View.all
         @State private var search = ""
         @State private var filters = NativePlanDiscovery.Filters()
         @State private var wishlistOnly = false
         @State private var filtering = false
-        @State private var form: NativePlanFormRoute?
-        @State private var undo: NativePlanUndo?
-        @State private var checking = false
+        @State var form: NativePlanFormRoute?
+        @State var undo: NativePlanUndo?
+        @State var checking = false
         @State private var templates = false
         @State private var chosen: NativePlan?
+        @State var held: NativePlanVacancy?
+        @State var first: NativePlanFirst?
         @AccessibilityFocusState private var filtersFocused: Bool
 
         var body: some View {
@@ -45,9 +48,31 @@
             }
             .navigationTitle(Text.shell("Plans"))
             .accessibilityIdentifier("native.plans")
-            .searchable(text: $search, prompt: Text.shell("Search plans"))
-            .searchPresentationToolbarBehavior(.avoidHidingContent)
-            .toolbar {
+            .background {
+                if hasPlans {
+                    Color.clear.searchable(text: $search, prompt: Text.shell("Search plans"))
+                        .searchPresentationToolbarBehavior(.avoidHidingContent)
+                }
+            }
+            .toolbar { if hasPlans || !templateList.isEmpty { tools } }
+            .sheet(isPresented: $filtering, onDismiss: focusFilters) { NativePlanFilterSheet(filters: $filters) }
+            .sheet(item: $form, onDismiss: land) { route in
+                NativePlanForm(route: withUndo(route), locale: locale)
+            }
+            .sheet(isPresented: $templates, onDismiss: openChosen) { NativePlanTemplatesSheet { chosen = $0 } }
+            .sheet(isPresented: $checking, onDismiss: land) {
+                if let purchases { NativePurchaseCheckForm(session: purchases) }
+            }
+            .onChange(of: ledger.spaceID) { _, _ in
+                clear()
+                undo = nil
+                held = nil
+                first = nil
+            }
+        }
+
+        @ToolbarContentBuilder private var tools: some ToolbarContent {
+            if hasPlans {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         filtering = true
@@ -73,72 +98,49 @@
                         .accessibilityIdentifier("native.plans.check")
                     }
                 }
-                ToolbarItem(placement: .secondaryAction) {
-                    Button {
-                        templates = true
-                    } label: {
-                        Text.shell("Templates")
-                    }
-                    .accessibilityIdentifier("native.plans.templates")
+            }
+            ToolbarItem(placement: .secondaryAction) {
+                Button {
+                    templates = true
+                } label: {
+                    Text.shell("Templates")
                 }
+                .accessibilityIdentifier("native.plans.templates")
+            }
+            if hasPlans {
                 ToolbarItem(placement: .secondaryAction) {
                     Toggle(isOn: $filters.showCancelled) { Text.shell("Show cancelled plans") }
                         .accessibilityIdentifier("native.plans.showCancelled")
                 }
             }
-            .sheet(isPresented: $filtering, onDismiss: focusFilters) { NativePlanFilterSheet(filters: $filters) }
-            .sheet(item: $form) { route in
-                NativePlanForm(route: withUndo(route), locale: locale)
-            }
-            .sheet(isPresented: $templates, onDismiss: openChosen) { NativePlanTemplatesSheet { chosen = $0 } }
-            .sheet(isPresented: $checking) {
-                if let purchases { NativePurchaseCheckForm(session: purchases) }
-            }
-            .onChange(of: ledger.spaceID) { _, _ in
-                clear()
-                undo = nil
-            }
         }
 
         @ViewBuilder private func content(_ book: NativeLifeBook) -> some View {
-            let results = results
-            header(results: results)
-            if results.isEmpty, view == .all, !hasFilters {
-                empty(book.plans.isEmpty ? "No plans yet" : "No current plans", id: "native.plans.empty")
-                createButtons(purchase: true, expense: true)
-                checkButton
-            } else if results.isEmpty, hasFilters {
-                empty("No matching plans", id: "native.plans.empty.filtered")
-                Section { clearButton.buttonStyle(.actionCapsule) }
-                createButtons(purchase: view != .expenses, expense: view != .purchases)
-            } else if results.isEmpty, view == .waiting {
-                empty(
-                    "Nothing is waiting. Check a purchase before you buy.",
-                    id: "native.plans.empty.waiting")
-                checkButton
-            } else if results.isEmpty {
-                empty(
-                    view == .purchases ? "No purchases yet." : "No expenses yet.",
-                    id: "native.plans.empty.view")
-                createButtons(purchase: view == .purchases, expense: view == .expenses)
-                if !book.plans.isEmpty {
-                    Section {
-                        Button {
-                            view = .all
-                        } label: {
-                            Text.shell("Show all plans")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.plans.showAll")
-                    }
+            let results = held == nil ? matches : []
+            if !results.isEmpty || view != .all || hasFilters { header(results: results) }
+            if hasFilters, !results.isEmpty { Section { clearButton } }
+            Section {
+                let figures = results.isEmpty ? nil : portfolio(results)?.plans
+                let open = waits
+                ForEach(slots(results)) { slot in
+                    path(slot.plan, open: open, cash: slot.plan.flatMap { figures?[$0.id]?.cost.cash })
                 }
-            } else {
-                if hasFilters { Section { clearButton } }
+            }
+            if !results.isEmpty || hasFilters {
                 Section {
-                    let figures = portfolio(results)?.plans
-                    ForEach(results) { row($0, cash: figures?[$0.id]?.cost.cash) }
+                    if view != .expenses { create(.purchase) }
+                    if view != .purchases { create(.expense) }
                 }
-                createButtons(purchase: view != .expenses, expense: view != .purchases)
+            } else if view != .all, view != .waiting, !book.plans.isEmpty {
+                Section {
+                    Button {
+                        view = .all
+                    } label: {
+                        Text.shell("Show all plans")
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.plans.showAll")
+                }
             }
         }
 
@@ -176,7 +178,7 @@
 
         private func focusFilters() { filtersFocused = true }
 
-        private var results: [NativePlan] {
+        var matches: [NativePlan] {
             guard let book = life?.book else { return [] }
             let found = NativePlanDiscovery.plans(book, view: view, search: search, filters: filters, locale: locale)
             if view == .waiting {
@@ -192,21 +194,7 @@
             return Dictionary(open.map { ($0.plan, $0) }, uniquingKeysWith: { _, last in last })
         }
 
-        @ViewBuilder private var checkButton: some View {
-            if purchases != nil {
-                Section {
-                    Button {
-                        checking = true
-                    } label: {
-                        Text.shell("Check a purchase")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.plans.checkEmpty")
-                }
-            }
-        }
-
-        private var hasFilters: Bool {
+        var hasFilters: Bool {
             filters != .init() || !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 || (wishlistOnly && view == .purchases)
         }
@@ -214,7 +202,7 @@
     }
 
     extension NativePlansPage {
-        private func clear() {
+        func clear() {
             filters = .init()
             search = ""
             view = .all
@@ -294,7 +282,7 @@
             }
         }
 
-        private func row(_ plan: NativePlan, cash: Money?) -> some View {
+        func row(_ plan: NativePlan, cash: Money?) -> some View {
             NavigationLink(value: ShellRoute.plan(root: root, spaceID: ledger.spaceID.rawValue, planID: plan.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
@@ -321,50 +309,12 @@
         private func openChosen() {
             guard let plan = chosen else { return }
             chosen = nil
+            if matches.isEmpty { held = vacancy }
             form = .init(original: nil, purchase: plan.kind == .purchase, copy: plan)
         }
 
         private func details(_ plan: NativePlan) -> Text {
             Text(verbatim: NativePlanText.details(plan, locale: locale).joined(separator: " · "))
-        }
-
-        private func empty(_ title: LocalizedStringKey, id: String) -> some View {
-            Section {
-                Text.shell(title).accessibilityIdentifier(id)
-            }
-        }
-
-        @ViewBuilder private func createButtons(purchase: Bool, expense: Bool) -> some View {
-            Section {
-                if purchase {
-                    Button {
-                        form = .init(original: nil, purchase: true)
-                    } label: {
-                        Text.shell("New purchase")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(life?.isSaving != false)
-                    .accessibilityIdentifier("native.plans.new.purchase").nativeWriteControl()
-                }
-                if expense {
-                    Button {
-                        form = .init(original: nil, purchase: false)
-                    } label: {
-                        Text.shell("New planned expense")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(life?.isSaving != false)
-                    .accessibilityIdentifier("native.plans.new.expense").nativeWriteControl()
-                }
-            }
-        }
-    }
-
-    extension NativePlansPage {
-        fileprivate func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
-            var route = route
-            route.saved = { undo = $0 }
-            return route
         }
     }
 #endif

@@ -6,6 +6,11 @@ final class NativePlansTests: XCTestCase {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         XCTAssertTrue(app.shellElement("native.plans.empty").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.plans.checkEmpty"].exists, "The empty page offers the purchase check.")
+        XCTAssertFalse(app.segmentedControls["native.plans.view"].exists, "No plan has no view to select.")
+        XCTAssertFalse(app.buttons["native.plans.filters"].exists, "No plan has nothing to filter.")
+        XCTAssertFalse(app.searchFields.firstMatch.exists, "No plan has nothing to search.")
+        lifeRetain("Plans with no plans", in: app)
 
         createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
         createPlan("Moving day", estimate: "300", button: "native.plans.new.expense", in: app)
@@ -429,7 +434,9 @@ final class NativePlansTests: XCTestCase {
             save.waitForNonExistence(timeout: shellTimeout),
             "The editor must save. Error: \(app.shellElement("native.plan.editor.failed").label)")
     }
+}
 
+extension NativePlansTests {
     private func createPlan(_ name: String, estimate: String, button: String, in app: XCUIApplication) {
         lifeTap(app.buttons[button], in: app)
         lifeType(name, into: app.textFields["native.plans.form.name"], in: app)
@@ -441,9 +448,26 @@ final class NativePlansTests: XCTestCase {
             "The plan form must save. Error: \(app.shellElement("native.plans.form.failed").label)")
         XCTAssertTrue(lifeRow("native.plans.row.", containing: name, in: app).waitForExistence(timeout: shellTimeout))
     }
-}
 
-extension NativePlansTests {
+    func testTheFirstTemplateComesFromAPlan() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let more = app.navigationBars.buttons["OverflowBarButtonItem"]
+        XCTAssertFalse(more.exists, "A book with no plan has no template to open.")
+        createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        lifeTap(more, in: app)
+        lifeTap(app.buttons["native.plans.templates"], in: app)
+        XCTAssertTrue(app.shellElement("native.plans.templates.none").waitForExistence(timeout: shellTimeout))
+        lifeRetain("Templates with no templates", in: app)
+        lifeTap(app.buttons["native.plans.templates.source.Road bike"], in: app)
+        lifeTap(app.buttons["native.plan.editor.save"], in: app, inSheet: true)
+        XCTAssertTrue(
+            app.shellElement("native.plans.template.Road bike").waitForExistence(timeout: shellTimeout),
+            "The sheet lists the new template.")
+        XCTAssertFalse(app.shellElement("native.plans.templates.none").exists)
+        lifeRetain("The first template", in: app)
+    }
+
     func testPlanCancelAsksOnlyAfterAnEditAndPreservesTheDraft() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)

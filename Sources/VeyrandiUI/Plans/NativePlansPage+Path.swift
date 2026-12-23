@@ -1,0 +1,92 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    extension NativePlansPage {
+        func withUndo(_ route: NativePlanFormRoute) -> NativePlanFormRoute {
+            var route = route
+            route.saved = { undo = $0 }
+            return route
+        }
+
+        var hasPlans: Bool { held?.noPlans != true && life?.book?.plans.isEmpty == false }
+
+        var templateList: [NativePlanTemplate] { life?.book?.planTemplates ?? [] }
+
+        var vacancy: NativePlanVacancy {
+            if let held { return held }
+            let check: [NativePlanRoute] = purchases == nil ? [] : [.check]
+            if hasFilters {
+                return .init(title: "No matching plans", id: "native.plans.empty.filtered", routes: [.back])
+            }
+            switch view {
+            case .all:
+                let none = life?.book?.plans.isEmpty != false
+                return .init(
+                    title: none ? "No plans yet" : "No current plans", id: "native.plans.empty",
+                    routes: [.purchase, .expense] + check, noPlans: none)
+            case .waiting:
+                return .init(
+                    title: "Nothing is waiting. Check a purchase before you buy.", id: "native.plans.empty.waiting",
+                    routes: check)
+            case .purchases:
+                return .init(title: "No purchases yet.", id: "native.plans.empty.view", routes: [.purchase])
+            case .expenses:
+                return .init(title: "No expenses yet.", id: "native.plans.empty.view", routes: [.expense])
+            }
+        }
+
+        func slots(_ results: [NativePlan]) -> [NativePlanSlot] {
+            guard !results.isEmpty else { return [.init(id: NativePlanSlot.start, plan: nil)] }
+            return results.map {
+                .init(id: $0.id == first?.plan ? NativePlanSlot.start : $0.id.uuidString, plan: $0)
+            }
+        }
+
+        func path(_ plan: NativePlan?, open: [UUID: NativePurchaseWait], cash: Money?) -> some View {
+            let vacancy = plan == nil ? vacancy : nil
+            return NativePlanPath(
+                vacancy: vacancy, routes: vacancy?.routes ?? (plan?.id == first?.plan ? first?.routes ?? [] : []),
+                mark: plan.map { .init($0, waiting: open[$0.id] != nil) }, enabled: life?.isSaving == false,
+                choose: choose
+            ) {
+                if let plan { row(plan, cash: cash) }
+            }
+        }
+
+        func create(_ route: NativePlanRoute) -> some View {
+            NativePlanPath(routes: [route], enabled: life?.isSaving == false, choose: choose) { EmptyView() }
+        }
+
+        func choose(_ route: NativePlanRoute) {
+            if matches.isEmpty, route != .back { held = vacancy }
+            switch route {
+            case .purchase, .expense: form = .init(original: nil, purchase: route == .purchase)
+            case .check: checking = true
+            case .back: clear()
+            }
+        }
+
+        func land() {
+            guard let routes = held?.routes else { return }
+            let plan = matches.first?.id
+            withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
+                first = plan.map { .init(plan: $0, routes: routes) }
+                held = nil
+            }
+        }
+    }
+
+    struct NativePlanFirst {
+        let plan: UUID
+        let routes: [NativePlanRoute]
+    }
+
+    struct NativePlanSlot: Identifiable {
+        static let start = "start"
+
+        let id: String
+        let plan: NativePlan?
+    }
+#endif

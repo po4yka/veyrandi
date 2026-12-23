@@ -1,0 +1,73 @@
+---
+paths:
+  - Sources/VeyrandiUI/Plans/NativePlansPage.swift
+  - Sources/VeyrandiUI/Plans/NativePlansPage+Path.swift
+  - Sources/VeyrandiUI/Plans/NativePlanPath.swift
+  - Sources/VeyrandiUI/Plans/NativePlanThread.swift
+  - Sources/VeyrandiUI/Plans/NativePlanTemplates.swift
+---
+# native-plans Specification
+
+## Purpose
+Let a person start a plan from an empty page, and find and read each plan when there are some.
+
+## Requirements
+
+### Requirement: The page without plans shows the ways to start
+When no plan is current, the Plans page SHALL show one card. The card SHALL have a dot with the text "No plans yet", or "No current plans" when each plan is archived or cancelled. One thread SHALL go from the dot to each action: New purchase, New planned expense, and Check a purchase. The form of a thread SHALL show the difference: a purchase has one end, a planned expense has more payments on its way, and a check has a loop and a dashed part before its end. The planned expense SHALL name its kinds: Relocation, Repair, Other. Check a purchase SHALL show only when the book has purchase decisions. A book that the person cannot edit SHALL show no action that creates a plan. The threads SHALL be hidden from VoiceOver, because the action names state the same content.
+
+#### Scenario: A book with no plans
+- **WHEN** the person opens Plans in a book with no plan
+- **THEN** the page shows "No plans yet" and the three actions
+- Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
+
+#### Scenario: Only an archived plan
+- **WHEN** the only plan of the book is archived
+- **THEN** the page shows "No current plans", New purchase, and New planned expense
+- **AND** Filters stays available, so that the person can show the archived plan
+- Test: `NativePlansTests.testPlanCancelReopenCompleteAndArchiveKeepTheirStateAcrossARelaunch`
+
+### Requirement: No control without an effect
+The view control (All plans, Purchases, Expenses, Waiting) SHALL show only when a plan is in the list, a filter or a search is active, or another view than All plans is selected. Search, Filters, Check a purchase in the menu, and Show cancelled plans SHALL show only when the book has a plan. Templates SHALL show in the menu only when the book has a plan or a template.
+
+#### Scenario: Controls of the empty page
+- **WHEN** the book has no plan and no template
+- **THEN** the page shows no view control, no search field, no Filters, and no More menu
+- Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
+
+### Requirement: The first plan continues its path
+After the person saves a plan from the empty page and the form closes, the thread of the selected action SHALL become the mark of the new plan row, and the other threads SHALL go back to the dot. The page SHALL keep the empty card below the form until the form closes. With Reduce Motion the plan row SHALL show at once, and the drawing SHALL fade to the mark with no movement. The opening of the page SHALL start no motion: the empty card SHALL show its full drawing at once.
+
+#### Scenario: Save the first purchase
+- **WHEN** the person selects New purchase on the empty page and saves "Road bike"
+- **THEN** the page shows the row "Road bike" with the summary and the view control
+- Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
+
+#### Scenario: Cancel the form
+- **WHEN** the person closes the form with no save
+- **THEN** the page shows the same empty card
+- Test: `NativePlansTests.testPlanCancelAsksOnlyAfterAnEditAndPreservesTheDraft`
+
+### Requirement: A plan row has a mark
+Each plan row SHALL have a mark in the form of its action. A draft and a cancelled plan SHALL have no lit part, an active plan and a plan on hold SHALL have the first part lit, and a completed or bought plan SHALL have the full mark with a filled end. A purchase that waits for a decision SHALL have the form of a check. The status text of the row SHALL state the same content. At an accessibility text size the row SHALL have no mark.
+
+#### Scenario: A new draft
+- **WHEN** the person saves a purchase with no other status
+- **THEN** its row shows the mark of a purchase with no lit part and the text "Draft"
+
+### Requirement: An empty result names its way back
+When a search or a filter has no result, the page SHALL show "No matching plans" and one thread that turns back to Clear filters. New purchase and New planned expense SHALL stay below it. When one view has no plan, the page SHALL show the text of that view, the action that adds a plan to it, and Show all plans when the book has another plan. The Waiting view SHALL offer Check a purchase.
+
+#### Scenario: A filter with no result
+- **WHEN** the person filters for Completed and no plan is completed
+- **THEN** the page shows "No matching plans" and Clear filters
+- **AND** Clear filters shows each plan again
+- Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
+
+### Requirement: The first template comes from a plan
+When the book has no template, the Templates sheet SHALL show "No templates yet" and each plan that is not archived below Save as template. A selected plan SHALL open the template name. A template row and a plan row of this sheet SHALL have the dashed form of the mark.
+
+#### Scenario: Save a template from the empty sheet
+- **WHEN** the person opens Templates with one plan "Road bike" and no template, selects the plan, and saves
+- **THEN** the sheet lists the template "Road bike"
+- Test: `NativePlansTests.testTheFirstTemplateComesFromAPlan`
