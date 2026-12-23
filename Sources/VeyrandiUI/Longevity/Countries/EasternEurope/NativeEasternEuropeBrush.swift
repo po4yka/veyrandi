@@ -2,7 +2,7 @@
     import SwiftUI
 
     struct NativeEasternEuropeBrush {
-        private var context: GraphicsContext
+        private(set) var context: GraphicsContext
         let ink: NativeCountryInk
 
         init(_ context: GraphicsContext, _ ink: NativeCountryInk) {
@@ -18,6 +18,16 @@
         }
 
         func shade(_ color: Color) -> Color { color.mix(with: ink.deep, by: 0.25) }
+
+        func dim(_ color: Color, _ part: Double) -> Color { color.mix(with: ink.deep, by: part) }
+
+        func lit(_ color: Color, _ part: Double) -> Color { color.mix(with: ink.pale, by: part) }
+
+        var sand: Color { ink.pale.mix(with: ink.accent, by: 0.27) }
+
+        var clay: Color { dim(ink.pale.mix(with: ink.accent, by: 0.4), 0.12) }
+
+        var brick: Color { ink.roof.mix(with: ink.deep, by: 0.08) }
 
         static func arc(_ center: CGPoint, _ radius: CGSize, from start: Double, to end: Double) -> [(Double, Double)] {
             (0...24).map { step in
@@ -93,16 +103,6 @@
                 let left = start.0 + Double(index) * step + step * 0.2
                 let top = start.1 + (end.1 - start.1) * (left - start.0) / (end.0 - start.0)
                 box(color, left, top - 2.8, step * 0.55, 4.6)
-            }
-        }
-
-        func keep(_ frame: CGRect, roof: Color? = nil) {
-            context.wall(frame, ink)
-            if let roof { cone(roof, frame.midX, frame.minY - 1, frame.width * 0.8, frame.width * 0.5) }
-            merlons(ink.pale, frame.minX, frame.minY, frame.width * 0.64, count: 3)
-            box(ink.stone, frame.maxX - frame.width * 0.14, frame.minY - 3, frame.width * 0.14, 3.4)
-            for (part, drop) in [(0.24, 7.0), (0.46, 16.0)] {
-                box(ink.deep, frame.minX + frame.width * part, frame.minY + drop, 2, 5)
             }
         }
 

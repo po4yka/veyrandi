@@ -32,8 +32,8 @@
                 layers: [NativeGreeceScene.hills, NativeGreeceScene.temple, NativeGreeceScene.plaka], movingLayer: 0,
                 traveller: NativeGreeceScene.owl),
             "HR": NativeCountryScene(
-                layers: [NativeCroatiaScene.town, NativeCroatiaScene.walls, NativeCroatiaScene.sea], movingLayer: 2,
-                traveller: NativeCroatiaScene.falkusha),
+                layers: [NativeCroatiaScene.mountain, NativeCroatiaScene.town, NativeCroatiaScene.walls],
+                movingLayer: 2, traveller: NativeCroatiaScene.sail),
             "HU": NativeCountryScene(
                 layers: [NativeHungaryScene.city, NativeHungaryScene.parliament, NativeHungaryScene.quay],
                 movingLayer: 2, traveller: NativeHungaryScene.tram),
@@ -44,20 +44,20 @@
                 layers: [NativeKazakhstanScene.range, NativeKazakhstanScene.canyon, NativeKazakhstanScene.river],
                 movingLayer: 0, traveller: NativeKazakhstanScene.eagle),
             "LT": NativeCountryScene(
-                layers: [NativeLithuaniaScene.shore, NativeLithuaniaScene.castle, NativeLithuaniaScene.lake],
-                movingLayer: 0, traveller: NativeLithuaniaScene.balloon),
+                layers: [NativeLithuaniaScene.donjon, NativeLithuaniaScene.castle, NativeLithuaniaScene.lake],
+                movingLayer: 2, traveller: NativeLithuaniaScene.yacht),
             "LV": NativeCountryScene(
-                layers: [NativeLatviaScene.spires, NativeLatviaScene.guild, NativeLatviaScene.square], movingLayer: 2,
+                layers: [NativeLatviaScene.steeple, NativeLatviaScene.guild, NativeLatviaScene.square], movingLayer: 2,
                 traveller: NativeLatviaScene.tram),
             "MD": NativeCountryScene(
                 layers: [NativeMoldovaScene.valley, NativeMoldovaScene.ridge, NativeMoldovaScene.vineyard],
                 movingLayer: 2, traveller: NativeMoldovaScene.cart),
             "ME": NativeCountryScene(
                 layers: [NativeMontenegroScene.range, NativeMontenegroScene.bridge, NativeMontenegroScene.canyon],
-                movingLayer: 1, traveller: NativeMontenegroScene.bus),
+                movingLayer: 1, traveller: NativeMontenegroScene.car),
             "MK": NativeCountryScene(
                 layers: [NativeMacedoniaScene.shore, NativeMacedoniaScene.church, NativeMacedoniaScene.lake],
-                movingLayer: 2, traveller: NativeMacedoniaScene.boat),
+                movingLayer: 0, traveller: NativeMacedoniaScene.pelican),
             "PL": NativeCountryScene(
                 layers: [NativePolandScene.skyline, NativePolandScene.houses, NativePolandScene.crane], movingLayer: 2,
                 traveller: NativePolandScene.cargo),
@@ -90,7 +90,7 @@
                 layers: [NativeUzbekistanScene.domes, NativeUzbekistanScene.madrasah, NativeUzbekistanScene.terrace],
                 movingLayer: 2, traveller: NativeUzbekistanScene.arba),
             "XK": NativeCountryScene(
-                layers: [NativeKosovoScene.range, NativeKosovoScene.meadow, NativeKosovoScene.kulla], movingLayer: 2,
+                layers: [NativeKosovoScene.range, NativeKosovoScene.meadow, NativeKosovoScene.yard], movingLayer: 2,
                 traveller: NativeKosovoScene.sheep),
         ]
     }
