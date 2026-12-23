@@ -176,7 +176,8 @@
             for (index, spot) in [(24.0, 104.0), (42.0, 96.0), (14.0, 92.0)].enumerated() {
                 let flap = cos((1 - travel) * .pi * 10 + Double(index) * 0.7) * 0.75 + 0.3
                 NativeMiddleEastBoats.gull(
-                    context.middleEastPlaced(spot.0 + 48 * travel, spot.1 - 58 * travel, scale: 1.1), ink, flap: flap)
+                    context.middleEastPlaced(spot.0 + 40 * travel, spot.1 - 62 * sin(travel * .pi / 2), scale: 1.1),
+                    ink, flap: flap)
             }
         }
     }

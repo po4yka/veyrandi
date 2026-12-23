@@ -60,7 +60,8 @@
 
         static func hoopoe(_ context: inout GraphicsContext, _ ink: NativeCountryInk, _ travel: Double) {
             NativeMiddleEastBirds.hoopoe(
-                context.middleEastPlaced(36 + 78 * travel, 96 - 48 * travel - 5 * sin(travel * 9), scale: 1.15), ink,
+                context.middleEastPlaced(
+                    36 + 78 * travel, 96 - 56 * sin(travel * .pi / 2) - 3 * sin(travel * 9), scale: 1.15), ink,
                 flap: 0.3 + 0.75 * cos((1 - travel) * .pi * 10))
         }
     }
