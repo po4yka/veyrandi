@@ -155,6 +155,7 @@ struct NativeConversationAmountCheck {
                 || Self.exactWords.contains(lower) || Self.wordParts.contains { lower.contains($0) }
                 || Self.wordStarts.contains { lower.hasPrefix($0) } || Self.numberWords.contains(lower)
                 || Self.numberStarts.contains { lower.hasPrefix($0) }
+                || lower.prefixMatch(of: Self.turkishCompound) != nil
         }
     }
 
@@ -179,7 +180,7 @@ struct NativeConversationAmountCheck {
                 before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                     .reversed()
             ).caseKey
-            let suffixed = unit.isEmpty && (tail.first == "’" || tail.first == "'")
+            let suffixed = isTurkishYearSuffix(rest[digits.endIndex...])
             let dated = suffixed || Self.yearLeads.contains(lead) || Self.months.contains(lead)
             let year =
                 digits.count == 4 && years.contains(count)
@@ -218,8 +219,18 @@ extension NativeConversationAmountCheck {
         "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
         "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
         "трехсот", "четыреста", "четырёхсот", "четырехсот", "пятьсот", "пятисот", "шестьсот", "шестисот", "семьсот",
-        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот",
+        "семисот", "восемьсот", "восьмисот", "девятьсот", "девятисот", "yirmi", "otuz", "elli", "seksen", "doksan",
     ]
+    private static var turkishCompound: Regex<Substring> {
+        #/(?:iki|üç|dört|beş|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmiş|yetmiş|seksen|doksan|yüz|bin){2,}.*/#
+    }
+    private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
+
+    private func isTurkishYearSuffix(_ text: Substring) -> Bool {
+        guard text.first == "’" || text.first == "'" else { return false }
+        return Self.turkishYearSuffixes.contains(text.dropFirst().prefix(while: \.isLetter).caseKey)
+    }
+
     private static let turkishForms: [String: Counted] = [
         "gün": .day, "günde": .day, "günden": .day, "günü": .day, "günlük": .day,
         "hafta": .week, "haftada": .week, "haftadan": .week, "haftalik": .week,
