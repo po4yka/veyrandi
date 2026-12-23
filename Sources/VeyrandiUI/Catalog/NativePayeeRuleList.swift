@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
     import VeyrandiPresentation
 
@@ -9,76 +10,184 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var payee: NativeCatalogEditorRoute?
         @State private var rule: RuleRoute?
+        @State private var edited: RuleRoute?
+        @State private var opened: EntityID<ClassificationRule>?
+        @State private var passes: [EntityID<ClassificationRule>: Int] = [:]
+        @State private var search = ""
+
+        private static let searchFrom = 12
+
+        private var term: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
+
         var body: some View {
-            LumenList {
-                Section { Text(verbatim: shell.space.name) }
-                payeeSection
-                ruleSection
+            let payees = payees, rules = rules
+            ScrollViewReader { proxy in
+                LumenList {
+                    ruleSection(rules)
+                    payeeSection(payees)
+                }
+                .sheet(
+                    item: $rule, onDismiss: { showSaved(in: proxy) },
+                    content: { NativeRuleEditor(value: $0.value, id: $0.id) })
             }
-            .navigationTitle(Text.shell("Payees and rules")).toolbarTitleDisplayMode(.inline)
+            .modifier(NativeCatalogSearch(query: $search, enabled: payees.count + rules.count > Self.searchFrom))
+            .navigationTitle(Text.shell("Payees and rules")).navigationSubtitle(Text(verbatim: shell.space.name))
+            .toolbarTitleDisplayMode(.inline)
             .sheet(item: $payee) { NativeCatalogEditor(route: $0) }
-            .sheet(item: $rule) { NativeRuleEditor(value: $0.value, id: $0.id) }
             .accessibilityIdentifier("native.payees.list")
         }
-        private var payeeSection: some View {
+
+        @ViewBuilder private func ruleSection(_ rules: [(rule: ClassificationRule, summary: NativeRuleSummary)])
+            -> some View
+        {
+            if term.isEmpty || !rules.isEmpty {
+                Section {
+                    if rules.isEmpty {
+                        NativeRuleSlot { edit(nil) }
+                    } else {
+                        ForEach(rules, id: \.rule.id) { value in
+                            NativeRuleRow(
+                                rule: value.rule, summary: value.summary, open: opened == value.rule.id && !hidden,
+                                passes: passes[value.rule.id, default: 0]
+                            ) {
+                                if hidden { edit(value.rule) } else { toggle(value.rule) }
+                            } edit: {
+                                edit(value.rule)
+                            }
+                            .lumenRowID(value.rule.id)
+                        }
+                        Button {
+                            edit(nil)
+                        } label: {
+                            Text.shell("Add a rule")
+                        }
+                        .buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.new").nativeWriteControl()
+                    }
+                } header: {
+                    Text.shell("Rules").foregroundStyle(Color.primary)
+                }
+            }
+        }
+
+        private func payeeSection(_ payees: [Counterparty]) -> some View {
             Section {
-                ForEach(ledger.book?.catalog.counterparties ?? [], id: \.id) { value in
+                HStack(spacing: 12) {
+                    if payees.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
+                    Button {
+                        payee = .init(counterparty: nil, locale: locale)
+                    } label: {
+                        Text.shell("Add a payee")
+                    }
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.payees.new")
+                }
+                .nativeWriteControl()
+                ForEach(payees, id: \.id) { value in
                     Button {
                         payee = .init(counterparty: value, locale: locale)
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: NativeNameMask.name(value.name, hidden: hidden))
-                                if !value.metadata.state.isActive { Text.shell("Archived") }
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
-                        }.frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityIdentifier(
-                        "native.payees.item.\(value.id.rawValue.uuidString)")
+                        NativePayeeRow(payee: value, categories: categories(of: value))
+                    }
+                    .buttonStyle(.lumenRowPress)
+                    .accessibilityIdentifier("native.payees.item.\(value.id.rawValue.uuidString)")
                 }
-                Button {
-                    payee = .init(counterparty: nil, locale: locale)
-                } label: {
-                    Text.shell("Add a payee")
-                }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.payees.new").nativeWriteControl()
             } header: {
                 Text.shell("Payees").foregroundStyle(Color.primary)
             }
         }
-        private var ruleSection: some View {
-            Section {
-                ForEach(rules, id: \.id) { value in
-                    Button {
-                        rule = .init(value: value)
-                    } label: {
-                        HStack {
-                            NativeRuleCommandContent(value: value)
-                            Spacer()
-                            Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
-                        }.frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityIdentifier(
-                        "native.rules.item.\(value.id.rawValue.uuidString)")
+
+        private var payees: [Counterparty] {
+            (ledger.book?.catalog.counterparties ?? [])
+                .filter { term.isEmpty || $0.name.containsInSearch(term) }
+                .sorted {
+                    if $0.metadata.state.isActive != $1.metadata.state.isActive { return $0.metadata.state.isActive }
+                    return $0.name.localizedStandardCompare($1.name) == .orderedAscending
                 }
-                Button {
-                    rule = .init(value: nil)
-                } label: {
-                    Text.shell("Add a rule")
+        }
+
+        private var rules: [(rule: ClassificationRule, summary: NativeRuleSummary)] {
+            guard let book = ledger.book, term.isEmpty || !hidden else { return [] }
+            return book.catalog.rules
+                .sorted {
+                    if $0.metadata.state.isActive != $1.metadata.state.isActive { return $0.metadata.state.isActive }
+                    if $0.rank != $1.rank { return $0.rank < $1.rank }
+                    return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
                 }
-                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.new").nativeWriteControl()
-            } header: {
-                Text.shell("Rules").foregroundStyle(Color.primary)
-            }
+                .map { (rule: $0, summary: .init($0, in: book, hidden: hidden, locale: locale)) }
+                .filter { term.isEmpty || $0.summary.matches(term) }
         }
-        private var rules: [ClassificationRule] {
-            (ledger.book?.catalog.rules ?? []).sorted {
-                if $0.rank != $1.rank { return $0.rank < $1.rank }
-                return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-            }
+
+        private func categories(of payee: Counterparty) -> [VeyrandiCore.Category] {
+            guard !hidden, let book = ledger.book else { return [] }
+            return NativeRuleSummary.categories(of: payee, in: book)
         }
-        private struct RuleRoute: Identifiable { let id = UUID(); let value: ClassificationRule? }
+
+        private func edit(_ value: ClassificationRule?) {
+            let route = RuleRoute(value: value)
+            edited = route
+            rule = route
+        }
+
+        private func toggle(_ value: ClassificationRule) {
+            let opens = opened != value.id
+            withAnimation(reduceMotion ? nil : Motion.settle()) { opened = opens ? value.id : nil }
+            if opens { play(value) }
+        }
+
+        private func showSaved(in proxy: ScrollViewProxy) {
+            guard let edited, let saved = ledger.book?.catalog.rules.first(where: { $0.id == edited.rule }),
+                saved != edited.value
+            else { return }
+            withAnimation(reduceMotion ? nil : Motion.settle()) { proxy.scrollTo(saved.id) }
+            play(saved)
+        }
+
+        private func play(_ value: ClassificationRule) {
+            guard value.metadata.state.isActive, !hidden, !reduceMotion, !ProcessInfo.processInfo.isLowPowerModeEnabled
+            else { return }
+            passes[value.id, default: 0] += 1
+        }
+
+        private struct RuleRoute: Identifiable {
+            let id = UUID()
+            let value: ClassificationRule?
+            var rule: EntityID<ClassificationRule> { value?.id ?? .init(id) }
+        }
+    }
+
+    private struct NativePayeeRow: View {
+        let payee: Counterparty
+        let categories: [VeyrandiCore.Category]
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+
+        private static let shownCategories = 3
+
+        var body: some View {
+            let name = NativeNameMask.name(payee.name, hidden: hidden)
+            HStack(spacing: 12) {
+                NativeRuleTile(mark: .payee(name, locale: locale))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: name).foregroundStyle(Color.primary)
+                    if !payee.metadata.state.isActive {
+                        Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    }
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 4) {
+                    ForEach(categories.prefix(Self.shownCategories), id: \.id) {
+                        NativeEntityMark(identity: .of($0), form: .disc, discSize: 24)
+                    }
+                }
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: categories.map(\.name).joined(separator: ", ")))
+                .accessibilityHidden(categories.isEmpty)
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44).contentShape(.rect)
+        }
     }
 #endif
