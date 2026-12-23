@@ -57,7 +57,7 @@
         ) -> String? {
             guard let money = OverviewPresentation.money(row.change) else { return nil }
             let localizer = Localizer(locale: locale)
-            let name = row.name ?? localizer("Uncategorized")
+            let name = row.name ?? localizer("No category")
             let amount =
                 spoken
                 ? OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true)

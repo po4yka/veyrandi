@@ -141,10 +141,12 @@
         @ViewBuilder private func progress(_ times: [String: FigureText]) -> some View {
             if let value = completeProgress?.value {
                 Section {
-                    quantity("Funded", value.funded, identifier: "native.goal.funded", times: times)
+                    quantity("Money set aside", value.funded, identifier: "native.goal.funded", times: times)
                     quantity("Still needed", value.needed, identifier: "native.goal.needed", times: times)
                     if value.overfunded?.value.isPositive == true {
-                        quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded", times: times)
+                        quantity(
+                            "Set aside above target", value.overfunded, identifier: "native.goal.overfunded",
+                            times: times)
                     }
                     let pool = evaluation?.funding.unassigned
                     money(

@@ -62,8 +62,8 @@
             } label: {
                 switch draft {
                 case .budget: Text.shell("Budget preview")
-                case .goal: Text.shell("Funded")
-                case .assignment: Text.shell("After assignment")
+                case .goal: Text.shell("Money set aside")
+                case .assignment: Text.shell("After setting aside")
                 }
             }
         }
@@ -97,9 +97,9 @@
                     Text(verbatim: (estimated ? "≈\u{00A0}" : "") + value).monospacedDigit()
                 } label: {
                     if case .assignment = draft {
-                        Text.shell("After assignment")
+                        Text.shell("After setting aside")
                     } else {
-                        Text.shell("Funded")
+                        Text.shell("Money set aside")
                     }
                 }
                 LumenTileGoal(fraction: min(1, NativeChartValue.fraction(percent: percent)))

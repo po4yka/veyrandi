@@ -114,7 +114,7 @@ struct MacDifferenceSummary: View {
     }
 
     private func name(_ category: NativeOverviewCategory) -> Text {
-        let value = category.name ?? String(localized: "Uncategorized", locale: locale)
+        let value = category.name ?? String(localized: "No category", locale: locale)
         return Text(verbatim: value).foregroundStyle(.primary).underline()
     }
 }

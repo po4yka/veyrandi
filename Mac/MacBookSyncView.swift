@@ -236,7 +236,7 @@ extension MacBookSyncView {
         case .stopStored: "Sync is stopped on this device. Your records stay here."
         case .removalNotDone: "The device was not removed. The recovery kit that was shown is not valid."
         case .removalNotComplete: "The removal is not complete. Connect to the internet and try again."
-        case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
+        case .keyRecordChanged: "Another device is changing the iCloud key of this book. Try again later."
         case .heldKit, .wrongKitCode, .wholeKitNeeded, .twoCopies, .copyNotOpen, .notContinued: kitMessage(error)
         default: "Could not sync. Check the connection and try again."
         }

@@ -11,7 +11,7 @@ struct BudgetWidget: Widget {
             SurfaceWidgetView(block: .budget, entry: entry) { BudgetView(page: $0) }
         }
         .configurationDisplayName(Text(verbatim: SystemSurfaceText.current("Budget")))
-        .description(Text(verbatim: SystemSurfaceText.current("What remains of the main budget.")))
+        .description(Text(verbatim: SystemSurfaceText.current("What is left of the main budget.")))
         #if os(macOS)
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         #else
@@ -74,7 +74,7 @@ struct BudgetFacts {
             return text("\(name), \(page.space): over by \(over) in \(monthName), \(spokenDays) left")
         }
         let remaining = budget.remaining.map { text.spoken($0) } ?? unavailable
-        let base = text("\(name), \(page.space): \(remaining) remaining in \(monthName), \(spokenDays) left")
+        let base = text("\(name), \(page.space): \(remaining) left in \(monthName), \(spokenDays) to go")
         return aheadSpoken.map { text.clauses([base, $0]) } ?? base
     }
 
@@ -172,7 +172,7 @@ struct BudgetSystemView: View {
     private var envelopes: [SystemSurfaceBudget.Envelope] { Array(allEnvelopes.prefix(showsChart ? 4 : 6)) }
 
     private var captionFacts: [String] {
-        var parts = [facts.month, text("Remaining"), facts.daysLeft]
+        var parts = [facts.month, text("Left"), facts.daysLeft]
         if envelopes.count < allEnvelopes.count {
             parts.append(text("\(envelopes.count) of \(allEnvelopes.count) envelopes"))
         }

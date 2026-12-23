@@ -107,7 +107,7 @@
                     totals.expense, estimated: totals.expenseEstimated, locale: locale)
                 let income = OverviewPresentation.spoken(
                     totals.income, estimated: totals.incomeEstimated, locale: locale)
-                parts += [localizer("Expense") + " " + expense, localizer("Income") + " " + income]
+                parts += [localizer("Spent") + " " + expense, localizer("Income") + " " + income]
             } else {
                 parts.append(localizer("Incomplete"))
             }

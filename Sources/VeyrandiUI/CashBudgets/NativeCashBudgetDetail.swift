@@ -106,7 +106,7 @@
             Section {
                 if let run, run.isComplete || run.lacksOnlyRates(outside: [run.read.reportingCurrency]) {
                     money("Not set aside", run.unassigned, identifier: "native.budget.cash.pool")
-                    money("Funding shortage", run.shortage, identifier: "native.budget.cash.shortage")
+                    money("Not enough to set aside", run.shortage, identifier: "native.budget.cash.shortage")
                     fundAction
                 } else if !(run?.gaps.contains { if case .conversion = $0 { true } else { false } } ?? false) {
                     Text.shell("Budget source inputs are incomplete.")
@@ -167,7 +167,7 @@
                         budget: source, period: period, allocation: allocation, cutoff: day,
                         timeZoneIdentifier: TimeZone.current.identifier))
             } label: {
-                Text.shell("Move assigned money")
+                Text.shell("Move money set aside")
             }
             .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
             .accessibilityIdentifier(
@@ -244,13 +244,13 @@
                 }
                 money("Deficit", pool.deficit, identifier: "native.budget.cash.pool.deficit")
                 ForEach(pool.unknownRates, id: \.code) { currency in
-                    Text.shell("No rate for \(currency.code). Left out of the pool.")
+                    Text.shell("No rate for \(currency.code). This amount is not counted.")
                 }
-                money("Held by budgets", pool.heldByBudgets, identifier: "native.budget.cash.pool.budgets")
-                money("Held by goals", pool.heldByGoals, identifier: "native.budget.cash.pool.goals")
-                money("Held by plans", pool.heldByPlans, identifier: "native.budget.cash.pool.plans")
+                money("Set aside in budgets", pool.heldByBudgets, identifier: "native.budget.cash.pool.budgets")
+                money("Set aside for goals", pool.heldByGoals, identifier: "native.budget.cash.pool.goals")
+                money("Set aside for plans", pool.heldByPlans, identifier: "native.budget.cash.pool.plans")
             } header: {
-                Text.shell("Pool sources")
+                Text.shell("How this is counted")
             } footer: {
                 Text.shell("Expected income and credit are not counted.")
             }
@@ -321,7 +321,7 @@
                 Button {
                     proposal = .init(input: input)
                 } label: {
-                    Text.shell("Fund envelopes")
+                    Text.shell("Set aside for envelopes")
                 }
                 .disabled(ledger.isSaving || ledger.isLoading)
                 .accessibilityIdentifier("native.budget.cash.fund").nativeWriteControl()
@@ -340,7 +340,7 @@
 
         private func allocationLabel(_ allocation: FundingAllocation, release: Bool = false) -> some View {
             VStack(alignment: .leading) {
-                Text.shell(release ? "Release reserved cash" : "Use reserved cash")
+                Text.shell(release ? "Free up money set aside" : "Use money set aside")
                 if hidden {
                     Text.shell("Amounts are hidden").font(Font.allo(.footnote))
                 } else {

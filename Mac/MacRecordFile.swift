@@ -92,7 +92,7 @@ private struct MacRecordPDF {
         for part in parts {
             let category =
                 part.category.flatMap { names.categories[$0.id] }
-                ?? String(localized: "Uncategorized", locale: locale)
+                ?? String(localized: "No category", locale: locale)
             let name = [category, part.note].compactMap { $0 }.joined(separator: " · ")
             pages.line(String(localized: "Category", locale: locale) + " · " + name + "   " + amount(part.amount))
         }

@@ -341,7 +341,7 @@ extension NativeEntryCategoryTests {
             ),
             (
                 ShellLaunch.russian, "Перевод", "0,0", "Введите сумму больше нуля.",
-                "Для этих двух сумм нет курса. Проверьте их."
+                "Не удаётся рассчитать курс по этим двум суммам. Проверьте их."
             ),
         ]
         for (language, transfer, nothing, zero, noRate) in cases {

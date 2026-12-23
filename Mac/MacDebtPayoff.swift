@@ -110,7 +110,7 @@ struct MacPayoffSchedule: View {
             LabeledContent("Estimated interest") {
                 LumenMoneyText(money: payoff.interest, size: .row, estimated: true)
             }
-            LabeledContent("Remaining after horizon") { MacMoneyText(money: payoff.remaining) }
+            LabeledContent("Left after these months") { MacMoneyText(money: payoff.remaining) }
             DisclosureGroup("Payment schedule") {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(payoff.rows.indices, id: \.self) { index in

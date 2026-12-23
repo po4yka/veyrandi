@@ -55,7 +55,7 @@ struct NativeAnalysisMoneyText {
                 } else if value.kind == .subscriptionYear {
                     Text.shell("Subscriptions a year")
                 } else if value.name.isEmpty {
-                    Text.shell(value.kind.isCategory ? "Uncategorized" : "Total spending")
+                    Text.shell(value.kind.isCategory ? "No category" : "Spent")
                 } else {
                     Text(verbatim: value.name)
                 }
@@ -197,14 +197,14 @@ struct NativeAnalysisMoneyText {
                             if !value.name.isEmpty {
                                 Text(verbatim: value.name)
                             } else if value.kind.isCategory {
-                                Text.shell("Uncategorized")
+                                Text.shell("No category")
                             }
                             Text.shell(LocalizedStringKey(value.kind.titleKey))
                         }
                     }
                 }
             } label: {
-                Text.shell(prepared.spending.forecast == nil ? "Total spending" : "By month")
+                Text.shell(prepared.spending.forecast == nil ? "Spent" : "By month")
             }
             .accessibilityIdentifier("native.analysis.review.cardValues")
         }
@@ -218,8 +218,8 @@ struct NativeAnalysisMoneyText {
         var titleKey: String {
             switch self {
             case .balance: "Balance"
-            case .spendingCurrent, .totalCurrent: "Spending in this period"
-            case .spendingPrevious, .totalPrevious: "Spending in the previous period"
+            case .spendingCurrent, .totalCurrent: "Spent in this period"
+            case .spendingPrevious, .totalPrevious: "Spent in the previous period"
             case .spendingChange, .totalChange: "Change in spending"
             case .workCost: "Work equivalent"
             case .budgetLimit: "Budget limit"

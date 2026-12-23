@@ -985,7 +985,7 @@ Each row below states its requirement. A row that the audit marks as a proposal 
 #### AN-30 Month story
 
 - The story shows a coverage proof: a fact bar of the days the records cover, labeled with the days and the month length, with the first and last day of the month at its ends.
-- "Source records" group: Income, Expense, and Difference for the month; the largest category with "{share} · Share of expense · largest category" (opens that category's records); "Week with the most expense" with its dates and amount; "Days covered" with the record count and days left; and "Cash flow" for the covered days (opens the Cash flow report).
+- "Source records" group: Income, Expense, and Difference for the month; the largest category with "{share} · Share of expense · largest category" (opens that category's records); "Week you spent the most" with its dates and amount; "Days covered" with the record count and days left; and "Cash flow" for the covered days (opens the Cash flow report).
 - A rate gap replaces the whole story with one line.
 
 #### AN-32 Saving-time and repeated-cost equivalents

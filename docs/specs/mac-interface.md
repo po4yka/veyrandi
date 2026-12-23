@@ -527,13 +527,13 @@ Planning SHALL use the same payment, budget, and goal commands as the iPhone app
 - **AND** an amount above the available cash gets its own message
 - **AND** the review has Back, and only the command that opens the budget form has the name Edit
 
-#### Scenario: Reserve cash for budget periods
+#### Scenario: Set aside money for budget periods
 
 - **WHEN** a person assigns available cash, links it to a matching expense, moves it to another period, or releases it
 - **THEN** the inspector uses the same funding commands as iPhone, requires confirmation to release protected cash, and shows any shortfall before a move
 - **AND** a budget with reserved cash cannot be archived
 
-#### Scenario: Reserve cash for a goal
+#### Scenario: Set aside money for a goal
 
 - **WHEN** a person saves a contribution of 15 from a pool of 100 without a transfer
 - **THEN** the goal history shows 15 and the account balance stays at 100

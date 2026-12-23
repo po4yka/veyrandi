@@ -24,7 +24,7 @@
                         } else if let name = category.name {
                             Text(verbatim: name)
                         } else {
-                            Text.shell("Uncategorized")
+                            Text.shell("No category")
                         }
                     }
                     .accessibilityIdentifier("native.analytics.singleCategory")

@@ -127,7 +127,7 @@ struct MacAgentReviewView: View {
             LabeledContent {
                 lines(fields)
             } label: {
-                Text(Self.sectionNames[kind] ?? "Item")
+                Text(Self.sectionNames[kind] ?? "Other item")
                 if let name { Text(verbatim: name) }
             }
         }
@@ -178,12 +178,12 @@ struct MacAgentReviewView: View {
         "accounts": "Account",
         "categories": "Category",
         "tags": "Tag",
-        "units": "Account unit",
+        "units": "Account currency",
         "openings": "Opening balance",
         "places": "Place",
         "rules": "Rule",
         "templates": "Template",
-        "counterparties": "Counterparty",
+        "counterparties": "Payee or payer",
         "reconciliations": "Reconciliation",
         "budgets": "Budget",
         "repeatingPayments": "Repeating payment",

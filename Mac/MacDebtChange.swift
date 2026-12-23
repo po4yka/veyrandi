@@ -13,7 +13,7 @@ struct MacDebtChange: View {
             case .fee: "Add fee"
             case .rate: "Change rate"
             case .waiver: "Waive amount"
-            case .reverse: "Reverse settlement"
+            case .reverse: "Reverse entry"
             }
         }
     }
@@ -123,11 +123,12 @@ struct MacDebtChange: View {
         } catch {
             issue =
                 switch error as? DomainValidationError {
-                case .some(.debtBasisSettled): "Choose a date after the last settlement."
-                case .some(.debtWaiverExceedsOutstanding): "Enter amounts within the outstanding debt."
-                case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last settlement."
+                case .some(.debtBasisSettled): "Choose a date after the last repayment or waived amount."
+                case .some(.debtWaiverExceedsOutstanding): "Enter amounts no larger than what is left to repay."
+                case .some(.debtWaiverBeforeSettlement): "Use a date on or after the last repayment or waived amount."
                 case .some(.invalidValue("debt date")): "The date precedes the opening."
-                case .some(.invalidValue("debt waiver review")): "Use an open debt date on or before today."
+                case .some(.invalidValue("debt waiver review")):
+                    "Use a date from the day the debt opened through today."
                 case .some(.conflict), .some(.expired): "The book changed. Reopen the editor."
                 case .some(.precisionLoss): "Use fewer decimal places in the amounts."
                 default: "The change could not be prepared. Reopen the editor and try again."

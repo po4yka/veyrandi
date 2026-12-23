@@ -17,7 +17,7 @@ struct MacWeekendDetail: View {
             LabeledContent("Spent") { LumenMoneyText(money: totals.recorded, size: .row) }
             if let budget = totals.budget {
                 LabeledContent("Budget") { LumenMoneyText(money: budget, size: .row) }
-                LabeledContent("Remaining") { LumenMoneyText(money: totals.remaining, size: .row) }
+                LabeledContent("Left") { LumenMoneyText(money: totals.remaining, size: .row) }
             }
         } else {
             Text("Some exchange rates are missing.")

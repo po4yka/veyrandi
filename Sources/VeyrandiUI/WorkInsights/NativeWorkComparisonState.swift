@@ -61,7 +61,7 @@
             case .unavailableCost: "The selected purchase is unavailable."
             case .refunded: "The purchase was fully refunded."
             case .job: "Choose a job with pay"
-            case .shifts: "No shifts in these dates"
+            case .shifts: "No shifts on these dates"
             case .terms: "No pay terms on these dates"
             case .referenceHours: "No reference hours in the pay terms"
             case .rate: "No pay above zero"

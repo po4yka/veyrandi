@@ -116,7 +116,7 @@
                 Button(role: .destructive) {
                     Task { await session.upload(replacing: true) }
                 } label: {
-                    Text.shell("Replace the file with this device")
+                    Text.shell("Replace the file with this device’s data")
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.replace")

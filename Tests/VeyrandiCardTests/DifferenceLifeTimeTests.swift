@@ -281,7 +281,7 @@ struct DifferenceLifeTimeTests {
         @MainActor @Test func tiedCategoriesNameTheLeadersOrGiveTheirCountInTime() throws {
             let fourHours = try time("4")
             let leaders = [
-                Fixture.housing, Fixture.groceries, SummaryChip(kind: .uncategorized, name: "Uncategorized"),
+                Fixture.housing, Fixture.groceries, SummaryChip(kind: .uncategorized, name: "No category"),
             ]
             for count in [2, 3] {
                 let expense = count * 4

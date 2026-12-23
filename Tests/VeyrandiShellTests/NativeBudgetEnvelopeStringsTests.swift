@@ -89,7 +89,7 @@ struct NativeBudgetEnvelopeStringsTests {
                 .unknownOutcome,
                 "Результат сохранения неизвестен. Повторите исходную команду или проверьте её результат."
             ),
-            (.reservedCash, "Освободите зарезервированные деньги, прежде чем удалять бюджет."),
+            (.reservedCash, "Освободите отложенные деньги, прежде чем удалять бюджет."),
         ]
     )
     func noticeTexts(message: NativeBudgetUndoNotice.Message, russianText: String) {
@@ -103,9 +103,9 @@ struct NativeBudgetEnvelopeStringsTests {
         let amount = "5,00 €", source = "Продукты", target = "Кафе"
         #expect(russian("Cover \(target)") == "Покрыть конверт «Кафе»")
         #expect(russian("Cover \(target) overspend") == "Покрыть перерасход: Кафе")
-        #expect(russian("Move \(amount)") == "Перенести 5,00 €")
+        #expect(russian("Move \(amount)") == "Переместить 5,00 €")
         let move = russian("Move \(amount) from \(source) to \(target).")
-        #expect(move == "Перенести 5,00 € из конверта «Продукты» в «Кафе».")
+        #expect(move == "Переместить 5,00 € из конверта «Продукты» в «Кафе».")
         #expect(russian("\(source) limit: \(amount) → \(amount)") == "Лимит «Продукты»: 5,00 € → 5,00 €")
         #expect(russian("\(source) · \(amount) available") == "Продукты · доступно 5,00 €")
         #expect(english("Move \(amount) from \(source) to \(target).") == "Move 5,00 € from Продукты to Кафе.")
@@ -169,7 +169,7 @@ struct NativeBudgetEnvelopeStringsTests {
                 == "Groceries needs at least €30.00 for confirmed limit moves.")
         #expect(
             NativeBudgetFormAmounts.text(below, name: "Продукты", locale: russianLocale, hidden: true)
-                == "Для конверта «Продукты» нужно не меньше •••• из-за подтверждённых переносов лимита.")
+                == "Для конверта «Продукты» нужно не меньше •••• из-за подтверждённых перемещений лимита.")
     }
 
     @Test("An empty or invalid envelope limit has a Save reason, and the hint names the envelope")

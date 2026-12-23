@@ -69,7 +69,7 @@ final class NativeCapitalTests: XCTestCase {
         let save = app.buttons["native.accountCorrection.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); guard saveReady else { return }; save.tap()
-        let failed = app.staticTexts["Check the account fields and current source. Your entries remain available."]
+        let failed = app.staticTexts["Check the account fields and the current data. Your entries remain available."]
         XCTAssertTrue(failed.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(opening.label, "Opening balance")
         XCTAssertEqual(opening.value as? String, "••••")

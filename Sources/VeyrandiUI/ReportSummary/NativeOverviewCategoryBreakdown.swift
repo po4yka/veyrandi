@@ -18,7 +18,7 @@
         }
 
         func displayName(_ locale: Locale) -> String {
-            name ?? Localizer(locale: locale)(isOther ? "Other" : "Uncategorized")
+            name ?? Localizer(locale: locale)(isOther ? "Other" : "No category")
         }
 
         var fraction: Double {

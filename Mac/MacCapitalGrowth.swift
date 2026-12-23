@@ -83,11 +83,11 @@ struct MacCapitalGrowth: View {
             LabeledContent("Currency", value: request.currency.code)
             TextField("Starting capital", text: $start).accessibilityIdentifier("growthStart")
             Picker("Monthly flow", selection: $withdraws) {
-                Text("Monthly contribution").tag(false)
+                Text("Set aside each month").tag(false)
                 Text("Monthly withdrawal").tag(true)
             }
             TextField(
-                withdraws ? LocalizedStringKey("Monthly withdrawal") : "Monthly contribution", text: $contribution
+                withdraws ? LocalizedStringKey("Monthly withdrawal") : "Set aside each month", text: $contribution
             )
             .accessibilityIdentifier("growthContribution")
             TextField("Return per year, %", text: $rate)

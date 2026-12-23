@@ -88,9 +88,9 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertEqual(search.label, "Поиск")
         search.tap()
 
-        let message = app.staticTexts["Подходящих операций нет"]
+        let message = app.staticTexts["Подходящих записей нет"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The message must show.")
-        XCTAssertEqual(message.label, "Подходящих операций нет")
+        XCTAssertEqual(message.label, "Подходящих записей нет")
 
         cancelSearch(label: "Закрыть", in: app)
         let root = app.shellElement("native.transactions.results")

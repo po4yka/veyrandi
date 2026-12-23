@@ -56,7 +56,7 @@
                         if let name = book.catalog.categories.first(where: { $0.id == part.category?.id })?.name {
                             Text(verbatim: name)
                         } else {
-                            Text.shell("Uncategorized")
+                            Text.shell("No category")
                         }
                         if let note = part.note { Text(verbatim: note) }
                     }

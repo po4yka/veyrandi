@@ -287,7 +287,7 @@
                     money: OverviewPresentation.money(row.change), signed: true, estimated: row.estimates.change,
                     time: time?[2])
             } label: {
-                Text(verbatim: row.name ?? localizer("Uncategorized"))
+                Text(verbatim: row.name ?? localizer("No category"))
                 Text(verbatim: shown.joined(separator: " → "))
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                     .accessibilityLabel(Text(verbatim: spoken.joined(separator: " → ")))

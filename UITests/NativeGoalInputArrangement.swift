@@ -292,7 +292,7 @@ private struct NativeGoalSourceObservation {
             nodes.allSatisfy({ $0.elementType != .keyboard })
         else { return nil }
         let captions = ownedCells[0].allDescendants.filter {
-            $0.elementType == .staticText && $0.label == "Funding source"
+            $0.elementType == .staticText && $0.label == "Money source"
         }
         let values = buttons[0].allDescendants.filter {
             $0.elementType == .staticText && $0.label == "Not set aside"
@@ -302,7 +302,7 @@ private struct NativeGoalSourceObservation {
                 + "\(captions.count)/\(values.count)"
         )
         guard captions.count == 1, values.count == 1,
-            buttons[0].label == "Funding source, Not set aside"
+            buttons[0].label == "Money source, Not set aside"
         else { return nil }
         let currentHosts = [windows[0].frame, forms[0].frame, bars[0].frame, footers[0].frame]
         let content = currentHosts[0].intersection(currentHosts[1])
@@ -389,7 +389,7 @@ struct NativeGoalAmountDiscovery {
                 && !$0.chain(toFirst: { $0.elementType == .button && $0.identifier == sourceID }).isEmpty
         }
         let sourceCaptions = sourceCells.flatMap(\.allDescendants).filter {
-            $0.elementType == .staticText && $0.label == "Funding source"
+            $0.elementType == .staticText && $0.label == "Money source"
         }
         facts.append(
             "Assignment discovery used/targets/amount/cell/caption/Currency-cell/source-cell/source/global-source/"
@@ -417,7 +417,7 @@ struct NativeGoalAmountDiscovery {
                 + "source caption: \(sourceCaption.frame); "
                 + "native discovery up requested: \(viewport.height / 2); start/end: \(startPoint)/\(endPoint)")
         guard labels.filter({ $0.label == "Currency" }).count == 1, labels.filter({ $0.label == "EUR" }).count == 1,
-            button.label == "Funding source, Not set aside", button.isEnabled,
+            button.label == "Money source, Not set aside", button.isEnabled,
             globalSource[0].frame == button.frame, button.frame.minY >= currency.frame.maxY,
             [currency.frame, button.frame, sourceCell.frame, sourceCaption.frame, viewport].allSatisfy(
                 NativeGoalInputArrangement.finite),

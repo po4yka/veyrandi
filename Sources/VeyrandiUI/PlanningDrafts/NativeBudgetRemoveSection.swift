@@ -68,8 +68,8 @@
         private func message(_ problem: Problem) -> LocalizedStringKey {
             switch problem {
             case .failed: "Nothing was changed. Try again."
-            case .reservedCash: "Release the reserved cash before you remove this budget."
-            case .changed: "Check the budget fields and current source. Your entries remain available."
+            case .reservedCash: "Free up the money set aside before you remove this budget."
+            case .changed: "Check the budget fields and the current data. Your entries remain available."
             case .unknown: "The save outcome is unknown. Retry the original command or check its outcome."
             }
         }
@@ -106,9 +106,9 @@
             let words: [String.LocalizationValue] =
                 switch problem {
                 case .failed: ["Could not save", "Nothing was changed. Try again."]
-                case .reservedCash: ["Could not save", "Release the reserved cash before you remove this budget."]
+                case .reservedCash: ["Could not save", "Free up the money set aside before you remove this budget."]
                 case .changed:
-                    ["Review changed", "Check the budget fields and current source. Your entries remain available."]
+                    ["Review changed", "Check the budget fields and the current data. Your entries remain available."]
                 case .unknown:
                     ["Could not save", "The save outcome is unknown. Retry the original command or check its outcome."]
                 }

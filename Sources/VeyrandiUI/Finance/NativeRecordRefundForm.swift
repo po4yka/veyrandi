@@ -144,7 +144,7 @@
             Section {
                 ForEach(Array(shares.enumerated()), id: \.element.id) { index, share in
                     Picker(selection: categoryBinding(share)) {
-                        Text.shell("Uncategorized").tag(EntityID<VeyrandiCore.Category>?.none)
+                        Text.shell("No category").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
                             Text(verbatim: value.name).tag(Optional(value.id))
                         }

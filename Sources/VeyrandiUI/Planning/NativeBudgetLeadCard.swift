@@ -130,7 +130,7 @@
                                 .foregroundStyle(OverviewColors(palette: palette).negative)
                                 .accessibilityHidden(true)
                         }
-                        Text.shell(isOver ? "Over" : "Remaining")
+                        Text.shell(isOver ? "Over" : "Left")
                         if let date = day.flatMap({ NativeFinancialDay.display($0.day) }) {
                             Text(verbatim: "·").accessibilityHidden(true)
                             Text(date, format: .dateTime.day().month().locale(locale))

@@ -107,7 +107,7 @@
                     sheet = .unit
                 } label: {
                     Label {
-                        Text.shell("Add currency unit")
+                        Text.shell("Add account currency")
                     } icon: {
                         Image(systemName: "plus.circle")
                     }
@@ -199,7 +199,7 @@
                     }
                 }
                 .searchable(text: $search)
-                .navigationTitle(Text.shell("Add currency unit")).toolbarTitleDisplayMode(.inline)
+                .navigationTitle(Text.shell("Add account currency")).toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

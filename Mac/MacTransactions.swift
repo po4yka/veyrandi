@@ -240,7 +240,7 @@ extension MacTransactions {
                         LumenMoneyText(money: line.income, size: .row)
                     }
                     VStack(alignment: .leading) {
-                        Text("Expense").foregroundStyle(.secondary)
+                        Text("Spent").foregroundStyle(.secondary)
                         LumenMoneyText(money: line.expense, size: .row)
                     }
                 }

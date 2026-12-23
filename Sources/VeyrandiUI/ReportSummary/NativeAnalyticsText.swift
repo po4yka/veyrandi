@@ -43,7 +43,7 @@
             let first = OverviewPresentation.period(comparison.first, locale: locale)
             let second = OverviewPresentation.period(comparison.second, locale: locale)
             guard !comparison.change.value.isZero else {
-                let text = Localizer.endingOnce(localizer("Expense did not change from \(first) to \(second)."))
+                let text = Localizer.endingOnce(localizer("Spending did not change from \(first) to \(second)."))
                 return (text, text)
             }
             let rose = comparison.change.value.isPositive
@@ -54,8 +54,8 @@
             let text = { (amount: String) in
                 Localizer.endingOnce(
                     rose
-                        ? localizer("Expense rose \(amount) from \(first) to \(second).")
-                        : localizer("Expense fell \(amount) from \(first) to \(second)."))
+                        ? localizer("Spending rose \(amount) from \(first) to \(second).")
+                        : localizer("Spending fell \(amount) from \(first) to \(second)."))
             }
             if let time { return (text(time.shown), text(time.spoken)) }
             guard comparison.estimates.change else { return (text(money), text(money)) }

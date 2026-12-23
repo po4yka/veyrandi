@@ -50,7 +50,7 @@ struct MacBudgetForm: View {
                         TextField("Name", text: $draft.budget.name).accessibilityIdentifier("planName")
                         Picker("Budget type", selection: $draft.budget.cash) {
                             Text("Spending limit").tag(false)
-                            Text("Reserve cash").tag(true)
+                            Text("Set aside money").tag(true)
                         }.disabled(plan != nil).accessibilityIdentifier("budgetType")
                         Picker("Currency", selection: $draft.budget.currency) {
                             ForEach(Currency.supportedCodes.compactMap { Currency(isoCode: $0) }, id: \.self) {
@@ -104,7 +104,7 @@ struct MacBudgetForm: View {
             }
             if draft.budget.frequency != .single {
                 Stepper(value: $draft.budget.interval, in: 1...1000) {
-                    LabeledContent("Interval", value: draft.budget.interval.formatted())
+                    LabeledContent("Repeat every", value: draft.budget.interval.formatted())
                 }
             }
         }

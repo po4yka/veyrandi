@@ -295,7 +295,7 @@
             case .storageFull: "Your iCloud storage is full. Changes wait on this device until there is space."
             case .keyReplaced:
                 "This book has a new key in iCloud. Turn sync off, then join with its new recovery kit."
-            case .keyRecordChanged: "Another device changes the iCloud key of this book. Try again later."
+            case .keyRecordChanged: "Another device is changing the iCloud key of this book. Try again later."
             default: "iCloud is not available now. Your records are saved on this device."
             }
         }

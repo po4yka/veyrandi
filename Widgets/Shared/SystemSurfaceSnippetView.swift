@@ -146,10 +146,10 @@ struct SystemSurfaceSnippetAnswer {
         let daysPhrase = text("\(SystemSurfaceDisplay.daysLeft(in: budget.period, on: today)) days left")
         let range = text.range(elapsed)
         let value = budget.remaining.map { text.spoken($0) } ?? text("not available")
-        let caption = text.facts([text("Remaining"), range, daysPhrase])
+        let caption = text.facts([text("Left"), range, daysPhrase])
         return Hero(
             amount: budget.remaining, count: nil, caption: caption,
-            said: text("\(value), Remaining, \(range), \(daysPhrase)"), hiddenSaid: text("\(caption), amounts hidden"))
+            said: text("\(value), Left, \(range), \(daysPhrase)"), hiddenSaid: text("\(caption), amounts hidden"))
     }
 
     private func subscriptionHero(_ content: SystemSurfaceContent) -> Hero? {

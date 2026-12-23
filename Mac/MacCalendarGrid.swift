@@ -115,7 +115,7 @@ struct MacCalendarGrid: View {
         case .recorded(let value):
             let item = value.days[date.day - 1]
             if !item.isFuture {
-                LabeledContent("Spending") { money(item.spending, estimated: item.estimated) }
+                LabeledContent("Spent") { money(item.spending, estimated: item.estimated) }
             }
             if item.eventIDs.isEmpty {
                 Text("No transactions").foregroundStyle(.secondary)
@@ -124,7 +124,7 @@ struct MacCalendarGrid: View {
                     .accessibilityIdentifier("openDayRecords")
             }
             Divider()
-            LabeledContent("Month spending") { money(value.spending, estimated: value.estimated) }
+            LabeledContent("Spent in the month") { money(value.spending, estimated: value.estimated) }
         case .planned(let value, let total, let cost):
             let item = value.days[date.day - 1]
             if item.items.isEmpty { Text("No planned payments").foregroundStyle(.secondary) }

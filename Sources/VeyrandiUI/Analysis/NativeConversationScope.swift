@@ -303,7 +303,7 @@
                         Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
                             Lumen.secondaryInk)
                     } label: {
-                        Text.shell("Records: date, amount, category, tags, account and counterparty")
+                        Text.shell("Records: date, amount, category, tags, account and payee or payer")
                     }
                     names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
                     names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")

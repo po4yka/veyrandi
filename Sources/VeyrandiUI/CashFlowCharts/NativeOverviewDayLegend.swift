@@ -36,7 +36,7 @@
             HStack(spacing: 8) {
                 Capsule().fill(OverviewColors.category(category)).frame(width: 6, height: 14)
                     .accessibilityHidden(true)
-                Text(verbatim: category.name ?? Localizer(locale: locale)("Uncategorized"))
+                Text(verbatim: category.name ?? Localizer(locale: locale)("No category"))
                     .foregroundStyle(Color.primary)
             }
         }

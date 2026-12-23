@@ -114,7 +114,7 @@ struct MacBankImport: View {
         case .file: EmptyView()
         case .map:
             Button("Choose file…") { choosing = true }
-            Button("Review") { session.showReview() }.disabled(session.preview == nil)
+            Button("Review records") { session.showReview() }.disabled(session.preview == nil)
         case .review:
             Button("Back") {
                 working = true

@@ -204,7 +204,7 @@
             case .trial: Text.shell("Trial")
             case .prepaid: Text.shell("Prepaid")
             case .active: Text.shell("Active")
-            case .grace: Text.shell("Grace")
+            case .grace: Text.shell("Grace period")
             }
         }
         private func estimate(_ label: LocalizedStringKey, _ money: Money?) -> some View {

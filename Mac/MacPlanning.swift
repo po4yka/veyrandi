@@ -136,7 +136,7 @@ struct MacPlanning: View {
 
     private var label: LocalizedStringKey {
         switch kind {
-        case .budget: "Remaining"
+        case .budget: "Left"
         case .goal: "Saved"
         case .payment, .series: "Amount"
         case .subscription: "Price"
@@ -289,7 +289,7 @@ struct MacPlanDetail: View {
             LabeledContent("Target") {
                 LumenMoneyText(money: goal.source.target.definition.target, size: .row)
             }
-            LabeledContent("Remaining") {
+            LabeledContent("Left") {
                 LumenMoneyText(
                     money: goal.progress.value?.needed?.quantizedMoney?.money,
                     size: .row, estimated: goal.isEstimated)

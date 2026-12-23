@@ -64,12 +64,12 @@ private struct MacPlanLinkEditor: View {
                         LabeledContent("Payment stage", value: item.name)
                     }
                     Text("The record keeps its own amount. This links part of it to the plan.")
-                    if review.command != nil { Text("This payment uses money assigned to the plan.") }
+                    if review.command != nil { Text("This payment uses money set aside for the plan.") }
                 }.formStyle(.grouped)
             } else {
                 fields
             }
-            if failed { Text("Check the plan, linked payments and funding.") }
+            if failed { Text("Check the plan, linked payments and the money set aside.") }
             HStack {
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()

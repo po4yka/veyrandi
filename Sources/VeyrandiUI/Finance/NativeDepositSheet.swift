@@ -26,7 +26,7 @@
                             line("Paid", state.paid, id: "paid")
                             line("Returned", state.returned, id: "returned")
                             line("Retained", state.retained, id: "retained")
-                            line("Exposure", state.outstanding, id: "exposure")
+                            line("Not yet returned", state.outstanding, id: "exposure")
                         }
                         if state.outstanding.isPositive {
                             Section {
@@ -96,7 +96,7 @@
                 NativeRecordAmountForm(
                     title: kind == .returned ? "Return deposit" : "Retain deposit",
                     help: kind == .returned
-                        ? "This return reduces exposure and is not income."
+                        ? "This return reduces the amount not yet returned and is not income."
                         : "No money moves. The retained deposit becomes a cost.",
                     refusal: "Use an amount up to the outstanding deposit and a date on or after it.",
                     currency: money.currency, amount: amount, date: date, ownsSheet: ownsSheet

@@ -301,7 +301,7 @@ Text shown by `VeyrandiUI` SHALL resolve against the package resource bundle and
 | Save file | Сохранить файл |
 | Retry original export | Повторить исходный экспорт |
 | From date | Начальная дата |
-| Choose actual record | Выбрать фактическую операцию |
+| Choose actual record | Выбрать фактическую запись |
 
 #### Scenario: Native command and field labels in English
 - **WHEN** the interface resolves any key in the preceding table in English

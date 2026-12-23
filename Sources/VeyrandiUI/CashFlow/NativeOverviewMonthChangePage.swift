@@ -51,7 +51,7 @@
                             in: routeRoot, .monthChangeRecords(categoryID: row.categoryID?.rawValue))
                     ) {
                         NativeOverviewMonthFactor(
-                            name: row.name ?? Localizer(locale: locale)("Uncategorized"), previous: row.previous,
+                            name: row.name ?? Localizer(locale: locale)("No category"), previous: row.previous,
                             current: row.current, change: row.change, estimates: month.estimates,
                             color: OverviewColors.category(row.color), scale: scale, symbol: "chevron.forward")
                     }

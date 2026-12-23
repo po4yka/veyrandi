@@ -32,7 +32,7 @@
                         LabeledContent {
                             Text(rule.everyCycles, format: .number).foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text.shell("Every number of periods")
+                            Text.shell("Repeat every (periods)")
                         }
                     }
                     .accessibilityIdentifier("native.budget.cash.rule.every")

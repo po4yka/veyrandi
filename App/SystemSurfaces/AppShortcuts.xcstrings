@@ -13,7 +13,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} остаток бюджета"
+            "value" : "${applicationName} сколько осталось в бюджете"
           }
         }
       }
@@ -132,7 +132,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} расходы на ${category}"
+            "value" : "${applicationName} расходы по категории ${category}"
           }
         }
       }
@@ -234,7 +234,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какой остаток бюджета в ${applicationName}"
+            "value" : "Сколько денег осталось в бюджете в ${applicationName}"
           }
         }
       }
@@ -251,7 +251,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сколько я потратил на ${category} в этом месяце в ${applicationName}"
+            "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
         }
       }
