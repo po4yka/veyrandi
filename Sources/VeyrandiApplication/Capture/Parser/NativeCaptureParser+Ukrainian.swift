@@ -71,7 +71,8 @@ extension NativeCaptureParser {
                     in: tail, range: NSRange(tail.startIndex..., in: tail)),
                 let whole = Range(found.range, in: tail)
             else { return nil }
-            let digits = Range(found.range(at: 1), in: tail).map { String(tail[$0]) } ?? ""
+            let digits =
+                found.numberOfRanges > 1 ? Range(found.range(at: 1), in: tail).map { String(tail[$0]) } ?? "" : ""
             return (String(tail[whole]), digits)
         }
         let space = #"[ \u00A0\u202F]"#
