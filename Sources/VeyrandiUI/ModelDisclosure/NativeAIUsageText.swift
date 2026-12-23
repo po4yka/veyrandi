@@ -12,7 +12,7 @@
         }
 
         func source(_ pricing: NativeAIPricing) -> LocalizedStringKey {
-            var style = Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale)
+            var style = Date.FormatStyle(date: .abbreviated, time: .omitted).shown(in: locale)
             if pricing.source == .priceTable, let utc = TimeZone(identifier: "UTC") { style.timeZone = utc }
             let date = pricing.listedAt.formatted(style)
             return switch pricing.source {

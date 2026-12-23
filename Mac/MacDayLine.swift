@@ -117,7 +117,7 @@ struct MacDayLine: View {
         .buttonStyle(.plain)
         .disabled(point.empty)
         .onHover { inside in hover = inside ? point.day : nil }
-        .accessibilityLabel(MacFinancialDateText.label(point.day, locale: locale, calendar: .current) ?? "")
+        .accessibilityLabel(MacFinancialDateText.label(point.day, locale: locale, calendar: locale.calendar) ?? "")
         .accessibilityValue(point.totals.map { LumenFigureParts.spoken($0.expense, locale: locale) } ?? "")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

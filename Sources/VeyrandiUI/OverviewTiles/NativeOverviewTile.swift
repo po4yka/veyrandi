@@ -89,7 +89,8 @@
                     Text(verbatim: weekRange)
                 case .netWorth:
                     if let date = NativeFinancialDay.display(snapshot.query.period.start) {
-                        Text.shell("Change in \(date.formatted(.dateTime.locale(locale).month(.abbreviated).year()))")
+                        Text.shell(
+                            "Change in \(date.formatted(.dateTime.shown(in: locale).month(.abbreviated).year()))")
                     }
                 case .liabilities, .assets:
                     if let date = NativeFinancialDay.display(snapshot.capital.asOf) {
@@ -326,7 +327,7 @@
         @ViewBuilder func liabilityChange(_ change: NativeOverviewLiabilityChange) -> some View {
             if let date = NativeFinancialDay.display(change.basisDate) {
                 let text = Localizer(locale: locale)
-                let since = date.formatted(.dateTime.locale(locale).day().month().year())
+                let since = date.formatted(.dateTime.shown(in: locale).day().month().year())
                 let magnitude =
                     change.amount.isNegative ? change.amount.negated() : change.amount
                 let time = figures.text(

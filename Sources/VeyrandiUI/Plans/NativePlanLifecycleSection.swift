@@ -54,7 +54,7 @@
                 }
                 ForEach(Array(plan.history.enumerated()), id: \.offset) { _, entry in
                     LabeledContent {
-                        Text(verbatim: entry.changedAt.formatted(.dateTime.day().month().year().locale(locale)))
+                        Text(verbatim: entry.changedAt.formatted(.dateTime.day().month().year().shown(in: locale)))
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell(LocalizedStringKey(NativePlanText.status(entry.status)))
