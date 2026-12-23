@@ -76,11 +76,9 @@
         }
 
         static func remaining(_ seconds: TimeInterval, locale: Locale) -> String {
-            let left = Duration.seconds(max(seconds, 60))
-            return left.formatted(
-                .units(
-                    allowed: seconds > 3600 ? [.hours] : [.minutes], width: .wide, fractionalPart: .hide(rounded: .up)
-                ).locale(locale))
+            let unit: Duration.UnitsFormatStyle.Unit = seconds > 3600 ? .hours : .minutes
+            return Duration.seconds(max(seconds, 60)).formatted(
+                .units(allowed: [unit], width: .wide, fractionalPart: .hide(rounded: .up)).locale(locale))
         }
 
         private var moment: some View {
