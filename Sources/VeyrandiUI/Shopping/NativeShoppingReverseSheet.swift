@@ -16,7 +16,7 @@
         @State private var operationID = UUID()
         @State private var busy = false
         @State private var unknown = false
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
         @AccessibilityFocusState private var errorFocused: Bool
 
         var body: some View {
@@ -35,7 +35,7 @@
                         Text.shell("The linked expense moves to Trash. The list keeps the reason.")
                     }
                     if let error {
-                        Text.shell(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                        LumenWords(error).foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                             .accessibilityFocused($errorFocused)
                             .accessibilityIdentifier("native.life.reverse.error")
                     }

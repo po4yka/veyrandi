@@ -149,7 +149,7 @@
                 Button {
                     Task { retry = await life?.write { book in try book.toggleArchive(windowID: window.id) } }
                 } label: {
-                    Text.shell(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
                 }
                 .disabled(life?.isSaving ?? true)
                 .accessibilityIdentifier("native.life.window.archive").nativeWriteControl()
@@ -182,7 +182,7 @@
         @State private var category: EntityID<VeyrandiCore.Category>?
         @State private var goal: EntityID<SavingsGoal>?
         @State private var habit: EntityID<HabitRule>?
-        @State private var error: LocalizedStringKey?
+        @State private var error: String.LocalizationValue?
         @State private var loaded = false
 
         init(session: NativeLifeSession, existing: NativeWeekendWindow?, now: Date) {
