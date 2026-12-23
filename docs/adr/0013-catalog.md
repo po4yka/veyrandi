@@ -14,7 +14,7 @@ the decisions here. Each entry names the file that holds the code.
 - A review that was not saved does not stay in Unfinished changes after the form closes. (`Sources/VeyrandiUI/Catalog/NativeCatalogEditor.swift`)
 - A review that was not saved does not stay in Unfinished changes after the form closes. (`Sources/VeyrandiUI/Catalog/NativeCatalogOrderReview.swift`)
 - A refused review has no pending command. Without the invalid flag the sheet would wait with no end. (`Sources/VeyrandiUI/Catalog/NativeCatalogOrderReview.swift`)
-- A review that was not saved does not stay in Unfinished changes after the form closes. (`Sources/VeyrandiUI/Catalog/NativeRuleEditor.swift`)
+- A review that was not saved does not stay in Unfinished changes after the form closes. (`Sources/VeyrandiUI/Catalog/PayeesAndRules/NativeRuleEditor.swift`)
 
 ### VeyrandiUI: Templates
 

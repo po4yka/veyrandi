@@ -10,11 +10,11 @@ paths:
   - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthChangePage.swift
-  - Sources/VeyrandiUI/Catalog/NativePayeeRuleList.swift
-  - Sources/VeyrandiUI/Catalog/NativeRulePassage.swift
-  - Sources/VeyrandiUI/Catalog/NativeRuleRow.swift
-  - Sources/VeyrandiUI/Catalog/NativeRuleSummary.swift
-  - Sources/VeyrandiUI/Catalog/NativeRuleThread.swift
+  - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativePayeeRuleList.swift
+  - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativeRulePassage.swift
+  - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativeRuleRow.swift
+  - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativeRuleSummary.swift
+  - Sources/VeyrandiUI/Catalog/PayeesAndRules/NativeRuleThread.swift
 ---
 # service-models Specification
 
