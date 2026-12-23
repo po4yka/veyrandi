@@ -90,8 +90,8 @@
             guard run < 1 else { return }
             let last = sends ? end : inner
             paint.run(
-                LumenThreadRun(head: head, track: 0...max(last, 1), first: 0, last: last), color: paint.tint,
-                in: &context, part: bundle)
+                LumenThreadRun(head: head, track: 0...max(last, 1), first: 0, last: last, fade: gather),
+                color: paint.tint, in: &context, part: bundle)
         }
 
         private func nodes(in context: inout GraphicsContext) {
