@@ -32,7 +32,7 @@ struct NativeConversationAmountCheck {
     private static let yearLeads: Set<String> = [
         "in", "during", "since", "until", "by", "from", "year", "в", "с", "за", "до", "январь", "январе", "февраль",
         "феврале", "март", "марте", "апрель", "апреле", "май", "мае", "июнь", "июне", "июль", "июле", "август",
-        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре", "de", "em",
+        "августе", "сентябрь", "сентябре", "октябрь", "октябре", "ноябрь", "ноябре", "декабрь", "декабре", "em",
         "desde", "até", "ano",
     ]
     private static let numberEndings: Set<String> = ["х", "м", "мя", "ми", "ти", "го", "е", "й", "я"]
@@ -169,7 +169,8 @@ struct NativeConversationAmountCheck {
                 before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                     .reversed()
             ).lowercased()
-            let dated = Self.yearLeads.contains(lead) || Self.months.contains(lead)
+            let named = lead == "de" ? Self.word(beforeLast: before) : lead
+            let dated = Self.yearLeads.contains(named) || Self.months.contains(named)
             let year =
                 digits.count == 4 && years.contains(count)
                 && (Self.yearWords.contains(unit) || (kind == nil && dated))
@@ -199,7 +200,8 @@ extension NativeConversationAmountCheck {
     ]
     private static let wordParts = [
         "hundred", "thousand", "million", "billion", "trillion", "тысяч", "миллион", "миллиард", "триллион", "рубл",
-        "доллар", "dólar", "milhão", "milhões", "bilhão", "bilhões", "trilhão", "trilhões",
+        "доллар", "dólar", "milhão", "milhões", "bilhão", "bilhões", "trilhão", "trilhões", "milhao", "milhoes",
+        "bilhao", "bilhoes",
     ]
     private static let wordStarts = ["сотн", "фунт", "копе", "центов", "десятк", "дюжин"]
     private static let numberWords: Set<String> = [
@@ -210,14 +212,16 @@ extension NativeConversationAmountCheck {
         "тремя", "четыре", "четырёх", "четырех", "четырём", "четырем", "четырьмя", "пять", "пяти", "пятью",
         "шесть", "шести", "шестью", "семь", "семи", "восемь", "восьми", "восемью", "восьмью", "девять", "девяти",
         "девятью", "десять", "десяти", "десятью", "сорок", "сорока", "девяносто", "девяноста", "сто", "ста",
-        "полтора", "полторы", "полутора", "dois", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove",
+        "полтора", "полторы", "полутора", "tres", "duzia", "dois", "duas", "três", "quatro", "cinco", "seis", "sete",
+        "oito", "nove",
         "dez", "onze", "doze", "treze", "quatorze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito",
         "dezenove", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa", "cem",
-        "cento", "duzentos", "duzentas", "trezentos", "trezentas", "quatrocentos", "quinhentos", "quinhentas",
-        "seiscentos", "setecentos", "oitocentos", "novecentos", "centenas", "milhares", "dezena", "dezenas", "dúzia",
+        "cento", "dezena", "dezenas", "dúzia",
         "dúzias",
     ]
     private static let numberStarts = [
+        "duzent", "trezent", "quatrocent", "quinhent", "seiscent", "setecent", "oitocent", "novecent", "centena",
+        "milhar",
         "одиннадцат", "двенадцат", "тринадцат", "четырнадцат", "пятнадцат", "шестнадцат", "семнадцат",
         "восемнадцат", "девятнадцат", "двадцат", "тридцат", "пятьдесят", "пятидесят", "шестьдесят", "шестидесят",
         "семьдесят", "семидесят", "восемьдесят", "восьмидесят", "двести", "двухсот", "двумстам", "триста", "трёхсот",
@@ -232,6 +236,11 @@ extension NativeConversationAmountCheck {
         let word = tail.dropFirst(digits.count).drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter)
         guard let kind = Self.kind(of: word.lowercased(), count: whole) else { return false }
         return whole <= limits[kind, default: 0]
+    }
+
+    private static func word(beforeLast text: Substring) -> String {
+        let words = text.split(whereSeparator: { !$0.isLetter })
+        return words.dropLast().last?.lowercased() ?? ""
     }
 
     private static func word(after text: Substring) -> String {
