@@ -215626,6 +215626,12 @@
       "comment" : "Label of a row with the total of the trade fees. The gains above already count these fees.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرسوم المشمولة"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215650,6 +215656,18 @@
             "value" : "Frais inclus"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शामिल शुल्क"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termasuk biaya"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215668,6 +215686,18 @@
             "value" : "포함된 수수료"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclusief kosten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym prowizje"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215680,10 +215710,28 @@
             "value" : "В том числе комиссии"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รวมค่าธรรมเนียมแล้ว"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dahil olan ücretler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зокрема комісії"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã gồm phí"
           }
         },
         "zh-Hans" : {
@@ -438948,26 +438996,32 @@
         }
       }
     },
-    "The price and the cost are in different currencies, so there is no gain or loss." : {
+    "The price and the cost are in different currencies, so the gain or loss is unknown." : {
       "comment" : "Shown on an investment holding whose unit price and purchase cost have different currencies.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السعر وتكلفة الشراء بعملتين مختلفتين، لذلك لا يمكن حساب الربح أو الخسارة."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Preis und Kaufkosten haben verschiedene Währungen, daher gibt es keinen Gewinn oder Verlust."
+            "value" : "Preis und Kaufkosten haben verschiedene Währungen, daher lässt sich kein Gewinn oder Verlust berechnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The price and the cost are in different currencies, so there is no gain or loss."
+            "value" : "The price and the cost are in different currencies, so the gain or loss is unknown."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El precio y el costo están en monedas distintas, por eso no hay ganancia ni pérdida."
+            "value" : "El precio y el costo están en monedas distintas, por eso no se puede calcular la ganancia o pérdida."
           }
         },
         "fr" : {
@@ -438976,10 +439030,22 @@
             "value" : "Le prix et le coût sont dans des devises différentes : le gain ou la perte n’est donc pas calculé."
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीमत और खरीद की लागत अलग-अलग करेंसी में हैं, इसलिए मुनाफ़ा या घाटा नहीं निकाला जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harga dan biaya pembelian memakai mata uang berbeda, jadi untung atau rugi tidak dapat dihitung."
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il prezzo e il costo sono in valute diverse, quindi non c’è guadagno o perdita."
+            "value" : "Il prezzo e il costo sono in valute diverse, quindi non è possibile calcolare il guadagno o la perdita."
           }
         },
         "ja" : {
@@ -438994,10 +439060,22 @@
             "value" : "가격과 매입 비용의 통화가 달라 손익을 표시하지 않습니다."
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De prijs en de aankoopkosten zijn in verschillende valuta’s, dus winst of verlies kan niet worden berekend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena i koszt zakupu są w różnych walutach, więc nie można obliczyć zysku ani straty."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O preço e o custo estão em moedas diferentes, por isso não há ganho nem perda."
+            "value" : "O preço e o custo estão em moedas diferentes, por isso não é possível calcular o ganho ou a perda."
           }
         },
         "ru" : {
@@ -439006,10 +439084,28 @@
             "value" : "Цена и стоимость покупки в разных валютах, поэтому прибыль или убыток не рассчитаны."
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคาและต้นทุนการซื้อเป็นคนละสกุลเงิน จึงคำนวณกำไรหรือขาดทุนไม่ได้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fiyat ve maliyet farklı para birimlerinde olduğu için kazanç veya kayıp gösterilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціна та вартість покупки в різних валютах, тому прибуток або збиток не можна обчислити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đơn giá và giá mua dùng hai loại tiền tệ khác nhau nên không tính được lãi hoặc lỗ."
           }
         },
         "zh-Hans" : {
@@ -474189,6 +474285,12 @@
       "comment" : "Gain or loss on the units that the person still holds.",
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الربح غير المحقق"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -474213,6 +474315,18 @@
             "value" : "Plus-value latente"
           }
         },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "न वसूला गया लाभ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keuntungan belum terealisasi"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -474231,6 +474345,18 @@
             "value" : "미실현 손익"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongerealiseerde winst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezrealizowany wynik"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -474243,10 +474369,28 @@
             "value" : "Нереализованный результат"
           }
         },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำไรที่ยังไม่รับรู้"
+          }
+        },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerçekleşmemiş kazanç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нереалізований результат"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lãi lỗ chưa thực hiện"
           }
         },
         "zh-Hans" : {

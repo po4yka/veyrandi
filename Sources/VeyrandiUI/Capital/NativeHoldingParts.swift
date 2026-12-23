@@ -47,7 +47,7 @@
                     }
                     if result.held?.mixesCurrencies == true {
                         Text.shell(
-                            "The price and the cost are in different currencies, so there is no gain or loss."
+                            "The price and the cost are in different currencies, so the gain or loss is unknown."
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
                     }

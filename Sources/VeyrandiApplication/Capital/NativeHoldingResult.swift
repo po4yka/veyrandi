@@ -29,11 +29,13 @@ public struct NativeHoldingResult: Equatable, Sendable {
 
     private init(_ evaluation: InvestmentEvaluation, holding: AssetHolding, history: CostBasisHistory?) {
         let share = ExactRational(holding.ownership)
-        func owned(_ quantity: ExactQuantity?) -> ExactQuantity? { try? quantity?.scaled(by: share) }
+        func owned(_ quantity: ExactQuantity?) -> ExactQuantity? {
+            Self.known { try quantity?.scaled(by: share) }
+        }
         value = evaluation.valuation?.value?.originalValue
         held =
             holding.quantity.isPositive
-            ? Part(paid: owned(holding.currentBasis), value: value, gain: try? evaluation.gain()) : nil
+            ? Part(paid: owned(holding.currentBasis), value: value, gain: Self.known(evaluation.gain)) : nil
         let disposals = history.map { Array($0.realized.values) } ?? []
         sold =
             disposals.isEmpty
@@ -44,7 +46,7 @@ public struct NativeHoldingResult: Equatable, Sendable {
                 gain: owned(Self.sum(disposals.map(\.realizedGain))))
         income = holding.distributions.reduce(into: []) { sums, distribution in
             if let index = sums.firstIndex(where: { $0.unit == distribution.value.unit }),
-                let sum = try? sums[index].adding(distribution.value)
+                let sum = Self.known({ [sums] in try sums[index].adding(distribution.value) })
             {
                 sums[index] = sum
             } else {
@@ -72,6 +74,10 @@ public struct NativeHoldingResult: Equatable, Sendable {
         guard case let known = values.compactMap(\.self), known.count == values.count, let first = known.first,
             known.allSatisfy({ $0.unit == first.unit })
         else { return nil }
-        return try? known.dropFirst().reduce(first) { try $0.adding($1) }
+        return Self.known { try known.dropFirst().reduce(first) { try $0.adding($1) } }
+    }
+
+    private static func known(_ quantity: () throws -> ExactQuantity?) -> ExactQuantity? {
+        do { return try quantity() } catch { return nil }
     }
 }
