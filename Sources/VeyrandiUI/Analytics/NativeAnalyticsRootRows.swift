@@ -116,6 +116,11 @@
                 money, estimated: report.estimate.difference, signed: true, locale: locale)
         }
 
+        private var workDays: String? {
+            guard figures.showsTime, let report else { return nil }
+            return WorkDays(report, figures)?.spent.shown
+        }
+
         private var leader: String? {
             guard !hidden, let report, report.expense != nil, report.categories.count > 1,
                 let first = report.categories.first, first.complete,
@@ -136,6 +141,7 @@
         var body: some View {
             row("Cash flow", detail: difference, route: .cashFlow, id: "cashFlow")
             row("Categories", detail: leader, route: .categories, id: "categories")
+            row("Work days", detail: workDays, route: .workDays, id: "workDays")
         }
 
         private func row(

@@ -196,7 +196,7 @@ A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours 
 
 ### Requirement: Display unit scope
 
-The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". Investments, the capital lead, net worth, noncash capital, and AI answers SHALL show money. The purchase check and the converter SHALL show the time of the entered amount in each display unit. The Mac app SHALL show money.
+The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". Investments, the capital lead, net worth, noncash capital, and AI answers SHALL show money. The purchase check and the converter SHALL show the time of the entered amount in each display unit. The pages of [life-time-threads](life-time-threads.md) SHALL show time in each display unit. The Mac app SHALL show money.
 
 #### Scenario: Budget in the life-time unit
 

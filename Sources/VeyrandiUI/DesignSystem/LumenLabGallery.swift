@@ -12,12 +12,8 @@
             case aurora
             case dayCount
             case historyMark
-            case workDays
-            case promised
-            case thing
 
             var id: String { rawValue }
-            var quiet: Bool { [.workDays, .promised, .thing].contains(self) }
 
             var title: String {
                 switch self {
@@ -28,9 +24,6 @@
                 case .aurora: "The light only"
                 case .dayCount: "Overview: the day-count block"
                 case .historyMark: "Analytics: the imported-history mark"
-                case .workDays: "Life time: the work days of a month"
-                case .promised: "Life time: promised time"
-                case .thing: "Life time: the thread of a thing"
                 }
             }
         }
@@ -145,12 +138,12 @@
             var body: some View {
                 ZStack(alignment: .top) {
                     Lumen.page.ignoresSafeArea()
-                    if !item.quiet { LumenBackdrop(mood: mood, animated: flows) }
+                    LumenBackdrop(mood: mood, animated: flows)
                     LumenLabTiltProvider(source: source, fixed: fixed, responses: responses) {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 24) {
                                 LumenLabContent(item: item, wave: wave)
-                                if !item.quiet { controls }
+                                controls
                             }
                             .padding(.horizontal, Lumen.pageMargin)
                             .padding(.top, 16)
@@ -245,9 +238,6 @@
                 case .aurora: Color.clear.frame(height: 320)
                 case .dayCount: LumenLabDayCountPage()
                 case .historyMark: LumenLabHistoryMarkPage()
-                case .workDays: LumenLabWorkDaysPage()
-                case .promised: LumenLabPromisedPage()
-                case .thing: LumenLabThingPage()
                 }
             }
 

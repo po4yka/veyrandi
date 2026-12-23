@@ -131,6 +131,9 @@ struct MacOwnedDetail: View {
         if let acquired = item.acquired {
             LabeledContent("Purchase date") { MacFinancialDateText(day: acquired) }
         }
+        if let last = item.lastDay {
+            LabeledContent("Last day") { MacFinancialDateText(day: last) }
+        }
         Section("Purchase") {
             if let link = item.purchase {
                 MacLinkedRecord(link: link, book: read.ledger)

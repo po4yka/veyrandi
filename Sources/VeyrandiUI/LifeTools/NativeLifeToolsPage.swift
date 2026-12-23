@@ -9,6 +9,11 @@
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Figures private var figures
         @State private var includeArchived = false
         @State private var creating: NativeLifeCreation?
         @State private var retry: NativeLifeRetry?
@@ -144,17 +149,46 @@
 
         private func ownedSection(_ book: NativeLifeBook) -> some View {
             let items = book.ownedItems.filter { visible($0.archived) }
+            let times = times(items)
+            let most = times.values.compactMap { ThingThread($0)?.today }.max() ?? 0
             return Section {
                 createButton("New owned item", kind: .item)
                 ForEach(items) { item in
-                    row(
-                        item.name, archived: item.archived,
-                        route: .ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)
-                    )
-                    .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
+                    ownedRow(item, time: times[item.id], most: most)
+                        .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
                 }
             } header: {
                 Text.shell("Owned items")
+            }
+        }
+
+        private func times(_ items: [NativeOwnedItem]) -> [EntityID<OwnedItem>: NativeOwnedItemTime] {
+            guard !hidden, let lifeTime, let book = ledger.book, let today = ledger.financialDay(referenceDate) else {
+                return [:]
+            }
+            return items.reduce(into: [:]) { times, item in
+                times[item.id] = NativeOwnedItemTime.makeIfAvailable(
+                    item, ledger: book, today: today, lifeTime: lifeTime)
+            }
+        }
+
+        private func ownedRow(_ item: NativeOwnedItem, time: NativeOwnedItemTime?, most: Double) -> some View {
+            NavigationLink(value: ShellRoute.ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        LumenWords(verbatim: item.name)
+                        if let time, let day = figures.workTime(ofDay: time.days, time) {
+                            Text.shell("\(day.shown) a day").monospacedDigit()
+                                .accessibilityLabel(Text.shell("\(day.spoken) a day"))
+                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        }
+                        if item.archived {
+                            Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    if let time, !textSize.isAccessibilitySize { NativeOwnedItemStrand(time: time, most: most) }
+                }
             }
         }
 

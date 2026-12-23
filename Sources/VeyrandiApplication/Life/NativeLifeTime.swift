@@ -129,6 +129,14 @@ public struct NativeLifeTime: Hashable, Sendable {
         }
     }
 
+    public static func share(_ total: ExactRational?, of parts: Int) -> ExactRational? {
+        guard let total else { return nil }
+        do { return try total.divided(by: ExactRational(ExactDecimal(integer: Int64(parts)))) } catch {
+            NativeFailureLog.record("life time share", error)
+            return nil
+        }
+    }
+
     public static func difference(_ total: ExactRational?, _ part: ExactRational?) -> ExactRational? {
         guard let total, let part else { return nil }
         do { return try total.subtracting(part) } catch {

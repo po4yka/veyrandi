@@ -12,6 +12,8 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
@@ -24,6 +26,7 @@
         var body: some View {
             LumenList {
                 if let item, let today {
+                    threadSection(item, today: today)
                     detailsSection(item)
                     purchaseSection(item, today: today)
                     warrantySection(item, today: today)
@@ -48,6 +51,24 @@
             .nativeLifeWriteFailure($retry, session: life)
         }
 
+        @ViewBuilder private func threadSection(_ item: NativeOwnedItem, today: FinancialDate) -> some View {
+            if !hidden, let ledger = ledger.book, NativeOwnedItems.purchase(item, ledger: ledger) != nil {
+                if let lifeTime {
+                    if let time = NativeOwnedItemTime.makeIfAvailable(
+                        item, ledger: ledger, today: today, lifeTime: lifeTime)
+                    {
+                        Section { NativeOwnedItemThread(time: time) }
+                    } else if NativeOwnedItems.endsBeforePurchase(item, ledger: ledger) {
+                        Section {
+                            Text.shell("The last day is before the purchase date.").foregroundStyle(Lumen.secondaryInk)
+                        }
+                    }
+                } else {
+                    Section { ThreadRateRow() }
+                }
+            }
+        }
+
         private func detailsSection(_ item: NativeOwnedItem) -> some View {
             Section {
                 LabeledContent {
@@ -62,6 +83,14 @@
                         Text(verbatim: NativeLifeFormat.day(acquired)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Acquired")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let last = item.lastDay {
+                    LabeledContent {
+                        Text(verbatim: NativeLifeFormat.day(last)).foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Last day")
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -229,6 +258,8 @@
         @State private var quantity = ""
         @State private var hasAcquired = false
         @State var acquired: Date
+        @State private var hasEnded = false
+        @State private var last: Date
         @State private var job: EntityID<Job>?
         @State var error: String.LocalizationValue?
 
@@ -236,10 +267,11 @@
             self.session = session
             self.existing = existing
             _acquired = State(initialValue: now)
+            _last = State(initialValue: now)
         }
 
         private func draftValues() -> [AnyHashable] {
-            [name, quantity, hasAcquired, acquired, job as AnyHashable]
+            [name, quantity, hasAcquired, acquired, hasEnded, last, job as AnyHashable]
         }
 
         var body: some View {
@@ -257,6 +289,11 @@
                 if hasAcquired {
                     DatePicker(selection: $acquired, displayedComponents: .date) { Text.shell("Acquired") }
                 }
+                Toggle(isOn: $hasEnded) { Text.shell("I no longer have it") }
+                    .accessibilityIdentifier("native.life.item.ended")
+                if hasEnded {
+                    DatePicker(selection: $last, displayedComponents: .date) { Text.shell("Last day") }
+                }
                 Picker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
@@ -273,6 +310,8 @@
             quantity = NativeLifeFormat.decimal(existing.quantity, locale: locale)
             hasAcquired = existing.acquired != nil
             acquired = existing.acquired.flatMap(NativeFinancialDay.display) ?? acquired
+            hasEnded = existing.lastDay != nil
+            last = existing.lastDay.flatMap(NativeFinancialDay.display) ?? last
             job = existing.hoursJob
         }
 
@@ -287,15 +326,31 @@
                 return
             }
             let day = hasAcquired ? NativeFinancialDay.from(acquired) : nil
+            let end = hasEnded ? NativeFinancialDay.from(last) : nil
+            if let day, let end, end < day {
+                error = "The end is before the start."
+                return
+            }
+            if var item = existing, let book = ledger.book {
+                item.acquired = day
+                item.lastDay = end
+                if NativeOwnedItems.endsBeforePurchase(item, ledger: book) {
+                    error = "The last day is before the purchase date."
+                    return
+                }
+            }
             let saved = await session.update { book in
                 if let existing, let index = book.ownedItems.firstIndex(where: { $0.id == existing.id }) {
                     book.ownedItems[index].name = valid
                     book.ownedItems[index].quantity = count
                     book.ownedItems[index].acquired = day
+                    book.ownedItems[index].lastDay = end
                     book.ownedItems[index].hoursJob = job
                 } else {
                     book.ownedItems.append(
-                        .init(name: valid, quantity: count, acquired: day, hoursJob: job, createdAt: ledger.now()))
+                        .init(
+                            name: valid, quantity: count, acquired: day, lastDay: end, hoursJob: job,
+                            createdAt: ledger.now()))
                 }
             }
             if saved { dismiss() } else { error = "Could not save" }

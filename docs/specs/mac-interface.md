@@ -1121,7 +1121,7 @@ The first block and each group of consecutive tiles SHALL span the content width
 
 ### Requirement: Life tools in Planning
 
-Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data.
+Planning SHALL open a searchable table of shopping lists, weekend windows, jobs, habits and owned items. The table and its detail pane SHALL use the current space and check the revision of its life book on each change. The privacy cover SHALL include sheets that can change the data. The form of an owned item SHALL set its last day with the rules of [life-time-threads](life-time-threads.md), and the detail pane SHALL show that day.
 
 #### Scenario: Open a tool with no selection
 

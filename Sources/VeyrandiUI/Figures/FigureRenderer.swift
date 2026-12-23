@@ -64,6 +64,8 @@ struct FigureRenderer: Hashable, Sendable {
     var hasBasis: Bool { lifeTime != nil }
     var inMoney: FigureRenderer { FigureRenderer(selected: false, lifeTime: lifeTime, hidden: hidden, locale: locale) }
 
+    var inTime: FigureRenderer { FigureRenderer(selected: true, lifeTime: lifeTime, hidden: hidden, locale: locale) }
+
     var modelBasis: NativeLifeTime? { basis }
 
     func measure<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
