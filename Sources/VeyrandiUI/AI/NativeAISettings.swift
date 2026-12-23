@@ -74,7 +74,9 @@
     private struct NativeAIReviewSwitch: View {
         let session: NativeAISettingsSession
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .footnote) private var column: CGFloat = 132
+        @ScaledMetric(relativeTo: .footnote) private var icon: CGFloat = 16
 
         private static let each: LocalizedStringKey = "Before each cloud request from Ask AI and AI-assisted entry."
         private static let changed: LocalizedStringKey =
@@ -84,17 +86,13 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Toggle(
-                    isOn: Binding(
-                        get: { reviews }, set: { value in Task { await session.setReviewsBeforeSending(value) } })
-                ) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text.shell("Review the data to send")
-                        Text.shell(reviews ? Self.each : Self.changed)
-                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    }
+                if textSize.isAccessibilitySize {
+                    title.accessibilityHidden(true)
+                    toggle.labelsHidden()
+                    detail.accessibilityHidden(true)
+                } else {
+                    toggle
                 }
-                .accessibilityIdentifier("native.ai.review")
                 if !reviews {
                     LazyVGrid(
                         columns: [GridItem(.adaptive(minimum: column), alignment: .leading)], alignment: .leading,
@@ -114,11 +112,31 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: reviews)
         }
 
+        private var title: Text { Text.shell("Review the data to send") }
+
+        private var detail: some View {
+            Text.shell(reviews ? Self.each : Self.changed)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        }
+
+        private var toggle: some View {
+            Toggle(
+                isOn: Binding(
+                    get: { reviews }, set: { value in Task { await session.setReviewsBeforeSending(value) } })
+            ) {
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    detail
+                }
+            }
+            .accessibilityIdentifier("native.ai.review")
+        }
+
         private func cause(_ title: LocalizedStringKey, symbol: String) -> some View {
-            Label {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(Lumen.secondaryInk).frame(width: icon)
+                    .accessibilityHidden(true)
                 Text.shell(title)
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(Lumen.secondaryInk)
             }
             .font(Font.allo(.footnote))
         }
@@ -211,11 +229,11 @@
                     Text(verbatim: textSize.isAccessibilitySize ? provider.name : provider.recipientName)
                     if textSize.isAccessibilitySize {
                         Text.shell(provider.facts).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        if active { NativeAIActiveMark() }
                     } else if provider == .openRouter {
-                        Label {
-                            Text.shell("Model provider")
-                        } icon: {
+                        HStack(spacing: 4) {
                             Image(systemName: "arrow.turn.down.right").flipsForRightToLeftLayoutDirection(true)
+                            Text.shell("Model provider")
                         }
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
@@ -223,8 +241,8 @@
                 Spacer()
                 if !textSize.isAccessibilitySize {
                     Text.shell(provider.payer).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.trailing)
+                    if active { NativeAIActiveMark() }
                 }
-                if active { NativeAIActiveMark() }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel { _ in

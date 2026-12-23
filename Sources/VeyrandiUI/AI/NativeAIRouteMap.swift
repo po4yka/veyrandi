@@ -72,8 +72,6 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
-        private static let widest: CGFloat = 440
-
         private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
         private var paint: LumenThreadPaint {
@@ -95,7 +93,7 @@
                         .transition(.opacity)
                     }
                 }
-                .frame(maxWidth: Self.widest, minHeight: NativeAIRouteLook.height)
+                .frame(maxWidth: .infinity, minHeight: NativeAIRouteLook.height)
                 if let target { caption(target) }
             }
             .padding(.vertical, 8)

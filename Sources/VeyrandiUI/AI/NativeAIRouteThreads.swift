@@ -17,6 +17,7 @@
         let gather: CGFloat
         let relay: CGFloat
         let gate: CGFloat
+        let sends: Bool
         let run: Double
 
         private var middle: CGFloat { Self.height / 2 }
@@ -32,7 +33,7 @@
             let funnel = 0.5 + 0.5 * cos(.pi * min(max(place / max(end, 1), 0), 1))
             let distance = (place - stop) / max(width * 0.08, 1)
             let knot = 1 - relay * exp(-distance * distance)
-            return (middle - 8) * (0.5 + (funnel - 0.5) * gather) * knot
+            return (middle - 12) * (0.5 + (funnel - 0.5) * gather) * knot
         }
 
         private func bundle(_ start: CGFloat, _ finish: CGFloat) -> Path {
@@ -50,21 +51,33 @@
             let inside = paint.dim + (paint.spent - paint.dim) * Double(gather)
             context.stroke(bundle(0, inner), with: .color(paint.ink.opacity(inside)), style: paint.style())
             border(in: &context)
-            context.stroke(bundle(outer, end), with: .color(paint.tint), style: outside)
+            context.stroke(bundle(outer, end), with: .color(paint.ink.opacity(paint.spent)), style: outside)
+            sent(in: &context)
             light(in: &context)
             nodes(in: &context)
         }
 
         private var outside: StrokeStyle {
-            var style = paint.style(lit: true)
+            var style = paint.style()
             let gap = LumenThreadPaint.dash[1] * gate
             if gap > 0.2 { style.dash = [LumenThreadPaint.dash[0], gap] }
             if gap > 0.2 { style.lineCap = .butt }
             return style
         }
 
+        private var head: CGFloat { 1.25 * Motion.phase(run, in: 0.2...1) }
+
+        private func sent(in context: inout GraphicsContext) {
+            let front = run < 1 ? min(max(head * end, outer), end) : end
+            let earlier = Double(1 - gate) * (1 - Motion.phase(run, in: 0...0.2))
+            context.stroke(
+                bundle(outer, front), with: .color(paint.tint.opacity(1 - gate)), style: paint.style(lit: true))
+            context.stroke(
+                bundle(front, end), with: .color(paint.tint.opacity(earlier)), style: paint.style(lit: true))
+        }
+
         private func border(in context: inout GraphicsContext) {
-            let opening = (spread(at: edge) + 6) * (1 - gate)
+            let opening = (spread(at: edge) + 4) * (1 - gate)
             var path = Path()
             path.move(to: CGPoint(x: edge, y: 2))
             path.addLine(to: CGPoint(x: edge, y: middle - opening))
@@ -75,11 +88,10 @@
 
         private func light(in context: inout GraphicsContext) {
             guard run < 1 else { return }
-            let last = gate > 0.5 ? inner : end
+            let last = sends ? end : inner
             paint.run(
-                LumenThreadRun(
-                    head: 1.25 * Motion.phase(run, in: 0.2...1), track: 0...max(end, 1), first: 0, last: last),
-                color: paint.tint, in: &context, part: bundle)
+                LumenThreadRun(head: head, track: 0...max(last, 1), first: 0, last: last), color: paint.tint,
+                in: &context, part: bundle)
         }
 
         private func nodes(in context: inout GraphicsContext) {
@@ -100,6 +112,7 @@
     struct NativeAIRouteThreads: View {
         @AnimatableIgnored let paint: LumenThreadPaint
         @AnimatableIgnored let turn: Double
+        @AnimatableIgnored let sends: Bool
         var pass: Double
         var leaving: CGFloat
         var gather: CGFloat
@@ -110,7 +123,7 @@
             Canvas { context, size in
                 NativeAIRouteLook(
                     paint: paint, ground: Lumen.card, width: size.width, leaving: leaving, gather: gather, relay: relay,
-                    gate: gate, run: pass - turn + 1
+                    gate: gate, sends: sends, run: pass - turn + 1
                 )
                 .draw(in: &context)
             }
@@ -121,8 +134,9 @@
     extension NativeAIRouteThreads {
         init(_ route: NativeAIDataRoute, paint: LumenThreadPaint, passes: Double) {
             self.init(
-                paint: paint, turn: passes, pass: passes, leaving: route.leaves ? 1 : 0, gather: route.answers ? 1 : 0,
-                relay: route.relays ? 1 : 0, gate: route.stop == .recipient ? 0 : 1)
+                paint: paint, turn: passes, sends: route.stop == .recipient, pass: passes,
+                leaving: route.leaves ? 1 : 0, gather: route.answers ? 1 : 0, relay: route.relays ? 1 : 0,
+                gate: route.stop == .recipient ? 0 : 1)
         }
     }
 #endif
