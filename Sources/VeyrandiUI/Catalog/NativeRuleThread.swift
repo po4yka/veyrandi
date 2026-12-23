@@ -12,7 +12,7 @@
         private static let shape = RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.8, style: .continuous)
 
         var body: some View {
-            let tint = open ? Lumen.secondaryInk : Color(ShellTint.assetName(for: palette), bundle: .presentation)
+            let tint = open ? Lumen.secondaryInk : Lumen.tint(palette)
             glyph
                 .foregroundStyle(tint)
                 .dynamicTypeSize(...LumenAccountMonogram.largest)
@@ -20,7 +20,8 @@
                 .background {
                     if open {
                         Self.shape.fill(Lumen.card)
-                        Self.shape.strokeBorder(tint, style: .init(lineWidth: 1, dash: NativeChartStyle.dash))
+                        Self.shape.strokeBorder(
+                            tint, style: .init(lineWidth: LumenThreadPaint.line, dash: LumenThreadPaint.dash))
                     } else {
                         Self.shape.fill(LumenTile(color: tint))
                         Self.shape.fill(tint.opacity(0.2 * lift))
@@ -52,7 +53,7 @@
                 Circle().fill(Lumen.card)
                 Circle().strokeBorder(
                     ink,
-                    style: .init(lineWidth: outcome == nil ? 1 : 1.5, dash: outcome == nil ? NativeChartStyle.dash : [])
+                    style: .init(lineWidth: LumenThreadPaint.line, dash: outcome == nil ? LumenThreadPaint.dash : [])
                 )
                 glyph(style).foregroundStyle(ink)
                 ZStack {
@@ -89,7 +90,7 @@
             } keyframes: { _ in
                 KeyframeTrack {
                     MoveKeyframe(0)
-                    LinearKeyframe(1, duration: Motion.seconds(NativeRulePassage.visit))
+                    LinearKeyframe(1, duration: Motion.seconds(Motion.lumenDuration))
                 }
             }
             .frame(height: NativeRulePassage.mark)
@@ -120,37 +121,42 @@
         let passage: NativeRulePassage
         let whole: Bool
         let color: Color
+        @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
-
-        private static let slip = CGSize(width: 18, height: 12)
+        @Environment(\.nativePalette) private var palette
+        @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
         var body: some View {
-            Canvas { [passage, whole, color, contrast] context, size in
+            let paint = LumenThreadPaint(
+                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
+            Canvas { [passage, whole, color] context, size in
                 context.translateBy(x: NativeRulePassage.lead, y: size.height / 2)
-                let quiet = Color.primary.opacity(contrast == .increased ? 0.6 : 0.22)
                 func thread(_ start: Double, _ end: Double) -> Path {
                     Path {
                         $0.move(to: .init(x: start, y: 0)); $0.addLine(to: .init(x: end, y: 0))
                     }
                 }
+                let quiet = GraphicsContext.Shading.color(paint.ink.opacity(paint.dim))
+                let track = thread(-NativeRulePassage.lead, passage.goal)
                 guard whole else {
                     context.stroke(
-                        thread(-NativeRulePassage.lead, passage.goal), with: .color(quiet),
-                        style: .init(lineWidth: 1.5, dash: [3, 4]))
+                        track, with: quiet, style: .init(lineWidth: paint.weight(), dash: LumenThreadPaint.dash))
                     return
                 }
-                context.stroke(thread(-NativeRulePassage.lead, passage.goal), with: .color(quiet), lineWidth: 2)
+                let lit = paint.style(lit: true)
+                context.stroke(track, with: quiet, style: paint.style())
                 context.stroke(
-                    thread(passage.turn, passage.goal), with: .color(color.opacity(passage.drained)), lineWidth: 2)
-                context.stroke(thread(passage.turn, passage.painted), with: .color(color), lineWidth: 2)
+                    thread(passage.turn, passage.goal), with: .color(color.opacity(passage.drained)), style: lit)
+                if passage.painted > passage.turn {
+                    context.stroke(thread(passage.turn, passage.painted), with: .color(color), style: lit)
+                }
+                if let tail = passage.tail {
+                    context.stroke(thread(tail.lowerBound, tail.upperBound), with: .color(paint.tint), style: lit)
+                }
                 guard passage.moving else { return }
-                let slip = Path(
-                    roundedRect: CGRect(
-                        x: passage.record - Self.slip.width / 2, y: -Self.slip.height / 2, width: Self.slip.width,
-                        height: Self.slip.height), cornerRadius: Lumen.barRadius)
-                context.fill(slip, with: .color(Lumen.secondaryInk.mix(with: color, by: passage.sorted)))
-                context.fill(
-                    Path(CGRect(x: passage.record - 5, y: -0.75, width: 10, height: 1.5)), with: .color(Lumen.card))
+                paint.head(
+                    at: .init(x: passage.record, y: 0), color: paint.tint.mix(with: color, by: passage.sorted),
+                    in: &context)
             }
             .flipsForRightToLeftLayoutDirection(true)
             .allowsHitTesting(false)

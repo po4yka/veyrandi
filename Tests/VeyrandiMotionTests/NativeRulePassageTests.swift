@@ -28,6 +28,7 @@ struct NativeRulePassageTests {
         let first = frames.max { $0.lift(0) < $1.lift(0) }, second = frames.max { $0.lift(1) < $1.lift(1) }
         #expect((first?.time ?? 1) < (second?.time ?? 0))
         #expect(frames.contains { $0.moving && $0.sorted == 1 && $0.fill == 0 })
+        #expect(frames.allSatisfy { ($0.tail?.upperBound ?? 0) <= $0.turn })
     }
 
     @Test("A row that is narrower than its marks keeps the thread inside its goal")
