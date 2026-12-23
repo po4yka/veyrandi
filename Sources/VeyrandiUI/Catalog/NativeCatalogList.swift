@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
     import VeyrandiPresentation
 
@@ -14,12 +15,18 @@
         @State private var order: NativeCatalogOrderRoute?
 
         var body: some View {
+            let use = NativeCatalogUse(ledger.book)
             LumenList {
                 Section {
                     Text(verbatim: state.space.name)
+                    if !hidden, !use.categories.isEmpty {
+                        NativeCatalogPalette(
+                            categories: ledger.book?.catalog.categories ?? [], use: use,
+                            held: editor != nil || order != nil)
+                    }
                 }
-                categories
-                tags
+                categories(use)
+                tags(use)
             }
             .navigationTitle(Text.shell("Categories and tags"))
             .toolbarTitleDisplayMode(.inline)
@@ -31,13 +38,15 @@
             .accessibilityIdentifier("native.catalog.list")
         }
 
-        private var categories: some View {
+        private func categories(_ use: NativeCatalogUse) -> some View {
             Section {
                 ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { value in
                     Button {
                         editor = .init(category: value, locale: locale)
                     } label: {
-                        row(value.name, archived: value.metadata.state == .archived)
+                        row(
+                            value.name, archived: value.metadata.state == .archived,
+                            records: use.categories[value.id] ?? 0, identity: .of(value))
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.catalog.category.\(value.id.rawValue.uuidString)")
@@ -61,13 +70,14 @@
 
         }
 
-        private var tags: some View {
+        private func tags(_ use: NativeCatalogUse) -> some View {
             Section {
                 ForEach(ledger.book?.catalog.tags ?? [], id: \.id) { value in
                     Button {
                         editor = .init(tag: value, locale: locale)
                     } label: {
-                        row(value.name, archived: value.metadata.state == .archived)
+                        row(
+                            value.name, archived: value.metadata.state == .archived, records: use.tags[value.id] ?? 0)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("native.catalog.tag.\(value.id.rawValue.uuidString)")
@@ -84,26 +94,30 @@
             }
         }
 
-        private func row(_ name: String, archived: Bool) -> some View {
-            HStack {
-                if textSize.isAccessibilitySize {
-                    VStack(alignment: .leading) {
-                        label(name)
-                        if archived { Text.shell("Archived") }
-                    }
-                    Spacer()
-                } else {
-                    label(name)
-                    Spacer()
-                    if archived { Text.shell("Archived") }
+        private func row(
+            _ name: String, archived: Bool, records: Int, identity: NativeEntityIdentity? = nil
+        ) -> some View {
+            HStack(spacing: 12) {
+                if let identity {
+                    NativeEntityMark(identity: identity, form: .disc, discSize: 32).opacity(archived ? 0.5 : 1)
                 }
-                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
+                let layout =
+                    textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    Text(verbatim: NativeNameMask.name(name, hidden: hidden))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if archived {
+                            Text.shell("Archived")
+                        } else if records > 0 {
+                            Text.shell("\(records) records").monospacedDigit()
+                        }
+                    }
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                }
             }
             .frame(minHeight: 44).contentShape(Rectangle())
-        }
-
-        @ViewBuilder private func label(_ name: String) -> some View {
-            Text(verbatim: NativeNameMask.name(name, hidden: hidden))
         }
     }
 

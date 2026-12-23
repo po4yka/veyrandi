@@ -10,6 +10,12 @@ paths:
   - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthChangePage.swift
+  - Sources/VeyrandiUI/Catalog/NativeCatalogList.swift
+  - Sources/VeyrandiUI/Marks/NativeCatalogPalette.swift
+  - Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift
+  - Sources/VeyrandiUI/Preferences/NativeLifeLine.swift
+  - Sources/VeyrandiUI/Automation/NativeConnectionsPage.swift
+  - Sources/VeyrandiUI/Automation/NativeChannelMap.swift
 ---
 # service-models Specification
 
@@ -720,6 +726,15 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** a person reorders categories and restarts
 - **THEN** Settings and the entry picker retain the same accepted order
 
+#### Scenario: Read the use of categories
+- **WHEN** the book has records in some categories and the person opens Categories and tags
+- **THEN** each category row shows its icon in its color and the number of its records, and a strip shows the share of records of each used category in the order of the list
+- **AND** a saved change of the order or of a color moves the strip one time when the sheet is closed
+
+#### Scenario: Read the categories with amounts hidden
+- **WHEN** amounts are hidden
+- **THEN** the strip does not show, and the rows show the neutral mark with no name
+
 #### Scenario: Failed or stale edit
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable
@@ -1426,6 +1441,30 @@ Native Add SHALL provide the chosen entry default, method chooser, manual forms,
 #### Scenario: Denied capture
 - **WHEN** a capture permission is declined
 - **THEN** the affected route explains the denial and manual or supported file entry remains usable
+
+### Requirement: Personal facts at first sight
+Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the median of the life-time estimate, and the numbers of saved facts and sources. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a flag at the age of financial independence. The life line SHALL be a thread mark: solid to today, dashed from today to the range, with a tick at each end of the range and a longer tick at the median. The text below the line SHALL name the population and SHALL say that this is not a forecast.
+
+#### Scenario: Change the independence scenario
+- **WHEN** the person saves a higher yearly saving and returns to Personal facts
+- **THEN** the flag moves one time to the earlier age, and the row shows the new time
+
+#### Scenario: Hidden amounts or no estimate
+- **WHEN** amounts are hidden
+- **THEN** the line has no flag, and the rows show no money value and no time to independence
+- **AND** with no estimate, or with the count off, the line does not show
+
+### Requirement: Connections at first sight
+Connections SHALL start with a map of the channels: Apple Pay and the share sheet into the book, and the Personal data API and the spreadsheet folder out of it. An open channel SHALL have a solid line and a closed channel a dashed line. The book mark SHALL show the number of payments that wait for a review. The map SHALL be a thread mark, and its tint SHALL mark the waiting payments only. Each row SHALL keep its state in words.
+
+#### Scenario: A payment arrives
+- **WHEN** Connections is open and it receives a new Apple Pay payment
+- **THEN** one light moves along the Apple Pay line into the book and the number increases
+- **AND** with Reduce Motion, only the number changes
+
+#### Scenario: Nothing is connected
+- **WHEN** there are no payments, no active token and no folder
+- **THEN** only the share sheet line is solid, and the rows show No payments yet, No tokens and Off
 
 ### Requirement: Scoped native settings
 Native Settings SHALL expose appearance, entry defaults, currencies/rates, language/region, notifications, data/backup, membership, sync, connections and AI settings with their correct person or space ownership. Positive actions SHALL use their actual services, distinguish local from remote outcomes and preserve authority boundaries.
