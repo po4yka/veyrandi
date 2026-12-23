@@ -41,6 +41,7 @@ enum NativeTableHeaders {
             .amount,
             [
                 "số tiền", "số tiền giao dịch", "giá trị", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
+                "transaction amount",
                 "amount", "sum", "value", "сумма", "betrag", "сума", "сума операції", "сума в валюті картки",
                 "сума в валюті картки (uah)", "сума у валюті картки", "bedrag",
                 "monto", "importe", "valor", "cantidad", "montant", "valeur", "importo", "quantia", "tutar", "miktar",

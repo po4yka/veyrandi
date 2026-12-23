@@ -1150,6 +1150,7 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 #### Scenario: A bank file with a withdrawal and a deposit column
 - **WHEN** a person imports a file with the columns `Obciążenia` and `Uznania`
 - **THEN** the map step proposes the column `Obciążenia / Uznania`, where each withdrawal is negative and each deposit is positive
+- **AND** a row with an amount in both columns has no joined amount, so the review shows it as a row with an error
 - Test: `NativeImportLanguageTests.separateColumnsBecomeOneSignedAmount`
 
 #### Scenario: Polish text file in ISO-8859-2

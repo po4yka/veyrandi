@@ -51,7 +51,9 @@ extension NativeTableHeaders {
         let joined = padded(rows, to: headers.count).map { row in
             let spent = row[debit].replacing(#/^\s*\+|(?i)\s*(?:db)?\s*$/#, with: "")
             guard spent.contains(where: \.isWholeNumberAboveZero) else { return row + [row[credit]] }
-            return row + [spent.contains(where: "-−(".contains) ? spent : "-" + spent]
+            guard !row[credit].contains(where: \.isWholeNumberAboveZero) else { return row + [""] }
+            guard !spent.contains(where: "-−(".contains) else { return row + [spent] }
+            return row + [spent.replacing(#/[.,]?\d/#, maxReplacements: 1) { "-" + $0.output }]
         }
         return (headers + ["\(headers[debit]) / \(headers[credit])"], joined)
     }

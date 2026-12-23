@@ -141,16 +141,32 @@ struct NativeImportMergedRuleTests {
 
     @Test(arguments: [
         "Date,Amount,Debit,Credit\n2026-05-03,500.00,6010,1000\n", "Date,Amount,Debit / Credit\n2026-05-03,500.00,D\n",
+        "Date,Transaction Amount,Debit,Credit\n2026-05-03,500.00,6010,1000\n",
     ])
     func anAmountColumnStaysBesideAccountCodesOrMarks(text: String) throws {
         let file = try NativeImportFile.open(Data(text.utf8), fileName: "a.csv")
-        #expect(NativeImportSettings.suggested(for: file).columns[.amount] == "Amount")
+        #expect(NativeImportSettings.suggested(for: file).columns[.amount]?.hasSuffix("Amount") == true)
     }
 
     @Test func aMarkedWithdrawalGetsOneMinusSign() {
         let rows = [["+100.00", ""], ["100,00 DB", ""], ["(5.00)", ""]]
         let signed = NativeTableHeaders.normalized(rows, headers: ["Debit", "Credit"]).1
         #expect(signed.map(\.last) == ["-100.00", "-100,00", "(5.00)"])
+    }
+
+    @Test(arguments: [
+        (" 1200", "-1200"), ("₹ 1,200.00", "-1200"), ("Rs. 1,200", "-1200"), ("¥ 1200", "-1200"),
+        ("฿ 1,200", "-1200"), ("0.50", "-0.5"),
+    ])
+    func aWithdrawalWithASpaceOrACurrencyMarkIsRead(cell: String, value: String) throws {
+        let row = try #require(NativeTableHeaders.normalized([[cell, ""]], headers: ["Debit", "Credit"]).1.first)
+        let read = try NativeImportValues.amount(#require(row.last), decimalSeparator: ".")
+        #expect(try read == ExactDecimal(value))
+    }
+
+    @Test func aRowWithBothAWithdrawalAndADepositHasNoJoinedAmount() {
+        let signed = NativeTableHeaders.normalized([["100", "40"]], headers: ["Debit", "Credit"]).1
+        #expect(signed.map(\.last) == [""])
     }
 
     @Test func dashedDatesProposeTheirOwnFormatAndTheOtherOrder() {
