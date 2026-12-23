@@ -13,9 +13,9 @@ struct NativeUpcomingDueNotificationCodecTests {
 
     @Test("Generic text has no name and no amount")
     func genericText() {
-        #expect(NativeUpcomingDueNotificationCodec.title(.generic, language: .english) == "Planned payment")
+        #expect(NativeUpcomingDueNotificationCodec.title(.generic, locale: english) == "Planned payment")
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: english) == "Due tomorrow.")
-        #expect(NativeUpcomingDueNotificationCodec.title(.generic, language: .russian) == "Плановый платёж")
+        #expect(NativeUpcomingDueNotificationCodec.title(.generic, locale: russian) == "Плановый платёж")
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: russian) == "Срок завтра.")
     }
 
@@ -25,19 +25,20 @@ struct NativeUpcomingDueNotificationCodecTests {
             (1, "Rent is due tomorrow", "Завтра платёж: Rent", "Due tomorrow.", "Срок завтра."),
             (2, "Rent is due in 2 days", "Через 2 дня платёж: Rent", "Due in 2 days.", "Срок через 2 дня."),
             (3, "Rent is due in 3 days", "Через 3 дня платёж: Rent", "Due in 3 days.", "Срок через 3 дня."),
+            (5, "Rent is due in 5 days", "Через 5 дней платёж: Rent", "Due in 5 days.", "Срок через 5 дней."),
         ])
     func leadText(lead: Int, title: String, titleRU: String, body: String, bodyRU: String) {
         let named = SystemSurfaceDueReminder.Disclosure.shown(title: "Rent", amount: nil, accountName: nil)
-        #expect(NativeUpcomingDueNotificationCodec.title(named, language: .english, leadDays: lead) == title)
-        #expect(NativeUpcomingDueNotificationCodec.title(named, language: .russian, leadDays: lead) == titleRU)
+        #expect(NativeUpcomingDueNotificationCodec.title(named, locale: english, leadDays: lead) == title)
+        #expect(NativeUpcomingDueNotificationCodec.title(named, locale: russian, leadDays: lead) == titleRU)
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: english, leadDays: lead) == body)
         #expect(NativeUpcomingDueNotificationCodec.body(.generic, locale: russian, leadDays: lead) == bodyRU)
     }
 
     @Test("The monthly review has no name and no amount")
     func monthlyReviewText() {
-        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, language: .english) == "Monthly review")
-        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, language: .russian) == "Обзор месяца")
+        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, locale: english) == "Monthly review")
+        #expect(NativeUpcomingDueNotificationCodec.title(.monthlyReview, locale: russian) == "Обзор месяца")
         #expect(NativeUpcomingDueNotificationCodec.body(.monthlyReview, locale: english) == "Last month is ready.")
         #expect(NativeUpcomingDueNotificationCodec.body(.monthlyReview, locale: russian) == "Прошлый месяц готов.")
     }
@@ -61,9 +62,9 @@ struct NativeUpcomingDueNotificationCodecTests {
         let amount = SystemSurfaceAmount(try Money("850.00", currency: Currency(code: "EUR")))
         let withAccount = SystemSurfaceDueReminder.Disclosure.shown(
             title: "Rent", amount: amount, accountName: "Everyday")
-        #expect(NativeUpcomingDueNotificationCodec.title(withAccount, language: .english) == "Rent is due tomorrow")
+        #expect(NativeUpcomingDueNotificationCodec.title(withAccount, locale: english) == "Rent is due tomorrow")
         #expect(NativeUpcomingDueNotificationCodec.body(withAccount, locale: english) == "€850.00 from Everyday.")
-        #expect(NativeUpcomingDueNotificationCodec.title(withAccount, language: .russian) == "Завтра платёж: Rent")
+        #expect(NativeUpcomingDueNotificationCodec.title(withAccount, locale: russian) == "Завтра платёж: Rent")
         #expect(
             NativeUpcomingDueNotificationCodec.body(withAccount, locale: russian)
                 == "850,00\u{00A0}€ со счёта Everyday.")

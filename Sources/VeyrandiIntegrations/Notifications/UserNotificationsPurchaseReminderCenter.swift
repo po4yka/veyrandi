@@ -34,13 +34,12 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
     }
 
     private func replaceNow(_ requests: [NativePurchaseReminderRequest]) async -> Bool {
-        let russian = locale.language.languageCode?.identifier == "ru"
         let planned = requests.compactMap { request -> UNNotificationRequest? in
             guard let components = Self.fire(request, timeZone: timeZone) else { return nil }
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
             let content = UNMutableNotificationContent()
-            content.title = Self.title(request.kind, russian: russian)
-            content.body = Self.body(request.kind, russian: russian)
+            content.title = Self.title(request.kind, locale: locale)
+            content.body = Self.body(request.kind, locale: locale)
             content.sound = .default
             content.userInfo = ["link": request.link.url.absoluteString]
             return UNNotificationRequest(identifier: Self.prefix + request.id, content: content, trigger: trigger)
@@ -74,25 +73,21 @@ public actor UserNotificationsPurchaseReminderCenter: NativePurchaseReminderSche
         return status == .authorized || status == .provisional
     }
 
-    static func title(_ kind: NativePurchaseReminderRequest.Kind, russian: Bool) -> String {
-        switch (kind, russian) {
-        case (.review, false): "Purchase review"
-        case (.review, true): "Проверка покупки"
-        case (.returnWindow, false): "Return window"
-        case (.returnWindow, true): "Срок возврата"
-        case (.waitEnded, false): "Wait ended"
-        case (.waitEnded, true): "Ожидание закончилось"
+    static func title(_ kind: NativePurchaseReminderRequest.Kind, locale: Locale) -> String {
+        let text = NativeNotificationText(locale: locale)
+        switch kind {
+        case .review: return text("Purchase review")
+        case .returnWindow: return text("Return window")
+        case .waitEnded: return text("Wait ended")
         }
     }
 
-    static func body(_ kind: NativePurchaseReminderRequest.Kind, russian: Bool) -> String {
-        switch (kind, russian) {
-        case (.review, false): "A purchase is ready for “Was it worth it?”."
-        case (.review, true): "Покупка ждёт вопроса «Стоило того?»."
-        case (.returnWindow, false): "A return window closes in 2 days."
-        case (.returnWindow, true): "Срок возврата заканчивается через 2 дня."
-        case (.waitEnded, false): "A purchase is ready to decide."
-        case (.waitEnded, true): "Покупка готова к решению."
+    static func body(_ kind: NativePurchaseReminderRequest.Kind, locale: Locale) -> String {
+        let text = NativeNotificationText(locale: locale)
+        switch kind {
+        case .review: return text("A purchase is ready for “Was it worth it?”.")
+        case .returnWindow: return text("A return window closes in 2 days.")
+        case .waitEnded: return text("A purchase is ready to decide.")
         }
     }
 }

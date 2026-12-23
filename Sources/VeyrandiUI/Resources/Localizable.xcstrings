@@ -27452,24 +27452,6 @@
         }
       }
     },
-    "English" : {
-      "comment" : "English language option for on-device analysis",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "English"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Английский"
-          }
-        }
-      }
-    },
     "Enter a booking note." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -52453,24 +52435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Созданные им запуски останутся в истории анализа."
-          }
-        }
-      }
-    },
-    "Russian" : {
-      "comment" : "Russian language option for on-device analysis",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Russian"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Русский"
           }
         }
       }

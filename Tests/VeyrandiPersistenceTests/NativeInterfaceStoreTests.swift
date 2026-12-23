@@ -56,7 +56,7 @@ struct NativeInterfaceStoreTests {
         #expect(try await first.read().revision == Revision(1))
     }
 
-    private func choice(_ store: SwiftDataInterfaceStore, language: NativeInterfaceLanguage) async -> String {
+    private func choice(_ store: SwiftDataInterfaceStore, language: AppLanguage?) async -> String {
         do {
             _ = try await store.save(.init(language: language, regionCode: "GE"), expectedRevision: .initial)
             return "accepted"

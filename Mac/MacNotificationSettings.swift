@@ -113,7 +113,7 @@ struct MacNotificationSettings: View {
         calendar.timeZone = .gmt
         let hour = calendar.component(.hour, from: editor.time)
         let minute = calendar.component(.minute, from: editor.time)
-        let language: AppLanguage = locale.language.languageCode?.identifier == "ru" ? .russian : .english
+        let language = AppLanguage(matching: locale)
         Task {
             do {
                 let time = try ReminderTimeOfDay(hour: hour, minute: minute)
