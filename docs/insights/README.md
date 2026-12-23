@@ -79,7 +79,7 @@ connects setup, country/world comparison, covered-population counts, purchase an
 saving equivalents, recurring scenarios, context, explanation and privacy, and
 source acquisition through correction or outage recovery.
 
-First-release languages are EN/RU; target markets are EU, US, Russia and Georgia.
+F-083 lists the first-release languages; target markets are EU, US, Russia and Georgia.
 Each country's compatible series, license and coverage still needs approval.
 The [product baseline](../product-decisions.md) selects local private profiles,
 explicit metric/household bases, source-supported bands, dated saved snapshots,

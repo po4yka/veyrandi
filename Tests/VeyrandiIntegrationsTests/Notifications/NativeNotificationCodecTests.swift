@@ -43,12 +43,12 @@ struct NativeNotificationCodecTests {
     private func request(language: AppLanguage = .english, mutation: Mutation? = nil) throws -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         switch language {
-        case .english:
-            content.title = "Daily logging"
-            content.body = "Open Veyrandi to review today's records."
         case .russian:
             content.title = "Ежедневное напоминание"
             content.body = "Откройте Veyrandi, чтобы проверить сегодняшние записи."
+        default:
+            content.title = "Daily logging"
+            content.body = "Open Veyrandi to review today's records."
         }
         content.userInfo = ["language": language.rawValue, "zone": "UTC"]
         var calendar = Calendar(identifier: .gregorian)

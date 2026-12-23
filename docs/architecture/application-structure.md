@@ -12,7 +12,7 @@ and [journey registry](../journeys/README.md) own functional scope. The
 
 The `Veyrandi` scheme opens `NativeFirstLaunchView` from [VeyrandiApp.swift](../../App/VeyrandiApp.swift).
 Its universal target supports iPhone and iPad from iOS 27. The five destinations
-below describe the mobile interface. EN and RU are the first-release languages.
+below describe the mobile interface. F-083 lists the first-release languages.
 
 The `VeyrandiMac` scheme opens [VeyrandiMacApp.swift](../../Mac/VeyrandiMacApp.swift)
 on macOS 26 or later. Its SwiftUI `WindowGroup` shares the selected ledger across windows.

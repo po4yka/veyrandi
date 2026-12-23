@@ -379,7 +379,7 @@ struct AnalysisWireRecordArchiveTests {
 
 private struct ArchiveReadinessModel: NativeAnalysisModel {
     var info = NativeAnalysisModelInfo(contextSize: 4096, runtime: "Synthetic archive runtime")
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness { .available(info) }
+    func readiness(language: AppLanguage) -> NativeAnalysisReadiness { .available(info) }
     func converse(_ input: NativeConversationInput) throws -> NativeAnalysisSelection {
         throw NativeAnalysisFailure.generationFailed
     }
