@@ -94,20 +94,38 @@ public enum NativeDelimitedReader {
 
 enum NativeTableHeaders {
     static let words: [(NativeImportTarget, [String])] = [
-        (.accountType, ["account type", "тип счета"]),
-        (.date, ["date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum"]),
-        (.amount, ["amount", "sum", "value", "сумма", "betrag"]),
-        (.currency, ["currency", "ccy", "валюта"]),
-        (.account, ["account", "счет", "счёт", "konto"]),
-        (.group, ["group", "category group", "группа"]),
-        (.category, ["category", "категория", "kategorie"]),
-        (.payee, ["payee", "merchant", "name", "counterparty", "получатель", "контрагент"]),
-        (.repeat, ["repeat", "repeats", "frequency", "повтор", "периодичность"]),
+        (.accountType, ["account type", "тип счета", "tipo de cuenta"]),
+        (
+            .date,
+            [
+                "date", "booking date", "posted", "posting date", "transaction date", "day", "дата", "datum",
+                "fecha", "fecha de transaccion", "fecha de operacion",
+            ]
+        ),
+        (.amount, ["amount", "sum", "value", "сумма", "betrag", "monto", "importe", "valor", "cantidad"]),
+        (.currency, ["currency", "ccy", "валюта", "moneda", "divisa"]),
+        (.account, ["account", "счет", "счёт", "konto", "cuenta"]),
+        (.group, ["group", "category group", "группа", "grupo", "grupo de categorias"]),
+        (.category, ["category", "категория", "kategorie", "categoria"]),
+        (
+            .payee,
+            [
+                "payee", "merchant", "name", "counterparty", "получатель", "контрагент",
+                "beneficiario", "comercio", "establecimiento", "nombre",
+            ]
+        ),
+        (
+            .repeat,
+            [
+                "repeat", "repeats", "frequency", "повтор", "периодичность",
+                "repetir", "frecuencia", "periodicidad",
+            ]
+        ),
         (
             .note,
             [
                 "note", "memo", "comment", "description", "details", "примечание", "комментарий", "назначение",
-                "описание",
+                "описание", "nota", "descripcion", "concepto", "comentario", "detalle", "detalles",
             ]
         ),
     ]

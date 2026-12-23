@@ -34,6 +34,16 @@ struct NativeImportReadingRulesTests {
         #expect(russian.sheets[0].rows[0][2] == "Кофейня")
     }
 
+    @Test("Spanish column names, account types, and repeat words are known")
+    func spanishImportWords() {
+        #expect(NativeTableHeaders.nameDate(["Fecha de operación", "Monto"]))
+        let amount = NativeTableHeaders.words.first { $0.0 == .amount }?.1 ?? []
+        #expect(amount.contains(NativeImportValues.key("Importe")))
+        #expect(NativeImportAccountTypes.type("Tarjeta de crédito") == .credit)
+        #expect(NativeImportRepeat(word: "Mensual") == .monthly)
+        #expect(NativeImportRepeat(word: "cada año") == .yearly)
+    }
+
     @Test("The bytes give the character sets that the person can choose, the most likely first")
     func characterSetChoices() throws {
         let western = try #require("Zürich, café, señor, naïve\n".data(using: .windowsCP1252))

@@ -5,11 +5,23 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
     case daily, weekly, monthly, quarterly, yearly
 
     private static let words: [Self: [String]] = [
-        .daily: ["daily", "every day", "each day", "ежедневно", "каждый день"],
-        .weekly: ["weekly", "every week", "each week", "еженедельно", "каждую неделю"],
-        .monthly: ["monthly", "every month", "each month", "ежемесячно", "каждый месяц"],
-        .quarterly: ["quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал"],
-        .yearly: ["yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год"],
+        .daily: ["daily", "every day", "each day", "ежедневно", "каждый день", "diario", "diariamente", "cada día"],
+        .weekly: [
+            "weekly", "every week", "each week", "еженедельно", "каждую неделю",
+            "semanal", "semanalmente", "cada semana",
+        ],
+        .monthly: [
+            "monthly", "every month", "each month", "ежемесячно", "каждый месяц",
+            "mensual", "mensualmente", "cada mes",
+        ],
+        .quarterly: [
+            "quarterly", "every quarter", "each quarter", "ежеквартально", "каждый квартал",
+            "trimestral", "trimestralmente", "cada trimestre",
+        ],
+        .yearly: [
+            "yearly", "annual", "annually", "every year", "each year", "ежегодно", "каждый год",
+            "anual", "anualmente", "cada año",
+        ],
     ]
 
     public init?(word: String) {

@@ -16,6 +16,27 @@ private func input(
 private func decimal(_ text: String) throws -> ExactDecimal { try ExactDecimal(text) }
 
 struct NativeCaptureParserTests {
+    @Test func spanishDatesAmountsAndRepeatsAreRead() throws {
+        func item(_ text: String, locale: String = "es_MX") throws -> NativeCaptureItem {
+            try #require(NativeCaptureParser.parse(try input(text, locale: locale)).items.first)
+        }
+        let past = try item("gasté 50 pesos en taxi anteayer")
+        #expect(past.date == (try day(9, 22)))
+        #expect(past.currencyCode == "MXN")
+        #expect(past.name == "taxi")
+        #expect(try item("taxi $90 pasado mañana").date == (try day(9, 26)))
+        #expect(try item("taxi $90 mañana").date == (try day(9, 25)))
+        #expect(try item("café 40 por la mañana").date == (try day()))
+        #expect(try item("cena 300 15 de marzo de 2026").date == (try day(3, 15)))
+        #expect(try item("taxi $90").currencyCode == "MXN")
+        #expect(try item("taxi $90", locale: "es_US").currencyCode == "USD")
+        #expect(try item("taxi 90 pesos", locale: "es_PE").currencyCode == NativeCaptureParser.unknownCurrencyCode)
+        #expect(try item("mercado S/ 50", locale: "es_PE").currencyCode == "PEN")
+        #expect(try item("renta 1.234,50 cada mes", locale: "es_AR").amount == (try decimal("1234.50")))
+        #expect(try item("renta 700 cada mes").repeatRule == .monthly)
+        #expect(try item("sueldo 900").kind == .income)
+    }
+
     @Test(arguments: [
         ("rent 700 every month", NativeCaptureRepeat.monthly), ("rent 700/month", .monthly),
         ("аренда 700 каждый месяц", .monthly), ("gym 30 weekly", .weekly), ("уборка 30 еженедельно", .weekly),

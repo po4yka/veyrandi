@@ -152,6 +152,8 @@ struct NativeConversationTests {
         "It rose in 1999.", "It rose on November 45.", "There were 2026 charges.",
         "You spent 1500 of 2026 on rent.", "You spent 20 of 31 October.", "You spent 2026 on food.",
         "There was a 2026 charge.",
+        "Gastaste cincuenta en comida.", "Fueron doscientos dólares.", "Gastaste 50 en comida.",
+        "Costó mil pesos.", "Fueron 1500 compras.",
     ])
     func unvalidatedAmountIsRefusedWithNoSentence(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
@@ -177,6 +179,8 @@ struct NativeConversationTests {
         "1 of 2 categories rose in 24 hours.", "Было 2 платежа и 1 покупка.",
         "Spending rose in 2026.", "Рост в сентябре 2026 года.", "It rose on September 1.",
         "It rose on September 1, 2026.", "Рост в течение 3-х дней с 1-го сентября.", "Рост в сентябре 2026.",
+        "El gasto subió en 3 días en 2 categorías desde 2026-10-01.", "Subió en septiembre de 2026.",
+        "Subió el 1 de septiembre.", "1 de 2 categorías subieron en 24 horas.",
     ])
     func countsAndPeriodsInDigitsPass(text: String) async throws {
         let harness = try ConversationHarness { _ in .init(sentences: [.init(text: text, evidence: [])]) }
