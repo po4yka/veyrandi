@@ -92,7 +92,7 @@
             _ day: FinancialDate, _ style: Date.FormatStyle, at position: CGFloat
         ) -> some View {
             if let date = NativeFinancialDay.display(day) {
-                Text(verbatim: date.formatted(style.locale(locale))).fixedSize().offset(x: position)
+                Text(verbatim: date.formatted(style.shown(in: locale))).fixedSize().offset(x: position)
             }
         }
     }

@@ -133,7 +133,7 @@
                         Text.shell(isOver ? "Over" : "Left")
                         if let date = day.flatMap({ NativeFinancialDay.display($0.day) }) {
                             Text(verbatim: "·").accessibilityHidden(true)
-                            Text(date, format: .dateTime.day().month().locale(locale))
+                            Text(date, format: .dateTime.day().month().shown(in: locale))
                         }
                     }
                     .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)

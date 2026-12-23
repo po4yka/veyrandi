@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_DATA = "SnapshotTests/Localizable.xcstrings"
-EAST_ASIAN = {"ja", "ko", "zh-Hans", "zh-Hant"}
+ONE_FORM = {"ja", "ko", "zh-Hans", "zh-Hant", "id", "vi", "th"}
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
 SPECIFIER = re.compile(r"%(?:(\d+)\$)?(#@\w+@|arg|(?:[-+0#]*\d*(?:\.\d+)?)(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGaAcCsSp])")
 NAME = re.compile(r"\$\{\w+\}")
@@ -44,9 +44,11 @@ def render(data, original):
 
 
 def required_plurals(language):
-    if language in EAST_ASIAN:
+    if language in ONE_FORM:
         return {"other"}
-    return {"one", "few", "many", "other"} if language == "ru" else {"one", "other"}
+    if language == "ar":
+        return PLURALS
+    return {"one", "few", "many", "other"} if language in {"ru", "pl", "uk"} else {"one", "other"}
 
 
 def localization(value, language):

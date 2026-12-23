@@ -20,11 +20,11 @@
         }
 
         func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month().year()) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
         }
 
         func shortDay(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.locale(locale).day().month(.abbreviated)) ?? ""
+            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month(.abbreviated)) ?? ""
         }
 
         func days(_ values: [FinancialDate]) -> String {
