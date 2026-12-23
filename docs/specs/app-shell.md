@@ -1102,9 +1102,10 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 #### Scenario: Month names and years
 
-- **WHEN** the row of Overview or Transactions is shown
+- **WHEN** the row of Overview, of Transactions, or of Analytics in the Month range is shown
 - **THEN** each month reads as its full standalone name
 - **AND** the selected month and the last month of each year show their year in their caption
+- **AND** at an accessibility text size, the row reads the full month name and the year, for example "September 2026" or «Сентябрь 2026»
 
 #### Scenario: No drawn marks
 
@@ -1128,6 +1129,7 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 - **WHEN** the user selects Week in the Analytics lead
 - **THEN** each word of the period row names one week
+- **AND** the row keeps its height, so the lead below it stays in place
 - **AND** the selected word names the selected week
 
 #### Scenario: Oldest period

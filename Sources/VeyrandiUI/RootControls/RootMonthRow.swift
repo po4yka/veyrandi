@@ -53,7 +53,7 @@
             let input = input(for: months)
             let results = read?.input == input ? read?.captions : nil
             let index = months.firstIndex(of: selected) ?? 0
-            let name = names
+            let name = Self.names(in: locale)
             RootPeriodRow(
                 identifier: identifier,
                 items: months.enumerated().map { offset, month in
@@ -104,7 +104,7 @@
             }
         }
 
-        private var names: (NativeStoryMonth) -> String {
+        static func names(in locale: Locale) -> (NativeStoryMonth) -> String {
             let formatter = DateFormatter()
             formatter.locale = locale
             let symbols = formatter.standaloneMonthSymbols.map {

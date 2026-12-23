@@ -392,7 +392,8 @@ records and indicate missing or stale valuation/rate inputs.
   The part between the zero line and the net worth is lit in the mood colors, and
   the net worth line is the edge of that light. The mark has no amount axis; the
   readout of a selection gives the date, the net worth, the assets, and the
-  liabilities. A Snapshots list is the list equivalent. An incomplete snapshot
+  liabilities. A Snapshots list is the list equivalent. On Capital the root shows its
+  three newest rows, and "Show all" and "Show as list" open the full list. An incomplete snapshot
   breaks the line and the light. The line follows the trend-line rule above. With
   hidden amounts the mark shows tracks of one height with no line. The Capital
   lead has no balance bar: the rays of the newest snapshot state the two parts.

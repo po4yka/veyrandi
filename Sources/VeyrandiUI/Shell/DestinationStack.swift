@@ -4,7 +4,6 @@
     struct DestinationStack: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
-        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Namespace private var tripZoom
@@ -54,7 +53,7 @@
             case .transactions: TransactionsRoot()
             case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             case .capital:
-                CapitalRoot(now: ledger.now()).modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+                CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             }
         }
