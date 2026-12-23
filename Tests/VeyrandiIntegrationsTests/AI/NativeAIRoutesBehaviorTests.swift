@@ -350,7 +350,7 @@ struct NativeAIRouterPricingTests {
     @Test func unlistedPricesComeFromTheTableOrAreUnknown() async throws {
         let routing = router(preferences(route: .off), catalogs: [anthropicCatalog])
         let table = try #require(await routing.pricing(model: "claude-haiku-5-5", provider: .anthropic))
-        #expect(table.source == .priceTable && table.listedAt == NativeAIPriceList.listedAt)
+        #expect(table.source == .priceTable && table.listedAt == NativeAIPriceList.anthropicListedAt)
         #expect(table.promptUSDPerToken == Decimal(string: "0.0000001", locale: Locale(identifier: "en_US_POSIX")))
         #expect(table.longContext?.threshold == 100_000)
         #expect(await routing.pricing(model: "meta-llama/llama-5", provider: .openRouter) == nil)
