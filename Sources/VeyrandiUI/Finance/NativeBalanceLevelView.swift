@@ -224,7 +224,7 @@
 
         private func step(_ way: AccessibilityAdjustmentDirection) {
             guard !hidden, let level = plot?.level else { return }
-            let stops = Set([0, level.days - 1] + level.steps.dropFirst().map { level.day(at: $0.place) }).sorted()
+            let stops = level.stops
             let now = spokenDay ?? level.days - 1
             spokenDay =
                 way == .increment ? stops.first { $0 > now } ?? spokenDay : stops.last { $0 < now } ?? spokenDay

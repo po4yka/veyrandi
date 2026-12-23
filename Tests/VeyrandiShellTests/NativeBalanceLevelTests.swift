@@ -15,7 +15,7 @@ struct NativeBalanceLevelTests {
     func aBalanceWithoutRecordsIsLevel(_ opening: Double) throws {
         let level = try level(opening, Array(repeating: opening, count: 30))
         let line = NativeBalanceBend(from: level, to: level).outline(progress: 1, in: area)
-        #expect(level.steps.count == 1)
+        #expect(level.turns == [0])
         #expect(Set(line.map(\.y)).count == 1)
         #expect(line.first?.x == 0)
         #expect(line.last?.x == 300)
@@ -24,8 +24,8 @@ struct NativeBalanceLevelTests {
 
     @Test("A record steps in the middle of its day, also on the day the account opens")
     func aRecordStepsInTheMiddleOfItsDay() throws {
-        #expect(try level(100, [50]).steps.map(\.place) == [0, 0.5])
-        #expect(try level(100, [100, 100, 100, 50]).steps.map(\.place) == [0, 0.875])
+        #expect(try level(100, [50]).turns == [0, 0.5])
+        #expect(try level(100, [100, 100, 100, 50]).turns == [0, 0.875])
     }
 
     @Test("A small record makes a small bend")

@@ -1,14 +1,14 @@
 import CoreGraphics
 
 struct NativeBalanceLevel: Equatable, Sendable {
-    struct Step: Equatable, Sendable {
+    private struct Step: Equatable, Sendable {
         let place: Double
         let value: Double
     }
 
     static let calmShare = 0.1
 
-    let steps: [Step]
+    private let steps: [Step]
     let days: Int
     let current: Double
     let zero: Double?
@@ -45,6 +45,25 @@ struct NativeBalanceLevel: Equatable, Sendable {
 
     func height(on day: Int) -> Double { heights(at: [place(of: day)])[0].after }
 
+    var turns: [Double] { steps.map(\.place) }
+
+    var stops: [Int] { Set([0, days - 1] + turns.map { day(at: $0) }).sorted() }
+
+    func firstChange(from old: Self) -> Double {
+        var (left, right) = (0, 0)
+        while true {
+            let place = max(old.steps[left].place, steps[right].place)
+            if old.steps[left].value != steps[right].value { return place }
+            let next = (
+                left + 1 < old.steps.count ? old.steps[left + 1].place : 1,
+                right + 1 < steps.count ? steps[right + 1].place : 1
+            )
+            if next.0 >= 1, next.1 >= 1 { return 1 }
+            if next.0 <= next.1 { left += 1 }
+            if next.1 <= next.0 { right += 1 }
+        }
+    }
+
     func heights(at places: [Double]) -> [(before: Double, after: Double)] {
         var index = 0
         return places.map { place in
@@ -66,7 +85,7 @@ struct NativeBalanceBend: Equatable, Sendable {
     init(from old: NativeBalanceLevel, to new: NativeBalanceLevel) {
         self.old = old
         self.new = new
-        origin = Self.firstChange(from: old, to: new)
+        origin = new.firstChange(from: old)
     }
 
     func part(at place: Double, progress: Double) -> Double {
@@ -77,8 +96,8 @@ struct NativeBalanceBend: Equatable, Sendable {
 
     func outline(progress: Double, in rect: CGRect) -> [CGPoint] {
         guard rect.width > 0 else { return [] }
-        let turns = Set(old.steps.map(\.place)).union(new.steps.map(\.place)).union([1]).sorted()
-        let places = Self.filled(progress < 1 ? turns : new.steps.map(\.place) + [1], gap: Self.gap / rect.width)
+        let turns = Set(old.turns).union(new.turns).union([1]).sorted()
+        let places = Self.filled(progress < 1 ? turns : new.turns + [1], gap: Self.gap / rect.width)
         let start = old.heights(at: places)
         let end = new.heights(at: places)
         var points: [CGPoint] = []
@@ -92,21 +111,6 @@ struct NativeBalanceBend: Equatable, Sendable {
             }
         }
         return points
-    }
-
-    private static func firstChange(from old: NativeBalanceLevel, to new: NativeBalanceLevel) -> Double {
-        var (left, right) = (0, 0)
-        while true {
-            let place = max(old.steps[left].place, new.steps[right].place)
-            if old.steps[left].value != new.steps[right].value { return place }
-            let next = (
-                left + 1 < old.steps.count ? old.steps[left + 1].place : 1,
-                right + 1 < new.steps.count ? new.steps[right + 1].place : 1
-            )
-            if next.0 >= 1, next.1 >= 1 { return 1 }
-            if next.0 <= next.1 { left += 1 }
-            if next.1 <= next.0 { right += 1 }
-        }
     }
 
     private static func filled(_ places: [Double], gap: Double) -> [Double] {
