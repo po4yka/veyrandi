@@ -237832,6 +237832,12 @@
             "value" : "تبقى السجلات المحذوفة هنا لمدة 30 يومًا."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slettede posteringer opbevares her i 30 dage."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237850,10 +237856,22 @@
             "value" : "Los registros eliminados permanecen aquí 30 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poistetut tapahtumat säilyvät täällä 30 päivää."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les opérations supprimées restent ici 30 jours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רשומות שנמחקו נשמרות כאן במשך 30 יום."
           }
         },
         "hi" : {
@@ -237886,6 +237904,12 @@
             "value" : "삭제한 기록은 30일 동안 여기에 남아요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slettede transaksjoner oppbevares her i 30 dager."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237908,6 +237932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалённые записи хранятся здесь 30 дней."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raderade transaktioner finns kvar här i 30 dagar."
           }
         },
         "th" : {
