@@ -187,8 +187,8 @@ The Trash page SHALL show one thread with a loop for each removed group, the new
 #### Scenario: Restore the last record
 - **WHEN** the last record leaves Trash through a restore
 - **THEN** the thread becomes straight
-- **AND** it keeps its place for the short duration, until the row is gone
-- **AND** the same thread then moves to the center of the page, and the text of the empty state fades in below it
+- **AND** it keeps its place for the long duration, until the row is gone
+- **AND** the same thread then moves to the center of the page, and the text of the empty state fades in below it; no frame cuts the thread or the text
 - **AND** when the thread is straight, the dashed loop of the free place fades in on it one time
 
 #### Scenario: Restore from a covering page

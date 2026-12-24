@@ -30,6 +30,7 @@
         @State private var known: [LedgerTrashEntry] = []
         @State private var onScreen = false
         @State private var covered = false
+        @State private var arriving = false
         @State private var restorations = 0
         @State private var height = 0.0
 
@@ -90,11 +91,12 @@
                             .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                     }
                     .multilineTextAlignment(.center)
+                    .opacity(arriving ? 0 : 1)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.trash.empty")
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: empty ? height * 0.7 : nil)
+            .frame(maxWidth: .infinity, minHeight: empty ? height * 0.7 : nil, alignment: arriving ? .top : .center)
         }
 
         private func row(_ entry: LedgerTrashEntry, in book: LedgerBook) -> some View {
@@ -176,9 +178,14 @@
             covered = false
             let motion = still ? Motion.settle(Motion.reduced) : Motion.lumen
             withAnimation(event && (leaves || !loops.isEmpty) ? motion : nil) { thread = next }
-            if leaves { guard (try? await Task.sleep(for: Motion.short)) != nil else { return } }
-            withAnimation(leaves ? Motion.settle() : nil) { known = entries }
-            guard leaves, (try? await Task.sleep(for: Motion.lumenDuration - Motion.short)) != nil else { return }
+            if leaves { guard (try? await Task.sleep(for: Motion.long)) != nil else { return } }
+            known = entries
+            guard leaves else { return }
+            arriving = true
+            defer { arriving = false }
+            guard (try? await Task.sleep(for: Motion.stagger)) != nil else { return }
+            withAnimation(Motion.settle()) { arriving = false }
+            guard (try? await Task.sleep(for: Motion.lumenDuration - Motion.long)) != nil else { return }
             withAnimation(Motion.fade) { thread = .init([]) }
         }
     }

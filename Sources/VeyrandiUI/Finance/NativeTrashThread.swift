@@ -109,17 +109,18 @@
 
         func drawFreePlace(_ paint: LumenThreadPaint, in context: GraphicsContext) {
             let ink = GraphicsContext.Shading.color(paint.ink.opacity(paint.dim))
+            let loop = loop(0)
             var place = Path()
-            place.addLines(loop(0))
+            place.addLines(loop)
             var thread = Path()
             thread.addLines([ends.0, point(0, 0)])
             thread.addLines([point(0, 1), ends.1])
+            let length = zip(loop, loop.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+            let dash = length / (2 * ((length / LumenThreadPaint.dash[0] - 1) / 2).rounded() + 1)
             context.stroke(thread, with: ink, style: paint.style())
             context.stroke(
                 place, with: ink,
-                style: .init(
-                    lineWidth: paint.weight(), lineJoin: .round, dash: LumenThreadPaint.dash,
-                    dashPhase: LumenThreadPaint.dash[0]))
+                style: .init(lineWidth: paint.weight(), lineJoin: .round, dash: [dash, dash], dashPhase: dash))
         }
 
         func draw(_ timeLeft: [Double], _ paint: LumenThreadPaint, in context: GraphicsContext) {
