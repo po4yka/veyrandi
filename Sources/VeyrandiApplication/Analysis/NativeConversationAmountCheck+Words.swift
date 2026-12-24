@@ -32,19 +32,20 @@ extension NativeConversationAmountCheck {
     static let countedWords = allWords.reduce(into: [String: Counted]()) { $0.merge($1.counted) { first, _ in first } }
 
     static let ordinaryWords: [AppLanguage: Set<String>] = [
-        .english: ["bin", "due", "once", "pond", "seize", "sept", "sex"],
+        .english: ["bin", "due", "fire", "null", "once", "pond", "seize", "sept", "sex"],
         .french: ["dois", "due", "nul", "sex", "sol"],
         .german: ["bin", "sei", "sex"],
+        .norwegian: ["due", "elva", "mil", "sei", "sol", "sto"],
+        .swedish: ["mil", "sol"],
         .italian: ["alti", "conto", "mio", "peso", "sto"],
         .latinAmericanSpanish: ["lima", "ten"],
         .brazilianPortuguese: ["doce", "peso", "sex", "tio"],
-        .turkish: ["sol", "ten"],
-        .norwegian: ["elva"],
-        .swedish: ["mil", "sol"],
-        .polish: ["ten"],
+        .turkish: ["fire", "seks", "sol", "ten"],
+        .polish: ["seks", "ten"],
+        .indonesian: ["seks"],
         .dutch: [
             "contributie", "distributie", "dozen", "ononderbroken", "ononderhandelbaar", "onontbeerlijk",
-            "onontbeerlijke", "onontkoombaar", "onontkoombare", "onze", "sept", "ten",
+            "onontbeerlijke", "onontkoombaar", "onontkoombare", "onze", "seks", "sept", "ten",
         ],
     ]
 }

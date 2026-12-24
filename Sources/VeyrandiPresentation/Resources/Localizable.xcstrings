@@ -75,6 +75,12 @@
             "value" : "약 %@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omtrent %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액 가려짐"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpene er skjult"
           }
         },
         "nl" : {
@@ -358,6 +370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "확인 불가"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke tilgjengelig"
           }
         },
         "nl" : {

@@ -77,6 +77,12 @@
             "value" : "%@ 봉투"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konvolutten %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -221,6 +227,12 @@
             "value" : "%2$@ 계좌에서 %1$@."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fra %2$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -363,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@시간"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
           }
         },
         "nl" : {
@@ -665,6 +683,24 @@
             }
           }
         },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfaller om %2$lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfaller om %2$lld dager"
+                }
+              }
+            }
+          }
+        },
         "nl" : {
           "variations" : {
             "plural" : {
@@ -953,6 +989,12 @@
             "value" : "내일 결제: %@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ forfaller i morgen"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@분"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "nl" : {
@@ -1241,6 +1289,12 @@
             "value" : "근무일 %@일"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.d."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1379,6 +1433,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1527,6 +1587,12 @@
             "value" : "‘그만한 가치가 있었나요?’에 답할 구매가 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et kjøp er klart for «Var det verdt det?»."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1668,6 +1734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결정할 때가 된 구매가 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et kjøp er klart til å avgjøres."
           }
         },
         "nl" : {
@@ -1813,6 +1885,12 @@
             "value" : "반품 가능 기간이 2일 후에 끝나요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En returfrist utløper om 2 dager."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1954,6 +2032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오늘 끝나는 보증이 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En garanti utløper i dag."
           }
         },
         "nl" : {
@@ -2099,6 +2183,12 @@
             "value" : "금액이 가려져 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpene er skjult."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2240,6 +2330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도를 넘은 봉투가 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En konvolutt er over grensen."
           }
         },
         "nl" : {
@@ -2386,6 +2482,12 @@
             "value" : "예산"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2528,6 +2630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "매일 기록 알림"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daglig registrering"
           }
         },
         "nl" : {
@@ -2674,6 +2782,12 @@
             "value" : "남은 일수: ≈%@."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager igjen: ≈%@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2818,6 +2932,12 @@
             "value" : "남은 일수: ≈%1$@. %2$@ 지출: 인생의 %3$@, %4$@ 기준."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager igjen: ≈%1$@. Forbruk for %2$@: %3$@ av livet ditt, per %4$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2959,6 +3079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보증 종료까지 남은 일수: %lld."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager til en garanti utløper: %lld."
           }
         },
         "nl" : {
@@ -3261,6 +3387,24 @@
             }
           }
         },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfaller om %lld dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfaller om %lld dager."
+                }
+              }
+            }
+          }
+        },
         "nl" : {
           "variations" : {
             "plural" : {
@@ -3549,6 +3693,12 @@
             "value" : "결제일이 내일이에요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfaller i morgen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3691,6 +3841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 계좌에서 결제해요. 금액은 가려져 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %@. Beløpene er skjult."
           }
         },
         "nl" : {
@@ -3837,6 +3993,12 @@
             "value" : "지난달 검토가 준비됐어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrige måned er klar."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3979,6 +4141,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시간 가치"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid av livet"
           }
         },
         "nl" : {
@@ -4125,6 +4293,12 @@
             "value" : "월간 검토"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedlig tilbakeblikk"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4266,6 +4440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 열어 오늘의 기록을 검토하세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Veyrandi for å kontrollere dagens transaksjoner."
           }
         },
         "nl" : {
@@ -4412,6 +4592,12 @@
             "value" : "이번 기간에 %@ 초과했어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overforbruk på %@ i denne perioden."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4554,6 +4740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정 결제"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt betaling"
           }
         },
         "nl" : {
@@ -4700,6 +4892,12 @@
             "value" : "구매 평가"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurdering av kjøp"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4842,6 +5040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "반품 가능 기간"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returfrist"
           }
         },
         "nl" : {
@@ -4988,6 +5192,12 @@
             "value" : "대기 종료"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventetiden er over"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5130,6 +5340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보증"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti"
           }
         },
         "nl" : {

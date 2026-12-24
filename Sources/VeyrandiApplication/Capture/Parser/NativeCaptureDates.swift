@@ -45,6 +45,7 @@ extension NativeCaptureParser {
         addDashedDates(add, reading: reading)
         addThaiDates(add)
         addHindiDates(add, text: text)
+        addNorwegianDates(add, reading: reading)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }

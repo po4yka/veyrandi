@@ -75,6 +75,12 @@
             "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lese alle de delte elementene. Ingenting ble lagret."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지를 저장할 수 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lagre meldingen."
           }
         },
         "nl" : {
@@ -359,6 +371,12 @@
             "value" : "다시 시도"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igjen"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -499,6 +517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "취소"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
           }
         },
         "nl" : {
@@ -644,6 +668,12 @@
             "value" : "완료"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferdig"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting ble lagret. Del en tekst med et beløp."
           }
         },
         "nl" : {
@@ -930,6 +966,12 @@
             "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutten av den delte teksten var for lang til å leses."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,6 +1113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 검토용으로 저장했어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret til kontroll i Veyrandi."
           }
         },
         "nl" : {

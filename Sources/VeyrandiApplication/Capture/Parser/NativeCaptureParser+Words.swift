@@ -55,8 +55,9 @@ extension NativeCaptureParser {
     ]
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        for (words, unspaced, rule) in repeatWords + polishRepeatWords + finnishRepeatWords + swedishRepeatWords {
-            let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes|mån(?:ad)?)(?!\p{L})"# : ""
+        let added = polishRepeatWords + finnishRepeatWords + swedishRepeatWords + norwegianRepeatWords
+        for (words, unspaced, rule) in repeatWords + added {
+            let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes|mån(?:ad)?|mnd\.?)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
                 words,
@@ -84,6 +85,7 @@ extension NativeCaptureParser {
         ]
         .merging(ukrainianJoiners) { first, _ in first }
         .merging(swedishJoiners) { first, _ in first }
+        .merging(norwegianJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let joiners =
             "और|फिर|and|then|plus|и|потом|потім|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|"
@@ -130,7 +132,8 @@ extension NativeCaptureParser {
                 #"(?:총 ?)?합 ?계(?: ?금액)?|총 ?(?:액|금액)|(?:결제|청구|받을) ?금액|"#,
                 #"(?:ال)?إجمالي(?: المستحق)?|المجموع|المبلغ (?:الإجمالي|المستحق))(?!\p{L})"#,
                 #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額"#,
-                "|(?<!\\p{L})(?:\(ukrainianTotals))(?!\\p{L})|" + NativeThaiText.totalWords + "|" + hindiTotalWords,
+                "|(?<!\\p{L})(?:\(ukrainianTotals)|\(norwegianTotalWords))(?!\\p{L})|",
+                NativeThaiText.totalWords + "|" + hindiTotalWords,
                 #"|(?<!\p{L})[ובלמה]?(?:"# + NativeHebrewText.totalWords + #")(?!\p{L})"#,
             ].joined(),
             in: line)
@@ -150,8 +153,8 @@ extension NativeCaptureParser {
                     + #"(?:ال)?فاتورة(?! (?:ال)?(?:ضريبية|مبسطة))|تاريخ الاستحقاق|المبلغ المستحق)(?!\p{L})"#,
                 "|(?<!\\p{L})(?:" + NativeHebrewText.invoiceWords + ")(?!\\p{L})",
                 "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求",
-                "|(?<!\\p{L})(?:\(ukrainianInvoice))(?!\\p{L})|" + NativeThaiText.invoiceWords + "|"
-                    + hindiInvoiceWords,
+                "|(?<!\\p{L})(?:\(ukrainianInvoice)|\(norwegianInvoiceWords))(?!\\p{L})|",
+                NativeThaiText.invoiceWords + "|" + hindiInvoiceWords,
             ].joined(),
             in: text)
     }
@@ -165,7 +168,7 @@ extension NativeCaptureParser {
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|(?<!\\p{L})[ובלה]?(?:" + NativeHebrewText.balanceWords + ")(?!\\p{L})"
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
-            + "|(?<!\\p{L})\(ukrainianBalance)(?!\\p{L})|" + NativeThaiText.balanceWords
+            + "|(?<!\\p{L})(?:\(ukrainianBalance)|\(norwegianBalanceWords))(?!\\p{L})|" + NativeThaiText.balanceWords
             + #"|(?<!\p{L})avl\.? ?bal(?!\p{L})|"# + hindiBalanceWords
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(
@@ -203,7 +206,8 @@ extension NativeCaptureParser {
                 #"[وب]?(?:ال)?(?:راتب|دخل|مكافأة|استرداد|استرجاع|إيداع|حوالة واردة)|استلمت|قبضت)(?!\p{L})"#,
                 "|工资(?!卡)|薪水|收入|奖金|退款|收到|收款(?!人|方)|报销|进账|薪資|獎金|退費|入帳|",
                 "給料(?!日)|給与(?!日)|収入(?!印紙)|ボーナス(?!払い)|賞与(?!払い)|返金|受け取",
-                "|(?<!\\p{L})(?:\(ukrainianIncome))(?!\\p{L})|" + NativeThaiText.incomeWords + "|" + hindiIncomeWords,
+                "|(?<!\\p{L})(?:\(ukrainianIncome)|\(norwegianIncomeWords))(?!\\p{L})|",
+                NativeThaiText.incomeWords + "|" + hindiIncomeWords,
                 "|(?<!\\p{L})(?:" + NativeHebrewText.incomeWords + ")(?!\\p{L})",
             ].joined(),
             in: text)
@@ -257,6 +261,7 @@ extension NativeCaptureParser {
         ]
         .merging(ukrainianShortWords) { first, _ in first }
         .merging(swedishShortWords) { first, _ in first }
+        .merging(norwegianFillerWords) { first, _ in first }
         let filler =
             [
                 #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#,

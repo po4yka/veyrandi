@@ -36,16 +36,16 @@ extension NativeConversationAmountCheck {
         if Self.yearWords.contains(unit) || unit == "an" && language == .french { return true }
         if unit.hasPrefix("년") || unit.hasPrefix("年") || unit == "में" && language == .hindi { return true }
         guard kind == nil || unit == "an" else { return false }
-        if language == .swedish, Self.isSwedishYearLead(before) { return true }
         let lead = String(
             before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                 .reversed()
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
         if Self.hebrewYearLeads.contains(named) || Self.followsHebrewYearPrefix(before) { return true }
+        if let leads = Self.nordicYearLeads[language], leads.contains(named) { return true }
         let words = [
-            Self.yearLeads, Self.months, Self.polishMonths, Self.hindiYearWords, Self.hindiMonths,
-            Self.finnishYearLeads, Self.hebrewMonths,
+            Self.yearLeads, Self.months, Self.norwegianMonths, Self.polishMonths, Self.hindiYearWords,
+            Self.hindiMonths, Self.finnishYearLeads, Self.hebrewMonths,
         ]
         return Self.isTurkishYearSuffix(after) || words.contains { $0.contains(named) }
     }
@@ -56,7 +56,8 @@ extension NativeConversationAmountCheck {
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
         let months = [
-            Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths, Self.finnishMonths, Self.hebrewMonths,
+            Self.months, Self.germanMonths, Self.norwegianMonths, Self.polishMonths, Self.hindiMonths,
+            Self.finnishMonths, Self.hebrewMonths,
         ]
         let named = months.contains { $0.contains(month) }
         let day =
@@ -94,6 +95,9 @@ extension NativeConversationAmountCheck {
         "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku",
         "listopadzie", "grudniu", "roku", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec",
         "sierpień", "wrzesień", "październik", "listopad", "grudzień",
+    ]
+    private static let nordicYearLeads: [AppLanguage: Set<String>] = [
+        .swedish: ["sedan", "under", "år"], .norwegian: ["i", "siden", "fra", "til"],
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

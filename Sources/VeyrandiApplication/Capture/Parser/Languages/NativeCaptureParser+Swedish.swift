@@ -26,11 +26,9 @@ extension NativeCaptureParser {
     private static let swedishCurrencyWords: [String: Set<String>] = [
         "EUR": ["euron"], "USD": ["dollarn"], "GBP": ["pund"], "SEK": ["sek"],
     ]
-    private static let kronaHomes: Set<String> = ["SEK", "NOK", "DKK", "ISK"]
 
     static func swedishCurrency(_ word: String, home: String?) -> String? {
-        let krona = home.flatMap { kronaHomes.contains($0) ? $0 : nil }
-        if word == "kr" { return krona }
+        let krona = home.flatMap { kroneHomes.contains($0) ? $0 : nil }
         if ["krona", "kronan", "kronor", "kronorna"].contains(word) { return krona ?? "SEK" }
         return swedishCurrencyWords.first { $0.value.contains(word) }?.key
     }

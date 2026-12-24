@@ -26,9 +26,4 @@ extension NativeConversationAmountCheck {
             "köpen": .record, "kategorierna": .category, "kontona": .account, "abonnemang": .subscription,
             "prenumerationerna": .subscription, "budgetarna": .budget, "planerna": .plan,
         ])
-
-    static func isSwedishYearLead(_ before: Substring) -> Bool {
-        let lead = before.reversed().drop { $0 == " " || $0 == "," || $0.isNumber }.prefix(while: \.isLetter)
-        return ["sedan", "under", "år"].contains(String(lead.reversed()).caseKey)
-    }
 }
