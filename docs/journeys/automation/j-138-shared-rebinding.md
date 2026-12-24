@@ -1,7 +1,5 @@
 # J-138 — Rebind a shared or synchronized automation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Rebind a shared or synchronized automation. Features: F-228, F-224, F-222, F-227.

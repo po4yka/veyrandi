@@ -64,11 +64,15 @@ struct FigureRenderer: Hashable, Sendable {
     var hasBasis: Bool { lifeTime != nil }
     var inMoney: FigureRenderer { FigureRenderer(selected: false, lifeTime: lifeTime, hidden: hidden, locale: locale) }
 
+    var inTime: FigureRenderer { FigureRenderer(selected: true, lifeTime: lifeTime, hidden: hidden, locale: locale) }
+
     var modelBasis: NativeLifeTime? { basis }
 
     func measure<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
         basis.flatMap { build(FigureBasis($0)) }
     }
+
+    func converts(_ money: Money, on day: FinancialDate) -> Bool { available?.converts(money, on: day) ?? false }
 
     func measureLife<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
         available.flatMap { build(FigureBasis($0)) }
@@ -198,7 +202,7 @@ struct FigureRenderer: Hashable, Sendable {
         for entry in entries {
             guard let value = entry.figure.time(in: basis), NativeLifeTime.follows(value.hours, entry.money) != nil
             else { return nil }
-            let time = FigureTime(value, entry, text)
+            let time = FigureTime(entry.inWorkDays ? value.inWorkDays : value, entry, text)
             if time.isZero, entry.money.map({ !$0.isZero }) ?? false { return nil }
             times.append(time)
         }

@@ -42,7 +42,7 @@
                 NativeRecordCommitFailure(commit: commit) { save() }
                 Section {
                     TextField(text: shownAmount) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .focused($focused)
                         .monospacedDigit()
                         .accessibilityIdentifier("native.record.linked.amount")

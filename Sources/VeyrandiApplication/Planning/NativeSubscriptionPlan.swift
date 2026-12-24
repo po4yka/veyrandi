@@ -6,6 +6,7 @@ public struct NativeSubscriptionCharge: Hashable, Sendable, Identifiable {
     public let name: String
     public let date: FinancialDate
     public let amount: Money
+    public var isEstimate = false
 
     public var id: String {
         "\(subscriptionID.rawValue.uuidString)/" + NativeSubscriptionPlan.dayKey(date)

@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
         @State private var editing = false
         @State private var retry: NativeLifeRetry?
         @Figures private var figures
@@ -18,7 +19,8 @@
         private func details(_ window: NativeWeekendWindow) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: NativeLifeFormat.range(window.dates)).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativeLifeFormat.range(window.dates, locale: locale))
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Dates")
                 }

@@ -21,11 +21,10 @@
                     } else if files == nil {
                         Text.shell("The file could not be read.")
                     } else {
-                        ProgressView()
+                        LumenSpinner().lumenHold()
                     }
                 }
-                .navigationTitle(Text.shell("Import a bank file"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Import a bank file")
                 .toolbar {
                     ToolbarItem(placement: session?.step == .review ? .topBarTrailing : .cancellationAction) {
                         Button {
@@ -93,15 +92,13 @@
                     }
                     .disabled(session.isReading)
                     .accessibilityIdentifier("native.import.choose")
-                    if session.isReading {
-                        ProgressView().frame(maxWidth: .infinity, minHeight: 44).scanSweep(active: true)
-                    }
                     if let failure = session.readFailure {
                         Text.shell(Self.sentence(failure))
                             .foregroundStyle(Color.primary)
                             .accessibilityIdentifier("native.import.readFailure")
                     }
                 }
+                if session.isReading { LumenWaitStatus(label: "Reading", sweeps: true) }
             }
             .fileImporter(
                 isPresented: $choosing, allowedContentTypes: Self.contentTypes, allowsMultipleSelection: false
@@ -210,19 +207,23 @@
                         .disabled(submission.isSubmitting)
                         .accessibilityIdentifier("native.import.undo.retry")
                     } else {
-                        ProgressView()
+                        undoAction.disabled(true)
                     }
                 } else if session.undoPrepareFailed {
                     Text.shell("The records changed. Move them to Trash in Transactions.")
                 } else {
-                    Button(role: .destructive) {
-                        askUndo = true
-                    } label: {
-                        Text.shell("Undo import")
-                    }
-                    .accessibilityIdentifier("native.import.undo")
+                    undoAction
                 }
             }
+        }
+
+        private var undoAction: some View {
+            Button(role: .destructive) {
+                askUndo = true
+            } label: {
+                Text.shell("Undo import").lumenWorking(session.undoSubmission != nil)
+            }
+            .accessibilityIdentifier("native.import.undo")
         }
     }
 

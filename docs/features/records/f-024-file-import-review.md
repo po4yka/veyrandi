@@ -1,6 +1,6 @@
 # F-024 — File import review and commit
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

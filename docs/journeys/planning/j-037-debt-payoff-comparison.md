@@ -1,7 +1,5 @@
 # J-037 — Compare and track debt payoff plans
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare repayment strategies and extra payments, then link a real repayment to the selected plan.

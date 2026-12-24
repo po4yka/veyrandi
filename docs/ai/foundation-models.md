@@ -1,6 +1,6 @@
 # Apple Foundation Models integration plan
 
-Status: Planned. Research checked on 2026-10-03. This note defines future integration boundaries; it does not prove device execution or entitlement approval.
+Status: the on-device route is in the app; Apple Private Cloud Compute is planned. Research checked on 2026-10-03. This note defines integration boundaries; it does not prove device execution or entitlement approval.
 
 ## Platforms and readiness
 
@@ -24,7 +24,7 @@ F-164 owns evidence selection. F-183 budgets local sessions and bounded chunks. 
 
 Guided generation constrains output to Swift types and schema rules; it does not guarantee factual correctness. Validate evidence references, units, dates, totals, and coverage through F-165. Apple warns that summarization and classification fit the model better than arithmetic. Tools can access local databases or networks and can have side effects; the planned analysis allowlist permits only scoped local reads and deterministic calculations. Validate every argument and enforce authorization outside the model. [Task suitability](https://developer.apple.com/documentation/foundationmodels/generating-content-and-performing-tasks-with-foundation-models), [guided generation](https://developer.apple.com/documentation/foundationmodels/generating-swift-data-structures-with-guided-generation), [tool calling](https://developer.apple.com/documentation/foundationmodels/expanding-generation-with-tool-calling).
 
-Use the iOS 26 `LanguageModelSession.GenerationError` cases where required. The replacement `LanguageModelError` family starts at iOS 27; current examples cannot be copied unguarded into the earlier deployment path. [Legacy errors](https://developer.apple.com/documentation/foundationmodels/languagemodelsession/generationerror), [new errors](https://developer.apple.com/documentation/foundationmodels/languagemodelerror).
+The app handles `LanguageModelError` (iOS 27, macOS 27) and `LanguageModelSession.GenerationError`, because the Mac app also runs on macOS 26. Code that the Mac app shares needs an availability check for `LanguageModelError`. [Legacy errors](https://developer.apple.com/documentation/foundationmodels/languagemodelsession/generationerror), [new errors](https://developer.apple.com/documentation/foundationmodels/languagemodelerror).
 
 Keep untrusted notes and imports outside trusted instructions. Handle refusals and guardrail errors as unavailable analysis. Apple states that built-in safety needs application-specific boundaries; a refusal is not a reason to bypass guardrails. [Output safety](https://developer.apple.com/documentation/foundationmodels/improving-the-safety-of-generative-model-output).
 

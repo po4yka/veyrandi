@@ -1,6 +1,6 @@
 # F-115 — Encrypted file sync in user-owned storage
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

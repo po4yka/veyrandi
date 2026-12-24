@@ -8,7 +8,7 @@
     extension NativeInvestmentTradeForm {
         var fields: some View {
             Section {
-                Picker(selection: unit) {
+                LumenPicker(selection: unit) {
                     Text.shell("Choose account").tag(Optional<String>.none)
                     ForEach(availableUnits, id: \.id) { value in
                         Text(verbatim: accountName(value)).tag(Optional(value.id.rawValue.uuidString))
@@ -47,7 +47,7 @@
                 ) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
+                .fieldKeyboard(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             } label: {
                 Text.shell(title)

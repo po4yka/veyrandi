@@ -1,9 +1,9 @@
 # Architecture delivery plan
 
 Status: approved target scope and staged implementation order. This is not a
-release commitment or completed implementation. The [feature registry](../features/README.md) has 200 planned
-features; the [journey registry](../journeys/README.md) has 150 planned paths as of
-2026-10-11. Stable IDs connect slices to scope; ID gaps are reserved.
+release commitment. The [feature registry](../features/README.md) has 200 features
+and gives the status of each one; the [journey registry](../journeys/README.md) has
+149 paths. Stable IDs connect slices to scope; ID gaps are reserved.
 
 ## Delivery method
 
@@ -43,7 +43,7 @@ to complete one slice.
 
 | Area | Architectural owner and entry condition |
 | --- | --- |
-| Work, shopping, habits, warranty | Not in the first version ([Life tools](../product-decisions.md#explicit-owner-decisions), 2026-12-16). The Core rules stay; define tax and estimate semantics per flow before a screen |
+| Work, shopping, habits, warranty | In the first version ([Life tools](../product-decisions.md#explicit-owner-decisions), 2026-12-21). Define tax and estimate semantics per flow before a screen |
 | Bill splitting | Core rules and relevant screens; define settlement semantics per flow |
 | Appearance, navigation, accessibility, locales, setup | UI and App; follow current design and inspect changed states |
 | Backup, deletion, privacy | Persistence/application commands; verify coverage and consequences |
@@ -65,12 +65,12 @@ not another general product interview.
 
 | Gate | Required before |
 | --- | --- |
-| Atomic related effects, command replay, failed save, restore, protected files | First persistent flow; verify SwiftData candidate |
+| Atomic related effects, command replay, failed save, restore, protected files | First persistent flow |
 | Complete strings in each language of F-083 and adaptive interaction on iPhone/iPad | First release; no store-listing-only language claim |
 | Execution process, protected handoff and concurrent writers | Each write-capable system action/extension |
 | Direct native authorization, regional rights, coverage and bounded requests | Each financial source; no application backend allowed |
 | Metric/population/year compatibility, license, cadence and declared maximum payload | Each statistical series |
-| Language/capability, consent, native credentials and funding enforcement | Each AI route; user-funded and app-funded are separate eligibility states |
+| Language/capability, consent, native credentials and funding enforcement | Each AI route; the user pays the provider (owner decision 2026-12-21) |
 | Device encryption, key delivery/recovery, roles, conflicts and revocation | iCloud/device sync and later shared work |
 | Purchase configuration, prices, quotas and restore behavior | Paid offer activation; no data loss or local read/export lockout on expiry |
 | Backend-free protected transport and scheduling | Browser/API/report delivery and external financial assistance or execution |

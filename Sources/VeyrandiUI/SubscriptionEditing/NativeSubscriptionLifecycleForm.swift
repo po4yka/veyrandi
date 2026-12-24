@@ -47,7 +47,7 @@
                     .accessibilityIdentifier("native.subscription.lifecycle.form")
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
                     .safeAreaBar(edge: .bottom) { footer }
-                    .navigationTitle(Text.shell(LocalizedStringKey(choice.rawValue))).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(String.LocalizationValue(choice.rawValue))
                     .toolbar {
                         if submission?.saved != true {
                             ToolbarItem(placement: .cancellationAction) {
@@ -120,7 +120,7 @@
                         }
                     }
                     if choice == .cancel {
-                        Picker(selection: $cancelEnd) {
+                        LumenPicker(selection: $cancelEnd) {
                             ForEach(SubscriptionCancelEnd.allCases, id: \.self) { option in
                                 if option != .periodEnd || periodEnd != nil {
                                     Text.shell(LocalizedStringKey(option.rawValue)).tag(option)

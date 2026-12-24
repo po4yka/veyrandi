@@ -48,8 +48,7 @@
                         .disabled(busy || ledger.isSaving || ledger.isLoading || session.isSaving)
                     }
                 }
-                .navigationTitle(Text.shell("Reverse checkout"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Reverse checkout")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

@@ -9,8 +9,8 @@ final class ShellPrivacyTests: XCTestCase {
         let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let labels = [
-            ("space", "Это пространство"), ("personHere", "Вы в этом пространстве"),
-            ("personAll", "Вы во всех пространствах"),
+            ("space", "Это пространство"), ("personHere", "Только вы"), ("personAll", "Все пространства"),
+            ("app", "Приложение"),
         ]
         for (identifier, expected) in labels {
             let header = app.staticTexts["native.settings.scope.\(identifier)"]
@@ -20,7 +20,7 @@ final class ShellPrivacyTests: XCTestCase {
             captureCore(app, "Russian Settings scope \(identifier) AX5")
         }
         let books = app.buttons["native.settings.localBooks"]
-        showCoreControl(books, in: app)
+        showCoreControl(books, in: app, searchUpward: true)
         XCTAssertTrue(books.exists && books.isHittable)
         XCTAssertFalse(app.staticTexts["Data"].exists)
     }

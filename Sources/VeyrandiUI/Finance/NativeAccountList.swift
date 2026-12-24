@@ -60,7 +60,6 @@
         let book: LedgerBook
         let unit: AccountUnit
         let cutoff: FinancialDate?
-        var showsName = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
@@ -88,8 +87,8 @@
 
         private var identity: some View {
             VStack(alignment: .leading) {
-                if showsName { Text(verbatim: rowName) } else { Text.shell("Balance") }
-                if !hidden, showsName {
+                Text(verbatim: rowName)
+                if !hidden {
                     Text(verbatim: unit.currency.code).font(Font.allo(.footnote)).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: .presentation))
                 }

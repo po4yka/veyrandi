@@ -1,7 +1,9 @@
 # Logical data model
 
-Status: Accepted design baseline, 2026-10-03. This is a logical schema and
-integrity contract, not an implemented database or a choice of storage engine.
+Status: accepted design, 2026-10-03. This is a logical schema and integrity
+contract. A name in a table is a logical record; the type in the code can have
+another name, for example `NativeSpendingChallenge` for `SpendingChallenge`.
+[Storage and sync](architecture/storage-and-sync.md) owns the physical store.
 The [Core inventory](business-models.md) maps the complete record surface to code;
 it does not establish physical storage or durable command execution.
 Use [domain rules](domain-model.md), [owner decisions](product-decisions.md), and

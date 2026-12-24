@@ -29,8 +29,9 @@
 
     private struct NativeAppearanceModifier: ViewModifier {
         let session: NativeAppearanceSession?
+        let opening: NativeAppearancePreferences
         func body(content: Content) -> some View {
-            let value = session?.value ?? NativeAppearancePreferences()
+            let value = session?.value ?? opening
             return
                 content
                 .environment(\.nativeAppearanceSession, session)
@@ -79,8 +80,10 @@
 
     public extension View {
         @MainActor
-        func nativeAppearance(_ session: NativeAppearanceSession?) -> some View {
-            modifier(NativeAppearanceModifier(session: session))
+        func nativeAppearance(
+            _ session: NativeAppearanceSession?, opening: NativeAppearancePreferences = .init()
+        ) -> some View {
+            modifier(NativeAppearanceModifier(session: session, opening: opening))
         }
     }
 #endif

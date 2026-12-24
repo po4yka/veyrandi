@@ -9,6 +9,12 @@ paths:
   - Sources/VeyrandiUI/Capital/NativeAllocationBands.swift
   - Sources/VeyrandiUI/Capital/NativePortfolioReviewPage.swift
   - Sources/VeyrandiApplication/Life/NativeWorkRecords.swift
+  - Sources/VeyrandiUI/Capital/NativeHoldingLead.swift
+  - Sources/VeyrandiUI/Capital/NativeHoldingParts.swift
+  - Sources/VeyrandiUI/Capital/NativeHoldingResultMark.swift
+  - Sources/VeyrandiUI/Capital/NativeHoldingThreads.swift
+  - Sources/VeyrandiUI/Capital/NativeInvestmentDetail.swift
+  - Sources/VeyrandiUI/Capital/NativeInvestmentDetail+Sections.swift
 ---
 # capital-life-models Specification
 
@@ -1750,7 +1756,7 @@ order of the shares shows which holding is the largest.
 
 The New holding form SHALL ask for a name, a kind, a currency, a quantity, an optional current price of one unit, an optional purchase cost and a date. The currency SHALL start as the reporting currency and the share of the person SHALL start as 100 percent. The symbol, the quantity unit, the decimal places, the share, the linked account and the inclusion choice SHALL be in one closed row, More details. A price that the person enters SHALL become the selected price of the holding in the same command. Cancel of an unchanged form SHALL close it with no question.
 
-Holding detail SHALL show the gain or loss: the value of the share of the person minus the same share of the purchase cost. The gain or loss SHALL count only the units that the person still holds. It SHALL show no gain or loss when no unit is left, or when the price or the cost is unknown.
+Holding detail SHALL show the gain or loss of the units that the person still holds: the value of the share of the person minus the same share of the purchase cost. It SHALL show no such gain or loss when no unit is left, or when the price or the cost is unknown.
 
 #### Scenario: Gain of an owned share
 
@@ -1762,6 +1768,60 @@ Holding detail SHALL show the gain or loss: the value of the share of the person
 
 - **WHEN** a holding has a price and no purchase cost
 - **THEN** the detail shows its value and no gain or loss
+
+### Requirement: Holding result comes first
+Holding detail SHALL start with the name of the asset, the value of the share of the person, the date of the price in that value, and the total result with its label, its sign and its percent. The label SHALL say that the result is a total, because the ledger does not know the period of a purchase cost. Each amount of the result SHALL count the share of the person:
+
+- The held part is the gain or loss of the units that the person still holds.
+- The sold part is the net proceeds of the sales minus the cost of the sold units.
+- The income part is the sum of the distributions.
+- The total is the sum of the parts that exist. The percent is the total divided by the cost of the held and the sold units, and is a whole percent.
+
+A quantity correction says that the record was wrong. Thus the cost that it removes is not a loss and is not in the total.
+
+The total and the percent SHALL be absent when one existing part is unknown or has another currency, and when no unit is held or sold. When known amounts of the result have different currencies, one sentence SHALL give the reason in place of the total, and the mark SHALL be absent. The percent SHALL be absent when the cost is zero. The trade fees SHALL be a separate row that says that the result already includes them. The detail SHALL show no period result and no value history, because the ledger has no value for each day.
+
+A mark below the result SHALL show how the paid money became the current value, the proceeds and the income. An unknown price or cost SHALL be an open part of the mark and SHALL NOT be a zero. When the other side is zero, the mark SHALL have only open threads. The mark SHALL be hidden from assistive technology, because the figure and the rows give the same facts. When only the held part exists, one row SHALL give the paid amount. When more parts exist, each part SHALL have a row: the held and the sold parts give the gain, the paid amount and the current or received amount, and the income part gives the income. When the share is less than 100 percent, the facts SHALL also give the cost for the whole holding and say that the value counts the share.
+
+Add unit price, Record purchase and Record sale SHALL be directly below the result. Record distribution, Stock split, Correct quantity, Edit opening and Edit asset details SHALL be in the More menu. The price facts, the facts of the holding, the histories and the picture SHALL follow the result. When the value is unknown, the reason and Add unit price SHALL be next to the value, and Add unit price SHALL NOT be below the result again. With hidden amounts, the name SHALL be absent, as in the list of holdings, and a tap on a part SHALL do nothing.
+
+#### Scenario: Held, sold and income parts
+- **GIVEN** a holding of 10 units with a share of 50 percent, a purchase cost of 100 EUR and a price of 15 EUR
+- **WHEN** the person receives a distribution of 5 EUR and sells 4 units for 60 EUR with a fee of 2 EUR
+- **THEN** the value is 45 EUR, the held part is 15 EUR, the sold part is 9 EUR and the income is 5 EUR
+- **AND** the total is 29 EUR and 58 percent, and the included fees are 1 EUR
+
+#### Scenario: No price
+- **WHEN** a holding has units and no selected price
+- **THEN** the value is a dash that VoiceOver reads as Unavailable, and the page gives the reason and Add unit price next to it
+- **AND** the total and the percent are absent, and the current side of the mark is open
+
+#### Scenario: Price in another currency
+- **WHEN** the selected price and the purchase cost have different currencies
+- **THEN** the value has the currency of the price, no gain or loss and no mark show, and one sentence gives the reason
+
+#### Scenario: Income in another currency than the price
+- **GIVEN** a holding with an unknown purchase cost and a price in USD
+- **WHEN** the person receives a distribution in EUR
+- **THEN** the value and the income part show, the total and the mark are absent, and one sentence gives the reason
+
+#### Scenario: Hidden amounts
+- **WHEN** amounts are hidden
+- **THEN** the page shows no amount, sign, percent or direction color, and the mark is the same for each holding
+
+#### Scenario: Correction to zero units
+- **WHEN** a holding with a distribution and no sale is corrected to zero units
+- **THEN** the income part shows and the total is absent
+
+#### Scenario: Correction to fewer units
+- **GIVEN** a holding of 10 units with a share of 50 percent, a purchase cost of 100 EUR and a price of 15 EUR
+- **WHEN** the person corrects the quantity to 3 units
+- **THEN** the paid amount is 15 EUR and the total is 7.50 EUR and 50 percent
+
+#### Scenario: A saved price changes the result
+- **WHEN** the person saves a price and closes the form
+- **THEN** the value, the total and the mark change once from the old result to the new result
+- **AND** with Reduce Motion the new amounts show with no movement and the old mark fades to the new mark
 
 ### Requirement: Linked principal bill settlement actuals
 A bill received settlement SHALL accept a repayment actual whose movements are all positive, or a debtPrincipal component whose movements net to zero and include a positive movement. For a share that links a receivable Debt with a linked position account, the claim limit of the balanced shape MUST be the amount on that linked side. Without a linked account the limit MUST be the sum of the positive movements. Other shapes MUST fail with an invalid-value error.

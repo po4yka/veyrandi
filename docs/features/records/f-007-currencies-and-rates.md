@@ -1,6 +1,6 @@
 # F-007 — Currencies and exchange rates
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -1,7 +1,5 @@
 # J-045 — Paid access through shared expiry and restore
 
-Status: Planned.
-
 ## Goal and linked features
 
 Explain paid access changes across an owner and an offline member without loss of financial records. Linked features: [F-071](../../features/experience/f-071-shared-access-boundaries.md), [F-073](../../features/experience/f-073-sync-status-recovery.md), [F-076](../../features/experience/f-076-ai-consent-usage.md), [F-088](../../features/experience/f-088-purchases-entitlements.md).

@@ -407,6 +407,22 @@ records and indicate missing or stale valuation/rate inputs.
   breaks the line and the light. The line follows the trend-line rule above. With
   hidden amounts the mark shows tracks of one height with no line. The Capital
   lead has no balance bar: the rays of the newest snapshot state the two parts.
+- Holding detail shows its result as a bundle of 24 threads. The left side is the money
+  paid and the right side is what it became. Paid threads that the holding keeps go
+  straight to the right edge. A gain adds threads above them in the positive color. A
+  loss breaks threads off below them in the negative color. The threads of sold units
+  leave the bundle and end with a head, and the threads of income rise above it. An
+  unknown price or cost makes its side dashed; it is not a zero. Amounts in different
+  currencies have no mark. The mark shows no history and has no axis. The rows below it give each amount and are the list
+  equivalent, and a tap on a row dims the other parts. With hidden amounts the mark
+  shows neutral threads of one count.
+- **Design default (2026-12-24):** Financial independence shows the savings line and the
+  target line on one time axis, and a dot where they meet. The axis starts at "Now", so
+  the whole line is a projection: it is solid, and the area below it has the planned
+  stripes. A dashed line is only the result of a trial cost, with a hollow dot. An input
+  that is not given shows two dashed tracks; it is not a zero. The result text next to
+  the plot gives the time, the target, the amount left, and the delay, and it is the
+  equivalent of the plot. With hidden amounts the page shows no plot.
 - Debt detail shows a repayment timeline. A planned step never changes the
   remaining amount. The repayment sheet offers the next planned amount, the remaining
   amount, and a custom amount. An amount above the remaining debt previews the

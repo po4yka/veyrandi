@@ -1,6 +1,6 @@
 # F-263 — Purchase review and return windows
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

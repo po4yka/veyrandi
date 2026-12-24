@@ -27,7 +27,7 @@
                         TextField(text: lotBinding(lot)) {
                             Text.shell("Selected lot quantity").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .focused($focused, equals: lot.lot.id.rawValue.uuidString)
                         .accessibilityIdentifier("native.investment.trade.lot." + lot.lot.id.rawValue.uuidString)
                         .accessibilityLabel(Text.shell("Selected lot quantity"))

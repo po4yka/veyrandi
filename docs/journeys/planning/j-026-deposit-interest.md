@@ -1,7 +1,5 @@
 # J-026 — Estimate and record deposit interest
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Review an interest estimate and later record the actual receipt as a separate event.

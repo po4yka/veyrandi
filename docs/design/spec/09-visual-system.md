@@ -503,6 +503,7 @@ values of the palette subsection above.
 In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+[Threads and scenes](#threads-and-scenes) says when a screen can have one.
 
 **Owner decision (2026-12-22):** a country scene uses local color. The land and the
 walls keep the cover colors of the palette. Roofs, plants, a landmark accent, and a
@@ -588,7 +589,34 @@ and color. Income/expense direction, due/paid status, warnings, and errors retai
 text or symbol equivalents. Artwork and palette never determine access or the
 calculation result.
 
+#### Threads and scenes
+
+**Owner decision (2026-12-23):** a custom drawing on a screen is a thread mark or a
+scene, and its subject selects the kind. A thread mark shows money, time, a state, or a
+process. A scene shows only a real place or a real thing. The two kinds have one line,
+one set of colors, and one motion curve, and only an event starts their motion.
+
+**Design defaults (2026-12-23):**
+
+| Part | Thread mark | Scene |
+| --- | --- | --- |
+| Form | Lines with round caps; no picture of an object | Flat shapes, as the illustration rule above states; the ground is a thread |
+| Line | 1.4 pt, scaled with the text; `LumenThreadPaint` owns the line, its lit weight, its Increase Contrast weight, and its dash | The same line for the ground and for each part that is a line |
+| Color | `LumenThreadPaint`: the label ink and one lit part in the palette tint. A category or status color only where the mark shows that category or status | `NativeCountryInk`; the colors give no financial meaning |
+| Motion | [Section 10](10-motion-and-feedback.md) | [Section 10](10-motion-and-feedback.md) |
+
+- A drawing adds no line width and no system color of its own.
+- When the two kinds are possible, use a thread mark. An empty screen is not a reason
+  for a scene.
+- A metaphor is not a scene. A wait is time, so it is a thread mark and not a fruit
+  that becomes ripe.
+- A screen has one scene at most. A card has a scene or a thread mark, not the two.
+- A chart keeps the widths of `NativeChartStyle`. A mark that the
+  [Lumen foundation](../overview-visual-foundation.md) names keeps its values there. A
+  category icon, a tab symbol, a trip cover, the sentence chip, and the Thinking Orb
+  keep their own rules.
+
 ## Checks
 
 [Rules and their checks](../../rules.md) maps the rules of this document to these checks:
-[`screen-blur`](../../rules.md#source-rules), [`color-picker`](../../rules.md#source-rules), [`continuous-corners`](../../rules.md#source-rules), [`norn-mark`](../../rules.md#source-rules).
+[`screen-blur`](../../rules.md#source-rules), [`placeholder-ink`](../../rules.md#source-rules), [`color-picker`](../../rules.md#source-rules), [`continuous-corners`](../../rules.md#source-rules), [`norn-mark`](../../rules.md#source-rules).

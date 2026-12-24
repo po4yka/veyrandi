@@ -87,9 +87,9 @@ the decisions here. Each entry names the file that holds the code.
 
 - A category name is unique. One name under two groups makes one category, so the review lists the other groups. (`Sources/VeyrandiUI/Import/NativeBankImportAccounts.swift`)
 - The review lists the first 300 rows only. The counts and the import cover every row. (`Sources/VeyrandiUI/Import/NativeBankImportReview.swift`)
-- Choosing, mapping and reviewing create nothing. Only the import button commits. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
-- A map choice that changed during the check has its own evaluation. The person reviews the rows of that evaluation. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
-- The commit writes only what the person reviewed. A changed book shows the new rows first. (`Sources/VeyrandiUI/Import/NativeBankImportSession.swift`)
+- Choosing, mapping and reviewing create nothing. Only the import button commits. (`Sources/VeyrandiPresentation/Import/NativeBankImportSession.swift`)
+- A map choice that changed during the check has its own evaluation. The person reviews the rows of that evaluation. (`Sources/VeyrandiPresentation/Import/NativeBankImportSession.swift`)
+- The commit writes only what the person reviewed. A changed book shows the new rows first. (`Sources/VeyrandiPresentation/Import/NativeBankImportSession.swift`)
 
 ## Checks
 

@@ -20,6 +20,8 @@ final class NativeSettingsDoorsTests: XCTestCase {
             openSettingsPage(page, in: app)
             XCTAssertTrue(
                 app.shellElement("shell.sheet.close").waitForExistence(timeout: shellTimeout), "\(page) has Close.")
+            XCTAssertEqual(
+                app.buttons.matching(identifier: "shell.sheet.close").count, 1, "\(page) has one Close.")
             returnToSettingsRoot(in: app)
         }
         closeShellSheet(in: app)

@@ -1,7 +1,8 @@
 # Application structure
 
-Status: target architecture. The product screens and state contracts below are
-planned. This document does not claim implemented or runtime-validated behavior.
+Status: accepted design. The five destinations and the entry flow are in the app.
+The [living specs](../development-workflow.md) own the exact built behavior, and the
+[backlog](../backlog.md) lists the open parts.
 
 The [design baseline](../../DESIGN.md) owns interaction and appearance. The
 [product brief](../product-brief.md), [feature registry](../features/README.md),
@@ -18,11 +19,10 @@ The `VeyrandiMac` scheme opens [VeyrandiMacApp.swift](../../Mac/VeyrandiMacApp.s
 on macOS 26 or later. Its SwiftUI `WindowGroup` shares the selected ledger across windows.
 Each [MacLedgerWindow](../../Mac/MacLedgerWindow.swift) owns its navigation, account selection,
 period, and entry form. The sidebar opens Overview, Transactions, Planning, Capital,
-Analytics, and Review. The Settings window uses the same book. Hiding the book or switching
-to another app covers every book window and hides its financial accessibility values.
-The cover at a change to another app is the current code, not the rule: the
-[decision of 2026-12-16](../design/spec/17-mac.md#settings) removes it, and the
-[backlog](../backlog.md) holds the work.
+Analytics, and Review. The Settings window uses the same book. Hide book, a screen lock,
+sleep, or 15 minutes of idle time covers every book window and hides its financial accessibility values.
+The book stays open when another app is active
+([decision of 2026-12-16](../design/spec/17-mac.md#settings)).
 
 [MacBookStore](../../Mac/MacBookStore.swift) opens the selected book in the Mac sandbox.
 Joining an iPhone book with its recovery kit keeps the original Mac book in the registry.

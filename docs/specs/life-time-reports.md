@@ -19,7 +19,7 @@ When the display unit is life time, the category report SHALL show the same cate
 #### Scenario: Category in the life-time unit
 
 - **WHEN** the display unit is life time, a category total for a month is 2,400, and the earning basis is 20 for each eligible hour
-- **THEN** the category shows 5 days of life
+- **THEN** the category shows 15 work days of life
 
 #### Scenario: Category across a pay change
 
@@ -39,7 +39,7 @@ When the default earning basis is available, the month review story SHALL have o
 #### Scenario: Month paragraph
 
 - **WHEN** the costs of the reviewed month are 4,800 and the earning basis is 20 for each eligible hour
-- **THEN** the paragraph states 10 days of life for that month and then asks whether the time was worth it
+- **THEN** the paragraph states 30 work days of life for that month and then asks whether the time was worth it
 
 #### Scenario: Hide the month review values
 

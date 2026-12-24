@@ -34,6 +34,8 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
         reach(app.staticTexts["No selected price"], in: app)
         XCTAssertTrue(app.staticTexts["No selected price"].exists)
+        assertValue("native.investment.currentValue", includes: "Unavailable", in: app)
+        XCTAssertFalse(app.shellElement("native.investment.total").exists, "A missing price gives no total.")
         let newPrice = app.buttons["native.investment.price.new"]
         reach(newPrice, in: app); newPrice.tap()
         app.shellElement("native.investment.price.currency").tap(); app.buttons["EUR"].firstMatch.tap()
@@ -42,6 +44,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); price.typeText("20")
         let originalDate = try await reviewAndSavePrice(in: app, expected: "€20.00")
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
+        assertValue("native.investment.total", includes: "+€50.00, +100%", in: app)
         try await assertInvestmentDetailContrast(in: app, marketValue: "€100.00")
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
@@ -57,6 +60,8 @@ final class NativeInvestmentTests: XCTestCase {
         selectAll.tap(); price.typeText("25")
         _ = try await reviewAndSavePrice(in: app, expected: "€25.00", originalDate: originalDate)
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
+        assertValue("native.investment.total", includes: "+€75.00, +150%", in: app)
+        assertValue("native.investment.paid", includes: "€50.00", in: app)
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         attach(app, named: "Investment owned value125 full cost100 quantity10 EN")
@@ -83,7 +88,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         let buy = app.buttons["native.investment.trade.buy"]
-        for _ in 0..<4 { guard !buy.exists || !buy.isHittable else { break }; app.swipeUp() }
+        lifeReveal(buy, in: app)
         XCTAssertTrue(buy.waitForExistence(timeout: shellTimeout))
         guard buy.exists else {
             let hierarchy = XCTAttachment(string: app.debugDescription)
@@ -112,6 +117,10 @@ final class NativeInvestmentTests: XCTestCase {
         await recordTrade(in: app, side: "sell", quantity: "3", gross: "45", fee: "1", afterCash: "€482.00")
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "€132.00", in: app)
+        assertValue("native.investment.realized", includes: "+€7.00", in: app)
+        assertValue("native.investment.gain", includes: "Unavailable", in: app)
+        assertValue("native.investment.fees", includes: "€1.50", in: app)
+        XCTAssertFalse(app.shellElement("native.investment.total").exists, "An unknown part gives no total.")
         attach(app, named: "Accepted local buy and sale quantity12 fullbasis132")
         app.terminate(); app.launchArguments = args; app.launch()
         let cash = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch

@@ -32,7 +32,7 @@
         var body: some View {
             NavigationStack {
                 Group { if saved { completion } else if let pending { review(pending) } else { editor } }
-                    .navigationTitle(Text.shell("Manual unit price")).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Manual unit price")
                     .toolbar {
                         if !saved {
                             ToolbarItem(placement: .cancellationAction) {
@@ -79,7 +79,7 @@
                         verbatim: hidden
                             ? Localizer(locale: locale)("Investment holding")
                             : input.source.asset.definition.name)
-                    Picker(selection: currency) {
+                    LumenPicker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.investment.price.currency")
                     } label: {
@@ -90,7 +90,7 @@
                         TextField(text: priceBinding) {
                             Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier(
+                        .fieldKeyboard(.decimalPad).focused($focused).accessibilityIdentifier(
                             "native.investment.price.amount"
                         )
                         .accessibilityLabel(Text.shell("Unit price"))

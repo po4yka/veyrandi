@@ -2,6 +2,9 @@
 paths:
   - Sources/VeyrandiUI/Motion
   - Sources/VeyrandiUI/DesignSystem/LumenHeroMotion.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenWait.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetPaceSection.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSurface.swift
   - Sources/VeyrandiUI/DesignSystem/LumenReserveMark.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift
@@ -20,6 +23,9 @@ paths:
   - Sources/VeyrandiUI/Shell/TransactionsPanesView.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
+  - Sources/VeyrandiUI/Destinations/NativeEmptyMonth.swift
+  - Sources/VeyrandiUI/Destinations/NativeMonthThreads.swift
+  - Sources/VeyrandiUI/Destinations/NativeFirstMarkMotion.swift
   - Sources/VeyrandiUI/Shaders
   - Sources/VeyrandiUI/DesignSystem/LumenEffects.metal
   - Sources/VeyrandiPresentation/Optics/LumenLight.metal
@@ -70,12 +76,31 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** compatible rows keep their identity while the new result loads and placeholders accept no actions
 - **AND** when only the book changed and the query is the same, the list, its summary and its day chart stay on the screen with no blank frame until the new result replaces them
 - **AND** a day filter keeps its old position and dated rows of the same revision until the filter and rows change together, with the summary masked and actions disabled while waiting
-- **AND** no message about an empty result appears until the current query returns
+- **AND** no message about an empty result appears until the current query returns, except the message of a month in which the book has no record
 - **AND** when the result arrives, rows from another query cannot reappear as the placeholders disappear
 - **AND** an automatic detail in the iPad pane hides its values and accepts no actions until its query matches the list
 - **AND** returning to the previous query restores the matching detail and an explicit record choice stays open
 - **AND** only the current result is available for export
 - **AND** a change to another book or to hidden amounts discards the previous layout
+
+#### Scenario: Save the first record of an empty month
+
+- **WHEN** Transactions is on the screen, a save by the person adds one new record on a day up to today to a month that had none, and the entry sheet closes
+- **THEN** the row of the record, the summary, the height of the day line row and its spoken value are final before the motion starts
+- **AND** the day line has the full width of the empty month, with the threads of the passed days at the new mark
+- **AND** the threads let go of the mark one time, from its day to the two ends of the line, and the line takes its full strength behind them
+- **AND** the line then draws back to its place in the row, and the date of the row shows in the free space
+- **AND** the motion has the long duration, or the Lumen duration for the first record of the book
+- **AND** the empty month and the new result replace each other in one update, with no fade between the two
+- **AND** an import, a sync, an undo, a first view or a change of the month shows the final state
+- **AND** a filter, another month or another tab stops the motion and shows the final state
+- **AND** with Reduce Motion, at an accessibility text size or in a compact height, the final state shows at once
+
+#### Scenario: Change between two months without records
+
+- **WHEN** the person changes from one month without records to another
+- **THEN** the threads move to the days of the new month in the fast duration, and a later change continues from the visible position
+- **AND** with Reduce Motion the threads of the old month fade to the threads of the new month in the reduced duration
 
 #### Scenario: Return from a record moved to Trash
 
@@ -109,6 +134,40 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** in each fan label the amount and percentage fit on the same line without truncation
 - **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
+
+### Requirement: Waits keep the layout
+
+Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../design/spec/13-state-and-recovery-design.md#waits) of the design, except the launch, the first load of the Overview, the app lock, and the Share extension. A wait SHALL show nothing before the 300 ms hold ends. A wait SHALL NOT add a row or a section for an action, and SHALL NOT replace content that is already on the screen with an indicator. VoiceOver SHALL read a state for each wait that is longer than the hold, except a local save, which keeps the fields of its form readable.
+
+#### Scenario: Calendar month changes
+
+- **WHEN** the person opens another month in the calendar
+- **THEN** the title, the mode control, the total, and the grid stay on the page until the new month is ready, and they change together
+- **AND** the old month accepts no action and VoiceOver does not read it
+- **AND** after the hold, placeholders replace the text of the old month
+
+#### Scenario: Budget period changes
+
+- **WHEN** the person selects another period of the cumulative spending chart
+- **THEN** the last chart stays in its frame and accepts no action until the new chart is ready
+
+#### Scenario: Planning form opens
+
+- **WHEN** the person opens a goal, budget, or cash budget form
+- **THEN** the form shows its fields at once
+- **AND** the fields accept no input while the draft is saved
+
+#### Scenario: Action runs in a button
+
+- **WHEN** an action of a settings, backup, sync, or AI service button takes longer than the hold
+- **THEN** the button shows a spinner in its reserved space and keeps its size
+- **AND** no other row of the page moves
+- **AND** with Reduce Motion the spinner is a static symbol
+
+#### Scenario: Restore preparation is canceled
+
+- **WHEN** the person cancels the preparation of a restore
+- **THEN** the page returns to its fields with no failure text and no accepted restore
 
 ### Requirement: Category branch to its page
 

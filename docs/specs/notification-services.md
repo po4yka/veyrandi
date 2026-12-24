@@ -158,12 +158,12 @@ Opening the local ledger and first-account setup SHALL NOT await OS notification
 
 ### Requirement: Notification loading is distinct from failed inspection
 
-Settings SHALL show a native localized progress state when its notification session has no status and no failure. It SHALL show accepted controls only after actual status arrives. Actual load failure or missing configuration SHALL retain the existing failure recovery. The change SHALL NOT modify authorization or scheduling commands.
+The Notifications page of Settings SHALL show the placeholder rows of a [wait](../design/spec/13-state-and-recovery-design.md#waits) when its notification session has no status and no failure. It SHALL show accepted controls only after actual status arrives. Actual load failure or missing configuration SHALL retain the existing failure recovery. The change SHALL NOT modify authorization or scheduling commands.
 
 #### Scenario: Initial Settings read is pending
 
 - **WHEN** Settings owns an initial notification read that has not completed
-- **THEN** its notification section shows progress with the localized Notifications label
+- **THEN** its notification section shows placeholder rows, and VoiceOver reads that they are in progress
 - **AND** it does not claim that loading failed or that permission or scheduling is ready
 
 #### Scenario: First Settings read fails and explicit Retry succeeds

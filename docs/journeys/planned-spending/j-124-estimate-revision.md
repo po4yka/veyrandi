@@ -1,7 +1,5 @@
 # J-124 — Revise an estimate and compare variants
 
-Status: Planned.
-
 ## Goal and linked features
 
 Revise an estimate and compare variants. Features: F-203, F-208, F-205.

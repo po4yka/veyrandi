@@ -1,6 +1,6 @@
 # F-021 — Shortcuts and system entry actions
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

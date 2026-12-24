@@ -32,7 +32,7 @@
                 }
                 .accessibilityIdentifier("native.longevity.reminder")
                 if let schedule = record.reminder {
-                    Picker(selection: weekday(schedule)) {
+                    LumenPicker(selection: weekday(schedule)) {
                         ForEach((0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }, id: \.self) { day in
                             Text(verbatim: calendar.standaloneWeekdaySymbols[day - 1]).tag(day)
                         }

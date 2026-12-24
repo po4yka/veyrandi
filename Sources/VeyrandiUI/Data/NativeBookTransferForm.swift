@@ -137,7 +137,7 @@
         {
             LabeledContent {
                 HStack(spacing: 8) {
-                    TextField(text: text) { Text(verbatim: "0") }
+                    TextField(text: text) { Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
                         .accessibilityLabel(Text.shell(label))
                     Text(verbatim: currency.code)
@@ -154,7 +154,7 @@
             _ title: LocalizedStringKey, selection: Binding<ScopedReference<AccountUnit>?>,
             choices: [Choice]
         ) -> some View {
-            Picker(selection: selection) {
+            LumenPicker(selection: selection) {
                 Text.shell("Select").tag(Optional<ScopedReference<AccountUnit>>.none)
                 ForEach(choices) { item in Text(verbatim: item.label).tag(Optional(item.id)) }
             } label: {

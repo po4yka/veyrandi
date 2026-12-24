@@ -1,6 +1,6 @@
 # F-041 — Investment trades and share holdings
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

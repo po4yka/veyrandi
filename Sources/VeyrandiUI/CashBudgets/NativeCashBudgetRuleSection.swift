@@ -13,7 +13,7 @@
 
         var body: some View {
             Section {
-                Picker(selection: $rule.kind) {
+                LumenPicker(selection: $rule.kind) {
                     Text.shell("By hand").tag(NativeCashBudgetRule.Kind.manual)
                     Text.shell("Fill up to the target").tag(NativeCashBudgetRule.Kind.refill)
                     Text.shell("Same amount each period").tag(NativeCashBudgetRule.Kind.fixed)
