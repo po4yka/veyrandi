@@ -219,7 +219,7 @@
                 return NativeBalanceHistoryText.caption(plot.history, showsTime: plot.showsTime, locale: locale)
             }
             let point = plot.points[spokenDay]
-            return NativeNetWorthHistoryText.date(point.day, locale: locale) + ", " + point.spoken
+            return [NativeNetWorthHistoryText.date(point.day, locale: locale), point.spoken].listed(in: locale)
         }
 
         private func step(_ way: AccessibilityAdjustmentDirection) {

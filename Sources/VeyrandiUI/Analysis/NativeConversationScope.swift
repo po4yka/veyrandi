@@ -186,6 +186,7 @@
     }
 
     struct NativeConversationRequestReview: View {
+        @Environment(\.locale) private var locale
         @Environment(\.nativeAISettingsSession) private var settings
         let prepared: NativeAnalysisPrepared
         let pricing: NativeAIPricing?
@@ -329,7 +330,7 @@
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title)
-                    Text(verbatim: names.joined(separator: ", "))
+                    Text(verbatim: names.listed(in: locale))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)

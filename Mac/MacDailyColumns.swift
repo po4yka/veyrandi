@@ -70,7 +70,7 @@ struct MacDailyColumns: View {
             HStack(spacing: 0) {
                 ForEach(points) { point in
                     let day = point.day.date
-                    Text(verbatim: day.day.formatted()).font(Font.allo(.footnote))
+                    Text(verbatim: day.day.formatted(.number.locale(locale))).font(Font.allo(.footnote))
                         .fixedSize().opacity(visible(day, count: points.count) ? 1 : 0)
                         .frame(width: 1).frame(maxWidth: .infinity)
                 }

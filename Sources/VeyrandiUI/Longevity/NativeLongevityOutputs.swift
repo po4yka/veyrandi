@@ -41,7 +41,7 @@
                     }
                     .accessibilityIdentifier("native.longevity.reminder.day")
                     DatePicker(selection: time(schedule), displayedComponents: .hourAndMinute) {
-                        Text.shell("Time")
+                        Text.shell("reminder.time")
                     }
                     .accessibilityIdentifier("native.longevity.reminder.time")
                     if notifications?.status?.authorization == .denied {

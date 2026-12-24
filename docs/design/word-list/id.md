@@ -45,7 +45,7 @@ This file is the one source of the Indonesian words for the money ideas of [the 
 | Deposit return | Pengembalian deposit |
 | Spending rules; Spending rule | Aturan pengeluaran |
 | Left | Sisa |
-| Over | Lebih |
+| Over (label); Over by (with an amount) | Lewat batas; Lewat |
 | Deficit | Defisit |
 | Set aside; Set aside (amount) | Sisihkan; Disisihkan |
 | Free up | Lepaskan |

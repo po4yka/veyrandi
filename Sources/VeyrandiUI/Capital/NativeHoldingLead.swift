@@ -110,7 +110,7 @@
             [
                 text("Total gain or loss"), NativeHoldingText.spoken(current?.total, signed: true, locale: locale),
                 current?.percent.map { NativeHoldingText.percent($0.value, locale: locale) },
-            ].compactMap(\.self).joined(separator: ", ")
+            ].compactMap(\.self).listed(in: locale)
         }
     }
 

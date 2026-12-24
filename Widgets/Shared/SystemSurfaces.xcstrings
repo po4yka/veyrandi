@@ -26,7 +26,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ d lab."
+            "value" : "%@ d. lab."
           }
         },
         "fr" : {
@@ -68,7 +68,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wd"
+            "value" : "%@ werkd."
           }
         },
         "pl" : {
@@ -92,7 +92,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ วันงาน"
+            "value" : "%@ วันทำงาน"
           }
         },
         "tr" : {
@@ -122,7 +122,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 工作日"
+            "value" : "%@ 個工作日"
           }
         }
       }
@@ -850,13 +850,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalan: %@"
+            "value" : "Kalan %@"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишок %@"
+            "value" : "Залишилося %@"
           }
         },
         "vi" : {
@@ -1084,7 +1084,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ de %2$@ planejado"
+            "value" : "%1$@ de %2$@ planejados"
           }
         },
         "ru" : {
@@ -1174,7 +1174,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "lebih %1$@ · %2$@"
+            "value" : "lewat %1$@ · %2$@"
           }
         },
         "it" : {
@@ -1570,7 +1570,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이번 달 %@, 금액 숨김"
+            "value" : "이번 달 %@, 금액 가려짐"
           }
         },
         "nl" : {
@@ -1798,7 +1798,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · प्लान किया"
+            "value" : "%@ · तय"
           }
         },
         "id" : {
@@ -1840,7 +1840,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · no plano"
+            "value" : "%@ · planejado"
           }
         },
         "ru" : {
@@ -1924,7 +1924,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · नवीनीकरण"
+            "value" : "%@ · रिन्यूअल"
           }
         },
         "id" : {
@@ -1984,7 +1984,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · yenileme"
+            "value" : "%@ · yenilenecek"
           }
         },
         "uk" : {
@@ -2704,7 +2704,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, %3$@ 남음, 금액 숨김"
+            "value" : "%1$@, %2$@, %3$@ 남음, 금액 가려짐"
           }
         },
         "nl" : {
@@ -2830,7 +2830,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, 금액 숨김"
+            "value" : "%1$@, %2$@, 금액 가려짐"
           }
         },
         "nl" : {
@@ -3436,7 +3436,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: अगले 14 दिनों में %3$@ प्लान किया"
+            "value" : "%1$@, %2$@: अगले 14 दिनों में %3$@ तय"
           }
         },
         "id" : {
@@ -3562,7 +3562,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %4$@ तक %3$@ प्लान किया, %5$@"
+            "value" : "%1$@, %2$@: %4$@ तक %3$@ तय, %5$@"
           }
         },
         "id" : {
@@ -3964,7 +3964,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@, 금액 숨김"
+            "value" : "%1$@, %2$@: %3$@, 금액 가려짐"
           }
         },
         "nl" : {
@@ -4324,7 +4324,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: lebih %3$@ di %4$@, sisa %5$@"
+            "value" : "%1$@, %2$@: lewat %3$@ di %4$@, sisa %5$@"
           }
         },
         "it" : {
@@ -4450,7 +4450,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebih"
+            "value" : "Lewat batas"
           }
         },
         "it" : {
@@ -4720,7 +4720,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, 금액 숨김"
+            "value" : "%@, 금액 가려짐"
           }
         },
         "nl" : {
@@ -5206,7 +5206,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, lebih %2$@ di %3$@, sisa %4$@"
+            "value" : "%1$@, lewat %2$@ di %3$@, sisa %4$@"
           }
         },
         "it" : {
@@ -6469,7 +6469,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld หมวดหมู่"
+                  "value" : "%lld หมวด"
                 }
               }
             }
@@ -7123,13 +7123,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Tag übrig"
+                  "value" : "Noch %lld Tag"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Tage übrig"
+                  "value" : "Noch %lld Tage"
                 }
               }
             }
@@ -7807,7 +7807,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld ngày nữa bắt đầu"
+                  "value" : "Còn %lld ngày nữa bắt đầu"
                 }
               }
             }
@@ -7981,7 +7981,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld amplop lebih"
+                  "value" : "%lld amplop lewat batas"
                 }
               }
             }
@@ -10483,13 +10483,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "इस हफ़्ते %lld प्लान किया भुगतान"
+                  "value" : "इस हफ़्ते %lld तय भुगतान"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "इस हफ़्ते %lld प्लान किए भुगतान"
+                  "value" : "इस हफ़्ते %lld तय भुगतान"
                 }
               }
             }
@@ -11617,7 +11617,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld个订阅"
+                  "value" : "%lld项订阅"
                 }
               }
             }
@@ -12064,7 +12064,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi voce"
+            "value" : "Aggiungi movimento"
           }
         },
         "ja" : {
@@ -12148,7 +12148,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متقدم على الوتيرة المنتظمة بمقدار %@"
+            "value" : "أعلى من الوتيرة المنتظمة بمقدار %@"
           }
         },
         "de" : {
@@ -12262,7 +12262,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比平均步調多 %@"
+            "value" : "比均勻步調多 %@"
           }
         }
       }
@@ -12274,13 +12274,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متقدم على الوتيرة"
+            "value" : "أعلى من الوتيرة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über Tempo"
+            "value" : "Über dem Tempo"
           }
         },
         "en" : {
@@ -12298,7 +12298,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En avance sur le rythme"
+            "value" : "Au-dessus du rythme"
           }
         },
         "hi" : {
@@ -12328,13 +12328,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "속도 초과"
+            "value" : "지출이 빠름"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor op tempo"
+            "value" : "Boven tempo"
           }
         },
         "pl" : {
@@ -12388,7 +12388,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "超出步調"
+            "value" : "花得比步調快"
           }
         }
       }
@@ -12400,13 +12400,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متقدم على الوتيرة بمقدار %@"
+            "value" : "أعلى من الوتيرة بمقدار %@"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ über Tempo"
+            "value" : "%@ über dem Tempo"
           }
         },
         "en" : {
@@ -12424,7 +12424,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En avance sur le rythme de %@"
+            "value" : "Au-dessus du rythme de %@"
           }
         },
         "hi" : {
@@ -12460,7 +12460,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ voor op tempo"
+            "value" : "%@ boven tempo"
           }
         },
         "pl" : {
@@ -12514,7 +12514,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "超出步調 %@"
+            "value" : "比步調多花 %@"
           }
         }
       }
@@ -12580,7 +12580,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액 숨김"
+            "value" : "금액 가려짐"
           }
         },
         "nl" : {
@@ -13192,7 +13192,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hari %lld"
+            "value" : "Hari ke-%lld"
           }
         },
         "it" : {
@@ -13714,7 +13714,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예상"
+            "value" : "추정치"
           }
         },
         "nl" : {
@@ -14392,13 +14392,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giới hạn"
+            "value" : "Hạn mức"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "限额"
+            "value" : "上限"
           }
         },
         "zh-Hant" : {
@@ -14920,7 +14920,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأيام 14 القادمة"
+            "value" : "الأيام الـ 14 القادمة"
           }
         },
         "de" : {
@@ -15016,7 +15016,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Наступні 14 днів"
+            "value" : "Найближчі 14 днів"
           }
         },
         "vi" : {
@@ -15160,7 +15160,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一步：%@"
+            "value" : "下次：%@"
           }
         }
       }
@@ -15820,13 +15820,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aún sin registros"
+            "value" : "Aún no hay registros"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune opération pour l’instant"
+            "value" : "Aucune opération pour le moment"
           }
         },
         "hi" : {
@@ -15874,7 +15874,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda sem lançamentos"
+            "value" : "Ainda não há lançamentos"
           }
         },
         "ru" : {
@@ -15898,7 +15898,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Записів поки немає"
+            "value" : "Записів ще немає"
           }
         },
         "vi" : {
@@ -16264,7 +16264,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ใช้ไม่ได้"
+            "value" : "ไม่พร้อมใช้งาน"
           }
         },
         "tr" : {
@@ -17068,7 +17068,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sonstige"
+            "value" : "Sonstiges"
           }
         },
         "en" : {
@@ -17146,7 +17146,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อื่นๆ"
+            "value" : "อื่น ๆ"
           }
         },
         "tr" : {
@@ -17224,7 +17224,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebih %@"
+            "value" : "Lewat %@"
           }
         },
         "it" : {
@@ -17356,19 +17356,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@ rimanenti in %3$@, %4$@ ancora"
+            "value" : "%1$@, %2$@ rimanenti in %3$@, %4$@ alla fine del periodo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、%@で残り%@、期間終了まで%@"
+            "value" : "%1$@、%3$@の残り%2$@、期間終了まで%4$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %3$@ 남은 금액 %2$@, %4$@ 남음"
+            "value" : "%1$@, %3$@ 남은 금액 %2$@, 기간 종료까지 %4$@"
           }
         },
         "nl" : {
@@ -17422,7 +17422,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%3$@剩余%2$@，还有%4$@"
+            "value" : "%1$@，%3$@剩余%2$@，距周期结束还有%4$@"
           }
         },
         "zh-Hant" : {
@@ -17746,7 +17746,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앞으로 14일의 예정 납부예요."
+            "value" : "앞으로 14일의 예정 결제예요."
           }
         },
         "nl" : {
@@ -17848,7 +17848,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ तक प्लान किया"
+            "value" : "%@ तक तय"
           }
         },
         "id" : {
@@ -18112,7 +18112,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo mese i rimborsi per %1$@ hanno superato le spese di %2$@"
+            "value" : "Questo mese i rimborsi per %1$@ hanno superato di %2$@ le spese"
           }
         },
         "ja" : {
@@ -18142,7 +18142,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os reembolsos superaram os gastos em %1$@ neste mês em %2$@"
+            "value" : "Neste mês, os reembolsos em %1$@ superaram em %2$@ os gastos"
           }
         },
         "ru" : {
@@ -18172,7 +18172,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoàn tiền vượt chi tiêu cho %1$@ tháng này %2$@"
+            "value" : "Tháng này, tiền hoàn cho %1$@ lớn hơn chi tiêu: chênh %2$@"
           }
         },
         "zh-Hans" : {
@@ -18238,7 +18238,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo mese i rimborsi per %1$@ hanno superato le spese di %2$@."
+            "value" : "Questo mese i rimborsi per %1$@ hanno superato di %2$@ le spese."
           }
         },
         "ja" : {
@@ -18262,7 +18262,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym miesiącu zwroty w kategorii %1$@ przekroczyły wydatki o %2$@."
+            "value" : "W tym miesiącu zwroty w kategorii „%1$@” przekroczyły wydatki o %2$@."
           }
         },
         "pt-BR" : {
@@ -18298,7 +18298,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tháng này, tiền hoàn trong %1$@ nhiều hơn chi tiêu %2$@."
+            "value" : "Tháng này, tiền hoàn lớn hơn chi tiêu trong %1$@: chênh %2$@."
           }
         },
         "zh-Hans" : {
@@ -18364,7 +18364,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo mese i rimborsi hanno superato le spese di %@"
+            "value" : "Questo mese i rimborsi hanno superato di %@ le spese"
           }
         },
         "ja" : {
@@ -18424,7 +18424,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoàn tiền vượt chi tiêu tháng này %@"
+            "value" : "Tháng này, tiền hoàn lớn hơn chi tiêu: chênh %@"
           }
         },
         "zh-Hans" : {
@@ -18490,7 +18490,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo mese i rimborsi hanno superato le spese di %@."
+            "value" : "Questo mese i rimborsi hanno superato di %@ le spese."
           }
         },
         "ja" : {
@@ -18550,7 +18550,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoàn tiền vượt chi tiêu tháng này %@."
+            "value" : "Tháng này, tiền hoàn lớn hơn chi tiêu: chênh %@."
           }
         },
         "zh-Hans" : {
@@ -18616,19 +18616,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %3$@ rimanenti in %4$@, %5$@ ancora"
+            "value" : "%1$@, %2$@: %3$@ rimanenti in %4$@, %5$@ alla fine del periodo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@、%@：%@で残り%@、期間終了まで%@"
+            "value" : "%1$@、%2$@：%4$@の残り%3$@、期間終了まで%5$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@: %4$@ 남은 금액 %3$@, %5$@ 남음"
+            "value" : "%1$@, %2$@: %4$@ 남은 금액 %3$@, 기간 종료까지 %5$@"
           }
         },
         "nl" : {
@@ -18682,7 +18682,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@，%2$@：%4$@剩余%3$@，还有%5$@"
+            "value" : "%1$@，%2$@：%4$@剩余%3$@，距周期结束还有%5$@"
           }
         },
         "zh-Hant" : {
@@ -18994,7 +18994,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speso del pianificato"
+            "value" : "Speso sul previsto"
           }
         },
         "ja" : {
@@ -20044,7 +20044,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ที่กำลังจะถึง"
+            "value" : "ที่กำลังจะมาถึง"
           }
         },
         "tr" : {
@@ -20613,7 +20613,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci"
+            "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci"
           }
         },
         "hi" : {
@@ -20739,7 +20739,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+            "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci."
           }
         },
         "hi" : {
@@ -20781,7 +20781,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym miesiącu w kategorii %2$@ wydano %1$@."
+            "value" : "W tym miesiącu w kategorii „%2$@” wydano %1$@."
           }
         },
         "pt-BR" : {
@@ -21117,7 +21117,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n’avez rien dépensé en %@ ce mois-ci"
+            "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci"
           }
         },
         "hi" : {
@@ -21243,7 +21243,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
+            "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci."
           }
         },
         "hi" : {
@@ -21285,7 +21285,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W tym miesiącu brak wydatków w kategorii %@."
+            "value" : "W tym miesiącu w kategorii „%@” nie ma wydatków."
           }
         },
         "pt-BR" : {
@@ -21471,7 +21471,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متقدم على الوتيرة المنتظمة بمقدار %@"
+            "value" : "أعلى من الوتيرة المنتظمة بمقدار %@"
           }
         },
         "de" : {
@@ -21531,7 +21531,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ voor op gelijkmatig tempo"
+            "value" : "%@ boven gelijkmatig tempo"
           }
         },
         "pl" : {
@@ -21585,7 +21585,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "比平均步調多 %@"
+            "value" : "比均勻步調多 %@"
           }
         }
       }
@@ -21651,7 +21651,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액 숨김"
+            "value" : "금액 가려짐"
           }
         },
         "nl" : {
@@ -22587,7 +22587,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "trừ %@"
+            "value" : "âm %@"
           }
         },
         "zh-Hans" : {
@@ -22821,7 +22821,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มี"
+            "value" : "ไม่พร้อมใช้งาน"
           }
         },
         "tr" : {
@@ -22935,7 +22935,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "de %@ planejado"
+            "value" : "de %@ planejados"
           }
         },
         "ru" : {
@@ -23091,7 +23091,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "cộng %@"
+            "value" : "dương %@"
           }
         },
         "zh-Hans" : {
@@ -23103,7 +23103,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加 %@"
+            "value" : "正 %@"
           }
         }
       }
@@ -23484,13 +23484,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "दर्ज खर्च का साप्ताहिक कुल, %lld हफ़्ते में आय"
+                  "value" : "रिकॉर्ड किए गए खर्च के साप्ताहिक कुल, %lld हफ़्ते में आय"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "दर्ज खर्च का साप्ताहिक कुल, %lld हफ़्तों में आय"
+                  "value" : "रिकॉर्ड किए गए खर्च के साप्ताहिक कुल, %lld हफ़्तों में आय"
                 }
               }
             }
@@ -23805,7 +23805,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %3$@에 %4$@에서 %2$@ 납부 예정"
+            "value" : "%1$@: %3$@에 %4$@에서 %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -23853,13 +23853,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ của %2$@ đến hạn ngày %3$@ từ %4$@."
+            "value" : "%1$@, số tiền %2$@, đến hạn ngày %3$@, trả từ %4$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@（共%2$@）应于%3$@从%4$@支付。"
+            "value" : "%1$@的%2$@应于%3$@从%4$@支付。"
           }
         },
         "zh-Hant" : {
@@ -23931,7 +23931,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %3$@에 %2$@ 납부 예정"
+            "value" : "%1$@: %3$@에 %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -24057,7 +24057,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@에 %3$@에서 납부 예정"
+            "value" : "%1$@: %2$@에 %3$@에서 결제 예정"
           }
         },
         "nl" : {
@@ -24105,7 +24105,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ đến hạn ngày %2$@ từ %3$@."
+            "value" : "%1$@ đến hạn ngày %2$@, trả từ %3$@."
           }
         },
         "zh-Hans" : {
@@ -24183,7 +24183,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ 납부 예정"
+            "value" : "%1$@: %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -24309,7 +24309,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앞으로 14일 동안 ‘%@’ 이름의 납부 예정은 없어요."
+            "value" : "앞으로 14일 동안 ‘%@’ 이름의 결제 예정은 없어요."
           }
         },
         "nl" : {
@@ -24321,7 +24321,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W ciągu następnych 14 dni nie ma płatności „%@”."
+            "value" : "W ciągu najbliższych 14 dni nie ma płatności „%@”."
           }
         },
         "pt-BR" : {
@@ -24435,7 +24435,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ 납부 예정"
+            "value" : "%1$@: %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -24561,7 +24561,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %3$@ 납부 예정, %2$@"
+            "value" : "%1$@: %3$@ 결제 예정, %2$@"
           }
         },
         "nl" : {
@@ -24609,13 +24609,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ của %2$@ đến hạn ngày %3$@"
+            "value" : "%1$@, số tiền %2$@, đến hạn ngày %3$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@（共%2$@）应于%3$@支付"
+            "value" : "%1$@的%2$@应于%3$@支付"
           }
         },
         "zh-Hant" : {
@@ -24723,7 +24723,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ömür süresi"
+            "value" : "Yaşam süresi"
           }
         },
         "uk" : {
@@ -24813,7 +24813,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일수와 이번 달 근로 시간이에요."
+            "value" : "일수와 이번 달 근무 시간이에요."
           }
         },
         "nl" : {
@@ -24969,7 +24969,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ≈%@"
+            "value" : "เหลืออีกประมาณ %@ วัน"
           }
         },
         "tr" : {
@@ -25473,7 +25473,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ"
+            "value" : "วันคงเหลือ"
           }
         },
         "tr" : {
@@ -25791,7 +25791,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez dans Veyrandi"
+            "value" : "À activer dans Veyrandi"
           }
         },
         "hi" : {
@@ -26043,7 +26043,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activez dans Veyrandi : Faits personnels, Estimation du temps de vie."
+            "value" : "À activer dans Veyrandi : Faits personnels, Estimation du temps de vie."
           }
         },
         "hi" : {
@@ -26067,7 +26067,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandiでオンにしてください：「個人情報」の「人生の時間の推計」。"
+            "value" : "Veyrandiでオンにしてください：「個人の情報」の「人生の時間の推計」。"
           }
         },
         "ko" : {
@@ -26109,7 +26109,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi’de açın: Kişisel bilgiler, Ömür süresi tahmini."
+            "value" : "Veyrandi’de açın: Kişisel bilgiler, Yaşam süresi tahmini."
           }
         },
         "uk" : {
@@ -26607,7 +26607,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ประมาณ %@"
+            "value" : "เหลืออีกประมาณ %@ วัน"
           }
         },
         "tr" : {

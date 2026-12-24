@@ -3,6 +3,7 @@
 
     struct SheetScaffold<Content: View>: View {
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.layoutDirection) private var layoutDirection
         private let content: Content
 
         init(@ViewBuilder content: () -> Content) {
@@ -15,6 +16,7 @@
                     .toolbarTitleDisplayMode(.inline)
                     .settingsSheetClose()
             }
+            .id(layoutDirection)
             .environment(\.settingsSheetDismiss, dismiss)
         }
     }
