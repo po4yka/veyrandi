@@ -69,6 +69,7 @@ class WriteAndCheckTests(unittest.TestCase):
         wanted += ['OverviewCategory' + role.title() + '.colorset' for role in tokens()['categories']]
         wanted += ['Overview' + role + '.colorset' for role in ('Positive', 'Negative', 'Warning', 'OnIdentity')]
         wanted += ['Lumen' + role[0].upper() + role[1:] + '.colorset' for role in tokens()['lumen']]
+        wanted += ['Scene' + role.title() + '.colorset' for role in tokens()['scene']]
         wanted += ['LumenVeil.colorset']
         self.assertEqual(names, sorted(["AccentOther.colorset", *wanted]),
                          "every palette keeps tint/ink; canonical secondary exists; stale tints are removed; unrelated assets stay")
@@ -193,6 +194,10 @@ class GateTests(unittest.TestCase):
     def test_secondary_text_below_floor_on_a_fill(self):
         def mutate(d): d["system"]["label2Alpha"]["light"] = 0.70
         self.assert_fails(mutate, "--label2", "[light]")
+
+    def test_scene_color_near_a_status_color(self):
+        def mutate(d): d["scene"]["leaf"]["light"] = "#257856"
+        self.assert_fails(mutate, "scene leaf [light]", "--pos")
 
     def test_graphic_below_floor(self):
         def mutate(d): d["palettes"]["slate"]["neutral"]["light"] = "#B0B0B0"

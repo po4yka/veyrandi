@@ -34,14 +34,19 @@ extension NativeCaptureParser {
             day(parts[1], parts[2], parts[3])
         }
         addArabicDates(add)
+        addHebrewDates(add)
         addEastAsianDates(add, reading: reading)
+        addSwedishDates(add, reading: reading)
         addPolishDates(add)
+        addFinnishDates(add, reading: reading)
+        addDanishDates(add, reading: reading)
         addVietnameseDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
         addDashedDates(add, reading: reading)
         addThaiDates(add)
         addHindiDates(add, text: text)
+        addNorwegianDates(add, reading: reading)
         addRelativeDays(add, reading: reading)
         let reference = FinancialDate(checkedYear: 2000, month: 12, day: 31)
         return result.filter { candidate in reference.map { candidate.resolve($0) != nil } ?? true }
@@ -197,7 +202,9 @@ extension NativeCaptureParser {
             add(words) { _, today in shifted(today, days: days) }
         }
     }
+}
 
+extension NativeCaptureParser {
     static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
@@ -213,9 +220,7 @@ extension NativeCaptureParser {
         else { return nil }
         return FinancialDate(checkedYear: NativeThaiText.commonEra(year), month: month, day: day)
     }
-}
 
-extension NativeCaptureParser {
     private static let monthNames: [[String]] = [
         [
             "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
@@ -265,7 +270,7 @@ extension NativeCaptureParser {
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if ["jän", "jänner", "mrz", "mrt"].contains(lowered) { return lowered.hasPrefix("m") ? 3 : 1 }
         if ["agt", "ags"].contains(lowered) { return 8 }
-        for names in monthNames + ukrainianMonthNames {
+        for names in monthNames + ukrainianMonthNames + [danishMonthNames] {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
         let folded = lowered.folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))
