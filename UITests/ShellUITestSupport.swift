@@ -483,7 +483,10 @@ extension XCTestCase {
     }
 
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        _ = pollUntil { app.shellRootControl(root).exists }
+        _ = pollUntil {
+            let tab = app.shellRootControl(root)
+            return tab.exists && (!app.tabBars.firstMatch.exists || !tab.frame.isEmpty)
+        }
         return app.shellRootControl(root)
     }
 
