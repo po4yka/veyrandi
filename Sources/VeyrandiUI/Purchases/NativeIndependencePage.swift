@@ -17,6 +17,7 @@
         @State private var cost = ""
         @State private var yearly = false
         @State private var saveFailed = false
+        @State private var fitsPlot = true
         @FocusState private var focus: String?
 
         private var stored: NativeIndependenceInputs? { session.book.settings.independence }
@@ -61,7 +62,7 @@
                 form.independencePage()
                     .lumenRevealsFocus(focus)
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        if pinned { lead.padding(.vertical, 8).background(Lumen.page, ignoresSafeAreaEdges: .top) }
+                        if pinned { pinnedLead }
                     }
                     .safeAreaBar(edge: .bottom) {
                         VStack(spacing: 0) {
@@ -79,7 +80,27 @@
                         }
                         .animation(Motion.fade, value: savable)
                     }
+                    .onGeometryChange(for: Bool.self) {
+                        $0.size.height >= 420
+                    } action: {
+                        fitsPlot = $0
+                    }
             }
+        }
+
+        private var pinnedLead: some View {
+            lead.padding(.vertical, 8)
+                .background {
+                    Lumen.page.ignoresSafeArea(edges: .top)
+                        .overlay(alignment: .bottom) {
+                            Lumen.page.frame(height: 12)
+                                .mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }
+                                .offset(y: 12)
+                                .allowsHitTesting(false)
+                        }
+                        .id(fitsPlot)
+                }
+                .animation(nil, value: fitsPlot)
         }
 
         private var saveAction: some View {
@@ -170,7 +191,8 @@
                             return yearly ? .yearly(amount) : .once(amount)
                         } : nil),
                 delay: available ? money.flatMap { inputs?.delay(of: $0, yearly: yearly) } : nil,
-                missing: fields.wrappedValue.missing(currency: currency, locale: locale), currency: currency)
+                missing: fields.wrappedValue.missing(currency: currency, locale: locale), currency: currency,
+                drawsPlot: fitsPlot || !pinned)
         }
 
         @ViewBuilder private var amountsFooter: some View {

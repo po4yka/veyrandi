@@ -9,7 +9,6 @@
         let bounds: ClosedRange<FinancialDate>
         let today: FinancialDate
         let selected: NativeStoryMonth
-        var inset: CGFloat = 16
         let select: (NativeStoryMonth) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -70,7 +69,7 @@
                 select: { select(months[$0]) },
                 label: Text.shell("Month"),
                 value: title(selected),
-                subtitle: title(selected), inset: inset,
+                subtitle: title(selected),
                 choices: {
                     let current = NativeStoryMonth(containing: today)
                     Button {

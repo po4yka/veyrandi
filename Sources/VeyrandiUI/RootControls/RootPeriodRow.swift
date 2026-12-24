@@ -18,10 +18,10 @@
         let label: Text
         let value: String
         let subtitle: String
-        var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeRootPeriodInset) private var inset
         @State private var position = ScrollPosition(idType: Int.self)
         @State private var adjusted: Int?
         @AccessibilityFocusState private var selectedFocused: Bool
