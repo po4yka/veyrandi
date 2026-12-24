@@ -101,7 +101,7 @@ This is the one source of the money words of the Polish interface. The ideas are
 | Tag | Tag (plural: Tagi) |
 | Trip | Podróż |
 | Sync | Synchronizacja; Synchronizuj |
-| Charge (of a subscription) | Opłata; Pobranie |
+| Charge (of a subscription) | Opłata |
 | Trade (buy or sell) | Operacja; Zapisz operację, Stornuj operację |
 | Reverse (a record) / Undo / Revoke | Stornuj / Cofnij / Unieważnij |
 | Review (periodic) | Podsumowanie |

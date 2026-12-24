@@ -48,8 +48,7 @@ extension NativeBackupTests {
         let openReady = await waitForNativeAction(open, in: app)
         XCTAssertTrue(openReady); guard openReady else { return }; open.tap()
         let avatar = app.buttons["shell.toolbar.avatar"]
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(avatar.label.contains(secondName), "The restored space must be open: \(avatar.label)")
+        assertOpenSpace(secondName, in: app)
 
         for (target, expectsSecond) in [("Personal", false), (secondName, true)] {
             avatar.tap()
@@ -65,24 +64,13 @@ extension NativeBackupTests {
         }
 
         app.open(try SurfaceLink.url("accounts", space: identity))
-        let space = app.buttons["shell.toolbar.avatar"]
-        let accounts = app.shellElement("native.accounts")
-        let shown = accounts.waitForExistence(timeout: shellTimeout)
-        if shown {
-            XCTAssertTrue(space.waitForNonExistence(timeout: shellTimeout), "A pushed page must have no avatar.")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
-        let named = space.waitForExistence(timeout: shellTimeout)
+        assertOpenSpace("Space: Personal", in: app)
+        let selected = shellTabButton(.capital, in: app).wait(for: \.isSelected, toEqual: true, timeout: shellTimeout)
         let screen = XCTAttachment(screenshot: app.screenshot())
         screen.name = "App after a link to the first space"
         screen.lifetime = .keepAlways
         add(screen)
-        XCTAssertTrue(named, "The avatar must name its space.")
-        if named {
-            XCTAssertFalse(space.label.contains(secondName), "The link must open the first space: \(space.label)")
-        }
-        XCTAssertTrue(shown, "The link must open Accounts in the first space.")
-        XCTAssertTrue(shellTabButton(.capital, in: app).isSelected, "Accounts must open on Capital.")
+        XCTAssertTrue(selected, "Accounts must open on Capital.")
     }
 }
 

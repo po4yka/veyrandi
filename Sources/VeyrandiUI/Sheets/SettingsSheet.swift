@@ -30,7 +30,7 @@
                 Section { SettingsRow(.delete) { NativeDataDeletionLink() }.foregroundStyle(Lumen.overspend) }
             }
             .accessibilityIdentifier("native.settings.form")
-            .navigationTitle(Text.shell("Settings"))
+            .lumenSheetTitle("Settings")
             .task {
                 await backup?.load()
                 await assistant?.load()
