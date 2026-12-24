@@ -73,17 +73,14 @@ final class NativeSettingsGapsTests: XCTestCase {
         let explanation = app.staticTexts["A new space starts empty. Your other spaces stay as they are."]
         let hint = app.staticTexts["Enter a name."]
         let save = app.buttons["native.space.save"]
-        XCTAssertTrue(explanation.exists)
-        assertApart([name, explanation, hint, save])
         captureCore(app, "New space sheet AX5")
-        showCoreControl(save, in: app, completeFrame: true)
-        XCTAssertTrue(hint.exists)
-        assertApart([name, explanation, hint, save])
-        captureCore(app, "New space sheet AX5 at its action")
-        showCoreControl(name, in: app, searchUpward: true)
+        assertApart([save, name, hint, explanation])
+        XCTAssertFalse(save.isEnabled, "An empty name cannot create a space.")
         name.typeText("Synthetic home")
-        showCoreControl(save, in: app, completeFrame: true)
-        XCTAssertFalse(hint.exists)
+        XCTAssertTrue(hint.waitForNonExistence(timeout: shellTimeout))
+        captureCore(app, "New space sheet AX5 with a name")
+        assertApart([save, name, explanation])
+        XCTAssertTrue(app.keyboards.firstMatch.exists && save.isHittable, "Create stays above the keyboard.")
         save.tap()
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
     }
@@ -127,7 +124,8 @@ final class NativeSettingsGapsTests: XCTestCase {
     }
 
     private func assertApart(_ elements: [XCUIElement]) {
-        let shown = elements.filter(\.exists).map { (label: $0.label, frame: $0.frame) }
+        for element in elements { XCTAssertTrue(element.exists, "\(element) is not in the accessibility tree.") }
+        let shown = elements.map { (label: $0.label, frame: $0.frame) }
         for (upper, lower) in zip(shown, shown.dropFirst()) {
             XCTAssertLessThanOrEqual(
                 upper.frame.maxY, lower.frame.minY + 0.5, "\(lower.label) covers \(upper.label).")

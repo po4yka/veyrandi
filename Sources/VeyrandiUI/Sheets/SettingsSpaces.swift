@@ -211,7 +211,7 @@
         private var title: String.LocalizationValue {
             if case .create = kind { "New space" } else { "Rename space" }
         }
-        private var action: String.LocalizationValue {
+        private var action: LocalizedStringKey {
             if case .create = kind { "Create" } else { "Rename" }
         }
         private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
@@ -220,8 +220,8 @@
             NavigationStack {
                 LumenForm {
                     nameSection
-                    if !pinned { save.listRowInsets(.init()).lumenOpenRows() }
                 }
+                .scrollEdgeEffectStyle(pinned ? .automatic : .hard, for: .top)
                 .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -231,9 +231,18 @@
                             Text.shell("Cancel")
                         }
                     }
+                    if !pinned {
+                        ToolbarItem(placement: .confirmationAction) { save }
+                    }
                 }
                 .safeAreaBar(edge: .bottom) {
-                    if pinned { save.padding() }
+                    if pinned {
+                        VStack(spacing: 8) {
+                            hint
+                            save.buttonStyle(.borderedProminent).controlSize(.large)
+                        }
+                        .padding()
+                    }
                 }
             }
             .onAppear {
@@ -242,21 +251,20 @@
             }
         }
 
-        private var save: some View {
-            VStack(spacing: 8) {
-                if trimmed.isEmpty {
-                    Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .multilineTextAlignment(.center)
-                }
-                Button {
-                    Task { await submit() }
-                } label: {
-                    LumenWords(action).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-                .disabled(trimmed.isEmpty || session.isBusy)
-                .accessibilityIdentifier("native.space.save")
+        @ViewBuilder private var hint: some View {
+            if trimmed.isEmpty {
+                Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
+        }
+
+        private var save: some View {
+            Button {
+                Task { await submit() }
+            } label: {
+                Text.shell(action).frame(maxWidth: pinned ? .infinity : nil)
+            }
+            .disabled(trimmed.isEmpty || session.isBusy)
+            .accessibilityIdentifier("native.space.save")
         }
 
         @ViewBuilder private var nameSection: some View {
@@ -266,11 +274,14 @@
                     .submitLabel(.done)
                     .accessibilityIdentifier("native.space.name")
             } footer: {
-                if session.failed && submitted {
-                    Text.shell("The space was not saved. Your entry is kept.")
-                        .accessibilityIdentifier("native.space.failed")
-                } else if case .create = kind {
-                    Text.shell("A new space starts empty. Your other spaces stay as they are.")
+                VStack(alignment: .leading, spacing: 4) {
+                    if !pinned { hint }
+                    if session.failed && submitted {
+                        Text.shell("The space was not saved. Your entry is kept.")
+                            .accessibilityIdentifier("native.space.failed")
+                    } else if case .create = kind {
+                        Text.shell("A new space starts empty. Your other spaces stay as they are.")
+                    }
                 }
             }
         }
