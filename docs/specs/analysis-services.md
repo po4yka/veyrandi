@@ -200,13 +200,16 @@ domains.
 
 The page SHALL show the data scope that the next question reads: its period and
 accounts, editable before Send. Send on the device route SHALL be the affirmative
-action, because no data leaves the device. A cloud route SHALL open the review of
-the exact payload first, and only Send in that review SHALL dispatch. A scope,
-route or model-language change SHALL invalidate an old review. Text that is typed
-but not sent SHALL NOT start a request.
+action, because no data leaves the device. While the switch "Review the data to
+send" is on, a cloud route SHALL open the review of the exact payload before each
+request. While it is off, a cloud route SHALL open that review when no approval in
+memory covers the request. An approval SHALL cover only the same model, key, space,
+accounts, period, currency, data domains, language and price date. When the review
+opens, only Send in it SHALL dispatch. A scope, route or model-language change SHALL
+invalidate an old review. Text that is typed but not sent SHALL NOT start a request.
 
 #### Scenario: Native reviewed question and durable history
-- **WHEN** the person sends a question with the visible scope, on the device route or after the cloud review
+- **WHEN** the person sends a question with the visible scope, on the device route, after the cloud review, or on a cloud route with an approval that covers the request
 - **THEN** the page replaces progress with the checked answer, states saved or unsaved history accurately, and the completed turn can be opened after relaunch
 
 ### Requirement: Free conversation prose and amount validation

@@ -85172,127 +85172,127 @@
         }
       }
     },
-    "A review runs only when you tap Generate. A cloud route shows the data to send first." : {
+    "A review runs only when you tap Generate. Cloud requests follow the “Review the data to send” setting." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا تُنشأ المراجعة إلا عند الضغط على “إنشاء”. يعرض المسار السحابي البيانات المراد إرسالها أولًا."
+            "value" : "لا تُنشأ المراجعة إلا عند الضغط على “إنشاء”. يسري إعداد “مراجعة البيانات المراد إرسالها” على الطلبات السحابية."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Rückblick läuft nur, wenn du auf „Erstellen“ tippst. Ein Cloud-Weg zeigt zuerst die zu sendenden Daten."
+            "value" : "Ein Rückblick läuft nur, wenn du auf „Erstellen“ tippst. Für Cloud-Anfragen gilt die Einstellung „Zu sendende Daten prüfen“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A review runs only when you tap Generate. A cloud route shows the data to send first."
+            "value" : "A review runs only when you tap Generate. Cloud requests follow the “Review the data to send” setting."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una revisión se ejecuta solo cuando tocas Generar. Una ruta en la nube muestra primero los datos por enviar."
+            "value" : "Una revisión se ejecuta solo cuando tocas Generar. El ajuste “Revisa los datos que se enviarán” se aplica a las solicitudes a la nube."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un bilan n’est lancé que lorsque vous touchez Générer. Une solution cloud affiche d’abord les données à envoyer."
+            "value" : "Un bilan n’est lancé que lorsque vous touchez Générer. Le réglage « Vérifiez les données à envoyer » s’applique aux requêtes cloud."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जाँच तभी चलती है जब आप “जनरेट करें” पर टैप करें। क्लाउड रास्ता पहले भेजा जाने वाला डेटा दिखाता है।"
+            "value" : "जाँच तभी चलती है जब आप “जनरेट करें” पर टैप करें। क्लाउड अनुरोधों पर “भेजा जाने वाला डेटा जाँचें” सेटिंग लागू होती है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinjauan hanya berjalan saat Anda mengetuk Buat. Rute cloud menampilkan data yang akan dikirim lebih dulu."
+            "value" : "Tinjauan hanya berjalan saat Anda mengetuk Buat. Permintaan cloud mengikuti pengaturan “Tinjau data yang akan dikirim”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un controllo si avvia solo quando tocchi Genera. Un percorso cloud mostra prima i dati da inviare."
+            "value" : "Un controllo si avvia solo quando tocchi Genera. Per le richieste al cloud vale l’impostazione “Controllo dei dati da inviare”."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "振り返りは「生成」をタップしたときだけ実行されます。クラウド経由では、送信するデータが先に表示されます。"
+            "value" : "振り返りは「生成」をタップしたときだけ実行されます。クラウドへのリクエストには「送信データの確認」の設定が適用されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검토는 생성을 탭할 때만 실행돼요. 클라우드 경로는 보낼 데이터를 먼저 보여줘요."
+            "value" : "검토는 생성을 탭할 때만 실행돼요. 클라우드 요청에는 “보낼 데이터 검토” 설정이 적용돼요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een terugblik wordt alleen gemaakt als je op Genereer tikt. Een cloudroute toont eerst de te versturen gegevens."
+            "value" : "Een terugblik wordt alleen gemaakt als je op Genereer tikt. Voor cloudverzoeken geldt de instelling “Te verzenden gegevens controleren”."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podsumowanie powstaje tylko po stuknięciu „Generuj”. Tryb chmurowy najpierw pokazuje dane do wysłania."
+            "value" : "Podsumowanie powstaje tylko po stuknięciu „Generuj”. W przypadku zapytań do chmury obowiązuje ustawienie „Sprawdzanie danych do wysłania”."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma revisão só é feita quando você toca em Gerar. Uma opção na nuvem mostra antes os dados a enviar."
+            "value" : "Uma revisão só é feita quando você toca em Gerar. O ajuste “Revise os dados a enviar” vale para as solicitações na nuvem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обзор запускается только по кнопке «Создать». Облачный маршрут сначала показывает данные для отправки."
+            "value" : "Обзор запускается только по кнопке «Создать». Для облачных запросов действует настройка «Проверка отправляемых данных»."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การทบทวนจะทำงานเมื่อคุณแตะ “สร้าง” เท่านั้น เส้นทางคลาวด์จะแสดงข้อมูลที่จะส่งก่อน"
+            "value" : "การทบทวนจะทำงานเมื่อคุณแตะ “สร้าง” เท่านั้น คำขอคลาวด์เป็นไปตามการตั้งค่า “ตรวจสอบข้อมูลที่จะส่ง”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İnceleme yalnızca “Oluştur” düğmesine dokunduğunuzda çalışır. Bulut yöntemi önce gönderilecek verileri gösterir."
+            "value" : "İnceleme yalnızca “Oluştur” düğmesine dokunduğunuzda çalışır. Bulut istekleri “Gönderilecek verileri inceleyin” ayarına uyar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Огляд запускається, лише коли ви торкаєтеся «Створити». Хмарний маршрут спершу показує дані для надсилання."
+            "value" : "Огляд запускається, лише коли ви торкаєтеся «Створити». Для хмарних запитів діє параметр «Перевірка даних для надсилання»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bản đánh giá chỉ chạy khi bạn chạm vào Tạo. Phương án đám mây hiển thị dữ liệu sẽ gửi trước."
+            "value" : "Bản đánh giá chỉ chạy khi bạn chạm vào Tạo. Yêu cầu đám mây tuân theo cài đặt “Xem lại dữ liệu sẽ gửi”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有轻点“生成”时才会进行回顾。云端方式会先显示要发送的数据。"
+            "value" : "只有轻点“生成”时才会进行回顾。云端请求遵循“核对要发送的数据”设置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有在點一下「產生」時才會執行回顧。雲端處理方式會先顯示要傳送的資料。"
+            "value" : "只有在點一下「產生」時才會執行回顧。雲端要求會依照「核對要傳送的資料」設定。"
           }
         }
       }
