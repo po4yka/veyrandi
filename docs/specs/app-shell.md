@@ -666,6 +666,7 @@ At every text size, a sheet title that does not fit between the bar buttons SHAL
 - **WHEN** the New space sheet opens at the largest accessibility text size with the keyboard shown
 - **THEN** Create, the field, the hint, and the explanation do not cover each other, and assistive technology finds each of them
 - **AND** Create can be used without a scroll while the keyboard is shown
+- **AND** text that scrolls is not readable behind the title
 
 #### Scenario: Controls at the largest size
 

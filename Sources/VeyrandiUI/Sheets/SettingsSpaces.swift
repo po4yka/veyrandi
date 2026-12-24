@@ -7,11 +7,11 @@
     struct SettingsSpaceHead: View {
         let session: NativeLocalBooksSession
         let isExample: Bool
+        @Binding var naming: NativeSpaceNameSheet.Kind?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @State private var creating = false
         @State private var chosen: SpaceID?
         @State private var refused = false
         @State private var change: Task<Void, Never>?
@@ -23,7 +23,6 @@
             Section {
                 spaces
                     .buttonStyle(.plain)
-                    .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
                     .lumenOpenRows()
                     .listRowInsets(EdgeInsets())
             } footer: {
@@ -84,7 +83,7 @@
                 }
             }
             Button {
-                if chosen == nil, !session.isBusy { creating = true }
+                if chosen == nil, !session.isBusy { naming = .create }
             } label: {
                 SettingsSpaceItem(name: Localizer(locale: locale)("New space"), selected: false) {
                     SettingsNewSpaceMark()
@@ -170,32 +169,32 @@
 
     struct SettingsRenameSpaceRow: View {
         let session: NativeLocalBooksSession
+        @Binding var naming: NativeSpaceNameSheet.Kind?
         @Environment(\.amountsHidden) private var hidden
-        @State private var renaming = false
 
         var body: some View {
             if let value = session.value, let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }),
                 case .restored = book.location
             {
                 Button {
-                    renaming = true
+                    naming = .rename(book)
                 } label: {
                     SettingsActionLabel("Rename space")
                 }
                 .disabled(session.isBusy || hidden)
                 .nativeWriteControl()
                 .accessibilityIdentifier("native.settings.space.rename")
-                .sheet(isPresented: $renaming) {
-                    NativeSpaceNameSheet(kind: .rename(book), session: session)
-                }
             }
         }
     }
 
     struct NativeSpaceNameSheet: View {
-        enum Kind {
+        enum Kind: Identifiable {
             case create
             case rename(NativeLocalBook)
+            var id: SpaceID? {
+                if case .rename(let book) = self { book.spaceID } else { nil }
+            }
         }
 
         let kind: Kind
