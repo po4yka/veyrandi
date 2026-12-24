@@ -39,6 +39,7 @@
                 .id(reduceMotion ? sources + destinations : []).transition(.opacity)
             }
             .frame(height: 136)
+            .environment(\.layoutDirection, .leftToRight)
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
             .animation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long), value: sources + destinations)
             .onChange(of: waiting) { old, new in if new > old, !reduceMotion { pulse += 1 } }
