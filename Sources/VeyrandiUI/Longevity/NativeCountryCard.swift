@@ -5,9 +5,8 @@
     import VeyrandiPresentation
 
     struct NativeCountryCard: View {
-        let country: String
+        @Binding var country: String
         @Binding var birthYear: String
-        @Binding var selecting: Bool
         @State private var staged: String?
         @State private var raised = false
         @State private var travel = 0.0
@@ -61,8 +60,8 @@
 
         private var column: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Button {
-                    selecting = true
+                NavigationLink {
+                    NativeCountryList(country: $country)
                 } label: {
                     besideScene {
                         VStack(alignment: .leading, spacing: 4) {
@@ -79,6 +78,7 @@
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .navigationLinkIndicatorVisibility(.hidden)
                 .accessibilityIdentifier("native.longevity.country")
                 VStack(alignment: .leading, spacing: 0) {
                     Button {
