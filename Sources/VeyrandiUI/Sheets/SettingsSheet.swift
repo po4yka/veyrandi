@@ -91,8 +91,14 @@
                 }
                 if let localBooks { SettingsRow(.rename) { SettingsRenameSpaceRow(session: localBooks) } }
             } header: {
-                Text.shell("This space").foregroundStyle(Color.primary)
-                    .accessibilityIdentifier("native.settings.scope.space")
+                VStack(alignment: .leading) {
+                    Text.shell("This space")
+                        .accessibilityIdentifier("native.settings.scope.space")
+                    if localBooks?.value == nil {
+                        if exampleNotice != nil { Text.shell("Example book") } else { Text(verbatim: state.space.name) }
+                    }
+                }
+                .foregroundStyle(Color.primary)
             }
         }
 

@@ -55,7 +55,7 @@
         }
 
         private func copy(_ last: Date?) -> Text? {
-            guard backup != nil else { return nil }
+            guard let backup, last != nil || !backup.failed else { return nil }
             return last.map { Text.shell("Backup of \($0, format: .dateTime.day().month())") }
                 ?? Text.shell("No backup yet")
         }

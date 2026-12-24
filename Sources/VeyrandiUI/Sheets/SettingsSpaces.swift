@@ -13,6 +13,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var creating = false
         @State private var chosen: SpaceID?
+        @State private var refused = false
 
         private var current: SpaceID? { chosen ?? session.value?.selectedSpaceID }
 
@@ -24,7 +25,7 @@
                     .lumenOpenRows()
                     .listRowInsets(EdgeInsets())
             } footer: {
-                if session.failed { Text.shell("The spaces could not be changed. Your records are kept.") }
+                if session.failed || refused { Text.shell("The spaces could not be changed. Your records are kept.") }
             }
         }
 
@@ -40,9 +41,9 @@
                     .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                     .scrollIndicators(.hidden)
                     .scrollClipDisabled()
-                    .onAppear { proxy.scrollTo(current, anchor: .center) }
+                    .onAppear { show(current, in: proxy) }
                     .onChange(of: current) { _, space in
-                        withAnimation(motion) { proxy.scrollTo(space, anchor: .center) }
+                        withAnimation(motion) { show(space, in: proxy) }
                     }
                 }
             }
@@ -87,11 +88,17 @@
 
         private func choose(_ space: SpaceID) {
             guard space != current, !session.isBusy else { return }
+            refused = false
             withAnimation(motion) { chosen = space }
             Task {
                 guard await !session.open(spaceID: space) else { return }
+                refused = true
                 withAnimation(motion) { chosen = nil }
             }
+        }
+
+        private func show(_ space: SpaceID?, in proxy: ScrollViewProxy) {
+            if let space { proxy.scrollTo(space, anchor: .center) }
         }
     }
 

@@ -72,7 +72,8 @@ and values. On iPhone and iPad the page has this order:
    tint, with its own woven pattern. The other marks are folded rings. The name stands below each mark. A tap on a
    mark opens its space. At an accessibility text size the marks are rows with a check mark for the open space.
 2. The notice of the example book, only in that book. The head names it Example book.
-3. Hide amounts. Its eye shows the state.
+3. Hide amounts. Its eye shows the state. At an accessibility text size the rows have no icon, and the switch alone
+   shows it.
 4. This space: Unfinished changes (only while a change waits), Members and sharing, Categories and tags, Payees and
    rules, Spending rules, Templates, Import and export, Trash, Rename space.
 5. Only you: Customize Overview, Default account. These settings belong to this person in this space.
@@ -83,8 +84,8 @@ and values. On iPhone and iPad the page has this order:
 9. Delete local space, alone at the end.
 
 A row shows its current value at the trailing edge when the value answers a question without a tap: the last backup,
-the route of AI analysis, the appearance, the reporting currency, and the language. A value that is not read yet shows
-nothing. [Iconography](../../iconography.md) owns the icons, and
+the route of AI analysis, the appearance, the reporting currency, and the language. A value that is not read yet,
+or whose read failed, shows nothing. [Iconography](../../iconography.md) owns the icons, and
 [section 10](10-motion-and-feedback.md) owns the motion of the head and of the eye.
 
 Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).
