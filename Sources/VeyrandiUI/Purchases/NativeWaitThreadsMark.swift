@@ -9,7 +9,7 @@
         var body: some View {
             ZStack {
                 NativeWaitInk { context, size, paint in
-                    context.waitGate(at: NativeWaitCourse(lane: 0, width: size.width).gate, from: 4, to: 86, paint)
+                    context.waitGate(at: NativeWaitCourse(lane: 0, width: size.width).gate, from: 14, to: 96, paint)
                 }
                 ForEach(threads) { thread in
                     NativeWaitThreadDrawing(
@@ -19,7 +19,7 @@
                     .transition(still || thread.decided ? .opacity : .move(edge: .leading))
                 }
             }
-            .frame(height: 120)
+            .frame(height: 124)
             .clipped()
             .accessibilityHidden(true)
         }
@@ -83,12 +83,12 @@
         let whole: Bool
 
         init(lane: Double, width: CGFloat) {
-            start = 16
+            start = 20
             gate = width * 0.76
-            end = width - 16
-            level = 12 + 11 * lane
-            outLevel = 33 + 4 * lane
-            turn = CGPoint(x: gate + 34 - 4 * lane, y: 112 - 3 * lane)
+            end = width - 20
+            level = 22 + 11 * lane
+            outLevel = 43 + 4 * lane
+            turn = CGPoint(x: gate + 34 - 4 * lane, y: 122 - 3 * lane)
             whole = false
         }
 
@@ -107,10 +107,23 @@
         func path(way: Double) -> (line: Path, gate: Double) {
             var line = Path()
             guard way < 0 else {
-                let height = level + (outLevel - level) * way
-                line.move(to: CGPoint(x: start, y: height))
-                line.addLine(to: CGPoint(x: end, y: height))
-                return (line, (gate - start) / (end - start))
+                line.move(to: CGPoint(x: start, y: level))
+                let shift = way > 0 ? outLevel - level : 0
+                guard shift != 0 else {
+                    line.addLine(to: CGPoint(x: end, y: level))
+                    return (line, (gate - start) / (end - start))
+                }
+                let run = (end - gate) / 2
+                let angle = 2 * atan(abs(shift) / run)
+                let radius = run / (2 * sin(angle))
+                let reach = radius * tan(angle / 2)
+                let entry = CGPoint(x: gate + reach, y: level)
+                let exit = CGPoint(x: gate + run - reach, y: outLevel)
+                let finish = CGPoint(x: end, y: outLevel)
+                line.addArc(tangent1End: entry, tangent2End: exit, radius: radius)
+                line.addArc(tangent1End: exit, tangent2End: finish, radius: radius)
+                line.addLine(to: finish)
+                return (line, (gate - start) / (end - start + 2 * radius * angle - run))
             }
             let corner = CGPoint(x: turn.x, y: level)
             let finish = CGPoint(x: start, y: turn.y)

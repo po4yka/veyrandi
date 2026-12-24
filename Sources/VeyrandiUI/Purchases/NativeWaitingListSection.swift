@@ -15,8 +15,9 @@
         var body: some View {
             let waits = NativeWaitDecisions.open(session.book.waits)
             let next = NativeWaitThreads(waits: session.book.waits, now: ledger.now())
+            let marked = !textSize.isAccessibilitySize && !(weave.threads.isEmpty && next.threads.isEmpty)
             Section {
-                if !textSize.isAccessibilitySize, !weave.threads.isEmpty || !next.threads.isEmpty {
+                if marked {
                     NativeWaitThreadsMark(threads: weave.threads, still: still)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
@@ -32,6 +33,8 @@
                     Text.shell("Check a purchase")
                 }
                 .buttonStyle(.actionCapsule)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                .listRowInsets(.top, marked ? 12 : nil)
                 .accessibilityIdentifier("native.purchases.check")
                 ForEach(waits) { wait in
                     NativeWaitRow(wait: wait, now: ledger.now(), present: present)
