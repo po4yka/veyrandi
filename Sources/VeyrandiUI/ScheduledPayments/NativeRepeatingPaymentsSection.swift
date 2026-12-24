@@ -42,7 +42,7 @@
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
                     }
                 } header: {
-                    Text.shell(
+                    LumenWords(
                         found.contains(where: \.isIncome) ? "Repeating payments and income" : "Repeating payments"
                     )
                     .foregroundStyle(Lumen.secondaryInk)
