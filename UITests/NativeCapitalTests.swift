@@ -90,9 +90,15 @@ final class NativeCapitalTests: XCTestCase {
         app.shellRootControl(.capital).tap()
         let retained = app.buttons[identity]
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(retained.label.contains(savedName), "Discard must preserve the original account name.")
+        XCTAssertTrue(retained.label.contains("Salary•••more"), "The hidden name keeps its words.")
+        XCTAssertFalse(retained.label.contains("500"), "The name and the amount stay hidden after a relaunch.")
+        chooseShellMenuItem(openShellMoreMenu(root: .capital, in: app), root: .capital)
+        let shown = app.buttons.matching(identifier: identity)
+            .matching(NSPredicate(format: "label CONTAINS %@", savedName)).firstMatch
+        XCTAssertTrue(
+            shown.waitForExistence(timeout: shellTimeout), "Discard must preserve the original account name.")
         XCTAssertNotNil(
-            retained.label.range(
+            shown.label.range(
                 of: #"(?<![\p{N}\p{Sc}.,+−-])€500\.00(?![\p{N}\p{Sc}.,+−-])"#, options: .regularExpression),
             "The same account must retain its complete original positive500 opening.")
         assertNoUnfinishedChanges(in: app)
