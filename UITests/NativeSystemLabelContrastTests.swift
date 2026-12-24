@@ -25,19 +25,24 @@ final class NativeSystemLabelContrastTests: XCTestCase {
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         let canvas = try await waitForShellCanvas(in: account, appearance: appearance)
         XCTAssertTrue(canvas, "Measure the requested canvas, not the requested OS setting alone.")
-        let placeholders = try [account, opening].map { field in
-            (field.identifier, try NativeExactValuePixels.veilContrast(XCTUnwrap(field.screenshot().image.cgImage)))
+        let setup = app.collectionViews.firstMatch
+        var readings = try [account, opening].map { field in
+            let row = setup.cells.containing(.textField, identifier: field.identifier).firstMatch
+            let pixels = try XCTUnwrap(row.screenshot().image.cgImage)
+            return ("label of \(field.identifier)", try NativeExactValuePixels.veilContrast(pixels))
         }
+        let zero = try XCTUnwrap(opening.screenshot().image.cgImage)
+        readings.append(
+            ("placeholder of \(opening.identifier)", try NativeExactValuePixels.leadingGlyphContrast(zero)))
         keep(
-            XCTAttachment(string: placeholders.map { "\($0.1):1 \($0.0)" }.joined(separator: "\n")),
-            name: "\(name) placeholder contrast")
-        for (identifier, ratio) in placeholders {
-            XCTAssertGreaterThanOrEqual(
-                ratio, 4.5, "The placeholder of \(identifier) has \(ratio):1 on the veil; the floor is 4.5:1.")
+            XCTAttachment(string: readings.map { "\($0.1):1 \($0.0)" }.joined(separator: "\n")),
+            name: "\(name) setup field contrast")
+        for (text, ratio) in readings {
+            XCTAssertGreaterThanOrEqual(ratio, 4.5, "The \(text) has \(ratio):1 on the veil; the floor is 4.5:1.")
         }
         keep(XCTAttachment(screenshot: app.screenshot()), name: "\(name) setup form")
         NativeExactValuePixels.assertVeilTextContrast(
-            in: app.collectionViews.firstMatch, app: app, name: "\(name) setup form")
+            in: setup, app: app, name: "\(name) setup form")
         account.tap()
         guard waitForNativeKeyboard(in: app) else { return }
         account.typeText("Contrast account")

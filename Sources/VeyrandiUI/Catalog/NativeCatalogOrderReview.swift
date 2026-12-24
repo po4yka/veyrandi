@@ -27,10 +27,10 @@
                     } else if invalid {
                         Text.shell("Category order changed. Close and review the current list.")
                     } else {
-                        ProgressView()
+                        LumenWaitRows()
                     }
                 }
-                .navigationTitle(Text.shell("Category order"))
+                .lumenSheetTitle("Category order")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

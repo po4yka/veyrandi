@@ -91,8 +91,9 @@ extension NativeAgentGuidance {
             - conflict on the state of the import: the import was submitted or reviewed. Start a new import \
             for new rows.
             - conflict on operationId: a different call used this UUID. Send a new UUID.
-            - rate: the grant has three imports that wait for the review of the person. Ask the person to \
-            review one in Veyrandi on the Mac.
+            - rate: the grant has three imports that are open or wait for review. The items name them, and \
+            proposals gives the state of each one. Finish and submit an open import that you started, or ask \
+            the person to review one in Veyrandi on the Mac.
             - invalid with a limit: send at most 500 rows in a call, and at most 50,000 rows in an import.
             """)
 }

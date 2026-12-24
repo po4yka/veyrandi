@@ -260,6 +260,13 @@ extension NativeExactValuePixels {
         return try XCTUnwrap(ratios.min(), "The text must have a line that Vision can read.")
     }
 
+    static func leadingGlyphContrast(_ image: CGImage) throws -> Double {
+        let side = min(image.width, image.height)
+        let glyph = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: side, height: side)))
+        return try XCTUnwrap(
+            ShellPixelContrast.inkRatio(rgba: try rgba(glyph)), "The leading glyph must be measurable.")
+    }
+
     private static func textLines(in image: CGImage) -> [CGImage] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false

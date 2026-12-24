@@ -175,6 +175,17 @@ struct NativeConversationTests {
         #expect(record.answer == nil)
     }
 
+    @Test func evidenceThatNamesACategoryOfTheRequestDropsOut() async throws {
+        let harness = try ConversationHarness { prepared in
+            let id = valueID(prepared, name: "Groceries")
+            let category = prepared?.conversation.categories.first?.id ?? "missing"
+            return .init(sentences: [.init(text: "Groceries rose to {\(id)}.", evidence: [id, category])])
+        }
+        let record = try await harness.ask()
+        #expect(record.state == .validated)
+        #expect(record.answer?.sentences.first?.evidence.count == 1)
+    }
+
     @Test func unknownEvidenceIsInvalid() async throws {
         let harness = try ConversationHarness { _ in
             .init(sentences: [.init(text: "Spending rose.", evidence: ["r999"])])

@@ -103,7 +103,7 @@
             _ source: NativeStatisticalSource, state: NativeStatisticsSourceState, session: NativeStatisticsSession
         ) -> some View {
             if source.geographies.count > 1 {
-                Picker(
+                LumenPicker(
                     selection: Binding(
                         get: { state.geography },
                         set: { area in Task { await session.turnOn(source, geography: area) } })
@@ -176,7 +176,7 @@
                             income = $0; typedWhileFocused = true
                         })
                 ) { Text.shell("Household income a month, after tax").foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad)
+                .fieldKeyboard(.decimalPad)
                 .focused($focused)
                 .accessibilityIdentifier("native.statistics.income")
                 .accessibilityValue(
@@ -185,7 +185,7 @@
                 )
                 .onChange(of: focused) { _, active in if !active { typedWhileFocused = false } }
                 .onChange(of: hidden) { _, _ in typedWhileFocused = false }
-                Picker(selection: $currency) {
+                LumenPicker(selection: $currency) {
                     ForEach([Currency.eur, .gel, .rub], id: \.code) { Text(verbatim: $0.code).tag($0) }
                 } label: {
                     Text.shell("Currency")

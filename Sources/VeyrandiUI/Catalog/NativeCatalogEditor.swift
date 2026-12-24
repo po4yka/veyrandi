@@ -7,6 +7,7 @@
 
     struct NativeCatalogEditor: View {
         let route: NativeCatalogEditorRoute
+        let onSave: () -> Void
         @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -22,8 +23,9 @@
         @State private var initial: NativeCatalogEditorValues?
         @FocusState private var focused: NativeCatalogInputField?
 
-        init(route: NativeCatalogEditorRoute) {
+        init(route: NativeCatalogEditorRoute, onSave: @escaping () -> Void = {}) {
             self.route = route
+            self.onSave = onSave
             _input = State(initialValue: .init(route: route))
         }
 
@@ -46,12 +48,12 @@
                         } action: { _ in
                             if focused == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
-                        .navigationTitle(Text.shell(route.title))
-                        .toolbarTitleDisplayMode(.inline)
+                        .lumenSheetTitle(route.title)
                         .toolbar { controls }
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true && (edited || submission?.canClose == false))
+            .onChange(of: submission?.saved == true) { _, saved in if saved { onSave() } }
             .onDisappear { Task { await submission?.close() } }
             .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
@@ -180,7 +182,7 @@
         private var categoryFields: some View {
             Group {
                 NativeCategoryIdentityPickers(icon: $input.icon, color: $input.color)
-                Picker(selection: $input.applicability) {
+                LumenPicker(selection: $input.applicability) {
                     Text.shell("Expense").tag(CategoryApplicability.expense)
                     Text.shell("Income").tag(CategoryApplicability.income)
                     Text.shell("Income and expense").tag(CategoryApplicability.both)
@@ -188,7 +190,7 @@
                     Text.shell("Applies to")
                 }
                 .accessibilityIdentifier("native.catalog.applicability")
-                Picker(selection: $input.parent) {
+                LumenPicker(selection: $input.parent) {
                     Text.shell("No parent").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                     ForEach(
                         source?.ledger.catalog.categories.filter {

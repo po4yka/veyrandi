@@ -228,13 +228,26 @@ extension XCTestCase {
 }
 
 @MainActor
+extension XCTestCase {
+    func openHoldingAction(_ title: String, in app: XCUIApplication) {
+        let russian = [
+            "Stock split": "Дробление", "Edit opening": "Изменить начальные данные",
+            "Edit asset details": "Изменить сведения об активе",
+        ]
+        let titles = [title, russian[title]].compactMap(\.self)
+        lifeTap(app.buttons["native.investment.more"], in: app)
+        lifeTap(app.buttons.matching(NSPredicate(format: "label IN %@", titles)).firstMatch, in: app)
+    }
+}
+
+@MainActor
 extension NativeInvestmentOpeningTests {
     func positionInvestmentReadout(_ identifier: String, in app: XCUIApplication) -> Bool {
         let order = [
-            "quantityUnit", "costCurrency", "currentQuantity", "currentOwnership", "currentCost", "currentValue",
-            "positionDate", "opening.edit", "asset.edit", "trade.buy", "trade.sell", "selectedPrice", "price.edit",
-            "price.new",
-        ].map { "native.investment." + $0 }
+            ["currentValue"], ownsWhole ? ["currentCost"] : [],
+            ["trade.buy", "trade.sell", "selectedPrice", "price.edit", "currentQuantity", "quantityUnit"],
+            ["currentOwnership"], ownsWhole ? [] : ["currentCost"], ["costCurrency", "positionDate"],
+        ].flatMap(\.self).map { "native.investment." + $0 }
         guard let index = order.firstIndex(of: identifier) else {
             XCTFail("The current holding readout must have a known source position."); return false
         }
@@ -245,12 +258,12 @@ extension NativeInvestmentOpeningTests {
         var baseline: [CGRect] = []
         var originalPID: Int32?
         var visible = false
-        for movement in 0...4 {
+        for movement in 0...8 {
             let counts = [
                 windows.count, candidates.count,
                 app.navigationBars.matching(identifier: "Investment holding").count,
             ]
-            observations.append("movement: \(movement)/4; target: \(identifier); global Window/List/bar: \(counts)")
+            observations.append("movement: \(movement)/8; target: \(identifier); global Window/List/bar: \(counts)")
             guard counts == [1, 1, 1] else { break }
             let window = windows.firstMatch, lists = window.collectionViews.containing(anchors)
             let bars = window.navigationBars.matching(identifier: "Investment holding"), tabs = window.tabBars
@@ -308,7 +321,7 @@ extension NativeInvestmentOpeningTests {
                 visible = hittable
                 break
             }
-            guard movement < 4, let moveUp = direction.moveUp,
+            guard movement < 8, let moveUp = direction.moveUp,
                 moveOpeningReviewFact(
                     facts[index], moveUp: moveUp, in: lists.firstMatch, viewport: viewport, log: &observations)
             else { break }
@@ -387,10 +400,8 @@ extension NativeInvestmentOpeningTests {
             else { break }
             previousForm = normalized[1][0]
             var direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
-            let feedback = forms.firstMatch.staticTexts.matching(
-                NSPredicate(format: "label == %@", "Changes were not saved"))
-            if facts.isEmpty, feedback.count == 1, feedback.firstMatch.frame.intersects(body.frame) {
-                observations.append("leading anchor: inline failed-Save feedback \(feedback.firstMatch.frame)")
+            if facts.isEmpty, let anchor = openingReviewLeadingAnchor(in: forms.firstMatch, viewport: body.frame) {
+                observations.append("leading anchor: \(anchor)")
                 direction = (true, false)
             }
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
@@ -456,6 +467,13 @@ extension NativeInvestmentOpeningTests {
             }
         }
         return frames.isEmpty && !allowsNone ? nil : frames
+    }
+
+    private func openingReviewLeadingAnchor(in form: XCUIElement, viewport: CGRect) -> CGRect? {
+        let feedback = form.staticTexts.matching(NSPredicate(format: "label == %@", "Changes were not saved"))
+        if feedback.count == 1, feedback.firstMatch.frame.intersects(viewport) { return feedback.firstMatch.frame }
+        let heading = form.staticTexts["Original opening"]
+        return heading.exists && heading.frame.minY >= viewport.midY ? heading.frame : nil
     }
 
     private func openingReviewFactDirection(

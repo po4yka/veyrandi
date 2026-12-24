@@ -1,6 +1,6 @@
 # F-146 — Cumulative costs and alternative-use scenarios
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Planned.
 
 ## Purpose
 

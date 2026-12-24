@@ -1,7 +1,5 @@
 # J-112 — Ask across expenses, debts, and goals
 
-Status: Planned.
-
 ## Goal and linked features
 
 Ask across expenses, debts, and goals. Features: F-007, F-047, F-051, F-161, F-162, F-164–F-166.

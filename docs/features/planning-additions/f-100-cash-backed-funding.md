@@ -1,6 +1,6 @@
 # F-100 — Cash-backed budget funding
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

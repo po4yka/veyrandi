@@ -442,6 +442,14 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                       "VStack(spacing: 0) { }\n.padding(.horizontal, 20)\nHStack(spacing: 12) { }\n.padding(3)\n"),
     "literal-text-color": ("Sources/VeyrandiUI/A.swift", "Text(t).foregroundStyle(.white)\n",
                            "Text(t).foregroundStyle(.secondary)\n"),
+    "placeholder-ink": ("Sources/VeyrandiUI/A.swift",
+                        'TextField("Name", text: $t)\n'
+                        'TextField(text: $t) { Text.shell("Name (short") }\n'
+                        'SecureField(text: $t, prompt: Text(verbatim: off ? "" : "0")) { Text(t).foregroundStyle(Lumen.secondaryInk) }\n',
+                        'TextField(text: $t) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }\n'
+                        'TextField(text: $t, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) { Text(t) }\n'
+                        'TextField(text: $t, prompt: Text(verbatim: "")) { Text(t) }\n'
+                        'TextField(text: $t) { AmountPrompt(hidden: hidden) }\n'),
     "corner-radius-literal": ("Widgets/A.swift", "RoundedRectangle(cornerRadius: 12)\n",
                               "RoundedRectangle(cornerRadius: Lumen.cardRadius)\n"),
     "screen-blur": ("Sources/VeyrandiUI/A.swift", "image.blur(radius: 4)\n", "image.opacity(0.4)\n"),
@@ -509,7 +517,7 @@ class ProjectRuleTests(unittest.TestCase):
     def test_each_form_of_a_bad_sample_fires(self):
         for rule, lines in (("swiftdata-cloud-sync", [1, 2]), ("pasteboard-local-only", [1, 2]),
                             ("console-log", [1, 2, 3]), ("core-codable", [1, 2, 3]), ("ai-sparkle-symbol", [1, 2]),
-                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]),
+                            ("directional-symbol", [1, 2]), ("debug-only-file", [1]), ("placeholder-ink", [1, 2, 3]),
                             ("real-clock", [1, 2, 3, 4, 5, 6, 7, 8])):
             path, bad, _ = SAMPLES[rule]
             with self.subTest(rule=rule):

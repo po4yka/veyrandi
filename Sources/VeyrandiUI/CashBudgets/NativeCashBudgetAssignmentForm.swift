@@ -25,7 +25,7 @@
         private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
         private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         private var prepared: NativeCashBudgetAssignmentPrepared? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.budget.plan.budget.definition.currency }
@@ -45,14 +45,11 @@
                 Group {
                     if saved {
                         completion
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Set aside"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Set aside")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -150,7 +147,7 @@
         }
 
         private var sourcePicker: some View {
-            Picker(selection: $sourceKey) {
+            LumenPicker(selection: $sourceKey) {
                 Text.shell("Choose a money source").tag(Optional<String>.none)
                 Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.budget.cash.assignment.source.pool")

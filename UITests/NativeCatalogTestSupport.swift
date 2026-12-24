@@ -5,10 +5,10 @@ extension XCTestCase {
     func openSettingsPage(_ identifier: String, in app: XCUIApplication) {
         let link = app.buttons["native.settings.\(identifier)"]
         let order = [
-            "space.new", "members", "catalog", "payees", "commitments", "templates", "trash", "data", "reviews",
-            "space.rename", "customizeOverview", "account", "sync", "appearance", "entryMode", "currency", "privacy",
-            "access", "interface", "notifications", "connections", "aiAnalysis", "localBooks", "whatsNew", "guides",
-            "diagnostics", "about",
+            "space.new", "reviews", "members", "catalog", "payees", "commitments", "templates", "data", "trash",
+            "space.rename", "customizeOverview", "account", "sync", "backup", "localBooks", "connections",
+            "aiAnalysis", "privacy", "access", "appearance", "entryMode", "currency", "interface", "notifications",
+            "whatsNew", "guides", "diagnostics", "about",
         ]
         let tree = app.accessibilityTree
         let window = tree?.all(.window).first?.frame ?? app.windows.firstMatch.frame
@@ -71,7 +71,8 @@ extension XCTestCase {
             XCTAssertTrue(ready); guard ready else { return }
             if let reviewCapture { captureCore(app, reviewCapture) }
             save.tap()
-            XCTAssertTrue(app.textFields["native.catalog.name"].waitForNonExistence(timeout: shellTimeout))
+            let unsaved = app.buttons["native.catalog.cancel"]
+            XCTAssertTrue(unsaved.waitForNonExistence(timeout: shellTimeout), "The form must finish the save.")
             return
         }
         let review = app.buttons["native.rules.review"]
@@ -245,8 +246,7 @@ extension XCTestCase {
     }
 
     private func coreActivationFrame(_ frame: CGRect) -> CGRect {
-        let width = min(44, frame.width), height = min(44, frame.height)
-        return CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2, width: width, height: height)
+        frame.insetBy(dx: max(0, (frame.width - 44) / 2), dy: max(0, (frame.height - 44) / 2))
     }
 
     private func coreControlViewport(

@@ -1,7 +1,5 @@
 # J-080 — Source contract through fact eligibility
 
-Status: Planned.
-
 ## Goal and linked features
 
 Admit only a defined and permitted statistical basis into a personal fact. Linked features: [F-140](../../features/insights/f-140-comparison-profile-and-basis.md), [F-148](../../features/insights/f-148-personal-fact-feed.md), [F-150](../../features/insights/f-150-statistical-source-contracts.md), [F-152](../../features/insights/f-152-statistical-comparability.md).

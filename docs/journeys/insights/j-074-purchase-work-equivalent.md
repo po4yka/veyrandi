@@ -1,7 +1,5 @@
 # J-074 — Explain an actual purchase in work equivalents
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Inspect the earnings equivalent of a confirmed purchase and its corrected net cost.

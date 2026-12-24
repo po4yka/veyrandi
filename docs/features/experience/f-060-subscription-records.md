@@ -1,6 +1,6 @@
 # F-060 — Subscription records
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

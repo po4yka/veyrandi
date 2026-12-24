@@ -45,7 +45,7 @@
         let cutoff: Date
 
         var body: some View {
-            Picker(selection: $choice) {
+            LumenPicker(selection: $choice) {
                 ForEach(NativeSpendingPeriodChoice.allCases, id: \.self) { Text.shell($0.title).tag($0) }
             } label: {
                 Text.shell("Period")

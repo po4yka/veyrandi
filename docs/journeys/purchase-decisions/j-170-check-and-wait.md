@@ -1,7 +1,5 @@
 # J-170 — Share a product link, run the check, and start a 7-day wait
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Check a possible purchase from a shared link, then put it on a price-based wait.

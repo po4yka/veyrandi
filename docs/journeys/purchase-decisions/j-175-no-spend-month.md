@@ -1,7 +1,5 @@
 # J-175 — Run a no-spend month; a correction changes the status
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Track a no-spend period from actuals and see a draft and a correction change its status.

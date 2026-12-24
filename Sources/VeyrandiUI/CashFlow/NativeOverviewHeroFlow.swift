@@ -25,7 +25,7 @@
 
     struct NativeOverviewHeroFlow: View {
         let flow: NativeOverviewHeroTotals?
-        let query: NativeOverviewQuery
+        let period: FinancialDateRange?
         let mood: LumenMood
         let amounts: Bool
         let onOpen: () -> Void
@@ -37,7 +37,7 @@
             VStack(alignment: .leading, spacing: 8) {
                 LumenHeroCurrent(
                     lit: flow?.litThreads ?? 0, mood: flow == nil ? .neutral : mood, pace: flow?.pace ?? 0,
-                    spent: flow?.spent ?? [], pressed: held, refill: query.period
+                    spent: flow?.spent ?? [], pressed: held, still: flow == nil, refill: period
                 )
                 .accessibilityHidden(true)
                 if let flow {

@@ -13,13 +13,13 @@
         let select: (NativeStoryMonth) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.nativeCurrencySession) private var currency
         @Figures private var figures
         @State private var read: (input: RootMonthResults.Input, captions: [NativeStoryMonth: String])?
 
         private func input(for months: [NativeStoryMonth]) -> RootMonthResults.Input? {
-            guard !hidden, let read = ledger.financialRead, let preferences = currency?.value,
+            guard !hidden, let read = ledger?.financialRead, let preferences = currency?.value,
                 let reporting = preferences.reportingCurrency
             else { return nil }
             return .init(

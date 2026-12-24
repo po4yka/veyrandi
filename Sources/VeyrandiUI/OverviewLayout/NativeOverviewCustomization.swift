@@ -33,8 +33,7 @@
                 }
                 .environment(\.editMode, .constant(.active))
                 .accessibilityIdentifier("native.overview.customization")
-                .navigationTitle(Text.shell("Customize Overview"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Customize Overview")
                 .toolbar { actions }
                 .task(id: content?.value?.revision) {
                     guard !initialized else { return }

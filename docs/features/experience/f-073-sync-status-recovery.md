@@ -1,6 +1,6 @@
 # F-073 — Sync queues, status, and conflict recovery
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # F-241 — Compiled connector contract and registry
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

@@ -1,7 +1,5 @@
 # J-142 — Review an action without side effects from rendering
 
-Status: Planned.
-
 ## Goal and linked features
 
 Review an action without side effects from rendering. Features: F-232, F-021, F-022, F-077, F-082.

@@ -1,6 +1,6 @@
 # F-262 — Decision outcomes and not-spent amounts
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

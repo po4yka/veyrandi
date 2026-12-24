@@ -32,7 +32,7 @@
         let onPresentationChange: (Bool) -> Void
         @Environment(RouteDestination.self) private var routes
         @Environment(\.self) private var environment
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(ShellState.self) private var shell
         @Environment(NativeRecordUndoNotice.self) private var recordNotice: NativeRecordUndoNotice?
 
@@ -247,7 +247,7 @@
 
     @MainActor
     private struct NativeAddSheetEnvironment {
-        let ledger: NativeLedgerSession
+        let ledger: NativeLedgerSession?
         let routes: RouteDestination
         let shell: ShellState
         let locale: Locale
@@ -270,7 +270,7 @@
         let recordNotice: NativeRecordUndoNotice?
 
         init(
-            _ values: EnvironmentValues, ledger: NativeLedgerSession, shell: ShellState, routes: RouteDestination,
+            _ values: EnvironmentValues, ledger: NativeLedgerSession?, shell: ShellState, routes: RouteDestination,
             recordNotice: NativeRecordUndoNotice?
         ) {
             self.recordNotice = recordNotice

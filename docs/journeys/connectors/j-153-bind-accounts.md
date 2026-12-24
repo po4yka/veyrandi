@@ -1,7 +1,5 @@
 # J-153 — Bind selected source accounts to a book
 
-Status: Planned.
-
 ## Goal and linked features
 
 Imported evidence cannot choose an unselected destination. Features: F-005, F-007, F-090, F-243.

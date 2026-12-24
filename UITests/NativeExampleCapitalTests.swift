@@ -44,15 +44,26 @@ final class NativeExampleCapitalTests: XCTestCase {
         await review("native.investment.reversal", save: "confirm", saved: "saved", in: app)
     }
 
+    func testHiddenAmountsCoverTheHoldingResult() {
+        let app = launchLifeExample()
+        lifeTap(app.buttons["shell.toolbar.amounts"], in: app)
+        openRow("native.investment.row.", in: app)
+        let value = app.shellElement("native.investment.currentValue")
+        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(value.label.contains("Amounts are hidden"), "The value stays private: \(value.label)")
+        XCTAssertFalse(app.shellElement("native.investment.total").exists, "Hidden mode shows no gain or loss.")
+        let figures = NSPredicate(format: "label MATCHES %@", ".*(€|%|\\+|\u{2212}).*[0-9].*")
+        XCTAssertEqual(app.staticTexts.matching(figures).count, 0, "Hidden mode shows no amount and no percent.")
+        lifeRetain("Holding result with hidden amounts", in: app)
+    }
+
     func testInvestmentSplitReversalKeepsTheActionInHistory() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)
         let quantity = app.shellElement("native.investment.currentQuantity")
         lifeReveal(quantity, in: app)
         let before = quantity.label
-        let open = app.buttons["native.investment.action.split"]
-        lifeReveal(open, in: app)
-        lifeTap(open, in: app)
+        openHoldingAction("Stock split", in: app)
         lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app)
         lifeType("Broker notice", into: app.shellElement("native.investment.action.reason"), in: app)
         guard await review("native.investment.action", save: "save", saved: "saved", in: app) else { return }
@@ -86,9 +97,7 @@ final class NativeExampleCapitalTests: XCTestCase {
     func testInvestmentOpeningCorrectionSavesOnTheFixedDay() async {
         let app = launchLifeExample()
         openRow("native.investment.row.", in: app)
-        let edit = app.buttons["native.investment.opening.edit"]
-        lifeReveal(edit, in: app)
-        lifeTap(edit, in: app)
+        openHoldingAction("Edit opening", in: app)
         lifeType("0", into: app.textFields["native.investment.opening.quantity"], in: app)
         let done = app.buttons["native.investment.opening.inputDone"]
         if done.exists { done.tap() }

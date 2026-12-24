@@ -7,6 +7,7 @@
     struct NativeSyncRemovalSheet: View {
         @Bindable var care: NativeSyncCare
         @State private var check = ""
+        @State private var slow = false
 
         var body: some View {
             NavigationStack {
@@ -19,11 +20,11 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("sync.removal.title"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("sync.removal.title")
                 .toolbar { toolbar }
                 .interactiveDismissDisabled(care.working || care.pending?.made != nil && !isDone)
                 .disabled(care.working)
+                .lumenSlow(care.working, $slow)
                 .accessibilityIdentifier("native.sync.removal")
             }
         }
@@ -65,10 +66,10 @@
         }
 
         @ViewBuilder private var next: some View {
-            if care.working {
-                ProgressView()
+            if care.working, slow {
+                LumenSpinner()
             } else {
-                step
+                step.disabled(care.working)
             }
         }
 

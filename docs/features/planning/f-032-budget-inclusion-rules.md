@@ -1,6 +1,6 @@
 # F-032 — Budget inclusion and allocation rules
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

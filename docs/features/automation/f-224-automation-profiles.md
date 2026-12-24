@@ -1,6 +1,6 @@
 # F-224 — Automation profiles, setup, and health
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

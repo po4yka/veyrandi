@@ -125,13 +125,18 @@ KEYCHAIN_WRITE = re.compile(r"\bSecItem(?:Add|Update)\s*\(")
 OBSERVABLE = re.compile(r"@Observable\b")
 
 
+def closing(text: str, start: int) -> int:
+    """Return the end of the bracket that is open at start."""
+    depth, end = 1, start
+    while depth and end < len(text):
+        depth += {"(": 1, "{": 1, ")": -1, "}": -1}.get(text[end], 0)
+        end += 1
+    return end
+
+
 def configuration_without_local_store(text: str) -> Iterator[re.Match[str]]:
     for match in re.finditer(r"\bModelConfiguration\s*\(", text):
-        depth, end = 1, match.end()
-        while depth and end < len(text):
-            depth += {"(": 1, ")": -1}.get(text[end], 0)
-            end += 1
-        if not re.search(r"\bcloudKitDatabase\s*:\s*\.none\b", text[match.end() : end]):
+        if not re.search(r"\bcloudKitDatabase\s*:\s*\.none\b", text[match.end() : closing(text, match.end())]):
             yield match
 
 
@@ -144,6 +149,10 @@ def keychain_scope(text: str) -> Iterator[re.Match[str]]:
 
 SPACING_VALUE = re.compile(r"(?:\.padding\(\s*(?:\.[A-Za-z]+\s*,\s*)?|\bspacing\s*:\s*)(\d+(?:\.\d+)?)\b(?!\s*[*/+-])")
 SCALE_FACTOR = re.compile(r"\.minimumScaleFactor\(\s*(\d*\.?\d+)\s*\)")
+TEXT_FIELD = re.compile(r"\b(?:TextField|SecureField)\s*\(")
+FIELD_PROMPT = re.compile(r"\bprompt\s*:\s*")
+FIELD_LABEL = re.compile(r"\s*\{")
+EMPTY_TEXT = re.compile(r"Text\(verbatim: {3}\)")  # The code view blanks a string: one space, then the two quotes of "".
 FILE_START = re.compile(r"\A\s*")
 
 
@@ -153,6 +162,23 @@ def off_spacing_scale(text: str) -> Iterator[re.Match[str]]:
         if match.group(0).startswith(".padding") and value.is_integer() and 1 <= value <= 15:
             continue
         if not (value.is_integer() and int(value) % 4 == 0 and value <= 32):
+            yield match
+
+
+def placeholder_without_ink(text: str) -> Iterator[re.Match[str]]:
+    """Judge the text that the system draws: the prompt, else the label, else the title."""
+    for match in TEXT_FIELD.finditer(text):
+        end = closing(text, match.end())
+        prompt = FIELD_PROMPT.search(text, match.end(), end)
+        label = FIELD_LABEL.match(text, end)
+        if prompt:
+            drawn = text[prompt.end() : end]
+        elif label:
+            drawn = text[label.end() : closing(text, label.end())]
+        else:
+            yield match
+            continue
+        if re.search(r"\bText\b", drawn) and "Lumen.secondaryInk" not in drawn and not EMPTY_TEXT.match(drawn):
             yield match
 
 
@@ -518,6 +544,13 @@ RULES: dict[str, Rule] = {
         "(docs/design/spec/02-native-foundation-and-identity.md).",
         UI,
         exclude=DESIGN_SYSTEM,
+    ),
+    "placeholder-ink": Rule(
+        None,
+        "Give the prompt, or the label of a field without a prompt, .foregroundStyle(Lumen.secondaryInk); the system "
+        "placeholder color is too pale (docs/design/spec/09-visual-system.md).",
+        ("Sources/VeyrandiUI",),
+        placeholder_without_ink,
     ),
     "corner-radius-literal": Rule(
         re.compile(r"\bcornerRadius\s*:\s*[0-9]"),

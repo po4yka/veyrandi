@@ -7,6 +7,8 @@ enum ShellLaunch {
 
     static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
 
+    static let arabic = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_EG"]
+
     static let fullOverview = [
         "-native-test-overview-blocks",
         "cashFlow,week,topSpending,netWorth,liabilities,assets,goals,accounts,upcomingPayments,"

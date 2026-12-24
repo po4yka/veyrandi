@@ -160,7 +160,7 @@
 
         private var scheduleSection: some View {
             Section {
-                Picker(selection: $frequency) {
+                LumenPicker(selection: $frequency) {
                     ForEach(frequencies) { value in
                         Text.shell(LocalizedStringKey(value.rawValue)).tag(value)
                     }
@@ -173,7 +173,7 @@
                     NativeScheduleWeek(selection: startBinding, earliest: earliest.flatMap(NativeFinancialDay.from))
                 }
                 if frequency == .monthly, scheduleDay > 28 {
-                    Picker(selection: $missingDay) {
+                    LumenPicker(selection: $missingDay) {
                         Text.shell("Use the last day").tag(MissingDayPolicy.lastValidDay)
                         Text.shell("Skip that month").tag(MissingDayPolicy.skip)
                     } label: {
@@ -227,7 +227,7 @@
         }
 
         private var categoryPicker: some View {
-            Picker(selection: $categoryID) {
+            LumenPicker(selection: $categoryID) {
                 Text.shell("No category").tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(categories, id: \.id) { category in
                     Text(verbatim: category.name).tag(Optional(category.id))

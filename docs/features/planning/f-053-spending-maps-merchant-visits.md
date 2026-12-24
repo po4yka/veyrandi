@@ -1,6 +1,6 @@
 # F-053 — Spending maps and merchant visits
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

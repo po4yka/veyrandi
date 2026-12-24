@@ -1,7 +1,5 @@
 # J-095 — Switch and disconnect ChatGPT sessions
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Switch accounts without mixing credentials, then end local and provider access visibly.

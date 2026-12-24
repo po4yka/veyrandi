@@ -35,7 +35,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if loading {
-                    ProgressView().frame(maxWidth: .infinity, alignment: .leading)
+                    LumenWaitBlock()
                 } else if let spent = projection?.spent {
                     let approximate = projection?.isEstimated == true || spent.quantization.wasRounded
                     let time = figures.trip(trip, projection, today: today, estimated: approximate)

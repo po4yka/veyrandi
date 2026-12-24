@@ -1,7 +1,5 @@
 # J-042 — Invitation through collaboration and leaving
 
-Status: Planned.
-
 ## Goal and linked features
 
 Let two people collaborate in one book while preserving their private data and clear ownership. Linked features: [F-069](../../features/experience/f-069-private-spaces.md), [F-070](../../features/experience/f-070-shared-books.md), [F-071](../../features/experience/f-071-shared-access-boundaries.md), [F-073](../../features/experience/f-073-sync-status-recovery.md), [F-075](../../features/experience/f-075-scoped-data-deletion.md).
