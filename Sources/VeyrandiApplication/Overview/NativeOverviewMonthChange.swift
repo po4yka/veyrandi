@@ -19,6 +19,7 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
         public let current: ExactQuantity
         public let previous: ExactQuantity
         public let change: ExactQuantity
+        public let estimates: NativeSpendingEstimates
     }
 
     public let period: FinancialDateRange
@@ -106,7 +107,10 @@ enum NativeOverviewMonthProjection {
             count: folded.count,
             current: folded.reduce(zero) { try $0.adding($1.current) },
             previous: folded.reduce(zero) { try $0.adding($1.previous) },
-            change: folded.reduce(zero) { try $0.adding($1.change) })
+            change: folded.reduce(zero) { try $0.adding($1.change) },
+            estimates: .init(
+                previous: folded.contains(where: \.estimates.previous),
+                current: folded.contains(where: \.estimates.current)))
     }
 
     private static func categories(

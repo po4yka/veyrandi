@@ -65,7 +65,7 @@
                     } label: {
                         NativeOverviewMonthFactor(
                             name: Localizer(locale: locale)("\(rest.count) more categories"), previous: rest.previous,
-                            current: rest.current, change: rest.change, estimates: month.estimates,
+                            current: rest.current, change: rest.change, estimates: rest.estimates,
                             color: Lumen.secondaryInk, scale: scale, symbol: "chevron.down")
                     }
                     .buttonStyle(.plain)

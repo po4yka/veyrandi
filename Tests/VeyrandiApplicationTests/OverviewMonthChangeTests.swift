@@ -5,10 +5,11 @@ import VeyrandiCore
 
 struct NativeOverviewMonthChangeTests {
     private func snapshot(
-        _ fixture: OverviewProjectionFixture, read: FinancialEngineRead, period: FinancialDateRange? = nil
+        _ fixture: OverviewProjectionFixture, read: FinancialEngineRead, period: FinancialDateRange? = nil,
+        rates: [ExchangeRateBasis] = []
     ) throws -> NativeOverviewSnapshot {
         let query = try NativeOverviewQuery(
-            period: period ?? fixture.period, today: fixture.today, reportingCurrency: .eur,
+            period: period ?? fixture.period, today: fixture.today, reportingCurrency: .eur, rates: rates,
             valuationInstant: fixture.instant, timeZone: .gmt)
         return try NativeOverviewProjection.calculate(read: read, query: query)
     }
@@ -149,6 +150,21 @@ struct NativeOverviewMonthChangeTests {
         #expect(month.missingRates == [.usd])
         #expect(month.change == nil)
         #expect(month.categories.isEmpty)
+    }
+
+    @Test func onlyTheConvertedCategoryIsAnEstimate() throws {
+        let fixture = try OverviewProjectionFixture()
+        let base = try fixture.read(expenses: ["20", "30"], firstDate: FinancialDate(year: 2026, month: 8, day: 24))
+        let read = try adding(usd: .expense, on: FinancialDate(year: 2026, month: 9, day: 10), to: base, fixture)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(
+                source: "Manual", date: FinancialDate(year: 2026, month: 9, day: 1), observedAt: fixture.instant,
+                manualOverride: true))
+        let month = try #require(try snapshot(fixture, read: read, rates: [rate]).month)
+        #expect(month.estimates.change)
+        #expect(month.categories.count == 3)
+        #expect(month.categories.filter(\.estimates.change).map(\.categoryID) == [nil])
     }
 
     @Test func anIncomeWithNoRateMakesTheComparisonIncomplete() throws {
