@@ -545,3 +545,6 @@ process, and a flat scene shows a real place or thing. The two kinds have one li
 curve, and only an event starts the motion. The owner made the choice after an analysis of the country card, while
 several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
 [section 10](spec/10-motion-and-feedback.md)).
+
+Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
+The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
