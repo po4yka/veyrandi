@@ -41,6 +41,12 @@
             "value" : "Enveloppe %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המעטפה “%@”"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +179,12 @@
             "value" : "%1$@ depuis le compte %2$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ מהחשבון %2$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ שע׳"
           }
         },
         "hi" : {
@@ -528,6 +546,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ : échéance dans %2$lld jours"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד יום אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד יומיים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד %2$lld ימים"
                 }
               }
             }
@@ -839,6 +881,12 @@
             "value" : "%@ : échéance demain"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: מועד התשלום מחר"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -969,6 +1017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ דק׳"
           }
         },
         "hi" : {
@@ -1103,6 +1157,12 @@
             "value" : "%@ j. trav."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ימי עבודה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1229,6 +1289,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1365,6 +1431,12 @@
             "value" : "Un achat attend la question « Cela en valait-il la peine ? »."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה ממתינה לשאלה “זה היה שווה?”."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1494,6 +1566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat attend votre décision."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה מוכנה להחלטה."
           }
         },
         "hi" : {
@@ -1627,6 +1705,12 @@
             "value" : "Un délai de retour se termine dans 2 jours."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלון ההחזרה נסגר בעוד יומיים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1756,6 +1840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une garantie se termine aujourd’hui."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחריות מסתיימת היום."
           }
         },
         "hi" : {
@@ -1889,6 +1979,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2018,6 +2114,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une enveloppe a dépassé son plafond."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעטפה חרגה מהמגבלה שלה."
           }
         },
         "hi" : {
@@ -2152,6 +2254,12 @@
             "value" : "Budget"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2282,6 +2390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel quotidien"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תיעוד יומי"
           }
         },
         "hi" : {
@@ -2416,6 +2530,12 @@
             "value" : "Jours restants : ≈%@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: ≈%@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2548,6 +2668,12 @@
             "value" : "Jours restants : ≈%1$@. Dépenses pour %2$@ : %3$@ de votre vie, au %4$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: ≈%1$@. ההוצאות בתקופה %2$@: %3$@ מהחיים שלך, נכון לתאריך %4$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2677,6 +2803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours avant la fin d’une garantie : %lld."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים עד לסיום אחריות: %lld."
           }
         },
         "hi" : {
@@ -2902,6 +3034,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Échéance dans %lld jours."
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד יום אחד."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד יומיים."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד %lld ימים."
                 }
               }
             }
@@ -3213,6 +3369,12 @@
             "value" : "Échéance demain."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המועד מחר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3343,6 +3505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis le compte %@. Les montants sont masqués."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מהחשבון %@. הסכומים מוסתרים."
           }
         },
         "hi" : {
@@ -3477,6 +3645,12 @@
             "value" : "Le mois dernier est prêt."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש שעבר מוכן."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3607,6 +3781,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זמן חיים"
           }
         },
         "hi" : {
@@ -3741,6 +3921,12 @@
             "value" : "Bilan mensuel"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סקירה חודשית"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3870,6 +4056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour vérifier les opérations du jour."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi כדי לבדוק את הרשומות של היום."
           }
         },
         "hi" : {
@@ -4004,6 +4196,12 @@
             "value" : "Dépassement de %@ sur cette période."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה של %@ בתקופה הזו."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4134,6 +4332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement prévu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלום מתוכנן"
           }
         },
         "hi" : {
@@ -4268,6 +4472,12 @@
             "value" : "Bilan d’achat"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הערכת קנייה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4398,6 +4608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Délai de retour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלון ההחזרה"
           }
         },
         "hi" : {
@@ -4532,6 +4748,12 @@
             "value" : "Fin de l’attente"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההמתנה הסתיימה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4662,6 +4884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garantie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחריות"
           }
         },
         "hi" : {

@@ -61,6 +61,8 @@ public enum NativeImportValues {
             .replacing("△", with: "-")
             .replacing(#/\s*(?:[円元]|บาท)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacing("฿", with: "")
+            .replacing(#/^(\s*[(\-−]?)\s*(?:₪|ש["״]ח|NIS)\s*/#) { $0.output.1 }
+            .replacing(#/\s*(?:₪|ש["״]ח|NIS)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/(?i)\s*(?:zł|PLN)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacingOccurrences(of: trailingDongMark, with: "", options: .regularExpression)
@@ -74,6 +76,7 @@ public enum NativeImportValues {
         if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
             return NativeCaptureParser.rupeeHomes.contains(currency.code)
         }
+        if ["₪", "ש\"ח", "ש״ח", "NIS"].contains(where: text.contains) { return currency.code == "ILS" }
         if text.contains("円") { return currency.code == "JPY" }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
         if text.contains("฿") || text.contains("บาท") { return currency.code == "THB" }
@@ -174,7 +177,7 @@ public enum NativeImportValues {
     }
 
     public static func key(_ text: String) -> String {
-        plain(text).folding(
+        String(String.UnicodeScalarView(plain(text).unicodeScalars.filter { !$0.properties.isBidiControl })).folding(
             options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")
         )
         .replacingOccurrences(of: "ı", with: "i")

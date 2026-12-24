@@ -10,7 +10,7 @@ enum NativeTableHeaders {
                 "kontotyp", "kontoart",
                 "tipo de cuenta", "type de compte", "tipo conto", "tipo di conto", "tipo de conta", "hesap turu",
                 "typ konta", "typ rachunku", "rodzaj rachunku", "계좌 유형", "계좌 종류", "账户类型", "帳戶類型", "口座種別", "口座の種類",
-                "نوع الحساب", "jenis rekening", "tipe rekening", "jenis akun", "ประเภทบัญชี",
+                "نوع الحساب", "סוג חשבון", "jenis rekening", "tipe rekening", "jenis akun", "ประเภทบัญชี",
             ]
         ),
         (
@@ -35,6 +35,7 @@ enum NativeTableHeaders {
                 "التاريخ", "تاريخ", "تاريخ العملية", "تاريخ المعاملة", "تاريخ القيد", "tanggal", "tgl",
                 "tanggal transaksi", "tgl transaksi", "tanggal efektif", "tanggal pembukuan", "วันที่",
                 "วันที่ทำรายการ", "วันที่รายการ", "วันเดือนปี",
+                "תאריך", "תאריך עסקה", "תאריך פעולה", "תאריך רכישה", "תאריך חיוב", "תאריך ערך",
             ]
         ),
         (
@@ -53,6 +54,8 @@ enum NativeTableHeaders {
                 "المبلغ", "مبلغ", "القيمة", "مبلغ العملية", "مبلغ المعاملة", "مدين", "مبلغ السحب", "jumlah",
                 "nominal", "mutasi", "jumlah transaksi", "nominal transaksi", "nilai transaksi", "จำนวนเงิน", "ยอดเงิน",
                 "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
+                "סכום", "סכום בש״ח", "סכום בש\"ח", "סכום חיוב", "סכום החיוב", "חובה", "בחובה", "חובה בש״ח",
+                "חובה בש\"ח",
             ]
         ),
         (
@@ -62,7 +65,7 @@ enum NativeTableHeaders {
                 "currency", "ccy", "валюта", "валюта картки", "wahrung", "munt", "devies",
                 "waluta", "moneda", "divisa", "devise", "monnaie", "valuta", "moeda", "para birimi", "doviz",
                 "통화", "币种", "货币", "幣別", "通貨",
-                "العملة", "عملة", "mata uang", "สกุลเงิน",
+                "العملة", "عملة", "מטבע", "mata uang", "สกุลเงิน",
             ]
         ),
         (
@@ -72,7 +75,8 @@ enum NativeTableHeaders {
                 "account", "счет", "счёт", "рахунок", "картка", "konto", "rekening", "rekeningnummer", "iban/bban",
                 "rachunek", "numer rachunku", "cuenta", "compte", "conto", "conta", "hesap", "hesap adi",
                 "계좌", "계좌명", "账户", "支付方式", "收/付款方式", "帳戶", "口座", "口座名",
-                "الحساب", "اسم الحساب", "nama rekening", "akun", "บัญชี", "เลขที่บัญชี", "ชื่อบัญชี",
+                "الحساب", "اسم الحساب", "חשבון", "מספר חשבון", "שם חשבון", "nama rekening", "akun", "บัญชี", "เลขที่บัญชี",
+                "ชื่อบัญชี",
             ]
         ),
         (
@@ -82,7 +86,7 @@ enum NativeTableHeaders {
                 "group", "groep", "categoriegroep", "category group", "группа", "група", "gruppe",
                 "grupa", "grupo", "grupo de categorias", "groupe", "gruppo", "grup", "kategori grubu",
                 "그룹", "分类组", "群組", "分類群組", "カテゴリグループ", "大項目",
-                "المجموعة", "مجموعة الفئات", "kelompok", "grup kategori", "กลุ่ม", "กลุ่มหมวดหมู่",
+                "المجموعة", "مجموعة الفئات", "קבוצה", "kelompok", "grup kategori", "กลุ่ม", "กลุ่มหมวดหมู่",
             ]
         ),
         (
@@ -92,7 +96,7 @@ enum NativeTableHeaders {
                 "category", "категория", "категорія", "kategorie",
                 "categoria", "categorie", "kategori", "kategoria",
                 "카테고리", "분류", "分类", "类别", "交易分类", "分類", "類別", "カテゴリ", "費目", "中項目",
-                "الفئة", "التصنيف", "หมวดหมู่", "หมวด",
+                "الفئة", "التصنيف", "קטגוריה", "ענף", "หมวดหมู่", "หมวด",
             ]
         ),
         (
@@ -112,7 +116,8 @@ enum NativeTableHeaders {
                 "거래처", "가맹점", "가맹점명", "이용처", "받는 곳",
                 "交易对方", "对方户名", "商户名称", "收款方", "商家", "交易對象", "名稱",
                 "支払先", "利用店名", "ご利用先", "店名", "加盟店", "取引先",
-                "المستفيد", "التاجر", "اسم التاجر", "الطرف الآخر", "الاسم", "penerima", "nama penerima",
+                "المستفيد", "التاجر", "اسم التاجر", "الطرف الآخر", "الاسم", "שם בית העסק", "שם בית עסק", "בית עסק",
+                "שם העסק", "מוטב", "שם המוטב", "penerima", "nama penerima",
                 "nama merchant", "toko", "nama", "ผู้รับเงิน", "ผู้รับ", "ร้านค้า", "ชื่อร้านค้า",
             ]
         ),
@@ -128,7 +133,7 @@ enum NativeTableHeaders {
                 "ripetizione", "frequenza", "ricorrenza", "repeticao", "frequencia", "periodicidade", "tekrar",
                 "siklik",
                 "반복", "주기", "重複", "頻率", "繰り返し", "頻度",
-                "التكرار", "متكرر", "ulangi", "pengulangan", "frekuensi", "ทำซ้ำ", "ความถี่",
+                "التكرار", "متكرر", "תדירות", "חזרה", "ulangi", "pengulangan", "frekuensi", "ทำซ้ำ", "ความถี่",
             ]
         ),
         (
@@ -148,7 +153,8 @@ enum NativeTableHeaders {
                 "메모", "비고", "적요", "내용", "설명",
                 "备注", "摘要", "商品说明", "商品", "備註", "說明", "附註",
                 "メモ", "備考", "内容",
-                "ملاحظة", "ملاحظات", "الوصف", "البيان", "التفاصيل", "keterangan", "deskripsi", "uraian", "catatan",
+                "ملاحظة", "ملاحظات", "الوصف", "البيان", "التفاصيل", "תיאור", "תאור", "פרטים", "תיאור הפעולה",
+                "תיאור פעולה", "הערות", "keterangan", "deskripsi", "uraian", "catatan",
                 "berita", "rincian", "หมายเหตุ", "รายละเอียด", "คำอธิบาย", "บันทึกช่วยจำ", "รายการ",
             ]
         ),

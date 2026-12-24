@@ -41,9 +41,10 @@ extension NativeConversationAmountCheck {
                 .reversed()
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
+        if Self.hebrewYearLeads.contains(named) || Self.followsHebrewYearPrefix(before) { return true }
         let words = [
             Self.yearLeads, Self.months, Self.polishMonths, Self.hindiYearWords, Self.hindiMonths,
-            Self.finnishYearLeads,
+            Self.finnishYearLeads, Self.hebrewMonths,
         ]
         return Self.isTurkishYearSuffix(after) || words.contains { $0.contains(named) }
     }
@@ -53,7 +54,9 @@ extension NativeConversationAmountCheck {
             before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
-        let months = [Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths, Self.finnishMonths]
+        let months = [
+            Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths, Self.finnishMonths, Self.hebrewMonths,
+        ]
         let named = months.contains { $0.contains(month) }
         let day =
             named || previous != "mai" && Self.months.contains(previous) || Self.hindiMonths.contains(previous)

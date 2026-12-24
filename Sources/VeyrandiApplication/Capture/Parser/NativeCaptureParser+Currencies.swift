@@ -4,7 +4,7 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
         "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
-        "₫": "VND", "฿": "THB", "₹": "INR",
+        "₫": "VND", "฿": "THB", "₹": "INR", "₪": "ILS",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -104,7 +104,9 @@ extension NativeCaptureParser {
         if let code = symbolCode(text[cursor], home: home) { return (text.index(after: cursor), code) }
         if let named = unspacedCurrency(cursor, in: text, home: home) { return named }
         let arabic = NativeArabicText.currency(at: text[cursor...], home: home, unknown: unknownCurrencyCode)
-        if let arabic { return arabic }
+        if let script = arabic ?? NativeHebrewText.currency(at: text[cursor...], unknown: unknownCurrencyCode) {
+            return script
+        }
         let word = text[cursor...].prefix { NativeEastAsianText.joinsWords($0) }
         guard !word.isEmpty else { return nil }
         let code: String
@@ -130,7 +132,7 @@ extension NativeCaptureParser {
         before cursor: String.Index, in text: String
     ) -> (start: String.Index, code: String)? {
         let head = text[..<cursor]
-        let known = marks + chineseCurrencies + NativeArabicText.marks
+        let known = marks + chineseCurrencies + NativeArabicText.marks + NativeHebrewText.marks
         guard let named = known.first(where: { head.hasSuffix($0.word) }) else { return nil }
         let start = text.index(cursor, offsetBy: -named.word.count)
         let bounded = named.word.first?.isASCII == true || named.code == "INR"

@@ -41,6 +41,12 @@
             "value" : "Veyrandi"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -167,6 +173,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -303,6 +315,12 @@
             "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que si vous choisissez une solution cloud."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להזנה מקבלה מצלמים קבלה או חשבון לתשלום. התמונה נקראת במכשיר הזה. אפשר לבחור לשמור אותה עם הרשומה. הגדרת הסנכרון קוראת את קוד ה־QR של ערכת השחזור. הטקסט שנקרא מהקבלה נשלח לספק בינה מלאכותית רק במסלול ענן שבחרת."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -432,6 +450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillez vos données protégées Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול הנעילה של הנתונים המוגנים ב־Veyrandi."
           }
         },
         "hi" : {
@@ -565,6 +589,12 @@
             "value" : "Veyrandi enregistre le lieu et sa position sur la carte avec l’opération. Apple Plans reçoit votre position pour nommer le lieu actuel. La carte des lieux peut montrer où vous êtes."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi שומרת את המקום ואת מיקומו במפה עם הרשומה. Apple Maps מקבלת את המיקום שלך כדי לזהות את שם המקום הנוכחי. מפת המקומות יכולה להציג את המקום שבו נמצאים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -694,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que si vous choisissez une solution cloud."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הזנה קולית מקשיבה בזמן ההקלטה. השמע נשאר במכשיר הזה ואינו נשמר. טקסט הדיבור נשלח לספק בינה מלאכותית רק במסלול ענן שבחרת."
           }
         },
         "hi" : {
@@ -827,6 +863,12 @@
             "value" : "La saisie vocale transforme vos paroles en texte sur cet appareil."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הזנה קולית הופכת את הדיבור לטקסט במכשיר הזה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -956,6 +998,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi lit votre sommeil pour calculer la part d’une dépense dans vos heures d’éveil. L’app ne garde qu’une moyenne en mémoire et ne conserve ni n’envoie aucune donnée Santé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi קוראת את נתוני השינה שלך כדי לחשב את חלקה של עלות בשעות הערות. היא שומרת בזיכרון ממוצע בלבד, ואינה שומרת או שולחת נתוני בריאות."
           }
         },
         "hi" : {

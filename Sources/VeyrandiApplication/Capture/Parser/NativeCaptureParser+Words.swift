@@ -130,6 +130,7 @@ extension NativeCaptureParser {
                 #"(?:ال)?إجمالي(?: المستحق)?|المجموع|المبلغ (?:الإجمالي|المستحق))(?!\p{L})"#,
                 #"|合计|总计|总额|总价|实付|应付|合計|總計|總金額|總額|應付|實付|應繳|合\s*計|総額|お支払い?金額"#,
                 "|(?<!\\p{L})(?:\(ukrainianTotals))(?!\\p{L})|" + NativeThaiText.totalWords + "|" + hindiTotalWords,
+                #"|(?<!\p{L})[ובלמה]?(?:"# + NativeHebrewText.totalWords + #")(?!\p{L})"#,
             ].joined(),
             in: line)
     }
@@ -146,6 +147,7 @@ extension NativeCaptureParser {
                 "tagihan|faktur|jatuh tempo|hạn thanh toán|han thanh toan|ngày đến hạn|cần thanh toán|",
                 #"청구서|청구 ?금액|납부 ?기한|납부하실 ?금액|"#
                     + #"(?:ال)?فاتورة(?! (?:ال)?(?:ضريبية|مبسطة))|تاريخ الاستحقاق|المبلغ المستحق)(?!\p{L})"#,
+                "|(?<!\\p{L})(?:" + NativeHebrewText.invoiceWords + ")(?!\\p{L})",
                 "|账单|缴费|付款期限|应付金额|到期日|帳單|繳費期限|繳款期限|應繳|請求書|支払期限|お支払期限|ご請求",
                 "|(?<!\\p{L})(?:\(ukrainianInvoice))(?!\\p{L})|" + NativeThaiText.invoiceWords + "|"
                     + hindiInvoiceWords,
@@ -159,6 +161,7 @@ extension NativeCaptureParser {
             + polishBalanceWords + "|" + finnishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
             + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
+            + "|(?<!\\p{L})[ובלה]?(?:" + NativeHebrewText.balanceWords + ")(?!\\p{L})"
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
             + "|(?<!\\p{L})\(ukrainianBalance)(?!\\p{L})|" + NativeThaiText.balanceWords
             + #"|(?<!\p{L})avl\.? ?bal(?!\p{L})|"# + hindiBalanceWords
@@ -198,6 +201,7 @@ extension NativeCaptureParser {
                 "|工资(?!卡)|薪水|收入|奖金|退款|收到|收款(?!人|方)|报销|进账|薪資|獎金|退費|入帳|",
                 "給料(?!日)|給与(?!日)|収入(?!印紙)|ボーナス(?!払い)|賞与(?!払い)|返金|受け取",
                 "|(?<!\\p{L})(?:\(ukrainianIncome))(?!\\p{L})|" + NativeThaiText.incomeWords + "|" + hindiIncomeWords,
+                "|(?<!\\p{L})(?:" + NativeHebrewText.incomeWords + ")(?!\\p{L})",
             ].joined(),
             in: text)
     }
@@ -213,7 +217,9 @@ extension NativeCaptureParser {
             if key.contains(where: NativeEastAsianText.isUnspaced) { return true }
             let before = range.lowerBound == lowered.startIndex ? nil : lowered[lowered.index(before: range.lowerBound)]
             let after = range.upperBound == lowered.endIndex ? nil : lowered[range.upperBound]
-            guard !NativeEastAsianText.joinsWords(before) || NativeArabicText.isPrefix(lowered[..<range.lowerBound])
+            guard
+                !NativeEastAsianText.joinsWords(before) || NativeArabicText.isPrefix(lowered[..<range.lowerBound])
+                    || NativeHebrewText.isPrefix(lowered[..<range.lowerBound])
             else { return false }
             let ending = String(lowered[range.upperBound...].prefix { $0.isLetter })
             return !NativeEastAsianText.joinsWords(after)
@@ -259,7 +265,8 @@ extension NativeCaptureParser {
                 "[iİı]ç[iİı]n|harcad[iİı]m|öded[iİı]m|ald[iİı]m|tuttu|yaklaş[iİı]k|",
                 "썼어요?|썼다|썼습니다|샀어요?|샀다|샀습니다|냈어요?|냈다|냈습니다|",
                 "(?:결제|지출)(?:했어요?|했다|했습니다)?|정도|쯤|",
-                "دفعت|اشتريت|صرفت|بمبلغ|مبلغ|حوالي|تقريب(?:ًا|اً|ا)|على|في|مقابل|بـ?",
+                "دفعت|اشتريت|صرفت|بمبلغ|مبلغ|حوالي|تقريب(?:ًا|اً|ا)|على|في|مقابل|بـ?|",
+                NativeHebrewText.fillerWords,
                 (language.flatMap { shortWords[$0] } ?? ""),
                 #")(?!\p{L})"#,
                 #"|(?<=\p{sc=Hangul}{2})(?:에서|에|를|(?<!마|가|노)을)(?!\p{L})"#,

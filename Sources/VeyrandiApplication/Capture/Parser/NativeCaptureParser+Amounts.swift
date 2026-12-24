@@ -36,6 +36,7 @@ extension NativeCaptureParser {
             + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
             + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
+            + "סה״כ|סה\"כ|סך הכל|לתשלום|סכום|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
             + ukrainianTotals + "|yhteensä|loppusumma"
@@ -46,6 +47,7 @@ extension NativeCaptureParser {
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：|เลขที่|เลขที่ |เลขท้าย|เลขท้าย )(?:(?<![[",
                 letters,
                 #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
+                #"(?<=(?<!\p{L})[ובלמהכש]{1,2})|"#,
                 #"(?<=रु\.)|(?<=रू\.)|"#,
                 #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
                 afterTotal,
@@ -82,7 +84,8 @@ extension NativeCaptureParser {
         let prefix = currencyBefore(range.lowerBound, in: text, home: home)
         if prefix == nil, range.lowerBound > text.startIndex,
             NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)]),
-            !NativeArabicText.isPrefix(text[..<range.lowerBound])
+            !NativeArabicText.isPrefix(text[..<range.lowerBound]),
+            !NativeHebrewText.isPrefix(text[..<range.lowerBound])
         {
             return nil
         }

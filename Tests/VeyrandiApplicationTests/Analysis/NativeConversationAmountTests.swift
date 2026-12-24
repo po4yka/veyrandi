@@ -67,7 +67,12 @@ private let amountSamples: [AppLanguage: AmountSample] = [
             "Niitä oli kaksikymmentäviisi.", "Noin viisisataa.", "Kulut olivat kaksitoista.",
         ],
         counted: "Menot kasvoivat 3 päivässä satamassa toista kertaa."),
-    .hebrew: .init(refused: ["זה היה עשרים.", "שולם בדולרים."], counted: "ההוצאות עלו תוך 3 ימים."),
+    .hebrew: .init(
+        refused: [
+            "זה היה עשרים.", "שולם בדולרים.", "הוצאו שלושה אלפים.", "בסביבות מאתיים.", "זה עלה בחמישים.",
+            "כמה מאות אגורות.", "יצא 70 על מזון.", "ההוצאות עלו בכמאתיים.",
+        ],
+        counted: "מאז שנת 2026 ההוצאות עלו ב-3 הימים שאחרי 24 בדצמבר, וזה מאלף, ויש לקטגוריה משקל גדול."),
 ]
 
 struct NativeConversationAmountTests {
