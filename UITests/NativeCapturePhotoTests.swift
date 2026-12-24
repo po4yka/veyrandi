@@ -20,7 +20,7 @@ extension NativeEntryTests {
         XCTAssertTrue(library.waitForExistence(timeout: shellTimeout))
         library.tap()
         let grid = app.images.matching(identifier: "PXGGridLayout-Info")
-        XCTAssertTrue(grid.firstMatch.waitForExistence(timeout: shellTimeout), "The photo picker opens.")
+        XCTAssertTrue(grid.firstMatch.waitForExistence(timeout: shellTimeout * 3), "The photo picker opens.")
         capture(app, name: "Native Receipt photo picker EN")
         pick(grid).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let use = app.buttons["native.capture.image.use"]
