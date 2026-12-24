@@ -109,6 +109,7 @@
 
         let pose: WeavePose
         var follows = false
+        @State private var isOpen = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorScheme) private var scheme
         @Environment(\.colorSchemeContrast) private var contrast
@@ -132,10 +133,14 @@
                 }
                 .id(reduceMotion && !follows ? key : nil)
                 .transition(.opacity)
-                .animation(reduceMotion ? Motion.settle(Motion.reduced) : nil, value: key)
+                .animation(reduceMotion && isOpen ? Motion.settle(Motion.reduced) : nil, value: key)
             }
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
             .accessibilityHidden(true)
+            .task {
+                do { try await Task.sleep(for: Motion.medium) } catch { return }
+                isOpen = true
+            }
         }
 
         private var paint: LumenThreadPaint {
@@ -145,7 +150,7 @@
         }
 
         private func motion(_ group: Int) -> Animation? {
-            guard !reduceMotion, !follows else { return nil }
+            guard isOpen, !reduceMotion, !follows else { return nil }
             return Motion.settle(Motion.lumenDuration * 0.8)
                 .delay(Motion.seconds(Motion.stagger) * Double(group))
         }

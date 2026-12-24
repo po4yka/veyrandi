@@ -156,7 +156,7 @@
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 0) {
-                        let least = textSize.isAccessibilitySize ? 140.0 : typing == nil ? 96 : 56
+                        let least = textSize.isAccessibilitySize ? 140.0 : typing == nil ? 96 : 24
                         SetupStage().frame(height: max(geometry.size.height - contentHeight, least))
                             .clipped()
                         VStack(alignment: .leading, spacing: 20) {
