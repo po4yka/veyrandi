@@ -76,9 +76,7 @@
             LumenForm {
                 Section {
                     Text(
-                        verbatim: hidden
-                            ? Localizer(locale: locale)("Investment holding")
-                            : input.source.asset.definition.name)
+                        verbatim: NativeNameMask.name(input.source.asset.definition.name, hidden: hidden))
                     LumenPicker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.investment.price.currency")
@@ -118,9 +116,7 @@
         private func review(_ pending: NativeInvestmentPricePrepared) -> some View {
             LumenForm {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : pending.owner.asset.definition.name
-                )
+                    verbatim: NativeNameMask.name(pending.owner.asset.definition.name, hidden: hidden))
                 NativeInvestmentPriceComparison(prepared: pending, locale: locale)
                 Text.shell("Saving a price does not change quantity or account cash.").font(Font.allo(.footnote))
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }

@@ -112,7 +112,7 @@ with it.
 | Overview tiles | The column tracks and the threads of the goal mark stay, with no light; no figure, share, direction, or category name (section 4) |
 | Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
 | Ledger rows and totals | No amount sign and no color (section 6) |
-| Names of records, accounts, categories, tags, payees, budgets, goals, debts, trips, templates, and spaces | The name stays, and each digit shows as "•"; so do the separators inside a number and a sign or currency mark next to it (owner decision 2026-12-17). A note is not a name and hides. Analysis, Places, export, and restore keep their own stricter rules |
+| Names of records, accounts, categories, tags, payees, budgets, goals, debts, investment assets, trips, templates, and spaces | The name stays, and each digit shows as "•"; so do the separators inside a number and a sign or currency mark next to it (owner decisions 2026-12-17 and, for investment assets, 2026-12-24). A note is not a name and hides. Analysis, Places, export, and restore keep their own stricter rules |
 | Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
 | Search | Amount matching is off, and a caption says so (section 6) |
 | Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |

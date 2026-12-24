@@ -21,10 +21,8 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 4) {
-                if !hidden {
-                    Text(verbatim: name).font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(Color.primary).accessibilityAddTraits(.isHeader)
-                }
+                Text(verbatim: NativeNameMask.name(name, hidden: hidden)).font(Font.allo(.body, weight: .medium))
+                    .foregroundStyle(Color.primary).accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 4) {
                     caption.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                     figure.id(figureKind).transition(.opacity)

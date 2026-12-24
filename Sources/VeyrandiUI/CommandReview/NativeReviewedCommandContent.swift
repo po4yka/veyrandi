@@ -177,7 +177,7 @@
 
         @ViewBuilder func assetQuoteFacts(_ value: InvestmentAsset) -> some View {
             Text.shell("Investment holding")
-            if !hidden { Text(verbatim: value.asset.definition.name) }
+            Text(verbatim: NativeNameMask.name(value.asset.definition.name, hidden: hidden))
             if let target = value.allocationTarget {
                 LabeledContent {
                     Text(verbatim: NativePortfolioText.percent(target, locale: locale)).monospacedDigit()

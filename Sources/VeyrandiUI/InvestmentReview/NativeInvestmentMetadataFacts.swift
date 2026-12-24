@@ -30,7 +30,9 @@
         }
         private func snapshot(_ asset: InvestmentAsset, title: LocalizedStringKey, prefix: String) -> some View {
             Section {
-                row("Asset name", asset.asset.definition.name, id: prefix + ".name")
+                row(
+                    "Asset name", NativeNameMask.name(asset.asset.definition.name, hidden: hidden),
+                    id: prefix + ".name", isName: true)
                 row("Symbol", asset.asset.definition.symbol, id: prefix + ".symbol")
                 row("Quantity unit", asset.asset.definition.unitName, id: prefix + ".unitName")
                 LabeledContent {
@@ -72,10 +74,10 @@
                 }
             }
         }
-        private func row(_ title: LocalizedStringKey, _ value: String?, id: String) -> some View {
+        private func row(_ title: LocalizedStringKey, _ value: String?, id: String, isName: Bool = false) -> some View {
             VStack(alignment: .leading, spacing: 8) {
                 Text.shell(title).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
-                if hidden {
+                if hidden && !isName {
                     Text.shell("Amounts are hidden")
                 } else if let value {
                     Text(verbatim: value).fixedSize(horizontal: false, vertical: true)

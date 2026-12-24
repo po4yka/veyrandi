@@ -11,7 +11,7 @@
                 case .success(let prepared):
                     if let prepared {
                         Text.shell("Investment holding")
-                        name(prepared.original.asset.definition.name)
+                        Text(verbatim: NativeNameMask.name(prepared.original.asset.definition.name, hidden: hidden))
                         NativeInvestmentPriceComparison(prepared: prepared, locale: locale)
                     } else {
                         assetQuoteFacts(value)
