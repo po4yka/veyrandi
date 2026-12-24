@@ -127,8 +127,11 @@
             } footer: {
                 if path == .device {
                     Text.shell("Analysis on this device sends nothing.")
-                } else {
-                    path?.recipient
+                } else if let path {
+                    VStack(alignment: .leading, spacing: 4) {
+                        path.recipient
+                        if case .cloud(.openRouter, _) = path { Text.shell(NativeAIRetention.forwarding) }
+                    }
                 }
             }
             .disabled(session.isLoading || session.isRunning)
