@@ -13,7 +13,7 @@ extension NativeConversationAmountCheck {
         "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik", "يناير", "فبراير", "مارس", "أبريل",
         "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "كانون", "شباط",
         "آذار", "نيسان", "أيار", "حزيران", "تموز", "أيلول", "تشرين", "januari", "februari", "maart", "mei",
-        "augustus",
+        "augustus", "augusti", "maj",
     ]
     static let polishMonths: Set<String> = [
         "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
@@ -36,6 +36,7 @@ extension NativeConversationAmountCheck {
         if Self.yearWords.contains(unit) || unit == "an" && language == .french { return true }
         if unit.hasPrefix("년") || unit.hasPrefix("年") || unit == "में" && language == .hindi { return true }
         guard kind == nil || unit == "an" else { return false }
+        if language == .swedish, Self.isSwedishYearLead(before) { return true }
         let lead = String(
             before.reversed().drop(while: { $0 == " " || $0 == "," || $0.isNumber }).prefix(while: \.isLetter)
                 .reversed()

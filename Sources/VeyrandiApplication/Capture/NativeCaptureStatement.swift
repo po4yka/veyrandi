@@ -199,7 +199,7 @@ extension NativeCaptureParser {
             #"(?<!\p{L})(balance|opening|closing|остаток|баланс|залишок|"#
                 + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월|"#
                 + #"الرصيد(?: الافتتاحي| الختامي| السابق)?|رصيد (?:أول|آخر) المدة|"#
-                + polishBalanceWords + #")(?!\p{L})"#
+                + polishBalanceWords + "|" + swedishBalanceWords + #")(?!\p{L})"#
                 + #"|余额(?!支付|宝|付款)|餘額|残高|"# + NativeThaiText.balanceWords, in: line)
     }
 }

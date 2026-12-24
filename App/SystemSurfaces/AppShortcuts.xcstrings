@@ -88,6 +88,12 @@
             "value" : "${applicationName} сколько осталось в бюджете"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} budget kvar"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} проверить покупку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} kontrollera ett köp"
           }
         },
         "th" : {
@@ -338,6 +350,12 @@
             "value" : "${applicationName} найти записи"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hitta poster"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый расход"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny utgift"
           }
         },
         "th" : {
@@ -588,6 +612,12 @@
             "value" : "${applicationName} новый доход"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny inkomst"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый перевод"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny överföring"
           }
         },
         "th" : {
@@ -838,6 +874,12 @@
             "value" : "${applicationName} список покупок"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} inköpslista"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -961,6 +1003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} расходы по категории ${category}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} utgifter för ${category}"
           }
         },
         "th" : {
@@ -1088,6 +1136,12 @@
             "value" : "${applicationName} число подписок"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} antal prenumerationer"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы по категории в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utgifter per kategori i ${applicationName}"
           }
         },
         "th" : {
@@ -1338,6 +1398,12 @@
             "value" : "Проверить покупку в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollera ett köp i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitta ekonomiska poster i ${applicationName}"
           }
         },
         "th" : {
@@ -1588,6 +1660,12 @@
             "value" : "Сколько у меня подписок в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur många prenumerationer har jag i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1711,6 +1789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько денег осталось в бюджете в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket av budgeten är kvar i ${applicationName}"
           }
         },
         "th" : {
@@ -1838,6 +1922,12 @@
             "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket har jag spenderat på ${category} den här månaden i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna inköpslistan i ${applicationName}"
           }
         },
         "th" : {
@@ -2088,6 +2184,12 @@
             "value" : "Записать перевод в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en överföring i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2211,6 +2313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en utgift i ${applicationName}"
           }
         },
         "th" : {
@@ -2338,6 +2446,12 @@
             "value" : "Записать доход в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en inkomst i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2461,6 +2575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad har jag kvar av budgeten i ${applicationName}"
           }
         },
         "th" : {
@@ -2588,6 +2708,12 @@
             "value" : "Когда срок платежа ${payment} в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När förfaller ${payment} i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +2837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} när förfaller ${payment}"
           }
         },
         "th" : {

@@ -55,8 +55,8 @@ extension NativeCaptureParser {
     ]
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        for (words, unspaced, rule) in repeatWords + polishRepeatWords {
-            let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes)(?!\p{L})"# : ""
+        for (words, unspaced, rule) in repeatWords + polishRepeatWords + swedishRepeatWords {
+            let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes|mån(?:ad)?)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
                 words,
@@ -83,6 +83,7 @@ extension NativeCaptureParser {
             "vi": "|và|rồi|sau đó",
         ]
         .merging(ukrainianJoiners) { first, _ in first }
+        .merging(swedishJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
         let joiners =
             "और|फिर|and|then|plus|и|потом|потім|плюс|und|dann|puis|ensuite|più|depois|sonra|art[iİı]|luego|después|"
@@ -122,6 +123,7 @@ extension NativeCaptureParser {
                 "totaal|totaalbedrag|eindtotaal|te betalen|",
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
                 polishTotalWords + "|",
+                swedishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
                 "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|tổng|tổng cộng|tổng tiền|",
                 "tổng thanh toán|thành tiền|",
@@ -141,6 +143,7 @@ extension NativeCaptureParser {
                 "factuur|vervaldatum|vervaldag|betaaltermijn|",
                 "rechnung|fällig|zahlbar bis|zu zahlen|facture|échéance|à régler|à payer avant|",
                 polishInvoiceWords + "|",
+                swedishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
                 "tagihan|faktur|jatuh tempo|hạn thanh toán|han thanh toan|ngày đến hạn|cần thanh toán|",
@@ -156,7 +159,7 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
-            + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
+            + polishBalanceWords + "|" + swedishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
             + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
@@ -184,6 +187,7 @@ extension NativeCaptureParser {
                 #"зарплат\p{L}*|доход\p{L}*|получил\p{L}*|аванс|преми\p{L}*|возврат\p{L}*|"#,
                 "gehalt|lohn|einnahmen?|erhalten|bekommen|erstattung|rückerstattung|gutschrift|",
                 "salaire|revenus?|reçue?s?|" + polishIncomeWords,
+                swedishIncomeWords,
                 language.flatMap { localWords[$0] } ?? "",
                 #"remboursement|stipendio|entrat[ae]|reddito|ricevut[oi]|rimborso|rimborsat\p{L}*|premio|"#,
                 #"accredit\p{L}*|salários?|receitas?|recebi|recebid[oa]|bônus|reembolsos?|reembolsad[oa]|"#,
@@ -246,6 +250,7 @@ extension NativeCaptureParser {
             "vi": "|đã chi|chi|tiêu|hết|mất|khoảng|tầm|giá|vào|lúc",
         ]
         .merging(ukrainianShortWords) { first, _ in first }
+        .merging(swedishShortWords) { first, _ in first }
         let filler =
             [
                 #"(?<!\p{L})(for|on|at|spent|paid|pay|bought|cost|costs|about|"#,

@@ -89,6 +89,12 @@
             "value" : "Конверт «%@»"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvertet %@"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -215,6 +221,12 @@
             "value" : "%1$@ со счёта %2$@."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ från %2$@."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ч"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
           }
         },
         "th" : {
@@ -665,6 +683,24 @@
             }
           }
         },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ förfaller om %2$lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ förfaller om %2$lld dagar"
+                }
+              }
+            }
+          }
+        },
         "th" : {
           "variations" : {
             "plural" : {
@@ -851,6 +887,12 @@
             "value" : "Завтра платёж: %@"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ förfaller i morgon"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1017,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ мин"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "th" : {
@@ -1103,6 +1151,12 @@
             "value" : "%@ раб. дн."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.d."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1277,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1353,6 +1413,12 @@
             "value" : "Покупка ждёт вопроса «Стоило того?»."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett köp väntar på frågan ”Var det värt det?”."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1476,6 +1542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Покупка готова к решению."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett köp väntar på ditt beslut."
           }
         },
         "th" : {
@@ -1603,6 +1675,12 @@
             "value" : "Срок возврата заканчивается через 2 дня."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En returperiod går ut om 2 dagar."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1726,6 +1804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня последний день гарантии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En garanti går ut i dag."
           }
         },
         "th" : {
@@ -1853,6 +1937,12 @@
             "value" : "Суммы скрыты."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beloppen är dolda."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1976,6 +2066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конверт превысил лимит."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett kuvert har överskridit sin gräns."
           }
         },
         "th" : {
@@ -2104,6 +2200,12 @@
             "value" : "Бюджет"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2228,6 +2330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ежедневное напоминание"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daglig registrering"
           }
         },
         "th" : {
@@ -2356,6 +2464,12 @@
             "value" : "Осталось дней: ≈%@."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar kvar: ≈%@."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2482,6 +2596,12 @@
             "value" : "Осталось дней: ≈%1$@. Расходы за %2$@: %3$@ вашей жизни, на %4$@."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar kvar: ≈%1$@. Utgifter för %2$@: %3$@ av ditt liv, per %4$@."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +2725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дней до конца гарантии: %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar tills en garanti går ut: %lld."
           }
         },
         "th" : {
@@ -2931,6 +3057,24 @@
             }
           }
         },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Förfaller om %lld dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Förfaller om %lld dagar."
+                }
+              }
+            }
+          }
+        },
         "th" : {
           "variations" : {
             "plural" : {
@@ -3117,6 +3261,12 @@
             "value" : "Срок завтра."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förfaller i morgon."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3241,6 +3391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Со счёта %@. Суммы скрыты."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %@. Beloppen är dolda."
           }
         },
         "th" : {
@@ -3369,6 +3525,12 @@
             "value" : "Прошлый месяц готов."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förra månaden är klar."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3493,6 +3655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время жизни"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livstid"
           }
         },
         "th" : {
@@ -3621,6 +3789,12 @@
             "value" : "Обзор месяца"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månadsgenomgång"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3744,6 +3918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы проверить сегодняшние записи."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Veyrandi för att granska dagens transaktioner."
           }
         },
         "th" : {
@@ -3872,6 +4052,12 @@
             "value" : "Перерасход %@ в этом периоде."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Överskridet med %@ den här perioden."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3996,6 +4182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Плановый платёж"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planerad betalning"
           }
         },
         "th" : {
@@ -4124,6 +4316,12 @@
             "value" : "Проверка покупки"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köpbedömning"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4248,6 +4446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок возврата"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returperiod"
           }
         },
         "th" : {
@@ -4376,6 +4580,12 @@
             "value" : "Ожидание закончилось"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntetiden är slut"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4500,6 +4710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гарантия"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti"
           }
         },
         "th" : {

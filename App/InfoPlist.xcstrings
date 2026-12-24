@@ -89,6 +89,12 @@
             "value" : "Veyrandi"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +215,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -339,6 +351,12 @@
             "value" : "Чтобы внести чек, приложение фотографирует чек или счёт. Фото распознаётся на этом устройстве. Вы можете сохранить его вместе с записью. Настройка синхронизации считывает QR-код ключа восстановления. Текст чека уходит провайдеру ИИ, только если вы выбрали облачный маршрут."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvittoregistreringen tar ett foto av ett kvitto eller en räkning. Fotot läses av på den här enheten. Du kan välja att spara det med transaktionen. Synkinställningen läser QR-koden för ett återställningspaket. Texten som läses från ett kvitto skickas till en AI-leverantör bara via en molnväg som du väljer."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -462,6 +480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разблокируйте защищённые данные Veyrandi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås upp dina skyddade Veyrandi-data."
           }
         },
         "th" : {
@@ -589,6 +613,12 @@
             "value" : "Veyrandi сохраняет место и его положение на карте вместе с записью. Apple Maps получает ваше положение, чтобы назвать текущее место. Карта мест может показать, где вы находитесь."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi sparar platsen och dess kartposition med transaktionen. Apple Kartor får din position för att namnge den aktuella platsen. Kartan i Platser kan visa var du är."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -712,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Голосовой ввод слушает, пока идёт запись. Звук остаётся на этом устройстве и не сохраняется. Текст вашей речи уходит поставщику ИИ, только если вы выбрали облачный маршрут."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röstregistreringen lyssnar medan du spelar in. Ljudet stannar på den här enheten och sparas inte. Texten av det du säger skickas till en AI-leverantör bara via en molnväg som du väljer."
           }
         },
         "th" : {
@@ -839,6 +875,12 @@
             "value" : "Голосовой ввод превращает речь в текст на этом устройстве."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röstregistreringen gör om ditt tal till text på den här enheten."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -962,6 +1004,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi читает данные о вашем сне, чтобы считать долю расхода в часах бодрствования. Приложение держит в памяти только среднее и не сохраняет и не отправляет данные «Здоровья»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi läser din sömn för att räkna en kostnads andel av din vakna tid. Appen har bara ett genomsnitt i minnet och sparar eller skickar inga hälsodata."
           }
         },
         "th" : {
