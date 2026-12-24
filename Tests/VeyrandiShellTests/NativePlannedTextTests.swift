@@ -173,6 +173,10 @@
                 LumenWeekday.names(firstWeekday: 1, locale: Locale(identifier: "ru_RU"), abbreviated: true) == [
                     "Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб",
                 ])
+            #expect(
+                LumenWeekday.spokenNames(firstWeekday: 2, locale: locale) == [
+                    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+                ])
             #expect(LumenWeekday.names(firstWeekday: 2, locale: locale).first == "M")
             #expect(LumenWeekday.names(firstWeekday: 1, locale: locale).first == "S")
             #expect(LumenWeekday.names(firstWeekday: 1, locale: locale).last == "S")
