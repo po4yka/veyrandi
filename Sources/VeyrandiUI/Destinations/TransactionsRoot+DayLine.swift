@@ -26,6 +26,8 @@
                     importFile: { importPresented = true },
                     open: { if let date = $0.displayDate(in: .current) { shell.selectMonth(date) } }
                 )
+                .frame(maxWidth: emptyMonthWidth)
+                .frame(maxWidth: .infinity)
                 .lumenOpenRows()
             } else if let line = bridgedDayLine, let book = ledger.book {
                 NativeTransactionDayLineRow(

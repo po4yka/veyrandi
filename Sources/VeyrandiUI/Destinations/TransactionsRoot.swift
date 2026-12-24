@@ -17,6 +17,7 @@
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Figures private var figures
         var besideRecordPane = false
+        var emptyMonthWidth: CGFloat = .infinity
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
