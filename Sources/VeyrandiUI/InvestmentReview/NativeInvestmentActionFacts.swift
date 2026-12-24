@@ -14,8 +14,7 @@
         var body: some View {
             Section {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : value.review.asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(value.review.asset.asset.definition.name, hidden: hidden))
                 if let date = NativeFinancialDay.display(value.review.action.date) {
                     LabeledContent {
                         Text(date, format: .dateTime.day().month().year()).foregroundStyle(Lumen.secondaryInk)
