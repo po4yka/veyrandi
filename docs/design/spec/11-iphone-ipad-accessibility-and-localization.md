@@ -50,11 +50,10 @@ check confirms them.
 - Records: Transactions shows a list and a detail pane in regular width,
   and the detail pane opens on the newest record, not empty. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
-  Transactions only. **Owner decision (2026-10-15):** at a window width of about
-  1100 pt and wider, the account page shows its records on the left. A trailing
-  balance-history column on the right sits under the hero. A narrower window keeps
-  one column and omits the balance history. The history chart takes its width from
-  its column, like every other chart.
+  Transactions only. The account page is one column in each width: the balance with its
+  level line, then the records. **Design default (2026-12-23):** this replaces the
+  trailing balance-history column of the owner decision of 2026-10-15, because the
+  line is now part of the hero.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
