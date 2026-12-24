@@ -29,6 +29,7 @@
         let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.layoutDirection) private var direction
         @AccessibilityFocusState private var focused: EntityID<Subscription>?
 
         private var current: NativeSubscriptionUsage? {
@@ -110,7 +111,9 @@
                     .transition(
                         reduceMotion
                             ? .opacity
-                            : .asymmetric(insertion: .offset(x: 24).combined(with: .opacity), removal: .opacity))
+                            : .asymmetric(
+                                insertion: .offset(x: direction == .rightToLeft ? -24 : 24).combined(with: .opacity),
+                                removal: .opacity))
                 }
                 NativeSubscriptionThreadSpace(thread: .question)
                 HStack(spacing: 12) {

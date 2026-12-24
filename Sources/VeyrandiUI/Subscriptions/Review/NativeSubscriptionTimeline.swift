@@ -92,7 +92,7 @@
             _ day: FinancialDate, _ style: Date.FormatStyle, at position: CGFloat
         ) -> some View {
             if let date = NativeFinancialDay.display(day) {
-                Text(verbatim: date.formatted(style.shown(in: locale))).fixedSize().offset(x: position)
+                Text(verbatim: date.formatted(style.shown(in: locale))).fixedSize().padding(.leading, position)
             }
         }
     }
@@ -101,6 +101,7 @@
         let scale: NativeSubscriptionTimeScale
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.layoutDirection) private var direction
 
         var body: some View {
             let color = OverviewColors(palette: palette).ink.opacity(NativeChartStyle.trackOpacity(scheme))
@@ -112,6 +113,7 @@
                     context.fill(Path(line), with: .color(color))
                 }
             }
+            .drawnFromLeading(direction)
             .accessibilityHidden(true)
         }
     }
@@ -193,6 +195,7 @@
         let lane: NativeSubscriptionLane
         let scale: NativeSubscriptionTimeScale
         @NativeSubscriptionPaint private var paint
+        @Environment(\.layoutDirection) private var direction
 
         @ScaledMetric(relativeTo: .caption2) private var bellSize: CGFloat = 9
 
@@ -239,6 +242,7 @@
                 }
             }
             .frame(height: Self.height)
+            .drawnFromLeading(direction)
             .accessibilityHidden(true)
         }
     }

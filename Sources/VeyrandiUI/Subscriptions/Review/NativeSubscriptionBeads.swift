@@ -3,6 +3,12 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    extension View {
+        func drawnFromLeading(_ direction: LayoutDirection) -> some View {
+            environment(\.layoutDirection, .leftToRight).scaleEffect(x: direction == .rightToLeft ? -1 : 1)
+        }
+    }
+
     enum NativeSubscriptionThread: Hashable, CaseIterable {
         case question, savings
 
@@ -72,6 +78,7 @@
         let beads: [NativeSubscriptionBead]
         let threads: [NativeSubscriptionThread: Anchor<CGRect>]
         @NativeSubscriptionPaint private var paint
+        @Environment(\.layoutDirection) private var direction
 
         var body: some View {
             let paint = self.paint
@@ -92,6 +99,8 @@
                             color: bead.slot.thread == .question ? paint.tint : paint.ink)
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .drawnFromLeading(direction)
             }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
