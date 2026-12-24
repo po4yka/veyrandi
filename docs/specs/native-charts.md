@@ -507,7 +507,7 @@ subscriptions.
 #### Scenario: Reduce Motion
 
 - **WHEN** Reduce Motion is on and the person answers "No"
-- **THEN** the beads and the total have their new state at once with no movement, and the next question enters with a fade
+- **THEN** nothing moves: the marks and the total have their new state at once, and the beads on their new thread, the new row, and the next question enter with a fade
 
 #### Scenario: Large text
 

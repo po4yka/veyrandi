@@ -49,9 +49,7 @@
                 if current != nil || !unused.isEmpty {
                     if current != nil { Divider().transition(.reviewStep(reduceMotion: reduceMotion)) }
                     NativeSubscriptionSavings(
-                        totals: model.couldSaveTotals, lines: unused, names: names, today: today, close: close
-                    )
-                    .geometryGroup()
+                        totals: model.couldSaveTotals, lines: unused, names: names, today: today, close: close)
                 }
             }
             .padding(.vertical, 8)
@@ -161,6 +159,7 @@
         var body: some View {
             Color.clear.frame(height: NativeSubscriptionThread.height)
                 .anchorPreference(key: NativeSubscriptionThreadKey.self, value: .bounds) { [thread: $0] }
+                .transaction { $0.animation = nil }
                 .accessibilityHidden(true)
         }
     }
@@ -305,29 +304,38 @@
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.subscription.couldSave.total")
+                .geometryGroup()
                 NativeSubscriptionThreadSpace(thread: .savings)
-                ForEach(lines, id: \.subscription) { line in
+                if !lines.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) { rows(layout) }
+                        .geometryGroup()
+                        .transition(.reviewStep(reduceMotion: reduceMotion))
+                }
+            }
+        }
+
+        @ViewBuilder private func rows(_ layout: AnyLayout) -> some View {
+            ForEach(lines, id: \.subscription) { line in
+                layout {
                     layout {
-                        layout {
-                            Text(verbatim: names.name(line.subscription, line.name))
-                            if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-                            if line.yearly == nil {
-                                Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
-                            } else {
-                                NativeSubscriptionPeriodCost(money: line.yearly, today: today, suffix: "each year")
-                                    .layoutPriority(1)
-                            }
+                        Text(verbatim: names.name(line.subscription, line.name))
+                        if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        if line.yearly == nil {
+                            Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
+                        } else {
+                            NativeSubscriptionPeriodCost(money: line.yearly, today: today, suffix: "each year")
+                                .layoutPriority(1)
                         }
-                        .accessibilityElement(children: .combine)
-                        actions(line)
                     }
-                    .transition(.reviewStep(reduceMotion: reduceMotion))
+                    .accessibilityElement(children: .combine)
+                    actions(line)
                 }
-                let unpriced = lines.count { $0.yearly == nil }
-                if unpriced > 0 {
-                    Text.shell("\(unpriced) without a price are left out.").font(Font.allo(.footnote))
-                        .foregroundStyle(Lumen.secondaryInk)
-                }
+                .transition(.reviewStep(reduceMotion: reduceMotion))
+            }
+            let unpriced = lines.count { $0.yearly == nil }
+            if unpriced > 0 {
+                Text.shell("\(unpriced) without a price are left out.").font(Font.allo(.footnote))
+                    .foregroundStyle(Lumen.secondaryInk)
             }
         }
 

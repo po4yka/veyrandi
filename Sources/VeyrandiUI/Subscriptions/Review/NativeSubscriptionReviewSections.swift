@@ -42,7 +42,9 @@
         }
 
         func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month().year()) ?? ""
+            let text = NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: locale).day().month().year())
+            guard let text, let gap = text.range(of: " ") else { return text ?? "" }
+            return text.replacingCharacters(in: gap, with: "\u{00A0}")
         }
 
         func shortDay(_ value: FinancialDate) -> String {
