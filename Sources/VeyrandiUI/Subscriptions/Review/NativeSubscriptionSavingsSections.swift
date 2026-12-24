@@ -15,7 +15,7 @@
         var body: some View {
             ForEach(model.overlaps, id: \.kind) { overlap in
                 Section {
-                    ForEach(overlap.lines, id: \.subscription) { line in
+                    ForEach(names.ordered(overlap.lines, by: \.subscription), id: \.subscription) { line in
                         row {
                             Text(verbatim: names.name(line.subscription, line.name))
                         } amounts: {
@@ -74,6 +74,7 @@
                 label()
                 if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                 VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) { amounts() }
+                    .layoutPriority(1)
             }
             .accessibilityElement(children: .combine)
         }

@@ -444,7 +444,7 @@ The Review subscriptions page SHALL ask about one live subscription at a time.
 One mark for each live subscription SHALL show which questions are open, which
 subscription is in use, and which is not used, and a count SHALL give the
 answered questions of all of them. A mark SHALL open its question, also when it
-has an answer. The question SHALL show the yearly and the monthly cost, a thread
+has an answer, and a second tap SHALL return to the first open question. The question SHALL show the yearly and the monthly cost, a thread
 with one bead for each charge of an average year, from 1 to 52 beads, and the
 statement that the answer does not cancel the subscription.
 
@@ -453,13 +453,21 @@ with their yearly cost, one total for each currency with no conversion, and the
 actions to pause or to cancel. A total SHALL be zero only when no subscription is
 unused. An unused subscription with no price SHALL stay out of the totals, and the
 page SHALL say so. After the save of a "No", the beads SHALL move to
-the thread of Could save and the total SHALL change to its new value. With all
-questions answered, the page SHALL show the date of the next question.
+the thread of Could save and the total SHALL change to its new value. Only an answer
+SHALL move the beads; a reload of the page SHALL show its result at once. The page
+SHALL take the next answer only after the next question is in its place. With all
+questions answered, the page SHALL show the date of the next question when a
+subscription is in use, and Could save SHALL show only when it has a subscription.
 
-One time line SHALL show the next 60 days. Each subscription SHALL have one lane
-with its charges, its reminder days, and its decision days. The decisions SHALL
+One time line SHALL show the next 60 days. Each subscription with a charge or a
+decision in this period SHALL have one lane with its charges, its reminder days,
+and its decision days. A free charge of a trial SHALL stay out of the lane. The
+lanes with a decision SHALL come first, by date. The decisions SHALL
 be below their lane with a decide-by date, and a lane SHALL open its subscription.
-Hidden mode SHALL replace each amount and each subscription name.
+Hidden mode SHALL replace each amount and each subscription name, and it SHALL sort
+the marks and the rows by the number of the name, not by the name. With no live
+subscription and no charge to check, the page SHALL say so and link to all
+subscriptions.
 
 #### Scenario: Answer that a subscription is not used
 
@@ -471,7 +479,13 @@ Hidden mode SHALL replace each amount and each subscription name.
 #### Scenario: The answer is not saved
 
 - **WHEN** the save of an answer fails
-- **THEN** the question stays with a message to try again, and no bead moves
+- **THEN** the question stays with a message to try again, VoiceOver speaks the message, and no bead moves
+- **AND** the question of another subscription does not show the message
+
+#### Scenario: Double tap on an answer
+
+- **WHEN** the person taps "No" two times fast
+- **THEN** the page saves one answer, and the next question stays open
 
 #### Scenario: All questions have an answer
 
@@ -496,7 +510,7 @@ Hidden mode SHALL replace each amount and each subscription name.
 #### Scenario: Large text
 
 - **WHEN** the text size is an accessibility size
-- **THEN** the time line shows the dates and decisions of each lane as text with no marks
+- **THEN** the time line shows each charge date, each reminder date, and each decision of a lane as text with no marks
 
 ### Requirement: Overview tile chart corrections
 

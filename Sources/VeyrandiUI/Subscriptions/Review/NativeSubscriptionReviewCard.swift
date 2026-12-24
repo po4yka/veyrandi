@@ -17,13 +17,21 @@
             guard hidden else { return String(name.prefix(1)).uppercased(with: locale) }
             return numbers.subscriptions[id].map { $0.formatted(.number.locale(locale)) } ?? ""
         }
+
+        func ordered<Item>(_ items: [Item], by id: KeyPath<Item, EntityID<Subscription>>) -> [Item] {
+            guard hidden else { return items }
+            return items.sorted {
+                numbers.subscriptions[$0[keyPath: id], default: 0] < numbers.subscriptions[$1[keyPath: id], default: 0]
+            }
+        }
     }
 
     struct NativeSubscriptionReviewCard: View {
         let model: NativeSubscriptionReviewModel
         let names: NativeSubscriptionNames
         let today: FinancialDate
-        let failed: Bool
+        let failed: EntityID<Subscription>?
+        let saves: Int
         @Binding var selection: EntityID<Subscription>?
         let answer: (NativeSubscriptionUsage, Bool) -> Void
         let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
@@ -31,40 +39,46 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.layoutDirection) private var direction
         @AccessibilityFocusState private var focused: EntityID<Subscription>?
+        @AccessibilityFocusState private var headingFocused: Bool
+
+        private var usages: [NativeSubscriptionUsage] { names.ordered(model.usages, by: \.id) }
+        private var unused: [SubscriptionCostLine] { names.ordered(model.couldSave, by: \.subscription) }
 
         private var current: NativeSubscriptionUsage? {
-            model.usages.first { $0.id == selection } ?? model.question(after: nil)
+            usages.first { $0.id == selection } ?? usages.question(after: nil)
         }
-
-        private var showsSavings: Bool { !model.couldSave.isEmpty || current != nil }
 
         private var beads: [NativeSubscriptionBead] {
             let asked = current.map { $0.answer == .notUsed ? [] : [$0.cost] } ?? []
             return NativeSubscriptionBead.string(asked, on: .question)
-                + NativeSubscriptionBead.string(model.couldSave, on: .savings)
+                + NativeSubscriptionBead.string(unused, on: .savings)
         }
 
         var body: some View {
+            let current = self.current
             VStack(alignment: .leading, spacing: 16) {
                 heading
                 NativeSubscriptionReviewSteps(
-                    usages: model.usages, names: names, current: current?.id
+                    usages: usages, names: names, current: current?.id
                 ) { id in
                     withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.settle()) {
                         selection = selection == id ? nil : id
                     }
                 }
                 if let current { question(current) }
-                if showsSavings {
+                if current != nil || !unused.isEmpty {
                     if current != nil { Divider() }
-                    NativeSubscriptionSavings(model: model, names: names, today: today, close: close)
+                    NativeSubscriptionSavings(
+                        totals: model.couldSaveTotals, lines: unused, names: names, today: today, close: close)
                 }
             }
             .padding(.vertical, 8)
             .backgroundPreferenceValue(NativeSubscriptionThreadKey.self) { threads in
                 NativeSubscriptionBeads(beads: beads, threads: threads)
             }
-            .onChange(of: model.answered) { focused = current?.id }
+            .onChange(of: saves) {
+                if let current { focused = current.id } else { headingFocused = true }
+            }
         }
 
         private func plain(_ count: Int) -> String { count.formatted(.number.locale(locale)) }
@@ -72,7 +86,7 @@
         private var heading: some View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if current != nil {
-                    Text.shell("Still using this?").accessibilityAddTraits(.isHeader)
+                    Text.shell("Still using this?")
                 } else {
                     Image(systemName: "checkmark.circle").accessibilityHidden(true)
                         .transition(reduceMotion ? .opacity : AnyTransition(.symbolEffect(.drawOn)))
@@ -87,6 +101,9 @@
                     .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(model.answered)))
             }
             .font(Font.allo(.body, weight: .medium))
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($headingFocused)
         }
 
         @ViewBuilder private func question(_ usage: NativeSubscriptionUsage) -> some View {
@@ -122,7 +139,9 @@
                 }
                 Text.shell("The answer does not cancel the subscription.")
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                if failed { Text.shell("Could not save the answer. Try again.").font(Font.allo(.footnote)) }
+                if failed == usage.id {
+                    Text.shell("Could not save the answer. Try again.").font(Font.allo(.footnote))
+                }
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("native.subscription.usage.\(usage.id.rawValue.uuidString)")
@@ -169,7 +188,7 @@
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 NativeSubscriptionCostAmount(money: money, today: today, prominent: prominent)
                     .contentTransition(reduceMotion ? .opacity : .numericText(value: value))
-                    .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.lumenDuration * 0.7), value: value)
+                    .animation(reduceMotion ? Motion.fade : Motion.settle(Motion.long), value: value)
                 Text.shell(suffix).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
         }
@@ -214,6 +233,7 @@
         @NativeSubscriptionPaint private var paint
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.layoutDirection) private var direction
         @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 32
 
         private var ink: Color { OverviewColors(palette: palette).ink }
@@ -259,7 +279,7 @@
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(Lumen.card, ink)
                     .background(Lumen.card, in: .circle)
-                    .offset(x: 3, y: 3)
+                    .offset(x: direction == .rightToLeft ? -3 : 3, y: 3)
                     .transition(reduceMotion ? .opacity : .scale(scale: Motion.menuFrom).combined(with: .opacity))
                     .accessibilityHidden(true)
             }
@@ -267,7 +287,8 @@
     }
 
     private struct NativeSubscriptionSavings: View {
-        let model: NativeSubscriptionReviewModel
+        let totals: [Money]
+        let lines: [SubscriptionCostLine]
         let names: NativeSubscriptionNames
         let today: FinancialDate
         let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
@@ -284,7 +305,7 @@
                     Text.shell("Could save").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
                     if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                     VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
-                        ForEach(model.couldSaveTotals, id: \.currency.code) { total in
+                        ForEach(totals, id: \.currency.code) { total in
                             NativeSubscriptionPeriodCost(
                                 money: total, today: today, suffix: "each year", prominent: true)
                         }
@@ -293,20 +314,24 @@
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("native.subscription.couldSave.total")
                 NativeSubscriptionThreadSpace(thread: .savings)
-                ForEach(model.couldSave, id: \.subscription) { line in
+                ForEach(lines, id: \.subscription) { line in
                     layout {
-                        Text(verbatim: names.name(line.subscription, line.name))
-                        if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-                        if line.yearly == nil {
-                            Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
-                        } else {
-                            NativeSubscriptionPeriodCost(money: line.yearly, today: today, suffix: "each year")
+                        layout {
+                            Text(verbatim: names.name(line.subscription, line.name))
+                            if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
+                            if line.yearly == nil {
+                                Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
+                            } else {
+                                NativeSubscriptionPeriodCost(money: line.yearly, today: today, suffix: "each year")
+                                    .layoutPriority(1)
+                            }
                         }
+                        .accessibilityElement(children: .combine)
                         actions(line)
                     }
                     .transition(.opacity)
                 }
-                let unpriced = model.couldSave.count { $0.yearly == nil }
+                let unpriced = lines.count { $0.yearly == nil }
                 if unpriced > 0 {
                     Text.shell("\(unpriced) without a price are left out.").font(Font.allo(.footnote))
                         .foregroundStyle(Lumen.secondaryInk)

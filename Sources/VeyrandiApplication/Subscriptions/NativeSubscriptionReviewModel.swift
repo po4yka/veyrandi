@@ -55,11 +55,6 @@ public struct NativeSubscriptionReviewModel: Sendable {
         do { return try NativeSubscriptionReviewModel(book: book, today: today) } catch { return nil }
     }
 
-    public func question(after id: EntityID<Subscription>?) -> NativeSubscriptionUsage? {
-        let next = usages.firstIndex { $0.id == id }.map { $0 + 1 } ?? 0
-        return (usages[next...] + usages[..<next]).first { $0.answer == .open }
-    }
-
     private static func savings(
         _ lines: [SubscriptionCostLine], of usages: [NativeSubscriptionUsage]
     ) throws -> [Money] {
@@ -105,6 +100,13 @@ public struct NativeSubscriptionReviewModel: Sendable {
         }
         .filter { !$0.charges.isEmpty || !$0.decisions.isEmpty }
         .sorted { $0.order(window) < $1.order(window) }
+    }
+}
+
+public extension [NativeSubscriptionUsage] {
+    func question(after id: EntityID<Subscription>?) -> NativeSubscriptionUsage? {
+        let next = firstIndex { $0.id == id }.map { $0 + 1 } ?? 0
+        return (self[next...] + self[..<next]).first { $0.answer == .open }
     }
 }
 

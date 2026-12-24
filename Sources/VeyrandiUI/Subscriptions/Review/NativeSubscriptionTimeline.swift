@@ -82,6 +82,7 @@
                                 label(month, .dateTime.month(.abbreviated), at: position + 4)
                             }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .font(Font.allo(.caption)).foregroundStyle(Lumen.secondaryInk)
@@ -155,6 +156,20 @@
         private var title: some View { Text(verbatim: name).font(Font.allo(.body, weight: .medium)) }
 
         private var dates: some View {
+            Group {
+                if textSize.isAccessibilitySize { allDates } else { firstDates }
+            }
+            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+        }
+
+        private var allDates: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                if !lane.charges.isEmpty { Text.shell("Charge on \(text.days(lane.charges))") }
+                if !lane.reminders.isEmpty { Text.shell("Remind on \(text.days(lane.reminders))") }
+            }
+        }
+
+        private var firstDates: some View {
             HStack(spacing: 12) {
                 if let charge = lane.charges.first {
                     HStack(spacing: 4) {
@@ -173,7 +188,6 @@
                     .accessibilityLabel(Text.shell("Remind on \(text.days(lane.reminders))"))
                 }
             }
-            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
         }
 
         private func decision(_ point: SubscriptionDecisionPoint) -> some View {

@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -20,5 +21,16 @@ struct NativeSubscriptionBeadsTests {
         #expect(scale.position(start, width: 312) == NativeSubscriptionTimeScale.inset)
         #expect(scale.position(try start.adding(days: 30), width: 312) == 156)
         #expect(scale.months.map(\.month) == [10, 11])
+    }
+
+    @Test func hiddenNamesFollowTheirNumbersAndNotTheAlphabet() {
+        let ids = (0..<4).map { _ in EntityID<Subscription>() }
+        let numbers = NativePlanNumbers(subscriptions: ids)
+        let locale = Locale(identifier: "en_US")
+        let hidden = NativeSubscriptionNames(numbers: numbers, hidden: true, locale: locale)
+        let shown = NativeSubscriptionNames(numbers: .init(), hidden: false, locale: locale)
+        #expect(hidden.ordered(ids, by: \.self).map { hidden.mark($0, "Music") } == ["1", "2", "3", "4"])
+        #expect(hidden.name(ids[0], "Music") != "Music")
+        #expect(shown.ordered(ids, by: \.self) == ids && shown.mark(ids[0], "music") == "M")
     }
 }

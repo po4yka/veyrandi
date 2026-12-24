@@ -146,7 +146,7 @@
             guard !reduceMotion else { return .opacity }
             let arrival = Motion.settle().delay(Motion.seconds(Motion.short) + delay)
             return .asymmetric(
-                insertion: .scale(scale: Motion.menuFrom).combined(with: .opacity).animation(arrival),
+                insertion: .opacity.animation(arrival),
                 removal: .opacity.animation(Motion.settle(Motion.fast)))
         }
 
