@@ -189,7 +189,7 @@
         @ViewBuilder private var periodSection: some View {
             Section {
                 TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
-                DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Start") }
+                DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Starts") }
                 DatePicker(selection: $end, in: start..., displayedComponents: .date) { Text.shell("End") }
                 TextField(text: $allowance) { Text.shell("Allowance").foregroundStyle(Lumen.secondaryInk) }
                     .fieldKeyboard(.decimalPad)
