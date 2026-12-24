@@ -25,11 +25,11 @@
                         Text.shell("Subscription type")
                     }
                 }
-                if !hidden, let category {
+                if let category {
                     LabeledContent {
                         HStack(spacing: 8) {
                             NativeEntityMark(identity: .of(category), form: .disc, discSize: 24)
-                            Text(verbatim: category.name)
+                            Text(verbatim: NativeNameMask.name(category.name, hidden: hidden))
                         }
                     } label: {
                         Text.shell("Category")

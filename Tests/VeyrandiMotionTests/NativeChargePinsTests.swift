@@ -29,6 +29,22 @@ struct NativeChargePinsTests {
         #expect(Set(pins.pins.map(\.height)).count == 1)
     }
 
+    @Test func aZeroPriceHasNoPinAndASmallPriceStaysSmall() throws {
+        let day = { try FinancialDate(year: 2026, month: 10, day: $0) }
+        let pins = { (amounts: [String]) in
+            try NativeChargePins(
+                .init(
+                    past: [],
+                    planned: amounts.enumerated().map {
+                        try .init(
+                            date: day(17 + $0.offset), amount: Money($0.element, currency: .eur), kind: .planned)
+                    }, today: day(16)), hidden: false
+            ).pins.map(\.height)
+        }
+        #expect(try pins(["0", "1", "10"]) == [0, 0.1, 1])
+        #expect(try pins(["0", "0"]) == [0, 0])
+    }
+
     @Test func twoCurrenciesGiveEqualHeights() throws {
         let day = { try FinancialDate(year: 2026, month: 10, day: $0) }
         let pins = try NativeChargePins(

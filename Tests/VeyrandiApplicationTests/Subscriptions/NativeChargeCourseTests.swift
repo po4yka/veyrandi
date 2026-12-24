@@ -23,7 +23,7 @@ struct NativeChargeCourseTests {
             ])
         let today = try subscriptions.day(2026, 11, 4)
         let october = try subscriptions.day(2026, 10, 24)
-        let course = try NativeChargeCourse.evaluate(plan, unpaid: october, on: today)
+        let course = try NativeChargeCourse.evaluate(plan, unpaid: [october], on: today)
         #expect(course.past.map(\.date) == [start, october])
         #expect(course.past.map(\.kind) == [.past, .open])
         #expect(course.planned.count == NativeChargeCourse.plannedLimit)
@@ -31,6 +31,37 @@ struct NativeChargeCourseTests {
             course.planned.prefix(2).map(\.amount) == [try subscriptions.money("10"), try subscriptions.money("12")])
         #expect(course.cycle?.passed == 11)
         #expect(course.cycle?.whole == 31)
+    }
+
+    @Test("A charge of today is the next charge until its payment is recorded")
+    func chargeOfToday() throws {
+        let start = try subscriptions.day(2026, 9, 24)
+        let plan = try subscriptions.steady(
+            "Music", .monthly(every: 1, day: 24), "10", through: subscriptions.day(2027, 12, 31))
+        let today = try subscriptions.day(2026, 10, 24)
+        for unpaid in [nil, Set([today])] {
+            let course = try NativeChargeCourse.evaluate(plan, unpaid: unpaid, on: today)
+            #expect(course.planned.first?.date == today)
+            #expect(course.cycle?.passed == course.cycle?.whole)
+        }
+        let paid = try NativeChargeCourse.evaluate(plan, unpaid: [start], on: today)
+        #expect(paid.past.map(\.kind) == [.open, .past])
+        #expect(paid.planned.first?.date == (try subscriptions.day(2026, 11, 24)))
+    }
+
+    @Test("Before the first charge the cycle counts back from the next charge")
+    func cycleBeforeTheFirstCharge() throws {
+        let plan = try subscriptions.steady(
+            "Music", .monthly(every: 1, day: 24), "10", through: subscriptions.day(2027, 12, 31))
+        let course = try NativeChargeCourse.evaluate(plan, unpaid: nil, on: subscriptions.day(2026, 9, 14))
+        #expect(course.past.isEmpty)
+        #expect(course.cycle?.passed == 20)
+        #expect(course.cycle?.whole == 30)
+        #expect(course.period.start == (try subscriptions.day(2026, 9, 14)))
+        let once = try NativeChargeCourse(
+            past: [], planned: [.init(date: subscriptions.day(2026, 9, 24), amount: nil, kind: .planned)],
+            today: subscriptions.day(2026, 9, 14))
+        #expect(once.cycle == nil)
     }
 
     @Test("A paused month has no charge, and an ended plan has no cycle")

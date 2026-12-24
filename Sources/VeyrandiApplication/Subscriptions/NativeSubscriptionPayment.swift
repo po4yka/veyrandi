@@ -41,16 +41,37 @@ public enum NativeSubscriptionPayment {
         let range = try FinancialDateRange(start: plan.horizon.start, end: min(today, plan.horizon.end))
         let dates = try plan.chargeDates(in: range)
         guard let day = dates.last else { return nil }
-        let early = try day.adding(days: -earlyDays)
-        let afterPrevious = try dates.dropLast().last.map { try $0.adding(days: 1) }
-        let earliest = max(early, afterPrevious ?? early)
-        let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
-        let paid = book.events.contains { event in
-            event.metadata.state.hasFinancialEffect && event.dates.financialDate >= earliest
-                && event.components.contains { linked.contains($0.id) }
-        }
-        guard !paid else { return nil }
+        let earliest = try earliest(dates, at: dates.count - 1)
+        guard !paidDays(plan, book: book).contains(where: { $0 >= earliest }) else { return nil }
         return .init(day: day, earliest: earliest, amount: plan.terms(on: day)?.charge.target)
+    }
+
+    static func unpaidDays(
+        _ plan: SubscriptionPlan, book: LedgerBook, on today: FinancialDate
+    ) throws -> Set<FinancialDate> {
+        let start = max(plan.horizon.start, try today.adding(days: -NativeChargeCourse.reach))
+        let end = min(today, plan.horizon.end)
+        guard start <= end else { return [] }
+        let dates = try plan.chargeDates(in: .init(start: start, end: end))
+        let starts = try dates.indices.map { try earliest(dates, at: $0) }
+        let paid = paidDays(plan, book: book)
+        let open = dates.indices.filter { index in
+            let next = starts.indices.contains(index + 1) ? starts[index + 1] : nil
+            return !paid.contains { day in day >= starts[index] && next.map { day < $0 } ?? true }
+        }
+        return Set(open.map { dates[$0] })
+    }
+
+    private static func earliest(_ dates: [FinancialDate], at index: Int) throws -> FinancialDate {
+        let early = try dates[index].adding(days: -earlyDays)
+        return index > 0 ? max(early, try dates[index - 1].adding(days: 1)) : early
+    }
+
+    private static func paidDays(_ plan: SubscriptionPlan, book: LedgerBook) -> [FinancialDate] {
+        let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
+        return book.events.filter { event in
+            event.metadata.state.hasFinancialEffect && event.components.contains { linked.contains($0.id) }
+        }.map(\.dates.financialDate)
     }
 
     public static func units(

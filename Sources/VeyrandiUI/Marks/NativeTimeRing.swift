@@ -24,6 +24,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .body) private var stroke = LumenThreadPaint.line
+        private let bleed = LumenThreadPaint.glowBlur * 2
 
         var animatableData: Double {
             get { passed }
@@ -34,9 +35,9 @@
             let paint = LumenThreadPaint(
                 ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), dark: scheme == .dark,
                 plain: contrast == .increased, line: min(stroke, LumenReserveLook.weightLimit))
-            Canvas { [passed, isRunning] context, size in
+            Canvas { [passed, isRunning, bleed] context, size in
                 let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let radius = min(size.width, size.height) / 2 - paint.headSide / 2
+                let radius = min(size.width, size.height) / 2 - bleed - paint.headSide / 2
                 let arc = { (start: Double, end: Double) in
                     Path {
                         $0.addArc(
@@ -54,6 +55,7 @@
                     at: CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle)),
                     color: paint.tint, in: &context)
             }
+            .padding(-bleed)
         }
     }
 #endif

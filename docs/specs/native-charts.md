@@ -396,11 +396,13 @@ The subscription detail SHALL show the price of the subscription over time as a 
 The subscription page and the sheet of a repeating payment SHALL show the price
 as the lead, then the charge course: at most 5 charges before today and at most
 6 after today, each as a pin at its true date. The height of a pin SHALL follow
-the amount. A charge before today SHALL be solid, a charge that is not paid
-SHALL be an outline, a skipped charge SHALL be a low mark, and a planned charge
-SHALL have the stripes of planned data. The tint SHALL mark today only. A tap on
-a pin SHALL show its date and its amount below the course, with the estimate mark
-and the sign of an income. A charge with an unknown price SHALL have a dashed
+the amount, and a price of zero SHALL have no pin. A paid charge SHALL be solid. A
+charge before today with no recorded payment SHALL be an outline, a skipped charge
+SHALL be a low mark, and a planned charge SHALL have the stripes of planned data. The
+tint SHALL mark today only. The two months below the course SHALL be the ends of its
+axis, and today is always on the axis. A tap on a pin SHALL show its date, its state in
+words, and its amount below the course, with the estimate mark and the sign of an
+income. A charge with an unknown price SHALL have a dashed
 outline and the text Price not set. With hidden amounts, or with more than one
 currency, the pins of all charges that are not skipped SHALL have the same height.
 
@@ -423,17 +425,20 @@ course SHALL show at once.
 #### Scenario: Read the course with VoiceOver
 
 - **WHEN** VoiceOver is on the course and the person swipes up
-- **THEN** VoiceOver reads the date and the amount of the next charge
+- **THEN** VoiceOver reads the date, the state, and the amount of the next charge
 
 ### Requirement: Rows of subscriptions and repeating payments
 
 A row of a subscription or of a repeating payment SHALL show the category icon,
 the name, the date of the next charge, the amount, and the repeat. A ring around
 the icon SHALL show the part of the current cycle that has passed from the last
-charge to the next charge; a skipped charge does not count. The ring SHALL be a
+charge to the next charge; a skipped charge does not count. Before the first charge,
+the cycle SHALL be as long as the time between the next two charges. A charge of today
+with no recorded payment SHALL be the next charge. The ring SHALL be a
 thread mark: a solid line for the passed part, a dashed line for the rest, and a
-head in the tint at today. A paused, ending, ended, or archived plan SHALL have a
-dashed ring with no head, and its state in words. An active plan SHALL NOT show the word
+head in the tint at today. A paused, ended, or archived plan, and a plan with no more
+charges, SHALL have a dashed ring with no head. An ending plan SHALL keep its ring and
+its date while a charge remains. Each of these states SHALL also be in words. An active plan SHALL NOT show the word
 Active in its row. At an accessibility text size the row SHALL have no icon and no
 ring. It SHALL show the name, then the next charge and the price as one text, with
 no year for a date of this year. The row of a repeating payment SHALL also show the

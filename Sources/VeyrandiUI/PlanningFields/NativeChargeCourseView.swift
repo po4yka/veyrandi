@@ -54,23 +54,35 @@
 
         private func spoken(_ course: NativeChargeCourse) -> String {
             guard let charge = charge(course) else {
-                let charges = course.past + course.planned
-                return [charges.first, charges.last].compactMap { $0.map { month($0.date) } }.joined(separator: " – ")
+                return month(course.period.start) + " – " + month(course.period.end)
             }
             let amount = charge.amount.map { text.spoken($0, estimated: charge.isEstimate, income: income) }
-            return NativePlanText.day(charge.date, locale: locale) + ", "
-                + (amount ?? Localizer(locale: locale)("Price not set"))
+            return [
+                NativePlanText.day(charge.date, locale: locale), word(charge),
+                amount ?? Localizer(locale: locale)("Price not set"),
+            ].joined(separator: ", ")
+        }
+
+        private func word(_ charge: NativeChargeCourse.Charge) -> String {
+            if let status = charge.status { return text.status(status, income: income) }
+            let localizer = Localizer(locale: locale)
+            return switch charge.kind {
+            case .past: localizer("Paid")
+            case .open: localizer("Not recorded")
+            case .skipped: localizer("Skipped")
+            case .planned: localizer("Planned")
+            }
         }
 
         @ViewBuilder private func caption(_ course: NativeChargeCourse) -> some View {
-            let charges = course.past + course.planned
+            let ends = (month(course.period.start), month(course.period.end))
             let layout =
                 textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
                 if let charge = charge(course) {
-                    Text(verbatim: NativePlanText.day(charge.date, locale: locale))
+                    Text(verbatim: NativePlanText.day(charge.date, locale: locale) + " · " + word(charge))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let amount = charge.amount {
                         Text(
@@ -80,9 +92,9 @@
                     } else {
                         Text.shell("Price not set")
                     }
-                } else if let first = charges.first, let last = charges.last {
-                    Text(verbatim: month(first.date)).frame(maxWidth: .infinity, alignment: .leading)
-                    if first != last { Text(verbatim: month(last.date)) }
+                } else {
+                    Text(verbatim: ends.0).frame(maxWidth: .infinity, alignment: .leading)
+                    if ends.0 != ends.1 { Text(verbatim: ends.1) }
                 }
             }
             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -117,7 +129,7 @@
                         Capsule().fill(ink).frame(width: max(4, span * (pins.today - last)), height: 4)
                             .offset(x: width / 2 + span * last, y: plot + 4 + bead)
                     }
-                    ForEach(pins.pins) { pin in
+                    ForEach(pins.pins.filter { $0.height > 0 }) { pin in
                         shape(pin, ink: ink).frame(width: width, height: max(8, plot * pin.height))
                             .opacity(
                                 selection ?? pin.id == pin.id

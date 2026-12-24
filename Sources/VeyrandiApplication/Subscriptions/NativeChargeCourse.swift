@@ -8,9 +8,14 @@ public struct NativeChargeCourse: Hashable, Sendable {
         public let amount: Money?
         public let kind: Kind
         public let isEstimate: Bool
+        public let status: NativeOccurrenceStatus?
 
-        public init(date: FinancialDate, amount: Money?, kind: Kind, isEstimate: Bool = false) {
+        public init(
+            date: FinancialDate, amount: Money?, kind: Kind, isEstimate: Bool = false,
+            status: NativeOccurrenceStatus? = nil
+        ) {
             self.date = date; self.amount = amount; self.kind = kind; self.isEstimate = isEstimate
+            self.status = status
         }
     }
 
@@ -28,12 +33,24 @@ public struct NativeChargeCourse: Hashable, Sendable {
     }
 
     public var cycle: (passed: Int, whole: Int)? {
-        guard let next = planned.first(where: { $0.kind == .planned }) else { return nil }
-        guard let last = past.last(where: { $0.kind != .skipped }) else { return (0, 1) }
-        return (last.date.days(to: today), max(1, last.date.days(to: next.date)))
+        let next = planned.filter { $0.kind == .planned }.prefix(2).map(\.date)
+        guard let first = next.first else { return nil }
+        if let last = past.last(where: { $0.kind != .skipped }) {
+            return (last.date.days(to: today), max(1, last.date.days(to: first)))
+        }
+        guard let second = next.dropFirst().first else { return nil }
+        let whole = max(1, first.days(to: second))
+        return (max(0, whole - today.days(to: first)), whole)
     }
 
-    static func evaluate(_ plan: SubscriptionPlan, unpaid: FinancialDate?, on today: FinancialDate) throws -> Self {
+    public var period: (start: FinancialDate, end: FinancialDate) {
+        let dates = (past + planned).map(\.date) + [today]
+        return (dates.min() ?? today, dates.max() ?? today)
+    }
+
+    static func evaluate(
+        _ plan: SubscriptionPlan, unpaid: Set<FinancialDate>?, on today: FinancialDate
+    ) throws -> Self {
         let start = max(plan.horizon.start, try today.adding(days: -reach))
         let end = min(plan.horizon.end, try today.adding(days: reach))
         var dates = start <= end ? try plan.chargeDates(in: .init(start: start, end: end)) : []
@@ -41,14 +58,15 @@ public struct NativeChargeCourse: Hashable, Sendable {
         if !hasNext, let next = try NativeSubscriptionStatus.nextCharge(plan, after: end) { dates.append(next) }
         let charges = dates.map { date in
             let charge = plan.terms(on: date)?.charge
+            let isOpen = unpaid?.contains(date) ?? (date == today)
             return Charge(
                 date: date, amount: charge?.target,
-                kind: date > today ? .planned : date == unpaid ? .open : .past,
+                kind: date > today || date == today && isOpen ? .planned : isOpen ? .open : .past,
                 isEstimate: charge.map { $0.low ?? $0.target != $0.target || $0.high ?? $0.target != $0.target }
                     ?? false)
         }
         return .init(
-            past: charges.filter { $0.date <= today }, planned: charges.filter { $0.date > today }, today: today)
+            past: charges.filter { $0.kind != .planned }, planned: charges.filter { $0.kind == .planned }, today: today)
     }
 
     static func evaluate(in book: LedgerBook, on today: FinancialDate) throws -> [EntityID<RepeatingPayment>: Self] {
@@ -58,7 +76,7 @@ public struct NativeChargeCourse: Hashable, Sendable {
             let charges = values.map { value in
                 Charge(
                     date: value.dueDate, amount: value.amount, kind: kind(value, on: today),
-                    isEstimate: value.isEstimate)
+                    isEstimate: value.isEstimate, status: value.status)
             }
             let isAhead: (Charge) -> Bool = { $0.date > today || $0.date == today && $0.kind == .planned }
             return .init(past: charges.filter { !isAhead($0) }, planned: charges.filter(isAhead), today: today)
@@ -74,9 +92,12 @@ public struct NativeChargeCourse: Hashable, Sendable {
 
 extension NativeChargeCourse {
     public static func value(
-        _ plan: SubscriptionPlan, unpaid: FinancialDate? = nil, on today: FinancialDate
+        _ plan: SubscriptionPlan, book: LedgerBook? = nil, on today: FinancialDate
     ) -> Self? {
-        do { return try evaluate(plan, unpaid: unpaid, on: today) } catch { return nil }
+        do {
+            let unpaid = try book.map { try NativeSubscriptionPayment.unpaidDays(plan, book: $0, on: today) }
+            return try evaluate(plan, unpaid: unpaid, on: today)
+        } catch { return nil }
     }
 
     public static func courses(

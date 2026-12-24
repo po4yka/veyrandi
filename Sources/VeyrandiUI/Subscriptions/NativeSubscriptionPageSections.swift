@@ -130,10 +130,7 @@
         }
 
         private var course: NativeChargeCourse? {
-            NativeChargeCourse.value(
-                plan,
-                unpaid: ledger.book.flatMap { NativeSubscriptionPayment.due(plan, book: $0, on: today)?.day },
-                on: today)
+            NativeChargeCourse.value(plan, book: ledger.book, on: today)
         }
 
         @ViewBuilder private var due: some View {
@@ -165,13 +162,9 @@
 
         @ViewBuilder private func hero(_ charge: EstimateRange) -> some View {
             if let low = charge.low, let high = charge.high, low != high {
-                HStack(spacing: 4) {
-                    NativePlanAmount(value: low, meaning: .cost, today: today)
-                    Text(verbatim: "–")
-                    NativePlanAmount(value: high, meaning: .cost, today: today)
-                }
-                .font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title2))
-                .accessibilityIdentifier("native.subscription.hero")
+                NativePlanRange(low: low, high: high, today: today)
+                    .font(Lumen.figureFont(28, weight: .semibold, relativeTo: .title2))
+                    .accessibilityIdentifier("native.subscription.hero")
             } else if let target = charge.target {
                 LumenMoneyText(
                     money: target, size: .hero, time: figures.text(target, on: today, as: .cost, estimated: false)
