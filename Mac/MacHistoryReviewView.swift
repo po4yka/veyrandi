@@ -263,7 +263,12 @@ private struct MacHistoryRow: View {
             if let name = row.payee ?? row.note { Text(verbatim: name) } else { Text("Record") }
             HStack(spacing: 8) {
                 if let date = row.date { MacFinancialDateText(day: date) }
-                Text(verbatim: [row.account, row.toAccount].compactMap(\.self).joinedByArrow(in: locale))
+                if let target = row.toAccount {
+                    Text(verbatim: [row.account, target].joinedByArrow(in: locale))
+                        .accessibilityLabel(Text("Transfer from \(row.account) to \(target)"))
+                } else {
+                    Text(verbatim: row.account)
+                }
                 Text(verbatim: row.source)
                 if row.state == .possibleDuplicate || row.kept {
                     if let match = row.match {

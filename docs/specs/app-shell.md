@@ -790,7 +790,7 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** an absent control cannot be accepted as a successful result or cause a second activation attempt
 
 ### Requirement: Interface language reaches every native string
-Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value. An arrow between two values SHALL point from the first value to the second in the reading direction of the interface language, also when a value uses another script. On iPhone and iPad, VoiceOver SHALL speak words in place of the arrow.
+Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value. An arrow between two values SHALL point from the first value to the second in the reading direction of the interface language, also when a value uses another script. When the English text shows an arrow between two values, VoiceOver SHALL speak words in its place. An answer of Siri SHALL use words and no arrow.
 
 #### Scenario: Arrow in a right-to-left language
 - **WHEN** the interface language is Arabic and a transfer goes from Checking to Savings
