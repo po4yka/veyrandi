@@ -5,10 +5,10 @@ extension XCTestCase {
     func openSettingsPage(_ identifier: String, in app: XCUIApplication) {
         let link = app.buttons["native.settings.\(identifier)"]
         let order = [
-            "space.new", "members", "catalog", "payees", "commitments", "templates", "trash", "data", "reviews",
-            "space.rename", "customizeOverview", "account", "sync", "appearance", "entryMode", "currency", "privacy",
-            "access", "interface", "notifications", "connections", "aiAnalysis", "localBooks", "whatsNew", "guides",
-            "diagnostics", "about",
+            "space.new", "reviews", "members", "catalog", "payees", "commitments", "templates", "data", "trash",
+            "space.rename", "customizeOverview", "account", "sync", "backup", "localBooks", "connections",
+            "aiAnalysis", "privacy", "access", "appearance", "entryMode", "currency", "interface", "notifications",
+            "whatsNew", "guides", "diagnostics", "about",
         ]
         let tree = app.accessibilityTree
         let window = tree?.all(.window).first?.frame ?? app.windows.firstMatch.frame

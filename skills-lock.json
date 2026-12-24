@@ -33,7 +33,7 @@
     "ios-motion-design": {
       "files_sha256": {
         "SKILL.md": "e2fcc61dcef8300b21d023cfe0d3eb686945986d5f24e48b5376a781ef818c78",
-        "references/native-crosswalk.md": "52282f76382ca57ead8901fb40035d5d0620f6ad02344bda6628c72e28bd531c",
+        "references/native-crosswalk.md": "526392744ad74fd48faeb00df3a436f85434956129672b7fa65e91e2f8aa64a5",
         "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f",
         "scripts/motion_frames.swift": "4e77d9d034fc8295a6d3e03c49d0f2b7e3881c9d09fbfea2293bc7ccf6212201"
       },
@@ -42,7 +42,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "f6e13b65a680515e0af5d60a93505c2fb2a888e8730e7433c5f1ab5cb291a8ec"
+      "tree_sha256": "275aa92dea20a07ce09c79c7e560c268ce22efb68781d2830c2ba1e376d92921"
     },
     "ios-motion-review": {
       "files_sha256": {

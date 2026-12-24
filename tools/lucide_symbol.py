@@ -40,6 +40,11 @@ SIDE = round((24 + 2 * MARGIN) / STEP) + 1
 TOLERANCE = 0.02
 
 
+def steady(value):
+    """The value without its last digits, because sin, cos, and atan2 differ there between macOS and Linux."""
+    return round(value, 6)
+
+
 def arc(start, rx, ry, turn, large, sweep, end):
     """Points of an SVG elliptical arc, without the start."""
     if start == end or not rx or not ry:
@@ -63,7 +68,7 @@ def arc(start, rx, ry, turn, large, sweep, end):
     points = []
     for i in range(1, count + 1):
         px, py = cx + rx * math.cos(first + span * i / count), cy + ry * math.sin(first + span * i / count)
-        points.append((cos * px - sin * py + mx, sin * px + cos * py + my))
+        points.append((steady(cos * px - sin * py + mx), steady(sin * px + cos * py + my)))
     return points
 
 
@@ -162,12 +167,12 @@ def cells(points, reach):
 
 def light(ex, ey):
     """The direction of the light for one segment. A straight line almost parallel to the light would show no strip."""
-    off = (math.atan2(LIGHT_FROM[1], LIGHT_FROM[0]) - math.atan2(ey, ex) + math.pi / 2) % math.pi - math.pi / 2
+    off = steady((math.atan2(LIGHT_FROM[1], LIGHT_FROM[0]) - math.atan2(ey, ex) + math.pi / 2) % math.pi - math.pi / 2)
     if math.hypot(ex, ey) < STRAIGHT or abs(off) >= LEAST_TURN:
         return LIGHT_FROM
     turn = math.copysign(LEAST_TURN, off) - off
-    return (LIGHT_FROM[0] * math.cos(turn) - LIGHT_FROM[1] * math.sin(turn),
-            LIGHT_FROM[0] * math.sin(turn) + LIGHT_FROM[1] * math.cos(turn))
+    return (steady(LIGHT_FROM[0] * math.cos(turn) - LIGHT_FROM[1] * math.sin(turn)),
+            steady(LIGHT_FROM[0] * math.sin(turn) + LIGHT_FROM[1] * math.cos(turn)))
 
 
 def fields(drawing, thread):
@@ -209,7 +214,7 @@ def fields(drawing, thread):
     strip = [-9.0] * (SIDE * SIDE)
     for cell, (distance, vx, vy, toward) in near.items():
         rho = distance / radius
-        if rho >= 1 or not distance:
+        if rho >= 1:
             continue
         value = min(STRIP_HALF - abs(toward / radius + STRIP_CENTER), RIM - rho)
         if rho > 0.42:
