@@ -1110,10 +1110,10 @@ Each line is one feature of the Shortcuts and Siri hub.
 - A "Feedback" group with a "Haptics" switch. Footer: "Native control feedback follows the iPhone setting."
 - An "App icon" group: a choice between the primary icon "Coin behind glass" and the alternate icon "Spindle", each with a preview; the current icon has a mark (owner decisions 2026-12-05 and 2026-12-23). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
 
-#### SE-36 Settings rows under This space and You here
+#### SE-36 Settings rows under This space and Only you
 
 - This space: Members and sharing; Categories and tags; Payees and rules; Spending rules; Templates; Trash; Import and export.
-- You in this space: Customize Overview (only when the space has records); Default account.
+- Only you: Customize Overview (only when the space has records); Default account.
 
 #### SE-37 Author of a shared record
 
