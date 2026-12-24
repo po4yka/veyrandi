@@ -32,7 +32,10 @@ enum MacLifeKind: CaseIterable {
         case .weekends: book.weekendWindows.map { .init(id: $0.id, name: $0.name, archived: $0.archived) }
         case .jobs: book.jobs.map { .init(id: $0.id.rawValue, name: $0.name, archived: $0.archived) }
         case .habits: book.habits.map { .init(id: $0.id.rawValue, name: $0.name, archived: $0.archived) }
-        case .items: book.ownedItems.map { .init(id: $0.id.rawValue, name: $0.name, archived: $0.archived) }
+        case .items:
+            book.ownedItems.map {
+                .init(id: $0.id.rawValue, name: $0.name, archived: $0.archived, ended: $0.lastDay != nil)
+            }
         }
     }
 
@@ -71,6 +74,7 @@ struct MacLifeRow: Identifiable {
     let id: UUID
     let name: String
     let archived: Bool
+    var ended = false
 }
 
 struct MacLifeEdit: Identifiable {
@@ -139,7 +143,7 @@ struct MacLifeTools: View {
             Table(rows, selection: $selection) {
                 TableColumn("Name", value: \.name)
                 TableColumn("Status") { row in
-                    Text(row.archived ? LocalizedStringKey("Archived") : "Active")
+                    Text(row.archived ? LocalizedStringKey("Archived") : row.ended ? "Ended" : "Active")
                 }.width(86)
             }.alternatingRowBackgrounds(.disabled).frame(minWidth: 250, idealWidth: 300, maxHeight: .infinity)
             if let row = rows.first(where: { $0.id == selection }) {
