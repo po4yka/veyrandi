@@ -30,9 +30,7 @@
         @State private var known: [LedgerTrashEntry] = []
         @State private var onScreen = false
         @State private var covered = false
-        @State private var arriving = false
         @State private var restorations = 0
-        @State private var height = 0.0
 
         private var book: LedgerBook? { ledger.spaceID.rawValue == spaceID ? ledger.book : nil }
         private var entries: [LedgerTrashEntry] {
@@ -45,20 +43,20 @@
             let groups = entries.map(\.group.id.rawValue)
             LumenList {
                 if let book {
-                    Section { lead(entries).lumenOpenRows().listRowInsets(.bottom, 0) }
+                    Section {
+                        NativeTrashThreadMark(thread: thread ?? NativeTrashThread(loops(entries)), still: still)
+                            .frame(maxWidth: .infinity).lumenOpenRows().listRowInsets(.bottom, 0)
+                    }
                     if !entries.isEmpty {
                         Section { ForEach(entries, id: \.group.id) { row($0, in: book).listRowInsets(.bottom, 0) } }
+                    } else if known.isEmpty {
+                        Section { empty.lumenOpenRows() }
                     }
                 } else {
                     Text.shell("This record is no longer available.")
                 }
             }
             .animation(still ? nil : Motion.settle(), value: groups)
-            .onGeometryChange(for: Double.self) {
-                $0.size.height
-            } action: {
-                height = $0
-            }
             .nativeChangeHaptic(.success, on: restorations)
             .navigationTitle(Text.shell("Trash"))
             .navigationDestination(item: $opened) { NativeTrashDetail(spaceID: spaceID, groupID: $0) }
@@ -80,23 +78,16 @@
             }
         }
 
-        private func lead(_ entries: [LedgerTrashEntry]) -> some View {
-            let empty = entries.isEmpty && known.isEmpty
-            return VStack(spacing: 20) {
-                NativeTrashThreadMark(thread: thread ?? NativeTrashThread(loops(entries)), still: still)
-                if empty {
-                    VStack(spacing: 4) {
-                        Text.shell("Trash is empty").font(Font.allo(.body, weight: .medium))
-                        Text.shell("Deleted records stay here for 30 days.")
-                            .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
-                    }
-                    .multilineTextAlignment(.center)
-                    .opacity(arriving ? 0 : 1)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("native.trash.empty")
-                }
+        private var empty: some View {
+            VStack(spacing: 4) {
+                Text.shell("Trash is empty").font(Font.allo(.body, weight: .medium))
+                Text.shell("Deleted records stay here for 30 days.")
+                    .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
             }
-            .frame(maxWidth: .infinity, minHeight: empty ? height * 0.7 : nil, alignment: arriving ? .top : .center)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.trash.empty")
         }
 
         private func row(_ entry: LedgerTrashEntry, in book: LedgerBook) -> some View {
@@ -174,18 +165,14 @@
             let event = next.returned.count > before.returned.count
             let leaves = event && loops.isEmpty && !still
             if loops.isEmpty, !leaves { next = .init([]) }
+            let leaving = covered ? Duration.zero : Motion.long
             if event, covered { guard (try? await Task.sleep(for: Motion.long)) != nil else { return } }
             covered = false
             let motion = still ? Motion.settle(Motion.reduced) : Motion.lumen
             withAnimation(event && (leaves || !loops.isEmpty) ? motion : nil) { thread = next }
-            if leaves { guard (try? await Task.sleep(for: Motion.long)) != nil else { return } }
-            known = entries
-            guard leaves else { return }
-            arriving = true
-            defer { arriving = false }
-            guard (try? await Task.sleep(for: Motion.stagger)) != nil else { return }
-            withAnimation(Motion.settle()) { arriving = false }
-            guard (try? await Task.sleep(for: Motion.lumenDuration - Motion.long)) != nil else { return }
+            if leaves { guard (try? await Task.sleep(for: leaving)) != nil else { return } }
+            withAnimation(leaves ? Motion.settle() : nil) { known = entries }
+            guard leaves, (try? await Task.sleep(for: Motion.lumenDuration - leaving)) != nil else { return }
             withAnimation(Motion.fade) { thread = .init([]) }
         }
     }

@@ -961,6 +961,7 @@ The Trash page SHALL show each removed group with the rows of its records, the c
 - **WHEN** the Trash has no records
 - **THEN** the page says that Trash is empty and that deleted records stay for 30 days, on the open page with no card
 - **AND** the thread above the text shows one dashed loop
+- **AND** the thread has the same place as on the page with records
 
 ### Requirement: Increase Contrast toolbar ink
 Rasterized toolbar glyphs SHALL use the Increase Contrast variant of the palette ink when Increase Contrast is on.
