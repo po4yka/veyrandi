@@ -9,20 +9,19 @@ import Foundation
 
     @Suite("Root month results")
     struct RootMonthResultsTests {
-        private func input(rates: Bool) async throws -> (RootMonthResults.Input, NativeStoryMonth, NativeStoryMonth) {
+        private func input(rates: Bool) async throws -> (RootMonthResults.Input, NativeStoryMonth) {
             let (read, dataset) = try await SeededOverview.seeded()
             let september = try NativeStoryMonth(year: 2026, month: 9)
-            let august = try NativeStoryMonth(year: 2026, month: 8)
             let input = try RootMonthResults.Input(
                 read: read, reportingCurrency: dataset.reportingCurrency,
                 rates: rates ? dataset.manualRates().map(\.basis) : [], today: dataset.referenceDate,
-                months: [september, august], locale: Locale(identifier: "en_US"))
-            return (input, september, august)
+                months: [september], locale: Locale(identifier: "en_US"))
+            return (input, september)
         }
 
         @Test("The month of today shows the difference that Overview shows for it, and states that it is in progress")
         func monthWithRecords() async throws {
-            let (input, september, _) = try await input(rates: true)
+            let (input, september) = try await input(rates: true)
             #expect(input.captions()[september] == "\u{2248}\u{00A0}+€1,979.03 · in progress")
         }
 
@@ -41,14 +40,18 @@ import Foundation
         }
 
         @Test("A month with no income or expense record has no result")
-        func emptyMonth() async throws {
-            let (input, _, august) = try await input(rates: true)
-            #expect(input.captions()[august] == nil)
+        func emptyMonth() throws {
+            let book = try MonthBook()
+            let captions = try book.input(events: [
+                book.event(.income, "100", month: 7), book.event(.expense, "40", month: 9),
+            ]).captions()
+            #expect(try captions[book.month(7)] == "+€100.00")
+            #expect(try captions[book.month(8)] == nil)
         }
 
         @Test("A month with an amount that has no rate to the reporting currency has no result")
         func missingRate() async throws {
-            let (input, september, _) = try await input(rates: false)
+            let (input, september) = try await input(rates: false)
             #expect(input.captions()[september] == nil)
         }
 
