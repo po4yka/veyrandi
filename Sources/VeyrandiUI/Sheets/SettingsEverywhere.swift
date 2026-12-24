@@ -7,7 +7,6 @@
     struct SettingsEverywhereSections: View {
         let loaded: Bool
         @Environment(\.nativeLocalBooksSession) private var localBooks
-        @Environment(\.nativeSyncSession) private var sync
         @Environment(\.nativeAutomaticBackupSession) private var backup
         @Environment(\.nativeAISettingsSession) private var assistant
         @Environment(\.nativeAppearanceMode) private var appearance
@@ -45,17 +44,13 @@
             }
         }
 
-        @ViewBuilder private var syncLink: some View {
-            let last = backup?.backups.first?.createdAt
-            if sync == nil {
-                NativeSyncLink().badge(last.map { Text($0, format: .relative(presentation: .named)) })
-            } else {
-                NativeSyncLink().labeledContentStyle(SettingsBackupStyle(backup: loaded ? copy(last) : nil))
-            }
+        private var syncLink: some View {
+            NativeSyncLink()
+                .labeledContentStyle(SettingsBackupStyle(backup: copy(backup?.backups.first?.createdAt)))
         }
 
         private func copy(_ last: Date?) -> Text? {
-            guard let backup, last != nil || !backup.failed else { return nil }
+            guard loaded, let backup, last != nil || !backup.failed else { return nil }
             return last.map { Text.shell("Backup of \($0, format: .dateTime.day().month())") }
                 ?? Text.shell("No backup yet")
         }

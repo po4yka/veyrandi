@@ -54,6 +54,7 @@ final class NativeSettingsGapsTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(app.buttons["Synthetic flat"].waitForExistence(timeout: shellTimeout))
         app.buttons["Personal"].tap()
+        XCTAssertTrue(app.shellElement("native.settings.form").waitForNonExistence(timeout: shellTimeout * 2))
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout * 2))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(app.buttons["Personal"].waitForExistence(timeout: shellTimeout))

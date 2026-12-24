@@ -73,8 +73,9 @@
                 let disc = 0.62 + (0.44 - 0.62) * bloom
                 let inset = min(size.width, size.height) * (1 - disc) / 2
                 for thread in 0..<(bloom > 0 ? weave.threads : 1) {
+                    let shade = thread == 0 ? color : color.opacity(min(1, bloom * 2))
                     context.stroke(
-                        weave.path(thread: thread, bloom: bloom, in: size), with: .color(color), style: paint.style())
+                        weave.path(thread: thread, bloom: bloom, in: size), with: .color(shade), style: paint.style())
                 }
                 context.fill(
                     Path(ellipseIn: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset)),
@@ -85,6 +86,7 @@
 
     struct SettingsSpaceMark: View {
         static let open: CGFloat = 124
+        private static let beside: CGFloat = 80
         static let folded: CGFloat = 56
 
         let weave: SettingsSpaceWeave
@@ -92,7 +94,7 @@
         let selected: Bool
         private let thread = SettingsThread()
         @Environment(\.nativePalette) private var palette
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
 
         init(weave: SettingsSpaceWeave, monogram: String, selected: Bool) {
             self.weave = weave
@@ -101,11 +103,10 @@
         }
 
         var body: some View {
-            let side = selected ? Self.open : Self.folded
+            let open = textSize.isAccessibilitySize ? Self.beside : Self.open
+            let side = selected ? open : Self.folded
             ZStack {
                 SettingsWeaveThreads(weave: weave, paint: thread.paint, bloom: selected ? 1 : 0)
-                    .id(reduceMotion && selected)
-                    .transition(.opacity.animation(Motion.settle(Motion.reduced)))
                 Text(verbatim: monogram)
                     .font(Font.allo(.title2, weight: .medium))
                     .dynamicTypeSize(.large)

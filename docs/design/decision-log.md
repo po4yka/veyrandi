@@ -529,6 +529,6 @@ country is a country with a life table ([section 9](spec/09-visual-system.md#hie
 
 Owner decision (2026-12-23): after a visual audit of the iPhone screens, the owner asked for a new root of Settings.
 The space is the head of the page and has its own mark, the rows have drawn icons and current values, and the groups
-have short names: This space, Only you, All spaces, App, and Help
+are shorter and clearer. The names This space, Only you, All spaces, App, and Help are design defaults
 ([section 12](spec/12-setup-spaces-and-privacy.md), [section 10](spec/10-motion-and-feedback.md),
 [requirement](../specs/app-shell.md)).

@@ -14,6 +14,7 @@
         @State private var creating = false
         @State private var chosen: SpaceID?
         @State private var refused = false
+        @State private var change: Task<Void, Never>?
 
         private var current: SpaceID? { chosen ?? session.value?.selectedSpaceID }
 
@@ -54,14 +55,14 @@
                 let labels = NativeLocalBookLabels(validating: value.books)
                 ForEach(value.books, id: \.spaceID) { book in
                     let name = name(book, labels: labels)
+                    let monogram = monogram(book, name: name, in: value.books)
                     let selected = current == book.spaceID
                     Button {
                         choose(book.spaceID)
                     } label: {
                         SettingsSpaceItem(name: Text(verbatim: name), selected: selected) {
                             SettingsSpaceMark(
-                                weave: .init(spaceID: book.spaceID), monogram: String(name.prefix(1)),
-                                selected: selected)
+                                weave: .init(spaceID: book.spaceID), monogram: monogram, selected: selected)
                         }
                     }
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -69,30 +70,38 @@
                 }
             }
             Button {
-                creating = true
+                if chosen == nil, !session.isBusy { creating = true }
             } label: {
                 SettingsSpaceItem(name: Text.shell("New space"), selected: false) {
                     SettingsNewSpaceMark()
                 }
             }
-            .disabled(session.isBusy || hidden)
+            .disabled(hidden)
             .accessibilityIdentifier("native.settings.space.new")
         }
 
-        private var motion: Animation? { reduceMotion ? nil : Motion.settle(Motion.long) }
+        private var motion: Animation? { reduceMotion ? nil : Motion.settle(Motion.medium) }
 
         private func name(_ book: NativeLocalBook, labels: NativeLocalBookLabels?) -> String {
             if isExample, case .current = book.location { return Localizer(locale: locale)("Example book") }
             return NativeLocalBookLabels.spaceName(book, labels: labels, hidden: hidden, locale: locale)
         }
 
+        private func monogram(_ book: NativeLocalBook, name: String, in books: [NativeLocalBook]) -> String {
+            guard hidden, case .restored = book.location, let index = books.firstIndex(of: book) else {
+                return String(name.prefix(1))
+            }
+            return (index + 1).formatted(.number.locale(locale))
+        }
+
         private func choose(_ space: SpaceID) {
             guard space != current, !session.isBusy else { return }
             refused = false
+            change?.cancel()
             withAnimation(motion) { chosen = space }
-            Task {
-                guard await !session.open(spaceID: space) else { return }
-                refused = true
+            change = Task {
+                do { try await Task.sleep(for: reduceMotion ? Motion.reduced : Motion.medium) } catch { return }
+                refused = await !session.open(spaceID: space)
                 withAnimation(motion) { chosen = nil }
             }
         }
@@ -107,9 +116,18 @@
         let selected: Bool
         @ViewBuilder let mark: Mark
         @Environment(\.dynamicTypeSize) private var textSize
-        @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 96
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 100
+
+        private static var small: CGFloat { 0.76 }
 
         var body: some View {
+            content
+                .id(reduceMotion && selected)
+                .transition(.opacity.animation(Motion.settle(Motion.reduced)))
+        }
+
+        @ViewBuilder private var content: some View {
             if textSize.isAccessibilitySize {
                 HStack(spacing: 16) {
                     mark
@@ -121,10 +139,12 @@
             } else {
                 VStack(spacing: 8) {
                     mark.frame(height: SettingsSpaceMark.open)
-                    name.font(Font.allo(selected ? .body : .footnote, weight: selected ? .medium : .regular))
+                    name.font(Font.allo(.body, weight: selected ? .medium : .regular))
                         .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .multilineTextAlignment(.center)
+                        .frame(width: width / Self.small)
+                        .scaleEffect(selected ? 1 : Self.small, anchor: .top)
                 }
                 .frame(width: selected ? width * 1.5 : width)
                 .contentShape(.rect)
