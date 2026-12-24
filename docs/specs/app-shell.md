@@ -1621,6 +1621,11 @@ In a window that shows the record panes, the empty month SHALL be one page with 
 - **THEN** the threads, the message and the actions use one page in the middle of the window, and no pane is beside them
 - **AND** the same page shows while amounts are hidden
 
+#### Scenario: Return to an empty month in an iPad window
+
+- **WHEN** the person goes from a month with records to a month without records
+- **THEN** the page of the empty month shows, and no record opens in its place
+
 #### Scenario: First record in an iPad window
 
 - **WHEN** the person saves the first record of the month

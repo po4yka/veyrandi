@@ -49,11 +49,22 @@ final class NativeEmptyMonthTests: XCTestCase {
         let nearest = app.buttons["native.transactions.empty.nearest"]
         XCTAssertTrue(nearest.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(nearest.label.hasSuffix("1 record"), nearest.label)
+        let empty = app.buttons["native.transactions.month"].value as? String ?? ""
         let month = nearest.label.components(separatedBy: " · ").first ?? ""
         nearest.tap()
         XCTAssertTrue(nearest.waitForNonExistence(timeout: shellTimeout))
         let selected = app.buttons["native.transactions.month"].value as? String ?? ""
         XCTAssertTrue(selected.hasPrefix(month.prefix(3)) && selected.hasSuffix(month.suffix(4)), selected)
         XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
+
+        let months = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'native.transactions.month.'"))
+        months.matching(
+            NSPredicate(
+                format: "label BEGINSWITH %@ AND label CONTAINS %@", String(empty.prefix(3)), String(empty.suffix(4)))
+        ).firstMatch.tap()
+        XCTAssertTrue(nearest.waitForExistence(timeout: shellTimeout), "The empty month must show its own page again.")
+        XCTAssertFalse(app.shellElement("native.transaction.detail").exists, "An empty month has no record to show.")
+        XCTAssertEqual(
+            nearest.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2, "The empty month must fill the window.")
     }
 }

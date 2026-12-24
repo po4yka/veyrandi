@@ -12,7 +12,8 @@
         var body: some View {
             let alone = emptyMonthFillsWindow
             NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
-                TransactionsRoot(besideRecordPane: true)
+                TransactionsRoot(besideRecordPane: !alone)
+                    .contentMargins(.horizontal, alone ? 20 : nil, for: .scrollContent)
                     .modifier(NativeReadableColumn(width: alone ? NativeReadableColumn.pageWidth : .infinity))
                     .environment(\.horizontalSizeClass, .regular)
                     .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
