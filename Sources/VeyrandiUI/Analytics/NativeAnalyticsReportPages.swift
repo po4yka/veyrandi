@@ -14,6 +14,7 @@
                 switch route {
                 case .cashFlow: NativeAnalyticsCashFlowPage(session: analytics)
                 case .categories: NativeAnalyticsCategoriesPage(session: analytics)
+                case .workDays: NativeWorkDaysPage(session: analytics)
                 case .weekOverWeek: NativeAnalyticsComparisonPage(comparison: analytics.report?.comparison)
                 case let .comparisonCategory(id):
                     records(

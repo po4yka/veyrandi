@@ -9,7 +9,7 @@
         let draft: () -> [AnyHashable]
         var prepare: () -> Void = {}
         @Environment(\.dismiss) private var dismiss
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let session: NativeLifeSession
         let error: String.LocalizationValue?
         let identifier: String
@@ -27,8 +27,7 @@
                             .accessibilityIdentifier("native.life.form.error")
                     }
                 }
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -115,7 +114,7 @@
 
         var body: some View {
             let currencies = NativeLifeFormat.currencies(ledger.book, fallback: fallback)
-            Picker(selection: $currency) {
+            LumenPicker(selection: $currency) {
                 ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")
@@ -131,7 +130,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            Picker(selection: $category) {
+            LumenPicker(selection: $category) {
                 Text.shell(none).tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                     Text(verbatim: $0.name).tag(Optional($0.id))
@@ -166,7 +165,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            Picker(selection: $goal) {
+            LumenPicker(selection: $goal) {
                 Text.shell("None").tag(EntityID<SavingsGoal>?.none)
                 ForEach(NativeLifeGoals.all(ledger.book), id: \.id) {
                     Text(verbatim: $0.name).tag(Optional($0.id))
@@ -183,7 +182,7 @@
         @Binding var habit: EntityID<HabitRule>?
 
         var body: some View {
-            Picker(selection: $habit) {
+            LumenPicker(selection: $habit) {
                 Text.shell("None").tag(EntityID<HabitRule>?.none)
                 ForEach(habits.filter { !$0.archived || $0.id == habit }) {
                     Text(verbatim: $0.name).tag(Optional($0.id))

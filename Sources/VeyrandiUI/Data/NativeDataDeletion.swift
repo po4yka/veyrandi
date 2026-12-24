@@ -112,7 +112,7 @@
                     let labels = NativeLocalBookLabels(validating: value.books)
                     spaceName(book, labels: labels).fontWeight(.medium)
                     if !remaining.isEmpty {
-                        Picker(selection: $replacement) {
+                        LumenPicker(selection: $replacement) {
                             Text.shell("Choose a remaining space").tag(Optional<SpaceID>.none)
                             ForEach(remaining, id: \.spaceID) { other in
                                 spaceName(other, labels: labels).tag(Optional(other.spaceID))

@@ -28,3 +28,6 @@ This file holds section 13 of the [Veyrandi design](../../../DESIGN.md) router.
 **Owner decision (2026-11-22):** an empty state or an error of the whole screen
 sits on the open page, with no veil. An empty state of one block stays in the veil
 of that block ([section 9](09-visual-system.md#surfaces-glass-and-light)).
+**Owner decision (2026-12-24), exception:** the Plans page without plans keeps
+its card, because the card holds the actions and becomes the first plan row
+([native-plans](../../specs/native-plans.md)).

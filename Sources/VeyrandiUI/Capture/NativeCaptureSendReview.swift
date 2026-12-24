@@ -15,8 +15,7 @@
                     contents
                     recipient
                 }
-                .navigationTitle(Text.shell("Review the data to send"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review the data to send")
                 .toolbar { cancel }
                 .safeAreaInset(edge: .bottom) {
                     NativeCaptureDock(enabled: true, identifier: "native.capture.send") {

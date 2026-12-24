@@ -31,7 +31,7 @@
 
     struct NativePlanEditor<Content: View>: View {
         let draft: () -> [AnyHashable]
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         var message: LocalizedStringKey?
         var canSave: Bool = true
         let save: () async -> Bool
@@ -43,8 +43,7 @@
         var body: some View {
             NavigationStack {
                 form
-                    .navigationTitle(Text.shell(title))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(title)
                     .toolbar { actions }
                     .modifier(NativeDraftCancellation(fields: draft, busy: saving, dismiss: dismiss))
             }
@@ -143,7 +142,7 @@
             Section {
                 TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.cost.name")
-                Picker(selection: $kind) {
+                LumenPicker(selection: $kind) {
                     ForEach(NativePlanText.costKinds, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.costKind($0))).tag($0)
                     }
@@ -163,7 +162,7 @@
                 NativePlanCurrencyPicker(selection: $currency, extra: cost?.price?.currency ?? plan.currency) {
                     price = ""
                 }
-                Picker(selection: $frequency) {
+                LumenPicker(selection: $frequency) {
                     ForEach(NativePlanCostFrequency.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.frequency($0))).tag($0)
                     }
@@ -272,7 +271,7 @@
                     if next != selection { clearAmounts() }
                     selection = next
                 })
-            return Picker(selection: choice) {
+            return LumenPicker(selection: choice) {
                 ForEach(currencies, id: \.self) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")

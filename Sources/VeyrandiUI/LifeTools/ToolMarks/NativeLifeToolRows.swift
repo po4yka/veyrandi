@@ -219,11 +219,15 @@
         let today: FinancialDate?
         let memory: NativeLifeToolMemory
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeLifeTime) private var lifeTime
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Figures private var figures
 
         var body: some View {
+            let age = age
             NativeLifeToolRow(
-                id: item.id.rawValue, name: item.name, archived: item.archived, state: age.map(state),
+                id: item.id.rawValue, name: item.name, archived: item.archived, state: state(age),
                 drawing: known ? age.map { NativeRingsDrawing($0) } ?? .blank : nil, memory: memory)
         }
 
@@ -231,11 +235,32 @@
 
         private var age: NativeOwnedAge? {
             guard let today, let book = ledger.book else { return nil }
-            return NativeOwnedAge(since: NativeOwnedAge.start(of: item, in: book), today: today)
+            return NativeOwnedAge(of: item, in: book, today: today)
         }
 
-        private func state(_ age: NativeOwnedAge) -> FigureWords {
+        private var workTime: FigureWords? {
+            guard !hidden, let today, let lifeTime, let book = ledger.book,
+                let time = NativeOwnedItemTime.makeIfAvailable(item, ledger: book, today: today, lifeTime: lifeTime),
+                let day = figures.workTime(ofDay: time.days, time)
+            else { return nil }
             let text = Localizer(locale: locale)
+            return FigureWords(shown: text("\(day.shown) a day"), spoken: text("\(day.spoken) a day"))
+        }
+
+        private func state(_ age: NativeOwnedAge?) -> FigureWords? {
+            let words = [age.map(ownership), workTime].compactMap(\.self)
+            guard !words.isEmpty else { return nil }
+            return FigureWords(
+                shown: words.map(\.shown).joined(separator: " \u{00B7} "),
+                spoken: words.map(\.spoken).joined(separator: ", "))
+        }
+
+        private func ownership(_ age: NativeOwnedAge) -> FigureWords {
+            let text = Localizer(locale: locale)
+            if let today, let last = item.lastDay, last <= today {
+                let whole = text("It was with you for \(age.days + 1) days")
+                return FigureWords(shown: whole, spoken: whole)
+            }
             let years = age.months / 12
             let months = age.months % 12
             var parts: [String] = []

@@ -154,7 +154,7 @@
             _ title: LocalizedStringKey, selection: Binding<ScopedReference<AccountUnit>?>,
             choices: [Choice]
         ) -> some View {
-            Picker(selection: selection) {
+            LumenPicker(selection: selection) {
                 Text.shell("Select").tag(Optional<ScopedReference<AccountUnit>>.none)
                 ForEach(choices) { item in Text(verbatim: item.label).tag(Optional(item.id)) }
             } label: {
