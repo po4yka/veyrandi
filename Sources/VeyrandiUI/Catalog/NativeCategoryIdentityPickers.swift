@@ -10,15 +10,13 @@
 
         var body: some View {
             Picker(selection: $icon) {
-                ForEach(CategoryIcon.allCases, id: \.self) { icon in
-                    Label {
-                        LumenWords(String.LocalizationValue(icon.nativeTitle))
-                    } icon: {
-                        Image(icon.rawValue, bundle: .presentation)
-                            .symbolRenderingMode(contrast == .standard ? .hierarchical : .monochrome)
-                            .foregroundStyle(Color.primary)
+                row(.tag)
+                ForEach(CategoryIconGroup.all) { group in
+                    Section {
+                        ForEach(group.icons, id: \.self, content: row)
+                    } header: {
+                        LumenWords(String.LocalizationValue(group.title))
                     }
-                    .tag(icon)
                 }
             } label: {
                 Text.shell("Icon")
@@ -39,6 +37,17 @@
             }
             .pickerStyle(.navigationLink)
             .accessibilityIdentifier("native.catalog.color")
+        }
+
+        private func row(_ icon: CategoryIcon) -> some View {
+            Label {
+                LumenWords(String.LocalizationValue(icon.nativeTitle))
+            } icon: {
+                Image(icon.rawValue, bundle: .presentation)
+                    .symbolRenderingMode(contrast == .standard ? .hierarchical : .monochrome)
+                    .foregroundStyle(Color.primary)
+            }
+            .tag(icon)
         }
     }
 #endif

@@ -572,3 +572,9 @@ gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six 
 drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
+
+The owner asked for icons for all common expense categories and approved 67 more, 91 in total: home, food, transport,
+health, family, leisure, shopping, money, and work. The page of the category editor shows them in these groups. A
+comparison of all the icons at 20 pt replaced three drawings before the approval: one balloon looked like the light
+bulb, a warning sign looked like the question mark of Uncategorized, and a newspaper was too dark
+([section 2](spec/02-native-foundation-and-identity.md#icon-roles), [iconography](../iconography.md)).
