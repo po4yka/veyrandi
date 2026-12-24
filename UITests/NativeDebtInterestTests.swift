@@ -27,7 +27,7 @@ final class NativeDebtInterestTests: XCTestCase {
         assertValue("native.debt.annualRate", includes: "10", in: app)
         reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
         let title = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Debt-free in")
+            NSPredicate(format: "label BEGINSWITH %@ AND identifier != %@", "Debt-free in", "native.debt.end")
         ).firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.debt.story.stale").exists)
@@ -112,7 +112,7 @@ final class NativeDebtInterestTests: XCTestCase {
         guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return false }
         let refusal = app.shellElement("native.debt.rateChange.notice")
         XCTAssertTrue(refusal.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(refusal.label.contains("after the last settlement"))
+        XCTAssertTrue(refusal.label.contains("after the last repayment or waived amount"))
         XCTAssertFalse(app.buttons["native.debt.rateChange.save"].exists)
         attach("A rate on a settled date is refused", app)
         app.navigationBars.buttons["Cancel"].tap()
