@@ -55,7 +55,7 @@
                     .onChange(of: course) { selection = nil }
                 }
             }
-            .padding(.vertical, 4)
+            .fixedSize(horizontal: false, vertical: true).padding(.vertical, 4)
         }
 
         private var figure: some View {
