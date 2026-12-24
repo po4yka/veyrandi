@@ -93,21 +93,18 @@
         }
 
         @ViewBuilder fileprivate var noResults: some View {
-            if monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty {
-                let name = monthDate.formatted(.dateTime.shown(in: locale).year().month(.abbreviated))
-                ContentUnavailableView {
-                    Text.shell("No records in \(name)")
-                }
+            if showsEmptyMonth {
+                EmptyView()
             } else if let day = query.day, query.appliedFilters(amountsHidden: hidden) == [.day], query.text.isEmpty {
-                Text.shell("No records on this day")
-                Button {
-                    shell.presentAdd(on: day, from: "native.transactions.dayAdd")
-                } label: {
-                    Text.shell("Add a record")
+                VStack(spacing: 12) {
+                    Text.shell("No records on this day")
+                        .font(Font.allo(.body, weight: .medium))
+                        .multilineTextAlignment(.center)
+                    NativeAddRecordButton { shell.presentAdd(on: day, from: "native.transactions.dayAdd") }
+                        .accessibilityIdentifier("native.transactions.dayAdd")
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.transactions.dayAdd")
-                .nativeWriteControl()
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
             } else {
                 ContentUnavailableView {
                     if verticalSizeClass == .compact && textSize.isAccessibilitySize {

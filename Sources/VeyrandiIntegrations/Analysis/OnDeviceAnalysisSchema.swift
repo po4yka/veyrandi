@@ -2,7 +2,7 @@ import FoundationModels
 
 @Generable
 struct OnDeviceConversationSentence {
-    @Guide(description: "One sentence. Each amount is a token such as {v3}. No digits and no currency.")
+    @Guide(description: "One sentence. Each amount is a token such as {v3}, never digits or words. No currency.")
     let text: String
     @Guide(description: "The ids of the values and records that support the sentence.")
     let evidence: [String]

@@ -528,3 +528,9 @@ saved profile opens. This replaces the rule that the scene leaves, which left an
 Owner decision (2026-12-23): each supported country has its own scene, in the style of the first four. A supported
 country is a country with a life table ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork),
 [requirement](../specs/life-time-estimate.md)).
+
+Owner decision (2026-12-23): one rule for the drawings of all screens. A thread mark shows money, time, a state, or a
+process, and a flat scene shows a real place or thing. The two kinds have one line, one set of colors, and one motion
+curve, and only an event starts the motion. The owner made the choice after an analysis of the country card, while
+several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
+[section 10](spec/10-motion-and-feedback.md)).
