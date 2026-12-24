@@ -429,12 +429,17 @@ legend.
 
 The renewal calendar SHALL follow the plan and SHALL be directly under it. A month
 that the person selects in the plan or in the calendar SHALL be selected in the
-two: its highlight moves to the month, its discs fill with ink and show the first
-letter of the subscription, and the other discs dim. By subscription SHALL show
-the charges and the amounts of the subscription in the readout and SHALL reduce
-each other disc to a bead; the calendar title SHALL name that subscription. A tap
+two: its highlight moves to the month, its discs fill with ink, a disc
+with sufficient space shows the first letter of the subscription, and the other
+discs dim. By subscription SHALL show the charges and the amounts of the
+subscription in the readout and SHALL reduce each other disc to a bead; the discs
+of that subscription SHALL fill with ink only when the person selects it. The
+calendar title SHALL name that subscription. A tap
 on a month SHALL return the plan to By month. The charges of the selection and
-Clear selection SHALL be under the calendar, so a selection does not move it.
+Clear selection, which is the first row, SHALL be under the calendar, so a
+selection does not move it. The charges of a selected month SHALL keep the row of
+a switched-off subscription, with its amount struck through, and the link
+to a selected subscription SHALL stay, so a what-if switch stays in its place.
 
 #### Scenario: Month selected in the calendar
 

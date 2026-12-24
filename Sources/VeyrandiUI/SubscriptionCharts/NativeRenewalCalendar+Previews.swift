@@ -36,6 +36,7 @@
                             NativeRenewalCalendar(
                                 calendar: calendar, clusters: NativeChargeCluster.make(plan: fixture.plan),
                                 selected: selected, focus: focused ? fixture.plan.rows.first : nil,
+                                isFocusSelected: focused,
                                 excluded: excluded(fixture.plan), today: fixture.today
                             ) { key in
                                 selected = key == selected ? nil : key

@@ -168,7 +168,8 @@
 
         var body: some View {
             let shown = NativeSubscriptionShownPlan(of: plan, without: excluded)
-            let row = shown.plan.rows.first { $0.subscriptionID.rawValue.uuidString == subscription }
+            let selected = plan.rows.first { $0.subscriptionID.rawValue.uuidString == subscription }
+            let row = shown.plan.rows.first { $0.id == selected?.id }
             List {
                 Group {
                     Section {
@@ -177,11 +178,12 @@
                     }
                     if !hidden, plan.isComplete, plan.hasPlottedCharges {
                         NativeSubscriptionCalendarSection(
-                            data: data, shown: shown.plan, focus: focus(row, in: shown.plan), month: month,
-                            excluded: shown.excluded, select: selectMonth)
+                            data: data, shown: shown.plan, focus: focus(row, in: shown.plan),
+                            isFocusSelected: row != nil, month: month, excluded: shown.excluded, select: selectMonth)
                         if hasSelection {
                             NativeSubscriptionSelectionSection(
-                                month: month.flatMap(shown.plan.month), row: row, scope: scope, today: data.today
+                                month: month.flatMap(plan.month), row: selected, excluded: shown.excluded, scope: scope,
+                                today: data.today
                             ) {
                                 month = nil
                                 subscription = nil

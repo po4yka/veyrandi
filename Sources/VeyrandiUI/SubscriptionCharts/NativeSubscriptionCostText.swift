@@ -87,7 +87,6 @@
         }
 
         func whatIfHeadline(_ result: NativeSubscriptionWhatIf, spoken: Bool = false) -> String {
-            guard result.isActive else { return phrases.whatIfPrompt }
             let say = { (money: Money) in spoken ? time(money)?.spoken ?? amount(money) : amount(money) }
             return phrases.whatIfHeadline(
                 saving: say(result.saving), perMonth: OverviewPresentation.money(result.savingPerMonth).map(say))

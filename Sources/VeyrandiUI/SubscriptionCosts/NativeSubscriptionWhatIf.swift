@@ -33,7 +33,6 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: result)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: text.whatIfLabel(result)))
-            .accessibilityValue(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
             .accessibilityIdentifier("native.chart.whatIf")
         }
 
@@ -55,6 +54,7 @@
         var body: some View {
             Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
                 .accessibilityLabel(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
+                .accessibilityIdentifier("native.chart.whatIf.saving")
         }
     }
 

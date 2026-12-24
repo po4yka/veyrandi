@@ -172,6 +172,7 @@
 
     struct NativeSubscriptionMonthCharges: View {
         let month: NativeSubscriptionPlanMonth
+        let excluded: Set<EntityID<Subscription>>
         let scope: NativeSubscriptionCostsScope
         let today: FinancialDate?
         @Environment(\.locale) private var locale
@@ -180,6 +181,7 @@
         var body: some View {
             let layout = nativePlanRowLayout(textSize)
             ForEach(month.charges) { charge in
+                let isOff = excluded.contains(charge.subscriptionID)
                 NavigationLink(value: scope.route(to: charge.subscriptionID)) {
                     layout {
                         VStack(alignment: .leading, spacing: 2) {
@@ -188,9 +190,10 @@
                                 .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                         if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
-                        NativeSubscriptionCostAmount(money: charge.amount, today: today)
+                        NativeSubscriptionCostAmount(money: charge.amount, today: today).strikethrough(isOff)
                     }
                     .accessibilityElement(children: .combine)
+                    .accessibilityValue(isOff ? Text.shell("What if") : Text(verbatim: ""))
                 }
             }
         }

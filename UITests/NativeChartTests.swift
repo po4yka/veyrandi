@@ -324,8 +324,8 @@ extension NativeChartTests {
         let whatIf = app.shellElement("native.chart.whatIf")
         reveal(whatIf, in: app)
         XCTAssertFalse(app.shellElement("native.chart.subscriptionShare").exists, "No recorded base, no share rows.")
-        let prompt = "Turn a subscription off to see the plan without it."
-        XCTAssertEqual(whatIf.value as? String, prompt, "Every switch is on at first.")
+        let saving = app.shellElement("native.chart.whatIf.saving")
+        XCTAssertFalse(saving.exists, "Every switch is on at first.")
         let toggles = app.switches.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.whatIf.toggle."))
         let toggle = toggles.firstMatch
@@ -336,11 +336,10 @@ extension NativeChartTests {
         reveal(tile, in: app, upward: true)
         waitUntil("The calendar drops the charges of the subscription.") { tile.label.contains("2 charges") }
         reveal(whatIf, in: app)
-        waitUntil("Switching a subscription off headlines the saving.") {
-            let headline = whatIf.value as? String ?? ""
-            return headline.hasPrefix("Save ") && headline.contains("in 12 months")
-        }
         XCTAssertTrue(whatIf.label.contains("saving"), "What-if label: \(whatIf.label)")
+        reveal(saving, in: app)
+        XCTAssertTrue(
+            saving.label.hasPrefix("Save ") && saving.label.contains("in 12 months"), "Saving: \(saving.label)")
         let bars = ["current", "remaining"].map { app.shellElement("native.chart.whatIf." + $0).exists }
         add(text: "Queryable what-if bars (current, remaining): \(bars)", named: "What-if bar identifiers")
         attach(app, "What-if with a subscription switched off", hierarchy: false)
@@ -539,10 +538,9 @@ extension NativeChartTests {
         reveal(toggle, in: app)
         XCTAssertTrue(toggle.label.contains("Planned ") && !toggle.label.contains("€"), toggle.label)
         setShellSwitch(toggle, to: "0")
-        reveal(whatIf, in: app, upward: true)
-        let saved = becomes { (whatIf.value as? String ?? "").hasPrefix("Save ") }
-        let headline = whatIf.value as? String ?? ""
-        XCTAssertTrue(saved, "Switching a subscription off headlines the saving. Value: \(headline)")
+        let saving = app.shellElement("native.chart.whatIf.saving")
+        reveal(saving, in: app)
+        let headline = saving.label
         XCTAssertNotNil(
             headline.range(
                 of: "^Save [0-9.]+ hours in 12 months, about [0-9]+ minutes a month$", options: .regularExpression),

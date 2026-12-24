@@ -10,6 +10,7 @@
         let clusters: [NativeChargeCluster]
         let selected: String?
         var focus: NativeSubscriptionPlanRow?
+        var isFocusSelected = false
         var excluded: Set<EntityID<Subscription>> = []
         let today: FinancialDate?
         let select: (String) -> Void
@@ -64,7 +65,10 @@
             of disc: NativeChargeCluster.Disc, in tile: NativeSubscriptionCalendarTile
         ) -> NativeChargeDiscState {
             if excluded.contains(disc.subscriptionID) { return .gone }
-            if let focus { return focus.id == disc.subscriptionID ? .chosen : .bead }
+            if let focus {
+                guard focus.id == disc.subscriptionID else { return .bead }
+                return isFocusSelected ? .chosen : .planned
+            }
             guard let selected else { return .planned }
             return selected == tile.id ? .chosen : .dimmed
         }
@@ -82,6 +86,7 @@
         @Figures private var figures
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.colorSchemeContrast) private var contrast
 
         private var colors: OverviewColors { .init(palette: palette) }
         private var text: NativeSubscriptionCostText {
@@ -110,6 +115,7 @@
                     if isSelected {
                         LumenCalendarTileMetrics.shape
                             .fill(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)))
+                            .strokeBorder(contrast == .increased ? colors.ink : .clear, lineWidth: 2)
                             .matchedGeometryEffect(id: "month", in: highlight)
                     }
                 }

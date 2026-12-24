@@ -9,6 +9,7 @@
         let data: NativeSubscriptionCostsData
         let shown: NativeSubscriptionPlan
         let focus: NativeSubscriptionPlanRow?
+        let isFocusSelected: Bool
         let month: String?
         let excluded: Set<EntityID<Subscription>>
         let select: (String) -> Void
@@ -16,10 +17,11 @@
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale) }
 
-        private var title: String {
-            ([text.localized("Renewal calendar")] + (focus.map { [$0.name] } ?? [])
-                + (!excluded.isEmpty ? [text.localized("What if")] : []))
-                .joined(separator: " · ")
+        private func title(whatIf: Bool) -> Text {
+            Text(
+                verbatim: ([text.localized("Renewal calendar")] + (focus.map { [$0.name] } ?? [])
+                    + (whatIf ? [text.localized("What if")] : []))
+                    .joined(separator: " · "))
         }
 
         private func calendar() throws -> NativeSubscriptionCalendar? {
@@ -34,13 +36,16 @@
                 case .success(let calendar?):
                     NativeRenewalCalendar(
                         calendar: calendar, clusters: data.clusters, selected: month, focus: focus,
-                        excluded: excluded, today: data.today, select: select)
+                        isFocusSelected: isFocusSelected, excluded: excluded, today: data.today, select: select)
                 case .success(nil), .failure:
                     Text.shell("Unavailable").font(Font.allo(.subheadline))
                         .foregroundStyle(OverviewColors.secondaryLabel)
                 }
             } header: {
-                Text(verbatim: title).foregroundStyle(OverviewColors.secondaryLabel)
+                title(whatIf: true).hidden().overlay(alignment: .bottomLeading) {
+                    title(whatIf: !excluded.isEmpty)
+                }
+                .foregroundStyle(OverviewColors.secondaryLabel)
             }
         }
     }
@@ -48,6 +53,7 @@
     struct NativeSubscriptionSelectionSection: View {
         let month: NativeSubscriptionPlanMonth?
         let row: NativeSubscriptionPlanRow?
+        let excluded: Set<EntityID<Subscription>>
         let scope: NativeSubscriptionCostsScope
         let today: FinancialDate
         let clear: () -> Void
@@ -57,8 +63,9 @@
 
         var body: some View {
             Section {
+                Button(action: clear) { Text.shell("Clear selection") }
                 if let month, !month.charges.isEmpty {
-                    NativeSubscriptionMonthCharges(month: month, scope: scope, today: today)
+                    NativeSubscriptionMonthCharges(month: month, excluded: excluded, scope: scope, today: today)
                 }
                 if let row {
                     NavigationLink(value: scope.route(to: row.subscriptionID)) {
@@ -66,7 +73,6 @@
                     }
                     .accessibilityIdentifier("native.chart.subscriptionPlan.open")
                 }
-                Button(action: clear) { Text.shell("Clear selection") }
             } header: {
                 if let month, !month.charges.isEmpty {
                     Text(verbatim: text.localized("Charges in \(text.monthName(month.start))"))

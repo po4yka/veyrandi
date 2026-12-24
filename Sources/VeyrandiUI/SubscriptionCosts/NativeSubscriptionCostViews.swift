@@ -66,7 +66,7 @@
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 } footer: {
-                    Text.shell("A what-if only. Nothing is paused or cancelled, and the plan stays the same.")
+                    Text.shell("Nothing is paused or cancelled.")
                 }
             case .success(nil):
                 EmptyView()
