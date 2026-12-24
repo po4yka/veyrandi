@@ -71,7 +71,7 @@
                     Text.shell("File")
                 }
                 if file.table.sheets.count > 1 {
-                    Picker(
+                    LumenPicker(
                         selection: Binding(get: { session.settings.sheet }, set: { session.selectSheet($0) })
                     ) {
                         ForEach(file.table.sheets.indices, id: \.self) { index in
@@ -82,7 +82,7 @@
                     }
                 }
                 if file.encodings.count > 1, let encoding = file.table.encoding {
-                    Picker(
+                    LumenPicker(
                         selection: Binding(
                             get: { encoding }, set: { choice in Task { await session.selectEncoding(choice) } })
                     ) {
@@ -120,7 +120,7 @@
         private func columnsSection(_ sheet: NativeBankFileSheet) -> some View {
             Section {
                 ForEach(Self.targets, id: \.0) { target, label in
-                    Picker(selection: column(target)) {
+                    LumenPicker(selection: column(target)) {
                         Text.shell("Not used").tag(String?.none)
                         ForEach(sheet.headers, id: \.self) { header in
                             Text(verbatim: header).tag(String?.some(header))
@@ -137,18 +137,18 @@
 
         private var formatSection: some View {
             Section {
-                Picker(selection: $session.settings.dateFormat) {
+                LumenPicker(selection: $session.settings.dateFormat) {
                     ForEach(ImportMapping.dateFormats, id: \.self) { Text(verbatim: $0).tag($0) }
                 } label: {
                     Text.shell("Date format")
                 }
-                Picker(selection: $session.settings.decimalSeparator) {
+                LumenPicker(selection: $session.settings.decimalSeparator) {
                     Text.shell("Period: 1.50").tag(".")
                     Text.shell("Comma: 1,50").tag(",")
                 } label: {
                     Text.shell("Decimal separator")
                 }
-                Picker(selection: $session.settings.expenseSign) {
+                LumenPicker(selection: $session.settings.expenseSign) {
                     Text.shell("Negative amounts are expenses").tag(ImportExpenseSign.negative)
                     Text.shell("Positive amounts are expenses").tag(ImportExpenseSign.positive)
                 } label: {
@@ -167,7 +167,7 @@
         private var accountSection: some View {
             Section {
                 if !asksAccountFirst { NativeBankImportTarget(session: session) }
-                Picker(selection: $session.settings.currency) {
+                LumenPicker(selection: $session.settings.currency) {
                     Text.shell("None").tag(Currency?.none)
                     ForEach(Self.currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
@@ -193,7 +193,7 @@
                 Section {
                     ForEach(groups) { group in
                         let units = session.units.filter { group.candidates.contains($0.unit.account.id) }
-                        Picker(
+                        LumenPicker(
                             selection: Binding(
                                 get: { session.accountUnit(for: group.id) },
                                 set: { session.selectAccountUnit($0, for: group.id) }
@@ -232,7 +232,7 @@
         @Bindable var session: NativeBankImportSession
 
         var body: some View {
-            Picker(selection: $session.settings.target) {
+            LumenPicker(selection: $session.settings.target) {
                 Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                 ForEach(session.units, id: \.unit.id) { item in
                     Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))

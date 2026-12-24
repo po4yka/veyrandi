@@ -11,7 +11,7 @@
         var body: some View {
             ForEach(plans) { plan in
                 Section {
-                    Picker(selection: edit(plan, \.choice)) {
+                    LumenPicker(selection: edit(plan, \.choice)) {
                         Text.shell("Create account").tag(NativeImportAccountChoice.create)
                         if session.settings.target != nil {
                             Text.shell("Import into the target account").tag(NativeImportAccountChoice.target)
@@ -26,7 +26,7 @@
                             Text.shell("Account name").foregroundStyle(Lumen.secondaryInk)
                         }
                         .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
-                        Picker(selection: edit(plan, \.type)) {
+                        LumenPicker(selection: edit(plan, \.type)) {
                             ForEach(AccountType.allCases, id: \.self) { type in
                                 Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
                             }

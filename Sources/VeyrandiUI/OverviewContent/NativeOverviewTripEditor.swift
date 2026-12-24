@@ -89,8 +89,7 @@
                 }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
-            .navigationTitle(Text.shell(original == nil ? "New trip or event" : "Edit trip or event"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(original == nil ? "New trip or event" : "Edit trip or event")
             .toolbar {
                 if let identifier = focused {
                     ToolbarItem(placement: .confirmationAction) {
@@ -138,7 +137,7 @@
                         style: .bare)
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("Starts") }
                     DatePicker(selection: $end, in: start..., displayedComponents: .date) { Text.shell("Ends") }
-                    Picker(selection: $currencyCode) {
+                    LumenPicker(selection: $currencyCode) {
                         Text.shell("Choose").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.overview.trip.currency")
                     } label: {

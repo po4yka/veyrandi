@@ -116,7 +116,7 @@ struct NativeAppView: View {
         .nativeInterface(interface)
         .nativeCurrency(currencySettings).nativeStatistics(statistics)
         .nativeSync(sync, generation: ledger?.book?.generation.rawValue)
-        .nativeBackgroundSyncReload(ledger: ledger, sync: sync)
+        .nativeBackgroundSyncReload(ledger: ledger, sync: sync, life: life)
         .nativeSharing(sharing, syncedAt: sync?.status.lastSync, syncFailure: sync?.failure)
         .nativeAnalysis(analysis)
         .nativeCapture(capture)

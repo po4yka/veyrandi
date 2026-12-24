@@ -73,7 +73,7 @@
                         if let focused { proxy.scrollTo(focused, anchor: .center) }
                     }
                 }
-                .navigationTitle(Text.shell("Edit account"))
+                .lumenSheetTitle("Edit account")
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)

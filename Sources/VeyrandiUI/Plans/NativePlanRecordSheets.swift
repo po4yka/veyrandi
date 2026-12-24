@@ -34,7 +34,7 @@
                 plan: plan, book: life, read: book, stage: selectedStage, role: role, today: today)
         }
 
-        var title: LocalizedStringKey {
+        var title: String.LocalizationValue {
             switch role {
             case .payment: "Record payment"
             case .depositReturned: "The deposit came back"
@@ -79,7 +79,7 @@
                     NativeLifeAmountField(title: "Amount", text: $amount, identifier: "native.plan.record.amount")
                     let payable = plan.stages.filter { !plan.waivedStages.contains($0.id) }
                     if role == .payment, !payable.isEmpty {
-                        Picker(selection: $selectedStage) {
+                        LumenPicker(selection: $selectedStage) {
                             Text.shell("No stage").tag(EntityID<PaymentStage>?.none)
                             ForEach(payable) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                         } label: {
@@ -135,7 +135,7 @@
         @State var release = true
         @State var message: LocalizedStringKey?
 
-        var title: LocalizedStringKey {
+        var title: String.LocalizationValue {
             switch status {
             case .onHold: "Put on hold"
             case .cancelled: "Cancel plan"
