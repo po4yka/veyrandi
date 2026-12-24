@@ -54,7 +54,7 @@
     struct NativeTemplateRule: View {
         var width: CGFloat?
         var closed = 0.0
-        @ScaledMetric(relativeTo: .body) private var scale = 1.0
+        @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
         var body: some View {
             let width = width.map { $0 * scale }
