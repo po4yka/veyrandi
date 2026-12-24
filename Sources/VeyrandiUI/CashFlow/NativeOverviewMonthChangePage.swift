@@ -88,6 +88,7 @@
     }
 
     private struct NativeOverviewMonthFactor: View {
+        @Environment(\.layoutDirection) private var layoutDirection
         let name: String
         let previous: ExactQuantity
         let current: ExactQuantity
@@ -124,11 +125,15 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: name)
                     if let old = OverviewPresentation.money(previous), let new = OverviewPresentation.money(current) {
-                        Text(verbatim: shown(old, estimates.previous) + " → " + shown(new, estimates.current))
-                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            .accessibilityLabel(
-                                Text.shell(
-                                    "Was \(spoken(old, estimates.previous)), now \(spoken(new, estimates.current))"))
+                        Text(
+                            verbatim: layoutDirection.flow([
+                                shown(old, estimates.previous), shown(new, estimates.current),
+                            ])
+                        )
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityLabel(
+                            Text.shell(
+                                "Was \(spoken(old, estimates.previous)), now \(spoken(new, estimates.current))"))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

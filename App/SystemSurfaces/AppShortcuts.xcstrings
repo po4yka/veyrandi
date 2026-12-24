@@ -906,7 +906,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} dépenses en ${category}"
+            "value" : "${applicationName} dépenses pour ${category}"
           }
         },
         "hi" : {
@@ -1781,7 +1781,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien ai-je dépensé en ${category} ce mois-ci dans ${applicationName}"
+            "value" : "Combien ai-je dépensé pour ${category} ce mois-ci dans ${applicationName}"
           }
         },
         "hi" : {
@@ -1853,7 +1853,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Які мої витрати цього місяця в категорії ${category} в ${applicationName}"
+            "value" : "Скільки витрачено цього місяця в категорії ${category} в ${applicationName}"
           }
         },
         "vi" : {
@@ -1871,7 +1871,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 ${applicationName} 中我這個月在 ${category} 花了多少"
+            "value" : "用 ${applicationName} 查我本月在 ${category} 花了多少"
           }
         }
       }
@@ -2561,7 +2561,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName}에서 ${payment} 납부일 알려 줘"
+            "value" : "${applicationName}에서 ${payment} 결제일 알려 줘"
           }
         },
         "nl" : {
@@ -2686,7 +2686,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} ${payment} 납부일 언제야"
+            "value" : "${applicationName} ${payment} 결제일 언제야"
           }
         },
         "nl" : {

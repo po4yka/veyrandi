@@ -162,6 +162,7 @@
         let row: NativePeriodChange.Row
         let category: VeyrandiCore.Category?
         let scale: OverviewSignedScale
+        @Environment(\.layoutDirection) private var direction
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
 
@@ -188,7 +189,7 @@
                     if let old = words(row.first, row.estimates.previous, time: row.time?[0]),
                         let new = words(row.second, row.estimates.current, time: row.time?[1])
                     {
-                        Text(verbatim: old.shown + " → " + new.shown)
+                        Text(verbatim: direction.flow([old.shown, new.shown]))
                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             .accessibilityLabel(Text.shell("Was \(old.spoken), now \(new.spoken)"))
                     }
