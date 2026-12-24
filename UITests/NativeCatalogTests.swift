@@ -366,7 +366,7 @@ final class NativeSettingsScopeTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))
         let data = app.buttons["native.settings.data"]
-        showCoreControl(data, in: app)
+        showCoreControl(data, in: app, searchUpward: true)
         let allSpaces = app.staticTexts["native.settings.scope.personAll"]
         XCTAssertTrue(allSpaces.exists && app.windows.firstMatch.frame.contains(allSpaces.frame))
         captureCore(app, "Settings local data across all spaces EN")
