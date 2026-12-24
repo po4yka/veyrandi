@@ -64,6 +64,12 @@
             "value" : "카테고리 없음"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uten kategori"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -187,6 +193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장보기 목록 열기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne handlelisten"
           }
         },
         "nl" : {
@@ -314,6 +326,12 @@
             "value" : "가장 최근의 진행 중인 장보기 목록을 열어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner den nyeste åpne handlelisten din."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -438,6 +456,12 @@
             "value" : "메시지가 너무 길어요. 읽은 부분에서 금액을 찾지 못했어요. 저장한 내용은 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen var for lang. Fant ikke noe beløp i den leste delen. Ingenting ble lagret."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -560,6 +584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지의 앞부분만 Veyrandi에 검토용으로 저장했어요. 확정되지 않았어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bare starten på meldingen ble lagret til kontroll i Veyrandi. Ikke bekreftet."
           }
         },
         "nl" : {
@@ -687,6 +717,12 @@
             "value" : "하루 %1$@ · %2$@ 부족해요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ per dag · Mangler %2$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -810,6 +846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ %1$@ · %4$@ 남은 금액 %3$@ · 하루 %5$@ · 미확정"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hos %2$@ · %3$@ igjen i %4$@ · %5$@ per dag · Ikke bekreftet"
           }
         },
         "nl" : {
@@ -937,6 +979,12 @@
             "value" : "%2$@ %1$@ · %4$@ 남은 금액 %3$@ · 미확정"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hos %2$@ · %3$@ igjen i %4$@ · Ikke bekreftet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1060,6 +1108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "하루 %1$@ → %2$@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ per dag."
           }
         },
         "nl" : {
@@ -1187,6 +1241,12 @@
             "value" : "%1$@: %2$@ 남음 · 이후 %3$@ 남음."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ igjen · %3$@ igjen etterpå."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1310,6 +1370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@ 남음 · 이후 %3$@ 초과."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ igjen · %3$@ over etterpå."
           }
         },
         "nl" : {
@@ -1437,6 +1503,12 @@
             "value" : "금액을 알 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpet er ikke tilgjengelig. Ingenting ble lagret."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,6 +1632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산을 확인할 수 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett er ikke tilgjengelig."
           }
         },
         "nl" : {
@@ -1687,6 +1765,12 @@
             "value" : "예산을 확인할 수 없어요: 카테고리를 선택해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett er ikke tilgjengelig: Velg en kategori."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1810,6 +1894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산을 확인할 수 없어요: %1$@에서 %2$@ 환산 환율이 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett er ikke tilgjengelig: Ingen kurs fra %1$@ til %2$@."
           }
         },
         "nl" : {
@@ -1937,6 +2027,12 @@
             "value" : "예산을 확인할 수 없어요: 이 카테고리를 포함하는 예산이 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett er ikke tilgjengelig: Ingen budsjett dekker denne kategorien."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2060,6 +2156,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 지금 구매 또는 건너뛰기를 선택해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøp nå eller Hopp over i Veyrandi."
           }
         },
         "nl" : {
@@ -2187,6 +2289,12 @@
             "value" : "Veyrandi에서 지금 구매, 기다리기 또는 건너뛰기를 선택해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kjøp nå, Vent eller Hopp over i Veyrandi."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2310,6 +2418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구매 확인"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurder et kjøp"
           }
         },
         "nl" : {
@@ -2437,6 +2551,12 @@
             "value" : "%@ 단위로 금액을 입력해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn beløpet i %@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2560,6 +2680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "품목과 가격으로 구매 확인을 열어요. 결정하기 전에는 아무것도 저장하지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner en vurdering av kjøpet med vare og pris. Ingenting lagres før du bestemmer deg."
           }
         },
         "nl" : {
@@ -2687,6 +2813,12 @@
             "value" : "품목"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vare"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2810,6 +2942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가격"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pris"
           }
         },
         "nl" : {
@@ -2937,6 +3075,12 @@
             "value" : "“%1$@” 예산 %2$@ 초과."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overforbruk i %1$@: %2$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3060,6 +3204,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%2$@” 예산 남은 금액: %1$@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ igjen i %2$@."
           }
         },
         "nl" : {
@@ -3187,6 +3337,12 @@
             "value" : "계좌"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3310,6 +3466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "계좌"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontoer"
           }
         },
         "nl" : {
@@ -3437,6 +3599,12 @@
             "value" : "금액이 가려져 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpene er skjult."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3560,6 +3728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "장부"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bok"
           }
         },
         "nl" : {
@@ -3687,6 +3861,12 @@
             "value" : "남은 예산"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igjen i budsjettet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3810,6 +3990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예산"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjetter"
           }
         },
         "nl" : {
@@ -3937,6 +4123,12 @@
             "value" : "카테고리"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorier"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4060,6 +4252,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "카테고리"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori"
           }
         },
         "nl" : {
@@ -4187,6 +4385,12 @@
             "value" : "카테고리 지출"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbruk i kategori"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4310,6 +4514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용할 수 있는 계좌를 선택해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg en tilgjengelig konto."
           }
         },
         "nl" : {
@@ -4437,6 +4647,12 @@
             "value" : "사용할 수 있는 카테고리를 선택해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velg en tilgjengelig kategori."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4560,6 +4776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "날짜"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dato"
           }
         },
         "nl" : {
@@ -4687,6 +4909,12 @@
             "value" : "결제일"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfall"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4810,6 +5038,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "올바른 금액을 입력해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv inn et gyldig beløp."
           }
         },
         "nl" : {
@@ -4937,6 +5171,12 @@
             "value" : "재무 항목"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Økonomioppføring"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5060,6 +5300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "재무 항목 유형"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type økonomioppføring"
           }
         },
         "nl" : {
@@ -5187,6 +5433,12 @@
             "value" : "금융 항목 찾기"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finn økonomioppføringer"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5310,6 +5562,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록, 계좌, 카테고리, 예산, 목표, 서비스, 결제 예정 항목을 찾아요. 아무것도 바꾸지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finner transaksjoner, kontoer, kategorier, budsjetter, mål, tjenester og forfall. Endrer ingenting."
           }
         },
         "nl" : {
@@ -5437,6 +5695,12 @@
             "value" : "%lld개 찾음."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant %lld."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5560,6 +5824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld개 찾음. 합계: %@."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant %lld. Totalt: %@."
           }
         },
         "nl" : {
@@ -5687,6 +5957,12 @@
             "value" : "출금 계좌"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5810,6 +6086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "목표"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mål"
           }
         },
         "nl" : {
@@ -5937,6 +6219,12 @@
             "value" : "항목 유형"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6060,6 +6348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "한도"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grense"
           }
         },
         "nl" : {
@@ -6187,6 +6481,12 @@
             "value" : "이름"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navn"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6310,6 +6610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메모"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notat"
           }
         },
         "nl" : {
@@ -6437,6 +6743,12 @@
             "value" : "찾은 항목이 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant ingenting."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6560,6 +6872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근 기록에서 찾은 항목이 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fant ingenting i de nyeste transaksjonene."
           }
         },
         "nl" : {
@@ -6687,6 +7005,12 @@
             "value" : "Veyrandi에서 이 장부를 연 다음 다시 시도해 주세요. 앱 잠금 때문에 이 작업을 할 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne denne boken i Veyrandi, og prøv igjen. Applåsen sperrer denne handlingen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6810,6 +7134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 열어 확인해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Veyrandi for å se dette."
           }
         },
         "nl" : {
@@ -6937,6 +7267,12 @@
             "value" : "Veyrandi를 열어 잠금 해제해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Veyrandi for å låse opp."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7060,6 +7396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 이체를 열어요. 저장은 앱에서 해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner en overføring i Veyrandi til kontroll. Du lagrer den der."
           }
         },
         "nl" : {
@@ -7187,6 +7529,12 @@
             "value" : "Veyrandi에서 검토할 지출을 열어요. 저장은 앱에서 해요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner en utgift i Veyrandi til kontroll. Du lagrer den der."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7310,6 +7658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 수입을 열어요. 저장은 앱에서 해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner en inntekt i Veyrandi til kontroll. Du lagrer den der."
           }
         },
         "nl" : {
@@ -7437,6 +7791,12 @@
             "value" : "기록"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaksjon"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7560,6 +7920,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지출 기록"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer utgift"
           }
         },
         "nl" : {
@@ -7687,6 +8053,12 @@
             "value" : "수입 기록"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer inntekt"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7810,6 +8182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이체 기록"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer overføring"
           }
         },
         "nl" : {
@@ -7937,6 +8315,12 @@
             "value" : "기록"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaksjoner"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8060,6 +8444,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %1$@ 환불이 지출보다 %2$@ 많았어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusjonene oversteg forbruket på %1$@ denne måneden med %2$@."
           }
         },
         "nl" : {
@@ -8187,6 +8577,12 @@
             "value" : "Veyrandi에서 검토해 주세요. 아직 저장되지 않았어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroller i Veyrandi. Ikke lagret ennå."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8310,6 +8706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "서비스"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjenester"
           }
         },
         "nl" : {
@@ -8437,6 +8839,12 @@
             "value" : "처음 %lld개를 표시해요. 더 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser de første %lld. Det finnes flere."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8560,6 +8968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "구독 수"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antall abonnementer"
           }
         },
         "nl" : {
@@ -8687,6 +9101,12 @@
             "value" : "활성 구독이 몇 개인지 알려 줘요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forteller hvor mange aktive abonnementer du har."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8810,6 +9230,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 카테고리 지출액을 알려 줘요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forteller hvor mye du har brukt i en kategori denne måneden."
           }
         },
         "nl" : {
@@ -8937,6 +9363,12 @@
             "value" : "주 예산의 남은 금액을 알려 줘요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forteller hvor mye som er igjen i hovedbudsjettet ditt."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9060,6 +9492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "텍스트"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst"
           }
         },
         "nl" : {
@@ -9187,6 +9625,12 @@
             "value" : "합계가 완전하지 않아요. Veyrandi를 열어 확인해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summen er ufullstendig. Åpne Veyrandi for å se den."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9310,6 +9754,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 기록을 준비할 수 없어요. 저장한 내용은 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke klargjøre transaksjonen. Ingenting ble lagret."
           }
         },
         "nl" : {
@@ -9437,6 +9887,12 @@
             "value" : "입금 계좌"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9560,6 +10016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작 날짜"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra dato"
           }
         },
         "nl" : {
@@ -9687,6 +10149,12 @@
             "value" : "계좌 통화를 사용해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bruk kontoens valuta."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9812,6 +10280,12 @@
             "value" : "가격이 얼마예요?"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hva er prisen?"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9935,6 +10409,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "어떤 카테고리예요?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvilken kategori?"
           }
         },
         "nl" : {
@@ -10183,6 +10663,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "활성 구독이 %lld개 있어요."
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du har %lld aktivt abonnement."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Du har %lld aktive abonnementer."
                 }
               }
             }
@@ -10445,6 +10943,12 @@
             "value" : "아직 예산이 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har ikke noe budsjett ennå."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10568,6 +11072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 달 %2$@에 %1$@ 지출했어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har brukt %1$@ på %2$@ denne måneden."
           }
         },
         "nl" : {
@@ -10695,6 +11205,12 @@
             "value" : "이번 달에는 %@ 지출이 없었어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har ikke brukt noe på %@ denne måneden."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10818,6 +11334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wallet 결제 기록"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en Wallet-betaling"
           }
         },
         "nl" : {
@@ -10945,6 +11467,12 @@
             "value" : "Wallet 결제를 Veyrandi에 검토용으로 저장해요. 검토하기 전에는 확정되지 않아요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagrer en Wallet-betaling til kontroll i Veyrandi. Den er ikke bekreftet før du har kontrollert den."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11068,6 +11596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "금액"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløp"
           }
         },
         "nl" : {
@@ -11195,6 +11729,12 @@
             "value" : "가맹점"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukersted"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11318,6 +11858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "카드"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort"
           }
         },
         "nl" : {
@@ -11445,6 +11991,12 @@
             "value" : "결제를 저장할 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lagre betalingen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11568,6 +12120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "결제를 검토용으로 저장했어요. 미확정 상태예요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingen er lagret til kontroll. Ikke bekreftet."
           }
         },
         "nl" : {
@@ -11695,6 +12253,12 @@
             "value" : "%2$@ %1$@ · 미확정"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ hos %2$@ · Ikke bekreftet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11818,6 +12382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 결제"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende betaling"
           }
         },
         "nl" : {
@@ -11945,6 +12515,12 @@
             "value" : "결제일"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betalingsfrist"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12068,6 +12644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "예정된 결제일을 알려 줘요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forteller når en kommende betaling forfaller."
           }
         },
         "nl" : {
@@ -12195,6 +12777,12 @@
             "value" : "결제"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betaling"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12318,6 +12906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${payment} 결제일 알려 줘"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når forfaller ${payment}"
           }
         },
         "nl" : {
@@ -12445,6 +13039,12 @@
             "value" : "앞으로 14일 동안 ‘%@’ 이름의 결제 예정은 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting med navnet %@ forfaller de neste 14 dagene."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12568,6 +13168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %3$@에 %2$@ 결제 예정"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ på %2$@ forfaller %3$@."
           }
         },
         "nl" : {
@@ -12695,6 +13301,12 @@
             "value" : "%1$@: %2$@ 결제 예정"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ forfaller %2$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12818,6 +13430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${book}에서 ${account} 지출 ${amount} 기록"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer ${amount} fra ${account} i ${book}"
           }
         },
         "nl" : {
@@ -12945,6 +13563,12 @@
             "value" : "${book}에서 ${account} 수입 ${amount} 기록"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer ${amount} til ${account} i ${book}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13068,6 +13692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${book}에서 ${source} → ${destination} ${amount} 이체"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytt ${amount} fra ${source} til ${destination} i ${book}"
           }
         },
         "nl" : {
@@ -13195,6 +13825,12 @@
             "value" : "종료일"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til og med"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13318,6 +13954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi를 연 다음 다시 시도해 주세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Veyrandi, og prøv igjen."
           }
         },
         "nl" : {
@@ -13445,6 +14087,12 @@
             "value" : "열린 장부의 기간별 기록을 CSV 파일로 반환해요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gir transaksjonene i den åpne boken for en periode som en CSV-fil."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13568,6 +14216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "토큰으로 지출 추가"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg til en utgift med et token"
           }
         },
         "nl" : {
@@ -13695,6 +14349,12 @@
             "value" : "이 토큰은 다른 장부용이에요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette tokenet gjelder en annen bok."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13818,6 +14478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "해지된 토큰이에요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette tokenet er trukket tilbake."
           }
         },
         "nl" : {
@@ -13945,6 +14611,12 @@
             "value" : "이 장부는 내보낼 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksport er ikke tilgjengelig for denne boken."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14068,6 +14740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기록 내보내기"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksporter transaksjoner"
           }
         },
         "nl" : {
@@ -14195,6 +14873,12 @@
             "value" : "이 토큰으로는 기록을 추가할 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette tokenet kan ikke legge til transaksjoner."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14318,6 +15002,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "은행 메시지 텍스트에서 결제를 읽어요. Veyrandi에서 검토하고 저장해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leser en betaling fra teksten i en bankmelding. Du kontrollerer og lagrer den i Veyrandi."
           }
         },
         "nl" : {
@@ -14445,6 +15135,12 @@
             "value" : "메시지를 저장할 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lagre meldingen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14568,6 +15264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 검토할 지출을 열어요. 추가 권한이 있는 토큰이 필요해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpner en utgift i Veyrandi til kontroll. Krever et token med rett til å legge til."
           }
         },
         "nl" : {
@@ -14695,6 +15397,12 @@
             "value" : "유효하지 않은 토큰이에요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette tokenet er ugyldig."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14818,6 +15526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "메시지"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melding"
           }
         },
         "nl" : {
@@ -14945,6 +15659,12 @@
             "value" : "은행 메시지 캡처"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en bankmelding"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15070,6 +15790,12 @@
             "value" : "토큰으로 기록 읽기"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les transaksjoner med et token"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15193,6 +15919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "토큰"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token"
           }
         },
         "nl" : {
@@ -15441,6 +16173,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "기록 %lld건"
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transaksjon"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld transaksjoner"
                 }
               }
             }
@@ -15703,6 +16453,12 @@
             "value" : "만료된 토큰이에요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette tokenet har utløpt."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15826,6 +16582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 검토용으로 저장했어요. 미확정 상태예요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret til kontroll i Veyrandi. Ikke bekreftet."
           }
         },
         "nl" : {
@@ -15953,6 +16715,12 @@
             "value" : "열린 장부의 기간별 기록을 JSON으로 반환해요. 읽기 권한이 있는 토큰이 필요해요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gir transaksjonene i den åpne boken for en periode som JSON. Krever et token med leserett."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16076,6 +16844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에 구매 확인이 준비됐어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurderingen er klar i Veyrandi."
           }
         },
         "nl" : {

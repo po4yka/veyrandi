@@ -65,6 +65,12 @@
             "value" : "Veyrandi"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +191,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -315,6 +327,12 @@
             "value" : "영수증 입력은 영수증이나 청구서를 사진으로 찍어요. 사진은 이 기기에서 읽어요. 원하면 사진을 기록과 함께 보관할 수 있어요. 동기화 설정은 복구 키트의 QR 코드를 읽어요. 영수증에서 읽은 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvitteringsregistrering tar et bilde av en kvittering eller en regning. Bildet leses på denne enheten. Du kan velge å beholde det sammen med transaksjonen. Oppsett av synkronisering leser QR-koden til et gjenopprettingssett. Teksten som leses fra en kvittering, sendes til en KI-leverandør bare på en skyrute som du velger."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -438,6 +456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "보호된 Veyrandi 데이터를 잠금 해제해요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås opp de beskyttede Veyrandi-dataene dine."
           }
         },
         "nl" : {
@@ -565,6 +589,12 @@
             "value" : "Veyrandi에서 장소와 지도 위치를 기록과 함께 저장해요. 현재 장소의 이름을 알아내려고 Apple 지도에 현재 위치를 보내요. 장소 지도에 현재 위치를 표시할 수 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lagrer stedet og kartposisjonen sammen med transaksjonen. Apple Kart får posisjonen din for å gi det nåværende stedet et navn. Stedskartet kan vise hvor du er."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -688,6 +718,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "음성 입력은 녹음하는 동안 소리를 들어요. 오디오는 이 기기에만 있고 저장하지 않아요. 말한 내용의 텍스트는 직접 선택한 클라우드 경로에서만 AI 제공업체로 보내요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taleregistrering lytter mens du tar opp. Lyden blir på denne enheten og lagres ikke. Teksten av det du sier, sendes til en KI-leverandør bare på en skyrute som du velger."
           }
         },
         "nl" : {
@@ -815,6 +851,12 @@
             "value" : "음성 입력은 이 기기에서 말을 텍스트로 바꿔요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taleregistrering gjør talen din om til tekst på denne enheten."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -938,6 +980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi에서 수면 데이터를 읽어 비용이 깨어 있는 시간 중 얼마를 차지하는지 계산해요. 평균값만 메모리에 유지하며 건강 데이터는 저장하거나 보내지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi leser søvnen din for å beregne hvor stor andel en kostnad utgjør av de våkne timene dine. Appen holder bare et gjennomsnitt i minnet og lagrer eller sender ingen helsedata."
           }
         },
         "nl" : {

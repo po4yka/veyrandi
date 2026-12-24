@@ -65,6 +65,12 @@
             "value" : "Veyrandi"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -185,6 +191,12 @@
           }
         },
         "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VeyrandiWidgets"
