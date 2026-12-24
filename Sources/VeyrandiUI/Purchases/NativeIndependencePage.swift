@@ -17,6 +17,7 @@
         @State private var cost = ""
         @State private var yearly = false
         @State private var saveFailed = false
+        @FocusState private var focus: String?
 
         private var stored: NativeIndependenceInputs? { session.book.settings.independence }
 
@@ -51,8 +52,9 @@
                 .independencePage()
             } else {
                 form.independencePage()
-                    .safeAreaBar(edge: .top, spacing: 0) {
-                        if pinned { lead.padding(.top, 8) }
+                    .lumenRevealsFocus(focus)
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if pinned { lead.padding(.vertical, 8).background(Lumen.page, ignoresSafeAreaEdges: .top) }
                     }
                     .safeAreaBar(edge: .bottom) {
                         VStack(spacing: 0) {
@@ -86,11 +88,13 @@
                 }
                 Section {
                     NativeIndependenceField(
-                        title: "Yearly spending", unit: currency?.code, id: "spending", text: fields.spending)
+                        title: "Yearly spending", unit: currency?.code, id: "spending", text: fields.spending,
+                        focus: $focus)
                     NativeIndependenceField(
-                        title: "Yearly saving", unit: currency?.code, id: "saving", text: fields.saving)
+                        title: "Yearly saving", unit: currency?.code, id: "saving", text: fields.saving, focus: $focus)
                     NativeIndependenceField(
-                        title: "Current savings", unit: currency?.code, id: "savings", text: fields.savings)
+                        title: "Current savings", unit: currency?.code, id: "savings", text: fields.savings,
+                        focus: $focus)
                 } footer: {
                     amountsFooter
                 }
@@ -102,7 +106,7 @@
         @ViewBuilder private var rates: some View {
             Section {
                 NativeIndependenceField(
-                    title: "Withdrawal rate", unit: "%", id: "withdrawal", text: fields.withdrawal)
+                    title: "Withdrawal rate", unit: "%", id: "withdrawal", text: fields.withdrawal, focus: $focus)
                 ForEach(NativePublishedWithdrawalRate.all) { rate in
                     NativePublishedWithdrawalRateRow(rate: rate, text: fields.withdrawal)
                 }
@@ -114,7 +118,7 @@
             Section {
                 NativeIndependenceField(
                     title: "Real yearly return", note: "After inflation", unit: "%", id: "return",
-                    text: fields.real)
+                    text: fields.real, focus: $focus)
             } footer: {
                 if NativeIndependenceDraft.rejectsPercent(fields.wrappedValue.real, locale) {
                     problem("Enter a valid percent.")
@@ -124,7 +128,7 @@
 
         private var trial: some View {
             Section {
-                NativeIndependenceField(title: "Cost", unit: currency?.code, id: "cost", text: $cost)
+                NativeIndependenceField(title: "Cost", unit: currency?.code, id: "cost", text: $cost, focus: $focus)
                 Toggle(isOn: $yearly) { Text.shell("Every year") }
                     .accessibilityIdentifier("native.independence.yearly")
             } header: {

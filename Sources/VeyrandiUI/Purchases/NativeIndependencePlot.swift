@@ -227,9 +227,7 @@
             let count = Int(steps)
             let widest = context.resolve(label(text.years(count * Int(step))))
             let room = widest.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width + 12
-            let gap = Double(frame.width) * step / scene.years
-            let shown = Motion.phase(gap / Double(room), in: 1...1.05)
-            guard shown > 0 else { return }
+            guard Double(frame.width) * step / scene.years >= Double(room) else { return }
             let coarser = index + 1 < Self.steps.count ? Self.steps[index + 1] : nil
             for tick in 1...count {
                 let years = Double(tick) * step
@@ -238,9 +236,7 @@
                 let resolved = context.resolve(label(text.years(Int(years))))
                 let half = resolved.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width / 2
                 guard offset - half > start, offset + half < frame.width + Lumen.pageMargin - 6 else { continue }
-                var layer = context
-                layer.opacity *= shown
-                layer.draw(resolved, at: CGPoint(x: frame.across(offset), y: top), anchor: .top)
+                context.draw(resolved, at: CGPoint(x: frame.across(offset), y: top), anchor: .top)
             }
         }
 

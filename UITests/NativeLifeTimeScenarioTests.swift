@@ -53,6 +53,8 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         let cost = app.textFields["native.independence.cost"]
         lifeReveal(cost, in: app, inSheet: true)
         lifeType("2000", into: cost, in: app)
+        XCTAssertLessThanOrEqual(
+            cost.frame.maxY, app.keyboards.firstMatch.frame.minY, "The field in use must stay above the keyboard.")
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(delay.label.contains("37 days later"), delay.label)

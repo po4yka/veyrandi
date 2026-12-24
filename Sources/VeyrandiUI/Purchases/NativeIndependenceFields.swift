@@ -64,7 +64,7 @@
         let unit: String?
         let id: String
         @Binding var text: String
-        @FocusState private var focused: Bool
+        let focus: FocusState<String?>.Binding
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var room: CGFloat = 96
 
@@ -76,7 +76,7 @@
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
                 Button {
-                    focused = true
+                    focus.wrappedValue = id
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text.shell(title)
@@ -98,7 +98,7 @@
                     .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                     .multilineTextAlignment(stacked ? .leading : .trailing)
                     .monospacedDigit()
-                    .focused($focused)
+                    .focused(focus, equals: id)
                     .accessibilityHint(note.map { Text.shell($0) } ?? Text(verbatim: ""))
                     .accessibilityIdentifier("native.independence.\(id)")
                     if let unit, !text.isEmpty {
@@ -108,7 +108,8 @@
                 .frame(minWidth: stacked ? nil : room)
             }
             .frame(minHeight: 44)
-            .listRowInsets(.vertical, stacked ? nil : 4)
+            .listRowInsets(.vertical, stacked ? nil : note == nil ? 4 : 8)
+            .lumenRowID(id)
         }
     }
 #endif
