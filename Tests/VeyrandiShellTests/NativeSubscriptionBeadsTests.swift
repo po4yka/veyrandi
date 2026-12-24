@@ -23,14 +23,8 @@ struct NativeSubscriptionBeadsTests {
         #expect(scale.months.map(\.month) == [10, 11])
     }
 
-    @Test func hiddenNamesFollowTheirNumbersAndNotTheAlphabet() {
-        let ids = (0..<4).map { _ in EntityID<Subscription>() }
-        let numbers = NativePlanNumbers(subscriptions: ids)
-        let locale = Locale(identifier: "en_US")
-        let hidden = NativeSubscriptionNames(numbers: numbers, hidden: true, locale: locale)
-        let shown = NativeSubscriptionNames(numbers: .init(), hidden: false, locale: locale)
-        #expect(hidden.ordered(ids, by: \.self).map { hidden.mark($0, "Music") } == ["1", "2", "3", "4"])
-        #expect(hidden.name(ids[0], "Music") != "Music")
-        #expect(shown.ordered(ids, by: \.self) == ids && shown.mark(ids[0], "music") == "M")
+    @Test func hiddenNamesStayAndMaskTheirDigits() {
+        let hidden = NativeSubscriptionNames(hidden: true, locale: Locale(identifier: "en_US"))
+        #expect(hidden.name("Music 24") == "Music ••" && hidden.mark("music") == "M" && hidden.mark("1 Gym") == "•")
     }
 }

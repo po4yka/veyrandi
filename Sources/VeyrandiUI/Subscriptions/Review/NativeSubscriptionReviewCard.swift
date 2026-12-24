@@ -21,14 +21,15 @@
         @AccessibilityFocusState private var focused: EntityID<Subscription>?
         @AccessibilityFocusState private var headingFocused: Bool
 
-        private var usages: [NativeSubscriptionUsage] { names.ordered(model.usages, by: \.id) }
-        private var unused: [SubscriptionCostLine] { names.ordered(model.couldSave, by: \.subscription) }
+        private var usages: [NativeSubscriptionUsage] { model.usages }
+        private var unused: [SubscriptionCostLine] { model.couldSave }
 
         private var current: NativeSubscriptionUsage? {
             usages.first { $0.id == selection } ?? usages.question(after: nil)
         }
 
         private var beads: [NativeSubscriptionBead] {
+            guard !names.hidden else { return [] }
             let asked = current.map { $0.answer == .notUsed ? [] : [$0.cost] } ?? []
             return NativeSubscriptionBead.string(asked, on: .question)
                 + NativeSubscriptionBead.string(unused, on: .savings)
@@ -80,6 +81,8 @@
                             let day = NativeSubscriptionReviewText(locale: locale, hidden: false).day(next)
                             Text.shell("Next question on \(day)")
                                 .transition(.reviewStep(reduceMotion: reduceMotion))
+                        } else {
+                            Text.shell("Done").transition(.reviewStep(reduceMotion: reduceMotion))
                         }
                     }
                 }
@@ -98,16 +101,21 @@
             VStack(alignment: .leading, spacing: 12) {
                 ZStack(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: names.name(usage.id, usage.cost.name)).font(Font.allo(.title2, weight: .medium))
+                        Text(verbatim: names.name(usage.cost.name)).font(Font.allo(.body, weight: .medium))
                             .fixedSize(horizontal: false, vertical: true)
-                        if usage.cost.yearly == nil {
-                            Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
-                            if !textSize.isAccessibilitySize { Text(verbatim: " ").accessibilityHidden(true) }
-                        } else {
-                            NativeSubscriptionPeriodCost(
-                                money: usage.cost.yearly, today: today, suffix: "each year", prominent: true)
+                        if let yearly = usage.cost.yearly {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                NativeSubscriptionLeadCost(money: yearly, today: today)
+                                Text.shell("each year").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                            }
                             NativeSubscriptionPeriodCost(money: usage.cost.monthly, today: today, suffix: "each month")
                                 .foregroundStyle(Lumen.secondaryInk)
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                                Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
+                                Text(verbatim: " ").font(NativeSubscriptionLeadCost.font).accessibilityHidden(true)
+                            }
+                            if !textSize.isAccessibilitySize { Text(verbatim: " ").accessibilityHidden(true) }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -121,8 +129,8 @@
                 }
                 NativeSubscriptionThreadSpace(thread: .question)
                 HStack(spacing: 12) {
-                    choice("No", usage, inUse: false)
                     choice("Yes", usage, inUse: true)
+                    choice("No", usage, inUse: false)
                 }
                 Text.shell("The answer does not cancel the subscription.")
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -182,6 +190,25 @@
         }
     }
 
+    private struct NativeSubscriptionLeadCost: View {
+        static let font = Lumen.figureFont(22, weight: .semibold, relativeTo: .title2)
+        let money: Money
+        let today: FinancialDate
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
+
+        var body: some View {
+            let localizer = Localizer(locale: locale)
+            let time = figures.text(money, on: today, as: .cost, estimated: false)
+            let spoken =
+                time?.spoken ?? OverviewPresentation.spoken(money, estimated: false, locale: locale, signed: false)
+            Text(verbatim: hidden ? "••••" : time?.shown ?? localizer.money(money))
+                .font(Self.font).monospacedDigit().fittedFigure()
+                .accessibilityLabel(Text(verbatim: hidden ? localizer("Amounts are hidden") : spoken))
+        }
+    }
+
     private struct NativeSubscriptionReviewSteps: View {
         let usages: [NativeSubscriptionUsage]
         let names: NativeSubscriptionNames
@@ -194,8 +221,8 @@
                 HStack(spacing: 0) {
                     ForEach(usages) { usage in
                         NativeSubscriptionReviewStep(
-                            usage: usage, name: names.name(usage.id, usage.cost.name),
-                            mark: names.mark(usage.id, usage.cost.name), selected: usage.id == current
+                            usage: usage, name: names.name(usage.cost.name),
+                            mark: names.mark(usage.cost.name), selected: usage.id == current
                         ) {
                             choose(usage.id)
                         }
@@ -255,6 +282,7 @@
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: name))
+            .accessibilityInputLabels([Text(verbatim: name), Text(verbatim: mark)])
             .accessibilityValue(Text.shell(state))
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("native.subscription.review.step.\(usage.id.rawValue.uuidString)")
@@ -271,97 +299,6 @@
                     .transition(reduceMotion ? .opacity : .scale(scale: Motion.menuFrom).combined(with: .opacity))
                     .accessibilityHidden(true)
             }
-        }
-    }
-
-    private struct NativeSubscriptionSavings: View {
-        let totals: [Money]
-        let lines: [SubscriptionCostLine]
-        let names: NativeSubscriptionNames
-        let today: FinancialDate
-        let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.locale) private var locale
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        var body: some View {
-            let layout =
-                textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            VStack(alignment: .leading, spacing: 8) {
-                layout {
-                    Text.shell("Could save").font(Font.allo(.body, weight: .medium)).accessibilityAddTraits(.isHeader)
-                    if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
-                        ForEach(totals, id: \.currency.code) { total in
-                            NativeSubscriptionPeriodCost(
-                                money: total, today: today, suffix: "each year", prominent: true
-                            )
-                            .transition(.reviewStep(reduceMotion: reduceMotion))
-                        }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("native.subscription.couldSave.total")
-                .geometryGroup()
-                NativeSubscriptionThreadSpace(thread: .savings)
-                if !lines.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) { rows(layout) }
-                        .geometryGroup()
-                        .transition(.reviewStep(reduceMotion: reduceMotion))
-                }
-            }
-        }
-
-        @ViewBuilder private func rows(_ layout: AnyLayout) -> some View {
-            ForEach(lines, id: \.subscription) { line in
-                layout {
-                    layout {
-                        Text(verbatim: names.name(line.subscription, line.name))
-                        if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-                        if line.yearly == nil {
-                            Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
-                        } else {
-                            NativeSubscriptionPeriodCost(money: line.yearly, today: today, suffix: "each year")
-                                .layoutPriority(1)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                    actions(line)
-                }
-                .transition(.reviewStep(reduceMotion: reduceMotion))
-            }
-            let unpriced = lines.count { $0.yearly == nil }
-            if unpriced > 0 {
-                Text.shell("\(unpriced) without a price are left out.").font(Font.allo(.footnote))
-                    .foregroundStyle(Lumen.secondaryInk)
-            }
-        }
-
-        private func actions(_ line: SubscriptionCostLine) -> some View {
-            Menu {
-                Button {
-                    close(line.subscription, .pause)
-                } label: {
-                    Text.shell("Pause")
-                }
-                .accessibilityIdentifier("native.subscription.couldSave.pause")
-                Button(role: .destructive) {
-                    close(line.subscription, .cancel)
-                } label: {
-                    Text.shell("Cancel subscription")
-                }
-                .accessibilityIdentifier("native.subscription.couldSave.cancel")
-            } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect)
-            }
-            .padding(.vertical, -8)
-            .padding(.trailing, -12)
-            .accessibilityLabel(
-                Text(verbatim: "\(Localizer(locale: locale)("Actions")), \(names.name(line.subscription, line.name))")
-            )
-            .accessibilityIdentifier("native.subscription.couldSave.actions")
         }
     }
 #endif

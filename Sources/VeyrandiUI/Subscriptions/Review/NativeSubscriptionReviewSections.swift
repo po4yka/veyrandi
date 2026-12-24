@@ -5,25 +5,12 @@
     import VeyrandiPresentation
 
     struct NativeSubscriptionNames {
-        let numbers: NativePlanNumbers
         let hidden: Bool
         let locale: Locale
 
-        func name(_ id: EntityID<Subscription>, _ name: String) -> String {
-            hidden ? numbers.subscription(id, locale: locale) : name
-        }
+        func name(_ name: String) -> String { NativeNameMask.name(name, hidden: hidden) }
 
-        func mark(_ id: EntityID<Subscription>, _ name: String) -> String {
-            guard hidden else { return String(name.prefix(1)).uppercased(with: locale) }
-            return numbers.subscriptions[id].map { $0.formatted(.number.locale(locale)) } ?? ""
-        }
-
-        func ordered<Item>(_ items: [Item], by id: KeyPath<Item, EntityID<Subscription>>) -> [Item] {
-            guard hidden else { return items }
-            return items.sorted {
-                numbers.subscriptions[$0[keyPath: id], default: 0] < numbers.subscriptions[$1[keyPath: id], default: 0]
-            }
-        }
+        func mark(_ name: String) -> String { self.name(String(name.prefix(1))).uppercased(with: locale) }
     }
 
     struct NativeSubscriptionReviewText {
@@ -64,7 +51,7 @@
             case .trialEnds: return sentence("The free trial ends and paid charges start.")
             case .termEnds: return sentence("The prepaid or fixed term ends.")
             case .accountExpires(let id):
-                let name = accounts.first { $0.id == id }?.name ?? ""
+                let name = NativeNameMask.name(accounts.first { $0.id == id }?.name ?? "", hidden: hidden)
                 return sentence("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
                 if hidden { return sentence("The price changes on \(day(from)).") }
@@ -98,7 +85,7 @@
                             Image(systemName: symbol(check.result)).foregroundStyle(Lumen.secondaryInk)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: names.name(check.subscription, check.name))
+                                Text(verbatim: names.name(check.name))
                                     .font(Font.allo(.body, weight: .medium))
                                 result(check.result).font(Font.allo(.subheadline))
                                 Text.shell("Expected on \(text.day(check.slot))")

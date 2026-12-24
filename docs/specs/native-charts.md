@@ -446,7 +446,9 @@ subscription is in use, and which is not used, and a count SHALL give the
 answered questions of all of them. A mark SHALL open its question, also when it
 has an answer, and a second tap SHALL return to the first open question. The question SHALL show the yearly and the monthly cost, a thread
 with one bead for each charge of an average year, from 1 to 52 beads, and the
-statement that the answer does not cancel the subscription.
+statement that the answer does not cancel the subscription. The thread of a
+question with the answer "No" SHALL be empty, because its beads are on the thread
+of Could save.
 
 Could save SHALL stay below the question. It SHALL hold the unused subscriptions
 with their yearly cost, one total for each currency with no conversion, and the
@@ -459,17 +461,20 @@ SHALL take the next answer only after the next question is in its place. The old
 question SHALL leave before the next one enters, and "No" and "Yes" SHALL keep
 their place from one question to the next. With all
 questions answered, the page SHALL show the date of the next question when a
-subscription is in use, and Could save SHALL show only when it has a subscription.
+subscription is in use and say "Done" when none is, and Could save SHALL show only
+when it has a subscription.
 
 One time line SHALL show the next 60 days. Each subscription with a charge or a
 decision in this period SHALL have one lane with its charges, its reminder days,
-and its decision days. A free charge of a trial SHALL stay out of the lane. The
+and its decision days, and SHALL give each of these dates as text. One line SHALL
+name the charge mark and the reminder mark. A free charge of a trial SHALL stay
+out of the lane. The
 lanes with a decision SHALL come first, by date. The decisions SHALL
 be below their lane with a decide-by date, and a lane SHALL open its subscription.
-Hidden mode SHALL replace each amount and each subscription name, and it SHALL sort
-the marks and the rows by the number of the name, not by the name. With no live
-subscription and no charge to check, the page SHALL say so and link to all
-subscriptions.
+Hidden mode SHALL hide each amount and the beads, and SHALL keep the names with
+masked digits, the threads, and the time line. With no live subscription and no
+charge to check, the page SHALL say that there is nothing to decide and link to
+all subscriptions.
 
 #### Scenario: Answer that a subscription is not used
 

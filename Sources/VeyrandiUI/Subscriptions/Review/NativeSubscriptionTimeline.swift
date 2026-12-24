@@ -26,8 +26,6 @@
         let route: (EntityID<Subscription>) -> ShellRoute
         @Environment(\.dynamicTypeSize) private var textSize
 
-        private var decides: Bool { model.lanes.contains { !$0.decisions.isEmpty } }
-
         var body: some View {
             Section {
                 if model.lanes.isEmpty {
@@ -36,22 +34,36 @@
                     timeline
                 }
             } header: {
-                if decides {
-                    Text.shell("Decide in the next 60 days")
-                } else if !model.lanes.isEmpty {
-                    Text.shell("Nothing to decide in the next 60 days.")
+                if !model.lanes.isEmpty { Text.shell("Next 60 days") }
+            }
+        }
+
+        private var legend: some View {
+            HStack(spacing: 12) {
+                HStack(spacing: 4) {
+                    NativeSubscriptionChargeDot()
+                    Text.shell("Charge")
+                }
+                HStack(spacing: 4) {
+                    NativeSubscriptionReminderBell()
+                    Text.shell("Reminders")
                 }
             }
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+            .accessibilityHidden(true)
         }
 
         private var timeline: some View {
             let scale = NativeSubscriptionTimeScale(window: model.window)
             return VStack(alignment: .leading, spacing: 16) {
-                if !textSize.isAccessibilitySize { NativeSubscriptionTimeAxis(scale: scale) }
+                if !textSize.isAccessibilitySize {
+                    legend
+                    NativeSubscriptionTimeAxis(scale: scale)
+                }
                 ForEach(model.lanes) { lane in
                     NavigationLink(value: route(lane.id)) {
                         NativeSubscriptionLaneRow(
-                            lane: lane, name: names.name(lane.id, lane.name), scale: scale, accounts: accounts)
+                            lane: lane, name: names.name(lane.name), scale: scale, accounts: accounts)
                     }
                     .navigationLinkIndicatorVisibility(.hidden)
                     .buttonStyle(.lumenRowPress)
@@ -61,6 +73,16 @@
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 8)
         }
+    }
+
+    private struct NativeSubscriptionChargeDot: View {
+        @NativeSubscriptionPaint private var paint
+
+        var body: some View { Circle().fill(paint.ink).frame(width: 6, height: 6) }
+    }
+
+    private struct NativeSubscriptionReminderBell: View {
+        var body: some View { Image(systemName: "bell.fill").imageScale(.small) }
     }
 
     private struct NativeSubscriptionTimeAxis: View {
@@ -141,8 +163,13 @@
                         dates.fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 4) {
+                        title.fixedSize()
+                        dates.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
                         title.fixedSize(horizontal: false, vertical: true)
-                        dates
+                        charges
+                        reminders
                     }
                 }
                 if !textSize.isAccessibilitySize { NativeSubscriptionLaneMarks(lane: lane, scale: scale) }
@@ -162,37 +189,35 @@
         }
 
         private var dates: some View {
-            Group {
-                if textSize.isAccessibilitySize { allDates } else { firstDates }
-            }
-            .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
-        }
-
-        private var allDates: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                if !lane.charges.isEmpty { Text.shell("Charge on \(text.days(lane.charges))") }
-                if !lane.reminders.isEmpty { Text.shell("Remind on \(text.days(lane.reminders))") }
-            }
-        }
-
-        private var firstDates: some View {
             HStack(spacing: 12) {
-                if let charge = lane.charges.first {
-                    HStack(spacing: 4) {
-                        Circle().fill(paint.ink).frame(width: 6, height: 6)
-                        Text(verbatim: text.shortDay(charge))
+                charges
+                reminders
+            }
+        }
+
+        private var charges: some View {
+            days(lane.charges, "Charge on \(text.days(lane.charges))") { NativeSubscriptionChargeDot() }
+        }
+
+        private var reminders: some View {
+            days(lane.reminders, "Remind on \(text.days(lane.reminders))") { NativeSubscriptionReminderBell() }
+        }
+
+        @ViewBuilder private func days(
+            _ days: [FinancialDate], _ label: LocalizedStringKey, @ViewBuilder mark: () -> some View
+        ) -> some View {
+            if !days.isEmpty {
+                HStack(spacing: 4) {
+                    if textSize.isAccessibilitySize {
+                        Text.shell(label)
+                    } else {
+                        mark()
+                        Text(verbatim: text.days(days))
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text.shell("Charge on \(text.days(lane.charges))"))
                 }
-                if let reminder = lane.reminders.first {
-                    HStack(spacing: 4) {
-                        Image(systemName: "bell.fill").imageScale(.small)
-                        Text(verbatim: text.shortDay(reminder))
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text.shell("Remind on \(text.days(lane.reminders))"))
-                }
+                .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text.shell(label))
             }
         }
 

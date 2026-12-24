@@ -48,7 +48,7 @@
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
         private var names: NativeSubscriptionNames {
-            .init(numbers: NativePlanNumbers(hidden ? ledger.book?.planning : nil), hidden: hidden, locale: locale)
+            .init(hidden: hidden, locale: locale)
         }
 
         @ViewBuilder private func sections(
@@ -108,7 +108,7 @@
                 withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
                     load()
                     if selection == shown {
-                        selection = names.ordered(model?.usages ?? [], by: \.id).question(after: usage.id)?.id
+                        selection = model?.usages.question(after: usage.id)?.id
                     }
                 }
                 saves += 1
