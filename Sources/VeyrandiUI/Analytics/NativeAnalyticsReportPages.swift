@@ -187,6 +187,7 @@
     }
 
     struct NativeAnalyticsComparisonPage: View {
+        @Environment(\.layoutDirection) private var layoutDirection
         let comparison: NativeAnalyticsWeekComparison?
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(\.amountsHidden) private var hidden
@@ -289,9 +290,9 @@
                     time: time?[2])
             } label: {
                 Text(verbatim: row.name ?? localizer("No category"))
-                Text(verbatim: shown.joined(separator: " → "))
+                Text(verbatim: layoutDirection.flow(shown))
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                    .accessibilityLabel(Text(verbatim: spoken.joined(separator: " → ")))
+                    .accessibilityLabel(Text(verbatim: layoutDirection.flow(spoken)))
             }
         }
     }

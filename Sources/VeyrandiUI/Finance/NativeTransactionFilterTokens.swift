@@ -66,7 +66,7 @@
             let text = NativeTransactionTokenText(
                 book: book, locale: locale, today: today)
             let value = text.value(filter, in: query)
-            let label = text.title(filter) + ": " + value
+            let label = Localizer(locale: locale).labeled(text.title(filter), value)
             return HStack(spacing: 0) {
                 Button {
                     if filter == .day { openCalendar() } else { openFilters() }

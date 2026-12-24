@@ -104,8 +104,8 @@
                     let left = time(entry.remaining, on: ledger.financialDay(referenceDate))
                     let shownLeft = left?.shown ?? shown(entry.remaining)
                     let spokenLeft = left?.spoken ?? shown(entry.remaining)
-                    Text(verbatim: String(localized: "\(shownLeft) remains", locale: locale))
-                        .accessibilityLabel(Text(verbatim: String(localized: "\(spokenLeft) remains", locale: locale)))
+                    Text(verbatim: Localizer(locale: locale)("\(shownLeft) remains"))
+                        .accessibilityLabel(Text(verbatim: Localizer(locale: locale)("\(spokenLeft) remains")))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
@@ -130,7 +130,7 @@
         }
 
         private func shown(_ money: Money) -> String {
-            hidden ? String(localized: "Amounts are hidden", locale: locale) : Localizer(locale: locale).money(money)
+            hidden ? Localizer(locale: locale)("Amounts are hidden") : Localizer(locale: locale).money(money)
         }
 
         private func day(_ date: Date) -> String { date.formatted(.dateTime.shown(in: locale).year().month().day()) }
@@ -139,17 +139,17 @@
             let amount =
                 time(use.money, on: NativeFinancialDay.from(use.metadata.createdAt))?.shown ?? shown(use.money)
             guard let reason = use.reason else {
-                return String(localized: "Freed up \(amount)", locale: locale)
+                return Localizer(locale: locale)("Freed up \(amount)")
             }
-            return String(localized: "Reversed \(amount): \(reason)", locale: locale)
+            return Localizer(locale: locale)("Reversed \(amount): \(reason)")
         }
 
         private func sourceName(_ source: FundingSource, book: LedgerBook) -> String {
             switch source {
-            case .pool: return String(localized: "Not set aside", locale: locale)
+            case .pool: return Localizer(locale: locale)("Not set aside")
             case .accountUnit(let unit):
                 return (NativeAccountUnitLabel.textIfInBook(for: unit, in: book, hidden: hidden, locale: locale))
-                    ?? String(localized: "Unavailable", locale: locale)
+                    ?? Localizer(locale: locale)("Unavailable")
             }
         }
     }

@@ -6,6 +6,7 @@
     import VeyrandiPresentation
 
     struct NativeTripMembersEditor: View {
+        @Environment(\.locale) private var locale
         let tripID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
@@ -48,7 +49,7 @@
         }
 
         private func add() async {
-            let you = String(localized: "You", table: nil, bundle: Bundle.veyrandiUI)
+            let you = Localizer(locale: locale)("You")
             let next = (members.isEmpty ? [you] : members) + [name]
             if await save(members: next, payers: sharing.payers) { name = "" }
         }

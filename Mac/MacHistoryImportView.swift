@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacHistoryImportView: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let close: () -> Void
     @State private var issued: NativePersonalAPIIssued?
@@ -25,7 +26,8 @@ struct MacHistoryImportView: View {
                     Button("Make token") {
                         if let book = ledger.read?.ledger.spaceID.rawValue {
                             grantRequest = MacAgentGrantRequest(
-                                book: book, name: String(localized: "History import"),
+                                book: book,
+                                name: String(localized: LocalizedStringResource("History import", locale: locale)),
                                 scope: .readAndPropose, days: 30, replacingUnreadable: false)
                         }
                     }
@@ -66,7 +68,7 @@ struct MacHistoryImportView: View {
     private func issue(_ request: MacAgentGrantRequest) async {
         defer { grantRequest = nil }
         do {
-            guard let next = try await request.confirmed(for: ledger) else { return }
+            guard let next = try await request.confirmed(for: ledger, in: locale) else { return }
             issued = next
             failed = false
         } catch {
