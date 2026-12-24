@@ -162,6 +162,7 @@ Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../
 - **WHEN** an action of a settings, backup, sync, or AI service button takes longer than the hold
 - **THEN** the button shows a spinner in its reserved space and keeps its size
 - **AND** no other row of the page moves
+- **AND** with Reduce Motion the spinner is a static symbol
 
 #### Scenario: Restore preparation is canceled
 

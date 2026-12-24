@@ -2,7 +2,18 @@
     import SwiftUI
 
     struct LumenSpinner: View {
-        var body: some View { ProgressView().accessibilityLabel(Text.shell("wait.spoken")) }
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            Group {
+                if reduceMotion {
+                    Image(systemName: "progress.indicator").foregroundStyle(.secondary)
+                } else {
+                    ProgressView()
+                }
+            }
+            .accessibilityLabel(Text.shell("wait.spoken"))
+        }
     }
 
     private struct LumenHoldModifier: ViewModifier {
