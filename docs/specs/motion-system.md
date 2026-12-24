@@ -73,7 +73,7 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **THEN** compatible rows keep their identity while the new result loads and placeholders accept no actions
 - **AND** when only the book changed and the query is the same, the list, its summary and its day chart stay on the screen with no blank frame until the new result replaces them
 - **AND** a day filter keeps its old position and dated rows of the same revision until the filter and rows change together, with the summary masked and actions disabled while waiting
-- **AND** no message about an empty result appears until the current query returns
+- **AND** no message about an empty result appears until the current query returns, except the message of a month in which the book has no record
 - **AND** when the result arrives, rows from another query cannot reappear as the placeholders disappear
 - **AND** an automatic detail in the iPad pane hides its values and accepts no actions until its query matches the list
 - **AND** returning to the previous query restores the matching detail and an explicit record choice stays open
@@ -82,13 +82,15 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 
 #### Scenario: Save the first record of an empty month
 
-- **WHEN** a save by the person adds one record to a month that had none, and the entry sheet closes
-- **THEN** the row of the record, the summary and the spoken value of the day line are final before the motion starts
-- **AND** the threads of the empty month let go of the new mark one time, from its day to the two ends of the line, and the line takes its full strength behind them
-- **AND** the motion has the medium duration, or the Lumen duration for the first record of the book
+- **WHEN** Transactions is on the screen, a save by the person adds one new record on a day up to today to a month that had none, and the entry sheet closes
+- **THEN** the row of the record, the summary, the height of the day line row and its spoken value are final before the motion starts
+- **AND** the day line has the full width of the empty month, with the threads of the passed days at the new mark
+- **AND** the threads let go of the mark one time, from its day to the two ends of the line, and the line takes its full strength behind them
+- **AND** the line then draws back to its place in the row, and the date of the row shows in the free space
+- **AND** the motion has the long duration, or the Lumen duration for the first record of the book
 - **AND** an import, a sync, an undo, a first view or a change of the month shows the final state
-- **AND** a filter or another month stops the motion and shows the final state
-- **AND** with Reduce Motion the final state shows at once
+- **AND** a filter, another month or another tab stops the motion and shows the final state
+- **AND** with Reduce Motion, at an accessibility text size or in a compact height, the final state shows at once
 
 #### Scenario: Change between two months without records
 

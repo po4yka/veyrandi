@@ -30,6 +30,7 @@
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
         @State var firstMark: NativeFirstMark?
+        @State var arrival: Revision?
         @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?
 
         struct DraftsKey: Hashable {
@@ -145,6 +146,8 @@
                 shell.transactions.selected.removeAll()
                 firstMark = nil
             }
+            .onAppear { arrival = ledger.book?.generation }
+            .onDisappear { firstMark = nil }
             .task(id: resultsKey) {
                 guard let key = resultsKey, let book = ledger.book else {
                     memo = nil
@@ -168,10 +171,7 @@
                 let saved =
                     ledger.justSaved && results?.days.isEmpty == false && memo?.key.query == key.query
                     && memo?.key.canBridge(to: key) == true
-                if saved {
-                    firstMark = .init(
-                        query: key.query, before: memo?.results, after: results, events: book.events)
-                }
+                updateFirstMark(to: results, of: book, key: key, saved: saved)
                 withAnimation(saved && !reduceMotion ? Motion.settle(Motion.short) : nil) {
                     memo = (key, results)
                     shell.transactions.publishFirstRecord(key.query.firstRecord(in: results), for: key.query)

@@ -16,6 +16,10 @@
         @Figures private var figures
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var heightClass
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var release = 0.0
+        @State private var caption: CGFloat = 0
 
         private var selection: Int? { data.slot(of: query.day) }
         private var quiet: Bool { hidden || figures.showsTime }
@@ -53,28 +57,59 @@
             let layout =
                 textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                : AnyLayout(HStackLayout(spacing: 12))
             return layout {
                 HStack(spacing: 8) {
                     Image(systemName: selection == slot ? "checkmark.circle.fill" : "calendar")
                     Text(verbatim: name(dates)).fixedSize(horizontal: false, vertical: true)
                 }
                 .font(Font.allo(.subheadline))
-                .frame(minHeight: textSize.isAccessibilitySize ? nil : 44)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    caption = $0
+                }
+                .modifier(NativeFirstMarkCaption(width: caption, release: waits ? release : 1))
                 .layoutPriority(1)
-                mark.frame(minWidth: 80).allowsHitTesting(false)
+                mark
+                    .modifier(
+                        NativeFirstMarkStage(
+                            line: data.line, slot: waits ? slot : nil, hidden: hidden,
+                            room: caption + 12, release: release)
+                    )
+                    .frame(minWidth: 80)
+                    .allowsHitTesting(false)
             }
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(.rect)
+            .task(id: landing != nil && !covered) { await land() }
+        }
+
+        private var waits: Bool {
+            landing != nil && !reduceMotion && !textSize.isAccessibilitySize && heightClass != .compact
+        }
+
+        private func land() async {
+            guard let landing, !covered else { return }
+            guard waits else {
+                landed()
+                return
+            }
+            do {
+                try await Task.sleep(for: Motion.long)
+            } catch { return }
+            withAnimation(landing.ofBook ? Motion.lumen : Motion.settle(Motion.long)) {
+                release = 1
+            } completion: {
+                landed()
+                release = 0
+            }
         }
 
         private var mark: some View {
             LumenDayLineMark(
                 line: data.line, selection: selection, hidden: hidden, kinds: colors, amount: quiet ? nil : peak
             ) { choose($0, toggles: true) }
-            .modifier(
-                NativeFirstMarkMotion(
-                    line: data.line, hidden: hidden, landing: landing, covered: covered, landed: landed))
         }
 
         private var colors: [Color] {

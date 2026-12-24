@@ -23,6 +23,7 @@
                     .accessibilityLabel(Text.shell("Days of the period"))
                     .accessibilityValue(Text(verbatim: Localizer(locale: locale)("\(0) days with records")))
                     .accessibilityIdentifier("native.transactions.dayLine")
+                    .accessibilityHidden(waiting)
                     .background(alignment: .top) { if showsThreads { threads } }
                     .padding(.bottom, showsThreads ? NativeMonthThreads.drop : 0)
                 message
@@ -47,23 +48,21 @@
         }
 
         private var message: some View {
-            VStack(spacing: 12) {
-                Text.shell("No records in \(name)")
+            VStack(spacing: 8) {
+                Text.shell("No records in \(title(NativeFinancialDay.display(state.entry)))")
                     .font(Font.allo(.body, weight: .medium))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 8)
                     .accessibilityAddTraits(.isHeader)
                 Button(action: add) {
-                    Label {
-                        Text.shell("Add a record")
-                    } icon: {
-                        Image(systemName: "plus")
-                    }
-                    .font(Font.allo(.body, weight: .medium))
+                    caption(Text.shell("Add a record"), symbol: "plus")
+                        .font(Font.allo(.body, weight: .medium))
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .padding(.bottom, 4)
                 .nativeWriteControl()
                 .accessibilityIdentifier("native.transactions.empty.add")
                 if let nearest = state.nearest { step(to: nearest) }
@@ -76,24 +75,33 @@
             }
         }
 
-        private var name: String {
-            NativeFinancialDay.display(state.entry)?
-                .formatted(.dateTime.shown(in: locale).year().month(.abbreviated)) ?? ""
+        private func title(_ date: Date?) -> String {
+            date?.formatted(.dateTime.shown(in: locale).year().month(.abbreviated)) ?? ""
+        }
+
+        @ViewBuilder private func caption(_ title: Text, symbol: String) -> some View {
+            if textSize.isAccessibilitySize {
+                title.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Label {
+                    title
+                } icon: {
+                    Image(systemName: symbol)
+                }
+            }
         }
 
         private func step(to nearest: NativeEmptyMonthState.Neighbor) -> some View {
             Button {
                 open(nearest.month)
             } label: {
-                Label {
+                caption(
                     Text(
                         verbatim: [
-                            RootMonthRow.titles(in: locale)(nearest.month),
+                            title(nearest.month.displayDate(in: .current)),
                             Localizer(locale: locale)("\(nearest.records) records"),
-                        ].joined(separator: " · "))
-                } icon: {
-                    Image(systemName: nearest.earlier ? "arrow.backward" : "arrow.forward")
-                }
+                        ].joined(separator: textSize.isAccessibilitySize ? "\n" : " · ")),
+                    symbol: nearest.earlier ? "arrow.backward" : "arrow.forward")
             }
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.empty.nearest")

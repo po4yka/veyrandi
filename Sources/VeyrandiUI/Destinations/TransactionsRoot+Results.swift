@@ -122,18 +122,6 @@
                             Image(systemName: "magnifyingglass")
                         }
                     }
-                } actions: {
-                    if !query.appliedFilters(amountsHidden: hidden).isEmpty {
-                        Button {
-                            var cleared = NativeTransactionQuery()
-                            if isSearchPresented { cleared.text = query.text }
-                            shell.transactions.query = cleared
-                        } label: {
-                            Text.shell("Clear filters")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.transactions.empty.clear")
-                    }
                 }
             }
         }

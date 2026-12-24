@@ -2,30 +2,58 @@
     import SwiftUI
     import VeyrandiPresentation
 
-    struct NativeFirstMarkMotion: ViewModifier {
-        let line: LumenDayLine
-        let hidden: Bool
-        let landing: NativeFirstMark?
-        let covered: Bool
-        let landed: () -> Void
-        @State private var release = 0.0
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private enum NativeFirstMarkBeat {
+        static let near = 0.35
 
-        private struct Cue: Hashable {
-            let slot: Int?
-            let covered: Bool
+        static func lit(_ release: Double) -> Double {
+            Motion.phase(Motion.settleTime(reaching: release), in: 0.15...0.7)
         }
 
-        private var slot: Int? {
-            landing != nil && !reduceMotion && line.marked == 1 ? line.step(from: nil, forward: true) : nil
+        static func fold(_ release: Double) -> Double {
+            Motion.phase(Motion.settleTime(reaching: release), in: 0.6...1)
+        }
+
+        static func span(of slot: Int, in slots: Int, width: CGFloat, lit: Double) -> ClosedRange<CGFloat> {
+            let center = width * (CGFloat(slot) + 0.5) / CGFloat(max(slots, 1))
+            let half = max(max(center, width - center) * CGFloat(lit), 9)
+            return center - half...center + half
+        }
+    }
+
+    struct NativeFirstMarkCaption: ViewModifier, Animatable {
+        let width: CGFloat
+        var release: Double
+
+        var animatableData: Double {
+            get { release }
+            set { release = newValue }
         }
 
         func body(content: Content) -> some View {
-            let slot = slot
+            let fold = NativeFirstMarkBeat.fold(release)
             content
-                .mask {
-                    NativeFirstMarkWindow(line: line, slot: slot, release: release)
+                .mask(alignment: .leading) {
+                    Rectangle().frame(maxWidth: fold < 1 ? width * CGFloat(fold) : .infinity)
                 }
+                .opacity(fold)
+        }
+    }
+
+    struct NativeFirstMarkStage: ViewModifier, Animatable {
+        let line: LumenDayLine
+        let slot: Int?
+        let hidden: Bool
+        let room: CGFloat
+        var release: Double
+
+        var animatableData: Double {
+            get { release }
+            set { release = newValue }
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .mask { NativeFirstMarkWindow(line: line, slot: slot, lit: NativeFirstMarkBeat.lit(release)) }
                 .overlay(alignment: .top) {
                     if let slot {
                         NativeFirstMarkThreads(line: line, slot: slot, hidden: hidden, release: release)
@@ -34,67 +62,37 @@
                             .accessibilityHidden(true)
                     }
                 }
-                .padding(.bottom, slot == nil ? 0 : NativeMonthThreads.pull * (1 - release))
-                .task(id: Cue(slot: slot, covered: covered)) { await play(slot) }
-        }
-
-        private func play(_ slot: Int?) async {
-            guard let landing, slot != nil, !covered else { return }
-            do {
-                try await Task.sleep(for: Motion.long)
-            } catch { return }
-            withAnimation(landing.ofBook ? Motion.lumen : Motion.settle()) {
-                release = 1
-            } completion: {
-                landed()
-                release = 0
-            }
+                .padding(.leading, slot == nil ? 0 : -room * (1 - NativeFirstMarkBeat.fold(release)))
         }
     }
 
     private struct NativeFirstMarkWindow: Shape {
-        static let strand: CGFloat = 10
-
         let line: LumenDayLine
         let slot: Int?
-        var release: Double
-
-        var animatableData: Double {
-            get { release }
-            set { release = newValue }
-        }
-
-        static func lit(_ release: Double) -> Double {
-            Motion.phase(Motion.settleTime(reaching: release), in: 0.2...1)
-        }
+        let lit: Double
 
         func path(in rect: CGRect) -> Path {
             guard let slot else { return Path(rect) }
-            let part = (Double(slot) + 0.5) / Double(max(line.slots.count, 1))
-            let center = rect.minX + rect.width * CGFloat(part)
-            let reach = max(center - rect.minX, rect.maxX - center) * CGFloat(Self.lit(release))
-            let half = max(reach, Self.strand / 2)
-            return Path(CGRect(x: center - half, y: rect.minY, width: 2 * half, height: rect.height))
+            let span = NativeFirstMarkBeat.span(of: slot, in: line.slots.count, width: rect.width, lit: lit)
+            return Path(
+                CGRect(
+                    x: rect.minX + span.lowerBound, y: rect.minY, width: span.upperBound - span.lowerBound,
+                    height: rect.height))
         }
     }
 
-    private struct NativeFirstMarkThreads: View, Animatable {
+    private struct NativeFirstMarkThreads: View {
         static let height: CGFloat = 44 + NativeMonthThreads.pull
 
         let line: LumenDayLine
         let slot: Int
         let hidden: Bool
-        var release: Double
+        let release: Double
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
         @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .body) private var stroke = LumenThreadPaint.line
-
-        var animatableData: Double {
-            get { release }
-            set { release = newValue }
-        }
 
         var body: some View {
             let paint = LumenThreadPaint(
@@ -132,8 +130,8 @@
             let knot = CGPoint(x: start.x, y: foot + NativeMonthThreads.pull * CGFloat(1 - release))
             waiting(in: &context)
             for day in 0..<line.reached where day != slot {
-                let delay = 0.5 * distance(day) / far
-                let free = Motion.phase(time, in: delay...(delay + 0.5))
+                let delay = NativeFirstMarkBeat.near * distance(day) / far
+                let free = Motion.phase(time, in: delay...(delay + NativeFirstMarkBeat.near))
                 guard free < 1 else { continue }
                 context.stroke(
                     threads.thread(
@@ -142,22 +140,22 @@
             }
             context.stroke(threads.line(start, knot), with: threads.lit, style: threads.paint.style())
             var bead = context
-            bead.opacity = 1 - Motion.phase(time, in: 0.8...1)
+            bead.opacity = 1 - Motion.phase(time, in: 0.6...0.8)
             threads.paint.head(at: knot, color: threads.paint.tint, in: &bead)
         }
 
         private func distance(_ day: Int) -> Double { abs(Double(day - slot)) }
 
         private func waiting(in context: inout GraphicsContext) {
-            let lit = NativeFirstMarkWindow.lit(release) * far
-            let half = 0.5 / Double(max(line.slots.count, 1))
-            for day in line.slots.indices where day != slot && distance(day) > lit {
-                let middle = threads.middle(day)
+            let width = threads.width
+            let span = NativeFirstMarkBeat.span(
+                of: slot, in: line.slots.count, width: width, lit: NativeFirstMarkBeat.lit(release))
+            let ends = [threads.place(0), threads.place(1)].sorted()
+            let dark = threads.flipped ? width - span.upperBound...width - span.lowerBound : span
+            for (start, end) in [(ends[0], dark.lowerBound), (dark.upperBound, ends[1])] where start < end {
                 context.stroke(
-                    threads.line(
-                        CGPoint(x: threads.place(middle - half), y: level),
-                        CGPoint(x: threads.place(middle + half), y: level)),
-                    with: threads.faint, style: StrokeStyle(lineWidth: threads.paint.weight(), lineCap: .butt))
+                    threads.line(CGPoint(x: start, y: level), CGPoint(x: end, y: level)), with: threads.faint,
+                    style: StrokeStyle(lineWidth: threads.paint.weight(), lineCap: .butt))
             }
         }
     }

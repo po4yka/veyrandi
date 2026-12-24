@@ -1498,7 +1498,7 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 
 ### Requirement: Month without records
 
-When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL NOT show before the current query returns.
+When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL show at once when the book has no record in the month, and SHALL otherwise wait for the current query. When only the book changed, the empty month SHALL stay until the new result replaces it. When the query changed in the same month and the book has a record in the month, the day line SHALL stay in place of the empty month.
 
 #### Scenario: New book
 
@@ -1508,7 +1508,7 @@ When the selected month has no record and no filter is on, Transactions SHALL sh
 #### Scenario: Month without records in a book with records
 
 - **WHEN** the selected month has no record and August 2026 is the nearest month with records
-- **THEN** the month also offers "August 2026" with its count of records, and a tap selects August 2026
+- **THEN** the month also offers "Aug 2026" with its count of records, and a tap selects August 2026
 - **AND** the earlier month shows when an earlier and a later month are at the same distance
 
 #### Scenario: Month after today
@@ -1519,8 +1519,8 @@ When the selected month has no record and no filter is on, Transactions SHALL sh
 #### Scenario: Filters without a result
 
 - **WHEN** the filters or the search return no record
-- **THEN** Transactions shows "No matching records", with "Clear filters" when a filter is on
-- **AND** "Clear filters" keeps the text of an open search
+- **THEN** Transactions shows "No matching records" and no action of the empty month
+- **AND** the filter row above keeps its action to clear the filters
 
 #### Scenario: Day without records
 

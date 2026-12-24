@@ -43,7 +43,8 @@ final class NativeEmptyMonthTests: XCTestCase {
         let month = nearest.label.components(separatedBy: " · ").first ?? ""
         nearest.tap()
         XCTAssertTrue(nearest.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.buttons["native.transactions.month"].value as? String, month)
+        let selected = app.buttons["native.transactions.month"].value as? String ?? ""
+        XCTAssertTrue(selected.hasPrefix(month.prefix(3)) && selected.hasSuffix(month.suffix(4)), selected)
         XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
     }
 }

@@ -4,7 +4,7 @@
 
     struct NativeMonthThreads {
         static let drop: CGFloat = 72
-        static let pull: CGFloat = 40
+        static let pull: CGFloat = 20
         static let ring: CGFloat = 5
 
         let days: Int

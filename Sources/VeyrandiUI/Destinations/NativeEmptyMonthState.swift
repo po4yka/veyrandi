@@ -13,6 +13,7 @@ struct NativeEmptyMonthState: Hashable, Sendable {
     let entry: FinancialDate
     let future: Bool
     let line: LumenDayLine
+    let records: Int
     let nearest: Neighbor?
 
     init(period: FinancialDateRange, today: FinancialDate, events: [LedgerEvent]) {
@@ -22,7 +23,12 @@ struct NativeEmptyMonthState: Hashable, Sendable {
         line = LumenDayLine(
             entries: Array(repeating: LumenDayEntry(), count: period.start.days(to: period.end) + 1),
             today: period.start.days(to: today))
-        nearest = Self.nearest(to: month, in: events)
+        var counts: [NativeStoryMonth: Int] = [:]
+        for event in events where event.metadata.state.isActive {
+            counts[NativeStoryMonth(containing: event.dates.financialDate), default: 0] += 1
+        }
+        records = counts.removeValue(forKey: month) ?? 0
+        nearest = Self.nearest(to: month, in: counts)
     }
 
     var entryPlace: Double {
@@ -31,12 +37,7 @@ struct NativeEmptyMonthState: Hashable, Sendable {
         return future ? half : 1 - half
     }
 
-    private static func nearest(to month: NativeStoryMonth, in events: [LedgerEvent]) -> Neighbor? {
-        var counts: [NativeStoryMonth: Int] = [:]
-        for event in events where event.metadata.state.isActive {
-            counts[NativeStoryMonth(containing: event.dates.financialDate), default: 0] += 1
-        }
-        counts[month] = nil
+    private static func nearest(to month: NativeStoryMonth, in counts: [NativeStoryMonth: Int]) -> Neighbor? {
         func distance(_ other: NativeStoryMonth) -> Int {
             (other.year - month.year) * 12 + other.month - month.month
         }
@@ -48,15 +49,23 @@ struct NativeEmptyMonthState: Hashable, Sendable {
     }
 }
 
+extension NativeTransactionResults {
+    var only: LedgerEvent? { count == 1 ? days.first?.records.first : nil }
+}
+
 struct NativeFirstMark: Hashable, Sendable {
+    let record: EntityID<LedgerEvent>
     let query: NativeTransactionQuery
     let ofBook: Bool
 
     init?(
         query: NativeTransactionQuery, before: NativeTransactionResults?, after: NativeTransactionResults?,
-        events: [LedgerEvent]
+        today: FinancialDate, events: [LedgerEvent]
     ) {
-        guard before?.days.isEmpty == true, after?.count == 1, query.day == nil else { return nil }
+        guard before?.days.isEmpty == true, query.day == nil, let only = after?.only,
+            only.metadata.revision == .initial, only.dates.financialDate <= today
+        else { return nil }
+        record = only.id
         self.query = query
         ofBook = events.count == 1
     }
