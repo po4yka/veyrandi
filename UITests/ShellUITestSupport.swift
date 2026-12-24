@@ -280,6 +280,11 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    var toolbarOverflow: XCUIElement {
+        navigationBars.buttons.matching(NSPredicate(format: "identifier ENDSWITH %@", "OverflowBarButtonItem"))
+            .firstMatch
+    }
+
     func openEntryMethods() {
         let methods = buttons["native.entry.method"]
         guard methods.waitForExistence(timeout: 3) else { return }
