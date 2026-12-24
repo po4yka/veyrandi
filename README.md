@@ -234,7 +234,6 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Rules and their checks](docs/rules.md)
 - [Continuous integration](docs/ci.md)
 - [Dependency updates and security checks](docs/dependency-security.md)
-- [Record of the first setup check, 2026-10-03](docs/setup-validation.md)
 
 Skills are tracked in `.agents/skills`; `.claude/skills` points to the same tree.
 Read `AGENTS.md` for repository rules. `CLAUDE.md` imports these rules for Claude Code.
