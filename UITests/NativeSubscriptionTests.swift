@@ -133,7 +133,8 @@ final class NativeSubscriptionTests: XCTestCase {
         _ = try await createAnnualOwner(app, years: years, done: done)
         let picker = app.buttons["native.subscription.category"]
         let form = app.collectionViews["native.subscription.form"]
-        for _ in 0..<12 { guard !picker.exists || !picker.isHittable else { break }; form.swipeUp() }
+        for _ in 0..<12 where !picker.exists { form.swipeUp() }
+        revealInEditor(picker, in: app)
         lifeChoose(picker, option: NSPredicate(format: "label == %@", "Streaming"), in: app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
