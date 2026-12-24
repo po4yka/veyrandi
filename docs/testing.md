@@ -588,6 +588,13 @@ the real first-account setup. To request a new
 part of a prepared book, add one item to `NativeTestBook`, write it with the
 application command that the screen uses, and extend `ShellPreparedBookTests`.
 
+An isolated store opens the first setup directly, and with `-native-test-demo` it
+opens the example with the fixed date 24 September 2026. Neither shows the welcome
+of a fresh installation. To test the welcome, add `-native-test-welcome` (DEBUG
+only) to `-native-test-store`: the app then takes the same path as a fresh
+installation, also with the current date for the example. `NativeWelcomeTests`
+checks the two choices, the relaunch, and the exit from the example.
+
 ### Reveal an element that is out of view
 
 The shared reveal helpers use one policy: `revealNativeOverview` and

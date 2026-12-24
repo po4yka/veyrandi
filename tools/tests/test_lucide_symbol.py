@@ -32,9 +32,9 @@ class LucideSymbolTests(unittest.TestCase):
 
     def test_unsupported_drawings_are_rejected(self):
         for content in (
-            "", '<rect width="4" height="4"/>', '<g fill="none"><path d="M4 7h16"/></g>',
+            "", '<rect width="4" height="4" rx="1" ry="2"/>', '<g fill="none"><path d="M4 7h16"/></g>',
             '<path transform="scale(2)" d="M4 7h16"/>', '<path fill="red" d="M4 7h16"/>',
-            '<path stroke="none" d="M4 7h16"/>', '<path d="M0 0 Q1 1 2 2"/>', '<path d="M0 0 C1 1 2 2"/>',
+            '<path stroke="none" d="M4 7h16"/>', '<path d="M0 0 T2 2"/>', '<path d="M0 0 C1 1 2 2"/>',
             '<path d="M0 0 #4 4"/>', '<path d="M0 0 A2 2 0 0 7 4 4"/>',
         ):
             with self.subTest(content), self.assertRaises(ValueError):
@@ -44,6 +44,23 @@ class LucideSymbolTests(unittest.TestCase):
         spaced = lucide_symbol.flatten("M3 12a9 9 0 0 1 9-9h2")
         for packed in ("M3 12a9 9 0 019-9h2", "M3 12a9 9 0 0 19-9h2"):
             self.assertEqual(lucide_symbol.flatten(packed), spaced)
+
+    def test_short_line_has_no_strip_of_light(self):
+        for path, lit in (("M4 12h2.9", False), ("M4 12h.01", False), ("M4 12h3.1", True)):
+            with self.subTest(path):
+                _, strip = lucide_symbol.fields(lucide_symbol.elements(icon(f'<path d="{path}"/>')), True)
+                self.assertEqual(max(strip) > 0, lit)
+
+    def test_rectangle_is_a_closed_path_with_round_corners(self):
+        (lines, _, _), = lucide_symbol.elements(icon('<rect x="3" y="7" width="18" height="4" rx="1"/>'))
+        (same, _, _), = lucide_symbol.elements(icon(
+            '<path d="M4 7H20A1 1 0 0 1 21 8V10A1 1 0 0 1 20 11H4A1 1 0 0 1 3 10V8A1 1 0 0 1 4 7Z"/>'))
+        self.assertEqual(lines, same)
+
+    def test_quadratic_curve_passes_through_its_middle(self):
+        line, = lucide_symbol.flatten("M0 0Q4 8 8 0")
+        self.assertAlmostEqual(line[8][0], 4)
+        self.assertAlmostEqual(line[8][1], 4)
 
     def test_template_has_three_variants_with_margins(self):
         text = lucide_symbol.template(icon('<path d="M4 7h16"/>'), "test")
@@ -76,6 +93,14 @@ class LucideSymbolTests(unittest.TestCase):
             with self.subTest(drawing.stem):
                 symbol = symbols / f"{drawing.stem}.symbolset/{drawing.name}"
                 expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}")
+                self.assertEqual(symbol.read_text(), expected)
+
+    def test_the_category_symbols_match_their_drawings(self):
+        for drawing in sorted((ROOT / "docs/design/category-symbols").glob("*.svg")):
+            with self.subTest(drawing.stem):
+                symbol = ROOT / "Sources/VeyrandiPresentation/Resources/Symbols.xcassets" / (
+                    f"{drawing.stem}.symbolset/{drawing.name}")
+                expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}", thread=True)
                 self.assertEqual(symbol.read_text(), expected)
 
     def test_the_settings_symbols_match_their_drawings(self):
