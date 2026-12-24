@@ -24,7 +24,8 @@ extension NativeCaptureParser {
         "sv": "|för|på|hos|jag|betalade|betalat|köpte|köpt|kostade|kostar|spenderade|ungefär|cirka|ca|drygt"
     ]
     private static let swedishCurrencyWords: [String: Set<String>] = [
-        "EUR": ["euron"], "USD": ["dollarn"], "GBP": ["pund"], "SEK": ["sek"],
+        "EUR": ["euron"], "USD": ["dollarn"], "GBP": ["pund"], "SEK": ["sek"], "DKK": ["dkk"],
+        "NOK": ["nok"],
     ]
 
     static func swedishCurrency(_ word: String, home: String?) -> String? {

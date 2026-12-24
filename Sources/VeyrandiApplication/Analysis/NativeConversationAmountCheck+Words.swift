@@ -37,6 +37,7 @@ extension NativeConversationAmountCheck {
         .german: ["bin", "sei", "sex"],
         .norwegian: ["due", "elva", "mil", "sei", "sol", "sto"],
         .swedish: ["mil", "sol"],
+        .danish: ["due", "mil", "sol"],
         .italian: ["alti", "conto", "mio", "peso", "sto"],
         .latinAmericanSpanish: ["lima", "ten"],
         .brazilianPortuguese: ["doce", "peso", "sex", "tio"],

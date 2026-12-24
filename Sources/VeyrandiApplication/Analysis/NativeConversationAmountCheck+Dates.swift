@@ -13,7 +13,7 @@ extension NativeConversationAmountCheck {
         "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik", "يناير", "فبراير", "مارس", "أبريل",
         "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "كانون", "شباط",
         "آذار", "نيسان", "أيار", "حزيران", "تموز", "أيلول", "تشرين", "januari", "februari", "maart", "mei",
-        "augustus", "augusti", "maj",
+        "augustus", "augusti", "marts", "maj",
     ]
     static let polishMonths: Set<String> = [
         "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
@@ -98,6 +98,7 @@ extension NativeConversationAmountCheck {
     ]
     private static let nordicYearLeads: [AppLanguage: Set<String>] = [
         .swedish: ["sedan", "under", "år"], .norwegian: ["i", "siden", "fra", "til"],
+        .danish: ["i", "siden", "fra", "til", "året"],
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

@@ -163,7 +163,8 @@ enum NativeTableHeaders {
     static let headerMarks = CharacterSet.whitespaces.union(.init(charactersIn: "#"))
 
     static let keys = words.map { target, words in
-        let added = [hindiWords, finnishWords, swedishWords, norwegianWords].flatMap { $0[target] ?? [] }
+        let nordic = [finnishWords, swedishWords, norwegianWords, danishWords]
+        let added = ([hindiWords] + nordic).flatMap { $0[target] ?? [] }
         return (target, (words + added).map(NativeImportValues.key))
     }
 

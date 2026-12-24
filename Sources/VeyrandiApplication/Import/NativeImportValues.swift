@@ -104,7 +104,8 @@ public enum NativeImportValues {
             NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
-            ?? (westernDate(value) ?? indonesianDate(value)).flatMap { parsed($0, formatter: formatter) }
+            ?? (westernDate(value) ?? indonesianDate(value) ?? danishDate(value))
+            .flatMap { parsed($0, formatter: formatter) }
     }
 
     private static func parsed(_ value: String, formatter: DateFormatter) -> FinancialDate? {

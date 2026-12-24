@@ -55,7 +55,8 @@ public enum NativeImportRepeat: String, Hashable, Sendable, CaseIterable {
         let match = Self.allCases.first { cadence in
             let words =
                 Self.words[cadence, default: []] + Self.hindiWords[cadence, default: []]
-                + [Self.finnishWords, Self.swedishWords, Self.norwegianWords].flatMap { $0[cadence, default: []] }
+                + [Self.finnishWords, Self.swedishWords, Self.norwegianWords, Self.danishWords]
+                .flatMap { $0[cadence, default: []] }
             return words.contains { NativeImportValues.key($0) == key }
         }
         guard let match else { return nil }

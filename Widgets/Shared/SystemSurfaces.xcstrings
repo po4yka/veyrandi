@@ -11,6 +11,12 @@
             "value" : "%@ يوم عمل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.dg."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تم التحقق من %1$lld من %2$lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld markeret"
           }
         },
         "de" : {
@@ -309,6 +321,12 @@
             "value" : "قائمة التسوق"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indkøbsliste"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -457,6 +475,12 @@
             "value" : "يلزم التحديث"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kræver opdatering"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -602,6 +626,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -757,6 +787,12 @@
             "value" : "%@ شهريًا"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ om måneden"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +941,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المتبقي %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tilbage"
           }
         },
         "de" : {
@@ -1057,6 +1099,12 @@
             "value" : "المتبقي %1$@ · %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tilbage · %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ من %2$@ المخططة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ af %2$@ planlagt"
           }
         },
         "de" : {
@@ -1357,6 +1411,12 @@
             "value" : "تجاوز %1$@ · %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ over · %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +1565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المخطط %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ planlagt"
           }
         },
         "de" : {
@@ -1657,6 +1723,12 @@
             "value" : "%1$@ منذ %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ siden %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1807,6 +1879,12 @@
             "value" : "%@ هذا الشهر، المبالغ مخفية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ i denne måned, beløb skjult"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1952,6 +2030,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -2107,6 +2191,12 @@
             "value" : "%@ · مخطط"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · planlagt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2255,6 +2345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · يتجدد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · fornyes"
           }
         },
         "de" : {
@@ -2407,6 +2503,12 @@
             "value" : "%1$@، %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2555,6 +2657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@ شهريًا، %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ om måneden, %3$@"
           }
         },
         "de" : {
@@ -2707,6 +2815,12 @@
             "value" : "بدون فئة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uden kategori"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2855,6 +2969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@، %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
           }
         },
         "de" : {
@@ -3007,6 +3127,12 @@
             "value" : "%1$@، %2$@، المتبقي %3$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@ tilbage"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3155,6 +3281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@، المتبقي %3$@، المبالغ مخفية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@ tilbage, beløb skjult"
           }
         },
         "de" : {
@@ -3307,6 +3439,12 @@
             "value" : "%1$@، %2$@، المبالغ مخفية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, beløb skjult"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3455,6 +3593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: %3$@ %4$@ بتاريخ %5$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ pr. %5$@"
           }
         },
         "de" : {
@@ -3607,6 +3751,12 @@
             "value" : "%1$@، %2$@: %3$@ %4$@ بأسعار صرف %5$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ med kurserne fra %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3755,6 +3905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: %3$@ بتاريخ %4$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ pr. %4$@"
           }
         },
         "de" : {
@@ -3907,6 +4063,12 @@
             "value" : "%1$@، %2$@: %3$@ بتاريخ %4$@، %5$@ منذ %6$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ pr. %4$@, %5$@ siden %6$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +4217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: المخطط %3$@ خلال الأيام الـ 14 القادمة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ planlagt de næste 14 dage"
           }
         },
         "de" : {
@@ -4207,6 +4375,12 @@
             "value" : "%1$@، %2$@: المخطط %3$@ حتى %4$@، %5$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ planlagt til og med %4$@, %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4355,6 +4529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المتبقي"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilbage"
           }
         },
         "de" : {
@@ -4507,6 +4687,12 @@
             "value" : "%1$@، %2$@: %3$@، %4$@، %5$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4655,6 +4841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: %3$@، المبالغ مخفية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, beløb skjult"
           }
         },
         "de" : {
@@ -4807,6 +4999,12 @@
             "value" : "%1$@، %2$@: الفرق %3$@ في %4$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: forskel %3$@ i %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4955,6 +5153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: الفرق %3$@ في %4$@، الدخل %5$@، المصروف %6$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: forskel %3$@ i %4$@, indtægter %5$@, udgifter %6$@"
           }
         },
         "de" : {
@@ -5107,6 +5311,12 @@
             "value" : "%1$@، %2$@: تجاوز بمقدار %3$@ في %4$@، المتبقي %5$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: overskredet med %3$@ i %4$@, %5$@ tilbage"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5255,6 +5465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التجاوز"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overskredet"
           }
         },
         "de" : {
@@ -5407,6 +5623,12 @@
             "value" : "المتبقي من الميزانية الرئيسية."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det, der er tilbage af hovedbudgettet."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5555,6 +5777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@، المبالغ مخفية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, beløb skjult"
           }
         },
         "de" : {
@@ -5707,6 +5935,12 @@
             "value" : "%@، جارٍ التحميل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, indlæser"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5855,6 +6089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@، مقفل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, låst"
           }
         },
         "de" : {
@@ -6007,6 +6247,12 @@
             "value" : "%@، لا شيء مخطط خلال الأيام الـ 14 القادمة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, intet planlagt de næste 14 dage"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6155,6 +6401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، تجاوز بمقدار %2$@ في %3$@، المتبقي %4$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, overskredet med %2$@ i %3$@, %4$@ tilbage"
           }
         },
         "de" : {
@@ -6307,6 +6559,12 @@
             "value" : "%1$@: %2$@، %3$@، %4$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6455,6 +6713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@؛ التالي في %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; næste den %3$@"
           }
         },
         "de" : {
@@ -6607,6 +6871,12 @@
             "value" : "%1$@؛ %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6755,6 +7025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@؛ أكبر فئة هي %2$@، %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; den største kategori er %2$@, %3$@"
           }
         },
         "de" : {
@@ -6938,6 +7214,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld حساب"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld konti"
                 }
               }
             }
@@ -7405,6 +7699,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategori"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategorier"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -7831,6 +8143,12 @@
             "value" : "%lld يوم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8012,6 +8330,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld يوم"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dage"
                 }
               }
             }
@@ -8479,6 +8815,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag tilbage"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dage tilbage"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -8936,6 +9290,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld يوم حتى البدء"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag til start"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dage til start"
                 }
               }
             }
@@ -9403,6 +9775,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kuvert overskredet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kuverter overskredet"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -9860,6 +10250,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld دفعة"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld post"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld poster"
                 }
               }
             }
@@ -10330,6 +10738,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg حساب"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konti"
                     }
                   }
                 }
@@ -11039,6 +11475,34 @@
             }
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konti"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11741,6 +12205,34 @@
             }
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konto"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg konti"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12433,6 +12925,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld planlagt i denne uge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld planlagte i denne uge"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -12895,6 +13405,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kurs mangler"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kurser mangler"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -13321,6 +13849,12 @@
             "value" : "المعروض: %lld"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld vist"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13502,6 +14036,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld اشتراك"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld abonnementer"
                 }
               }
             }
@@ -13933,6 +14485,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14081,6 +14639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الحساب"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto"
           }
         },
         "de" : {
@@ -14233,6 +14797,12 @@
             "value" : "الحسابات"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konti"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14381,6 +14951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إضافة إدخال"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilføj post"
           }
         },
         "de" : {
@@ -14533,6 +15109,12 @@
             "value" : "أعلى من الوتيرة المنتظمة بمقدار %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foran jævnt tempo"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14681,6 +15263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أعلى من الوتيرة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foran tempo"
           }
         },
         "de" : {
@@ -14833,6 +15421,12 @@
             "value" : "أعلى من الوتيرة بمقدار %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foran tempo"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14981,6 +15575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المبالغ مخفية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløb er skjult"
           }
         },
         "de" : {
@@ -15133,6 +15733,12 @@
             "value" : "الميزانية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15281,6 +15887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الميزانية %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget · %@"
           }
         },
         "de" : {
@@ -15433,6 +16045,12 @@
             "value" : "الميزانية · %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget · %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15581,6 +16199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التدفق النقدي"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengestrøm"
           }
         },
         "de" : {
@@ -15733,6 +16357,12 @@
             "value" : "اليوم %lld"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag %lld"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15881,6 +16511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اليوم %1$lld من %2$lld"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag %1$lld af %2$lld"
           }
         },
         "de" : {
@@ -16033,6 +16669,12 @@
             "value" : "الأيام حتى رحلتك التالية."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage til din næste rejse."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16181,6 +16823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفرق"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forskel"
           }
         },
         "de" : {
@@ -16333,6 +16981,12 @@
             "value" : "تقدير"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overslag"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16481,6 +17135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مصروف"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udgift"
           }
         },
         "de" : {
@@ -16633,6 +17293,12 @@
             "value" : "الدخل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indtægt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16781,6 +17447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "غير مكتمل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ufuldstændig"
           }
         },
         "de" : {
@@ -16933,6 +17605,12 @@
             "value" : "الشهر الماضي"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidste måned"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17081,6 +17759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الحد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grænse"
           }
         },
         "de" : {
@@ -17233,6 +17917,12 @@
             "value" : "جارٍ التحميل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indlæser"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17381,6 +18071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مقفل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låst"
           }
         },
         "de" : {
@@ -17533,6 +18229,12 @@
             "value" : "صافي الثروة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoformue"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17681,6 +18383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صافي الثروة اليوم وتغيّره هذا الشهر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettoformuen i dag og dens ændring i denne måned."
           }
         },
         "de" : {
@@ -17833,6 +18541,12 @@
             "value" : "الأيام الـ 14 القادمة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste 14 dage"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17981,6 +18695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التالي: %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste: %@"
           }
         },
         "de" : {
@@ -18133,6 +18853,12 @@
             "value" : "لا توجد حسابات"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen konti"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18281,6 +19007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا توجد ميزانية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet budget"
           }
         },
         "de" : {
@@ -18433,6 +19165,12 @@
             "value" : "لم يتم اختيار عملة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen valuta valgt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18581,6 +19319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا توجد بيانات بعد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen data endnu"
           }
         },
         "de" : {
@@ -18733,6 +19477,12 @@
             "value" : "لا يوجد سعر صرف"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kurs"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18881,6 +19631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا توجد سجلات بعد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen posteringer endnu"
           }
         },
         "de" : {
@@ -19033,6 +19789,12 @@
             "value" : "لا توجد مساحة بعد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet område endnu"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19181,6 +19943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا رحلة مخططة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen rejse planlagt"
           }
         },
         "de" : {
@@ -19333,6 +20101,12 @@
             "value" : "غير متاح"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke tilgængelig"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19481,6 +20255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا شيء مخطط"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet planlagt"
           }
         },
         "de" : {
@@ -19633,6 +20413,12 @@
             "value" : "فتح Veyrandi"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19781,6 +20567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يُرجى فتح Veyrandi للتحديث"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Veyrandi for at opdatere"
           }
         },
         "de" : {
@@ -19933,6 +20725,12 @@
             "value" : "الفتح لإلغاء القفل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn for at låse op"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20081,6 +20879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفتح للعرض"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn for at se"
           }
         },
         "de" : {
@@ -20233,6 +21037,12 @@
             "value" : "يفتح إدخالًا جديدًا في Veyrandi."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbner en ny post i Veyrandi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20381,6 +21191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أخرى"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andre"
           }
         },
         "de" : {
@@ -20533,6 +21349,12 @@
             "value" : "تجاوز %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overskredet %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20681,6 +21503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، المتبقي %2$@ في %3$@، باقٍ %4$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ tilbage i %3$@, %4$@ endnu"
           }
         },
         "de" : {
@@ -20833,6 +21661,12 @@
             "value" : "الفترة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20981,6 +21815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مخطط له"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt"
           }
         },
         "de" : {
@@ -21133,6 +21973,12 @@
             "value" : "الدفعات المخططة خلال الأيام الـ 14 القادمة."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagte betalinger de næste 14 dage."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21281,6 +22127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مخطط حتى %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt til og med %@"
           }
         },
         "de" : {
@@ -21433,6 +22285,12 @@
             "value" : "أسعار الصرف بتاريخ %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurser fra %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21581,6 +22439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تجاوز الاسترداد الإنفاق على “%1$@” هذا الشهر بمقدار %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusionerne oversteg forbruget på %1$@ i denne måned med %2$@"
           }
         },
         "de" : {
@@ -21733,6 +22597,12 @@
             "value" : "تجاوزت المبالغ المستردة الإنفاق على %1$@ هذا الشهر بمقدار %2$@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusioner oversteg forbruget på %1$@ i denne måned med %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21881,6 +22751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تجاوز الاسترداد الإنفاق هذا الشهر بمقدار %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusionerne oversteg forbruget i denne måned med %@"
           }
         },
         "de" : {
@@ -22033,6 +22909,12 @@
             "value" : "تجاوز الاسترداد الإنفاق هذا الشهر بمقدار %@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusionerne oversteg forbruget i denne måned med %@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22181,6 +23063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@: المتبقي %3$@ في %4$@، باقٍ %5$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ tilbage i %4$@, %5$@ endnu"
           }
         },
         "de" : {
@@ -22333,6 +23221,12 @@
             "value" : "المساحة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Område"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22481,6 +23375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المُنفَق"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugt"
           }
         },
         "de" : {
@@ -22633,6 +23533,12 @@
             "value" : "المُنفَق من المخطط"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugt af planlagt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22781,6 +23687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فرق الشهر، مع الدخل والمصروف."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedens forskel med indtægter og udgifter."
           }
         },
         "de" : {
@@ -22933,6 +23845,12 @@
             "value" : "مجموع حساباتك."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalen for dine konti."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23081,6 +23999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هذا الشهر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne måned"
           }
         },
         "de" : {
@@ -23233,6 +24157,12 @@
             "value" : "اليوم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23381,6 +24311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رحلة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejse"
           }
         },
         "de" : {
@@ -23533,6 +24469,12 @@
             "value" : "انتهت الرحلة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejsen er slut"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23681,6 +24623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، المتبقي، %2$@، %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, Tilbage, %2$@, %3$@"
           }
         },
         "de" : {
@@ -23833,6 +24781,12 @@
             "value" : "القادمة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23983,6 +24937,12 @@
             "value" : "تم التحديث %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdateret %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24128,6 +25088,12 @@
       "generatesSymbol" : false,
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -24282,6 +25248,12 @@
             "value" : "ميزانية عطلة نهاية الأسبوع"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekendbudget"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24430,6 +25402,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مجاميع المصروفات الأسبوعية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udgifter i alt pr. uge"
           }
         },
         "de" : {
@@ -24582,6 +25560,12 @@
             "value" : "أنفقت %1$@ على “%2$@” هذا الشهر"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har brugt %1$@ på %2$@ i denne måned"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24730,6 +25714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أنفقت %1$@ على %2$@ هذا الشهر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har brugt %1$@ på %2$@ i denne måned."
           }
         },
         "de" : {
@@ -24882,6 +25872,12 @@
             "value" : "أنفقت %@ هذا الشهر"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har brugt %@ i denne måned"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25030,6 +26026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أنفقت %@ هذا الشهر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har brugt %@ i denne måned."
           }
         },
         "de" : {
@@ -25182,6 +26184,12 @@
             "value" : "لا إنفاق على “%@” هذا الشهر"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har ikke brugt noget på %@ i denne måned"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25330,6 +26338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم تنفق شيئًا على %@ هذا الشهر."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har ikke brugt noget på %@ i denne måned."
           }
         },
         "de" : {
@@ -25482,6 +26496,12 @@
             "value" : "حوالي %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25632,6 +26652,12 @@
             "value" : "أعلى من الوتيرة المنتظمة بمقدار %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foran jævnt tempo"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25780,6 +26806,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المبالغ مخفية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beløb skjult"
           }
         },
         "de" : {
@@ -25963,6 +26995,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "في %lld حساب"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "på %lld konto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "på %lld konti"
                 }
               }
             }
@@ -26394,6 +27444,12 @@
             "value" : "الدخل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "indtægter"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26542,6 +27598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مجموع غير مكتمل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ufuldstændig total"
           }
         },
         "de" : {
@@ -26694,6 +27756,12 @@
             "value" : "مقفل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "låst"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26842,6 +27910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ناقص %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minus %@"
           }
         },
         "de" : {
@@ -26994,6 +28068,12 @@
             "value" : "لا يوجد سعر صرف"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ingen kurs"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27142,6 +28222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "غير متاح"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ikke tilgængelig"
           }
         },
         "de" : {
@@ -27294,6 +28380,12 @@
             "value" : "من %@ المخططة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "af %@ planlagt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27442,6 +28534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زائد %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
           }
         },
         "de" : {
@@ -27594,6 +28692,12 @@
             "value" : "الأيام الـ 14 القادمة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de næste 14 dage"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27742,6 +28846,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اليوم"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "i dag"
           }
         },
         "de" : {
@@ -27925,6 +29035,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "المجاميع الأسبوعية للمصروفات المسجلة، أسابيع فيها دخل: %lld"
+                }
+              }
+            }
+          }
+        },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ugentlige totaler for registrerede udgifter og indtægter i %lld uge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ugentlige totaler for registrerede udgifter og indtægter i %lld uger"
                 }
               }
             }
@@ -28356,6 +29484,12 @@
             "value" : "موعد استحقاق %1$@: %3$@، المبلغ %2$@، من الحساب %4$@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ på %2$@ forfalder den %3$@ fra %4$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28504,6 +29638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: تُستحق %2$@ في %3$@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ på %2$@ forfalder den %3$@."
           }
         },
         "de" : {
@@ -28656,6 +29796,12 @@
             "value" : "موعد استحقاق %1$@: %2$@، من الحساب %3$@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ forfalder den %2$@ fra %3$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28804,6 +29950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: تاريخ الاستحقاق %2$@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ forfalder den %2$@."
           }
         },
         "de" : {
@@ -28956,6 +30108,12 @@
             "value" : "لا توجد دفعة باسم “%@” مستحقة خلال الأيام الـ 14 القادمة."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet med navnet %@ forfalder inden for de næste 14 dage."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29104,6 +30262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "موعد استحقاق %1$@: %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ forfalder den %2$@"
           }
         },
         "de" : {
@@ -29256,6 +30420,12 @@
             "value" : "موعد استحقاق %1$@: %3$@، المبلغ %2$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ på %2$@ forfalder den %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29404,6 +30574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زمن العمر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid af dit liv"
           }
         },
         "de" : {
@@ -29556,6 +30732,12 @@
             "value" : "عدّاد الأيام ووقت العمل لهذا الشهر."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antal dage og arbejdstiden i denne måned."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29704,6 +30886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الأيام المتبقية: ≈%@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage tilbage: ≈%@"
           }
         },
         "de" : {
@@ -29856,6 +31044,12 @@
             "value" : "المُنفَق هذا الشهر: %@ من حياتك، %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugt i denne måned: %@ af dit liv, %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30004,6 +31198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@، بتاريخ %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pr. %@"
           }
         },
         "de" : {
@@ -30156,6 +31356,12 @@
             "value" : "هذا الشهر: %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne måned: %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30304,6 +31510,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الأيام المتبقية"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dage tilbage"
           }
         },
         "de" : {
@@ -30456,6 +31668,12 @@
             "value" : "حتى تاريخ %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pr. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30604,6 +31822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@، متوقف"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, slået fra"
           }
         },
         "de" : {
@@ -30756,6 +31980,12 @@
             "value" : "التشغيل في Veyrandi"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå til i Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30904,6 +32134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "متوقف"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slået fra"
           }
         },
         "de" : {
@@ -31056,6 +32292,12 @@
             "value" : "يمكنك التشغيل في Veyrandi: الحقائق الشخصية، تقدير زمن العمر."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå til i Veyrandi: Personlige fakta, Overslag over tid af dit liv."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31204,6 +32446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ د"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min."
           }
         },
         "de" : {
@@ -31356,6 +32604,12 @@
             "value" : "%@ س"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31506,6 +32760,12 @@
             "value" : "%@ يوم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31654,6 +32914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الأيام المتبقية: حوالي %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage tilbage: ca. %@"
           }
         },
         "de" : {

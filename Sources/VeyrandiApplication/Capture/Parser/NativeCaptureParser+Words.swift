@@ -55,8 +55,8 @@ extension NativeCaptureParser {
     ]
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        let added = polishRepeatWords + finnishRepeatWords + swedishRepeatWords + norwegianRepeatWords
-        for (words, unspaced, rule) in repeatWords + added {
+        let nordic = finnishRepeatWords + swedishRepeatWords + norwegianRepeatWords + danishRepeatWords
+        for (words, unspaced, rule) in repeatWords + polishRepeatWords + nordic {
             let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes|mån(?:ad)?|mnd\.?)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
@@ -81,7 +81,7 @@ extension NativeCaptureParser {
             "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
             "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
             "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#, "id": "|dan|lalu|terus|kemudian",
-            "vi": "|và|rồi|sau đó", "fi": finnishJoiners,
+            "vi": "|và|rồi|sau đó", "fi": finnishJoiners, "da": danishJoiners,
         ]
         .merging(ukrainianJoiners) { first, _ in first }
         .merging(swedishJoiners) { first, _ in first }
@@ -124,7 +124,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#,
                 "totaal|totaalbedrag|eindtotaal|te betalen|",
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
-                polishTotalWords + "|", finnishTotalWords + "|", swedishTotalWords + "|",
+                polishTotalWords + "|", finnishTotalWords + "|", swedishTotalWords + "|", danishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
                 "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|tổng|tổng cộng|tổng tiền|",
                 "tổng thanh toán|thành tiền|",
@@ -146,6 +146,7 @@ extension NativeCaptureParser {
                 "factuur|vervaldatum|vervaldag|betaaltermijn|",
                 "rechnung|fällig|zahlbar bis|zu zahlen|facture|échéance|à régler|à payer avant|",
                 polishInvoiceWords + "|", finnishInvoiceWords + "|", swedishInvoiceWords + "|",
+                danishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
                 "tagihan|faktur|jatuh tempo|hạn thanh toán|han thanh toan|ngày đến hạn|cần thanh toán|",
@@ -162,7 +163,7 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
-            + polishBalanceWords + "|" + finnishBalanceWords + "|" + swedishBalanceWords
+            + [polishBalanceWords, finnishBalanceWords, swedishBalanceWords, danishBalanceWords].joined(separator: "|")
             + "|disponible|disponibile|disponível|bak[iİı]ye|"
             + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
@@ -185,7 +186,7 @@ extension NativeCaptureParser {
             "fr": "(?<!amazon )(?<!video )primes?(?! (?:rib|video|member))|", "tr": "pr[iİı]m|",
             "nl": "salaris|loon|inkomsten|ontvangen|teruggave|terugbetaling|uitkering|vakantiegeld|",
             "id": #"gaji\p{L}*|pemasukan|pendapatan|terima|diterima|menerima|thr|cashback|pengembalian dana|"#,
-            "fi": finnishIncomeWords,
+            "fi": finnishIncomeWords, "da": danishIncomeWords,
         ]
         return matches(
             [
@@ -258,6 +259,7 @@ extension NativeCaptureParser {
             "nl": "|voor|bij|op|aan|ik|heb|kost|kostte|kocht|betaalde",
             "id": "|di|ke|untuk|buat|bayar|beli|seharga|sekitar|habis|tanggal|tgl",
             "vi": "|đã chi|chi|tiêu|hết|mất|khoảng|tầm|giá|vào|lúc", "fi": finnishFillerWords,
+            "da": danishFillerWords,
         ]
         .merging(ukrainianShortWords) { first, _ in first }
         .merging(swedishShortWords) { first, _ in first }

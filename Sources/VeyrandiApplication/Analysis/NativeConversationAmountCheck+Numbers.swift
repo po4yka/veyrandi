@@ -47,7 +47,7 @@ extension NativeConversationAmountCheck {
     }
 
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
-        let nordic = [.swedish, .norwegian].contains(language) && unit == "av"
+        let nordic = language == .danish && unit == "af" || [.swedish, .norwegian].contains(language) && unit == "av"
         guard nordic || ["of", "из", "von", "sur", "di", "su", "de", "van"].contains(unit) else { return false }
         let tail = rest.drop(while: { $0 == " " })
         let digits = tail.prefix(while: \.isNumber)

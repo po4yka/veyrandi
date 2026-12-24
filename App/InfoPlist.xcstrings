@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
       "comment" : "Bundle name",
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -309,6 +321,12 @@
             "value" : "في إدخال الإيصالات تُلتقط صورة لإيصال أو فاتورة. تُقرأ الصورة على هذا الجهاز. يمكنك اختيار الاحتفاظ بها مع السجل. يقرأ إعداد المزامنة رمز QR الخاص بمجموعة الاستعادة. لا يُرسل النص المقروء من الإيصال إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ved registrering af en kvittering tages der et foto af kvitteringen eller regningen. Fotoet læses på denne enhed. Du kan vælge at gemme det sammen med posteringen. Opsætning af synkronisering læser QR-koden på et gendannelsessæt. Teksten fra en kvittering sendes kun til en AI-udbyder på en skyrute, som du vælger."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -456,6 +474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إلغاء قفل بيانات Veyrandi المحمية."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lås dine beskyttede Veyrandi-data op."
           }
         },
         "de" : {
@@ -607,6 +631,12 @@
             "value" : "يحفظ Veyrandi المكان وموقعه على الخريطة مع السجل. تتلقى خرائط Apple موقعك لتسمية المكان الحالي. ويمكن لخريطة الأماكن إظهار مكانك."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi gemmer stedet og dets placering på kortet sammen med posteringen. Apple Kort modtager din position for at navngive det aktuelle sted. Stedkortet kan vise, hvor du er."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -754,6 +784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستمع الإدخال الصوتي أثناء التسجيل. يبقى الصوت على هذا الجهاز ولا يُخزّن. لا يُرسل نص كلامك إلى مزود الذكاء الاصطناعي إلا عبر مسار سحابي من اختيارك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmeindtastning lytter, mens du optager. Lyden bliver på denne enhed og gemmes ikke. Teksten af det, du siger, sendes kun til en AI-udbyder på en skyrute, som du vælger."
           }
         },
         "de" : {
@@ -905,6 +941,12 @@
             "value" : "يحوّل الإدخال الصوتي كلامك إلى نص على هذا الجهاز."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stemmeindtastning gør din tale til tekst på denne enhed."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1052,6 +1094,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يقرأ Veyrandi بيانات نومك لحساب حصة التكلفة من ساعات يقظتك. يحتفظ بالمتوسط فقط في الذاكرة، ولا يخزّن أي بيانات من “صحتي” ولا يرسلها."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi læser din søvn for at beregne, hvor stor en del af dine vågne timer en udgift svarer til. Kun et gennemsnit holdes i hukommelsen, og ingen sundhedsdata gemmes eller sendes."
           }
         },
         "de" : {
