@@ -202,7 +202,8 @@ enum ShellRoot: Int, CaseIterable {
     var titles: [String] {
         let english = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
         let russian = ["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"]
-        return [english[rawValue], russian[rawValue]]
+        let arabic = ["نظرة عامة", "المعاملات", "التخطيط", "الثروة", "التحليلات"]
+        return [english[rawValue], russian[rawValue], arabic[rawValue]]
     }
 
     var contextIdentifier: String {
