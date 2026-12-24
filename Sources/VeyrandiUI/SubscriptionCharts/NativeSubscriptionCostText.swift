@@ -53,7 +53,7 @@
                     },
                 tile.isAboveAverage ? phrases.localized("Above the average month") : nil,
             ]
-            .compactMap(\.self).joined(separator: ". ")
+            .compactMap(\.self).joined(separator: ". ").withSinglePeriods
         }
 
         func streamLabel(_ row: NativeSubscriptionStreamRow) -> String {

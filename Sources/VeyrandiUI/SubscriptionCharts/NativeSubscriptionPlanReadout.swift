@@ -86,7 +86,7 @@
                     parts.append(localizer("Largest") + ": " + row.name + ", " + share)
                 }
             }
-            return parts.joined(separator: ". ")
+            return parts.joined(separator: ". ").withSinglePeriods
         }
 
         func largestCharge(_ charge: NativeSubscriptionCharge) -> String {
