@@ -34,7 +34,8 @@
             let failure = deviceFailure(session)
             Section {
                 NativeAIRouteMap(
-                    target: NativeAIDataRoute(session.preferences, deviceReady: failure == nil), ready: loaded)
+                    target: NativeAIDataRoute(session.preferences, deviceReady: failure == nil), failure: failure,
+                    ready: loaded)
                 NativeAIReviewSwitch(session: session)
                 if session.storeUnavailable {
                     Text.shell("AI settings could not be saved. Try again.").foregroundStyle(Lumen.secondaryInk)
@@ -48,8 +49,7 @@
             .onChange(of: session.preferences.route) { Task { await checkDevice(session) } }
             Section {
                 NativeAILocalRouteRow(session: session, route: .off, title: "Off")
-                NativeAILocalRouteRow(
-                    session: session, route: .onDevice, title: "On this device", failure: failure)
+                NativeAILocalRouteRow(session: session, route: .onDevice, title: "On this device")
             } header: {
                 Text.shell("Analysis route")
             }
@@ -71,6 +71,24 @@
         }
     }
 
+    private struct NativeAIReviewCause: Identifiable {
+        let title: LocalizedStringKey
+        let symbol: String
+
+        var id: String { symbol }
+
+        static var all: [Self] {
+            [
+                Self(title: "Route", symbol: "point.topleft.down.to.point.bottomright.curvepath"),
+                Self(title: "Model", symbol: "cpu"),
+                Self(title: "Key", symbol: "key"),
+                Self(title: "Data scope", symbol: "doc.text"),
+                Self(title: "Prices", symbol: "tag"),
+                Self(title: "Analysis language", symbol: "globe"),
+            ]
+        }
+    }
+
     private struct NativeAIReviewSwitch: View {
         let session: NativeAISettingsSession
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,7 +98,10 @@
 
         private static let each: LocalizedStringKey = "Before each cloud request from Ask AI and AI-assisted entry."
         private static let changed: LocalizedStringKey =
-            "AI-assisted entry sends without a review. Ask AI shows the data the first time, then after a change of:"
+            """
+            AI-assisted entry sends cloud requests without a review. \
+            Ask AI shows the data the first time after the app opens, then after a change of:
+            """
 
         private var reviews: Bool { session.preferences.reviewsBeforeSending }
 
@@ -98,11 +119,7 @@
                         columns: [GridItem(.adaptive(minimum: column), alignment: .leading)], alignment: .leading,
                         spacing: 8
                     ) {
-                        cause("Route", symbol: "point.topleft.down.to.point.bottomright.curvepath")
-                        cause("Model", symbol: "cpu")
-                        cause("Key", symbol: "key")
-                        cause("Data scope", symbol: "doc.text")
-                        cause("Prices", symbol: "tag")
+                        ForEach(NativeAIReviewCause.all) { row($0) }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.ai.review.causes")
@@ -132,11 +149,11 @@
             .accessibilityIdentifier("native.ai.review")
         }
 
-        private func cause(_ title: LocalizedStringKey, symbol: String) -> some View {
+        private func row(_ cause: NativeAIReviewCause) -> some View {
             HStack(spacing: 8) {
-                Image(systemName: symbol).foregroundStyle(Lumen.secondaryInk).frame(width: icon)
+                Image(systemName: cause.symbol).foregroundStyle(Lumen.secondaryInk).frame(width: icon)
                     .accessibilityHidden(true)
-                Text.shell(title)
+                Text.shell(cause.title)
             }
             .font(Font.allo(.footnote))
         }
@@ -146,7 +163,6 @@
         let session: NativeAISettingsSession
         let route: NativeAIRoute
         let title: LocalizedStringKey
-        var failure: NativeAnalysisFailure?
 
         private var active: Bool { session.preferences.route == route }
 
@@ -155,13 +171,8 @@
                 Task { await session.use(route) }
             } label: {
                 HStack {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text.shell(title).foregroundStyle(Color.primary)
-                        if let failure {
-                            Text.shell(LocalizedStringKey(failure.readinessKey)).font(Font.allo(.footnote))
-                                .foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                    if route == .onDevice { ThinkingOrbMark() }
+                    Text.shell(title).foregroundStyle(Color.primary)
                     Spacer()
                     if active { NativeAIActiveMark() }
                 }
@@ -226,16 +237,15 @@
         var body: some View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: textSize.isAccessibilitySize ? provider.name : provider.recipientName)
+                    Text(verbatim: provider.name)
+                    if let next = provider.nextStop { NativeAINextStop(name: next) }
                     if textSize.isAccessibilitySize {
-                        Text.shell(provider.facts).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        if active { NativeAIActiveMark() }
-                    } else if provider == .openRouter {
-                        HStack(spacing: 4) {
-                            Image(systemName: "arrow.turn.down.right").flipsForRightToLeftLayoutDirection(true)
-                            Text.shell("Model provider")
+                        Group {
+                            Text.shell("Paid by")
+                            Text.shell(provider.payer)
                         }
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        if active { NativeAIActiveMark() }
                     }
                 }
                 Spacer()
@@ -247,7 +257,7 @@
             .accessibilityElement(children: .ignore)
             .accessibilityLabel { _ in
                 Text(verbatim: provider.name)
-                Text.shell(provider.facts)
+                NativeAIRouteFacts(provider: provider)
             }
             .accessibilityAddTraits(active ? .isSelected : [])
         }

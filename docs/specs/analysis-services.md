@@ -71,7 +71,7 @@ change of the route or of the review, not when the page opens.
 
 #### Scenario: The on-device model is unavailable
 - **WHEN** the on-device route is selected and the device cannot run the model
-- **THEN** the row of this route states the reason, the drawing has no point of analysis, and the route does not change
+- **THEN** the drawing has no point of analysis, the text below it states the reason, and the route does not change
 
 #### Scenario: A provider is connected but the device is the route
 - **WHEN** the on-device route is selected and a provider that serves AI-assisted entry has a stored key and a model
@@ -79,7 +79,7 @@ change of the route or of the review, not when the page opens.
 
 #### Scenario: The review is off
 - **WHEN** the person turns off the review of the data
-- **THEN** the drawing opens the edge of the device, and the page states that AI-assisted entry sends without a review, and that Ask AI shows the data the first time and then after a change of the route, the model, the key, the data scope or the prices
+- **THEN** the page states that AI-assisted entry sends cloud requests without a review, and that Ask AI shows the data the first time after the app opens and then after a change of the route, the model, the key, the data scope, the prices or the analysis language, and the drawing opens the edge of the device if a cloud route is selected
 
 #### Scenario: Reduced motion
 - **WHEN** Reduce Motion or Low Power Mode is on and the route changes

@@ -51,18 +51,20 @@
             let inside = paint.dim + (paint.spent - paint.dim) * Double(gather)
             context.stroke(bundle(0, inner), with: .color(paint.ink.opacity(inside)), style: paint.style())
             border(in: &context)
-            context.stroke(bundle(outer, end), with: .color(paint.ink.opacity(paint.spent)), style: outside)
+            context.stroke(held, with: .color(paint.ink.opacity(paint.spent)), style: paint.style())
             sent(in: &context)
             light(in: &context)
             nodes(in: &context)
         }
 
-        private var outside: StrokeStyle {
-            var style = paint.style()
-            let gap = LumenThreadPaint.dash[1] * gate
-            if gap > 0.2 { style.dash = [LumenThreadPaint.dash[0], gap] }
-            if gap > 0.2 { style.lineCap = .butt }
-            return style
+        private var held: Path {
+            guard gate > 0.05 else { return bundle(outer, end) }
+            let dash = LumenThreadPaint.dash[0]
+            var path = Path()
+            for start in stride(from: outer, to: end, by: dash + (LumenThreadPaint.dash[1] + paint.weight()) * gate) {
+                path.addPath(bundle(start, min(start + dash, end)))
+            }
+            return path
         }
 
         private var head: CGFloat { 1.25 * Motion.phase(run, in: 0.2...1) }
@@ -98,7 +100,10 @@
             if relay > 0 {
                 let ring = disc(stop, Self.node * relay)
                 context.fill(ring, with: .color(ground))
-                context.stroke(ring, with: .color(paint.tint.opacity(relay)), style: paint.style(lit: true))
+                context.stroke(
+                    ring, with: .color(paint.ink.opacity(relay * gate * paint.spent)), style: paint.style(lit: true))
+                context.stroke(
+                    ring, with: .color(paint.tint.opacity(relay * (1 - gate))), style: paint.style(lit: true))
             }
             if gather > 0 { context.fill(disc(end, Self.node * gather), with: .color(paint.tint)) }
         }

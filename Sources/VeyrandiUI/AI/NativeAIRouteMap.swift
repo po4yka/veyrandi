@@ -38,12 +38,11 @@
     }
 
     extension NativeAIProvider {
-        var facts: LocalizedStringKey {
+        @MainActor var nextStop: Text? {
             switch self {
-            case .chatGPTPlan: "Recipient: OpenAI · Paid by: your ChatGPT plan"
-            case .openAI: "Recipient: OpenAI · Paid by: your API account"
-            case .anthropic: "Recipient: Anthropic · Paid by: your API account"
-            case .openRouter: "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
+            case .chatGPTPlan: Text(verbatim: recipientName)
+            case .openRouter: Text.shell("Model provider")
+            case .openAI, .anthropic: nil
             }
         }
 
@@ -56,8 +55,33 @@
         }
     }
 
+    struct NativeAINextStop: View {
+        let name: Text
+
+        var body: some View {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.turn.down.right").flipsForRightToLeftLayoutDirection(true)
+                name
+            }
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        }
+    }
+
+    struct NativeAIRouteFacts: View {
+        let provider: NativeAIProvider
+
+        var body: some View {
+            Text.shell("Data recipient")
+            Text(verbatim: provider.recipientName)
+            if provider == .openRouter { Text.shell("Model provider") }
+            Text.shell("Paid by")
+            Text.shell(provider.payer)
+        }
+    }
+
     struct NativeAIRouteMap: View {
         let target: NativeAIDataRoute
+        var failure: NativeAnalysisFailure?
         let ready: Bool
         @State private var shown: NativeAIDataRoute?
         @State private var passes = 0.0
@@ -95,8 +119,11 @@
             .opacity(ready ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel { _ in
-                spoken(target.route)
-                if target.entryCanLeave { entryNote }
+                if let provider = target.route.provider {
+                    NativeAIRouteFacts(provider: provider)
+                } else {
+                    local(target)
+                }
             }
             .accessibilityHidden(!ready)
             .accessibilityIdentifier("native.ai.map")
@@ -105,28 +132,35 @@
 
         private var entryNote: Text { Text.shell("You can still choose a cloud provider in AI-assisted entry.") }
 
-        private func spoken(_ route: NativeAIRoute) -> Text {
-            switch route {
-            case .off: Text.shell("Ask AI and cloud analysis are off.")
-            case .cloud(let provider): Text.shell(provider.facts)
-            case .onDevice: Text.shell("Analysis on this device sends nothing.")
+        @ViewBuilder private func local(_ target: NativeAIDataRoute) -> some View {
+            Text.shell(
+                target.route == .off ? "Ask AI and cloud analysis are off." : "Analysis on this device sends nothing.")
+            Group {
+                if let failure { Text.shell(LocalizedStringKey(failure.readinessKey)) }
+                if target.entryCanLeave { entryNote }
             }
+            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
 
         @ViewBuilder private func caption(_ target: NativeAIDataRoute) -> some View {
-            if let provider = target.route.provider, !textSize.isAccessibilitySize {
+            if let provider = target.route.provider {
+                if textSize.isAccessibilitySize {
+                    LabeledContent {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: provider.recipientName)
+                            if provider == .openRouter, let next = provider.nextStop { NativeAINextStop(name: next) }
+                        }
+                    } label: {
+                        Text.shell("Data recipient")
+                    }
+                }
                 LabeledContent {
                     Text.shell(provider.payer)
                 } label: {
                     Text.shell("Paid by")
                 }
             } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    spoken(target.route)
-                    if target.entryCanLeave {
-                        entryNote.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    }
-                }
+                VStack(alignment: .leading, spacing: 4) { local(target) }
             }
         }
 
