@@ -80,7 +80,7 @@ Native investment detail SHALL show necessary regular values and context at a co
 - **WHEN** the person reopens a real quantity 10 holding with 50% ownership, full position cost EUR 100 and selected unit price EUR 20
 - **THEN** exact quantity 10, ownership 50%, full cost EUR 100 and owned market value EUR 100 meet the regular-text contrast floor
 - **AND** the declared unit, cost currency and accepted position date are readable at the same floor
-- **AND** pixel checks measure each exact value glyph independently of the row's black label
+- **AND** pixel checks measure each exact value glyph independently of the row's black label, and the hero value as a whole
 - **AND** quote correction and relaunch preserve the original holding and cash assertions
 
 ### Requirement: Readable original and proposed investment quote facts
