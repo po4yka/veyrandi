@@ -47,7 +47,7 @@
                         } label: {
                             Text.shell("Unlink")
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.actionCapsule)
                         .disabled(saving || hidden)
                         .nativeWriteControl()
                     }
@@ -67,18 +67,18 @@
                 ForEach(choices, id: \.component.id) { choice in
                     VStack(alignment: .leading, spacing: 4) {
                         NativeTransactionRow(event: choice.event)
-                        Button {
-                            Task { await change(choice.component.id, linked: true) }
+                        LabeledContent {
+                            NativePlanAmount(value: choice.component.amount)
                         } label: {
-                            LabeledContent {
-                                NativePlanAmount(value: choice.component.amount)
+                            Button {
+                                Task { await change(choice.component.id, linked: true) }
                             } label: {
                                 Text.shell("Link a record")
                             }
+                            .buttonStyle(.actionCapsule)
+                            .disabled(saving || hidden)
+                            .nativeWriteControl()
                         }
-                        .buttonStyle(.borderless)
-                        .disabled(saving || hidden)
-                        .nativeWriteControl()
                     }
                 }
                 Toggle(isOn: $showsAll) { Text.shell("Show all records") }

@@ -139,7 +139,7 @@
                 } label: {
                     Text.shell(block.hidden ? "Show" : "Hide")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.actionCapsule)
                 .accessibilityValue(name)
                 .accessibilityIdentifier(
                     "native.overview." + (block.hidden ? "show." : "hide.") + block.kind.overviewID

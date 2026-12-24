@@ -135,7 +135,7 @@
             .lumenSheetTitle("Cover \(name)")
             .safeAreaInset(edge: .bottom) {
                 Button(action: review) {
-                    Text.shell("Review limits").frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review limits").shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(donors.isEmpty || ledger.financialRead == nil)
@@ -199,7 +199,7 @@
                     } label: {
                         Text.shell(
                             "Move \(Localizer(locale: locale).money(value.amount))"
-                        ).frame(maxWidth: .infinity, minHeight: 44)
+                        ).shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(busy || ledger.isSaving || ledger.isLoading || submission?.failure != nil)

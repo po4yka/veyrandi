@@ -124,7 +124,7 @@
                                     } label: {
                                         Text.shell("Unlink")
                                     }
-                                    .buttonStyle(.borderless)
+                                    .buttonStyle(.actionCapsule)
                                     .disabled(isBusy)
                                     .accessibilityIdentifier("native.occurrence.unlink")
                                 }

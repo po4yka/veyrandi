@@ -159,7 +159,7 @@
                             } label: {
                                 Text.shell("Restore")
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.trash.restore.\(id.rawValue)")
                         }
                     }

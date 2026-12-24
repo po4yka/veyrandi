@@ -152,12 +152,12 @@
             } label: {
                 confirmTitle
                     .font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        retained ? .white : ShellTint.ink(for: palette)
+                        retained ? Color("OverviewOnIdentity", bundle: .presentation) : ShellTint.ink(for: palette)
                     )
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()
-            .tint(retained ? .red : nil)
+            .tint(retained ? Lumen.overspend : nil)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(
                 retained ? "native.investment.reversal.confirm" : "native.investment.reversal.review"

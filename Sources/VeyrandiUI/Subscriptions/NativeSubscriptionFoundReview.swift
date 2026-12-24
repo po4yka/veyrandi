@@ -39,6 +39,7 @@
                     Task { await add() }
                 } label: {
                     Text.shell(chosenCount == 0 ? "Choose subscriptions to add" : "Add \(chosenCount) subscriptions")
+                        .shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -87,7 +88,7 @@
                 } label: {
                     Text.shell("Not a subscription")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.actionCapsule)
                 .font(Font.allo(.footnote))
             }
         }

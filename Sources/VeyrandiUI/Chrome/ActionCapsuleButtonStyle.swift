@@ -1,12 +1,15 @@
 #if os(iOS)
     import SwiftUI
     import UIKit
+    import VeyrandiPresentation
 
-    struct ActionCapsuleButtonStyle: ButtonStyle {
+    public struct ActionCapsuleButtonStyle: ButtonStyle {
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.colorSchemeContrast) private var contrast
 
-        func makeBody(configuration: Configuration) -> some View {
+        public init() {}
+
+        public func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .foregroundStyle(labelStyle(role: configuration.role))
                 .padding(.vertical, 8)
@@ -25,12 +28,12 @@
 
         private func labelStyle(role: ButtonRole?) -> AnyShapeStyle {
             if !isEnabled { return AnyShapeStyle(.tertiary) }
-            if role == .destructive { return AnyShapeStyle(.red) }
+            if role == .destructive { return AnyShapeStyle(Lumen.overspend) }
             return AnyShapeStyle(.tint)
         }
     }
 
     extension ButtonStyle where Self == ActionCapsuleButtonStyle {
-        static var actionCapsule: ActionCapsuleButtonStyle { ActionCapsuleButtonStyle() }
+        public static var actionCapsule: ActionCapsuleButtonStyle { ActionCapsuleButtonStyle() }
     }
 #endif

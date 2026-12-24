@@ -282,7 +282,7 @@
                     Button {
                         Task { await session.approveJSON() }
                     } label: {
-                        Text.shell("Allow readable export")
+                        Text.shell("Allow readable export").shellTintInk()
                     }
                     .lumenPrimaryAction()
                     .accessibilityIdentifier("native.data.json.confirm")
@@ -290,7 +290,7 @@
                     Button {
                         showsRecovery = true
                     } label: {
-                        Text.shell("Review recovery code")
+                        Text.shell("Review recovery code").shellTintInk()
                     }
                     .lumenPrimaryAction()
                     .accessibilityIdentifier("native.data.backup.confirm")
@@ -342,7 +342,7 @@
                             if let attempt = await session.begin(), session.canDisclose { exportAttempt = attempt }
                         }
                     } label: {
-                        Text.shell(delivery.state == .ready ? "Save file" : "Retry original export")
+                        Text.shell(delivery.state == .ready ? "Save file" : "Retry original export").shellTintInk()
                     }
                     .lumenPrimaryAction()
                     .disabled(session.isBusy || !session.canDisclose)

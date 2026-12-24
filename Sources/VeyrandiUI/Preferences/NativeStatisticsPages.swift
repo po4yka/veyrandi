@@ -248,7 +248,7 @@
                         } label: {
                             Text.shell("Save this fact")
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.statistics.retain.\(item.table.source.rawValue)")
                     }
                     .accessibilityIdentifier("native.statistics.fact.\(item.table.source.rawValue)")
