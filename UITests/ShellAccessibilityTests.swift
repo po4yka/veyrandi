@@ -264,7 +264,7 @@ final class ShellAccessibilityTests: XCTestCase {
             XCTAssertTrue(ready.waitForExistence(timeout: shellTimeout))
             try auditCorePage(app, checkpoint: "\(page) editor")
             app.buttons["Cancel"].firstMatch.tap()
-            app.buttons["Discard changes"].firstMatch.tap()
+            if page == "payees" { app.buttons["Discard changes"].firstMatch.tap() }
             XCTAssertTrue(ready.waitForNonExistence(timeout: shellTimeout))
             returnToSettingsRoot(in: app)
         }

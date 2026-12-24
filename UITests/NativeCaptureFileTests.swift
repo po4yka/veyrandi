@@ -5,6 +5,7 @@ extension NativeEntryTests {
     private func openFile(_ name: String) async -> XCUIApplication {
         let app = launchEntryShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.document")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
