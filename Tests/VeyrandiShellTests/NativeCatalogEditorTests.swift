@@ -58,8 +58,8 @@ struct NativeCatalogEditorTests {
         func distinct(_ labels: [LocalizedStringKey]) -> Bool {
             labels.indices.allSatisfy { index in !labels.prefix(index).contains(labels[index]) }
         }
-        #expect(distinct(CategoryColor.allCases.map(\.nativeTitle)))
-        #expect(distinct(CategoryIcon.allCases.map(\.nativeTitle)))
+        #expect(distinct(CategoryColor.allCases.map { LocalizedStringKey($0.nativeTitle) }))
+        #expect(distinct(CategoryIcon.allCases.map { LocalizedStringKey($0.nativeTitle) }))
         #expect(distinct(NativeRuleConditionInput.Kind.allCases.map(\.title)))
     }
 }
