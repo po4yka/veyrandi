@@ -79,7 +79,7 @@
                 }
                 context.fill(
                     Path(ellipseIn: CGRect(origin: .zero, size: size).insetBy(dx: inset, dy: inset)),
-                    with: .color(Color(uiColor: .secondarySystemFill).mix(with: paint.tint, by: bloom)))
+                    with: .color(paint.ink.opacity(0.12).mix(with: paint.tint, by: bloom)))
             }
         }
     }
