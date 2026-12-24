@@ -40,8 +40,18 @@ struct NativeTripYearTests {
         let open = try trip(.init(year: 2026, month: 3, day: 1), .init(year: 2026, month: 3, day: 19))
         let year = try #require(NativeTripYear([open], today: today))
         let arc = year.arc(year.spans[0], width: 365, rise: 36)
-        #expect(abs(year.headLift(width: 365, rise: 36) - arc.height) < 0.01)
-        #expect(try #require(NativeTripYear([], today: today)).headLift(width: 365, rise: 36) == 0)
+        #expect(abs(year.head(width: 365, rise: 36).lift - arc.height) < 0.01)
+        #expect(try #require(NativeTripYear([], today: today)).head(width: 365, rise: 36).lift == 0)
+    }
+
+    @Test func aShortTripIsCompleteOnTheDayAfterItsEnd() throws {
+        let past = try trip(today.adding(days: -3), today.adding(days: -1))
+        let year = try #require(NativeTripYear([past], today: today))
+        #expect(year.arc(year.spans[0], width: 330, rise: 36).width == 12)
+        #expect(year.passed(year.spans[0]) == 1)
+        let next = try trip(today.adding(days: 1), today.adding(days: 3))
+        let ahead = try #require(NativeTripYear([next], today: today))
+        #expect(ahead.passed(ahead.spans[0]) == 0)
     }
 
     @Test func aShortTripAtTheEndStaysOnTheLine() throws {

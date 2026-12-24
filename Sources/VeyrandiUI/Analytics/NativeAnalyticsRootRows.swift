@@ -105,7 +105,8 @@
         @Figures private var figures
 
         private func difference(_ hours: NativeAnalyticsHours?) -> String? {
-            guard !hidden, let report else { return nil }
+            guard let report else { return nil }
+            if hidden { return Localizer(locale: locale)("Amounts are hidden") }
             if let time = hours?.texts(
                 figures, money: (report.income, report.expense, report.difference), estimated: report.estimate)?[2]
             {
@@ -122,7 +123,8 @@
         }
 
         private func leader(_ hours: NativeAnalyticsHours?) -> String? {
-            guard !hidden, let report, report.expense != nil, report.categories.count > 1,
+            if hidden, report != nil { return Localizer(locale: locale)("Amounts are hidden") }
+            guard let report, report.expense != nil, report.categories.count > 1,
                 let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
@@ -163,15 +165,16 @@
                 {
                     NativeReportFlowMark(income: income, expense: max(0, expense))
                 } else if id == "categories", report.expense != nil, report.categories.count > 1 {
-                    LumenTileShareBar(parts: shares(report.categories)).frame(width: 64, height: 12)
+                    let parts = shares(report.categories)
+                    if !parts.isEmpty { LumenTileShareBar(parts: parts).frame(width: 64, height: 12) }
                 }
             }
         }
 
         private func shares(_ categories: [NativeOverviewCategory]) -> [LumenTileShare] {
-            let values = categories.map { max(0, OverviewChartGeometry.value($0.amount) ?? 0) }
+            let values = categories.compactMap { OverviewChartGeometry.value($0.amount) }
             let whole = values.reduce(0, +)
-            guard whole > 0 else { return [] }
+            guard values.count == categories.count, whole > 0, values.allSatisfy({ $0 >= 0 }) else { return [] }
             let parts = zip(categories, values).prefix(4).enumerated().map { index, part in
                 LumenTileShare(
                     id: "\(index)", share: part.1 / whole, color: OverviewColors.category(part.0))

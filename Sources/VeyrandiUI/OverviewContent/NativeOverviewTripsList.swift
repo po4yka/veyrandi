@@ -21,8 +21,7 @@
             LumenList {
                 Section {
                     VStack(alignment: .leading, spacing: 20) {
-                        if let today, let year = NativeTripYear(trips, today: today) { NativeTripYearLine(year: year) }
-                        if trips.isEmpty, content?.value != nil { Text.shell("No trips or events yet") }
+                        year
                         Button {
                             creating = true
                         } label: {
@@ -57,6 +56,21 @@
             .onChange(of: content?.value?.trips, initial: true) { if !creating { show() } }
             .sheet(isPresented: $creating, onDismiss: show) {
                 NativeOverviewTripEditor(original: nil, now: ledger.now())
+            }
+        }
+
+        @ViewBuilder private var year: some View {
+            if content?.value != nil {
+                if let today, let year = NativeTripYear(trips, today: today) { NativeTripYearLine(year: year) }
+                if trips.isEmpty { Text.shell("No trips or events yet") }
+            } else if content?.failed == true {
+                Text.shell("Records could not be loaded. Your saved records are unchanged.")
+                Button {
+                    Task { await content?.load() }
+                } label: {
+                    Text.shell("Retry")
+                }
+                .buttonStyle(.actionCapsule)
             }
         }
 
@@ -116,7 +130,13 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
-        private var trip: NativeOverviewTrip? { content?.value?.trips.first { !$0.isClosed } }
+        private var trip: NativeOverviewTrip? {
+            let open = (content?.value?.trips ?? []).filter { !$0.isClosed }
+                .sorted { $0.definition.dates.start < $1.definition.dates.start }
+            guard let today else { return open.first }
+            return open.first { $0.definition.dates.contains(today) }
+                ?? open.first { $0.definition.dates.start > today } ?? open.last
+        }
 
         var body: some View {
             let phase = trip.map { NativeOverviewContextCover.phase($0.definition.dates, today: today) }
@@ -137,7 +157,7 @@
                 switch phase {
                 case .upcoming(let days): localizer("\(days) days to start")
                 case .inProgress(let day, let count): localizer("Day \(day) of \(count)")
-                case .ended: nil
+                case .ended: localizer("Ended")
                 }
             let name = NativeNameMask.name(trip.definition.name, hidden: hidden)
             return Text(verbatim: [name, state].compactMap(\.self).joined(separator: " · "))

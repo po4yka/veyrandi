@@ -26,6 +26,18 @@
     }
 
     enum NativeOverviewMonthText {
+        static func unbroken(_ sentence: String, periods: [FinancialDateRange], locale: Locale) -> String {
+            periods.map { OverviewPresentation.period($0, locale: locale) }.reduce(sentence) { sentence, period in
+                sentence.replacing(
+                    period,
+                    with:
+                        period
+                        .replacing(" ", with: "\u{00A0}", maxReplacements: 1)
+                        .replacing("\u{2009}", with: "\u{202F}")
+                        .replacing(/[–—]/) { "\u{2060}\($0.output)\u{2060}" })
+            }
+        }
+
         static func change(
             _ month: NativeOverviewMonthChange, locale: Locale, spoken: Bool
         ) -> String {

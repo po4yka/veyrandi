@@ -1962,7 +1962,7 @@ The Compare periods page SHALL show the change from the first period to the seco
 
 Each category row SHALL show the category icon, the two amounts, the signed change and a signed bar on one scale, and SHALL open the records of the two periods.
 
-The Reports rows on the Analytics root SHALL show a mark of their own data: income and spending for Cash flow, the category shares for Categories, the largest places for Places, and the part of the month or of the trip that has passed for the stories and for Trips and events. Marks of amounts SHALL be absent when amounts are hidden.
+The Reports rows on the Analytics root SHALL show a mark of their own data: income and spending for Cash flow, the category shares for Categories, the largest places for Places, and the part of the month or of the trip that has passed for the current story and for Trips and events. The row SHALL give the passed part also in words, and a finished month SHALL have no ring. Income SHALL have the positive color, and an amount of zero SHALL have no bar. When a category has a negative net amount, the strip SHALL be absent. When amounts are hidden, marks of amounts SHALL be absent and Cash flow and Categories SHALL say that amounts are hidden. Trips and events SHALL name the trip in progress, else the next trip.
 
 #### Scenario: Week and month
 - **WHEN** a person opens Compare periods and selects Month
@@ -1977,8 +1977,8 @@ The Reports rows on the Analytics root SHALL show a mark of their own data: inco
 - **THEN** a neutral step holds the hours of that category, and the bridge ends on the second total
 
 #### Scenario: Compare periods from the Week range
-- **WHEN** the Analytics range is a week
-- **THEN** the page shows the week comparison only and offers no Month choice
+- **WHEN** the Analytics range is a week, so that it has no two complete weeks
+- **THEN** the page says that no complete comparison is available and offers no Month choice
 
 #### Scenario: Closed trip with incomplete costs
 - **WHEN** a closed trip has a linked record with no exchange rate, or a linked record that is excluded from reports

@@ -49,7 +49,7 @@
             rows = month.categories.map {
                 Row(
                     categoryID: $0.categoryID, name: $0.name, first: $0.previous, second: $0.current, change: $0.change,
-                    estimates: month.estimates, time: nil)
+                    estimates: $0.estimates, time: nil)
             }
         }
 

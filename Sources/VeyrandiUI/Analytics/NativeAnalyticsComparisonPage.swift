@@ -32,7 +32,7 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     if comparison != nil, month != nil { picker }
-                    if comparison == nil {
+                    if shown == nil {
                         Text.shell("No complete comparison is available in this scope.")
                             .accessibilityIdentifier("native.analytics.comparison.none")
                     }
@@ -76,7 +76,9 @@
 
         private func words(_ month: NativeOverviewMonthChange) -> NativePeriodChange.Words {
             (
-                NativeOverviewMonthText.change(month, locale: locale, spoken: false),
+                NativeOverviewMonthText.unbroken(
+                    NativeOverviewMonthText.change(month, locale: locale, spoken: false),
+                    periods: [month.comparisonPeriod], locale: locale),
                 NativeOverviewMonthText.change(month, locale: locale, spoken: true)
             )
         }
@@ -89,10 +91,12 @@
 
         private var shown: Shown? {
             if showsWeek, let comparison {
-                return .init(
-                    change: .init(comparison, hours: hours),
-                    sentence: NativeAnalyticsText.sentence(comparison, change: hours?.change, locale: locale)
-                ) { .analytics(.comparisonCategory(categoryID: $0?.rawValue)) }
+                let words = NativeAnalyticsText.sentence(comparison, change: hours?.change, locale: locale)
+                let shown = NativeOverviewMonthText.unbroken(
+                    words.0, periods: [comparison.first, comparison.second], locale: locale)
+                return .init(change: .init(comparison, hours: hours), sentence: (shown, words.1)) {
+                    .analytics(.comparisonCategory(categoryID: $0?.rawValue))
+                }
             }
             return month.map { month in
                 .init(change: .init(month), sentence: words(month)) {
@@ -115,7 +119,7 @@
             } footer: {
                 if showsWeek {
                     Text.shell("Net expense of two complete weeks, by financial date.")
-                        .foregroundStyle(Lumen.secondaryInk)
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
             }
             if !change.rows.isEmpty {

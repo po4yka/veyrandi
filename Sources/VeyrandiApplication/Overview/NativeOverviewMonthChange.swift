@@ -11,6 +11,7 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
         public let change: ExactQuantity
         public let currentRecords: [EntityID<LedgerEvent>]
         public let previousRecords: [EntityID<LedgerEvent>]
+        public let estimates: NativeSpendingEstimates
     }
 
     public struct Rest: Hashable, Sendable {
@@ -125,6 +126,9 @@ enum NativeOverviewMonthProjection {
         func records(_ group: FinancialReportGroup?) -> [EntityID<LedgerEvent>] {
             NativeOverviewReportProjection.sources(group?.rows.filter { $0.expense || $0.refund } ?? [])
         }
+        func isEstimated(_ group: FinancialReportGroup?) throws -> Bool {
+            try group.map { try ReportQualification.spending($0.netSpending, rows: $0.rows) } ?? false
+        }
         let now = try spending(current)
         let before = try spending(previous)
         let keys = Set(now.keys).union(before.keys)
@@ -135,7 +139,8 @@ enum NativeOverviewMonthProjection {
             return NativeOverviewMonthChange.Category(
                 categoryID: key, name: category?.name, color: category?.color, current: value, previous: old,
                 change: try value.subtracting(old), currentRecords: records(now[key]),
-                previousRecords: records(before[key]))
+                previousRecords: records(before[key]),
+                estimates: try .init(previous: isEstimated(before[key]), current: isEstimated(now[key])))
         }
         return try rows.filter { !$0.change.value.isZero }.sorted { lhs, rhs in
             let left = lhs.change.value.isNegative ? try lhs.change.value.negated() : lhs.change.value

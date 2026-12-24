@@ -66,7 +66,7 @@
         private func arc(_ span: NativeTripYear.Span, width: CGFloat, paint: LumenThreadPaint) -> some View {
             let frame = year.arc(span, width: width, rise: Self.rise)
             let edge = paint.weight()
-            let passed = min(max(width * year.today - frame.minX, 0), frame.width)
+            let passed = frame.width * year.passed(span)
             let line = NativeTripArc().stroke(paint.ink, style: paint.style(lit: span.holds(year.today)))
                 .frame(width: frame.width, height: frame.height).padding(edge)
             let plan = NativeTripArc().stroke(paint.ink.opacity(paint.dim), style: paint.dashed)
@@ -79,9 +79,9 @@
         }
 
         private func head(_ width: CGFloat, paint: LumenThreadPaint) -> some View {
-            let level = year.headLift(width: width, rise: Self.rise)
+            let head = year.head(width: width, rise: Self.rise)
             return Circle().fill(paint.tint).frame(width: paint.headSide, height: paint.headSide)
-                .offset(x: width * year.today - paint.headSide / 2, y: Self.rise + 4 - level - paint.headSide / 2)
+                .offset(x: head.place - paint.headSide / 2, y: Self.rise + 4 - head.lift - paint.headSide / 2)
         }
 
         private func name(_ month: FinancialDate) -> String {

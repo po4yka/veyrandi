@@ -41,13 +41,18 @@ struct NativeTripYear: Hashable, Sendable {
         return CGRect(x: min(width * span.start, width - length), y: rise - height, width: length, height: height)
     }
 
-    func headLift(width: CGFloat, rise: CGFloat) -> CGFloat {
+    func passed(_ span: Span) -> Double {
+        guard span.end > span.start else { return today >= span.end ? 1 : 0 }
+        return min(max((today - span.start) / (span.end - span.start), 0), 1)
+    }
+
+    func head(width: CGFloat, rise: CGFloat) -> (place: CGFloat, lift: CGFloat) {
         spans.filter { $0.holds(today) }.map { span in
             let frame = arc(span, width: width, rise: rise)
-            let share = min(max((width * today - frame.minX) / frame.width, 0), 1)
+            let share = passed(span)
             let turn = 0.5 - sin(asin(1 - 2 * share) / 3)
-            return frame.height * 4 * turn * (1 - turn)
+            return (frame.minX + frame.width * share, frame.height * 4 * turn * (1 - turn))
         }
-        .max() ?? 0
+        .max { $0.1 < $1.1 } ?? (width * today, 0)
     }
 }

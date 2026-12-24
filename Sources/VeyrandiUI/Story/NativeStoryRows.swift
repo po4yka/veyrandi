@@ -18,13 +18,13 @@
             }
         }
 
-        private func elapsed(_ month: NativeStoryMonth) -> Double {
-            guard let today, NativeStoryMonth(containing: today) == month else { return 1 }
+        private func elapsed(_ month: NativeStoryMonth) -> (day: Int, count: Int)? {
+            guard let today, NativeStoryMonth(containing: today) == month else { return nil }
             do {
-                return Double(today.day) / Double(try month.last.day)
+                return (today.day, try month.last.day)
             } catch {
                 NativeFailureLog.record("story month length", error)
-                return 1
+                return nil
             }
         }
 
@@ -42,12 +42,16 @@
             NavigationLink(value: ShellRoute.analytics(.monthStory(year: month.year, month: month.month))) {
                 if let date = month.displayDate(in: .current) {
                     let name = Text(date, format: .dateTime.month(.wide))
+                    let elapsed = elapsed(month)
                     NativeReportRow(
                         title: key == "story"
                             ? Text("\(name) story", bundle: Bundle.veyrandiUI)
-                            : Text("\(name) so far", bundle: Bundle.veyrandiUI)
+                            : Text("\(name) so far", bundle: Bundle.veyrandiUI),
+                        detail: elapsed.map { Text.shell("Day \($0.day) of \($0.count)") }
                     ) {
-                        NativeReportTimeMark(fraction: elapsed(month))
+                        if let elapsed {
+                            NativeReportTimeMark(fraction: Double(elapsed.day) / Double(elapsed.count))
+                        }
                     }
                 }
             }

@@ -30,18 +30,18 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
+            let colors = OverviewColors(palette: palette)
             VStack(alignment: .leading, spacing: 4) {
-                bar(income, strength: 1)
-                bar(expense, strength: 0.5)
+                bar(income, color: colors.positive)
+                bar(expense, color: colors.ink)
             }
             .frame(width: 64, alignment: .leading)
             .animation(reduceMotion ? nil : Motion.settle(), value: [income, expense])
         }
 
-        private func bar(_ value: Double, strength: Double) -> some View {
-            let share = max(income, expense) > 0 ? value / max(income, expense) : 0
-            return Capsule().fill(OverviewColors(palette: palette).ink.opacity(strength))
-                .frame(width: max(6, 64 * share), height: 6)
+        private func bar(_ value: Double, color: Color) -> some View {
+            Capsule().fill(color)
+                .frame(width: value > 0 ? max(6, 64 * value / max(income, expense)) : 0, height: 6)
         }
     }
 
