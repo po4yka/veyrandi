@@ -13285,6 +13285,132 @@
         }
       }
     },
+    "Missing: %@" : {
+      "comment" : "The value is the title of the first empty input, for example Real yearly return.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ناقص: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlt: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missing: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manque : %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाकी है: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum diisi: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manca: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未入力：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빠진 항목: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontbreekt: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakuje: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не хватает: %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังขาด: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eksik: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бракує: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa nhập: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少：%@"
+          }
+        }
+      }
+    },
     "Money set aside" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36674,6 +36800,384 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "計息"
+          }
+        }
+      }
+    },
+    "With this cost: %@ later" : {
+      "comment" : "The result of a trial cost. The value is a time, for example 1.0 years.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع هذه التكلفة: بتأخير %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Kosten: %@ später"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this cost: %@ later"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con este costo: %@ más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ce coût : %@ plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लागत के साथ: %@ की देरी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan biaya ini: %@ lebih lambat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questo costo: %@ più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この費用がある場合：%@遅れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 비용을 쓰면: %@ 늦어짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze kosten: %@ later"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tym kosztem: o %@ później"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com este custo: %@ mais tarde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими расходами: на %@ позже"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อมีค่าใช้จ่ายนี้: ช้าลง %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu maliyetle: %@ daha geç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цими витратами: на %@ пізніше"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Với chi phí này: muộn hơn %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计入这笔费用：推迟%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計入此費用：晚 %@"
+          }
+        }
+      }
+    },
+    "With this cost: %@ later, target %@" : {
+      "comment" : "The result of a trial yearly cost. The first value is a time, the second is the new target amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع هذه التكلفة: بتأخير %1$@، والهدف %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Kosten: %1$@ später, Ziel %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this cost: %1$@ later, target %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con este costo: %1$@ más tarde, meta %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ce coût : %1$@ plus tard, objectif %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लागत के साथ: %1$@ की देरी, लक्ष्य %2$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan biaya ini: %1$@ lebih lambat, target %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questo costo: %1$@ più tardi, traguardo %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この費用がある場合：%1$@遅れ、目標 %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 비용을 쓰면: %1$@ 늦어짐, 목표 %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze kosten: %1$@ later, doel %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tym kosztem: o %1$@ później, cel %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com este custo: %1$@ mais tarde, alvo %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими расходами: на %1$@ позже, цель %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อมีค่าใช้จ่ายนี้: ช้าลง %1$@ เป้า %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu maliyetle: %1$@ daha geç, hedef %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цими витратами: на %1$@ пізніше, ціль %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Với chi phí này: muộn hơn %1$@, mục tiêu %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计入这笔费用：推迟%1$@，目标%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計入此費用：晚 %1$@，目標 %2$@"
+          }
+        }
+      }
+    },
+    "With this cost: less than a day later" : {
+      "comment" : "The result of a trial cost that moves the target by less than one day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع هذه التكلفة: بتأخير أقل من يوم"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Kosten: weniger als einen Tag später"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With this cost: less than a day later"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con este costo: menos de un día más tarde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec ce coût : moins d’un jour plus tard"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लागत के साथ: एक दिन से कम की देरी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan biaya ini: kurang dari sehari lebih lambat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con questo costo: meno di un giorno più tardi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この費用がある場合：1日未満の遅れ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 비용을 쓰면: 하루 미만 늦어짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met deze kosten: minder dan een dag later"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tym kosztem: mniej niż dzień później"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com este custo: menos de um dia mais tarde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этими расходами: меньше чем на день позже"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อมีค่าใช้จ่ายนี้: ช้าลงไม่ถึงหนึ่งวัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu maliyetle: bir günden az gecikme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цими витратами: менш ніж на день пізніше"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Với chi phí này: muộn hơn chưa đến một ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计入这笔费用：推迟不到一天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計入此費用：晚不到一天"
           }
         }
       }
@@ -523206,502 +523710,502 @@
         }
       }
     },
-    "Withdrawal rate, %" : {
+    "Withdrawal rate" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معدل السحب، %"
+            "value" : "معدل السحب"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entnahmerate, %"
+            "value" : "Entnahmerate"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Withdrawal rate, %"
+            "value" : "Withdrawal rate"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasa de retiro, %"
+            "value" : "Tasa de retiro"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taux de retrait, %"
+            "value" : "Taux de retrait"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "निकासी दर, %"
+            "value" : "निकासी दर"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tingkat penarikan, %"
+            "value" : "Tingkat penarikan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasso di prelievo, %"
+            "value" : "Tasso di prelievo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取り崩し率（%）"
+            "value" : "取り崩し率"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "인출률(%)"
+            "value" : "인출률"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opnamepercentage, %"
+            "value" : "Opnamepercentage"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopa wypłat, %"
+            "value" : "Stopa wypłat"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taxa de retirada, %"
+            "value" : "Taxa de retirada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставка изъятия, %"
+            "value" : "Ставка изъятия"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อัตราถอนเงิน (%)"
+            "value" : "อัตราถอนเงิน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çekim oranı, %"
+            "value" : "Çekim oranı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ставка зняття, %"
+            "value" : "Ставка зняття"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tỷ lệ rút, %"
+            "value" : "Tỷ lệ rút"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提取率（%）"
+            "value" : "提取率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提領率（%）"
+            "value" : "提領率"
           }
         }
       }
     },
-    "Real yearly return, %" : {
+    "Real yearly return" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "العائد السنوي الحقيقي، %"
+            "value" : "العائد السنوي الحقيقي"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reale Jahresrendite, %"
+            "value" : "Reale Jahresrendite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Real yearly return, %"
+            "value" : "Real yearly return"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendimiento anual real, %"
+            "value" : "Rendimiento anual real"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendement réel annuel, %"
+            "value" : "Rendement réel annuel"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "वास्तविक सालाना रिटर्न, %"
+            "value" : "वास्तविक सालाना रिटर्न"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imbal hasil riil tahunan, %"
+            "value" : "Imbal hasil riil tahunan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rendimento annuo reale, %"
+            "value" : "Rendimento annuo reale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実質年間利回り（%）"
+            "value" : "実質年間利回り"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "연간 실질 수익률(%)"
+            "value" : "연간 실질 수익률"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reëel jaarrendement, %"
+            "value" : "Reëel jaarrendement"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Realny roczny zwrot, %"
+            "value" : "Realny roczny zwrot"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retorno real anual, %"
+            "value" : "Retorno real anual"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Реальная доходность в год, %"
+            "value" : "Реальная доходность в год"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ผลตอบแทนแท้จริงต่อปี (%)"
+            "value" : "ผลตอบแทนแท้จริงต่อปี"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yıllık reel getiri, %"
+            "value" : "Yıllık reel getiri"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Реальна річна дохідність, %"
+            "value" : "Реальна річна дохідність"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lợi suất thực hằng năm, %"
+            "value" : "Lợi suất thực hằng năm"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "实际年回报率（%）"
+            "value" : "实际年回报率"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "實質年報酬率，%"
+            "value" : "實質年報酬率"
           }
         }
       }
     },
-    "Scenario" : {
+    "Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السيناريو"
+            "value" : "‏Anarkulova et al. 2025،‏ 38 دولة متقدمة، احتمال إفلاس 5‎%‎"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szenario"
+            "value" : "Anarkulova et al. 2025, 38 Industrieländer, 5 % Ruinrisiko"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario"
+            "value" : "Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escenario"
+            "value" : "Anarkulova et al. 2025, 38 países desarrollados, 5% de probabilidad de ruina"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scénario"
+            "value" : "Anarkulova et al. 2025, 38 pays développés, 5 % de risque de ruine"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "परिदृश्य"
+            "value" : "Anarkulova et al. 2025, 38 विकसित देश, पैसा खत्म होने की 5% संभावना"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skenario"
+            "value" : "Anarkulova et al. 2025, 38 negara maju, peluang gagal total 5%"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario"
+            "value" : "Anarkulova et al. 2025, 38 paesi sviluppati, 5% di rischio di esaurire il capitale"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "シナリオ"
+            "value" : "Anarkulova et al. 2025、先進38か国、資金が尽きる確率5%"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시나리오"
+            "value" : "Anarkulova et al. 2025, 38개 선진국, 자산 고갈 확률 5%"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenario"
+            "value" : "Anarkulova et al. 2025, 38 ontwikkelde landen, 5% kans op uitputting"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scenariusz"
+            "value" : "Anarkulova et al. 2025, 38 krajów rozwiniętych, 5% ryzyka wyczerpania środków"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cenário"
+            "value" : "Anarkulova et al. 2025, 38 países desenvolvidos, 5% de chance de ruína"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сценарий"
+            "value" : "Anarkulova et al. 2025, 38 развитых стран, вероятность разорения 5 %"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สถานการณ์"
+            "value" : "Anarkulova et al. 2025 จาก 38 ประเทศพัฒนาแล้ว โอกาสเงินหมด 5%"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senaryo"
+            "value" : "Anarkulova ve diğ. 2025, 38 gelişmiş ülke, %5 tükenme olasılığı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сценарій"
+            "value" : "Anarkulova et al. 2025, 38 розвинених країн, імовірність вичерпання 5%"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kịch bản"
+            "value" : "Anarkulova et al. 2025, 38 nước phát triển, xác suất cạn tiền 5%"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "情景"
+            "value" : "Anarkulova et al. 2025，38个发达国家，资金耗尽概率5%"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "情境"
+            "value" : "Anarkulova et al. 2025，38 個已開發國家，破產機率 5%"
           }
         }
       }
     },
-    "independence.references" : {
+    "After inflation" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يحدد Veyrandi معدلًا افتراضيًا. معدلات السحب المنشورة: 4% (Bengen 1994، بيانات الولايات المتحدة) و2.31% (Anarkulova et al. 2025، 38 دولة متقدمة، احتمال إفلاس 5%). العائد الحقيقي هو العائد بعد التضخم."
+            "value" : "بعد التضخم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi gibt keine Standardrate vor. Veröffentlichte Entnahmeraten: 4% (Bengen 1994, US-Daten) und 2,31% (Anarkulova et al. 2025, 38 Industrieländer, 5% Ruinwahrscheinlichkeit). Die reale Rendite ist die Rendite nach Inflation."
+            "value" : "Nach Inflation"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi sets no default rate. Published withdrawal rates: 4% (Bengen 1994, United States data) and 2.31% (Anarkulova et al. 2025, 38 developed countries, 5% chance of ruin). The real return is the return after inflation."
+            "value" : "After inflation"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi no define una tasa predeterminada. Tasas de retiro publicadas: 4% (Bengen 1994, datos de Estados Unidos) y 2.31% (Anarkulova et al. 2025, 38 países desarrollados, 5% de probabilidad de ruina). El rendimiento real es el rendimiento después de la inflación."
+            "value" : "Después de la inflación"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi ne fixe aucun taux par défaut. Taux de retrait publiés : 4 % (Bengen 1994, données des États-Unis) et 2,31 % (Anarkulova et al. 2025, 38 pays développés, 5 % de risque de ruine). Le rendement réel est le rendement après inflation."
+            "value" : "Après inflation"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi कोई डिफ़ॉल्ट दर तय नहीं करता। प्रकाशित निकासी दरें: 4% (Bengen 1994, अमेरिकी डेटा) और 2.31% (Anarkulova et al. 2025, 38 विकसित देश, पैसा खत्म होने की 5% संभावना)। वास्तविक रिटर्न महंगाई के बाद का रिटर्न है।"
+            "value" : "महंगाई के बाद"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi tidak menetapkan tingkat default. Tingkat penarikan yang dipublikasikan: 4% (Bengen 1994, data Amerika Serikat) dan 2,31% (Anarkulova et al. 2025, 38 negara maju, peluang gagal total 5%). Imbal hasil riil adalah imbal hasil setelah inflasi."
+            "value" : "Setelah inflasi"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi non imposta un tasso predefinito. Tassi di prelievo pubblicati: 4% (Bengen 1994, dati degli Stati Uniti) e 2,31% (Anarkulova et al. 2025, 38 paesi sviluppati, 5% di rischio di esaurire il capitale). Il rendimento reale è il rendimento al netto dell’inflazione."
+            "value" : "Al netto dell’inflazione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandiは既定の率を設定しません。公表されている取り崩し率は4%（Bengen 1994、米国データ）と2.31%（Anarkulova et al. 2025、先進38か国、資金が尽きる確率5%）です。実質利回りはインフレ後の利回りです。"
+            "value" : "インフレ後"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi는 기본 비율을 정하지 않아요. 발표된 인출률: 4%(Bengen 1994, 미국 데이터), 2.31%(Anarkulova et al. 2025, 38개 선진국, 자산 고갈 확률 5%). 실질 수익률은 물가 상승을 뺀 수익률이에요."
+            "value" : "물가 상승을 뺀 값"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi stelt geen standaardpercentage in. Gepubliceerde opnamepercentages: 4% (Bengen 1994, gegevens uit de Verenigde Staten) en 2,31% (Anarkulova et al. 2025, 38 ontwikkelde landen, 5% kans op uitputting). Het reële rendement is het rendement na inflatie."
+            "value" : "Na inflatie"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi nie ustawia domyślnej stopy. Opublikowane stopy wypłat: 4% (Bengen 1994, dane ze Stanów Zjednoczonych) i 2,31% (Anarkulova et al. 2025, 38 krajów rozwiniętych, 5% ryzyka wyczerpania środków). Realny zwrot to zwrot po odliczeniu inflacji."
+            "value" : "Po odliczeniu inflacji"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Veyrandi não define uma taxa padrão. Taxas de retirada publicadas: 4% (Bengen 1994, dados dos Estados Unidos) e 2,31% (Anarkulova et al. 2025, 38 países desenvolvidos, 5% de chance de ruína). O retorno real é o retorno depois da inflação."
+            "value" : "Depois da inflação"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi не задаёт ставку по умолчанию. Опубликованные ставки изъятия: 4% (Bengen 1994, данные США) и 2,31% (Anarkulova et al. 2025, 38 развитых стран, вероятность разорения 5%). Реальная доходность — доходность за вычетом инфляции."
+            "value" : "За вычетом инфляции"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi ไม่กำหนดอัตราเริ่มต้น อัตราถอนเงินที่เผยแพร่: 4% (Bengen 1994 ข้อมูลสหรัฐอเมริกา) และ 2.31% (Anarkulova et al. 2025 จาก 38 ประเทศพัฒนาแล้ว โอกาสเงินหมด 5%) ผลตอบแทนแท้จริงคือผลตอบแทนหลังหักเงินเฟ้อ"
+            "value" : "หลังหักเงินเฟ้อ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi varsayılan oran belirlemez. Yayımlanmış çekim oranları: %4 (Bengen 1994, ABD verileri) ve %2,31 (Anarkulova ve diğ. 2025, 38 gelişmiş ülke, %5 tükenme olasılığı). Reel getiri, enflasyondan sonraki getiridir."
+            "value" : "Enflasyondan sonra"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi не задає типової ставки. Опубліковані ставки зняття: 4% (Bengen 1994, дані США) та 2,31% (Anarkulova et al. 2025, 38 розвинених країн, імовірність вичерпання 5%). Реальна дохідність — це дохідність після інфляції."
+            "value" : "Після інфляції"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi không đặt tỷ lệ mặc định. Các tỷ lệ rút đã công bố: 4% (Bengen 1994, dữ liệu Hoa Kỳ) và 2,31% (Anarkulova et al. 2025, 38 nước phát triển, xác suất cạn tiền 5%). Lợi suất thực là lợi suất sau lạm phát."
+            "value" : "Sau lạm phát"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi不设默认比率。已发表的提取率：4%（Bengen 1994，美国数据）和2.31%（Anarkulova et al. 2025，38个发达国家，资金耗尽概率5%）。实际回报率是扣除通胀后的回报率。"
+            "value" : "扣除通胀后"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi 不設定預設比率。已發表的提領率：4%（Bengen 1994，美國資料）和 2.31%（Anarkulova et al. 2025，38 個已開發國家，破產機率 5%）。實質報酬是扣除通膨後的報酬。"
+            "value" : "扣除通膨後"
           }
         }
       }
@@ -524081,127 +524585,127 @@
         }
       }
     },
-    "Delay" : {
+    "Bengen 1994, United States data" : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التأخير"
+            "value" : "‏Bengen 1994، بيانات الولايات المتحدة"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verzögerung"
+            "value" : "Bengen 1994, US-Daten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delay"
+            "value" : "Bengen 1994, United States data"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retraso"
+            "value" : "Bengen 1994, datos de Estados Unidos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retard"
+            "value" : "Bengen 1994, données des États-Unis"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "देरी"
+            "value" : "Bengen 1994, अमेरिकी डेटा"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Penundaan"
+            "value" : "Bengen 1994, data Amerika Serikat"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ritardo"
+            "value" : "Bengen 1994, dati degli Stati Uniti"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "遅れ"
+            "value" : "Bengen 1994、米国データ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지연"
+            "value" : "Bengen 1994, 미국 데이터"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vertraging"
+            "value" : "Bengen 1994, gegevens uit de Verenigde Staten"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opóźnienie"
+            "value" : "Bengen 1994, dane ze Stanów Zjednoczonych"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Atraso"
+            "value" : "Bengen 1994, dados dos Estados Unidos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Задержка"
+            "value" : "Bengen 1994, данные США"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ความล่าช้า"
+            "value" : "Bengen 1994 ข้อมูลสหรัฐอเมริกา"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gecikme"
+            "value" : "Bengen 1994, ABD verileri"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Затримка"
+            "value" : "Bengen 1994, дані США"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chậm trễ"
+            "value" : "Bengen 1994, dữ liệu Hoa Kỳ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推迟"
+            "value" : "Bengen 1994，美国数据"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "延遲"
+            "value" : "Bengen 1994，美國資料"
           }
         }
       }
