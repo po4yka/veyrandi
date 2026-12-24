@@ -476,7 +476,7 @@ private extension XCTestCase {
 
     func exampleNoticeIsAvailable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let present = element.waitForExistence(timeout: shellTimeout)
-        let accessory = app.otherElements["shell.rootNotice"]
+        let accessory = app.shellElement("shell.rootNotice")
         XCTAssertTrue(accessory.exists, "The root must hold the example notice.")
         let label = element.identifier == "native.overview.demo.label"
         let control = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
