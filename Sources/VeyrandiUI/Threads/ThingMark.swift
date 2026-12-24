@@ -26,10 +26,10 @@
                         })
                     return path
                 }
-                if today > 0 { frame.stroke(strand(0, today), frame.ink.opacity(frame.strength(0.7)), in: &context) }
+                if today > 0 { frame.stroke(strand(0, today), frame.ink.opacity(frame.paint.spent), in: &context) }
                 if today < 1, !thread.ended {
                     frame.stroke(
-                        strand(today, 1), frame.ink.opacity(frame.plain ? 0.7 : 0.5), dashed: true, in: &context)
+                        strand(today, 1), frame.ink.opacity(frame.paint.dim), dashed: true, in: &context)
                 }
             }
             if let place {
@@ -37,12 +37,11 @@
                 var rule = Path()
                 rule.move(to: CGPoint(x: offset, y: 0))
                 rule.addLine(to: CGPoint(x: offset, y: size.height))
-                context.stroke(
-                    rule, with: .color(frame.ink.opacity(0.5)), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                context.stroke(rule, with: .color(frame.ink.opacity(frame.paint.dim)), style: frame.style(dashed: true))
                 frame.dot(at: CGPoint(x: offset, y: middle), frame.ink, in: &context)
             }
             let last = CGPoint(x: edge + width * CGFloat(today), y: middle)
-            guard thread.ended else { return frame.dot(at: last, frame.tint, in: &context) }
+            guard thread.ended else { return frame.dot(at: last, frame.paint.tint, in: &context) }
             let side = frame.weight * 4
             let reach = half(today, middle - edge) + side / 2
             context.fill(
@@ -71,7 +70,7 @@
                 var path = Path()
                 path.move(to: CGPoint(x: 1, y: level))
                 path.addLine(to: CGPoint(x: size.width - 1, y: level))
-                frame.stroke(path, frame.ink.opacity(frame.strength(0.7)), in: &context)
+                frame.stroke(path, frame.ink.opacity(frame.paint.spent), in: &context)
             }
         }
     }

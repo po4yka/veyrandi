@@ -12,7 +12,7 @@
         func draw(in frame: ThreadFrame, _ context: inout GraphicsContext, _ size: CGSize) {
             var frame = frame
             let pitch = size.width / CGFloat(thread.passes)
-            if frame.weight > pitch * 0.4 { frame.line = pitch * 0.4 - (frame.weight - frame.line) }
+            frame.fit(pitch * 0.4)
             let winding = Winding(
                 passes: thread.passes, pass: thread.pass, size: size, inset: frame.weight * 2)
             let earned = thread.earned ?? thread.length
@@ -20,8 +20,8 @@
                 let own = index == thread.parts.count
                 let color = own ? frame.positive : colors[index]
                 let chosen = selected == index
-                let rest = own ? 1 : frame.strength(0.75)
-                let strength = selected == nil ? rest : chosen ? 1 : frame.plain ? 0.5 : 0.35
+                let rest = own ? 1 : frame.paint.spent
+                let strength = selected == nil ? rest : chosen ? 1 : frame.paint.dim
                 let ink = own ? frame.positive : chosen ? color ?? frame.ink : frame.ink
                 let start = span.lowerBound
                 let end = span.upperBound
@@ -35,7 +35,10 @@
                         (chosen ? ink : frame.negative).opacity(selected == nil ? 1 : strength),
                         dashed: frame.colorless, in: &context)
                 }
-                if let color, selected == nil || chosen {
+            }
+            for (index, span) in thread.spans.enumerated() where span.lowerBound < span.upperBound {
+                guard let color = index == thread.parts.count ? frame.positive : colors[index] else { continue }
+                if selected == nil || selected == index {
                     frame.dot(at: winding.point(at: span.lowerBound), color, in: &context)
                 }
             }

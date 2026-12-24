@@ -3,24 +3,30 @@
     import VeyrandiPresentation
 
     struct ThreadFrame: Sendable {
-        let ink: Color
-        let tint: Color
+        var paint: LumenThreadPaint
         let positive: Color
         let negative: Color
-        let plain: Bool
         let colorless: Bool
-        var line: CGFloat
 
-        var weight: CGFloat { line + (plain ? 0.6 : 0) }
+        var ink: Color { paint.ink }
+        var weight: CGFloat { paint.weight() }
 
-        func strength(_ base: Double) -> Double { plain ? 1 : base }
+        mutating func fit(_ most: CGFloat) {
+            guard weight > most else { return }
+            paint = .init(
+                ink: ink, tint: paint.tint, dark: paint.dark, plain: paint.plain, line: most - (weight - paint.line))
+        }
 
         func stroke(_ path: Path, _ color: Color, dashed: Bool = false, in context: inout GraphicsContext) {
-            context.stroke(
-                path, with: .color(color),
-                style: StrokeStyle(
-                    lineWidth: weight, lineJoin: .round,
-                    dash: dashed ? [weight * 3, weight * 2] : []))
+            var layer = context
+            layer.blendMode = .copy
+            layer.stroke(path, with: .color(color), style: style(dashed: dashed))
+        }
+
+        func style(dashed: Bool) -> StrokeStyle {
+            var style = paint.style()
+            if dashed { style.dash = LumenThreadPaint.dash }
+            return style
         }
 
         func dot(at point: CGPoint, _ color: Color, in context: inout GraphicsContext) {
@@ -39,16 +45,18 @@
         let drawing: Drawing
         let height: CGFloat
         @Environment(\.accessibilityDifferentiateWithoutColor) private var colorless
+        @Environment(\.colorScheme) private var scheme
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.layoutDirection) private var direction
         @Environment(\.nativePalette) private var palette
-        @ScaledMetric(relativeTo: .body) private var line: CGFloat = 1.4
+        @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
 
         var body: some View {
             let frame = ThreadFrame(
-                ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), positive: Lumen.income,
-                negative: Lumen.overspend, plain: contrast == .increased, colorless: colorless,
-                line: line)
+                paint: .init(
+                    ink: OverviewColors(palette: palette).ink, tint: Lumen.tint(palette), dark: scheme == .dark,
+                    plain: contrast == .increased, line: line),
+                positive: Lumen.income, negative: Lumen.overspend, colorless: colorless)
             Canvas { @Sendable [drawing] context, size in
                 guard size.width > 0 else { return }
                 drawing.draw(in: frame, &context, size)

@@ -28,9 +28,10 @@
                     } else if run.months.upperBound < thread.months.count,
                         thread.months[run.months.upperBound] <= Double(index)
                     {
-                        far -= frame.weight * 1.5
+                        far -= frame.weight * 2.5
                     }
-                    let strength = released ? 0.5 : frame.plain ? 0.7 + 0.3 * run.strength : 0.5 + 0.3 * run.strength
+                    let dim = frame.paint.dim
+                    let strength = released ? dim : dim + (frame.paint.spent - dim) * run.strength
                     frame.stroke(
                         line(near...max(far, near + 1), at: level), frame.ink.opacity(strength), in: &context)
                 }
@@ -42,7 +43,7 @@
                     height: CGFloat(knotted) * Self.pitch * scale + side)
                 context.fill(
                     Path(roundedRect: knot, cornerRadius: side / 2),
-                    with: .color(frame.ink.opacity(released ? 0.5 : 1)))
+                    with: .color(frame.ink.opacity(released ? frame.paint.dim : 1)))
             }
         }
 
