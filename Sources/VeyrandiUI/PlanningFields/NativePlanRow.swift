@@ -38,24 +38,29 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             HStack(spacing: 12) {
-                NativeCycleMark(identity: identity, course: course, stopped: stopped)
+                if !isLarge { NativeCycleMark(identity: identity, course: course, stopped: stopped) }
                 layout {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: name)
-                        ForEach(details, id: \.self) { detail in
+                        ForEach(isLarge ? joined : details, id: \.self) { detail in
                             Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
                         amount
-                        if let schedule {
+                        if !isLarge, let schedule {
                             Text(verbatim: schedule).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                     }
                 }
             }
             .contentShape(.rect)
+        }
+
+        private var joined: [String] {
+            let facts = details + [schedule].compactMap(\.self)
+            return facts.isEmpty ? [] : [facts.joined(separator: " · ")]
         }
     }
 #endif

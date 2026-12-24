@@ -434,7 +434,8 @@ charge to the next charge; a skipped charge does not count. The ring SHALL be a
 thread mark: a solid line for the passed part, a dashed line for the rest, and a
 head in the tint at today. A paused, ending, ended, or archived plan SHALL have a
 dashed ring with no head, and its state in words. An active plan SHALL NOT show the word
-Active in its row.
+Active in its row. At an accessibility text size the row SHALL have no icon and no
+ring, and SHALL show the date and the repeat as one text.
 
 #### Scenario: Read the subscription list
 

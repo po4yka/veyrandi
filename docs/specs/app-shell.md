@@ -1905,7 +1905,8 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 
 Each link row of the Planning page SHALL show a symbol and the state of its page
 when a state exists: the number of current plans for Plans, the kinds of kept
-records for Life tools, and the number of subscriptions to review.
+records for Life tools, and the number of subscriptions to review. At an
+accessibility text size the row SHALL have no symbol.
 
 #### Scenario: Life tools with two kinds of records
 
