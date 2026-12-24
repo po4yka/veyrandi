@@ -4,6 +4,28 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    struct NativeSubscriptionNames {
+        let numbers: NativePlanNumbers
+        let hidden: Bool
+        let locale: Locale
+
+        func name(_ id: EntityID<Subscription>, _ name: String) -> String {
+            hidden ? numbers.subscription(id, locale: locale) : name
+        }
+
+        func mark(_ id: EntityID<Subscription>, _ name: String) -> String {
+            guard hidden else { return String(name.prefix(1)).uppercased(with: locale) }
+            return numbers.subscriptions[id].map { $0.formatted(.number.locale(locale)) } ?? ""
+        }
+
+        func ordered<Item>(_ items: [Item], by id: KeyPath<Item, EntityID<Subscription>>) -> [Item] {
+            guard hidden else { return items }
+            return items.sorted {
+                numbers.subscriptions[$0[keyPath: id], default: 0] < numbers.subscriptions[$1[keyPath: id], default: 0]
+            }
+        }
+    }
+
     struct NativeSubscriptionReviewText {
         let locale: Locale
         let hidden: Bool

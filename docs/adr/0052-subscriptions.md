@@ -40,6 +40,8 @@ the decisions here. Each entry names the file that holds the code.
 
 - One ForEach draws the beads of both threads above the whole card. A bead keeps its identity when an answer changes its thread, so a changed answer or an interruption moves the same bead back. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
 - The page does not reload for a new book while it saves an answer. The save changes the book before it returns, and that reload would replace the model with no animation. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewPage.swift`)
+- The content of a row is pinned to the top edge of its cell. A list applies a new row height at once and centers the content in the old cell for the first pass, so without the pin the full card jumped by half of the height difference at each answer. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewMotion.swift`)
+- Only the beads of the answered subscription get the stagger. The other beads follow the thread with the animation of the answer. A stagger that depends on the thread alone moved the beads up first, because the frame of the thread arrives one pass later. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
 
 ### VeyrandiUI: Subscription discovery
 

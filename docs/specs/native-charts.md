@@ -455,7 +455,9 @@ unused. An unused subscription with no price SHALL stay out of the totals, and t
 page SHALL say so. After the save of a "No", the beads SHALL move to
 the thread of Could save and the total SHALL change to its new value. Only an answer
 SHALL move the beads; a reload of the page SHALL show its result at once. The page
-SHALL take the next answer only after the next question is in its place. With all
+SHALL take the next answer only after the next question is in its place. The old
+question SHALL leave before the next one enters, and "No" and "Yes" SHALL keep
+their place from one question to the next. With all
 questions answered, the page SHALL show the date of the next question when a
 subscription is in use, and Could save SHALL show only when it has a subscription.
 
@@ -505,7 +507,7 @@ subscriptions.
 #### Scenario: Reduce Motion
 
 - **WHEN** Reduce Motion is on and the person answers "No"
-- **THEN** the beads fade to their new thread in the reduced duration with no movement, and the total changes with a fade
+- **THEN** the beads and the total have their new state at once with no movement, and the next question enters with a fade
 
 #### Scenario: Large text
 

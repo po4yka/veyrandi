@@ -53,14 +53,13 @@
                         NativeSubscriptionLaneRow(
                             lane: lane, name: names.name(lane.id, lane.name), scale: scale, accounts: accounts)
                     }
+                    .navigationLinkIndicatorVisibility(.hidden)
                     .buttonStyle(.lumenRowPress)
                     .accessibilityIdentifier("native.subscription.timeline.\(lane.id.rawValue.uuidString)")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 8)
-            .background {
-                if !textSize.isAccessibilitySize { NativeSubscriptionMonthRules(scale: scale) }
-            }
         }
     }
 
@@ -86,6 +85,7 @@
                     }
                 }
                 .font(Font.allo(.caption)).foregroundStyle(Lumen.secondaryInk)
+                .background { NativeSubscriptionMonthRules(scale: scale) }
                 .accessibilityHidden(true)
         }
 
@@ -153,7 +153,13 @@
             .accessibilityElement(children: .combine)
         }
 
-        private var title: some View { Text(verbatim: name).font(Font.allo(.body, weight: .medium)) }
+        private var title: some View {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: name).font(Font.allo(.body, weight: .medium))
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
+                    .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
+            }
+        }
 
         private var dates: some View {
             Group {
@@ -257,6 +263,7 @@
             }
             .frame(height: Self.height)
             .drawnFromLeading(direction)
+            .background { NativeSubscriptionMonthRules(scale: scale) }
             .accessibilityHidden(true)
         }
     }

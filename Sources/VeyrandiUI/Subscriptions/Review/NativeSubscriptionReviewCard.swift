@@ -4,32 +4,11 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
-    struct NativeSubscriptionNames {
-        let numbers: NativePlanNumbers
-        let hidden: Bool
-        let locale: Locale
-
-        func name(_ id: EntityID<Subscription>, _ name: String) -> String {
-            hidden ? numbers.subscription(id, locale: locale) : name
-        }
-
-        func mark(_ id: EntityID<Subscription>, _ name: String) -> String {
-            guard hidden else { return String(name.prefix(1)).uppercased(with: locale) }
-            return numbers.subscriptions[id].map { $0.formatted(.number.locale(locale)) } ?? ""
-        }
-
-        func ordered<Item>(_ items: [Item], by id: KeyPath<Item, EntityID<Subscription>>) -> [Item] {
-            guard hidden else { return items }
-            return items.sorted {
-                numbers.subscriptions[$0[keyPath: id], default: 0] < numbers.subscriptions[$1[keyPath: id], default: 0]
-            }
-        }
-    }
-
     struct NativeSubscriptionReviewCard: View {
         let model: NativeSubscriptionReviewModel
         let names: NativeSubscriptionNames
         let today: FinancialDate
+        let answering: EntityID<Subscription>?
         let failed: EntityID<Subscription>?
         let saves: Int
         @Binding var selection: EntityID<Subscription>?
@@ -37,6 +16,7 @@
         let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.layoutDirection) private var direction
         @AccessibilityFocusState private var focused: EntityID<Subscription>?
         @AccessibilityFocusState private var headingFocused: Bool
@@ -61,21 +41,24 @@
                 NativeSubscriptionReviewSteps(
                     usages: usages, names: names, current: current?.id
                 ) { id in
-                    withAnimation(reduceMotion ? Motion.settle(Motion.reduced) : Motion.settle()) {
+                    withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
                         selection = selection == id ? nil : id
                     }
                 }
-                if let current { question(current) }
+                if let current { question(current).transition(.reviewStep(reduceMotion: reduceMotion)) }
                 if current != nil || !unused.isEmpty {
-                    if current != nil { Divider() }
+                    if current != nil { Divider().transition(.reviewStep(reduceMotion: reduceMotion)) }
                     NativeSubscriptionSavings(
-                        totals: model.couldSaveTotals, lines: unused, names: names, today: today, close: close)
+                        totals: model.couldSaveTotals, lines: unused, names: names, today: today, close: close
+                    )
+                    .geometryGroup()
                 }
             }
             .padding(.vertical, 8)
             .backgroundPreferenceValue(NativeSubscriptionThreadKey.self) { threads in
-                NativeSubscriptionBeads(beads: beads, threads: threads)
+                NativeSubscriptionBeads(beads: beads, threads: threads, moving: answering)
             }
+            .pinnedToRowTop()
             .onChange(of: saves) {
                 if let current { focused = current.id } else { headingFocused = true }
             }
@@ -84,18 +67,25 @@
         private func plain(_ count: Int) -> String { count.formatted(.number.locale(locale)) }
 
         private var heading: some View {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if current != nil {
-                    Text.shell("Still using this?")
-                } else {
-                    Image(systemName: "checkmark.circle").accessibilityHidden(true)
-                        .transition(reduceMotion ? .opacity : AnyTransition(.symbolEffect(.drawOn)))
-                    if let next = model.nextQuestion {
-                        Text.shell(
-                            "Next question on \(NativeSubscriptionReviewText(locale: locale, hidden: false).day(next))")
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            return layout {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if current != nil {
+                        Text.shell("Still using this?").transition(.reviewStep(reduceMotion: reduceMotion))
+                    } else {
+                        Image(systemName: "checkmark.circle").accessibilityHidden(true)
+                            .transition(reduceMotion ? .opacity : AnyTransition(.symbolEffect(.drawOn)))
+                        if let next = model.nextQuestion {
+                            let day = NativeSubscriptionReviewText(locale: locale, hidden: false).day(next)
+                            Text.shell("Next question on \(day)")
+                                .transition(.reviewStep(reduceMotion: reduceMotion))
+                        }
                     }
                 }
-                Spacer(minLength: 0)
+                if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                 Text.shell("\(plain(model.answered)) of \(plain(model.usages.count))")
                     .font(Font.allo(.subheadline)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(model.answered)))
@@ -114,6 +104,7 @@
                             .fixedSize(horizontal: false, vertical: true)
                         if usage.cost.yearly == nil {
                             Text.shell("No price").foregroundStyle(Lumen.secondaryInk)
+                            if !textSize.isAccessibilitySize { Text(verbatim: " ").accessibilityHidden(true) }
                         } else {
                             NativeSubscriptionPeriodCost(
                                 money: usage.cost.yearly, today: today, suffix: "each year", prominent: true)
@@ -126,11 +117,9 @@
                     .accessibilityFocused($focused, equals: usage.id)
                     .id(usage.id)
                     .transition(
-                        reduceMotion
-                            ? .opacity
-                            : .asymmetric(
-                                insertion: .offset(x: direction == .rightToLeft ? -24 : 24).combined(with: .opacity),
-                                removal: .opacity))
+                        .reviewStep(
+                            .offset(x: direction == .rightToLeft ? -24 : 24).combined(with: .opacity),
+                            reduceMotion: reduceMotion))
                 }
                 NativeSubscriptionThreadSpace(thread: .question)
                 HStack(spacing: 12) {
@@ -294,6 +283,7 @@
         let close: (EntityID<Subscription>, SubscriptionLifecycleChoice) -> Void
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             let layout =
@@ -307,7 +297,9 @@
                     VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                         ForEach(totals, id: \.currency.code) { total in
                             NativeSubscriptionPeriodCost(
-                                money: total, today: today, suffix: "each year", prominent: true)
+                                money: total, today: today, suffix: "each year", prominent: true
+                            )
+                            .transition(.reviewStep(reduceMotion: reduceMotion))
                         }
                     }
                 }
@@ -329,7 +321,7 @@
                         .accessibilityElement(children: .combine)
                         actions(line)
                     }
-                    .transition(.opacity)
+                    .transition(.reviewStep(reduceMotion: reduceMotion))
                 }
                 let unpriced = lines.count { $0.yearly == nil }
                 if unpriced > 0 {

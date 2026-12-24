@@ -77,8 +77,10 @@
     struct NativeSubscriptionBeads: View {
         let beads: [NativeSubscriptionBead]
         let threads: [NativeSubscriptionThread: Anchor<CGRect>]
+        let moving: EntityID<Subscription>?
         @NativeSubscriptionPaint private var paint
         @Environment(\.layoutDirection) private var direction
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             let paint = self.paint
@@ -90,13 +92,14 @@
                                 .stroke(paint.ink.opacity(paint.dim), style: paint.style())
                                 .frame(width: rect.width, height: rect.height)
                                 .offset(x: rect.minX, y: rect.minY)
-                                .transition(.opacity)
+                                .transition(.reviewStep(reduceMotion: reduceMotion))
                         }
                     }
                     ForEach(beads) { bead in
                         NativeSubscriptionBeadMark(
                             bead: bead, rect: threads[bead.slot.thread].map { proxy[$0] },
-                            color: bead.slot.thread == .question ? paint.tint : paint.ink)
+                            color: bead.slot.thread == .question ? paint.tint : paint.ink,
+                            moves: bead.id.subscription == moving)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -132,6 +135,7 @@
         let bead: NativeSubscriptionBead
         let rect: CGRect?
         let color: Color
+        let moves: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         private static let staggered = 12
@@ -142,8 +146,13 @@
 
         private var diameter: CGFloat { min(bead.large ? 10 : 7, max(2, (rect?.width ?? 0) * bead.slot.pitch * 0.8)) }
 
+        private func depart(_ transaction: inout Transaction, _ duration: Duration) {
+            guard moves, !reduceMotion else { return }
+            transaction.animation = Motion.settle(duration).delay(delay)
+        }
+
         private var transition: AnyTransition {
-            guard !reduceMotion else { return .opacity }
+            guard !reduceMotion else { return .reviewStep(reduceMotion: true) }
             let arrival = Motion.settle().delay(Motion.seconds(Motion.short) + delay)
             return .asymmetric(
                 insertion: .opacity.animation(arrival),
@@ -155,11 +164,9 @@
             Circle().fill(color)
                 .frame(width: diameter, height: diameter)
                 .offset(x: point.x - diameter / 2)
-                .animation(reduceMotion ? nil : Motion.settle().delay(delay), value: bead.slot)
+                .transaction(value: point) { depart(&$0, Motion.medium) }
                 .offset(y: point.y - diameter / 2)
-                .animation(
-                    reduceMotion ? nil : Motion.settle(Motion.long).delay(delay), value: bead.slot
-                )
+                .transaction(value: point) { depart(&$0, Motion.long) }
                 .opacity(rect == nil ? 0 : 1)
                 .id(reduceMotion ? bead.slot.thread : nil)
                 .transition(transition)

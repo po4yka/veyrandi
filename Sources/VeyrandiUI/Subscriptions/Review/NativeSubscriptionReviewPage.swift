@@ -11,7 +11,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var model: NativeSubscriptionReviewModel?
         @State private var selection: EntityID<Subscription>?
-        @State private var answering = false
+        @State private var answering: EntityID<Subscription>?
         @State private var failed: EntityID<Subscription>?
         @State private var saves = 0
         @State private var lifecycle: SubscriptionLifecycleRoute?
@@ -37,7 +37,7 @@
             .navigationTitle(Text.shell("Review subscriptions"))
             .toolbarTitleDisplayMode(.inline)
             .onChange(of: Inputs(generation: ledger.book?.generation, today: today), initial: true) {
-                if !answering { reload() }
+                if answering == nil { reload() }
             }
             .sheet(item: $lifecycle) { route in
                 NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
@@ -58,7 +58,7 @@
             if !model.usages.isEmpty {
                 Section {
                     NativeSubscriptionReviewCard(
-                        model: model, names: names, today: today, failed: failed, saves: saves,
+                        model: model, names: names, today: today, answering: answering, failed: failed, saves: saves,
                         selection: $selection, answer: answer, close: close)
                 }
                 NativeSubscriptionTimelineSection(model: model, names: names, accounts: book.accounts) { id in
@@ -97,30 +97,30 @@
         }
 
         private func answer(_ usage: NativeSubscriptionUsage, inUse: Bool) {
-            guard !answering, !ledger.isSaving, let today else { return }
+            guard answering == nil, !ledger.isSaving, let today else { return }
             let shown = selection
-            answering = true
+            answering = usage.id
             failed = nil
             Task {
                 let saved = await NativeSubscriptionQuickSave.answerUsage(
                     usage.plan, inUse: inUse, ledger: ledger, today: today, at: ledger.instant(referenceDate))
                 guard saved else { return keepQuestion(usage.id) }
-                withAnimation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long)) {
+                withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) {
                     load()
                     if selection == shown {
                         selection = names.ordered(model?.usages ?? [], by: \.id).question(after: usage.id)?.id
                     }
-                } completion: {
-                    answering = false
-                    reload()
                 }
                 saves += 1
+                try? await Task.sleep(for: Motion.long)
+                answering = nil
+                reload()
             }
         }
 
         private func keepQuestion(_ id: EntityID<Subscription>) {
             failed = id
-            answering = false
+            answering = nil
             reload()
             AccessibilityNotification.Announcement(
                 Localizer(locale: locale)("Could not save the answer. Try again.")
