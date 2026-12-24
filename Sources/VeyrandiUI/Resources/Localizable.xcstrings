@@ -81850,6 +81850,12 @@
             "value" : "حد “%1$@”: من %2$@ إلى %3$@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grænse for %1$@: fra %2$@ til %3$@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81868,10 +81874,22 @@
             "value" : "Límite de %1$@: de %2$@ a %3$@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raja, %1$@: ennen %2$@, jälkeen %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond « %1$@ » : de %2$@ à %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המגבלה של “%1$@”: הייתה %2$@, תהיה %3$@"
           }
         },
         "hi" : {
@@ -81904,6 +81922,12 @@
             "value" : "%1$@ 한도: 이전 %2$@, 이후 %3$@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grense for %1$@: fra %2$@ til %3$@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81926,6 +81950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Лимит «%1$@»: было %2$@, станет %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gräns för %1$@: från %2$@ till %3$@"
           }
         },
         "th" : {
@@ -84334,7 +84364,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ – %2$@"
           }
         },
         "fr" : {
@@ -170677,7 +170707,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budjetti ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Budjetti ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -235330,7 +235360,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruget steg %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ højere end %2$@."
           }
         },
         "de" : {
@@ -235354,7 +235384,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot kasvoivat %1$@: %2$@ → %3$@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ suuremmat kuin ajalla %2$@."
           }
         },
         "fr" : {
@@ -235366,7 +235396,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות עלו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו גבוהות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
@@ -235402,7 +235432,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruket økte med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ høyere enn %2$@."
           }
         },
         "nl" : {
@@ -235432,7 +235462,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ökade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ högre än %2$@."
           }
         },
         "th" : {
@@ -269738,7 +269768,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften er uændret fra %1$@ til %2$@."
+            "value" : "Forbruget %2$@ var det samme som %1$@."
           }
         },
         "de" : {
@@ -269762,7 +269792,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät muuttuneet: %@ → %@."
+            "value" : "Menot ajalla %2$@ olivat yhtä suuret kuin ajalla %1$@."
           }
         },
         "fr" : {
@@ -269774,7 +269804,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות לא השתנו: מ־%1$@ אל %2$@."
+            "value" : "ההוצאות בתקופה %2$@ היו זהות להוצאות בתקופה %1$@."
           }
         },
         "hi" : {
@@ -269810,7 +269840,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene er uendret fra %1$@ til %2$@."
+            "value" : "Forbruket %2$@ var like stort som %1$@."
           }
         },
         "nl" : {
@@ -269840,7 +269870,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ändrades inte: från %1$@ till %2$@."
+            "value" : "Utgifterna %2$@ var lika stora som %1$@."
           }
         },
         "th" : {
@@ -269894,7 +269924,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften faldt %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ lavere end %2$@."
           }
         },
         "de" : {
@@ -269918,7 +269948,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot laskivat %@: %@ → %@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ pienemmät kuin ajalla %2$@."
           }
         },
         "fr" : {
@@ -269930,7 +269960,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות ירדו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו נמוכות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
@@ -269966,7 +269996,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene falt med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ lavere enn %2$@."
           }
         },
         "nl" : {
@@ -269996,7 +270026,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna minskade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ lägre än %2$@."
           }
         },
         "th" : {
@@ -279832,7 +279862,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennuste ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ennuste ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -281667,6 +281697,12 @@
             "value" : "من %1$@ إلى %2$@ في اليوم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281685,10 +281721,22 @@
             "value" : "De %1$@ a %2$@ al día"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "De %1$@ à %2$@ par jour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום"
           }
         },
         "hi" : {
@@ -281721,6 +281769,12 @@
             "value" : "하루 기준 이전 %1$@, 이후 %2$@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281743,6 +281797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Было %1$@, станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag"
           }
         },
         "th" : {
@@ -281793,6 +281853,12 @@
             "value" : "من %1$@ إلى %2$@ في اليوم عند التأكيد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen efter bekræftelse"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281811,10 +281877,22 @@
             "value" : "De %1$@ a %2$@ al día si se confirma"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä, jos vahvistetaan"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "De %1$@ à %2$@ par jour après confirmation"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום אם יאושר"
           }
         },
         "hi" : {
@@ -281847,6 +281925,12 @@
             "value" : "확정하면 하루 기준 이전 %1$@, 이후 %2$@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag hvis den bekreftes"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281869,6 +281953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Было %1$@, после подтверждения станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag vid bekräftelse"
           }
         },
         "th" : {
@@ -374494,7 +374584,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ei saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ei saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -422130,7 +422220,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Menot eivät ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -552338,7 +552428,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinta muuttuu %4$@: %1$@ → %2$@ (%3$@)."
+            "value" : "Hinta muuttuu %4$@: ennen %1$@, jälkeen %2$@ (%3$@)."
           }
         },
         "fr" : {
@@ -583841,7 +583931,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summa ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Summa ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -608684,7 +608774,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odotus ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Odotus ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {

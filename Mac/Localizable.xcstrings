@@ -158,6 +158,12 @@
             "value": "%1$@: من %2$@ إلى %3$@"
           }
         },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: fra %2$@ til %3$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -170,10 +176,22 @@
             "value": "%1$@: de %2$@ a %3$@"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: ennen %2$@, jälkeen %3$@"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ : de %2$@ à %3$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: היה %2$@, יהיה %3$@"
           }
         },
         "hi": {
@@ -206,6 +224,12 @@
             "value": "%1$@: 이전 %2$@, 이후 %3$@"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: fra %2$@ til %3$@"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -228,6 +252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: было %2$@, станет %3$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: från %2$@ till %3$@"
           }
         },
         "th": {
@@ -277,6 +307,12 @@
             "value": "%1$@: أُزيلت القيمة %2$@"
           }
         },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ fjernes"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -289,10 +325,22 @@
             "value": "%1$@: se eliminó %2$@"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ poistetaan"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ : valeur %2$@ supprimée"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: הסרה של %2$@"
           }
         },
         "hi": {
@@ -325,6 +373,12 @@
             "value": "%1$@: %2$@ 제거됨"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ fjernes"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -347,6 +401,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@: удалено %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@ tas bort"
           }
         },
         "th": {
@@ -1432,6 +1492,12 @@
             "value": "سعر الصرف من %1$@ إلى %2$@"
           }
         },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs fra %1$@ til %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -1444,10 +1510,22 @@
             "value": "Tipo de cambio de %1$@ a %2$@"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurssi valuutasta %1$@ valuuttaan %2$@"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Taux de %1$@ vers %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שער המרה מ־%1$@ ל־%2$@"
           }
         },
         "hi": {
@@ -1480,6 +1558,12 @@
             "value": "%1$@에서 %2$@ 환산 환율"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs fra %1$@ til %2$@"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -1502,6 +1586,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Курс %1$@ к %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurs från %1$@ till %2$@"
           }
         },
         "th": {
@@ -110411,6 +110501,12 @@
             "value": "تحويل من %1$@ إلى %2$@"
           }
         },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overførsel fra %1$@ til %2$@"
+          }
+        },
         "de": {
           "stringUnit": {
             "state": "translated",
@@ -110423,10 +110519,22 @@
             "value": "Transferencia de %1$@ a %2$@"
           }
         },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siirto tililtä %1$@ tilille %2$@"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Virement de %1$@ vers %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העברה מחשבון %1$@ אל חשבון %2$@"
           }
         },
         "hi": {
@@ -110459,6 +110567,12 @@
             "value": "%1$@ 계좌에서 %2$@ 계좌로 이체"
           }
         },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overføring fra %1$@ til %2$@"
+          }
+        },
         "nl": {
           "stringUnit": {
             "state": "translated",
@@ -110481,6 +110595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перевод со счёта %1$@ на счёт %2$@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Överföring från %1$@ till %2$@"
           }
         },
         "th": {

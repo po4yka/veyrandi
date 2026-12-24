@@ -1252,7 +1252,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ om dagen."
+            "value" : "Fra %1$@ til %2$@ om dagen."
           }
         },
         "de" : {
@@ -1276,7 +1276,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ päivässä."
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä."
           }
         },
         "fr" : {
@@ -1288,7 +1288,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ← %2$@ ליום."
+            "value" : "היה %1$@, יהיה %2$@ ליום."
           }
         },
         "hi" : {
@@ -1324,7 +1324,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per dag."
+            "value" : "Fra %1$@ til %2$@ per dag."
           }
         },
         "nl" : {
@@ -1354,7 +1354,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ → %2$@ per dag."
+            "value" : "Från %1$@ till %2$@ per dag."
           }
         },
         "th" : {
@@ -2206,7 +2206,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budjetti ei ole saatavilla: kurssia %1$@ → %2$@ ei ole."
+            "value" : "Budjetti ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu."
           }
         },
         "fr" : {
