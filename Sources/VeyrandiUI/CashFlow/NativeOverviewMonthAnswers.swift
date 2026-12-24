@@ -31,23 +31,32 @@
         ) -> String {
             let localizer = Localizer(locale: locale)
             let period = OverviewPresentation.period(month.comparisonPeriod, locale: locale)
-            if month.isIncomplete, month.missingRates.isEmpty {
-                return localizer("The comparison with \(period) is incomplete.")
-            }
-            if month.isIncomplete {
-                let codes = month.missingRates.map(\.code).formatted(.list(type: .and).locale(locale))
-                return localizer("The comparison with \(period) is incomplete: no rate for \(codes).")
-            }
-            guard let change = month.change, let money = OverviewPresentation.money(change) else {
+            if month.isIncomplete { return incomplete(period, missing: month.missingRates, locale: locale) }
+            guard let money = OverviewPresentation.money(month.change) else {
                 return localizer("No expenses in \(period) to compare.")
             }
-            if money.amount.isZero { return localizer("Spent the same as in \(period).") }
             let magnitude = money.isNegative ? money.negated() : money
             let amount =
                 spoken
                 ? OverviewPresentation.spoken(magnitude, estimated: month.estimates.change, locale: locale)
                 : NativeAnalyticsText.amount(magnitude, estimated: month.estimates.change, locale: locale)
-            return money.isNegative
+            return sentence(
+                period, amount: amount, isLess: money.isNegative, isZero: money.amount.isZero, locale: locale)
+        }
+
+        static func incomplete(_ period: String, missing: [Currency], locale: Locale) -> String {
+            let localizer = Localizer(locale: locale)
+            guard !missing.isEmpty else { return localizer("The comparison with \(period) is incomplete.") }
+            let codes = missing.map(\.code).formatted(.list(type: .and).locale(locale))
+            return localizer("The comparison with \(period) is incomplete: no rate for \(codes).")
+        }
+
+        static func sentence(
+            _ period: String, amount: String, isLess: Bool, isZero: Bool, locale: Locale
+        ) -> String {
+            let localizer = Localizer(locale: locale)
+            if isZero { return localizer("Spent the same as in \(period).") }
+            return isLess
                 ? localizer("Spent \(amount) less than in \(period).")
                 : localizer("Spent \(amount) more than in \(period).")
         }
@@ -62,7 +71,11 @@
                 spoken
                 ? OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true)
                 : NativeAnalyticsText.amount(money, estimated: estimated, signed: true, locale: locale)
-            return localizer("Largest change: \(name) \(amount)")
+            return largest(name, amount: amount, locale: locale)
+        }
+
+        static func largest(_ name: String, amount: String, locale: Locale) -> String {
+            Localizer(locale: locale)("Largest change: \(name) \(amount)")
         }
     }
 
