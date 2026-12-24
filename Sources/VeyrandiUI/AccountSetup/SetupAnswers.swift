@@ -124,7 +124,7 @@
         }
 
         private var birth: some View {
-            let year = flow.birthYear.map(String.init) ?? "\u{2014}"
+            let year = flow.birthYear?.formatted(.number.grouping(.never).locale(locale)) ?? "\u{2014}"
             return SetupStepper(label: "Birth year", value: year) {
                 flow.setAge((flow.age ?? 30) - $0)
             } figure: {
@@ -207,7 +207,7 @@
                         account.choose(type, named: name(type), replacing: AccountType.allCases.map(name))
                     } label: {
                         SetupCurveMark(type: type)
-                        Text.shell(LocalizedStringKey(type.rawValue.capitalized))
+                        Text.shell(LocalizedStringKey(type.titleKey))
                     }
                     .accessibilityIdentifier("native.setup.type.\(type.rawValue)")
                 }
@@ -222,7 +222,7 @@
         }
 
         private func name(_ type: AccountType) -> String {
-            Localizer(locale: locale)(String.LocalizationValue(type.rawValue.capitalized))
+            Localizer(locale: locale)(String.LocalizationValue(type.titleKey))
         }
     }
 

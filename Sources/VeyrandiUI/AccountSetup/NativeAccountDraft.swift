@@ -5,6 +5,10 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
+extension AccountType {
+    var titleKey: String { self == .deposit ? "label.account.deposit" : rawValue.capitalized }
+}
+
 @MainActor
 @Observable
 final class NativeAccountDraft {

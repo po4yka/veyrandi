@@ -28,7 +28,7 @@
                         .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
                         LumenPicker(selection: edit(plan, \.type)) {
                             ForEach(AccountType.allCases, id: \.self) { type in
-                                Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
+                                Text.shell(LocalizedStringKey(type.titleKey)).tag(type)
                             }
                         } label: {
                             Text.shell("Account type")
