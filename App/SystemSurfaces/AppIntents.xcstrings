@@ -13068,7 +13068,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${book}에서 ${source} → ${destination} ${amount} 이체"
+            "value" : "${book}: ${source}에서 ${destination} 계좌로 ${amount} 이체"
           }
         },
         "nl" : {

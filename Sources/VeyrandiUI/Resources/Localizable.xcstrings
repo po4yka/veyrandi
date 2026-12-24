@@ -65047,7 +65047,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@에서 %2$@ 환산"
           }
         },
         "nl" : {
@@ -65083,7 +65083,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ biriminden %2$@ birimine"
           }
         },
         "uk" : {
@@ -134668,7 +134668,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예산 확인 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예산 확인 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -134704,7 +134704,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütçe mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bütçe mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -187144,6 +187144,7 @@
       }
     },
     "Spending rose %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -187179,7 +187180,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ बढ़ा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ बढ़ा।"
           }
         },
         "id" : {
@@ -187191,13 +187192,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese aumentate di %1$@: %2$@ → %3$@."
+            "value" : "Spese aumentate di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@増えました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@増えました。"
           }
         },
         "ko" : {
@@ -187215,7 +187216,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki wzrosły o %1$@: z %2$@ do %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ wyższe niż za %2$@."
           }
         },
         "pt-BR" : {
@@ -187227,7 +187228,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы выросли на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ больше, чем за %2$@."
           }
         },
         "th" : {
@@ -187239,7 +187240,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ arttı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ arttı."
           }
         },
         "uk" : {
@@ -214759,6 +214760,7 @@
       }
     },
     "Spending did not change from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -214794,7 +214796,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च नहीं बदला: %@ → %@।"
+            "value" : "%1$@ की तुलना में %2$@ में खर्च नहीं बदला।"
           }
         },
         "id" : {
@@ -214806,13 +214808,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le spese non sono cambiate: %1$@ → %2$@."
+            "value" : "Spese invariate nel periodo %2$@ rispetto al periodo %1$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は変わりません：%1$@ → %2$@。"
+            "value" : "%2$@の支出は%1$@と変わりません。"
           }
         },
         "ko" : {
@@ -214824,13 +214826,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven zijn niet veranderd: %1$@ → %2$@."
+            "value" : "De uitgaven voor %2$@ zijn gelijk aan die voor %1$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki bez zmian: %1$@ → %2$@."
+            "value" : "Wydatki za %2$@ są takie same jak za %1$@."
           }
         },
         "pt-BR" : {
@@ -214842,7 +214844,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы не изменились: %1$@ → %2$@."
+            "value" : "Расходы за %2$@ такие же, как за %1$@."
           }
         },
         "th" : {
@@ -214854,7 +214856,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama değişmedi: %1$@ → %2$@."
+            "value" : "Harcama %1$@ dönemine göre %2$@ döneminde değişmedi."
           }
         },
         "uk" : {
@@ -214866,7 +214868,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu không đổi: %1$@ → %2$@."
+            "value" : "Chi tiêu %2$@ không đổi so với %1$@."
           }
         },
         "zh-Hans" : {
@@ -214884,6 +214886,7 @@
       }
     },
     "Spending fell %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -214919,7 +214922,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ घटा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ घटा।"
           }
         },
         "id" : {
@@ -214931,13 +214934,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese diminuite di %1$@: %2$@ → %3$@."
+            "value" : "Spese diminuite di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@減りました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@減りました。"
           }
         },
         "ko" : {
@@ -214955,7 +214958,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki spadły o %1$@: %2$@ → %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ niższe niż za %2$@."
           }
         },
         "pt-BR" : {
@@ -214967,7 +214970,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы снизились на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ меньше, чем за %2$@."
           }
         },
         "th" : {
@@ -214979,7 +214982,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ azaldı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ azaldı."
           }
         },
         "uk" : {
@@ -222937,7 +222940,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예측 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예측 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -222973,7 +222976,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmin mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Tahmin mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -271513,7 +271516,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 이동: “%2$@” → “%3$@”"
+            "value" : "“%2$@” 봉투에서 “%3$@” 봉투로 %1$@ 이동"
           }
         },
         "nl" : {
@@ -299430,7 +299433,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용할 수 없음: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "사용할 수 없음: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -299466,7 +299469,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -337844,7 +337847,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출액을 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "지출액을 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -337880,7 +337883,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -468229,7 +468232,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "합계를 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "합계를 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -468265,7 +468268,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -488253,7 +488256,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대기를 시작할 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "대기를 시작할 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nl" : {
@@ -488289,7 +488292,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -510324,7 +510327,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 날짜의 %1$@ → %2$@ 환율이 없어요."
+            "value" : "이 날짜의 %1$@에서 %2$@ 환산 환율이 없어요."
           }
         },
         "nl" : {
@@ -510360,7 +510363,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu tarihte %1$@ → %2$@ döviz kuru yok."
+            "value" : "Bu tarihte %1$@ ile %2$@ arasında döviz kuru yok."
           }
         },
         "uk" : {
