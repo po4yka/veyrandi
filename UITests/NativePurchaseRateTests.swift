@@ -122,14 +122,24 @@ final class NativePurchaseRateTests: XCTestCase {
     private func fill(_ app: XCUIApplication, _ form: String, currency: String) {
         let name = app.textFields["\(form).name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Headphones")
+        enter("Headphones", in: name, of: app)
         let picker = app.shellElement("\(form).currency")
         revealInSheet(picker, in: app)
         picker.tap()
-        app.buttons[currency].firstMatch.tap()
+        let option = app.buttons[currency].firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: shellTimeout), "The currency list must show \(currency).")
+        option.tap()
         let price = app.textFields["\(form).price"]
         revealInSheet(price, in: app, upward: true)
-        price.tap(); price.typeText("90")
+        enter("90", in: price, of: app)
+    }
+
+    private func enter(_ text: String, in field: XCUIElement, of app: XCUIApplication) {
+        field.tap(); field.typeText(text)
+        _ = pollUntil(timeout: 3, holding: 3) {
+            let keyboard = app.keyboards.firstMatch
+            return keyboard.exists && keyboard.frame.intersects(app.windows.firstMatch.frame)
+        }
     }
 
     private func prepared(

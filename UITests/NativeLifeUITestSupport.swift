@@ -49,6 +49,10 @@ extension XCTestCase {
             if let keyboard = try? app.keyboards.firstMatch.snapshot(), keyboard.frame.intersects(visible) {
                 visible.size.height = keyboard.frame.minY - visible.minY
             }
+            let done = app.buttons["native.purchases.check.price.done"].firstMatch
+            if let bar = try? done.snapshot(), bar.frame.intersects(visible) {
+                visible.size.height = bar.frame.minY - visible.minY
+            }
             if let top = app.visibleNavigationBarBottom() {
                 visible = visible.intersection(
                     CGRect(x: visible.minX, y: top, width: visible.width, height: max(0, visible.maxY - top)))
