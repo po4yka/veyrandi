@@ -175,7 +175,7 @@
                     .accessibilityLabel(
                         Text(
                             verbatim: [localizer("Payer"), payer, localizer("Recipient"), recipient]
-                                .joined(separator: ", ")))
+                                .listed(in: locale)))
                 Spacer()
                 if hidden {
                     Text.shell("Amount hidden")

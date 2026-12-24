@@ -24,8 +24,7 @@
             let dates = OverviewPresentation.period(covered, locale: locale)
             switch status {
             case .inProgress:
-                let status = localizer("in progress")
-                return status.prefix(1).localizedUppercase + status.dropFirst() + " · " + dates
+                return localizer.sentence(localizer("in progress")) + " · " + dates
             case .ended: return dates
             case .upcoming: return localizer("Upcoming") + " · " + dates
             }

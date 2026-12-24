@@ -104,7 +104,7 @@ struct MacBudgetForm: View {
             }
             if draft.budget.frequency != .single {
                 Stepper(value: $draft.budget.interval, in: 1...1000) {
-                    LabeledContent("Repeat every", value: draft.budget.interval.formatted())
+                    LabeledContent("Repeat every", value: draft.budget.interval.formatted(.number.locale(locale)))
                 }
             }
         }

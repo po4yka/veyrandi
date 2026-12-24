@@ -199,10 +199,11 @@
                     }
                 }
             )
-            let account = outgoing ? accounts.joinedByArrow(in: localizer.locale) : accounts.joined(separator: ", ")
+            let locale = localizer.locale
+            let account = outgoing ? accounts.joinedByArrow(in: locale) : accounts.listed(in: locale)
             if outgoing, accounts.count > 1 {
                 let spoken = accounts.prefix(1) + accounts.dropFirst().map { localizer("Transfer to \($0)") }
-                spokenAccount = NativeNameMask.name(spoken.joined(separator: ", "), hidden: hidden)
+                spokenAccount = NativeNameMask.name(spoken.listed(in: locale), hidden: hidden)
             }
             let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
             title = shown.map { NativeNameMask.name($0, hidden: hidden) }

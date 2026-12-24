@@ -82,7 +82,7 @@ This is the one source of the money words of the Dutch interface. The ideas are 
 | Account currency | Rekeningvaluta |
 | Work day | Werkdag |
 | Life time | Levenstijd |
-| Start date; Repeat until; Repeat every | Begindatum; Herhalen tot; Herhalen elke |
+| Start date; Repeat until; Repeat every | Begindatum; Herhalen tot; Herhaal elke |
 | Interest | Rente |
 | Carried to the next period | Gaat mee naar de volgende periode |
 | Months ahead | Maanden vooruit |
@@ -114,7 +114,7 @@ This is the one source of the money words of the Dutch interface. The ideas are 
 | Restore | Zet terug |
 | Recovery kit | Herstelpakket |
 | Import; Export | Importeer; Exporteer |
-| Delete / Remove | Verwijder / Haal weg |
+| Delete / Remove | Verwijder / Verwijder |
 | Archive | Archiveer |
 | Try again | Probeer opnieuw |
 | Unavailable | Niet beschikbaar |

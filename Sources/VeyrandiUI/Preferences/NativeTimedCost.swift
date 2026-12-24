@@ -76,7 +76,7 @@
             }
             .buttonStyle(.plain)
             .accessibilityLabel(
-                Text(verbatim: [cost.title, detail, cost.time.spoken].joined(separator: ", "))
+                Text(verbatim: [cost.title, detail, cost.time.spoken].listed(in: locale))
             )
             .accessibilityAddTraits(selected ? [.isSelected] : [])
             .accessibilityIdentifier("native.timeRate.cost")

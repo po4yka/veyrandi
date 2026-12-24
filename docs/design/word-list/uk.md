@@ -81,4 +81,4 @@ This file is the one source of the Ukrainian words for the money ideas of [the w
 
 Shortcuts: Швидкі команди. Widget: віджет. Live Activity: дія наживо. Control Center: Центр керування. Action button: кнопка дії. Keychain: В’язка. Passkey: ключ допуску. Lock Screen: замкнений екран. Home Screen: початковий екран. Face ID, Touch ID, iCloud, Siri, and Spotlight do not change.
 
-App: застосунок. AI: ШІ ("Ask AI": "Запитати ШІ"). Trash: Смітник. Draft: чернетка. Space: простір. Sync: синхронізація. Envelope: конверт. LLM token: токен. Delete: видалити. Remove: прибрати.
+App: застосунок. AI: ШІ ("Ask AI": "Запитати ШІ"). Trash: Смітник. Draft: чернетка. Space: простір. Sync: синхронізація. Envelope: конверт. LLM token: токен. Delete: видалити. Remove: вилучити (noun: вилучення).

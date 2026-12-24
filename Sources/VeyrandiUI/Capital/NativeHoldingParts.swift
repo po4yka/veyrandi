@@ -136,7 +136,7 @@
                 let spoken = [
                     NativeHoldingText.spoken(source?.paid, locale: locale).map { text("Paid \($0)") },
                     NativeHoldingText.spoken(source?.value, locale: locale).map(after),
-                ].compactMap(\.self).joined(separator: ", ")
+                ].compactMap(\.self).listed(in: locale)
                 Text(
                     verbatim: paid == nil
                         ? value.map(after) ?? "" : [paid, value].compactMap(\.self).joinedByArrow(in: locale)
