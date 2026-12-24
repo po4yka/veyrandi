@@ -146,8 +146,8 @@
 
     struct NativeCountryList: View {
         @Binding var country: String
+        @Binding var isShown: Bool
         @Environment(\.locale) private var locale
-        @Environment(\.dismiss) private var dismiss
         @State private var query = ""
         private static let unions: Set = ["EU", "EZ", "QO", "UN"]
         @State private var countries: [(code: String, name: String)] = []
@@ -181,7 +181,7 @@
         private func row(_ code: String, _ name: String) -> some View {
             Button {
                 country = code
-                dismiss()
+                isShown = false
             } label: {
                 HStack {
                     Text(verbatim: name)
