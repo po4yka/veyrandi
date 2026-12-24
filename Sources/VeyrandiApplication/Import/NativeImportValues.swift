@@ -48,7 +48,7 @@ public enum NativeImportValues {
     private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
 
     static func plainAmount(_ text: String) -> String {
-        indonesianAmount(NativeEastAsianText.halfwidth(text))
+        norwegianAmount(indonesianAmount(NativeEastAsianText.halfwidth(text)))
             .replacing("\u{FF0B}", with: "+")
             .replacing("\u{FF0C}", with: ",")
             .replacing("\u{FF08}", with: "(")
@@ -73,6 +73,12 @@ public enum NativeImportValues {
         if text.range(of: indianRupeeMark, options: .regularExpression) != nil { return currency.code == "INR" }
         if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
             return NativeCaptureParser.rupeeHomes.contains(currency.code)
+        }
+        if text.range(of: #"(?i)(?<![a-z])(?:kr|kroner)(?![a-z])"#, options: .regularExpression) != nil {
+            return NativeCaptureParser.kroneHomes.contains(currency.code)
+        }
+        if text.range(of: #"(?i)(?<![a-z])NOK(?![a-z])"#, options: .regularExpression) != nil {
+            return currency.code == "NOK"
         }
         if text.contains("円") { return currency.code == "JPY" }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }

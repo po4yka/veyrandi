@@ -47,7 +47,7 @@ extension NativeCaptureParser {
                 letters,
                 #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
                 #"(?<=रु\.)|(?<=रू\.)|"#,
-                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
+                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|(?<=(?<!\p{L})(?i:kr)\.?)|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -63,7 +63,8 @@ extension NativeCaptureParser {
             let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
         let base = multiplied(plain, in: text)
-        let local = reading.language == "pl" ? base : dutchScaled(base, in: text)
+        let western = reading.language == "pl" ? base : dutchScaled(base, in: text)
+        let local = norwegianScaled(western, in: text, language: reading.language)
         let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
         guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
         guard !isWeight(after: end, in: text) else { return nil }

@@ -118,6 +118,18 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 - **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
 - **THEN** the row is an expense of 12.50
 
+### Requirement: Norwegian input
+
+The capture rules SHALL read Norwegian relative days, month names (a day and a month with no year, only with the language nb, no, or nn, SHALL be the latest such day that is not after today), amounts with ",-" and spaces between thousands, the multipliers tusen, mill. and mrd., and Norwegian repeat, income, total, invoice and balance words. "kr", "krone" and "kroner" SHALL mean the home currency when it is NOK, SEK, DKK or ISK, and an unknown currency otherwise. The bank file import SHALL read the column, account type and repeat words of Norwegian bank files and the marks kr and NOK of an amount. Separate columns "Ut av konto" and "Inn på konto" SHALL give the sign of the amount.
+
+#### Scenario: A Norwegian sentence
+- **WHEN** a person enters "kaffe kr 12,50 i forgårs" in a Norwegian locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in NOK, and the date two days before today
+
+#### Scenario: A file with separate columns for money out and money in
+- **WHEN** a person imports a row with "12,50" in the column "Ut av konto" and nothing in "Inn på konto"
+- **THEN** the row is an expense of 12.50
+
 ### Requirement: Thai input
 
 The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
@@ -203,7 +215,7 @@ Capture SHALL read Ukrainian dates with month names, the words for today, yester
 - **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Norwegian, Indonesian and Vietnamese, the filler words of Polish, Dutch, Norwegian, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale

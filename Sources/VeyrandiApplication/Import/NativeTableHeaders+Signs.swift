@@ -6,16 +6,17 @@ extension NativeTableHeaders {
             "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
             "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
             "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
-        ] + hindiSpending).map(NativeImportValues.key)
+        ] + hindiSpending).map(NativeImportValues.key) + norwegianSpending
 
-    private static let withdrawn = Set(spending + ["debet", "debit", "mutasi debet", "mutasi debit"])
+    private static let withdrawn = Set(
+        spending + ["debet", "debit", "mutasi debet", "mutasi debit"])
     private static let received = Set(
         [
             "credit", "credit amount", "deposit", "deposit amt.", "deposit amount", "kredit", "mutasi kredit",
             "uznania",
             "số tiền ghi có", "ghi có", "phát sinh có", "जमा", "जमा राशि", "क्रेडिट", "دائن", "مبلغ الإيداع",
             "ฝากเงิน", "ฝาก", "จำนวนเงินฝาก", "입금액", "입금금액", "入金", "入金額",
-        ].map(NativeImportValues.key))
+        ].map(NativeImportValues.key) + norwegianReceived)
 
     static func normalized(_ rows: [[String]], headers: [String]) -> ([String], [[String]]) {
         let isThai = (headers + rows.joined()).contains { $0.contains(#/\p{Thai}/#) }

@@ -35,7 +35,9 @@ extension NativeConversationAmountCheck {
         if tail.first == "." {
             let next = tail.dropFirst().drop(while: { $0 == " " })
             let word = next.prefix(while: \.isLetter).caseKey
-            if months.contains(word) || germanMonths.contains(word) { tail = next }
+            if months.contains(word) || germanMonths.contains(word) || norwegianMonths.contains(word) {
+                tail = next
+            }
         }
         let unit = tail.prefix(while: \.isLetter).caseKey
         let next = tail.dropFirst(unit.count)
@@ -45,7 +47,7 @@ extension NativeConversationAmountCheck {
     }
 
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
-        guard ["of", "из", "von", "sur", "di", "su", "de", "van"].contains(unit) else { return false }
+        guard ["of", "из", "von", "sur", "di", "su", "de", "van", "av"].contains(unit) else { return false }
         let tail = rest.drop(while: { $0 == " " })
         let digits = tail.prefix(while: \.isNumber)
         guard let whole = Int(digits), count <= whole else { return false }

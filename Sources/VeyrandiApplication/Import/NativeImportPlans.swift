@@ -167,7 +167,8 @@ enum NativeImportAccountTypes {
         let key = NativeImportValues.key(word).trimmingCharacters(in: .whitespaces)
         if let exact = AccountType(rawValue: key) { return exact }
         return words.first { type, names in
-            (names + hindiWords[type, default: []]).contains { NativeImportValues.key($0) == key }
+            let added = hindiWords[type, default: []] + norwegianWords[type, default: []]
+            return (names + added).contains { NativeImportValues.key($0) == key }
         }?.key
     }
 }
