@@ -32,9 +32,11 @@
             workTime(time.hours(onDay: day), estimated: time.isEstimate)?.text
         }
 
-        func line(of days: Double) -> String? {
-            workTime(ExactRational(ExactDecimal(integer: Int64(min(days, 1e9) * 8))), inWorkDays: true)
-                .map { localizer("One line: \($0.phrase.shown)") }
+        func line(of days: Double, aMonth: Bool = false) -> String? {
+            workTime(ExactRational(ExactDecimal(integer: Int64(min(days, 1e9) * 8))), inWorkDays: true).map {
+                aMonth
+                    ? localizer("One line: \($0.phrase.shown) a month") : localizer("One line: \($0.phrase.shown)")
+            }
         }
     }
 #endif

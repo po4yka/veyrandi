@@ -26,7 +26,7 @@
                     actions(session, status: status)
                     if session.failed { Text.shell("Notification settings were not saved. Try again.") }
                 } else if let session, !session.failed {
-                    ProgressView { Text.shell("Notifications") }
+                    LumenWaitRows()
                 } else {
                     Text.shell("Notification settings could not be opened.")
                     if let session {

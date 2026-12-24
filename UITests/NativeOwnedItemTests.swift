@@ -61,6 +61,7 @@ final class NativeOwnedItemTests: XCTestCase {
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The photo must stay with the item.")
 
+        app.swipeUp()
         row.swipeLeft()
         app.buttons["Remove"].firstMatch.tap()
         let confirm = app.buttons["Remove attachment"]

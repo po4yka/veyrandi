@@ -233,6 +233,7 @@ extension NativeDataRestoreSessionBoundaryTests {
         #expect(session.accepted == nil)
         #expect(await fixture.store.executions == 0)
         #expect(!session.isBusy)
+        #expect(!session.failed)
     }
 
     @Test func aCancelledResumeLeavesNothingAccepted() async throws {
@@ -248,6 +249,7 @@ extension NativeDataRestoreSessionBoundaryTests {
         #expect(resumed.accepted == nil)
         #expect(await fixture.store.executions == 0)
         #expect(!resumed.isBusy)
+        #expect(!resumed.failed)
     }
 }
 

@@ -24,7 +24,7 @@ final class NativeSyncCareTests: XCTestCase {
         arguments: ShellLaunch.russian, name: "RU", turnOff: "Выключить", startAgain: "Начать заново",
         delete: "Удалить", paste: "Вставить",
         wrongCode: "Код ключа не совпадает. Проверьте его на устройстве, которое его показывает, и повторите.",
-        removalTitle: "Удалить", remove: "Удалить", entryTitle: "Ключ или код")
+        removalTitle: "Удаление устройства", remove: "Удалить", entryTitle: "Ключ или код")
 
     func testRemovalKitUnconfirmedDevicesRecoveryKitAndStartAgainEnglish() async {
         await removal(Self.english)

@@ -17,6 +17,7 @@
         @State private var paceID: EntityID<BudgetPeriod>?
         @State private var bounds: NativeBudgetPace.Bounds?
         @State private var failed = false
+        @State private var loading = false
         @State private var slow = false
 
         private struct LoadKey: Equatable {
@@ -25,8 +26,6 @@
             let today: FinancialDate?
             var rates: [ExchangeRateBasis] = []
         }
-
-        private static let patience = Duration.milliseconds(400)
 
         private var periods: [BudgetPeriod] {
             plan.periods.filter { $0.metadata.state.hasFinancialEffect }
@@ -59,6 +58,7 @@
             ) {
                 await loadBounds()
             }
+            .lumenSlow(loading, $slow)
             .task(
                 id: LoadKey(
                     basis: ledger.financialRead?.basis, period: period?.id,
@@ -69,13 +69,14 @@
         }
 
         @ViewBuilder private var content: some View {
-            if slow || (pace == nil && !failed) {
-                ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("native.chart.budgetPace.loading")
-            } else if let pace {
+            if let pace {
                 NativeBudgetPaceChart(pace: pace, today: ledger.financialDay(referenceDate))
-                daysLink(pace)
-            } else {
+                    .lumenKept(loading, slow: slow).lumenSpoken(slow)
+                daysLink(pace).lumenKept(loading, slow: slow)
+            } else if failed {
                 Text.shell("Unavailable").foregroundStyle(Color.primary)
+            } else {
+                LumenWaitBlock(chart: 200).accessibilityIdentifier("native.chart.budgetPace.loading")
             }
         }
 
@@ -108,14 +109,8 @@
             let budgetID = plan.budget.id
             let periodID = period.id
             let rates = currency?.value?.activeRates ?? []
-            let timer = Task {
-                try? await Task.sleep(for: Self.patience)
-                if !Task.isCancelled { slow = true }
-            }
-            defer {
-                timer.cancel()
-                if !Task.isCancelled { slow = false }
-            }
+            loading = true
+            defer { if !Task.isCancelled { loading = false } }
             let outcome = await offMainActor {
                 NativeBudgetPaceOutcome.load(
                     budget: budgetID, period: periodID, read: read, today: today, rates: rates)

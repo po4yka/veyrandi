@@ -38,7 +38,7 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
 
     public var inWorkDays: NativeLifeTimeValue {
         guard let days = NativeLifeTime.share(hours, of: 8)?.quantizedValueIfRepresentable(using: .tenths),
-            !days.isZero
+            hours.isZero || !days.isZero
         else { return self }
         return .init(hours: hours, unit: .days, number: days)
     }
@@ -76,6 +76,10 @@ public struct NativeLifeTime: Hashable, Sendable {
             NativeFailureLog.record("life time hourly rate", error)
             return nil
         }
+    }
+
+    public func converts(_ amount: Money, on date: FinancialDate) -> Bool {
+        rate(on: date)?.currency != amount.currency
     }
 
     public func outcome(of amount: Money, on date: FinancialDate) -> Result<NativeLifeTimeValue, LifeTimeGap>? {

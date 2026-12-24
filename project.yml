@@ -213,6 +213,8 @@ targets:
     sources:
       - path: App
         excludes: [NativeMacLifeTimeComposition.swift]
+      # The launch screen reads its page color from the app bundle.
+      - Sources/VeyrandiPresentation/Resources/Colors.xcassets
       # The snapshot reader, the activity attributes, the snippet view, and their strings are shared with the
       # widget extension.
       - Widgets/Shared
@@ -252,7 +254,6 @@ targets:
         # The scene manifest comes from App/Info.plist: the generated manifest always allows several scenes, and
         # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.
         INFOPLIST_FILE: App/Info.plist
-        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_NSSupportsLiveActivities: "YES"
         CODE_SIGN_ENTITLEMENTS: App/Veyrandi.entitlements
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

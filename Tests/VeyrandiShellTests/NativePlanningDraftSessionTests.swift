@@ -26,6 +26,24 @@ struct NativePlanningDraftSessionTests {
         #expect(fixture.ledger.book?.planning.budgets.isEmpty == true)
     }
 
+    @Test func openingReadFillsTheLedgerSessionWithoutASecondRead() async throws {
+        let fixture = try await PlanningSessionFixture.make()
+        let opened = try #require(fixture.ledger.financialRead)
+        let unreadable = try PlanningSessionRepository(space: SpaceID())
+        let session = NativeLedgerSession(
+            repository: unreadable, draftStore: PlanningUnusedEntryStore(),
+            entryDefaultsStore: PlanningUnusedDefaults(), reviewStore: fixture.reviews,
+            planningDraftStore: fixture.drafts,
+            executor: NativeTestReviewedExecutor(repository: unreadable, reviews: fixture.reviews),
+            spaceID: fixture.ledger.spaceID, deviceID: UUID(), now: Date.init)
+        await session.load()
+        #expect(session.failure == .open)
+        #expect(session.book == nil)
+        await session.load(opened)
+        #expect(session.failure == nil)
+        #expect(session.financialRead?.basis == opened.basis)
+    }
+
     @Test func stageRetainsExactCommonReviewAndRawPointerWithoutDispatch() async throws {
         let fixture = try await PlanningSessionFixture.make()
         #expect(await fixture.session.start(content: fixture.content, locale: Locale(identifier: "en_US")))
