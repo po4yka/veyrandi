@@ -1485,3 +1485,12 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 ### Open tasks
 - Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
 - Do a privacy review of the system search index before the switch ships.
+
+## Make the country card agree with the drawing rule
+
+The owner decided on 2026-12-23 that each drawing is a thread mark or a scene with one line, one set of colors, and one motion curve ([section 9](design/spec/09-visual-system.md#threads-and-scenes)). The country card came before this rule and does not agree with it in three places.
+
+### Open tasks
+- Make the scene rise and go down again. In `NativeCountrySceneView` an `offset` in the body form of `animation` does not animate, so the scene comes in one frame. `visualEffect` in the same form, or `animation(_:value:)`, animated in a macOS model on 2026-12-23. Record the card on an iPhone and an iPad after the change.
+- Draw the ground of the scenes with the line of `LumenThreadPaint`, in place of the 3 pt bar, so that it continues the separator of the row.
+- Give `NativeCountryInk` its roof, leaf, and accent colors from `docs/design/color-tokens.json`, in place of the system orange, red, and green. Keep them apart from the income and warning colors in light and dark appearance.
