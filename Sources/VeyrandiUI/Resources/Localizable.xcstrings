@@ -81796,126 +81796,250 @@
         }
       }
     },
-    "A cloud route sends only the data that you review to the provider that you choose." : {
+    "Cloud requests from Ask AI and AI-assisted entry send data to the provider that you choose." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المسار السحابي يرسل فقط البيانات التي تراجعها إلى المزوّد الذي تختاره."
+            "value" : "ترسل الطلبات السحابية من “سؤال الذكاء الاصطناعي” والإدخال بمساعدة الذكاء الاصطناعي بيانات إلى المزوّد الذي تختاره."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Cloud-Weg sendet nur die von dir geprüften Daten an den Anbieter, den du wählst."
+            "value" : "Cloud-Anfragen aus „KI fragen“ und der KI-gestützten Erfassung senden Daten an den Anbieter, den du wählst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cloud route sends only the data that you review to the provider that you choose."
+            "value" : "Cloud requests from Ask AI and AI-assisted entry send data to the provider that you choose."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una ruta en la nube solo envía los datos que revisas al proveedor que eliges."
+            "value" : "Las solicitudes a la nube desde “Preguntar a la IA” y la captura con IA envían datos al proveedor que eliges."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une solution cloud envoie seulement les données que vous vérifiez au fournisseur que vous choisissez."
+            "value" : "Les requêtes cloud de Demander à l’IA et de la saisie assistée par IA envoient des données au fournisseur que vous choisissez."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "क्लाउड रास्ता सिर्फ़ वही डेटा आपके चुने प्रोवाइडर को भेजता है जिसे आपने जाँचा हो।"
+            "value" : "“AI से पूछें” और AI की मदद वाली एंट्री के क्लाउड अनुरोध आपके चुने प्रोवाइडर को डेटा भेजते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rute cloud hanya mengirim data yang Anda tinjau ke penyedia yang Anda pilih."
+            "value" : "Permintaan cloud dari Tanya AI dan entri berbantuan AI mengirim data ke penyedia yang Anda pilih."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un percorso cloud invia solo i dati che controlli al fornitore che scegli."
+            "value" : "Le richieste al cloud da Chiedi all’IA e dall’inserimento con IA inviano dati al fornitore che scegli."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "クラウド経由では、確認したデータだけを選んだプロバイダに送信します。"
+            "value" : "「AIに質問」とAI入力のクラウドへのリクエストは、選んだプロバイダにデータを送信します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "클라우드 경로는 검토한 데이터만 선택한 제공업체에 보내요."
+            "value" : "AI에게 묻기와 AI 보조 입력의 클라우드 요청은 선택한 제공업체에 데이터를 보내요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een cloudroute verstuurt alleen de gegevens die je controleert naar de aanbieder die je kiest."
+            "value" : "Cloudverzoeken van Vraag AI en invoer met AI versturen gegevens naar de aanbieder die je kiest."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryb chmurowy wysyła wybranemu przez ciebie dostawcy tylko sprawdzone przez ciebie dane."
+            "value" : "Zapytania do chmury z „Zapytaj AI” i z wprowadzania z pomocą AI wysyłają dane do dostawcy, którego wybierasz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma opção na nuvem envia ao provedor que você escolher somente os dados que você revisar."
+            "value" : "As solicitações na nuvem do “Perguntar à IA” e da entrada assistida por IA enviam dados ao provedor que você escolher."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Облачный вариант отправляет только проверенные вами данные выбранному вами провайдеру."
+            "value" : "Облачные запросы из «Спросить ИИ» и ввода с ИИ отправляют данные выбранному вами провайдеру."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เส้นทางคลาวด์จะส่งเฉพาะข้อมูลที่คุณตรวจสอบแล้วไปยังผู้ให้บริการที่คุณเลือก"
+            "value" : "คำขอคลาวด์จาก “ถาม AI” และการกรอกด้วย AI จะส่งข้อมูลไปยังผู้ให้บริการที่คุณเลือก"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulut yöntemi yalnızca incelediğiniz verileri, seçtiğiniz sağlayıcıya gönderir."
+            "value" : "Yapay zekâya sor ve yapay zekâ destekli girişteki bulut istekleri, seçtiğiniz sağlayıcıya veri gönderir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хмарний маршрут надсилає лише перевірені вами дані вибраному вами провайдеру."
+            "value" : "Хмарні запити із «Запитати ШІ» та введення за допомогою ШІ надсилають дані вибраному вами провайдеру."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phương án đám mây chỉ gửi dữ liệu bạn đã xem lại đến nhà cung cấp bạn chọn."
+            "value" : "Yêu cầu đám mây từ Hỏi AI và nhập liệu có AI hỗ trợ gửi dữ liệu đến nhà cung cấp bạn chọn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "云端方式只会将你核对过的数据发送给你选择的服务商。"
+            "value" : "“询问AI”和AI辅助记录的云端请求会将数据发送给你选择的服务商。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雲端處理方式只會將你核對過的資料傳送給你選擇的供應商。"
+            "value" : "「詢問 AI」和 AI 輔助輸入的雲端要求會將資料傳送給你選擇的供應商。"
+          }
+        }
+      }
+    },
+    "While “Review the data to send” is on, you see the data before each request." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما دام إعداد “مراجعة البيانات المراد إرسالها” مفعّلًا، ترى البيانات قبل كل طلب."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange „Zu sendende Daten prüfen“ eingeschaltet ist, siehst du die Daten vor jeder Anfrage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While “Review the data to send” is on, you see the data before each request."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras “Revisa los datos que se enviarán” esté activado, ves los datos antes de cada solicitud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que « Vérifiez les données à envoyer » est activé, vous voyez les données avant chaque requête."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक “भेजा जाने वाला डेटा जाँचें” चालू है, हर अनुरोध से पहले डेटा आपको दिखाया जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selama “Tinjau data yang akan dikirim” aktif, Anda melihat datanya sebelum setiap permintaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché “Controllo dei dati da inviare” è attivo, vedi i dati prima di ogni richiesta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「送信データの確認」がオンの間は、リクエストのたびに送信前のデータが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“보낼 데이터 검토”가 켜져 있으면 요청할 때마다 보내기 전에 데이터를 볼 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang “Te verzenden gegevens controleren” aanstaat, zie je de gegevens vóór elk verzoek."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy ustawienie „Sprawdzanie danych do wysłania” jest włączone, widzisz dane przed każdym zapytaniem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto “Revise os dados a enviar” estiver ativado, você vê os dados antes de cada solicitação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока включена «Проверка отправляемых данных», вы видите данные перед каждым запросом."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะที่ “ตรวจสอบข้อมูลที่จะส่ง” เปิดอยู่ คุณจะเห็นข้อมูลก่อนคำขอแต่ละครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Gönderilecek verileri inceleyin” açıkken her istekten önce verileri görürsünüz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки параметр «Перевірка даних для надсилання» увімкнено, ви бачите дані перед кожним запитом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi “Xem lại dữ liệu sẽ gửi” đang bật, bạn thấy dữ liệu trước mỗi yêu cầu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“核对要发送的数据”开启时，你会在每次请求前看到数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「核對要傳送的資料」開啟時，你會在每次要求前看到資料。"
           }
         }
       }

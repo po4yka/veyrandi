@@ -51,7 +51,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiApplication: AI review
 
 - With the review switch of Settings off, a later question on the same route, key, scope, and price date sends without a new review. Any change opens the review again. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
-- needsReview never reviews the device route. A cloud route reviews each request while the switch is on, and otherwise when no approval covers the request. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
+- needsReview always reviews a comparison with work time. It reviews no other request on the device route. A cloud route reviews each request while the switch is on, and otherwise when no approval covers the request. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
 
 ### VeyrandiApplication: AI scope
 
@@ -209,7 +209,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: AI voice
 
-- The Voice sheet in question mode saves nothing and shows no draft review. Ask hands the spoken question to the same request path as a typed one, so a cloud route still shows its review first. (`Sources/VeyrandiUI/Analysis/NativeAskByVoiceSheet.swift`)
+- The Voice sheet in question mode saves nothing and shows no draft review. Ask hands the spoken question to the same request path as a typed one, so needsReview decides about the review in the same way. (`Sources/VeyrandiUI/Analysis/NativeAskByVoiceSheet.swift`)
 
 ### VeyrandiUI: Accessibility
 
