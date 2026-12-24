@@ -6,6 +6,7 @@
     struct NativeCategoryIdentityPickers: View {
         @Binding var icon: CategoryIcon
         @Binding var color: CategoryColor?
+        @Environment(\.colorSchemeContrast) private var contrast
 
         var body: some View {
             Picker(selection: $icon) {
@@ -14,6 +15,8 @@
                         Text.shell(icon.nativeTitle)
                     } icon: {
                         Image(icon.rawValue, bundle: .presentation)
+                            .symbolRenderingMode(contrast == .standard ? .hierarchical : .monochrome)
+                            .foregroundStyle(Color.primary)
                     }
                     .tag(icon)
                 }
