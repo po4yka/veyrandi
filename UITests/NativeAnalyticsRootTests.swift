@@ -271,6 +271,26 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(chip.waitForNonExistence(timeout: shellTimeout))
     }
 
+    func testTheClothSelectsACategoryAndASecondTapShowsTheTotal() {
+        let app = launchAnalytics()
+        open("native.analytics.report.categories", in: app)
+        let cloth = app.shellElement("native.analytics.categories.cloth")
+        XCTAssertTrue(cloth.waitForExistence(timeout: shellTimeout))
+        let total = app.shellElement("native.analytics.categories.total")
+        let row = app.buttons["native.categories.recordLink.0"]
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let name = row.label.components(separatedBy: ",")[0]
+        XCTAssertFalse(total.label.contains(name), total.label)
+        let base = cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.97))
+        base.tap()
+        XCTAssertTrue(
+            row.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout), "The row of the band is selected.")
+        XCTAssertTrue(total.label.contains(name), total.label)
+        base.tap()
+        XCTAssertTrue(row.wait(for: \.isSelected, toEqual: false, timeout: shellTimeout))
+        XCTAssertFalse(total.label.contains(name), total.label)
+    }
+
     func testComparePeriodsOpensTheComparisonAndHiddenStateHidesItsFigures() {
         let app = launchAnalytics()
         _ = openShellMoreMenu(root: .analytics, in: app)

@@ -116,6 +116,39 @@ of the day, Show operations, and Clear selection. List rows make the same select
   share in the on-identity color when the segment is at least 90 pt wide and the
   text fits. Otherwise the rows name the segment. The strip stays hidden from
   VoiceOver; the rows are its equivalent.
+  The Categories report has the cloth in place of the strip (owner decision
+  2026-12-24).
+- **Design default (2026-12-24):** the cloth is the mark of the Categories report.
+  It shows the cumulative spending of each category across the days of the period,
+  one band on the other, with the largest category at the base. It has the grouping
+  of the share strip: the four largest categories and Other. The band is a bundle of
+  threads in the ink color of the chart. A category color is at the end of the band
+  only, beside the icon of the category. The top line is the total, in the tint with
+  an end dot. The complete earlier period is a thin, solid, neutral line on the same
+  days, and the comparison sentence has a short piece of that line as its key. An
+  earlier period with a missing rate has no line.
+  - A tap on a band selects its category. The band moves to the base and gets its
+    category color, the other bands dim, the neutral line becomes the earlier period
+    of that category, and its row gets a plate. For Other, each of its rows gets a
+    plate in the gray of Other. The scale does not change. A second tap, or a tap on
+    an empty area, clears the selection.
+  - A touch and hold, then a drag, moves the end of the period to the day below the
+    finger. The amount, the comparison, the rows, and the threads show the report as
+    of that day. The top line has the round glass marker and the dotted guide of a
+    selected value (owner decision 2026-11-23). A release brings back the complete
+    period.
+  - With no selection, a line below the comparison names the category with the
+    largest change and its signed amount, as Overview does.
+  - A row shows the name, the percent, and the amount, and below them the days with
+    spending and the signed change. The day lines of all rows have one length and one
+    scale, and they cover the same days as the cloth, so a day is at one place in
+    each row. A report with one category shows no percent. The change has no status
+    color. A category with spending only in the earlier period has a row after the
+    others, with no percent and no page to open.
+  - Hidden amounts show a low bundle of equal neutral threads and no rows. An
+    incomplete total, or a category with a negative amount, shows no cloth and no
+    percent, and a caption gives the reason. At an accessibility text size the day
+    line is on its own line in each row, and the cloth has no dates below it.
 - **Owner decision (2026-12-22):** the rows of a change by category have a bar with
   a sign. All bars share one scale and one zero line, which is a thin tick. An
   increase goes to the trailing side and a decrease goes to the leading side of a

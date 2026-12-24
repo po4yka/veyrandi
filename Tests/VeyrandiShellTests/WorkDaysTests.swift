@@ -47,7 +47,7 @@
                 rowsAreDays: full.rowsAreDays, comparison: full.comparison, estimate: full.estimate, gaps: full.gaps,
                 missingRateRows: full.missingRateRows,
                 life: .init(parts: parts, incomeComplete: incomeComplete, expenseComplete: true),
-                holdsImported: full.holdsImported)
+                holdsImported: full.holdsImported, timeline: full.timeline)
         }
 
         private func income(_ hours: ExactRational, in full: NativeAnalyticsReport) throws -> NativeAnalyticsReport {

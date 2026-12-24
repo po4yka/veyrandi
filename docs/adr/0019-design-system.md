@@ -166,6 +166,13 @@ the decisions here. Each entry names the file that holds the code.
 - The Double passed to numericText is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiPresentation/LumenMoneyText.swift`)
 - The Double passed to the text transition is an animation hint only. The text stays the exact amount. (`Sources/VeyrandiUI/DesignSystem/LumenTripFigure.swift`)
 
+### VeyrandiPresentation: Cloth
+
+- The math of the cloth is in a file with no view, so a host test reaches it. Its amounts are plotted values and are geometry only. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- One flat vector holds the complete pose: the bands, their order, their light, and the earlier line. SwiftUI interpolates that vector, so a new period, a filter, and a selection change the mark from its present picture and never through zero. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- The order of the bands is a set of weights between zero and one, not an index. A band that moves to the base goes through the other bands, and the interpolated bands stay in contact. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+- A cumulative total below zero, after a refund, draws at zero. A category with a negative total has no cloth, because its share has no meaning. (`Sources/VeyrandiPresentation/Charts/LumenClothMath.swift`)
+
 ### VeyrandiUI: Reserve
 
 - The math of the reserve is in a file with no view and no platform condition, so a host test reaches it. Its amounts are plotted values and are geometry only. (`Sources/VeyrandiUI/DesignSystem/LumenReserveMath.swift`)

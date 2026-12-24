@@ -49,7 +49,7 @@ final class NativeLifeTimeReportsTests: XCTestCase {
     func testTheCategoryReportFollowsTheDisplayUnit() {
         let app = launch(time: true)
         open("native.analytics.report.categories", in: app)
-        let total = app.shellElement("native.analytics.categories.lifeTotal")
+        let total = app.shellElement("native.analytics.categories.total")
         XCTAssertTrue(total.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(lifeTime.evaluate(with: total), total.label)
         let rows = categoryRows(app)
@@ -65,7 +65,8 @@ final class NativeLifeTimeReportsTests: XCTestCase {
         selectShellRoot(.analytics, in: app)
         open("native.analytics.report.categories", in: app)
         XCTAssertTrue(categoryRows(app).firstMatch.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(total.exists)
+        XCTAssertTrue(total.label.contains("euros"), total.label)
+        XCTAssertFalse(lifeTime.evaluate(with: total), total.label)
         for row in categoryRows(app).allElementsBoundByIndex {
             XCTAssertTrue(row.label.contains("euros"), row.label)
             XCTAssertFalse(lifeTime.evaluate(with: row), row.label)

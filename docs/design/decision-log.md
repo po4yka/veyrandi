@@ -548,3 +548,18 @@ several screens got new drawings at the same time ([section 9](spec/09-visual-sy
 
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
+
+Owner decision (2026-12-24): the Categories report gets a new visualization in place of the share strip of 2026-11-11.
+The strip stays in the Categories block of Overview. The report now answers three questions: where the money went, on
+which days, and what changed from the earlier period. The owner asked for a richer screen in the thread language and did
+not select the form, so the form is a design default until the owner accepts it ([section 5](spec/05-cash-flow-and-chart-language.md),
+[section 10](spec/10-motion-and-feedback.md), [requirement](../specs/app-shell.md)). Three forms ran in SwiftUI with the
+example book:
+
+- The cloth, selected: one mark shows the total, the categories, the days, and the earlier period, and one touch selects a
+  category or moves the end of the period.
+- One cumulative line in each row: it shows the earlier period of each category, but each line has its own scale and no
+  mark shows the total.
+- A grid of days and categories: it shows the days only and repeats the rows.
+
+The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.
