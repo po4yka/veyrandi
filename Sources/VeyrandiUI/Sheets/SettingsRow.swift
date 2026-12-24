@@ -5,6 +5,7 @@
     struct SettingsEye: View {
         let closed: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.colorSchemeContrast) private var contrast
         @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
         var body: some View {
@@ -12,7 +13,7 @@
             SettingsEyeShape(lid: closed ? 1 : 0)
                 .stroke(style: StrokeStyle(lineWidth: side * 2.2 / 24, lineCap: .round, lineJoin: .round))
                 .frame(width: side, height: side)
-                .opacity(0.88)
+                .opacity(contrast == .standard ? 0.88 : 1)
                 .animation(reduceMotion ? nil : Motion.settle(Motion.short), value: closed)
         }
     }
@@ -80,6 +81,22 @@
     extension SettingsRow where Icon == SettingsGlyph {
         init(_ icon: SettingsIcon, @ViewBuilder content: () -> Content) {
             self.init(icon: { SettingsGlyph(icon: icon) }, content: content)
+        }
+    }
+
+    struct SettingsActionLabel: View {
+        let title: LocalizedStringKey
+
+        init(_ title: LocalizedStringKey) { self.title = title }
+
+        var body: some View {
+            HStack(spacing: 8) {
+                Text.shell(title).foregroundStyle(Color.primary)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
+                    .foregroundStyle(Color(uiColor: .tertiaryLabel)).accessibilityHidden(true)
+            }
+            .contentShape(.rect)
         }
     }
 

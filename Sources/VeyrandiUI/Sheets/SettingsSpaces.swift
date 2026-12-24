@@ -15,6 +15,7 @@
         @State private var chosen: SpaceID?
         @State private var refused = false
         @State private var change: Task<Void, Never>?
+        @State private var continues = [false, false]
 
         private var current: SpaceID? { chosen ?? session.value?.selectedSpaceID }
 
@@ -36,12 +37,25 @@
             } else {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal) {
-                        HStack(alignment: .top, spacing: 8) { items }
+                        HStack(alignment: .top, spacing: 4) { items }
                     }
                     .defaultScrollAnchor(.center, for: .alignment)
                     .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                     .scrollIndicators(.hidden)
-                    .scrollClipDisabled()
+                    .onScrollGeometryChange(for: [Bool].self) { geometry in
+                        let visible = geometry.visibleRect
+                        return [visible.minX > 1, visible.maxX < geometry.contentSize.width - 1]
+                    } action: { _, more in
+                        continues = more
+                    }
+                    .mask {
+                        LinearGradient(
+                            stops: [
+                                .init(color: .black.opacity(continues[0] ? 0 : 1), location: 0),
+                                .init(color: .black, location: 0.03), .init(color: .black, location: 0.97),
+                                .init(color: .black.opacity(continues[1] ? 0 : 1), location: 1),
+                            ], startPoint: .leading, endPoint: .trailing)
+                    }
                     .onAppear { show(current, in: proxy) }
                     .onChange(of: current) { _, space in
                         withAnimation(motion) { show(space, in: proxy) }
@@ -60,7 +74,7 @@
                     Button {
                         choose(book.spaceID)
                     } label: {
-                        SettingsSpaceItem(name: Text(verbatim: name), selected: selected) {
+                        SettingsSpaceItem(name: name, selected: selected) {
                             SettingsSpaceMark(
                                 weave: .init(spaceID: book.spaceID), monogram: monogram, selected: selected)
                         }
@@ -72,7 +86,7 @@
             Button {
                 if chosen == nil, !session.isBusy { creating = true }
             } label: {
-                SettingsSpaceItem(name: Text.shell("New space"), selected: false) {
+                SettingsSpaceItem(name: Localizer(locale: locale)("New space"), selected: false) {
                     SettingsNewSpaceMark()
                 }
             }
@@ -112,14 +126,15 @@
     }
 
     private struct SettingsSpaceItem<Mark: View>: View {
-        let name: Text
+        let name: String
         let selected: Bool
         @ViewBuilder let mark: Mark
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 100
+        @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 97
 
         private static var small: CGFloat { 0.76 }
+        private static var wide: CGFloat { 1.34 }
 
         var body: some View {
             content
@@ -130,8 +145,8 @@
         @ViewBuilder private var content: some View {
             if textSize.isAccessibilitySize {
                 HStack(spacing: 16) {
-                    mark
-                    name.font(Font.allo(.body, weight: selected ? .medium : .regular))
+                    mark.frame(width: SettingsSpaceMark.beside)
+                    LumenWords(verbatim: name).font(Font.allo(.body, weight: selected ? .medium : .regular))
                     Spacer(minLength: 0)
                     if selected { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
                 }
@@ -139,14 +154,15 @@
             } else {
                 VStack(spacing: 8) {
                     mark.frame(height: SettingsSpaceMark.open)
-                    name.font(Font.allo(.body, weight: selected ? .medium : .regular))
+                    LumenWords(verbatim: name, smallest: .xSmall)
+                        .font(Font.allo(.body, weight: selected ? .medium : .regular))
                         .foregroundStyle(selected ? Color.primary : Lumen.secondaryInk)
                         .lineLimit(3)
                         .multilineTextAlignment(.center)
-                        .frame(width: width / Self.small)
+                        .frame(width: width * Self.wide)
                         .scaleEffect(selected ? 1 : Self.small, anchor: .top)
                 }
-                .frame(width: selected ? width * 1.5 : width)
+                .frame(width: selected ? width * Self.wide : width)
                 .contentShape(.rect)
             }
         }
@@ -164,7 +180,7 @@
                 Button {
                     renaming = true
                 } label: {
-                    Text.shell("Rename space").foregroundStyle(Color.primary)
+                    SettingsActionLabel("Rename space")
                 }
                 .disabled(session.isBusy || hidden)
                 .nativeWriteControl()

@@ -70,7 +70,10 @@ and values. On iPhone and iPad the page has this order:
 
 1. The head: one mark for each space of this device, then New space. The mark of the open space is large and in the
    tint, with its own woven pattern. The other marks are folded rings. The name stands below each mark. A tap on a
-   mark opens its space. At an accessibility text size the marks are rows with a check mark for the open space.
+   mark opens its space. When the marks do not fit, the row scrolls to the open mark and fades at each edge that
+   hides more marks: an alpha mask with no color, as on the period row
+   ([section 3](03-information-architecture.md)). At an accessibility text size the marks are rows with a check
+   mark for the open space.
 2. The notice of the example book, only in that book. The head names it Example book.
 3. Hide amounts. Its eye shows the state. At an accessibility text size the rows have no icon, and the switch alone
    shows it.
@@ -79,13 +82,14 @@ and values. On iPhone and iPad the page has this order:
 5. Only you: Customize Overview, Default account. These settings belong to this person in this space.
 6. All spaces: Sync and backup, Spaces on this device, Connections, AI analysis, Privacy, Purchases and access.
 7. App: Appearance, Entry mode, Reporting currency, Language and region, Notifications. These settings also apply to
-   all spaces of this person.
+   all spaces of this person. Entry mode leaves this group with the work that removes the setting (above, 2026-12-16).
 8. Help: What's new, Setup guides, Diagnostics, About Veyrandi.
 9. Delete local space, alone at the end.
 
-A row shows its current value at the trailing edge when the value answers a question without a tap: the last backup,
-the route of AI analysis, the appearance, the reporting currency, and the language. A value that is not read yet,
-or whose read failed, shows nothing. [Iconography](../../iconography.md) owns the icons, and
+A row shows its current value at the trailing edge when the value answers a question without a tap: the state of
+sync, the route of AI analysis, the appearance, the reporting currency, and the language. The last backup is a second
+line of Sync and backup. A value that is not read yet, or whose read failed, shows nothing. A row that opens a sheet
+has the same chevron as a row that opens a page. [Iconography](../../iconography.md) owns the icons, and
 [section 10](10-motion-and-feedback.md) owns the motion of the head and of the eye.
 
 Space membership follows [shared-book authority](../../features/experience/f-070-shared-books.md).

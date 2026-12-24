@@ -56,7 +56,7 @@
                         Button {
                             pendingReviews = true
                         } label: {
-                            Text.shell("Unfinished changes").foregroundStyle(Color.primary)
+                            SettingsActionLabel("Unfinished changes")
                         }
                         .accessibilityIdentifier("native.settings.reviews")
                     }
@@ -109,7 +109,7 @@
                         Button {
                             customizing = true
                         } label: {
-                            Text.shell("Customize Overview").foregroundStyle(Color.primary)
+                            SettingsActionLabel("Customize Overview")
                         }
                         .accessibilityIdentifier("native.settings.customizeOverview")
                     }

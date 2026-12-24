@@ -44,7 +44,7 @@
                 .font(.system(size: side / Self.box))
                 .imageScale(.small)
                 .symbolRenderingMode(contrast == .standard ? .hierarchical : .monochrome)
-                .opacity(0.88)
+                .opacity(contrast == .standard ? 0.88 : 1)
         }
     }
 #endif

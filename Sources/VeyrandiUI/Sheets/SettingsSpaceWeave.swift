@@ -86,7 +86,7 @@
 
     struct SettingsSpaceMark: View {
         static let open: CGFloat = 124
-        private static let beside: CGFloat = 80
+        static let beside: CGFloat = 64
         static let folded: CGFloat = 56
 
         let weave: SettingsSpaceWeave

@@ -77,7 +77,8 @@ Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG 
 `name.symbolset`, and check it with `xcrun actool`. For a tab symbol, edit its drawing and run the tool without
 `--thread` and with the name `"Veyrandi tab-<destination>"`; a test compares the symbol with the drawing. For a
 Settings symbol, edit its drawing and run the tool with `--thread` and the name `"Veyrandi settings-<row>"`; a test
-compares these symbols too. The eye of Hide amounts is a SwiftUI shape, because its lid moves with the state.
+compares these symbols too. The eye of Hide amounts is a SwiftUI shape, because its lid moves with the state. It has no
+strip of light: the strip would need a new outline for each position of the lid.
 
 ### Glass thread
 
