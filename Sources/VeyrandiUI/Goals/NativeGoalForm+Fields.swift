@@ -40,7 +40,7 @@
         }
 
         var accountPicker: some View {
-            Picker(selection: $input.account) {
+            LumenPicker(selection: $input.account) {
                 Text.shell("None").tag(EntityID<AccountUnit>?.none)
                 ForEach(savingsUnits, id: \.id) { unit in
                     Text(verbatim: accountName(unit)).tag(Optional(unit.id))
@@ -78,10 +78,12 @@
                                 editedExtra = identifier
                                 text.wrappedValue = replacement
                             }
-                        }), prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
+                        }),
+                    prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
+                        .foregroundStyle(Lumen.secondaryInk)
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .accessibilityLabel(Text.shell(title))
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
+                .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled()
                 .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
             }
         }

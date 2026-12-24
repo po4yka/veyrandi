@@ -36,7 +36,8 @@ public final class NativeLifeSession {
 
     public func load() async {
         do {
-            book = try await store.read()
+            let read = try await store.read()
+            if read.revision >= book?.revision ?? read.revision { book = read }
             failure = nil
         } catch {
             failure = .load

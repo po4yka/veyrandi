@@ -23,6 +23,7 @@ public final class NativeDataExportSession {
     public internal(set) var pending: [NativeDeferredDataDelivery] = []
     public internal(set) var retentionPending = false
     public internal(set) var isBusy = false
+    private(set) var isPreparing = false
     public internal(set) var failed = false { didSet { discardFailed = false } }
     private var discardFailed = false
     public internal(set) var platformSaveReported = false
@@ -76,10 +77,10 @@ public final class NativeDataExportSession {
     }
     public func prepare(format: NativeDataDeliveryFormat, spaceIDs: [SpaceID]) async {
         guard !isBusy, job == nil, unretained == nil, mayDisclose() else { return }
-        isBusy = true
+        isBusy = true; isPreparing = true
         preparationRefusalKey = nil
         let ticket = generation
-        defer { isBusy = false; preparationTask = nil }
+        defer { isBusy = false; isPreparing = false; preparationTask = nil }
         do {
             let current = try await registry.read()
             try requireExport(spaceIDs)

@@ -36,7 +36,7 @@
                             }
                             .buttonStyle(.actionCapsule)
                         } else {
-                            ProgressView().task { await load() }
+                            LumenWaitRows().onAppear { Task { if session == nil { await load() } } }
                         }
                     }
                 }
@@ -53,7 +53,7 @@
         private func categoryPicker(
             _ value: NativeEntryDefaults, session: NativeEntrySettingsSession, book: LedgerBook
         ) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { value.category(in: book) },
                     set: { reference in
@@ -74,7 +74,7 @@
         @ViewBuilder private func entryPickers(_ value: NativeEntryDefaults, session: NativeEntrySettingsSession)
             -> some View
         {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { value.dateMode },
                     set: { mode in Task { await session.apply { try $0.with(dateMode: mode) } } })
@@ -85,7 +85,7 @@
                 Text.shell("Date")
             }
             .accessibilityIdentifier("native.settings.entryDate")
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { value.keypad },
                     set: { keypad in Task { await session.apply { try $0.with(keypad: keypad) } } })

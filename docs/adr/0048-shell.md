@@ -15,6 +15,7 @@ the decisions here. Each entry names the file that holds the code.
 - One budget notice store serves every tab. A removal from any stack then reaches the Planning notice. (`Sources/VeyrandiUI/Shell/AppShell.swift`)
 - The system hosts the sidebar header and bottom bar outside the shell environment. Each one needs the environment applied again. (`Sources/VeyrandiUI/Shell/AppShell.swift`)
 - Ask for the sidebar at each width. A placement that follows the size class makes the system present each open sheet of a tab again when a regular-width iPhone rotates to portrait. The sheet then loses its input. (`Sources/VeyrandiUI/Shell/AppShell.swift`)
+- `accessibilityHidden` on the `TabView` does not reach the tab bar and the toolbar, because UIKit draws them. `ShellAccessibilityGate` hides the view of the tab controller while no book is open, so VoiceOver does not offer controls that do nothing yet. (`Sources/VeyrandiUI/Shell/ShellAccessibilityGate.swift`)
 
 ### VeyrandiUI: Focus return
 

@@ -29,7 +29,7 @@
                 } else if goals.isEmpty {
                     Text.shell("No goal uses the currency of this price.")
                 } else {
-                    Picker(selection: $goal) {
+                    LumenPicker(selection: $goal) {
                         Text.shell("Choose a goal").tag(EntityID<SavingsGoal>?.none)
                         ForEach(goals, id: \.goal.id) { Text(verbatim: $0.name).tag(Optional($0.goal.id)) }
                     } label: {

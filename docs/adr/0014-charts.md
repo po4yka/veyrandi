@@ -11,7 +11,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Accessibility
 
-- The readout is a SwiftUI view and not a chart annotation. It is the first thing VoiceOver reads for the chart. (`Sources/VeyrandiUI/Overview/NativeChartReadout.swift`)
+- The readout is a SwiftUI view and not a chart annotation. It is the first thing VoiceOver reads for the chart. (`Sources/VeyrandiUI/Amounts/NativeChartReadout.swift`)
 
 ### VeyrandiUI: Chart accessibility
 

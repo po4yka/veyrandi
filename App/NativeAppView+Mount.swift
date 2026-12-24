@@ -34,14 +34,12 @@ extension NativeAppView {
         }
         var selected = configuration
         selected.selectedBook = book
+        let syncs = NativeBackgroundSync.Signal.shared.changed
         let repository = try await selected.open()
-        let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
         try Task.checkCancellation()
-        try await NativeStoreLog.step("local-registry.sqlite recheck") {
-            guard try await registry.read() == value else { throw DomainValidationError.conflict }
-        }
+        try await recheck(value, registry: registry)
         let locale = interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale.withFinancialMonths
-        let acceptedSpace = try ShellSpace.accepted(registry: value, source: acceptedSpaceRead, locale: locale)
+        let acceptedSpace = try ShellSpace.accepted(registry: value, source: repository.opened, locale: locale)
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
@@ -52,18 +50,26 @@ extension NativeAppView {
         attachmentsUnavailable = repository.attachments == nil
         capture = assistant.capture; analysis = assistant.analysis
         overview = await NativeMountComposition.overviewSession(
-            store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
+            store: repository.overview, read: repository.opened, namespace: selected.isolatedNamespace)
         purchases = await NativePurchaseComposition.session(
             repository.purchases, in: selected, locale: locale, isExample: demoAction != nil)
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ownLife = await NativeLifeComposition.own(book, in: value.books, active: life, root: configuration.rootURL)
+        await mounted.ledger?.load(repository.opened)
         ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
         deviceServices.start(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
         shell = .init(space: acceptedSpace, now: .now, amountsHidden: shell.amountsHidden)
         NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
         emptyLocalRegistry = false
+        if NativeBackgroundSync.Signal.shared.changed != syncs { await ledger?.load() }
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
+    }
+
+    private func recheck(_ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry) async throws {
+        try await NativeStoreLog.step("local-registry.sqlite recheck") {
+            guard try await registry.read() == value else { throw DomainValidationError.conflict }
+        }
     }
 
     private func mountedSessions(
@@ -116,6 +122,7 @@ extension NativeAppView {
         guard !leavingExample else { return }
         opening = true
         defer { opening = false }
+        shellMount += 1
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; sync = nil; sharing = nil; life = nil; ownLife = nil

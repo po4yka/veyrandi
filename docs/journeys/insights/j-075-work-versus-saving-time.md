@@ -1,7 +1,5 @@
 # J-075 — Compare work time with saving time
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare a remaining purchase goal with an observed saving pace while keeping earnings equivalents separate.

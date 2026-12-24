@@ -6,6 +6,9 @@ paths:
   - Sources/VeyrandiIntegrations/AI
   - Sources/VeyrandiPersistence/Analysis
   - Sources/VeyrandiUI/Analysis
+  - Sources/VeyrandiUI/AI/NativeAISettings.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteMap.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteThreads.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisProposals.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift
@@ -45,6 +48,42 @@ infer consent or silently use another model route.
 #### Scenario: Russian or unavailable model
 - **WHEN** the selected language is unsupported or the model is unavailable
 - **THEN** preparation or dispatch identifies that exact state without generation, translation, remote fallback or a fabricated successful response
+
+### Requirement: The settings page draws the data route
+
+The analysis settings page SHALL draw the selected route: the data stays on
+the device, or it leaves for a named recipient. For a cloud route, the page
+SHALL name the payer. For OpenRouter, it SHALL show OpenRouter as a stop
+before the model provider, and SHALL NOT name that provider: a request does not
+select it, and the prefix of a model identifier names only the author. Each route row SHALL give its recipient and its
+payer, also to VoiceOver and at the accessibility text sizes. The page SHALL
+state that the app never changes the route itself. The drawing SHALL show the
+stored preference and SHALL NOT start a request. It SHALL move only after a
+change of the route or of the review, not when the page opens.
+
+#### Scenario: Select another route
+- **WHEN** the person selects a provider with a stored key and a model
+- **THEN** the drawing shows the data leaving the device for that recipient and names the payer
+
+#### Scenario: Analysis is off
+- **WHEN** the person turns analysis off
+- **THEN** no data leaves the device in the drawing, and the page states that Ask AI and cloud analysis are off
+
+#### Scenario: The on-device model is unavailable
+- **WHEN** the on-device route is selected and the device cannot run the model
+- **THEN** the drawing has no point of analysis, the text below it states the reason, and the route does not change
+
+#### Scenario: A provider is connected but the device is the route
+- **WHEN** the on-device route is selected and a provider that serves AI-assisted entry has a stored key and a model
+- **THEN** the page states that analysis on this device sends nothing, and that AI-assisted entry still offers a cloud provider
+
+#### Scenario: The review is off
+- **WHEN** the person turns off the review of the data
+- **THEN** the page states that AI-assisted entry sends cloud requests without a review, and that Ask AI shows the data the first time after the app opens and then after a change of the route, the model, the key, the data scope, the prices or the analysis language, and the drawing opens the edge of the device if a cloud route is selected
+
+#### Scenario: Reduced motion
+- **WHEN** Reduce Motion or Low Power Mode is on and the route changes
+- **THEN** the old drawing fades to the new one and no light moves along the threads
 
 ### Requirement: Model output selects facts without financial authority
 
@@ -161,23 +200,30 @@ domains.
 
 The page SHALL show the data scope that the next question reads: its period and
 accounts, editable before Send. Send on the device route SHALL be the affirmative
-action, because no data leaves the device. A cloud route SHALL open the review of
-the exact payload first, and only Send in that review SHALL dispatch. A scope,
-route or model-language change SHALL invalidate an old review. Text that is typed
-but not sent SHALL NOT start a request.
+action, because no data leaves the device. While the switch "Review the data to
+send" is on, a cloud route SHALL open the review of the exact payload before each
+request. While it is off, a cloud route SHALL open that review when no approval in
+memory covers the request. An approval SHALL cover only the same model, key, space,
+accounts, period, currency, data domains, language and price date. When the review
+opens, only Send in it SHALL dispatch. A scope, route or model-language change SHALL
+invalidate an old review. Text that is typed but not sent SHALL NOT start a request.
 
 #### Scenario: Native reviewed question and durable history
-- **WHEN** the person sends a question with the visible scope, on the device route or after the cloud review
+- **WHEN** the person sends a question with the visible scope, on the device route, after the cloud review, or on a cloud route with an approval that covers the request
 - **THEN** the page replaces progress with the checked answer, states saved or unsaved history accurately, and the completed turn can be opened after relaunch
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept. Application SHALL drop evidence that names another item of the request, such as a category or a budget, and SHALL refuse a reply whose evidence names an item that the request does not hold (owner decision 2026-12-23).
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence
 - **THEN** the answer shows the exact amount of that value and its evidence chip
 - **AND** hidden mode masks that amount
+
+#### Scenario: Evidence that names a category
+- **WHEN** the evidence of a sentence holds a value of the run and a category of the request
+- **THEN** the answer shows with the evidence chip of the value only
 
 #### Scenario: Reply with an unvalidated amount
 - **WHEN** a reply writes an amount in its text, or a token that the run does not hold

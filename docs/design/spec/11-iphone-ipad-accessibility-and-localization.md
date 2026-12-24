@@ -52,11 +52,10 @@ check confirms them.
   records has no detail pane: its page is one column of the readable width, and
   the two panes come back with the first record. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
-  Transactions only. **Owner decision (2026-10-15):** at a window width of about
-  1100 pt and wider, the account page shows its records on the left. A trailing
-  balance-history column on the right sits under the hero. A narrower window keeps
-  one column and omits the balance history. The history chart takes its width from
-  its column, like every other chart.
+  Transactions only. The account page is one column in each width: the balance with its
+  level line, then the records. **Design default (2026-12-23):** this replaces the
+  trailing balance-history column of the owner decision of 2026-10-15, because the
+  line is now part of the hero.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
@@ -83,9 +82,12 @@ Accessibility is part of every screen contract:
   its longest word does not fit, the text takes the largest smaller text size that
   fits (`LumenWords`). A date control stops at AX3, so that a full date fits the card.
   A sheet navigation bar keeps Cancel and Done on its first row and puts the title
-  on a second row. Toolbar and navigation bar items keep
+  on a second row (`lumenSheetTitle`), which stops at AX3 and does not scroll.
+  **Owner decision (2026-12-23):** at the other sizes, a sheet title that does not fit
+  between the bar buttons also takes the second row. Toolbar and navigation bar items keep
   their size and use the Large Content Viewer. A segmented control becomes a
-  vertical list. A docked primary action stays on one line. Chart value callouts
+  vertical list (`lumenSegmentedPicker` in a form). A menu picker of a form shows its
+  full value under its label (`LumenPicker`). A docked primary action stays on one line. Chart value callouts
   are about half the body size; axis ticks and the average capsule are left out.
   **Owner decision (2026-10-19):** in a compact-height Transactions window, a
   record may keep its type, exact amount and complete date on one baseline when

@@ -1,6 +1,6 @@
 # F-202 — Planned events and multi-stage expenses
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

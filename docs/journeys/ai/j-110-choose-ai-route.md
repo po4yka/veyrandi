@@ -1,7 +1,5 @@
 # J-110 — Choose an AI route without silent fallback
 
-Status: Planned.
-
 ## Goal and linked features
 
 Choose an AI route without silent fallback. Features: F-076, F-089, F-160, F-180–F-188, F-190–F-195.

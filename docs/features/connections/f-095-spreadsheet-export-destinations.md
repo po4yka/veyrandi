@@ -1,6 +1,6 @@
 # F-095 — Spreadsheet export destinations
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

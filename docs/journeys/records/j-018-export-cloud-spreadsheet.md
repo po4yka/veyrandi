@@ -1,7 +1,5 @@
 # J-018 — Export a cloud spreadsheet
 
-Status: Planned.
-
 ## Goal and linked features
 
 Create an external report copy with a visible destination and unchanged ledger data. Uses F-095, F-025, F-047, F-071, and F-077.

@@ -95,8 +95,8 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
 | `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, seventeen Difference card, eleven processing indicator, and fourteen spectrum image comparisons; these do not render the current installed native account or transaction roots |
-| `all` | All thirteen targets | The full Simulator gate across the four layers; the default |
+| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted shell renders (the root title and the privacy cover), the Vision title check and two reading-order tests, and image comparisons of the Difference card (19), the processing indicator (11), the spectrum (14), the goal mark (11), the hem (6), the day line (5), the budget reserve (5), and the record origin row (5); these do not render the installed account or transaction roots |
+| `all` | All thirteen targets | The full Simulator gate across the four layers; it needs `--full` |
 
 ## Select local checks
 
@@ -105,8 +105,8 @@ its affected behavior and inputs, not from the number of edited files.
 
 | Change | Local acceptance |
 | --- | --- |
-| Wording, instructions, or links | Review text/links and `git diff --check`; strict specs for changed workflow contracts |
-| Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, strict specs, plist lint, or workflow syntax/security checks |
+| Wording, instructions, or links | Review text/links and `git diff --check`; `python3 tools/check-specs.py` for changed workflow contracts |
+| Skills, agent hooks, or tooling | Affected command regression tests and the relevant validators, such as skill integrity, `tools/check-specs.py`, plist lint, or workflow syntax/security checks |
 | Isolated shared Swift behavior or tests | Relevant package regression tests and lint/format for affected Swift files; compile the actual platform when its APIs or conditional code require it |
 | A business rule, command outcome, or capture result | Reproduce it with `swift run veyrandi` in a local book ([veyrandi-cli](../.agents/skills/veyrandi-cli/SKILL.md)), then keep the behavior with a package test; the CLI run is evidence for the report, not the regression check |
 | One screen or app interaction | Affected UI, e2e, or snapshot checks and observed flow/layout; the test action includes its build |
@@ -470,18 +470,15 @@ Portrait-cleanup cases in the existing UI target. A missing lane, a lane without
 `--full`, and an unknown lane fail before a build or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
 inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
-directory; the default is `.local-output/DerivedData`. `VEYRANDI_TEST_OUTPUT_ROOT`
-selects the artifact directory for raw results, logs, native exit evidence, SDK
-exports and snapshot differences. Its default is `.local-output`; an external
-directory can keep a long full run off the system volume. The native exit
+directory; the default is `.local-output/DerivedData`. The native exit
 sidecar is written before SDK export, so an unreadable bundle does not erase
 the actual xcodebuild exit. The CI native group makes one fresh signed build.
 Native children then reuse its immutable signed products with
 `test-without-building`; the local script is unchanged.
 
 `VEYRANDI_TEST_OUTPUT_ROOT` selects the local test artifact directory. It defaults
-to `.local-output` in the repository. Result bundles, summaries, test trees,
-snapshot differences, and unique per-run command logs stay under this directory.
+to `.local-output` in the repository. Result bundles, summaries, test trees, native exit
+evidence, SDK exports, snapshot differences, and unique per-run command logs stay under this directory.
 The runner prints the log path before native execution. Set this variable to a
 directory on a volume with enough free space for a full run. Paths with spaces
 are supported. This setting does not change DerivedData, the selected tests, or
@@ -892,10 +889,8 @@ Inspect failed output before rerunning; do not replace failures with skipped
 tests or approved recording output.
 
 Report the command, result, and material coverage limits briefly. Add the
-destination or rendering profile when it affects the result. Behavior and workflow
-contract changes keep this report in `evidence.md`; simple documentation edits
-can use the handoff. Report candidate generation,
-baseline inspection, comparison, and hosted execution as separate observations.
+destination or rendering profile when it affects the result. Put this report in the
+handoff or in the pull request. Report candidate generation, baseline inspection, comparison, and hosted execution as separate observations.
 Report remote CI success only after inspecting that run at the intended commit.
 
 Add financial feature tests from authorized scenarios as those features arrive.
@@ -934,6 +929,12 @@ that the generic executor replays all internal record-kernel operations.
 
 ## Processing indicator coverage
 
+`VeyrandiUI` provides `ThinkingOrb` and `ThinkingOrbStatusRow`. The caller supplies a
+pattern, a localized status, the active state, and an optional cancellation action.
+The component does no work and reports no progress percentage. It has a 20-point
+inline size and a 64-point regular size. A covered workflow must set `isActive` to
+false. The gallery is in Debug builds only and holds synthetic examples.
+
 `VeyrandiMotionTests` checks deterministic frame output and playback through the
 renderer and lifecycle model boundaries. The app UI tests open the DEBUG gallery
 with `-show-thinking-orbs` and check status replacement and cancellation.
@@ -945,7 +946,8 @@ above 16 levels, which excludes rasterization noise. Normal launch retains Home.
 checks a fixed representative frame and usable Cancel, then checks resumed motion.
 It reads and restores the original setting through native XCUIAutomation controls.
 `./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
-the gallery type or its launch argument; CI runs it for each change.
+the gallery type or its launch argument. CI runs it in the nightly run and on a manual
+dispatch, not for each change.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,
 and in light appearance with Increase Contrast. Four additional sequence sheets

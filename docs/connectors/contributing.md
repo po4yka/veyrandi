@@ -1,7 +1,7 @@
 # Add a financial source connector
 
-Status: Planned contributor workflow. The SDK, registry, and conformance suite
-must be implemented first; this document does not claim they are available.
+Status: planned contributor workflow. A registry exists in the app, but no public SDK
+and no conformance suite for contributors.
 
 ## Extension path
 

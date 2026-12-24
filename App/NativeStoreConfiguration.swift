@@ -6,6 +6,7 @@ import VeyrandiPersistence
 
 struct NativeLocalServices: Sendable {
     let ledger: SwiftDataLedgerRepository
+    let opened: FinancialEngineRead
     let drafts: SwiftDataEntryDraftStore
     let history: SwiftDataAnalysisHistoryStore
     let reviews: SwiftDataLedgerCommandReviewStore
@@ -197,7 +198,7 @@ extension NativeStoreConfiguration {
             let url = book.storeURL(kind, in: rootURL)
             return try await NativeStoreLog.step(url.lastPathComponent) { try make(url) }
         }
-        let ledger = try await openLedger(for: book)
+        let (ledger, opened) = try await openLedger(for: book)
         let reviews = try await store(.reviews) {
             try SwiftDataLedgerCommandReviewStore(storeURL: $0, spaceID: activeSpaceID)
         }
@@ -213,7 +214,7 @@ extension NativeStoreConfiguration {
             attachments = nil
         }
         return NativeLocalServices(
-            ledger: ledger,
+            ledger: ledger, opened: opened,
             drafts: try await store(.entryDrafts) {
                 try SwiftDataEntryDraftStore(storeURL: $0, spaceID: activeSpaceID)
             },
@@ -240,7 +241,7 @@ extension NativeStoreConfiguration {
         guard let book = selectedBook, FileManager.default.fileExists(atPath: activeURL.path) else {
             throw DomainValidationError.conflict
         }
-        let ledger = try await openLedger(for: book)
+        let ledger = try await openLedger(for: book).ledger
         let url = book.storeURL(.overview, in: rootURL)
         let overview = try await NativeStoreLog.step("overview.sqlite") {
             try SwiftDataOverviewStore(storeURL: url, ledger: ledger)
@@ -248,7 +249,9 @@ extension NativeStoreConfiguration {
         return (ledger, overview)
     }
 
-    private func openLedger(for book: NativeLocalBook) async throws -> SwiftDataLedgerRepository {
+    private func openLedger(
+        for book: NativeLocalBook
+    ) async throws -> (ledger: SwiftDataLedgerRepository, opened: FinancialEngineRead) {
         try await NativeStoreLog.step(activeURL.lastPathComponent) {
             let ledger = try SwiftDataLedgerRepository(
                 storeURL: activeURL, spaceID: activeSpaceID, localOwner: localOwner,
@@ -259,7 +262,7 @@ extension NativeStoreConfiguration {
             if case .restored = book.location, !source.ledger.execution.purgedEventIDs.isEmpty {
                 _ = try await registry().importedSources(spaceID: book.spaceID)
             }
-            return ledger
+            return (ledger, source)
         }
     }
 

@@ -1,7 +1,5 @@
 # J-030 — Relate work to a purchase and warranty
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare work earnings with an intended purchase, then preserve its actual price and warranty information.

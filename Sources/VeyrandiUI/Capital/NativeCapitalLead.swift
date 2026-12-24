@@ -23,7 +23,7 @@
             } else if failed {
                 Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
             } else {
-                Section { ProgressView().frame(maxWidth: .infinity) }
+                Section { LumenWaitBlock(chart: 485) }
             }
         }
 
@@ -172,7 +172,7 @@
                         ratesSection
                     }
                 }
-                .navigationTitle(Text.shell("Valuation basis")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Valuation basis")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

@@ -5,13 +5,14 @@ interview and delegated defaults. The first local stage includes accounts,
 opening balances, operations, correction/relaunch, transfers, categories,
 multiple fiat currencies, attachments and file import. Later sync/shared work
 requires E2EE. All external routes remain conditional on a supported backend-free
-mechanism. These planned paths are acceptance inputs, not execution evidence.
+mechanism. These paths are acceptance inputs, not execution evidence.
 
-Veyrandi planned user journeys: 149 paths. Updated 2026-10-11.
+Veyrandi user journeys: 149 paths. Updated 2026-12-24.
 
 These paths connect the scope in the [feature registry](../features/README.md).
-Each journey describes its supported or planned steps. Each path states the starting conditions, user
-steps, observable result, recovery, selected defaults and activation gates.
+Each path states the starting conditions, user steps, observable result,
+recovery, selected defaults and activation gates. A journey has no status of its
+own: the status of the features that it links applies.
 
 Use [functional coverage](../features/coverage.md) to find the owning features
 and [gap review](../features/gap-review.md) to inspect the catalog additions.
@@ -136,7 +137,7 @@ separate scope and authority decisions.
 ## AI analysis and provider connections
 
 The [AI overview](../ai/README.md) connects analysis, provider conditions, and
-selected defaults and future feasibility gates. All entries remain Planned.
+selected defaults and future feasibility gates.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |
@@ -167,7 +168,7 @@ selected defaults and future feasibility gates. All entries remain Planned.
 ## Planned purchases and expenses
 
 The [planned spending overview](../planned-spending/README.md) defines a
-dedicated screen, shared rules, and complete paths. All entries remain Planned.
+dedicated screen, shared rules, and complete paths.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |
@@ -184,7 +185,7 @@ dedicated screen, shared rules, and complete paths. All entries remain Planned.
 ## Shortcuts finance automation
 
 The [automation overview](../automation/README.md) connects action contracts,
-current platform evidence, privacy, and future validation. All entries remain Planned.
+current platform evidence, privacy, and future validation.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |
@@ -212,7 +213,7 @@ current platform evidence, privacy, and future validation. All entries remain Pl
 ## Financial connector plugins
 
 The [connector plan](../connectors/README.md) defines bundled adapters, data rights,
-shared ingestion, and the contributor path. All entries remain Planned.
+shared ingestion, and the contributor path.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |
@@ -232,7 +233,7 @@ shared ingestion, and the contributor path. All entries remain Planned.
 ## Purchase decisions
 
 The [purchase decisions overview](../purchase-decisions/README.md) defines the
-check, wait, decision, review, and commitment rules. All entries remain Planned.
+check, wait, decision, review, and commitment rules.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |

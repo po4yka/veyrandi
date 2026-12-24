@@ -12,6 +12,7 @@ enum ShellRouteFixtures {
     static func routes() throws -> [(route: ShellRoute, destination: RootDestination)] {
         var all: [(ShellRoute, RootDestination)] = [
             (.analytics(.askAI), .analytics),
+            (.analytics(.workDays), .analytics),
             (.analytics(.historyRun(runID: entity)), .analytics),
             (.analytics(.monthStory(year: 2026, month: 9)), .analytics),
             (.calendar(root: .transactions, spaceID: space), .transactions),
@@ -28,6 +29,7 @@ enum ShellRouteFixtures {
             (.subscription(root: .planning, spaceID: space, ownerID: entity), .planning),
             (.subscriptionCosts(root: .planning, spaceID: space), .planning),
             (.subscriptionCosts(root: .overview, spaceID: space), .overview),
+            (.promisedTime(root: .planning, spaceID: space), .planning),
             (.purchaseDecisions(root: .planning, spaceID: space), .planning),
             (.subscriptionReview(root: .planning, spaceID: space), .planning),
             (.subscriptions(root: .planning, spaceID: space), .planning),

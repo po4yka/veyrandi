@@ -34,6 +34,7 @@
                 NativeBudgetPaceDaysPage(budgetID: .init(budgetID), periodID: .init(periodID))
             case let .subscriptionCosts(root, spaceID):
                 NativeSubscriptionCostsPage(root: root).nativeOpensInsight(.subscriptions, spaceID: spaceID)
+            case let .promisedTime(root, _): NativePromisedTimePage(root: root)
             case .purchaseDecisions: NativePurchaseDecisionsPage()
             case .purchaseFocus(_, _, let focus): NativePurchaseDecisionsPage(focus: focus)
             case .subscriptionReview: NativeSubscriptionReviewPage()

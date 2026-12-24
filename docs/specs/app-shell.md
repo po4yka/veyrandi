@@ -21,6 +21,9 @@ paths:
   - App/NativeAppView.swift
   - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
+  - App/NativeAppView+Mount.swift
+  - App/NativeFirstLaunchView.swift
+  - App/NativeOpeningPreference.swift
   - App/NativeAppViewProtection.swift
 ---
 # app-shell Specification
@@ -51,6 +54,44 @@ The app SHALL provide exactly five root destinations in this order: Overview, Tr
 - **WHEN** the list of destinations is read
 - **THEN** it holds exactly the five destinations in the order above
 - **AND** every symbol loads from the app resources as a symbol image
+
+### Requirement: One surface from launch to the first figures
+
+From the launch screen to the first Overview figures, the app SHALL show one surface. The launch screen SHALL have the page color. The shell SHALL then show its tab bar or sidebar, the Overview title, the toolbar, and the current month at their final places, with placeholders at the places of the lead caption, figure, flow, and text. The content SHALL replace the placeholders at the same places. No spinner, splash page, or logo animation SHALL show in this time, and a delay or a fade SHALL NOT hide a change of the layout. The ledger read that opens a stored book SHALL also supply the space, the Overview layout, and the ledger session, with no second read for them. While the app lock is on, the lock screen replaces this surface until the person unlocks the app.
+
+#### Scenario: Open a book with accounts
+
+- **WHEN** the app launches and the book had an account at the last opening
+- **THEN** each frame has the page color of the current appearance, on the launch screen and in the app
+- **AND** the shell and the placeholders show from the first frame of the app
+- **AND** the light of Overview starts with the first content of Overview, and it starts one time
+- **AND** the shell accepts no tap and opens no sheet, also not What's New, before the book is open
+- **AND** until the book is open, VoiceOver reads one loading element and no tab, toolbar item, or placeholder
+- **AND** Customize Overview and the blocks show together with the first figures
+- **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
+
+#### Scenario: Prepare the example
+
+- **WHEN** the app launches with the example for the first time
+- **THEN** the notice of the example shows at its final place in the Overview content while the app prepares the example
+- **AND** the month is the month of the example
+
+#### Scenario: Open a book without accounts
+
+- **WHEN** the app launches and the last opening had no account
+- **THEN** an empty page with the page color shows until the first-account form replaces it
+- **AND** no tab bar and no placeholder show before the form
+
+#### Scenario: Saved appearance and language
+
+- **WHEN** the person saved a mode, a palette, a language, or a region that is different from the device setting
+- **THEN** the first frame of the app uses the saved values
+- **AND** the launch screen follows the device mode, because iOS draws it before the app runs
+
+#### Scenario: The book does not open
+
+- **WHEN** the book cannot open
+- **THEN** the page of the failure replaces the placeholders and offers its recovery actions
 
 ### Requirement: One adaptive container
 
@@ -282,7 +323,7 @@ Add SHALL open a sheet on every root. The sheet SHALL state that adding records 
 
 ### Requirement: Settings sheet host
 
-While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
+While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. The head of Settings SHALL show one mark for each space of this device, with its name, and New space. Settings SHALL NOT show Join or a disabled placeholder. The mark of the open space SHALL have the selected trait. A choice of another mark SHALL open that space when the marks settle, within 0.4 seconds, and a second choice before that SHALL replace the first one. When the space does not open, the head SHALL show the space that stays open and a message that the records are kept. While the list of spaces cannot be read, the header of This space SHALL name the open space. In hidden mode a space other than Personal SHALL show its number and not its name, also in its mark, and New space SHALL be unavailable. In the example book the head SHALL name the book Example book. The rows SHALL stand in the groups This space, Only you, All spaces, App, and Help, and each row SHALL have a decorative icon that VoiceOver skips. At an accessibility text size the rows SHALL have no icon. A row SHALL show its current value only after the value is read, and no value when the read fails. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
 
 #### Scenario: Open Settings
 
@@ -299,6 +340,25 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 - **WHEN** the Settings sheet is shown
 - **THEN** every row responds to the user
 - **AND** no row is disabled, only a placeholder, or a door to an empty page
+
+#### Scenario: Several spaces in the head
+
+- **WHEN** the device has more than one space and Settings opens
+- **THEN** the head shows a mark and a name for each space, and only the open space has the selected trait
+- **AND** at an accessibility text size the marks are rows that show each name in full
+
+#### Scenario: Choose another space in the head
+
+- **WHEN** the user taps the mark of another space
+- **THEN** the space opens, and the mark opens while the mark of the space before folds
+- **AND** with Reduce Motion the old mark fades to the new one, with no movement
+- **AND** when the user taps the mark of the open space before the marks settle, no space changes
+
+#### Scenario: Current values
+
+- **WHEN** the reporting currency is set and the values are read
+- **THEN** the Reporting currency row shows its code, and Appearance, Language and region, AI analysis, and Sync and backup show their state
+- **AND** VoiceOver reads the value with the row
 
 #### Scenario: Nothing waits
 
@@ -455,12 +515,19 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 ### Requirement: Privacy cover trigger
 
-The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on.
+The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on. From the connection of a scene to its first activation, hidden amounts and Hide in the app switcher SHALL NOT show the cover while no book is open, because the launch surface shows no amount. When the book opens before the first activation, the cover SHALL show. The app lock SHALL still show it.
 
 #### Scenario: Hidden and not active
 
 - **WHEN** amounts are hidden and the scene is inactive or in the background
 - **THEN** the cover is shown
+
+#### Scenario: Launch with hidden amounts
+
+- **WHEN** amounts are hidden, the app lock is off, and the app launches
+- **THEN** the cover is not shown while the scene waits for its first activation and no book is open
+- **AND** the cover is shown when the book opens before the first activation
+- **AND** the cover is shown when the scene enters the background, also before a first activation
 
 #### Scenario: Hidden and active
 
@@ -569,10 +636,24 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form.
+
 #### Scenario: Largest text size
 
 - **WHEN** the Overview root renders at the largest accessibility text size on a phone
 - **THEN** the full empty-state title is readable without an ellipsis
+
+#### Scenario: Long sheet title at the default size
+
+- **WHEN** the New shopping list sheet opens in Russian at the default text size
+- **THEN** its complete title is below Cancel and Save
+
+#### Scenario: Form controls at the largest size
+
+- **WHEN** a Life tools form is shown in Russian at the largest accessibility text size
+- **THEN** its complete title is below Cancel and Save
+- **AND** each option of the habit result takes its own row
+- **AND** the category picker shows its complete value
 
 #### Scenario: Controls at the largest size
 

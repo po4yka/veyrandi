@@ -1,6 +1,6 @@
 # F-036 — Recurring rules and variable bills
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

@@ -38,8 +38,7 @@
                     .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
                 }
                 .lumenSheet()
-                .navigationTitle(Text.shell("Review changes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review changes")
                 .toolbar {
                     if results == nil {
                         ToolbarItem(placement: .cancellationAction) {
@@ -152,7 +151,7 @@
             } label: {
                 Text.shell("Before")
             }
-            Picker(selection: $row.category) {
+            LumenPicker(selection: $row.category) {
                 Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
                 ForEach(categories, id: \.id) { category in
                     Text(verbatim: category.name).tag(

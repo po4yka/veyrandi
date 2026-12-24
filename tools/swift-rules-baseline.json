@@ -87,6 +87,7 @@
   "orb-playback-timer": {},
   "overview-install-owner": {},
   "pasteboard-local-only": {},
+  "placeholder-ink": {},
   "quantized-public-init": {},
   "real-clock": {},
   "runtime-type-name": {},
@@ -96,7 +97,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 151,
+    "Sources/VeyrandiUI": 146,
     "Widgets": 17
   },
   "static-shared": {

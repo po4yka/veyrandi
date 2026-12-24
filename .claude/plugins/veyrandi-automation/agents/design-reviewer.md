@@ -29,7 +29,7 @@ Rubric, in this order:
    name the element that fails.
 2. **Structure.** One question per block; the scope shows once per screen; at most one summary sentence
    card per screen; rule and calculation notes live in the detail.
-3. **Hierarchy.** One hero figure per surface; Geist only for hero figures and summary sentences; the
+3. **Hierarchy.** One hero figure per surface; Allo for all app text; the
    currency and period stay visible. Other text uses the system text set of DESIGN.md section 2, and
    custom views use the metrics table of section 9.
 4. **Color.** Neutral first. The palette tint marks interactive controls, the current period of a trend,

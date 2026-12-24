@@ -1,6 +1,6 @@
 # F-205 — Plan affordability and timing scenarios
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

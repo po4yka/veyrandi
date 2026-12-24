@@ -47,7 +47,7 @@
         @ViewBuilder private var content: some View {
             Section {
                 field("Name", text: $fields.name, id: "native.subscription.name")
-                Picker(
+                LumenPicker(
                     selection: Binding<String?>(
                         get: { fields.currency?.code },
                         set: changeCurrency)
@@ -84,7 +84,7 @@
             }
             Section {
                 termFields
-                Picker(selection: $fields.cycle) {
+                LumenPicker(selection: $fields.cycle) {
                     ForEach(SubscriptionCycle.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey($0.rawValue)).tag($0)
                     }
@@ -127,7 +127,7 @@
                 }
                 .accessibilityIdentifier("native.subscription.interval")
                 if (fields.cycle == .monthly || fields.cycle == .yearly) && fields.scheduleDay > 28 {
-                    Picker(selection: $fields.missingDay) {
+                    LumenPicker(selection: $fields.missingDay) {
                         Text.shell("Last valid day").tag(MissingDayPolicy.lastValidDay)
                         Text.shell("Skip missing day").tag(MissingDayPolicy.skip)
                     } label: {
@@ -153,7 +153,7 @@
 
         @ViewBuilder private var termFields: some View {
             if fields.original != nil, !fields.reactivating {
-                Picker(selection: $fields.applyFrom) {
+                LumenPicker(selection: $fields.applyFrom) {
                     Text.shell("Next charge").tag(NativeSubscriptionApplyFrom.nextCharge)
                     Text.shell("Today").tag(NativeSubscriptionApplyFrom.today)
                     Text.shell("On a date").tag(NativeSubscriptionApplyFrom.date)
@@ -201,7 +201,7 @@
         }
         private var access: some View {
             Section {
-                Picker(selection: $fields.accessKind) {
+                LumenPicker(selection: $fields.accessKind) {
                     Text.shell("subscription.access.none").tag(Optional<ServiceIntervalKind>.none)
                     Text.shell("Trial").tag(Optional(ServiceIntervalKind.trial))
                     Text.shell("Prepaid").tag(Optional(ServiceIntervalKind.prepaid))
@@ -244,7 +244,7 @@
                     Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value").foregroundStyle(
                         Lumen.secondaryInk)
                 }
-                .keyboardType(money ? .numbersAndPunctuation : .default).focused(focus, equals: id)
+                .fieldKeyboard(money ? .numbersAndPunctuation : .default).focused(focus, equals: id)
                 .accessibilityIdentifier(id)
             } label: {
                 Text.shell(label).fixedSize(horizontal: false, vertical: true)

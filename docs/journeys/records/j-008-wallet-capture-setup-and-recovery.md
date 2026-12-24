@@ -1,7 +1,5 @@
 # J-008 — Wallet capture setup and recovery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Configure an eligible payment capture action and recover from a missed trigger. Uses F-019, F-021, F-068, F-022, F-069, and F-089.

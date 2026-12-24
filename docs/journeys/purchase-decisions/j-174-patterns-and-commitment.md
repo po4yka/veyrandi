@@ -1,7 +1,5 @@
 # J-174 — Inspect purchase patterns and add a commitment; cancel a pending loosening
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Read purchase patterns, set a spending cap, and cancel a pending change that would loosen it.

@@ -12,6 +12,7 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Preferences/NativeLifeTimeRatePage.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
         "Sources/VeyrandiUI/Shell/LumenUnitPhase.swift",
+        "Sources/VeyrandiUI/Threads/NativePromisedTimePage.swift",
         "Sources/VeyrandiUI/Figures/FigureRenderer.swift",
     ]
     private static let gate: Set<String> = [
@@ -32,7 +33,7 @@ struct LifeTimeUnitReadersTests {
     ]
     private static let models: Set<String> = [
         "NativeAnalyticsHours", "NativeBudgetTime", "NativeCapTime", "NativeLifeTimeFlow", "NativeMonthStoryHours",
-        "NativeOverviewReadoutTime",
+        "NativeOverviewReadoutTime", "NativeOwnedItemTime",
     ]
     private static let widgetGap = "Widgets/LifeTimeWidget.swift"
     private static let basisHolders: Set<String> = [
@@ -42,11 +43,13 @@ struct LifeTimeUnitReadersTests {
         "Sources/VeyrandiUI/Planning/NativeBudgetBarLoading.swift",
         "Sources/VeyrandiUI/Privacy/AmountsHidden.swift",
         "Sources/VeyrandiUI/Shell/AppShell.swift",
+        "Sources/VeyrandiUI/Threads/NativePromisedTimePage.swift",
     ]
     private static let calendarDays = "Widgets/BudgetAccessories.swift"
     private static let workHours: Set<String> = [
         "Sources/VeyrandiUI/Analysis/NativeConversationEvidence.swift",
         "Sources/VeyrandiUI/LifeTools/NativeJobPage.swift",
+        "Sources/VeyrandiUI/LifeTools/ToolMarks/NativeJobToolRow.swift",
     ]
 
     @Test("Only the renderer and the listed files read the unit or the earning basis")

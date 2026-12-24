@@ -1,6 +1,6 @@
 # F-105 — Credit card repayment reserves
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Rules only.
 
 ## Purpose
 

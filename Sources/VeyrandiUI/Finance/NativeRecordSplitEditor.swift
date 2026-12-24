@@ -116,8 +116,7 @@
                     Text.shell("The records changed. Close this review and check the current records.")
                 }
             }
-            .navigationTitle(Text.shell("Split purchase"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Split purchase")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -212,7 +211,7 @@
         private func partSection(_ part: Part, index: Int) -> some View {
             Section {
                 TextField(text: amountBinding(part.id)) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .focused($focused, equals: .amount(part.id))
                     .monospacedDigit()
                     .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))

@@ -1,6 +1,6 @@
 # F-080 — Appearance and presentation options
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

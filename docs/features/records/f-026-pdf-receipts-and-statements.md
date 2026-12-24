@@ -1,6 +1,6 @@
 # F-026 — PDF receipts and statements
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

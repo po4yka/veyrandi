@@ -1,7 +1,5 @@
 # J-010 — Partial file import
 
-Status: Planned.
-
 ## Goal and linked features
 
 Import a valid subset while preserving failed and duplicate rows for review. Uses F-023, F-024, F-007, F-005, F-006, and F-022.

@@ -1,6 +1,6 @@
 # F-051 — AI financial analysis and chart explanations
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

@@ -122,6 +122,21 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         attach("Life time after the basis is saved", app)
     }
 
+    func testDigitsStayVisibleWhileThePersonTypesInArabic() throws {
+        let app = launchShell(ShellLaunch.arabic + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let unit = app.buttons["shell.unitSwitch.time"]
+        XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
+        unit.tap()
+        let rate = app.textFields["native.earningBasis.rate"]
+        lifeType("125", into: rate, in: app)
+        XCTAssertTrue(app.buttons["native.earningBasis.save"].isEnabled)
+        attach("Hourly rate, digits typed in Arabic", app)
+        let image = try XCTUnwrap(rate.screenshot().image.cgImage)
+        let half = CGRect(x: image.width / 2, y: 0, width: image.width / 2, height: image.height)
+        let contrast = try NativeExactValuePixels.contrast(XCTUnwrap(image.cropping(to: half)))
+        XCTAssertGreaterThanOrEqual(contrast, 4.5, "The typed digits must show at the leading edge of the field.")
+    }
+
     func testTheUnitStaysSelectedAfterARelaunchAndTheCardSpeaksRussian() {
         let arguments =
             ShellLaunch.russian + [

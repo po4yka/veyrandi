@@ -1,7 +1,6 @@
 # Planned spending calculation boundaries
 
-Status: Pure Core calculations are implemented. F-203–F-205 and F-207 own
-these rules; product UI and durable execution remain planned. See the
+Status: in the app. F-203–F-205 and F-207 own these rules. See the
 [financial runtime](../remaining-financial-calculations.md). Amounts below are
 synthetic in one currency; they demonstrate planning checks, not user advice.
 

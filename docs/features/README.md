@@ -8,9 +8,20 @@ but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Veyrandi planned feature catalog: 200 features. Updated 2026-12-01.
+Veyrandi feature catalog: 200 features. Updated 2026-12-24.
 
-The catalog records the target scope. Each feature description gives its implementation status.
+The catalog records the target scope. The status line of each feature
+description has one of these values:
+
+- **In the app.** A person can reach at least a part of the feature in the app.
+  The [living specs](../development-workflow.md) own the exact built behavior, and the
+  [backlog](../backlog.md) lists the open parts.
+- **Rules only.** Business rules or services exist, but no screen and no action
+  uses them.
+- **Planned.** No implementation exists.
+
+A status is not a claim that each scope item is complete.
+
 Each feature has one stable ID and one description. Gaps between ID ranges are
 reserved; do not renumber existing IDs. Estimates and the final first-release
 subset are not set. The [delivery plan](../architecture/delivery-plan.md) defines
@@ -216,7 +227,7 @@ authority, confirmed results, and an implementation decision.
 ## Personal financial facts and open statistics
 
 The [separate overview](../insights/README.md) gives examples, calculation
-boundaries, and source requirements. Each entry is Planned unless its description states another status.
+boundaries, and source requirements.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -239,7 +250,7 @@ boundaries, and source requirements. Each entry is Planned unless its descriptio
 ## AI analysis and provider connections
 
 The [AI overview](../ai/README.md) connects analysis, provider conditions, and
-selected defaults and future feasibility gates. All entries remain Planned.
+selected defaults and future feasibility gates.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -270,7 +281,7 @@ selected defaults and future feasibility gates. All entries remain Planned.
 ## Planned purchases and expenses
 
 The [planned spending overview](../planned-spending/README.md) defines a
-dedicated screen, shared rules, and complete paths. All entries remain Planned.
+dedicated screen, shared rules, and complete paths.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -287,7 +298,7 @@ dedicated screen, shared rules, and complete paths. All entries remain Planned.
 ## Shortcuts finance automation
 
 The [automation overview](../automation/README.md) connects action contracts,
-current platform evidence, privacy, and future validation. All entries remain Planned.
+current platform evidence, privacy, and future validation.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -313,7 +324,7 @@ current platform evidence, privacy, and future validation. All entries remain Pl
 ## Financial connector plugins
 
 The [connector plan](../connectors/README.md) defines bundled adapters, data rights,
-shared ingestion, and the contributor path. All entries remain Planned.
+shared ingestion, and the contributor path.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |
@@ -335,7 +346,7 @@ shared ingestion, and the contributor path. All entries remain Planned.
 
 The [purchase decisions overview](../purchase-decisions/README.md) defines the
 check, wait, decision, review, and commitment rules, and the screen that holds
-them. No feature blocks a payment. All entries remain Planned.
+them. No feature blocks a payment.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |

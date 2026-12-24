@@ -14,7 +14,7 @@
                 }
                 .accessibilityIdentifier("native.settings.upcomingReminders")
                 if session.preferences.upcomingReminders {
-                    Picker(selection: $session.preferences.upcomingLeadDays) {
+                    LumenPicker(selection: $session.preferences.upcomingLeadDays) {
                         ForEach(SystemSurfacePreferences.leadDayChoices, id: \.self) { days in
                             lead(days).tag(days)
                         }
@@ -34,7 +34,7 @@
                     Text.shell("On the first day of the month")
                 }
                 .accessibilityIdentifier("native.settings.monthlyReview")
-                Picker(selection: $session.preferences.upcomingHour) {
+                LumenPicker(selection: $session.preferences.upcomingHour) {
                     ForEach(SystemSurfacePreferences.hourChoices, id: \.self) { hour in
                         Text(verbatim: clock(hour)).tag(hour)
                     }

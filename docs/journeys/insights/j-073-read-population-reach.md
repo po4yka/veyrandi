@@ -1,7 +1,5 @@
 # J-073 — Read population reach
 
-Status: Planned.
-
 ## Goal and linked features
 
 Read an estimated lower-value population range and inspect cohort eligibility. Uses F-141, F-142, F-143, and F-150–F-153.
