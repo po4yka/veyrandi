@@ -69,7 +69,11 @@
             if parts.isEmpty || (value.candidate.amount == nil && !hidden) {
                 parts.insert(Localizer(locale: locale)(hidden ? "Record" : income ? "Income" : "Expense"), at: 0)
             }
-            return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 4))
+            return layout {
                 Text(verbatim: parts.joined(separator: " · ")).nativeTemplateInk(fill, order: 3)
                 if names.account == nil {
                     NativeTemplateRule(width: 44)

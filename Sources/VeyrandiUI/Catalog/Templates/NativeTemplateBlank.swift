@@ -23,15 +23,17 @@
     struct NativeTemplateThread<Outline: Shape>: View {
         let outline: Outline
         var closed = 0.0
+        var largestScale = CGFloat.infinity
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
-        @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
+        @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
 
         var body: some View {
+            let scale = min(textScale, largestScale)
             let paint = LumenThreadPaint(
-                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
-            let scale: CGFloat = line / LumenThreadPaint.line
+                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased,
+                line: LumenThreadPaint.line * scale)
             let gap: CGFloat = LumenThreadPaint.dash[1] * scale * CGFloat(1 - closed)
             let dash: [CGFloat] = [LumenThreadPaint.dash.reduce(0, +) * scale - gap, gap]
             outline.stroke(
@@ -85,7 +87,8 @@
                 .overlay {
                     NativeTemplateThread(
                         outline: Circle().inset(by: LumenThreadPaint.line / 2),
-                        closed: identity == nil || reduceMotion ? 0 : NativeTemplateFill.closed(ink)
+                        closed: identity == nil || reduceMotion ? 0 : NativeTemplateFill.closed(ink),
+                        largestScale: 1.4
                     )
                     .opacity(ring)
                 }
