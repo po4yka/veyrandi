@@ -188,6 +188,7 @@ The Trash page SHALL show one thread with a loop for each removed group, the new
 - **WHEN** the last record leaves Trash through a restore
 - **THEN** the thread becomes straight
 - **AND** the same thread moves to the center of the page above the text of the empty state
+- **AND** the text of the empty state fades in after the short duration, when the row is gone
 
 #### Scenario: Restore from a covering page
 - **WHEN** the restore occurs on the detail or in the review sheet
@@ -199,7 +200,8 @@ The Trash page SHALL show one thread with a loop for each removed group, the new
 
 #### Scenario: Reduce Motion or Low Power Mode in Trash
 - **WHEN** Reduce Motion or Low Power Mode is on
-- **THEN** the old thread fades to the new one in the reduced duration, with no movement
+- **THEN** the returned loop fades out in the reduced duration, with no movement, and the other loops stay visible
+- **AND** after the last restore the empty state replaces the list at once, and the straight thread fades in at its place in the reduced duration
 
 ### Requirement: Category branch to its page
 

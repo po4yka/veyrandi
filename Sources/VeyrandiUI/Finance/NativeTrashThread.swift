@@ -17,6 +17,7 @@
         init(_ loops: [Loop]) { self.loops = Array(loops.prefix(Self.room)) }
 
         var pulls: [Double] { loops.map { returned.contains($0.id) ? 0 : 1 } }
+        var waiting: Int { loops.count - returned.count }
 
         mutating func update(_ current: [Loop], restored: Set<UUID>) {
             let shown = Set(loops.map(\.id))
@@ -41,6 +42,12 @@
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
 
+        private var fade: AnyTransition {
+            .asymmetric(
+                insertion: thread.waiting == 0 ? .opacity : .identity,
+                removal: thread.waiting <= 1 ? .identity : .opacity)
+        }
+
         var body: some View {
             ZStack {
                 NativeTrashThreadLine(
@@ -50,7 +57,7 @@
                     )
                 )
                 .id(still ? thread.returned : nil)
-                .transition(.opacity)
+                .transition(fade)
             }
             .flipsForRightToLeftLayoutDirection(true)
             .frame(maxWidth: 280)

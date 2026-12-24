@@ -41,7 +41,7 @@
             let groups = entries.map(\.group.id.rawValue)
             LumenList {
                 if let book {
-                    Section { lead(entries).lumenOpenRows() }
+                    Section { lead(entries).lumenOpenRows().listRowInsets(.bottom, 0) }
                     if !entries.isEmpty {
                         Section { ForEach(entries, id: \.group.id) { row($0, in: book) } }
                     }
@@ -85,6 +85,7 @@
                     .multilineTextAlignment(.center)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.trash.empty")
+                    .transition(still ? .identity : .opacity.animation(Motion.fade.delay(Motion.seconds(Motion.short))))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: empty ? height * 0.7 : nil)
