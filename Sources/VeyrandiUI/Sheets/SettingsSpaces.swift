@@ -206,7 +206,7 @@
         @FocusState private var focused: Bool
 
         private var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             if case .create = kind { "New space" } else { "Rename space" }
         }
         private var action: LocalizedStringKey {
@@ -218,7 +218,7 @@
                 LumenForm {
                     nameSection
                 }
-                .navigationTitle(Text.shell(title)).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

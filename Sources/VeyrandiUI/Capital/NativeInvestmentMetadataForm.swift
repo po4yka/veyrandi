@@ -42,7 +42,7 @@
                 Group {
                     if scopeChanged { unavailableScope } else if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell("Edit asset details")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Edit asset details")
                 .toolbar {
                     if !saved && !scopeChanged {
                         ToolbarItem(placement: .cancellationAction) {

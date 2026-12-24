@@ -197,8 +197,7 @@
                     .disabled(unresolved != nil)
                     if let failure { Text.shell(failure).accessibilityIdentifier("native.goal.release.failure") }
                 }
-                .navigationTitle(Text.shell(route.reversal ? "Undo setting aside" : "Free up money"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle(route.reversal ? "Undo setting aside" : "Free up money")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

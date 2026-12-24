@@ -128,12 +128,18 @@ enum NativeBackgroundSync {
 
 extension View {
     @MainActor
-    func nativeBackgroundSyncReload(ledger: NativeLedgerSession?, sync: NativeSyncSession?) -> some View {
+    func nativeBackgroundSyncReload(
+        ledger: NativeLedgerSession?, sync: NativeSyncSession?, life: NativeLifeSession?
+    ) -> some View {
         onChange(of: NativeBackgroundSync.Signal.shared.changed) {
             Task {
                 await ledger?.load()
                 await sync?.load()
             }
+        }
+        .onChange(of: sync?.status.lastSync) {
+            guard let life, !life.isSaving else { return }
+            Task { await life.load() }
         }
     }
 }

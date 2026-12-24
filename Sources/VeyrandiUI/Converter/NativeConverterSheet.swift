@@ -38,8 +38,7 @@
                     lifeTimeLine
                     rateSection
                 }
-                .navigationTitle(Text.shell("Currency converter"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Currency converter")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {

@@ -52,8 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Set aside"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Set aside")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -120,7 +119,7 @@
         }
 
         private var sourcePicker: some View {
-            Picker(selection: $sourceKey) {
+            LumenPicker(selection: $sourceKey) {
                 Text.shell("Choose a money source").tag(Optional<String>.none)
                 Text.shell("Not set aside").tag(Optional("pool"))
                     .accessibilityIdentifier("native.goal.assignment.source.pool")
@@ -143,7 +142,7 @@
         }
 
         private func transferPicker(_ linked: EntityID<AccountUnit>) -> some View {
-            Picker(selection: $input.transferFrom) {
+            LumenPicker(selection: $input.transferFrom) {
                 Text.shell("Already in the savings account").tag(EntityID<AccountUnit>?.none)
                 ForEach(eligibleUnits.filter { $0.id != linked }, id: \.id) { unit in
                     Text(verbatim: accountName(unit)).tag(Optional(unit.id))

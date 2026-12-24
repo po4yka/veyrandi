@@ -75,8 +75,7 @@
                 failureRows
             }
             .accessibilityIdentifier("native.overview.insight.editor")
-            .navigationTitle(Text.shell("Work equivalent"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Work equivalent")
             .toolbar { toolbar }
             .onAppear { initializeInputs() }
             .interactiveDismissDisabled(writable)
@@ -181,7 +180,7 @@
     extension NativeOverviewWorkInsightEditor {
         private var costSection: some View {
             Section {
-                Picker(selection: $costChoice) {
+                LumenPicker(selection: $costChoice) {
                     Text.shell("Choose a cost").tag(CostChoice.none)
                     ForEach(pricedPlans) { Text(verbatim: $0.name).tag(CostChoice.plan($0.id)) }
                     if let book = ledger.book {
@@ -218,7 +217,7 @@
 
         private var earningsSection: some View {
             Section {
-                Picker(selection: $earningsChoice) {
+                LumenPicker(selection: $earningsChoice) {
                     Text.shell("Your jobs").tag(EarningsChoice.jobs)
                     Text.shell("Entered earnings").tag(EarningsChoice.entered)
                 } label: {
@@ -242,14 +241,14 @@
                         Toggle(isOn: selection(job.id)) { Text(verbatim: job.name) }
                             .accessibilityIdentifier("native.overview.insight.job.\(job.id.rawValue.uuidString)")
                     }
-                    Picker(selection: $pay) {
+                    LumenPicker(selection: $pay) {
                         Text.shell("Net pay").tag(NativeWorkPayBasis.net)
                         Text.shell("Gross pay").tag(NativeWorkPayBasis.gross)
                     } label: {
                         Text.shell("Pay")
                     }
                     .accessibilityIdentifier("native.overview.insight.payBasis")
-                    Picker(selection: $source) {
+                    LumenPicker(selection: $source) {
                         Text.shell("Reference hours from pay terms").tag(NativeWorkHoursSource.terms)
                         Text.shell("Shifts in these dates").tag(NativeWorkHoursSource.shifts)
                     } label: {

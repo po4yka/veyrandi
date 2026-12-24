@@ -51,7 +51,7 @@
             }
             .keyboardType(.decimalPad)
             .accessibilityIdentifier("native.purchases.commitment.amount")
-            Picker(selection: $draft.currency) {
+            LumenPicker(selection: $draft.currency) {
                 ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
             } label: {
                 Text.shell("Currency")
@@ -67,7 +67,7 @@
         }
 
         @ViewBuilder private var cap: some View {
-            Picker(selection: $draft.category) {
+            LumenPicker(selection: $draft.category) {
                 Text.shell("Choose a category").tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                     Text(verbatim: $0.name).tag(Optional($0.id))
@@ -76,7 +76,7 @@
                 Text.shell("Category")
             }
             .accessibilityIdentifier("native.purchases.commitment.category")
-            Picker(selection: $draft.period) {
+            LumenPicker(selection: $draft.period) {
                 Text.shell("Every week").tag(NativeCapPeriod.weekly)
                 Text.shell("Every month").tag(NativeCapPeriod.monthly)
             } label: {

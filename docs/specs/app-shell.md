@@ -588,10 +588,24 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form.
+
 #### Scenario: Largest text size
 
 - **WHEN** the Overview root renders at the largest accessibility text size on a phone
 - **THEN** the full empty-state title is readable without an ellipsis
+
+#### Scenario: Long sheet title at the default size
+
+- **WHEN** the New shopping list sheet opens in Russian at the default text size
+- **THEN** its complete title is below Cancel and Save
+
+#### Scenario: Form controls at the largest size
+
+- **WHEN** a Life tools form is shown in Russian at the largest accessibility text size
+- **THEN** its complete title is below Cancel and Save
+- **AND** each option of the habit result takes its own row
+- **AND** the category picker shows its complete value
 
 #### Scenario: Controls at the largest size
 

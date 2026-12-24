@@ -62,12 +62,12 @@
 
         var body: some View {
             Picker(selection: $direction) {
-                Text.shell("Expense").tag(ObligationDirection.payable)
-                Text.shell("Income").tag(ObligationDirection.receivable)
+                LumenWords("Expense").tag(ObligationDirection.payable)
+                LumenWords("Income").tag(ObligationDirection.receivable)
             } label: {
                 Text.shell("Type")
             }
-            .pickerStyle(.segmented)
+            .lumenSegmentedPicker()
             .accessibilityIdentifier("native.repeating.direction")
         }
     }
@@ -80,7 +80,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            Picker(selection: $selection) {
+            LumenPicker(selection: $selection) {
                 ForEach(units, id: \.id) { unit in
                     if unit.metadata.state.isActive {
                         Text(verbatim: accountName(unit)).tag(Optional(unit.id))

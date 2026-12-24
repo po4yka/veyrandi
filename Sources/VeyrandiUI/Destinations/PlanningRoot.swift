@@ -81,6 +81,7 @@
                         NativePurchaseDecisionsLink()
                     }
                     Section {
+                        NativePromisedTimeLink()
                         if !isEmptySharedSpace { NativeWorkComparisonLink() }
                         NativePlansLink()
                         NativeLifeToolsLink(root: .planning)

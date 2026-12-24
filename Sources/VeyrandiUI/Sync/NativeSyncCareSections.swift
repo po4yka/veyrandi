@@ -257,9 +257,8 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("sync.entry.title"))
+                .lumenSheetTitle("sync.entry.title")
                 .onAppear { care.clearFailure() }
-                .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
