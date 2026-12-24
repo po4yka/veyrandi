@@ -100,14 +100,8 @@
                     Text.shell("No records on this day")
                         .font(Font.allo(.body, weight: .medium))
                         .multilineTextAlignment(.center)
-                    Button {
-                        shell.presentAdd(on: day, from: "native.transactions.dayAdd")
-                    } label: {
-                        Text.shell("Add a record")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.transactions.dayAdd")
-                    .nativeWriteControl()
+                    NativeAddRecordButton { shell.presentAdd(on: day, from: "native.transactions.dayAdd") }
+                        .accessibilityIdentifier("native.transactions.dayAdd")
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)

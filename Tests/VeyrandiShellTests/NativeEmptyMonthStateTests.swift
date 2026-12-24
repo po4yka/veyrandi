@@ -19,6 +19,7 @@ struct NativeEmptyMonthStateTests {
     func newBook() throws {
         let state = try NativeEmptyMonthState(period: period(2026, 9), today: day(2026, 9, 24), events: [])
         #expect(state.nearest == nil)
+        #expect(state.newBook)
         #expect(!state.future)
         #expect(state.entry == (try day(2026, 9, 24)))
         #expect(state.line.count == 30)
@@ -46,11 +47,12 @@ struct NativeEmptyMonthStateTests {
         let events = [fixture.expense, fixture.income, fixture.future]
         let own = try NativeEmptyMonthState(period: period(2026, 9), today: fixture.today, events: events)
         #expect(own.records == 2)
+        #expect(!own.newBook)
         let before = try NativeEmptyMonthState(period: period(2026, 8), today: fixture.today, events: events)
         #expect(before.records == 0)
-        #expect(before.nearest == .init(month: try .init(year: 2026, month: 9), records: 2, earlier: false))
+        #expect(before.nearest == .init(month: try .init(year: 2026, month: 9), records: 2))
         let after = try NativeEmptyMonthState(period: period(2027, 1), today: fixture.today, events: events)
-        #expect(after.nearest == .init(month: try .init(year: 2026, month: 10), records: 1, earlier: true))
+        #expect(after.nearest == .init(month: try .init(year: 2026, month: 10), records: 1))
         let later = try LedgerEvent(
             id: .init(),
             metadata: fixture.future.metadata,
@@ -59,7 +61,6 @@ struct NativeEmptyMonthStateTests {
         let between = try NativeEmptyMonthState(
             period: period(2026, 10), today: fixture.today, events: [fixture.expense, later])
         #expect(between.nearest?.month == (try .init(year: 2026, month: 9)))
-        #expect(between.nearest?.earlier == true)
     }
 
     @Test("Only one new record on a passed day of an empty month is a first mark")

@@ -172,7 +172,7 @@
                     ledger.justSaved && results?.days.isEmpty == false && memo?.key.query == key.query
                     && memo?.key.canBridge(to: key) == true
                 updateFirstMark(to: results, of: book, key: key, saved: saved)
-                withAnimation(saved && !reduceMotion ? Motion.settle(Motion.short) : nil) {
+                withAnimation(saved && !reduceMotion && !showsEmptyMonth ? Motion.settle(Motion.short) : nil) {
                     memo = (key, results)
                     shell.transactions.publishFirstRecord(key.query.firstRecord(in: results), for: key.query)
                 }

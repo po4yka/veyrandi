@@ -88,6 +88,7 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** the threads let go of the mark one time, from its day to the two ends of the line, and the line takes its full strength behind them
 - **AND** the line then draws back to its place in the row, and the date of the row shows in the free space
 - **AND** the motion has the long duration, or the Lumen duration for the first record of the book
+- **AND** the empty month and the new result replace each other in one update, with no fade between the two
 - **AND** an import, a sync, an undo, a first view or a change of the month shows the final state
 - **AND** a filter, another month or another tab stops the motion and shows the final state
 - **AND** with Reduce Motion, at an accessibility text size or in a compact height, the final state shows at once
@@ -95,7 +96,7 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 #### Scenario: Change between two months without records
 
 - **WHEN** the person changes from one month without records to another
-- **THEN** the threads move to the days of the new month in the short duration, and a later change continues from the visible position
+- **THEN** the threads move to the days of the new month in the fast duration, and a later change continues from the visible position
 - **AND** with Reduce Motion the threads of the old month fade to the threads of the new month in the reduced duration
 
 #### Scenario: Return from a record moved to Trash

@@ -6,12 +6,12 @@ struct NativeEmptyMonthState: Hashable, Sendable {
     struct Neighbor: Hashable, Sendable {
         let month: NativeStoryMonth
         let records: Int
-        let earlier: Bool
     }
 
     let month: NativeStoryMonth
     let entry: FinancialDate
     let future: Bool
+    let newBook: Bool
     let line: LumenDayLine
     let records: Int
     let nearest: Neighbor?
@@ -20,6 +20,7 @@ struct NativeEmptyMonthState: Hashable, Sendable {
         month = NativeStoryMonth(containing: period.start)
         entry = min(max(today, period.start), period.end)
         future = period.start > today
+        newBook = events.isEmpty
         line = LumenDayLine(
             entries: Array(repeating: LumenDayEntry(), count: period.start.days(to: period.end) + 1),
             today: period.start.days(to: today))
@@ -45,7 +46,7 @@ struct NativeEmptyMonthState: Hashable, Sendable {
             let (one, other) = (distance(left.key), distance(right.key))
             return (abs(one), one) < (abs(other), other)
         }
-        .map { Neighbor(month: $0.key, records: $0.value, earlier: distance($0.key) < 0) }
+        .map { Neighbor(month: $0.key, records: $0.value) }
     }
 }
 

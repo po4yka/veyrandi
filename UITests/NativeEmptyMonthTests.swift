@@ -7,6 +7,7 @@ final class NativeEmptyMonthTests: XCTestCase {
         selectShellRoot(.transactions, in: app)
         let add = app.buttons["native.transactions.empty.add"]
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout), "An empty month must offer Add in place.")
+        XCTAssertTrue(app.staticTexts["No records yet"].exists, "A new book must say that it has no record.")
         XCTAssertTrue(app.buttons["native.transactions.empty.import"].exists)
         XCTAssertFalse(app.buttons["native.transactions.empty.nearest"].exists, "A new book has no month to go to.")
         let line = app.shellElement("native.transactions.dayLine")

@@ -174,7 +174,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(hiddenPeriod, "The period row hides during Search.")
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let originalQuery = field.value as? String
-            let emptyTitle = addLabel == "Add" ? "No records in " : "Нет записей за "
+            let emptyTitle = addLabel == "Add" ? "No records yet" : "Записей пока нет"
             let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", emptyTitle)).firstMatch
             XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
             XCTAssertEqual(field.value as? String, originalQuery)

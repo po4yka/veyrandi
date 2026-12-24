@@ -682,7 +682,7 @@ Transactions SHALL open a month calendar that shows the spending of each day and
 
 #### Scenario: Empty day
 - **WHEN** the person selects a day without records
-- **THEN** the day shows "No records on this day"
+- **THEN** the day shows "No records on this day" with the "Add a record" action of an empty month
 
 ### Requirement: Native What's new
 The app SHALL show What's new once after an update when a version after the last seen one, up to the running one, has listed changes. The sheet SHALL list the changes of each such version, the newest first, so an update that skips a version keeps the notes of the skipped version. It SHALL NOT show at first launch, over another sheet, or over the app lock. Settings SHALL open the changes of the running version again.
@@ -1494,16 +1494,16 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 #### Scenario: No records
 
 - **WHEN** the selected month has no record
-- **THEN** the day line shows the thread and no strand, above the text "No records in" with the month
+- **THEN** the day line shows the thread and no strand, above the text "No records in" with the month, or "No records yet" in a book with no record
 
 ### Requirement: Month without records
 
-When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL show at once when the book has no record in the month, and SHALL otherwise wait for the current query. When only the book changed, the empty month SHALL stay until the new result replaces it. When the query changed in the same month and the book has a record in the month, the day line SHALL stay in place of the empty month.
+When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, or "No records yet" when the book has no record, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL show at once when the book has no record in the month, and SHALL otherwise wait for the current query. When only the book changed, the empty month SHALL stay until the new result replaces it. When the query changed in the same month and the book has a record in the month, the day line SHALL stay in place of the empty month.
 
 #### Scenario: New book
 
 - **WHEN** the book has no record
-- **THEN** the month offers "Add a record" and "Import a bank file", and no other month
+- **THEN** the message is "No records yet", and the month offers "Add a record" and "Import a bank file", and no other month
 
 #### Scenario: Month without records in a book with records
 
