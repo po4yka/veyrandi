@@ -32,6 +32,13 @@
             }
         }
 
+        func selecting(_ choice: AnyHashable?, clear: (() -> Void)?) -> Self {
+            var readout = self
+            readout.cause = choice
+            readout.clear = clear
+            return readout
+        }
+
         @ViewBuilder private var spokenContent: some View {
             if let adjust {
                 content.accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: label))

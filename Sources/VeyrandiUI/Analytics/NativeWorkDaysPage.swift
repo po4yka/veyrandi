@@ -83,10 +83,8 @@
         }
 
         private var readout: ThreadReadout {
-            var readout = figure
-            readout.cause = selection
-            if chosen != nil || work.part(selection) != nil { readout.clear = { selection = nil } }
-            return readout
+            let isSelected = chosen != nil || work.part(selection) != nil
+            return figure.selecting(selection, clear: isSelected ? { selection = nil } : nil)
         }
 
         private var figure: ThreadReadout {
