@@ -17,8 +17,7 @@
                     servicesSection
                 }
                 .searchable(text: $query, prompt: Text.shell("Search services"))
-                .navigationTitle(Text.shell("Add subscription"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Add subscription")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

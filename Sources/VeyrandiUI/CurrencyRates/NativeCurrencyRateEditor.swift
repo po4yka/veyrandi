@@ -66,8 +66,7 @@
                         date = today
                         originalDate = today
                     }
-                    .navigationTitle(Text.shell(selection.previous == nil ? "New rate" : "Edit rate"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(selection.previous == nil ? "New rate" : "Edit rate")
                     .toolbar { toolbarItems }
                     .interactiveDismissDisabled(dirty || session.isSaving)
                     .confirmationDialog(Text.shell("Discard manual rate changes?"), isPresented: $discard) {
@@ -150,7 +149,7 @@
         private func currencyPicker(
             _ title: String, selection value: Binding<String?>, identifier: String
         ) -> some View {
-            Picker(selection: value) {
+            LumenPicker(selection: value) {
                 Text.shell("Not selected").tag(Optional<String>.none)
                 NativeCurrencyOptions(identifier: "native.settings.manualRate.\(identifier)")
             } label: {

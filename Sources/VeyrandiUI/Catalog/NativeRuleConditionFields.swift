@@ -9,7 +9,7 @@
         let book: LedgerBook
         var focused: FocusState<Bool>.Binding
         var body: some View {
-            Picker(selection: $input.kind) {
+            LumenPicker(selection: $input.kind) {
                 ForEach(NativeRuleConditionInput.Kind.allCases, id: \.self) { value in
                     Text.shell(value.title).tag(value)
                 }
@@ -24,7 +24,7 @@
                 TextField(text: $input.currency) { Text.shell("Currency code").foregroundStyle(Lumen.secondaryInk) }
                     .textInputAutocapitalization(.characters).autocorrectionDisabled().focused(focused)
             case .purpose:
-                Picker(selection: $input.purpose) {
+                LumenPicker(selection: $input.purpose) {
                     ForEach(NativeRulePreparation.supportedPurposes, id: \.self) { value in
                         Text.shell(LocalizedStringKey(value.nativeTitle)).tag(value)
                     }
@@ -45,7 +45,7 @@
             book.accounts.filter { $0.metadata.state.isActive || $0.id == input.account?.id }
         }
         private var payeePicker: some View {
-            Picker(selection: $input.payee) {
+            LumenPicker(selection: $input.payee) {
                 Text.shell("Not set").tag(Optional<ScopedReference<Counterparty>>.none)
                 ForEach(
                     payees,
@@ -59,7 +59,7 @@
             .accessibilityIdentifier("native.rules.payee")
         }
         private var accountPicker: some View {
-            Picker(selection: $input.account) {
+            LumenPicker(selection: $input.account) {
                 Text.shell("Not set").tag(Optional<ScopedReference<Account>>.none)
                 ForEach(accounts, id: \.id) { value in
                     Text(verbatim: value.name).tag(Optional(ScopedReference(spaceID: book.spaceID, id: value.id)))

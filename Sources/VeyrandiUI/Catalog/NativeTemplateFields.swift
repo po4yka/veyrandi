@@ -13,7 +13,7 @@
         @Environment(\.locale) private var locale
         var body: some View {
             Section {
-                Picker(selection: $input.kind) {
+                LumenPicker(selection: $input.kind) {
                     Text.shell("Expense").tag(NativeEntryKind.expense)
                     Text.shell("Income").tag(NativeEntryKind.income)
                 } label: {
@@ -80,7 +80,7 @@
         }
 
         private var categoryPicker: some View {
-            Picker(selection: $input.category) {
+            LumenPicker(selection: $input.category) {
                 Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                 ForEach(
                     book.catalog.categories.filter {
@@ -99,7 +99,7 @@
             .accessibilityIdentifier("native.templates.category")
         }
         private var currencyPicker: some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { input.currency?.code },
                     set: { code in

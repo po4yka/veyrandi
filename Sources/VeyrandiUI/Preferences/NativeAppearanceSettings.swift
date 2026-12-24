@@ -55,7 +55,7 @@
         }
 
         @ViewBuilder private func sectionContent(_ session: NativeAppearanceSession) -> some View {
-            Picker(selection: mode(session)) {
+            LumenPicker(selection: mode(session)) {
                 Text.shell("System setting").tag(NativeAppearanceMode.system)
                 Text.shell("Light").tag(NativeAppearanceMode.light)
                 Text.shell("Dark").tag(NativeAppearanceMode.dark)
@@ -66,7 +66,7 @@
             .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
             .accessibilityIdentifier("native.settings.appearanceMode")
             .accessibilityValue(modeText(session.value.mode))
-            Picker(selection: palette(session)) {
+            LumenPicker(selection: palette(session)) {
                 ForEach(NativePalette.allCases, id: \.self) { palette in
                     Text.shell(LocalizedStringKey(palette.rawValue.capitalized)).tag(palette)
                 }

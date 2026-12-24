@@ -273,8 +273,7 @@
                         LumenSpinner().lumenHold()
                     }
                 }
-                .navigationTitle(Text.shell(item.isImage ? "Photo" : "PDF document"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(item.isImage ? "Photo" : "PDF document")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { dismiss() }

@@ -194,7 +194,7 @@
                     }
                 }
                 Section {
-                    Picker(selection: session.accountSelection) {
+                    LumenPicker(selection: session.accountSelection) {
                         Text.shell("All accounts").tag(EntityID<Account>?.none)
                         ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
                             Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
@@ -203,7 +203,7 @@
                         Text.shell("Account")
                     }
                     .accessibilityIdentifier("native.analytics.filter.accountPicker")
-                    Picker(selection: session.categorySelection) {
+                    LumenPicker(selection: session.categorySelection) {
                         Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
                             Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
@@ -214,7 +214,7 @@
                     .accessibilityIdentifier("native.analytics.filter.categoryPicker")
                 }
             }
-            .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Filters")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {

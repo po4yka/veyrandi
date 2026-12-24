@@ -20,8 +20,7 @@
                     }
                     if let failure = care.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("sync.removal.title"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("sync.removal.title")
                 .toolbar { toolbar }
                 .interactiveDismissDisabled(care.working || care.pending?.made != nil && !isDone)
                 .disabled(care.working)

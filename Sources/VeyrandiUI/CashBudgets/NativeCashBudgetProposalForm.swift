@@ -60,8 +60,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Set aside for envelopes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Set aside for envelopes")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

@@ -44,7 +44,7 @@ extension XCTestCase {
 
     func revealInSheet(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = false) {
         let form = app.collectionViews["native.purchases.inputForm"]
-        revealInForm(element, in: form, upward: upward, attempts: 20) {
+        revealInForm(element, in: form, upward: upward, attempts: 20, horizontalPosition: 0.02) {
             var visible = app.windows.firstMatch.frame
             if let keyboard = try? app.keyboards.firstMatch.snapshot(), keyboard.frame.intersects(visible) {
                 visible.size.height = keyboard.frame.minY - visible.minY

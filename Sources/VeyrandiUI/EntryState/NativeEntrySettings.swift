@@ -32,7 +32,7 @@
         }
 
         private var accountPicker: some View {
-            Picker(selection: accountBinding) {
+            LumenPicker(selection: accountBinding) {
                 Text.shell("No default account").tag(Optional<ScopedReference<AccountUnit>>.none)
                 ForEach(activeUnits, id: \.id) { unit in
                     Text(verbatim: accountLabel(unit))

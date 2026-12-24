@@ -62,8 +62,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New goal" : "Edit goal"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.original == nil ? "New goal" : "Edit goal")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

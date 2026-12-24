@@ -94,7 +94,7 @@
         }
 
         private func reportingPicker(_ session: NativeCurrencySession, value: NativeCurrencyPreferences) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding<String?>(
                     get: { session.value?.reportingCurrency?.code },
                     set: { code in

@@ -67,8 +67,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New cash budget" : "Edit cash budget"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.original == nil ? "New cash budget" : "Edit cash budget")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -124,7 +123,7 @@
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
-                    Picker(selection: currency) {
+                    LumenPicker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
                         NativeCurrencyOptions(identifier: "native.budget.cash.currency")
                     } label: {
@@ -163,7 +162,7 @@
         }
 
         var categoryPicker: some View {
-            Picker(selection: $categoryKey) {
+            LumenPicker(selection: $categoryKey) {
                 Text.shell("Choose category").tag(Optional<String>.none)
                 Text.shell("New category").tag(Optional("new"))
                     .accessibilityIdentifier("native.budget.cash.category.new")
@@ -181,7 +180,7 @@
     extension NativeCashBudgetForm {
         var scheduleFields: some View {
             Group {
-                Picker(selection: $cycleUnit) {
+                LumenPicker(selection: $cycleUnit) {
                     ForEach(BudgetCycleUnit.allCases, id: \.self) { unit in
                         Text.shell(LocalizedStringKey(unit.rawValue)).tag(unit)
                     }

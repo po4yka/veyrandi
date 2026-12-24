@@ -25,7 +25,7 @@
                     Toggle(isOn: authentication(session)) { Text.shell("Require authentication") }
                         .disabled(session.isAuthenticating).accessibilityIdentifier("native.settings.lock")
                     if session.preference.isEnabled {
-                        Picker(selection: timing(session)) {
+                        LumenPicker(selection: timing(session)) {
                             ForEach(Self.timings, id: \.self) { timing in timingName(timing).tag(timing) }
                         } label: {
                             Text.shell("Lock after leaving the app")

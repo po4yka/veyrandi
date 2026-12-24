@@ -206,8 +206,7 @@
                             .accessibilityIdentifier("native.analysis.export.share")
                     }
                 }
-                .navigationTitle(Text.shell("Export this run"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Export this run")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
