@@ -50,7 +50,12 @@
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 18) {
                         ForEach(items) { item in
-                            period(item).id(item.id)
+                            period(item)
+                                .frame(
+                                    minWidth: item.id == items.last?.id ? max(proxy.size.width - 2 * inset, 0) : nil,
+                                    alignment: .leading
+                                )
+                                .id(item.id)
                         }
                     }
                     .scrollTargetLayout()
@@ -58,8 +63,7 @@
                 .scrollPosition($position, anchor: .leading)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollIndicators(.hidden)
-                .contentMargins(.leading, inset, for: .scrollContent)
-                .contentMargins(.trailing, max(proxy.size.width - 120, 0), for: .scrollContent)
+                .contentMargins(.horizontal, inset, for: .scrollContent)
                 .mask {
                     LinearGradient(
                         stops: [.init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
