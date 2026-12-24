@@ -44,7 +44,8 @@ style or a weight only when a screen needs it, and record the reason.
 - All three styles are set in Allo and scale with Dynamic Type (section 11). Do not use a fixed size.
 - Exceptions that stay: the Allo display styles above, the native large title and
   other navigation typography, the compact tile figure (semibold, owner decision
-  2026-10-12), and chart axis labels in Caption (section 5).
+  2026-10-12), chart axis labels in Caption (section 5), and the example questions of
+  Ask AI in the summary style (section 7).
 - **Owner decision (2026-11-22, Lumen wins):** a Lumen card title and a Lumen scope
   line use the styles of the
   [Lumen foundation](../overview-visual-foundation.md#typography). They are

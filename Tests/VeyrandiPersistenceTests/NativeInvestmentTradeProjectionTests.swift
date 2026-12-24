@@ -24,13 +24,13 @@ struct NativeInvestmentTradeProjectionTests {
 }
 
 struct InvestmentTradeFixture {
-    static func read(_ fixture: NativeLedgerFixture, knownCost: Bool = true) throws -> FinancialEngineRead {
+    static func read(_ fixture: NativeLedgerFixture, cost: String? = "100") throws -> FinancialEngineRead {
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let asset = Asset(
             metadata: metadata,
             definition: try .init(name: "Synthetic holding", kind: .share, unitName: "shares", quantityPrecision: 2))
         let anchor = try fixture.day.adding(days: -1)
-        let cost = knownCost ? try Money("100", currency: .eur) : nil
+        let cost = try cost.map { try Money($0, currency: .eur) }
         let position = try AssetPosition(
             metadata: metadata, asset: .init(spaceID: fixture.space, id: asset.id),
             basis: .init(quantity: .init("10"), ownership: .init("0.5"), cost: cost, asOf: anchor))

@@ -532,3 +532,9 @@ The space is the head of the page and has its own mark, the rows have drawn icon
 are shorter and clearer. The names This space, Only you, All spaces, App, and Help are design defaults
 ([section 12](spec/12-setup-spaces-and-privacy.md), [section 10](spec/10-motion-and-feedback.md),
 [requirement](../specs/app-shell.md)).
+
+Owner decision (2026-12-23): one rule for the drawings of all screens. A thread mark shows money, time, a state, or a
+process, and a flat scene shows a real place or thing. The two kinds have one line, one set of colors, and one motion
+curve, and only an event starts the motion. The owner made the choice after an analysis of the country card, while
+several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
+[section 10](spec/10-motion-and-feedback.md)).

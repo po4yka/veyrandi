@@ -93,8 +93,40 @@ the Review request first and the device route runs on this iPhone.
 the toolbar. Its cards have no "Ask about this". **Design default:** the page behind
 a card has the action, one time, near the figure that it asks about.
 
+**Design default:** the start of Ask AI is an invitation to ask. From the top it has
+the Thinking Orb at 64 points beside the scope, and the example questions, each on its
+own card in the summary font. The question is the lead of this page, so it does not use
+the body style. The composer carries one line with the place of processing; it shows
+also while the model state loads. On the device route this line also names the model language. On a cloud
+route it states the recipient in full before the first question, and becomes the names
+of the provider and the model after it. On a cloud route that is not ready it names the
+language only and claims no recipient. A tap on the line opens the details: the model,
+the language, the readiness, and the rule that answers change no records. At an
+accessibility text size the line moves from the composer to the page, below the scope.
+
+**Design default:** when the model cannot answer, the particles of the orb lie in a flat
+line, the page states the reason and the actions that change it, and the example
+questions stay in the secondary ink and are not available. An empty book has no example
+question; it offers to add a record.
+
 **Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
 the page there. The preview never opens as a sheet on a sheet.
+
+**Design default:** the orb is the one drawing of the page, and only an event moves it.
+The opening of the page has no motion. Each change plays once and uses the settle curve:
+
+- The state of the model changes: the particles rise from the flat line to the orb, or
+  lie down, in the Lumen duration. The example questions change their ink and language
+  in order, and show the send arrow only when the model can answer.
+- A question starts: the tapped example becomes the question bubble, the other questions
+  leave, and the orb moves below the bubble and weaves while the run is active. The
+  asked question stays visible during the run.
+- The first text of the answer arrives: the particles travel to the lines of the text,
+  and each line shows as its particles land. The arrival uses the long duration, because
+  it must not hold back an answer. VoiceOver gets the whole text at once.
+
+With Reduce Motion each state shows at once with a static orb, and the answer fades in
+over the reduced duration.
 
 **Design default:** the answer takes the place of the progress row and appears in
 reading order. A streamed answer shows complete sentences in order and marks them as
