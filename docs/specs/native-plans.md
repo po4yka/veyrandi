@@ -14,7 +14,7 @@ Let a person start a plan from an empty page, and find and read each plan when t
 ## Requirements
 
 ### Requirement: The page without plans shows the ways to start
-When no plan is current, the Plans page SHALL show one card. The card SHALL have a dot with the text "No plans yet", or "No current plans" when each plan is archived or cancelled. One thread SHALL go from the dot to each action: New purchase, New planned expense, and Check a purchase. The form of a thread SHALL show the difference: a purchase has one end, a planned expense has more payments on its way, and a check has a loop and a dashed part before its end. The planned expense SHALL name its kinds: Relocation, Repair, Other. Check a purchase SHALL show only when the book has purchase decisions. A book that the person cannot edit SHALL show no action that creates a plan. The threads SHALL be hidden from VoiceOver, because the action names state the same content.
+When no plan is current, the Plans page SHALL show one card. The card SHALL have a dot with the text "No plans yet", or "No current plans" when each plan is archived or cancelled. One thread SHALL go from the dot to each action: New purchase, New planned expense, and Check a purchase. The form of a thread SHALL show the difference: a purchase has one end, a planned expense has more payments on its way, and a check has a loop and a dashed part before its end. The thread SHALL have the ink of the text, and only its end SHALL have the tint. On the card, the planned expense SHALL name two of its kinds: Relocation and Repair. Check a purchase SHALL show only when the book has purchase decisions. A book that the person cannot edit SHALL show no action that creates a plan. The threads SHALL be hidden from VoiceOver, because the action names state the same content.
 
 #### Scenario: A book with no plans
 - **WHEN** the person opens Plans in a book with no plan
@@ -36,7 +36,7 @@ The view control (All plans, Purchases, Expenses, Waiting) SHALL show only when 
 - Test: `NativePlansTests.testPlansViewsSearchFilterAndWishlistBought`
 
 ### Requirement: The first plan continues its path
-After the person saves a plan from the empty page and the form closes, the thread of the selected action SHALL become the mark of the new plan row, and the other threads SHALL go back to the dot. The page SHALL keep the empty card below the form until the form closes. The card SHALL first become the row, and only then SHALL the summary, the view control, and the other actions show. With Reduce Motion the plan row SHALL show at once, and the drawing SHALL fade to the mark with no movement. The opening of the page SHALL start no motion: the empty card SHALL show its full drawing at once.
+After the person saves a plan from the empty page and the form closes, the thread of the selected action SHALL become the mark of the new plan row, and the other threads SHALL go back to the dot. The page SHALL keep the empty card below the form until the form closes. The card SHALL first become the row, and only then SHALL the undo row, the summary, the view control, and the other actions show. VoiceOver SHALL then move to the new plan row. With Reduce Motion the plan row SHALL show at once, and the drawing SHALL fade to the mark with no movement. The opening of the page SHALL start no motion: the empty card SHALL show its full drawing at once.
 
 #### Scenario: Save the first purchase
 - **WHEN** the person selects New purchase on the empty page and saves "Road bike"
@@ -49,11 +49,11 @@ After the person saves a plan from the empty page and the form closes, the threa
 - Test: `NativePlansTests.testPlanCancelAsksOnlyAfterAnEditAndPreservesTheDraft`
 
 ### Requirement: A plan row has a mark
-Each plan row SHALL have a mark in the form of its action. A draft and a cancelled plan SHALL have no lit part, an active plan and a plan on hold SHALL have the first part lit, and a completed or bought plan SHALL have the full mark with a filled end. A purchase that waits for a decision SHALL have the form of a check. The status text of the row SHALL state the same content. At an accessibility text size the row SHALL have no mark.
+Each plan row SHALL have a mark in the form of its action. The mark SHALL show the status and no progress: a draft has a dim dashed mark, a cancelled plan and a plan on hold have a dim mark, an active plan has a lit mark with an open end, and a completed or bought plan has a lit mark with a filled end. A purchase that waits for a decision SHALL have the form of a check. The status text of the row SHALL state the same content. The mark SHALL scale with the text. At an accessibility text size the row SHALL have no mark.
 
 #### Scenario: A new draft
 - **WHEN** the person saves a purchase with no other status
-- **THEN** its row shows the mark of a purchase with no lit part and the text "Draft"
+- **THEN** its row shows the dim dashed mark of a purchase and the text "Draft"
 
 ### Requirement: An empty result names its way back
 When a search or a filter has no result, the page SHALL show "No matching plans" and one thread that turns back to Clear filters. New purchase and New planned expense SHALL stay below it. When one view has no plan, the page SHALL show the text of that view and the action that adds a plan to it. The view control SHALL stay above it. The Waiting view SHALL offer Check a purchase.

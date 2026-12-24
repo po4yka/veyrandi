@@ -57,6 +57,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeBookWritable) private var writable
+        @ScaledMetric(relativeTo: .body) private var markWidth = NativePlanThreadFigure.row
         @State private var deleting: NativePlanTemplate?
         @State private var naming: NativePlan?
         @State private var retry: NativeLifeRetry?
@@ -122,8 +123,8 @@
         private func stencil(_ name: String, kind: PlanKind) -> some View {
             HStack(spacing: 12) {
                 if !textSize.isAccessibilitySize {
-                    NativePlanThread(route: .init(kind), origin: 12, end: 12, width: 52, stencil: true)
-                        .frame(width: 52, height: 24)
+                    NativePlanThread(route: .init(kind), origin: 12, end: 12, width: markWidth, lit: 0, stencil: true)
+                        .frame(width: markWidth, height: 24)
                 }
                 Text(verbatim: name)
             }

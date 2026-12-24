@@ -60,6 +60,7 @@
 
         func create(_ route: NativePlanRoute) -> some View {
             NativePlanPath(routes: [route], enabled: life?.isSaving == false, choose: choose) { EmptyView() }
+                .nativeWriteControl()
         }
 
         func choose(_ route: NativePlanRoute) {
@@ -85,6 +86,7 @@
         func settle() {
             guard held != nil else { return }
             withAnimation(reduceMotion ? nil : Motion.settle()) { held = nil }
+            focusedPlan = NativePlanSlot.start
         }
     }
 

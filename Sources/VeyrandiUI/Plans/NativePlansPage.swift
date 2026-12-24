@@ -28,11 +28,12 @@
         @State var held: NativePlanVacancy?
         @State var first: NativePlanFirst?
         @AccessibilityFocusState private var filtersFocused: Bool
+        @AccessibilityFocusState var focusedPlan: String?
 
         var body: some View {
             LumenList {
                 if let book = life?.book {
-                    NativePlanUndoRow(undo: $undo)
+                    if held == nil { NativePlanUndoRow(undo: $undo) }
                     content(book)
                 } else if life?.failure == .load {
                     Text.shell("Plans could not be opened.").accessibilityIdentifier("native.plans.failed")
@@ -127,6 +128,7 @@
                 let open = waits
                 ForEach(slots) { slot in
                     path(slot.plan, open: open, cash: slot.plan.flatMap { figures?[$0.id]?.cost.cash })
+                        .accessibilityFocused($focusedPlan, equals: slot.id)
                 }
             }
             if !results.isEmpty || hasFilters {

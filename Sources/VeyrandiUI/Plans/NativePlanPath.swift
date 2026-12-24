@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     struct NativePlanVacancy {
@@ -59,6 +60,7 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
         @Environment(\.nativeBookWritable) private var writable
+        @ScaledMetric(relativeTo: .body) private var markWidth = NativePlanThreadFigure.row
         @State private var height: CGFloat?
 
         private var offered: [NativePlanRoute] { routes.filter { writable || !$0.creates } }
@@ -70,12 +72,16 @@
         }
 
         private var width: CGFloat {
-            if textSize.isAccessibilitySize { return mark == nil ? 52 : 0 }
-            return mark == nil ? 84 : 52
+            if textSize.isAccessibilitySize { return mark == nil ? 64 : 0 }
+            return mark == nil ? 84 : markWidth
         }
 
-        private var arrival: Animation {
-            reduceMotion ? Motion.settle(Motion.reduced) : Motion.fade.delay(Motion.seconds(Motion.short))
+        private var arrival: AnyTransition {
+            reduceMotion ? .identity : .opacity.animation(Motion.fade.delay(Motion.seconds(Motion.short)))
+        }
+
+        private var departure: AnyTransition {
+            reduceMotion ? .identity : .opacity.animation(Motion.settle(Motion.fast))
         }
 
         var body: some View {
@@ -85,7 +91,7 @@
                     row.padding(.leading, width == 0 ? 0 : width + 12)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .planPlace(.plan)
-                        .transition(.opacity.animation(arrival))
+                        .transition(arrival)
                 } else {
                     if let vacancy {
                         Text.shell(vacancy.title)
@@ -93,11 +99,11 @@
                             .padding(.leading, 20)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .planPlace(.title)
-                            .transition(.opacity.animation(Motion.settle(Motion.fast)))
+                            .transition(departure)
                     }
                     ForEach(offered, id: \.self) { route in
                         button(route).planPlace(.route(route))
-                            .transition(.opacity.animation(Motion.settle(Motion.fast)))
+                            .transition(departure)
                     }
                 }
             }
@@ -130,8 +136,10 @@
                 let away = mark != nil && mark?.route != route
                 NativePlanThread(
                     route: route, origin: places[.plan] ?? places[.title] ?? end, end: end, width: max(width, 1),
-                    reach: away ? 0 : 1, settled: mark == nil ? 0 : 1, lit: mark?.lit ?? 0
+                    reach: away ? 0 : 1, settled: mark == nil ? 0 : 1, lit: mark?.lit ?? 1,
+                    filled: mark?.filled ?? false, stencil: mark?.stencil ?? false
                 )
+                .opacity(enabled || mark != nil ? 1 : 0.4)
                 .id(reduceMotion && mark != nil)
                 .transition(.opacity.animation(Motion.settle(Motion.reduced)))
             }
@@ -143,7 +151,7 @@
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     title(route).foregroundStyle(enabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
-                    if route == .expense {
+                    if route == .expense, vacancy != nil {
                         Text(verbatim: kinds).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
@@ -159,7 +167,8 @@
 
         private var kinds: String {
             let localizer = Localizer(locale: locale)
-            return NativePlanText.expenseKinds.map { localizer(String.LocalizationValue(NativePlanText.kind($0))) }
+            return NativePlanText.expenseKinds.filter { $0 != .other }
+                .map { localizer(String.LocalizationValue(NativePlanText.kind($0))) }
                 .joined(separator: " · ")
         }
 
