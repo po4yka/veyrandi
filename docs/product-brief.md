@@ -2,18 +2,18 @@
 
 Source: owner's clarification on 2026-10-03.
 
-Veyrandi will log and track personal finances, expenses, investments, and
-service subscriptions. It will also provide AI analysis. The
-[feature registry](features/README.md) defines the planned functional scope.
+Veyrandi logs and tracks personal finances, expenses, investments, and
+service subscriptions. It also provides AI analysis. The
+[feature registry](features/README.md) defines the functional scope and the status of each feature.
 The [user journey registry](journeys/README.md) connects features into complete
 paths with recovery. The [gap review](features/gap-review.md) records catalog
 additions. Each feature has its own description. The catalog does not define a
-release order or claim that application behavior is implemented.
+release order.
 
-The [personal financial fact family](insights/README.md) plans country and world
+The [personal financial fact family](insights/README.md) covers country and world
 comparisons, purchase equivalents in working or saving time, and purchasing-power
 context. Facts require compatible open statistics, visible source dates and
-formulas, uncertainty, and privacy controls. They are planned, not live estimates.
+formulas, uncertainty, and privacy controls.
 
 The [AI analysis plan](ai/README.md) covers all authorized financial domains,
 evidence-backed explanations, and read-only tools. It separates Apple local
@@ -25,12 +25,12 @@ screen for intended purchases and future expenses. It connects estimates,
 payment stages, dates, funding, budget impact, reminders, and actual-payment
 review while keeping intentions separate from confirmed spending.
 
-The [Shortcuts automation family](automation/README.md) plans typed finance
+The [Shortcuts automation family](automation/README.md) covers typed finance
 actions and user-configured workflows, including conditional iOS 27 triggers,
 storage, entity context, protected execution, and system-model composition.
 Forwarded events retain review and source limits; they are not a bank-history feed.
 
-The [purchase decisions family](purchase-decisions/README.md) plans a purchase
+The [purchase decisions family](purchase-decisions/README.md) covers a purchase
 check before payment, price-based waits, decision outcomes, reviews, return
 reminders, spending commitments, and no-spend challenges. It uses the existing
 ledger, budgets, goals, and plans. A decision never moves money or blocks a
@@ -56,8 +56,8 @@ payment, and an amount that was not spent is an estimate.
   its input period and source. AI output must not alter the transaction ledger
   or initiate a financial action without an explicit user action.
 
-These boundaries guide future design. The setup does not add a ledger schema,
-market-data dependency, bank connection, AI SDK, credentials, or cloud service.
+These boundaries guide each new design. The app has no bank connection and no
+market-data dependency.
 
 ## Approved scope and first local stage
 
@@ -76,8 +76,8 @@ Device sync and shared spaces follow in separate stages. The allowed
 infrastructure is the device, iCloud and direct user connections; no application
 backend is allowed. Financial synchronization requires end-to-end encryption.
 Tax support uses user rates, scenarios and export, without a statutory tax engine.
-Both user-funded and application-funded external service routes are represented;
-each application-funded route needs a secure provider-supported native mechanism.
+The user pays each AI provider. Another application-funded service route needs a
+secure provider-supported native mechanism.
 
 Follow the [development workflow](development-workflow.md): update the spec in
 `docs/specs/` in the same commit as the behavior. The full target model

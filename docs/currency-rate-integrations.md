@@ -35,7 +35,7 @@ The owner decision does not settle it, and this work does not decide it.
 - `VeyrandiIntegrations` owns API requests, JSON/XML normalization,
   URLSession transport and the device Keychain credential store.
 
-`FXCapabilities.registry` lists all twelve routes. No route is enabled by default.
+`FXCapabilities.registry` lists all eleven routes. No route is enabled by default.
 The composition root supplies `enabledSources` after the user selects a source
 and the product confirms the applicable terms. `rightsRequireReview` is true for
 all routes. This flag is disclosure metadata, not a legal approval mechanism.
@@ -252,9 +252,8 @@ retained report remains immutable.
 
 Manual conversion makes no network request and changes no provider basis,
 cache, or default. Decimal text uses a period with no grouping or exponent;
-future UI must normalize localized input and show the rate direction and rounded
-amount. Invalid or unrepresentable input produces a validation error. This
-change provides the models and API; it does not add an operation entry screen.
+a screen must normalize localized input and show the rate direction and rounded
+amount. Invalid or unrepresentable input produces a validation error.
 
 ## Failure and privacy boundaries
 
