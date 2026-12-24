@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,7 +35,19 @@
             "value" : "Veyrandi"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -65,6 +83,12 @@
             "value" : "Veyrandi"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +108,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -136,6 +166,12 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,7 +190,19 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VeyrandiWidgets"
@@ -190,6 +238,12 @@
             "value" : "VeyrandiWidgets"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +263,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VeyrandiWidgets"

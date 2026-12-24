@@ -21,10 +21,8 @@
                     Text.shell("Applies to")
                 }
                 LabeledContent {
-                    if hidden {
-                        Text.shell("Amounts are hidden")
-                    } else if let name = parentName(value) {
-                        Text(verbatim: name)
+                    if let name = parentName(value) {
+                        Text(verbatim: NativeNameMask.name(name, hidden: hidden))
                     } else {
                         Text.shell("No parent")
                     }
