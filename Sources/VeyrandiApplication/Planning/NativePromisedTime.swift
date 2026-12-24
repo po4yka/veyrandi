@@ -28,6 +28,7 @@ public struct NativePromise: Hashable, Sendable, Identifiable {
 
     public var hours: ExactRational? { NativePromisedTime.sum(months ?? [nil]) }
     public var onlyDate: FinancialDate? { dates.count == 1 ? dates.first : nil }
+    public var isLast: Bool { if case .last = end { true } else { false } }
 }
 
 public struct NativePromisedTime: Hashable, Sendable {
@@ -37,6 +38,8 @@ public struct NativePromisedTime: Hashable, Sendable {
     public func hours(without released: Set<NativePromise.ID> = []) -> ExactRational? {
         Self.sum(kept(released).map(\.hours))
     }
+
+    public var pricedHours: ExactRational? { Self.sum(promises.filter { $0.months != nil }.map(\.hours)) }
 
     public func load(without released: Set<NativePromise.ID> = []) -> [ExactRational]? {
         let kept = kept(released).map(\.months)

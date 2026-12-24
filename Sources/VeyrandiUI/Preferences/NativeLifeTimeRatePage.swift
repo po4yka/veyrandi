@@ -248,7 +248,7 @@
         }
     }
 
-    private struct NativeRateSetting: View {
+    struct NativeRateSetting: View {
         let session: NativePurchaseSession
         @Environment(\.dismiss) private var dismiss
 

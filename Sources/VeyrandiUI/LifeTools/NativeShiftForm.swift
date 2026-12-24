@@ -70,7 +70,7 @@
                 if let earlier = existing?.corrections, !earlier.isEmpty {
                     Section {
                         ForEach(earlier.reversed(), id: \.self) { correction in
-                            Text(verbatim: NativeWorkText.span(correction.previous))
+                            Text(verbatim: NativeWorkText.span(correction.previous, locale: locale))
                                 .accessibilityIdentifier("native.life.shift.earlier")
                         }
                     } header: {
