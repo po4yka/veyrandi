@@ -245,8 +245,7 @@ extension XCTestCase {
     }
 
     private func coreActivationFrame(_ frame: CGRect) -> CGRect {
-        let width = min(44, frame.width), height = min(44, frame.height)
-        return CGRect(x: frame.midX - width / 2, y: frame.midY - height / 2, width: width, height: height)
+        frame.insetBy(dx: max(0, (frame.width - 44) / 2), dy: max(0, (frame.height - 44) / 2))
     }
 
     private func coreControlViewport(
