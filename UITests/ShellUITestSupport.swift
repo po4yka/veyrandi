@@ -501,6 +501,11 @@ extension XCTestCase {
             }
         }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
+        if app.tabBars.firstMatch.exists {
+            XCTAssertEqual(
+                pollUntil { !tab.frame.isEmpty && tab.isHittable }, .completed,
+                "The tab of \(root) must have a place on the screen before the tap. Frame: \(tab.frame).")
+        }
         revealShellSidebarCell(tab, in: app).tap()
         let selected = NSPredicate(
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
