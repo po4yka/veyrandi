@@ -182,7 +182,7 @@
                         TextField(text: $opening, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) {
                             balanceLabel
                         }
-                        .keyboardType(.numbersAndPunctuation)
+                        .fieldKeyboard(.numbersAndPunctuation)
                         .focused($focus, equals: .opening)
                         .accessibilityLabel(balanceLabel)
                         .accessibilityIdentifier("native.setup.opening")

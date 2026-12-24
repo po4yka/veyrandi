@@ -89,7 +89,7 @@
                     TextField(text: $text, prompt: Text.shell("Not set").foregroundStyle(Lumen.secondaryInk)) {
                         Text.shell(title)
                     }
-                    .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
+                    .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled()
                     .multilineTextAlignment(stacked ? .leading : .trailing)
                     .monospacedDigit()
                     .focused($focus, equals: id)
