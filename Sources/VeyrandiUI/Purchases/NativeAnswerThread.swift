@@ -87,7 +87,7 @@
                 pen.lineWidth = min(pen.lineWidth, step * 0.22)
                 var lit = paint.style(lit: true)
                 lit.lineWidth = min(lit.lineWidth, step * 0.22)
-                let open = StrokeStyle(lineWidth: pen.lineWidth, lineCap: .butt, dash: LumenThreadPaint.dash)
+                let open = StrokeStyle(lineWidth: pen.lineWidth, lineCap: .round, dash: LumenThreadPaint.dash)
                 for index in 0..<Int(places.rounded(.up)) {
                     let wound = min(max(answered - Double(index), 0), 1)
                     let filled = min(max(marked - Double(index), 0), 1) * Motion.phase(wound, in: 0.6...1)
