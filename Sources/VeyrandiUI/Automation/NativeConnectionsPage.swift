@@ -13,6 +13,7 @@
         @Environment(\.nativePersonalAPIStore) private var personalAPI
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeDevicePreferences) private var preferences
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var grants = 0
 
         private var delivers: Bool {
@@ -21,7 +22,7 @@
 
         var body: some View {
             LumenForm {
-                map
+                if !textSize.isAccessibilitySize { map }
                 capture
                 Section {
                     NavigationLink {
@@ -48,7 +49,7 @@
                         NativeSpreadsheetPage()
                     } label: {
                         NativeSettingsLinkLabel(title: "Spreadsheet destinations", symbol: "tablecells") {
-                            Text.shell(delivers ? "On" : "Off")
+                            Text.shell(delivers ? "Folder chosen" : "Not set")
                         }
                     }
                     .accessibilityIdentifier("native.connections.sheets")

@@ -38,17 +38,17 @@
             GeometryReader { geometry in
                 ZStack(alignment: .topLeading) {
                     thread(0...shown.age, in: geometry.size, paint: paint)
-                    thread(shown.age...shown.low, in: geometry.size, paint: paint, isPlanned: true)
-                    thread(shown.low...shown.high, in: geometry.size, paint: paint)
+                    thread(shown.age...shown.high, in: geometry.size, paint: paint, isPlanned: true)
                     ForEach([shown.low, shown.median, shown.high].indices, id: \.self) { index in
                         let place = [shown.low, shown.median, shown.high][index]
                         tick(at: place, height: index == 1 ? 24 : 12, in: geometry.size, paint: paint)
                     }
                     if let free = shown.free {
                         tick(at: free, height: 12, in: geometry.size, paint: paint)
-                        Image(systemName: "flag").font(.system(size: min(flag, 22))).foregroundStyle(paint.ink)
+                        let side = min(flag, 22)
+                        Image(systemName: "flag").font(.system(size: side)).foregroundStyle(paint.ink)
                             .frame(width: 24, height: 24)
-                            .offset(x: along(free, in: geometry.size) - 12, y: level(geometry.size) - 32)
+                            .offset(x: along(free, in: geometry.size) - 12 + side * 0.37, y: level(geometry.size) - 26)
                             .transition(.opacity)
                     }
                     Circle().fill(paint.tint).frame(width: paint.headSide, height: paint.headSide)

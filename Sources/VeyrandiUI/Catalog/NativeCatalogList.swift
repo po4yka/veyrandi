@@ -19,7 +19,7 @@
             LumenList {
                 Section {
                     Text(verbatim: state.space.name)
-                    if !hidden, !use.categories.isEmpty {
+                    if !use.categories.isEmpty {
                         NativeCatalogPalette(
                             categories: ledger.book?.catalog.categories ?? [], use: use,
                             held: editor != nil || order != nil)
@@ -129,6 +129,7 @@
                     }
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
+                Image(systemName: "chevron.forward").font(Font.allo(.footnote)).accessibilityHidden(true)
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }

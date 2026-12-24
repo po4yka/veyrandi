@@ -3,7 +3,7 @@
     import VeyrandiPresentation
 
     struct NativeSettingsLinkLabel<Value: View>: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let symbol: String
         @ViewBuilder let value: Value
         @Environment(\.dynamicTypeSize) private var textSize
@@ -20,7 +20,7 @@
                         .frame(width: 30).accessibilityHidden(true)
                 }
                 layout {
-                    Text.shell(title).frame(maxWidth: .infinity, alignment: .leading)
+                    LumenWords(title).frame(maxWidth: .infinity, alignment: .leading)
                     value.foregroundStyle(Lumen.secondaryInk).monospacedDigit().layoutPriority(1)
                 }
             }

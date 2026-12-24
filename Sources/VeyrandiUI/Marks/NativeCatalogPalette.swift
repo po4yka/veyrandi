@@ -35,14 +35,17 @@
         let categories: [VeyrandiCore.Category]
         let use: NativeCatalogUse
         let held: Bool
+        @Environment(\.amountsHidden) private var hidden
         @State private var shown: [LumenStripPart<EntityID<VeyrandiCore.Category>>]?
         @State private var selection: EntityID<VeyrandiCore.Category>?
 
         var body: some View {
             let parts = use.parts(categories)
             VStack(alignment: .leading, spacing: 4) {
-                LumenCategoryStrip(parts: shown ?? parts, selection: $selection) { _, _ in EmptyView() }
-                if let category = categories.first(where: { $0.id == selection }) {
+                LumenCategoryStrip(parts: hidden ? [] : shown ?? parts, selection: $selection) { _, _ in EmptyView() }
+                if hidden {
+                    Text.shell("Amounts are hidden").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                } else if let category = categories.first(where: { $0.id == selection }) {
                     HStack(spacing: 8) {
                         Text(verbatim: category.name).frame(maxWidth: .infinity, alignment: .leading)
                         Text.shell("\(use.categories[category.id] ?? 0) records").monospacedDigit()

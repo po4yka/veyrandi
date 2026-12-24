@@ -26,14 +26,14 @@
         }
 
         private var freeYears: Double? {
-            guard !hidden, let inputs = purchases?.book.settings.independence,
+            guard let inputs = purchases?.book.settings.independence,
                 case .success(let scenario) = IndependenceEngine.scenario(inputs.scenario)
             else { return nil }
             return scenario.years
         }
 
         private var hour: Money? {
-            guard !hidden, let day = ledger?.financialDay(referenceDate) else { return nil }
+            guard let day = ledger?.financialDay(referenceDate) else { return nil }
             return lifeTime?.rate(on: day)?.shownMoney(forHours: .one)
         }
 
@@ -54,7 +54,7 @@
                             NativeRetainedFactsPage()
                         } label: {
                             NativeSettingsLinkLabel(title: "Saved facts", symbol: "bookmark") {
-                                Text(statistics.value?.facts.count ?? 0, format: .number)
+                                if let value = statistics.value { Text(value.facts.count, format: .number) }
                             }
                         }
                         .accessibilityIdentifier("native.personalFacts.saved")
@@ -62,7 +62,7 @@
                             NativeStatisticalSourcesPage()
                         } label: {
                             NativeSettingsLinkLabel(title: "Sources", symbol: "building.columns") {
-                                Text(statistics.value?.sources.count ?? 0, format: .number)
+                                if let value = statistics.value { Text(value.sources.count, format: .number) }
                             }
                         }
                         .accessibilityIdentifier("native.personalFacts.sources")
@@ -80,11 +80,15 @@
                     NativeLifeLine(
                         scale: .init(
                             age: estimate.age, low: estimate.lowYears, median: estimate.medianYears,
-                            high: estimate.highYears, independence: freeYears))
+                            high: estimate.highYears, independence: hidden ? nil : freeYears))
                 } footer: {
                     Text(verbatim: text.estimateGroup(estimate) + " " + text("life.notForecast"))
                 }
             }
+        }
+
+        private var hiddenValue: some View {
+            Text(verbatim: "••••").accessibilityLabel(Text.shell("Amounts are hidden"))
         }
 
         private var equivalents: some View {
@@ -100,7 +104,9 @@
                     NativeLifeTimeRatePage()
                 } label: {
                     NativeSettingsLinkLabel(title: "Money and time", symbol: "clock") {
-                        if let hour { Text(verbatim: text("\(text.money(hour)) an hour")) }
+                        if let hour {
+                            if hidden { hiddenValue } else { Text(verbatim: text("\(text.money(hour)) an hour")) }
+                        }
                     }
                 }
                 .accessibilityIdentifier("native.personalFacts.timeRate")
@@ -109,7 +115,9 @@
                         NativeIndependencePage(session: purchases)
                     } label: {
                         NativeSettingsLinkLabel(title: "Financial independence", symbol: "flag") {
-                            if let freeYears { Text(verbatim: text.scenarioYears(freeYears)) }
+                            if let freeYears {
+                                if hidden { hiddenValue } else { Text(verbatim: text.scenarioYears(freeYears)) }
+                            }
                         }
                     }
                     .accessibilityIdentifier("native.personalFacts.independence")
@@ -119,7 +127,7 @@
                         NativeLongevityPage(session: longevity)
                     } label: {
                         NativeSettingsLinkLabel(title: "Life-time estimate", symbol: "calendar") {
-                            if let estimate { Text(verbatim: text.years(estimate.medianYears)) }
+                            if let estimate { Text(verbatim: text.yearRange(estimate)) }
                         }
                     }
                     .accessibilityIdentifier("native.personalFacts.longevity")
