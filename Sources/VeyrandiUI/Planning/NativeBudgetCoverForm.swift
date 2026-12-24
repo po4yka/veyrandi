@@ -132,7 +132,7 @@
                 Button(action: review) {
                     Text.shell("Review limits").shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .lumenPrimaryAction()
                 .disabled(donors.isEmpty || ledger.financialRead == nil)
                 .accessibilityIdentifier("native.budget.cover.review")
                 .padding(.horizontal, 16).padding(.bottom, 8)
@@ -196,7 +196,7 @@
                             "Move \(Localizer(locale: locale).money(value.amount))"
                         ).shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .lumenPrimaryAction()
                     .disabled(busy || ledger.isSaving || ledger.isLoading || submission?.failure != nil)
                     .accessibilityIdentifier("native.budget.cover.confirm")
                 }
@@ -215,16 +215,18 @@
                 Button {
                     Task { await retry() }
                 } label: {
-                    Text.shell("Retry").frame(minHeight: 44)
+                    Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(busy)
                 .accessibilityIdentifier("native.budget.cover.retry")
                 if failure == .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }
                     } label: {
-                        Text.shell("Check save status").frame(minHeight: 44)
+                        Text.shell("Check save status")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy)
                     .accessibilityIdentifier("native.budget.cover.status")
                 }

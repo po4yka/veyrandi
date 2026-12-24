@@ -144,8 +144,8 @@ light tint on the selected tab label in the Simulator; it needs 4.5:1 on the len
 
 **On-tint rule.** A fill in the tint uses `--on-tint` for its text and symbols.
 On-tint is white in light appearance, at 6.6:1 or more on the tint. In dark
-appearance it is a dark ink, because white on the dark-appearance tint is about
-2.1:1. Every prominent control sets its on-tint color explicitly; the native color
+appearance it is a dark ink, because white on the dark-appearance tint has almost no
+contrast: 1.1:1 in the default Slate palette. Every prominent control sets its on-tint color explicitly; the native color
 is `ShellTintInk`. Where a system-drawn control draws white on the tint in dark
 appearance or in IC, set the on-tint color explicitly.
 
@@ -177,11 +177,12 @@ Add uses the dark-appearance tint and on-tint ink too. It sits over the dark she
 | --- | --- | --- | --- | --- | --- |
 | Positive, income | `--pos` | `#057032` | `#64CF80` | `#035D28` | `#7CE695` |
 | Warning | `--warn` | `#8E5300` | `#F59E3B` | `#6F4000` | `#FFBB77` |
-| Negative, error, Over | `--neg` | `#B71824` | `#FE9088` | `#940015` | `#FEB5AE` |
+| Negative, error, Over | `--neg` | `#B71824` | `#FE938B` | `#940015` | `#FEB5AE` |
 
 Each status value meets 4.5:1 as text on every surface of its mode, including the
 Ink lead and `#2C2C2E`, and 7:1 in IC. Status text never sits on `--fill` or
-`--fill2`. On a fill, such as a chip, only the status glyph uses the status color,
+`--fill2`, with one exception: the label of a destructive text action uses `--neg` on
+`--fill`, at 4.5:1 or more. On a fill, such as a chip, only the status glyph uses the status color,
 at 3:1 or more. Positive and negative are close under deuteranopia, so each status
 keeps its symbol and word everywhere. An income mark keeps its dot, and an over mark
 keeps the Over symbol. The Stone tint is near the warning hue, so a warning
@@ -265,12 +266,12 @@ tint marks only these items:
 - the space monogram disc
 - the current period of a trend line, with the mark
 - context covers and artwork, through the cover colors
-- the wash of a Lumen tile whose subject has no color of its own (owner decision
+- the wash of a Lumen tile whose subject has no color of its own, with the mark (owner decision
   2026-11-22, Lumen wins; the
   [Lumen foundation](../overview-visual-foundation.md#palette) owns the wash)
 - the account monogram of a Lumen account row (owner decision 2026-11-22)
-- the selected day of Over time on a screen that shows the light (owner decision
-  2026-11-22; section 5)
+- the selected day of Over time on a screen that shows the light, with the mark (owner
+  decision 2026-11-22; section 5)
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
 text.

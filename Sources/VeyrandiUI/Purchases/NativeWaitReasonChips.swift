@@ -10,7 +10,7 @@
                 Group {
                     ForEach(NativeWaitReason.allCases, id: \.self) { reason in
                         Toggle(isOn: binding(reason)) { Text.shell(title(reason)) }
-                            .toggleStyle(.button)
+                            .toggleStyle(ShellChipToggleStyle())
                             .buttonBorderShape(.capsule)
                             .accessibilityIdentifier("native.purchases.reason.\(reason.rawValue)")
                     }

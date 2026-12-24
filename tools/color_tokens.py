@@ -233,6 +233,10 @@ def gate(d):
                 check(f'--{k}', v[m], s, text(m), m)
             for f in fills(m):
                 check(f'--{k} glyph on fill', v[m], f, graphic(m), m)
+            # The capsule of a destructive text action has this label; Increase Contrast draws it with no fill.
+            for s in surfaces(m) if k == 'neg' and m == base else []:
+                fill, alpha = by_mode(sysd['fill'], m)
+                check('--neg label on fill', v[m], over(fill, s, alpha), text(m), m)
         for k, v in d['categories'].items():
             c = v[m]
             for s in surfaces(m):

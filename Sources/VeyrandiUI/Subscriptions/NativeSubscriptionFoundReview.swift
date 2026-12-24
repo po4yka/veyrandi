@@ -42,7 +42,7 @@
                         .shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .lumenPrimaryAction()
                 .disabled(chosenCount == 0 || saving)
                 .padding()
                 .accessibilityIdentifier("native.subscription.found.add")

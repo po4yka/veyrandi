@@ -238,7 +238,7 @@
                         } label: {
                             Text.shell(action).shellTintInk().frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
+                        .lumenPrimaryAction().controlSize(.large)
                         .disabled(trimmed.isEmpty || session.isBusy)
                         .accessibilityIdentifier("native.space.save")
                     }

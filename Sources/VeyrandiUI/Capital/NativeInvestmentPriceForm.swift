@@ -107,7 +107,7 @@
                 } label: {
                     Text.shell("Review price").font(Font.allo(.body, weight: .medium)).shellTintInk()
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
+                .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity).padding()
                 .disabled(busy || price == nil).accessibilityIdentifier("native.investment.price.review")
             }
         }
@@ -133,7 +133,7 @@
                     Text.shell(unknown ? "Check save status" : "Save price").font(Font.allo(.body, weight: .medium))
                         .shellTintInk()
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
+                .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity).padding()
                 .disabled(busy || ledger.isSaving || ledger.isLoading).accessibilityIdentifier(
                     "native.investment.price.save")
             }

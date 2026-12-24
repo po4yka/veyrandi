@@ -127,15 +127,13 @@
         var role: ButtonRole?
         let identifier: String
         let action: () -> Void
-        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             Button(role: role, action: action) {
                 Text.shell(title).shellTintInk(overspend: role == .destructive)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(role == .destructive ? Lumen.overspend : ShellTint.color(for: palette))
+            .lumenPrimaryAction(overspend: role == .destructive)
             .accessibilityIdentifier(identifier)
         }
     }
@@ -163,10 +161,12 @@
                 } label: {
                     Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 Button(role: .cancel) {
                 } label: {
                     Text.shell("Cancel")
                 }
+                .buttonStyle(.actionCapsule)
             } message: { _ in
                 Text.shell("Nothing was changed. Try again.")
             }
