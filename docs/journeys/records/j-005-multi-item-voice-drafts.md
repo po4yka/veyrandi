@@ -1,7 +1,5 @@
 # J-005 — Multi-item voice drafts
 
-Status: Planned.
-
 ## Goal and linked features
 
 Turn spoken input into separately reviewable one-time and recurring records. Uses F-014, F-076, F-089, F-005, F-007, F-036, and F-037.

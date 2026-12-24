@@ -5,4 +5,13 @@ extension NativeLifeTime {
         guard let time, let money, time.isNegative == money.isNegative, time.isZero == money.isZero else { return nil }
         return time
     }
+
+    public static func isUnderOneMinute(_ hours: ExactRational) -> Bool {
+        let size = hours.isNegative ? difference(.zero, hours) : hours
+        return difference(size, share(.one, of: 60))?.isNegative ?? false
+    }
+
+    public static func countsInWorkDays(_ totals: [ExactRational?]) -> Bool {
+        totals.contains { NativeLifeTimeValue.shown($0)?.unit == .days }
+    }
 }

@@ -1,7 +1,5 @@
 # J-053 — User-owned file sync through access loss and recovery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep local records recoverable while an optional encrypted file synchronizes between authorized devices. Linked features: [F-072](../../features/experience/f-072-local-record-storage.md), [F-073](../../features/experience/f-073-sync-status-recovery.md), [F-074](../../features/experience/f-074-backup-restore.md), [F-115](../../features/experience-additions/f-115-user-owned-encrypted-file-sync.md).

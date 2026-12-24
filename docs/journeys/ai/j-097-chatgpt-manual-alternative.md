@@ -1,7 +1,5 @@
 # J-097 — Continue when direct ChatGPT access is unavailable
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Continue financial work with a deliberate manual handoff or another approved provider path.

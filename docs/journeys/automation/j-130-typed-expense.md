@@ -1,7 +1,5 @@
 # J-130 — Build and test a typed expense action
 
-Status: Planned.
-
 ## Goal and linked features
 
 Build and test a typed expense action. Features: F-021, F-220, F-223, F-224, F-232.

@@ -1,7 +1,5 @@
 # J-094 — Connect an eligible ChatGPT plan
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Connect an eligible plan through an approved route and distinguish identity from inference permission.

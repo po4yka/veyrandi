@@ -1,6 +1,6 @@
 # F-184 — ChatGPT plan eligibility and connection
 
-Status: Implemented without a live account check (change `connect-chatgpt-plan`). Eligibility: owner decision 2026-12-21 in [ChatGPT plan access](../../ai/chatgpt-plan.md).
+Status: In the app. No check used a live account. Eligibility: owner decision 2026-12-21 in [ChatGPT plan access](../../ai/chatgpt-plan.md).
 
 ## Purpose
 

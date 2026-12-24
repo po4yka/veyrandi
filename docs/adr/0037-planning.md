@@ -408,12 +408,8 @@ the decisions here. Each entry names the file that holds the code.
 - Removing a budget uses one reviewed command. A retry sends the same command, so it cannot apply twice. While the save outcome is unknown, the page cannot close. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
 - A failed or unknown removal stays a reviewed command that Unfinished changes can save later. The page settles it first when it leaves. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
 - The settle task keeps the session and the notice after the page closes, so a stored removal still posts its Undo. (`Sources/VeyrandiUI/PlanningDrafts/NativeBudgetRemoveSection.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained, for example when its stage failed. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeBudgetSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetAssignmentSubmission.swift`)
+- A conflict for a command that the ledger does not keep means that the command was never retained, for example when its stage failed. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/CashBudgets/NativeCashBudgetReviewSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeCashBudgetUseSubmission.swift`)
-- A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/Planning/NativeGoalAssignmentSubmission.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/PlanningDrafts/NativePlanningSubmission.swift`)
 - A failed Undo keeps its command, and a retry sends that command again. Only a conflict, which the store can never apply, is taken back and prepared again from the current read. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionLifecycleForm.swift`)
 - A conflict for a command that the ledger does not keep means that the command was never retained. Nothing can apply it, so the owner may prepare again or close. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionSubmission.swift`)
@@ -577,7 +573,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Subscription terms
 
-- The form holds the terms in effect on the day that Apply from starts with, the next charge. A later announced price stays a later price: datedChange keeps it, so it must not load into the form as the current price. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionFields.swift`)
+- The form holds the terms in effect on the day that Apply from starts with, the next charge. A later announced price stays a later price: datedChange keeps it, so it must not load into the form as the current price. (`Sources/VeyrandiPresentation/SubscriptionEditing/NativeSubscriptionFields.swift`)
 - A charge today starts a paid period. Access therefore lasts until the day before the charge after today. (`Sources/VeyrandiUI/SubscriptionEditing/NativeSubscriptionLifecycleForm.swift`)
 
 ### VeyrandiUI: SwiftUI animation

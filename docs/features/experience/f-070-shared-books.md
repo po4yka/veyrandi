@@ -1,6 +1,6 @@
 # F-070 — Shared books, invitations, and roles
 
-Status: In progress. Fakes test the application boundary; real CloudKit sharing is not observed.
+Status: In the app. Test doubles check the application boundary; CloudKit sharing between two live accounts is not observed.
 
 ## Purpose
 

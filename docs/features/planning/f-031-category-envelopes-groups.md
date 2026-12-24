@@ -1,6 +1,6 @@
 # F-031 — Category envelopes and groups
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

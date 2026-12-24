@@ -4,8 +4,8 @@ Status: accepted product requirements. Personal iCloud sync of one book is
 implemented with the construction below and tested with synthetic devices; it is
 not observed on real devices or iCloud accounts yet. Shared books use the design
 in "Selected shared-book design" below; fakes test it, and real CloudKit sharing
-is not observed yet. Device removal uses the accepted design in "Device removal"
-below; its implementation is in progress. Device authorization and shared-key
+is not observed yet. Device removal follows the design in "Device removal" below
+and is tested with synthetic devices. Device authorization and shared-key
 recovery remain proposed and unverified. Native
 local delivery uses authenticated encrypted storage and device-only Keychain
 keys. Portable encrypted backups use a separate user-held recovery code. While a
@@ -107,8 +107,9 @@ still has the same contents before it deletes it.
 
 Status: accepted design, version 11 of the change
 `revoke-removed-sync-devices` (owner decision: rotate the recovery kit and the
-key when a sync device is removed; design gate passed 2026-12-05). The
-implementation is in progress, so the code does not do this yet. The
+key when a sync device is removed; design gate passed 2026-12-05). The code
+implements the design, and tests check it with synthetic devices. The
+[backlog](../backlog.md) lists the open live checks and controls. The
 design (change `revoke-removed-sync-devices`, Git history) owns
 each rule and its scenarios.
 
@@ -477,8 +478,7 @@ two-account observation is still necessary before this design can be accepted.
 Financial source and AI credentials use non-synchronizing scoped Keychain items.
 They are not space encryption keys and are never shared in key grants, financial
 backups, exports, analysis context, or CloudKit payloads. A new device reconnects
-the selected sources. This separation also applies to app-funded short-lived
-provider tokens. [Keychain access](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility).
+the selected sources. [Keychain access](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility).
 
 An archive never restores device-local, credential-bound or sync-state records: device authorizations, replica checkpoints, sync conflicts, key grants, encrypted envelopes, feed checkpoints, provider profiles and statistical observations. A restoring device gets a new authorization and key grant, reconnects its sources and rebuilds its checkpoints. A restore review that selects one of these records fails with a scope mismatch, whatever families the archive lists. Space members, invitations, role grants, key epochs and recovery descriptors are user-held access records and stay in the access family.
 

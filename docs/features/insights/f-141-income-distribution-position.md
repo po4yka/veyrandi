@@ -1,6 +1,6 @@
 # F-141 — Income distribution position
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -194,7 +194,7 @@
             ) {
                 Text.shell(title).foregroundStyle(Lumen.secondaryInk)
             }
-            .keyboardType(keyboard)
+            .fieldKeyboard(keyboard)
             .focused($focused)
             .onChange(of: focused) { display.reset() }
             .onChange(of: hidden) { display.reset() }

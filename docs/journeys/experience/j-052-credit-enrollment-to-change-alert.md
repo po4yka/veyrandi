@@ -1,7 +1,5 @@
 # J-052 — Credit enrollment through a source change alert
 
-Status: Planned.
-
 ## Goal and linked features
 
 Give a user an understandable externally supplied credit history and alert without promising a lending outcome. Linked features: [F-045](../../features/planning/f-045-credit-card-planning.md), [F-114](../../features/experience-additions/f-114-credit-monitoring.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md).

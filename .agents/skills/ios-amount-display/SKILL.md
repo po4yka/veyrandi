@@ -11,7 +11,7 @@ difference.
 
 | Rule | Owner |
 | --- | --- |
-| Hero figure: Geist Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `docs/specs/summary-card.md` |
+| Hero figure: Allo Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `docs/specs/summary-card.md` |
 | Exact values; whole units only on a compact surface with an exact accessible value; minor units, zero, large values, shrink floor, symbol or code | DESIGN.md section 2, Number display (owner decision 2026-10-05) |
 | Estimates: "≈" and a no-break space before each estimated or converted figure; the word Estimate once, in the hero caption | DESIGN.md section 2, Number display (owner decision 2026-10-14) |
 | Sign and color by record type | DESIGN.md section 6 |
@@ -152,6 +152,10 @@ optional leading `-` and at most one `.` with digits on both sides, and no group
 separator (`DecimalText.normalize`). It removes leading and trailing zeros, so
 `-1234.50` and `001` are accepted. The system parser is lenient: in `ru_RU` it reads the pasted text
 `1234.56` as `123456`. On a parse failure, keep the draft.
+
+Set the keyboard of a number field with `.fieldKeyboard(.decimalPad)`, not with
+`.keyboardType`. Without it, the typed digits do not show in Arabic
+([ADR 0067](../../../docs/adr/0067-veyrandi-ui.md#number-fields)).
 
 ## Tests
 

@@ -1,7 +1,5 @@
 # J-132 — Resolve a stored finance entity safely
 
-Status: Planned.
-
 ## Goal and linked features
 
 Resolve a stored finance entity safely. Features: F-222, F-227, F-228, F-085.

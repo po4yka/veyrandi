@@ -1,6 +1,6 @@
 # F-001 — Manual expense and income entry
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

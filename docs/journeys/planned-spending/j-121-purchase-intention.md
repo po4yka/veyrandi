@@ -1,7 +1,5 @@
 # J-121 — Plan a device or household purchase
 
-Status: Planned.
-
 ## Goal and linked features
 
 Plan a device or household purchase. Features: F-201, F-203, F-204, F-206, F-059.

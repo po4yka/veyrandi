@@ -4,7 +4,8 @@ Select local checks through [the testing procedure](testing.md#select-local-chec
 `./tools/lint.sh` checks all Swift sources without compiling; bounded edits can
 lint/format the affected files. `./tools/check.sh` includes lint, tooling and
 integrity checks, and host package tests with warnings as errors. Select semantic
-analysis when its compiler evidence is needed. Normal CI retains both gates.
+analysis when its compiler evidence is needed. Lint runs in each CI run,
+except for a change of specs or the backlog only; the semantic analysis runs in the nightly run and on a manual dispatch.
 These commands do not record images or execute UI tests.
 
 ## Tools and scope
@@ -210,7 +211,7 @@ Style rules are not selected.
 
 `./tools/analyze.sh` creates a fresh `.local-output/static-analysis.<id>/DerivedData`
 and runs unsigned `build-for-testing` for the current host architecture and generic
-iOS Simulator. It compiles the app, first-party modules and all four test targets
+iOS Simulator. It compiles the app, first-party modules and the test targets
 with the locked package graph. It does not install or boot a device or run tests.
 Existing DerivedData is preserved. Logs remain in that dedicated output directory;
 CI retains build/analyzer logs on failure without uploading DerivedData.

@@ -1,7 +1,5 @@
 # J-055 — Scheduled report through delivery failure and recovery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Send only an approved periodic report and make generation and delivery failures understandable. Linked features: [F-025](../../features/records/f-025-ledger-export.md), [F-026](../../features/records/f-026-pdf-receipts-and-statements.md), [F-047](../../features/planning/f-047-reports-filters-drilldown.md), [F-118](../../features/experience-additions/f-118-scheduled-report-delivery.md).

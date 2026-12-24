@@ -1,7 +1,5 @@
 # J-177 — Get tap feedback for a payment that is later declined
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Read Wallet tap feedback, then see that a declined payment changes no total.
