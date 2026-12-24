@@ -21,6 +21,8 @@
                     VStack(spacing: 0) {
                         WelcomeThread()
                             .frame(height: max(geometry.size.height - words, large ? 160 : 120))
+                            .padding(.leading, -geometry.safeAreaInsets.leading)
+                            .padding(.trailing, -geometry.safeAreaInsets.trailing)
                         VStack(alignment: .leading, spacing: 28) {
                             name
                             if large { actions }
