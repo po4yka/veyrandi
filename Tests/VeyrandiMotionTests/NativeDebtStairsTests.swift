@@ -31,8 +31,8 @@ struct NativeDebtStairsTests {
     }
 
     @Test func aCourseWithNoForecastEndsToday() throws {
-        let day = { try FinancialDate(year: 2026, month: 1, day: $0) }
-        let amount = { MoneyCalculations.quantity(try Money($0, currency: .eur)) }
+        let day = { (day: Int) in try FinancialDate(year: 2026, month: 1, day: day) }
+        let amount = { (value: String) in MoneyCalculations.quantity(try Money(value, currency: .eur)) }
         let course = try NativeDebtCourse(
             borrowed: amount("400"), repaid: amount("100"), opened: day(1), today: day(11),
             recorded: [.init(date: day(6), left: amount("300"))], planned: [])
