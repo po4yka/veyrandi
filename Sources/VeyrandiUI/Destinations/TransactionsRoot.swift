@@ -57,7 +57,6 @@
         var query: NativeTransactionQuery { shell.transactions.query }
         var monthDate: Date { shell.month(reference: referenceDate) }
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
-        var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         var selecting: Bool { shell.transactions.selecting }
         var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
