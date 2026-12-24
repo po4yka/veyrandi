@@ -205,7 +205,9 @@ final class NativePlansTests: XCTestCase {
             height: app.tabBars.firstMatch.frame.minY - window.frame.minY - 8)
         revealInForm(restore, in: window, attempts: 16) { visible }
         planTap(restore, in: app)
-        XCTAssertTrue(app.buttons["native.plan.archive"].waitForExistence(timeout: shellTimeout))
+        let archive = app.buttons["native.plan.archive"]
+        lifeReveal(archive, in: app)
+        XCTAssertTrue(archive.waitForExistence(timeout: shellTimeout), "Restore offers Archive again.")
         XCTAssertTrue(archived.waitForNonExistence(timeout: shellTimeout), "Restore clears the archive state.")
         let reopen = app.buttons["native.plan.status.reopen"]
         revealInForm(reopen, in: window, upward: true, attempts: 16) { visible.insetBy(dx: 0, dy: 44) }
