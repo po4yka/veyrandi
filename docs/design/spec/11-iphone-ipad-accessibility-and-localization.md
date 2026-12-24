@@ -48,7 +48,9 @@ check confirms them.
   xxL is not an accessibility size. This does not change the rule that accessibility
   text sizes use one column.
 - Records: Transactions shows a list and a detail pane in regular width,
-  and the detail pane opens on the newest record, not empty. Other root screens keep
+  and the detail pane opens on the newest record, not empty. A month without
+  records has no detail pane: its page is one column of the readable width, and
+  the two panes come back with the first record. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
   Transactions only. **Owner decision (2026-10-15):** at a window width of about
   1100 pt and wider, the account page shows its records on the left. A trailing

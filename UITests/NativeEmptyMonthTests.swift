@@ -12,6 +12,11 @@ final class NativeEmptyMonthTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.transactions.empty.nearest"].exists, "A new book has no month to go to.")
         let line = app.shellElement("native.transactions.dayLine")
         XCTAssertEqual(line.value as? String, "0 days with records")
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let detail = app.shellElement("native.transaction.detail")
+        let window = app.windows.firstMatch.frame
+        XCTAssertEqual(add.frame.midX, window.midX, accuracy: 2, "The empty month must fill the window.")
+        XCTAssertGreaterThan(line.frame.width, window.width * 0.7, "The line must use the width of the page.")
 
         add.tap()
         let amount = app.textFields["native.entry.amount"]
@@ -31,6 +36,9 @@ final class NativeEmptyMonthTests: XCTestCase {
         let marked = app.buttons["native.transactions.dayLine"]
         XCTAssertTrue(marked.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(marked.value as? String, "1 day with records")
+        XCTAssertEqual(
+            detail.waitForExistence(timeout: isPad ? shellTimeout : 0), isPad,
+            "The first record must open in the pane of an iPad and stay in the list of an iPhone.")
     }
 
     func testEmptyMonthOpensTheNearestMonthWithRecords() {

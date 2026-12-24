@@ -10,8 +10,10 @@
         @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
-            NavigationSplitView(columnVisibility: .constant(.all)) {
+            let alone = emptyMonthFillsWindow
+            NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
                 TransactionsRoot(besideRecordPane: true)
+                    .modifier(NativeReadableColumn(width: alone ? NativeReadableColumn.pageWidth : .infinity))
                     .environment(\.horizontalSizeClass, .regular)
                     .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
                     .toolbar(removing: .sidebarToggle)
@@ -24,6 +26,7 @@
                 .environment(\.inRecordPane, true)
             }
             .navigationSplitViewStyle(.balanced)
+            .environment(\.horizontalSizeClass, alone ? .compact : .regular)
             .lumenPage()
             .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
             .safeAreaInset(edge: .bottom) {
@@ -38,6 +41,12 @@
                 guard let book = ledger.book else { return }
                 shell.closeOpenRecord { book.event(id: .init($0))?.metadata.state.isActive == true }
             }
+        }
+
+        private var emptyMonthFillsWindow: Bool {
+            guard let book = ledger.book else { return false }
+            let month = OverviewPresentation.month(containing: shell.month(reference: referenceDate))
+            return shell.emptyMonthFillsWindow(month, events: book.events)
         }
 
         private var panePath: Binding<[ShellRoute]> {

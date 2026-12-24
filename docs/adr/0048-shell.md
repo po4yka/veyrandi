@@ -49,6 +49,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Transactions panes
 
 - The Transactions stack stays the one truth for the open record. A width change then needs no conversion. The default record of the pane is not stored, so it leaves with the panes. (`Sources/VeyrandiUI/Navigation/TransactionsPanes.swift`)
+- A month without records has nothing to select, so the split view collapses to its list column through the compact width class. The split view stays in place, so the list keeps its state, and the first record can land on the day line after the panes come back. A pane with a second copy of the actions was rejected, because the list column already has them. (`Sources/VeyrandiUI/Shell/TransactionsPanesView.swift`)
 - The list column of a split view has a compact width class. The list keeps the regular chrome of the Transactions root, such as the Close of search. (`Sources/VeyrandiUI/Shell/TransactionsPanesView.swift`)
 
 ### VeyrandiUI: Window width
