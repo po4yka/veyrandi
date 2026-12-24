@@ -53,12 +53,14 @@ final class MacDisplay {
 struct MacDisplayStyle: ViewModifier {
     let display: MacDisplay
     @Environment(\.locale) private var system
+    @Environment(\.layoutDirection) private var systemDirection
 
     func body(content: Content) -> some View {
         let locale = display.interface?.value?.displayLocale(overriding: system) ?? system.withFinancialMonths
         content
             .environment(\.locale, locale)
             .environment(\.calendar, locale.calendar)
+            .environment(\.layoutDirection, systemDirection.following(locale, over: system))
             .tint(display.tint)
             .preferredColorScheme(display.scheme)
     }
