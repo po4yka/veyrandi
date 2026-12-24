@@ -29,7 +29,8 @@ struct NativeDebtCourseTests {
         let course = try Self(scenario).course(id)
         #expect(course.borrowed == (try quantity("1000")))
         #expect(course.repaid == (try quantity("300")))
-        #expect(course.recorded == [.init(date: try day.adding(days: -10), left: try quantity("700"))])
+        #expect(course.recorded.map(\.date) == [try day.adding(days: -10)])
+        #expect(course.recorded.map(\.left) == [try quantity("700")])
         #expect(try course.planned.map(\.left) == [quantity("450"), quantity("200"), quantity("0")])
         #expect(course.planned.allSatisfy { $0.date > day })
     }
