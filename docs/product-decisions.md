@@ -50,7 +50,7 @@ funding, authority, or retention in a screen or adapter.
 | Deficits | Negative balances allowed; handle and explain them separately |
 | Corrections | Detailed history and correction reasons are optional |
 | Deletion | Recoverable trash for 30 days |
-| Languages and devices | The twenty interface languages of [F-083](features/experience/f-083-locale-calendar-currency.md); iPhone and iPad in the first release |
+| Languages and devices | The 25 interface languages of [F-083](features/experience/f-083-locale-calendar-currency.md); iPhone and iPad in the first release |
 | Markets | EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections only; no application backend |
 | Sync protection | End-to-end encryption of financial contents is mandatory |

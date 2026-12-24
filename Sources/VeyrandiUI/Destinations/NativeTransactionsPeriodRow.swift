@@ -19,7 +19,7 @@
                 let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
                 RootMonthRow(
                     identifier: "native.transactions.month", bounds: earliest...latest, today: today,
-                    selected: NativeStoryMonth(containing: day), inset: 0
+                    selected: NativeStoryMonth(containing: day)
                 ) { month in
                     guard month != NativeStoryMonth(containing: day), let date = month.displayDate(in: .current) else {
                         return

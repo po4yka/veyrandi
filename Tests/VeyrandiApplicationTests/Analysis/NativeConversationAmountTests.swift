@@ -57,6 +57,34 @@ private let amountSamples: [AppLanguage: AmountSample] = [
     .dutch: .init(
         refused: ["Het was twintig.", "Betaald in dollars.", "Het waren er vijfentwintig.", "Ongeveer tweehonderd."],
         counted: "De uitgaven stegen in 3 dagen."),
+    .swedish: .init(
+        refused: [
+            "Det var tjugo.", "Betalat i kronor.", "Det var tjugofem.", "Ungefär tvåhundra.", "Det kostade tolv.",
+            "Omkring 2 tkr.",
+        ], counted: "Under 2026 ökade utgifterna de senaste 3 dagarna."),
+    .danish: .init(
+        refused: [
+            "Det var tyve.", "Betalt i kroner.", "Det var femogtyve.", "Omkring tohundrede.", "Der gik halvtreds.",
+            "Cirka 2 tusind.", "Du brugte 50 på mad.",
+        ], counted: "Udgifterne steg på 3 dage fra den 3. maj."),
+    .norwegian: .init(
+        refused: [
+            "Det var tjue.", "Betalt i kroner.", "Det var tjuefem.", "Omtrent tohundre.", "Det var femogtyve.",
+            "Det ble tredve.", "Det ble femten.",
+        ], counted: "Utgiftene økte på 3 dager."),
+    .finnish: .init(
+        refused: [
+            "Se oli kaksikymmentä.", "Maksettu 50 euroa.", "Se nousi kahdestakymmenestä.",
+            "Menot olivat sadalla suuremmat.",
+            "Niitä oli kaksikymmentäviisi.", "Noin viisisataa.", "Kulut olivat kaksitoista.",
+        ],
+        counted: "Menot kasvoivat 3 päivässä satamassa toista kertaa."),
+    .hebrew: .init(
+        refused: [
+            "זה היה עשרים.", "שולם בדולרים.", "הוצאו שלושה אלפים.", "בסביבות מאתיים.", "זה עלה בחמישים.",
+            "כמה מאות אגורות.", "יצא 70 על מזון.", "ההוצאות עלו בכמאתיים.",
+        ],
+        counted: "מאז שנת 2026 ההוצאות עלו ב-3 הימים שאחרי 24 בדצמבר, וזה מאלף, ויש לקטגוריה משקל גדול."),
 ]
 
 struct NativeConversationAmountTests {
@@ -225,9 +253,23 @@ struct NativeConversationAmountTests {
         (.dutch, "In onze analyse stegen de uitgaven."), (.dutch, "Dit zijn onontkoombare kosten."),
         (.dutch, "De contributie steeg sinds maart."), (.english, "Spending on pond supplies rose."),
         (.french, "Nul doute que les dépenses ont augmenté."), (.turkish, "Harcama önceki aya göre arttı."),
+        (.english, "Spending on fire insurance rose."),
+        (.italian, "La mia analisi mostra un aumento."),
+        (.indonesian, "Pengeluaran untuk pariwisata naik."),
+        (.indonesian, "Sesuaikan anggaran dengan kebutuhannya."),
+        (.finnish, "Tarkista, mille tilille maksu kirjattiin."),
+        (.swedish, "Utgifterna ökade från 2026."),
     ])
     func anOrdinaryWordIsNotAnAmount(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)
+    }
+
+    @Test(arguments: [
+        "Dagligvarer sto for mest av utgiftene.", "Utgiftene økte i 2026.", "Utgiftene økte 1. desember.",
+    ])
+    func ordinaryNorwegianSentencesPass(text: String) async throws {
+        let record = try await answer(text, language: .norwegian)
+        #expect(record.state == .validated, "\(text)")
     }
 
     private func answer(_ text: String, language: AppLanguage = .english) async throws -> NativeAnalysisRecord {

@@ -36,10 +36,8 @@ public struct SummaryChip: Hashable, Sendable {
         self.glyph = glyph
     }
 
-    public static let bundledGlyphs: Set<String> = [
-        "house", "shopping-basket", "utensils", "bus", "refresh-cw", "heart-pulse", "receipt-text", "plane",
-        "circle-question-mark", "wallet", "tag",
-    ]
+    public static let bundledGlyphs = Set(CategoryIcon.allCases.map(\.rawValue))
+        .union(["circle-question-mark", "wallet"])
 
     static func capsuleName(_ name: String) -> String {
         name.replacingOccurrences(of: " ", with: "\u{00A0}").replacingOccurrences(of: "-", with: "\u{2011}")
