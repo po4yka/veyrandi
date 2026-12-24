@@ -37,11 +37,11 @@
 
         func sentence(_ point: SubscriptionDecisionPoint, accounts: [Account], today: FinancialDate) -> Text {
             switch point.kind {
-            case .trialEnds: return Text.shell("The free trial ends and paid charges start.")
-            case .termEnds: return Text.shell("The prepaid or fixed term ends.")
+            case .trialEnds: return sentence("The free trial ends and paid charges start.")
+            case .termEnds: return sentence("The prepaid or fixed term ends.")
             case .accountExpires(let id):
                 let name = accounts.first { $0.id == id }?.name ?? ""
-                return Text.shell("The paying account \(name) expires.")
+                return sentence("The paying account \(name) expires.")
             case .priceChange(let old, let new, let from):
                 if hidden { return sentence("The price changes on \(day(from)).") }
                 let percent =
