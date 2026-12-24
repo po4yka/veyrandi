@@ -8,7 +8,8 @@
 
     extension GraphicsContext {
         func ground(_ ink: NativeCountryInk) {
-            fill(.box(0, 129, 220, 3), with: .color(ink.ground))
+            fill(
+                .box(0, NativeCountryScene.floor, NativeCountryScene.size.width, ink.line), with: .color(ink.ground))
         }
 
         func sun(_ center: CGPoint, radius: Double, _ ink: NativeCountryInk) {

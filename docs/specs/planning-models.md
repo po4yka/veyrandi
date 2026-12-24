@@ -2,6 +2,7 @@
 paths:
   - Sources/VeyrandiCore/Domain/Planning
   - Sources/VeyrandiCore/Domain/Evaluation
+  - Sources/VeyrandiUI/CommandReview
 ---
 # planning-models Specification
 
@@ -1541,6 +1542,14 @@ Native budget and goal surfaces SHALL show user-entered owner names with each di
 #### Scenario: Hidden planning owner labels mask digits of each script
 - **WHEN** English or Russian hidden mode displays a budget or goal name in a financial route
 - **THEN** each digit of any script shows as "•", independent of the interface language
+
+### Requirement: Names in the review of an unfinished change
+With hidden amounts, the review of an unfinished change SHALL show and speak the name of a budget, a goal, a repeating payment, an account, a debt, a parent category and a space. Each digit of the name, each separator inside a number and each adjacent sign SHALL show as "•" (owner decision 2026-12-24). Amounts, reasons and notes SHALL stay hidden. The name of a subscription SHALL stay hidden.
+
+#### Scenario: Unfinished goal with a number in its name
+- **GIVEN** a goal "Retained review 300" with a failed save
+- **WHEN** amounts are hidden and the person opens its unfinished change
+- **THEN** the review shows "Retained review •••" and no digit of the name or of the target amount
 
 ### Requirement: Retained owner names remain private until deliberate replacement
 Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact accepted or retained raw name while showing no original saved name in hidden mode. Only a newly typed replacement in the currently focused name field SHALL be displayed. Focus alone SHALL NOT reveal, erase or append to the original. Blur, hiding, review and a changed source value SHALL remask the field without losing raw input or changing financial identity.
