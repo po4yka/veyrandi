@@ -67,8 +67,8 @@
                 if let state { fact(state) }
                 if let schedule { fact(schedule) }
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 0) {
-                        if let shortDay { Text(verbatim: shortDay + " · ") }
+                    HStack(spacing: 4) {
+                        if let shortDay { Text(verbatim: shortDay + " ·") }
                         amount
                     }
                     VStack(alignment: .leading, spacing: 4) {
