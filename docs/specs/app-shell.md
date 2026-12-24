@@ -941,6 +941,11 @@ The Trash page SHALL show each removed group with the rows of its records, the c
 #### Scenario: Restore a group
 - **WHEN** the person taps Restore on a purchase and its refund
 - **THEN** the review sheet lists the two records before the restore
+- **AND** the accepted restore gives the same haptic and the same spoken "Restored" as the restore of one record
+
+#### Scenario: A restore of one record that fails
+- **WHEN** the save of an immediate restore fails or its outcome is unknown
+- **THEN** the review sheet opens and states that result
 
 #### Scenario: Restore from the detail
 - **WHEN** the person restores a record from its page in Trash

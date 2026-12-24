@@ -7,7 +7,10 @@
 
     struct NativeTrashList: View {
         enum NavigationContext { case root, settings }
-        private struct Review: Identifiable { let id: UUID }
+        private struct Review: Identifiable {
+            let id: UUID
+            let failure: NativeLedgerSession.Failure?
+        }
         private struct Cue: Equatable {
             let groups: [UUID]?
             let visible: Bool
@@ -43,7 +46,7 @@
                 if let book {
                     Section { lead(entries).lumenOpenRows().listRowInsets(.bottom, 0) }
                     if !entries.isEmpty {
-                        Section { ForEach(entries, id: \.group.id) { row($0, in: book) } }
+                        Section { ForEach(entries, id: \.group.id) { row($0, in: book).listRowInsets(.bottom, 0) } }
                     }
                 } else {
                     Text.shell("This record is no longer available.")
@@ -59,8 +62,12 @@
             .navigationTitle(Text.shell("Trash"))
             .navigationDestination(item: $opened) { NativeTrashDetail(spaceID: spaceID, groupID: $0) }
             .sheet(item: $review) { choice in
-                NativeRecordReviewSheet(action: .restore(.init(spaceID: .init(spaceID), id: .init(choice.id)))) {
+                NativeRecordReviewSheet(
+                    action: .restore(.init(spaceID: .init(spaceID), id: .init(choice.id))), earlier: choice.failure
+                ) {
                     review = nil
+                    restorations += 1
+                    NativeTrashRestore.announce(locale)
                 }
             }
             .onAppear { onScreen = true }
@@ -73,7 +80,7 @@
         }
 
         private func lead(_ entries: [LedgerTrashEntry]) -> some View {
-            let empty = entries.isEmpty
+            let empty = entries.isEmpty && known.isEmpty
             return VStack(spacing: 20) {
                 NativeTrashThreadMark(thread: thread ?? NativeTrashThread(loops(entries)), still: still)
                 if empty {
@@ -85,7 +92,6 @@
                     .multilineTextAlignment(.center)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.trash.empty")
-                    .transition(still ? .identity : .opacity.animation(Motion.fade.delay(Motion.seconds(Motion.short))))
                 }
             }
             .frame(maxWidth: .infinity, minHeight: empty ? height * 0.7 : nil)
@@ -122,10 +128,14 @@
         }
 
         private func restoreLabel(_ entry: LedgerTrashEntry, in book: LedgerBook) -> String {
+            let localizer = Localizer(locale: locale)
+            let date = entry.snapshots.first.flatMap { NativeFinancialDay.display($0.date) }?
+                .formatted(.dateTime.day().month().year().shown(in: locale))
             let title = entry.priorEvents.first.flatMap {
                 NativeTransactionRowNames(event: $0, book: book, hidden: hidden).title
             }
-            return [Localizer(locale: locale)("Restore"), title].compactMap(\.self).listed(in: locale)
+            let name = entry.count == 1 ? title ?? date : localizer("\(entry.count) records")
+            return [localizer("Restore"), name].compactMap(\.self).listed(in: locale)
         }
 
         private func open(_ group: UUID) {
@@ -136,12 +146,13 @@
         }
 
         private func restore(_ entry: LedgerTrashEntry) async {
-            if await NativeTrashRestore.atOnce(entry, at: ledger.now(), ledger: ledger) {
+            switch await NativeTrashRestore.atOnce(entry, at: ledger.now(), ledger: ledger) {
+            case .restored:
                 restorations += 1
                 NativeTrashRestore.announce(locale)
-            } else {
+            case .needsReview(let failure):
                 covered = true
-                review = Review(id: entry.group.id.rawValue)
+                review = Review(id: entry.group.id.rawValue, failure: failure)
             }
         }
 
@@ -154,22 +165,24 @@
 
         private func settle(_ entries: [LedgerTrashEntry]) async {
             guard onScreen, review == nil, let book else { return }
-            if covered {
-                guard (try? await Task.sleep(for: Motion.long)) != nil else { return }
-                covered = false
-            }
             let loops = loops(entries)
             let before = thread ?? NativeTrashThread(loops)
             var next = before
             next.update(loops, restored: Set(known.filter { $0.returned(to: book) }.map(\.group.id.rawValue)))
-            known = entries
             let event = next.returned.count > before.returned.count
+            if event, covered { guard (try? await Task.sleep(for: Motion.long)) != nil else { return } }
+            covered = false
             let motion = still ? Motion.settle(Motion.reduced) : Motion.lumen
             withAnimation(event ? motion : nil) { thread = next }
+            let leaves = event && loops.isEmpty && !still
+            if leaves { guard (try? await Task.sleep(for: Motion.short)) != nil else { return } }
+            withAnimation(leaves ? Motion.settle() : nil) { known = entries }
         }
     }
 
     extension LedgerTrashEntry {
+        var count: Int { priorEvents.count + snapshots.count }
+
         func returned(to book: LedgerBook) -> Bool {
             let events = Set(book.events.filter(\.metadata.state.hasFinancialEffect).map(\.id))
             let kept = Set(book.capital.snapshots.filter(\.metadata.state.hasFinancialEffect).map(\.id))
@@ -182,16 +195,18 @@
     }
 
     @MainActor enum NativeTrashRestore {
-        static func atOnce(_ entry: LedgerTrashEntry, at instant: Date, ledger: NativeLedgerSession) async -> Bool {
-            guard entry.priorEvents.count + entry.snapshots.count == 1, !ledger.isSaving, !ledger.isLoading,
-                let read = ledger.financialRead
-            else { return false }
+        enum Outcome { case restored, needsReview(NativeLedgerSession.Failure?) }
+
+        static func atOnce(_ entry: LedgerTrashEntry, at instant: Date, ledger: NativeLedgerSession) async -> Outcome {
+            guard entry.count == 1, !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead
+            else { return .needsReview(nil) }
             guard
                 let command = NativeRecordActions.restoreIfAvailable(
                     .init(spaceID: ledger.spaceID, id: entry.group.id), book: read.ledger, deviceID: ledger.deviceID,
                     operationID: UUID(), at: instant)
-            else { return false }
-            return await ledger.commitOnce(command, expectedBasis: read.basis, at: instant)
+            else { return .needsReview(nil) }
+            let saved = await ledger.commitOnce(command, expectedBasis: read.basis, at: instant)
+            return saved ? .restored : .needsReview(ledger.failure)
         }
 
         static func announce(_ locale: Locale) {
@@ -230,6 +245,7 @@
         @State private var reviewing = false
         @State private var departing: LedgerTrashEntry?
         @State private var restored = false
+        @State private var failure: NativeLedgerSession.Failure?
 
         private var entry: LedgerTrashEntry? {
             guard ledger.spaceID.rawValue == spaceID else { return nil }
@@ -247,7 +263,7 @@
                     Button {
                         Task { await restore(shown) }
                     } label: {
-                        Text.shell(shown.priorEvents.count + shown.snapshots.count == 1 ? "Restore" : "Restore records")
+                        Text.shell(shown.count == 1 ? "Restore" : "Restore records")
                     }
                     .buttonStyle(.actionCapsule)
                     .disabled(entry == nil || ledger.isSaving || ledger.isLoading)
@@ -259,9 +275,11 @@
             .nativeResultHaptic(.success, when: restored)
             .navigationTitle(Text.shell("Trash"))
             .sheet(isPresented: $reviewing, onDismiss: keepAvailable) {
-                NativeRecordReviewSheet(action: .restore(.init(spaceID: .init(spaceID), id: .init(groupID)))) {
+                NativeRecordReviewSheet(
+                    action: .restore(.init(spaceID: .init(spaceID), id: .init(groupID))), earlier: failure
+                ) {
                     reviewing = false
-                    dismiss()
+                    finish()
                 }
             }
         }
@@ -272,13 +290,18 @@
 
         private func restore(_ shown: LedgerTrashEntry) async {
             departing = shown
-            if await NativeTrashRestore.atOnce(shown, at: ledger.now(), ledger: ledger) {
-                restored = true
-                NativeTrashRestore.announce(locale)
-                dismiss()
-            } else {
+            switch await NativeTrashRestore.atOnce(shown, at: ledger.now(), ledger: ledger) {
+            case .restored: finish()
+            case .needsReview(let failure):
+                self.failure = failure
                 reviewing = true
             }
+        }
+
+        private func finish() {
+            restored = true
+            NativeTrashRestore.announce(locale)
+            dismiss()
         }
     }
 #endif
