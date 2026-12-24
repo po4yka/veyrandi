@@ -213,7 +213,7 @@
                 parts.append(most.spoken)
             }
             if promise.end == nil { parts.append(text("No end date")) }
-            return parts.isEmpty ? nil : parts.joined(separator: ", ")
+            return parts.isEmpty ? nil : parts.listed(in: locale)
         }
     }
 

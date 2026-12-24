@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacSettings: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     @Binding var hidden: Bool
     @Binding var mask: Bool
@@ -50,7 +51,7 @@ struct MacSettings: View {
                     if active && hidden {
                         Button("Show book") {
                             Task {
-                                if await MacOwnerCheck.passes(String(localized: "show the book")) { hidden = false }
+                                if await MacOwnerCheck.passes("show the book", in: locale) { hidden = false }
                             }
                         }
                     }

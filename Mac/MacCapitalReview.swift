@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacCapitalSheet: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let edit: MacCapitalEdit
     let selection: MacCapitalSelection
@@ -32,7 +33,7 @@ struct MacCapitalSheet: View {
                     if active && locked {
                         Button("Show book") {
                             Task {
-                                if await MacOwnerCheck.passes(String(localized: "show the book")) { locked = false }
+                                if await MacOwnerCheck.passes("show the book", in: locale) { locked = false }
                             }
                         }
                     }

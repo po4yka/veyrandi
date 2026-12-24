@@ -18,6 +18,8 @@ struct Localizer {
         ).withSinglePeriods
     }
 
+    func labeled(_ label: String, _ value: String) -> String { self(key: "label.value", "\(label): \(value)") }
+
     static func endingOnce(_ head: String) -> String {
         head.withSinglePeriods
     }
@@ -68,5 +70,11 @@ struct Localizer {
             .precision(.fractionLength(currency.minorUnits))
         if signed { style = style.sign(strategy: .always(showZero: false)) }
         return style
+    }
+}
+
+extension Sequence where Element == String {
+    func listed(in locale: Locale) -> String {
+        joined(separator: Localizer(locale: locale)(key: "list.separator", ", "))
     }
 }

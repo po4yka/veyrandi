@@ -42,6 +42,7 @@ struct MacWorkInsight: View {
 }
 
 struct MacWorkResult: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     @Environment(MacTimeDisplay.self) private var display
     let input: NativeOverviewWorkInsight
@@ -62,7 +63,7 @@ struct MacWorkResult: View {
                 LumenMoneyText(money: value.cost, size: .row)
             }
             let estimate = hours.wasRounded || value.bases.contains { $0.earnings.currency != value.cost.currency }
-            let label = hours.value.decimalValue.formatted(.number.precision(.fractionLength(0...2)))
+            let label = hours.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
             LabeledContent("Hours of work") {
                 Text(verbatim: estimate ? "≈\u{00A0}" + label : label)
                     .monospacedDigit().accessibilityIdentifier("workHours")
@@ -72,7 +73,8 @@ struct MacWorkResult: View {
                 display.share(hours: result.workHours, day: request.today)
             }
             if let fraction = result.incomePeriods?.percentIfRepresentable(scale: 2) {
-                let share = (fraction.value.decimalValue / 100).formatted(.percent.precision(.fractionLength(0...2)))
+                let share = (fraction.value.decimalValue / 100)
+                    .formatted(.percent.locale(locale).precision(.fractionLength(0...2)))
                 LabeledContent("Share of pay", value: share)
             }
             HStack {
