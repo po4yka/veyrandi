@@ -18,4 +18,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Templates
 
-- A category that the new record type does not permit cannot be saved, so it leaves the template. (`Sources/VeyrandiUI/Catalog/NativeTemplateFields.swift`)
+- A category that the new record type does not permit cannot be saved, so it leaves the template. (`Sources/VeyrandiUI/Catalog/Templates/NativeTemplateFields.swift`)
+- The form covers the list while it saves, so a new row keeps its open fields until the form is closed. The form uses the identity of its route for the new template, so the list knows the row before the save. (`Sources/VeyrandiUI/Catalog/Templates/NativeTemplateList.swift`)
+- The form tells the template page about its own save. A changed value is not sufficient, because a sync can change the template while the form is open. (`Sources/VeyrandiUI/Catalog/NativeCatalogEditor.swift`)
+- The dash of an open field is the only visible sign that the template does not fill it, so its ink is stronger than the shared dim value, which gives 2.8:1 on a light card. (`Sources/VeyrandiUI/Catalog/Templates/NativeTemplateBlank.swift`)
+- The page offers the recent records of the entry form, because the app has no rule for a frequent record. (`Sources/VeyrandiUI/Catalog/Templates/NativeTemplateList.swift`)

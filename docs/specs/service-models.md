@@ -795,6 +795,19 @@ The app SHALL manage named scoped templates and open a selected active template 
 
 A native template SHALL retain expense or income type, currency, optional account, category, tags, note and amount. Currency SHALL remain explicit when the amount is absent. Explicit entry preferences SHALL precede template defaults. A preferred account with a different currency SHALL NOT reinterpret a template amount; the draft SHALL require fresh monetary input and retain the original template context for inspection.
 
+The Templates page SHALL show each active template as the record that it makes: the category mark, the name, the signed amount, the payee, the category and the account. An amount, an account or a category that the template does not fill SHALL stay an open dashed line, and VoiceOver SHALL read an open amount as its currency and "Not set". While amounts are hidden, the page SHALL NOT show the record type of a template. The last row of a writable list SHALL be a blank record that adds a template. Archived templates SHALL have their own section. The page SHALL name the current space below its title. While the space has no template, the page SHALL offer the recent distinct expenses and incomes of the entry form as sources. A recent record SHALL open the template form with its values and SHALL NOT save a template or a financial record.
+
+#### Scenario: First template from a recent record
+- **WHEN** a space has records and no template, and the person selects a recent record on the Templates page
+- **THEN** the template form opens with the type, account, category, note and amount of that record and an empty name
+- **AND** after Save the list shows the template in place of the recent records, and a blank record stays below it
+
+#### Scenario: A template gets its fields
+- **WHEN** the template form closes after a new or changed template is saved
+- **THEN** the dashed lines of the fields close and the values appear on them one time
+- **AND** the opening of a page or a canceled form plays nothing
+- **AND** VoiceOver has the final values from the start, and Reduce Motion shows them with a short fade
+
 #### Scenario: Reuse after restart
 - **WHEN** a person saves a template, restarts and selects it
 - **THEN** a new editable draft retains its defaults and no ledger event exists until Save

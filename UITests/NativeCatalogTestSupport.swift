@@ -71,7 +71,8 @@ extension XCTestCase {
             XCTAssertTrue(ready); guard ready else { return }
             if let reviewCapture { captureCore(app, reviewCapture) }
             save.tap()
-            XCTAssertTrue(app.textFields["native.catalog.name"].waitForNonExistence(timeout: shellTimeout))
+            let unsaved = app.buttons["native.catalog.cancel"]
+            XCTAssertTrue(unsaved.waitForNonExistence(timeout: shellTimeout), "The form must finish the save.")
             return
         }
         let review = app.buttons["native.rules.review"]
