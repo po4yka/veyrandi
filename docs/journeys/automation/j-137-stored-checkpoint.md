@@ -1,7 +1,5 @@
 # J-137 — Resume a workflow from minimal stored state
 
-Status: Planned.
-
 ## Goal and linked features
 
 Resume a workflow from minimal stored state. Features: F-227, F-223, F-222, F-228.

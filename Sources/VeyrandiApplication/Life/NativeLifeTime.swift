@@ -30,6 +30,19 @@ public struct NativeLifeTimeValue: Hashable, Sendable {
         }
     }
 
+    private init(hours: ExactRational, unit: NativeLifeTimeUnit, number: ExactDecimal) {
+        self.hours = hours
+        self.unit = unit
+        self.number = number
+    }
+
+    public var inWorkDays: NativeLifeTimeValue {
+        guard let days = NativeLifeTime.share(hours, of: 8)?.quantizedValueIfRepresentable(using: .tenths),
+            hours.isZero || !days.isZero
+        else { return self }
+        return .init(hours: hours, unit: .days, number: days)
+    }
+
     public static let workDay = ExactRational(ExactDecimal(integer: 8))
 
     public static func shown(_ hours: ExactRational?) -> NativeLifeTimeValue? {
@@ -63,6 +76,10 @@ public struct NativeLifeTime: Hashable, Sendable {
             NativeFailureLog.record("life time hourly rate", error)
             return nil
         }
+    }
+
+    public func converts(_ amount: Money, on date: FinancialDate) -> Bool {
+        rate(on: date)?.currency != amount.currency
     }
 
     public func outcome(of amount: Money, on date: FinancialDate) -> Result<NativeLifeTimeValue, LifeTimeGap>? {
@@ -125,6 +142,14 @@ public struct NativeLifeTime: Hashable, Sendable {
         guard let total, let part else { return nil }
         do { return try total.adding(part) } catch {
             NativeFailureLog.record("life time addition", error)
+            return nil
+        }
+    }
+
+    public static func share(_ total: ExactRational?, of parts: Int) -> ExactRational? {
+        guard let total else { return nil }
+        do { return try total.divided(by: ExactRational(ExactDecimal(integer: Int64(parts)))) } catch {
+            NativeFailureLog.record("life time share", error)
             return nil
         }
     }

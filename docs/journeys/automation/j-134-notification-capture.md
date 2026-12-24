@@ -1,7 +1,5 @@
 # J-134 — Forward an iOS27 bank notification into review
 
-Status: Planned.
-
 ## Goal and linked features
 
 Forward an iOS27 bank notification into review. Features: F-020, F-022, F-224, F-220, F-230.

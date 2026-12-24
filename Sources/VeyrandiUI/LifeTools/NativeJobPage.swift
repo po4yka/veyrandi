@@ -92,7 +92,7 @@
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: NativeWorkText.pay(terms, hidden: hidden, locale: locale))
-                            Text.shell("From \(NativeLifeFormat.day(terms.starts))")
+                            Text.shell("From \(NativePlanText.day(terms.starts, locale: locale))")
                                 .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         .frame(minHeight: 44, alignment: .leading)
@@ -118,7 +118,7 @@
                         sheet = .shift(shift)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: NativeWorkText.span(shift.details))
+                            Text(verbatim: NativeWorkText.span(shift.details, locale: locale))
                             if !shift.corrections.isEmpty {
                                 Text.shell("Corrected").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                             }
@@ -284,9 +284,9 @@
             return hidden ? basis : basis + " \u{00B7} " + localizer.money(money)
         }
 
-        static func span(_ details: NativeShiftDetails) -> String {
-            let day = NativeLifeFormat.day(details.day)
-            let time = Date.FormatStyle(date: .omitted, time: .shortened)
+        static func span(_ details: NativeShiftDetails, locale: Locale) -> String {
+            let day = NativePlanText.day(details.day, locale: locale)
+            let time = Date.FormatStyle(date: .omitted, time: .shortened).shown(in: locale)
             return day + ", " + details.startedAt.formatted(time) + "\u{2009}\u{2013}\u{2009}"
                 + details.endedAt.formatted(time)
         }
@@ -304,7 +304,8 @@
                 figures?.text(component.amount, on: day, as: meaning, estimated: false)?.shown
                 ?? Localizer(locale: locale).money(component.amount)
             let parts = [
-                NativeLifeFormat.day(day), NativeSourceRecords.title(of: event, in: book), hidden ? "" : amount,
+                NativePlanText.day(day, locale: locale), NativeSourceRecords.title(of: event, in: book),
+                hidden ? "" : amount,
             ]
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
         }

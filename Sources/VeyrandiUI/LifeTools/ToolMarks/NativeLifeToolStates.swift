@@ -96,18 +96,22 @@
             rest = min(Double(day < 0 ? day + 30 : day) / 31, 0.99)
         }
 
+        init?(of item: NativeOwnedItem, in ledger: LedgerBook, today: FinancialDate) {
+            self.init(since: Self.start(of: item, in: ledger), today: min(item.lastDay ?? today, today))
+        }
+
         static func start(of item: NativeOwnedItem, in ledger: LedgerBook) -> FinancialDate? {
             item.acquired ?? NativeOwnedItems.purchase(item, ledger: ledger)?.day
         }
     }
 
     extension NativeRingsDrawing {
-        init(_ age: NativeOwnedAge) {
+        init(_ age: NativeOwnedAge, ended: Bool = false) {
             let months = Double(age.months) + max(age.rest, 0)
             switch age.months {
-            case ..<24: self.init(rings: months, year: 12)
-            case ..<72: self.init(rings: months / 3, year: 4)
-            default: self.init(rings: months / 12, year: 1)
+            case ..<24: self.init(rings: months, year: 12, ended: ended)
+            case ..<72: self.init(rings: months / 3, year: 4, ended: ended)
+            default: self.init(rings: months / 12, year: 1, ended: ended)
             }
         }
     }

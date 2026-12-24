@@ -1,6 +1,6 @@
 # F-270 — Life-time estimate
 
-Status: In progress (change `add-life-time-estimate`, in Git history).
+Status: In the app.
 
 ## Purpose
 

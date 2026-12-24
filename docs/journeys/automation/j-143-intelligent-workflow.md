@@ -1,7 +1,5 @@
 # J-143 — Inspect an intelligently generated finance shortcut
 
-Status: Planned.
-
 ## Goal and linked features
 
 Inspect an intelligently generated finance shortcut. Features: F-233, F-220, F-221, F-076, F-165, F-232.

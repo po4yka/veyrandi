@@ -1,6 +1,6 @@
 # F-072 — Local storage and offline work
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -68,6 +68,21 @@ struct NativeLifeSessionBehaviorTests {
         #expect(session.book == .empty)
     }
 
+    @Test("A read that is older than the shown book changes nothing")
+    func lateReadKeepsNewerBook() async throws {
+        let older = try NativeLifeBook(weekendWindows: [weekend(budget: nil)], revision: 1)
+        let store = SessionLifeStore(book: older)
+        let session = NativeLifeSession(store: store)
+        await session.load()
+        let newer = try NativeLifeBook(weekendWindows: [weekend(budget: nil)], revision: 2)
+        await store.replaceOutside(newer)
+        await session.load()
+        #expect(session.book == newer)
+        await store.replaceOutside(older)
+        await session.load()
+        #expect(session.book == newer && session.failure == nil)
+    }
+
     @Test("A failed first read leaves no book")
     func failedLoad() async {
         let store = SessionLifeStore(book: .empty)

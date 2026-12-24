@@ -532,7 +532,7 @@ extension NativeChartTests {
         reveal(row, in: app)
         XCTAssertTrue(row.label.contains(" hours") && !row.label.contains("€"), row.label)
         let whatIf = app.shellElement("native.chart.whatIf")
-        reveal(whatIf, in: app)
+        reveal(whatIf, in: app, upward: true)
         let toggle = app.switches.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.chart.whatIf.toggle.")
         ).firstMatch

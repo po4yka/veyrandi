@@ -1,7 +1,5 @@
 # J-079 — Control financial fact privacy and delivery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Configure discovery and optional sharing without exposing financial details by default. Features: F-066, F-069–F-077, F-089, F-140, F-148, F-149.

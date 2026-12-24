@@ -51,7 +51,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiApplication: AI review
 
 - With the review switch of Settings off, a later question on the same route, key, scope, and price date sends without a new review. Any change opens the review again. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
-- needsReview never reviews the device route. A cloud route reviews each request while the switch is on, and otherwise when no approval covers the request. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
+- needsReview always reviews a comparison with work time. It reviews no other request on the device route. A cloud route reviews each request while the switch is on, and otherwise when no approval covers the request. (`Sources/VeyrandiApplication/Analysis/NativeAnalysisInspection.swift`)
 
 ### VeyrandiApplication: AI scope
 
@@ -96,6 +96,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiApplication: Ask AI amount check
 
+- Models also list a category or a budget of the request as evidence. This changes no amount, so the check drops that evidence and keeps the answer. Evidence that the request does not hold still refuses the reply. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - exactWords holds currency names that also occur inside ordinary words. They match as whole words only. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - wordParts match inside words. Compounds such as "полмиллиона" and "half-million" are refused too. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
 - Counts and periods are written in digits, so a number word can only stand for an amount. "one", "один" and "семью" stay out because they are ordinary words. (`Sources/VeyrandiApplication/Analysis/NativeConversationAmountCheck.swift`)
@@ -209,7 +210,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: AI voice
 
-- The Voice sheet in question mode saves nothing and shows no draft review. Ask hands the spoken question to the same request path as a typed one, so a cloud route still shows its review first. (`Sources/VeyrandiUI/Analysis/NativeAskByVoiceSheet.swift`)
+- The Voice sheet in question mode saves nothing and shows no draft review. Ask hands the spoken question to the same request path as a typed one, so needsReview decides about the review in the same way. (`Sources/VeyrandiUI/Analysis/NativeAskByVoiceSheet.swift`)
 
 ### VeyrandiUI: Accessibility
 

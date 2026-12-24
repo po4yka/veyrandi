@@ -1,6 +1,6 @@
 # F-236 — Report, fact, and export shortcut outputs
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

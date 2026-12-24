@@ -1,6 +1,6 @@
 # F-111 — Recurring charge and price review
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

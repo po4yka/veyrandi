@@ -1,6 +1,6 @@
 # F-061 — Trials, prepaid plans, and fixed terms
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

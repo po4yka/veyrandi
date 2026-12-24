@@ -1,6 +1,6 @@
 # F-064 — Subscription cost views and currencies
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

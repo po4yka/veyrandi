@@ -1,6 +1,6 @@
 # F-093 — Transaction category splits
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

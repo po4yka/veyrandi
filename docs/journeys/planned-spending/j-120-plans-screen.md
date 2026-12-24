@@ -1,7 +1,5 @@
 # J-120 — Open the dedicated plans screen
 
-Status: Planned.
-
 ## Goal and linked features
 
 Open the dedicated plans screen. Features: F-200, F-201, F-202, F-077, F-082.

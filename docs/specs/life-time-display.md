@@ -201,7 +201,7 @@ A life-time value below 1 hour SHALL show whole minutes, a value below 48 hours 
 
 ### Requirement: Display unit scope
 
-The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". Investments, the capital lead, net worth, noncash capital, and AI answers SHALL show money. The purchase check and the converter SHALL show the time of the entered amount in each display unit. The Mac app SHALL show money.
+The selected unit SHALL apply to each amount of the person's money on each screen of the iPhone and iPad app, except the values of "Values that keep money". Investments, the capital lead, net worth, noncash capital, and AI answers SHALL show money. The purchase check and the converter SHALL show the time of the entered amount in each display unit. The Work days page, the Promised time page, and the work time of an owned item SHALL show time in each display unit, with the unit and the wording of [life-time-threads](life-time-threads.md). They name earned time as a plain length of work of 8 hours a day, for example "Earned: 21 work days", because the earned time and the spent time are parts of one mark. The Mac app SHALL show money.
 
 #### Scenario: Budget in the life-time unit
 
@@ -282,17 +282,17 @@ The Overview root SHALL have one switch between the money unit and the life-time
 
 ### Requirement: Life time for income and balances
 
-In the life-time unit an income amount SHALL show its work-time equivalent at the selected earning rate, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
+In the life-time unit an income amount SHALL show its work-time equivalent at the selected earning rate, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one work day as 8 hours. A negative balance SHALL keep its sign.
 
 #### Scenario: Balance
 
 - **WHEN** the display unit is life time, a balance is 9,600, and the earning basis is 20 for each eligible hour
-- **THEN** the balance shows 20 days
+- **THEN** the balance shows 60 work days
 
 #### Scenario: Income
 
 - **WHEN** the display unit is life time, an income is 2,400, and the earning basis is 20 for each eligible hour
-- **THEN** the income shows the equivalent of 5 days at the selected rate
+- **THEN** the income shows the equivalent of 15 work days at the selected rate
 
 #### Scenario: Interest and mixed income
 

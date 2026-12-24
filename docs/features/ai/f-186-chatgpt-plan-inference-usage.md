@@ -1,6 +1,6 @@
 # F-186 — ChatGPT plan inference and usage limits
 
-Status: Planned. This scope is not implemented.
+Status: In the app. No check used a live account.
 
 ## Purpose
 

@@ -8,6 +8,7 @@
 
         let rings: Double?
         let year: Int
+        var ended = false
 
         func draw(
             from old: Self, at time: Double, _ ink: NativeLifeToolInk, _ context: inout GraphicsContext, _ size: CGSize
@@ -35,8 +36,8 @@
                     context.stroke(ring(index, 1).path, with: .color(ink.full), style: ink.style(lit: true))
                 } else if Double(index - 1) <= grown {
                     let part = ring(index, share)
-                    context.stroke(part.path, with: .color(ink.lit), style: ink.style(lit: true))
-                    ink.paint.head(at: part.end, color: ink.lit, in: &context)
+                    context.stroke(part.path, with: .color(ended ? ink.full : ink.lit), style: ink.style(lit: true))
+                    if !ended { ink.paint.head(at: part.end, color: ink.lit, in: &context) }
                 }
             }
         }

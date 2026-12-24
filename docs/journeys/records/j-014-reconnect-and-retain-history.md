@@ -1,7 +1,5 @@
 # J-014 — Reconnect and retain history
 
-Status: Planned.
-
 ## Goal and linked features
 
 Restore expired access, review history continuity, and later revoke the connection without losing accepted records. Uses F-091, F-090, F-022, F-075, and F-089.

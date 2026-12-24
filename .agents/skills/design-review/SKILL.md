@@ -51,7 +51,7 @@ For a SwiftUI view, judge these items on the changed code. The SwiftLint rules i
 [docs/code-quality.md](../../../docs/code-quality.md#native-design-rules) gate the deterministic cases; these
 need a reviewer. Fix a hit in the requested scope, or record it as debt with a reason.
 
-- **S3 Fixed font size.** `.font(.system(size:))` or `.font(.custom(` outside the Geist display styles and
+- **S3 Fixed font size.** `.font(.system(size:))` or `.font(.custom(` outside the Allo display styles and
   `@ScaledMetric` symbol sizes. Text must scale with Dynamic Type (DESIGN.md section 11). Find hits with
   `rg -n --glob '*.swift' '\.font\(\.(system\(size|custom\()' Sources App Widgets`. Fix each hit or
   record it as debt. A symbol image sized with a `@ScaledMetric` value is not a hit.

@@ -1,7 +1,5 @@
 # J-003 — Foreign currency transfer with a fee
 
-Status: Planned.
-
 ## Goal and linked features
 
 Move money between two accounts and keep the fee separate from the transferred principal. Uses F-005, F-002, F-007, F-008, and F-006.

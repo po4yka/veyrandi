@@ -1,6 +1,6 @@
 # F-011 — Classification rules and suggestions
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

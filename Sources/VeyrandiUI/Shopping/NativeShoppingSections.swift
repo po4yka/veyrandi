@@ -105,13 +105,14 @@
         let root: RootDestination
         let reverse: (NativeShoppingCheckout) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
         @Figures private var figures
 
         var body: some View {
             Section {
                 ForEach(list.checkouts.reversed()) { checkout in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(verbatim: NativeLifeFormat.day(checkout.date))
+                        Text(verbatim: NativePlanText.day(checkout.date, locale: locale))
                         state(checkout.state).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                     .accessibilityElement(children: .combine)

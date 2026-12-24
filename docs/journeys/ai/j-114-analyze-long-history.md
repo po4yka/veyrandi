@@ -1,7 +1,5 @@
 # J-114 — Analyze a long history with visible coverage
 
-Status: Planned.
-
 ## Goal and linked features
 
 Analyze a long history with visible coverage. Features: F-015–F-017, F-069–F-076, F-161, F-164, F-165, F-183.

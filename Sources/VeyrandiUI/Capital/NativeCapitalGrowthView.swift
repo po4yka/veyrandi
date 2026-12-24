@@ -32,8 +32,7 @@
                     assumptions
                     NativeCapitalGrowthResultSection(result: result, years: years)
                 }
-                .navigationTitle(Text.shell("Growth scenario"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Growth scenario")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -51,12 +50,12 @@
             Section {
                 field("Starting capital", text: $startText, id: "native.growth.start")
                 Picker(selection: $withdraws) {
-                    Text.shell("Set aside each month").tag(false)
-                    Text.shell("Monthly withdrawal").tag(true)
+                    LumenWords("Set aside each month").tag(false)
+                    LumenWords("Monthly withdrawal").tag(true)
                 } label: {
                     Text.shell("Monthly flow")
                 }
-                .pickerStyle(.segmented)
+                .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.growth.direction")
                 field(
                     withdraws ? "Monthly withdrawal" : "Set aside each month", text: $contributionText,

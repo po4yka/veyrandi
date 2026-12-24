@@ -57,6 +57,7 @@ extension NativeEntryTests {
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["shell.sheet.close"].firstMatch.tap()
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.text")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
@@ -144,6 +145,9 @@ extension NativeEntryTests {
         let failure = app.shellElement("native.ai.failure")
         XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.ai.key.stored").exists)
-        XCTAssertFalse(app.buttons["native.ai.use"].isEnabled)
+        let use = app.buttons["native.ai.use"]
+        for _ in 0..<4 { guard !use.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(use.isHittable)
+        XCTAssertFalse(use.isEnabled)
     }
 }

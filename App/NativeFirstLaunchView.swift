@@ -20,6 +20,7 @@ struct NativeFirstLaunchView: View {
     @State private var exitFailed = false
     @State private var exampleNamespace: UUID?
     @State private var exampleWasReset = false
+    @State private var shell = ShellState(space: .personal(locale: .current), now: Date())
 
     var body: some View {
         Group {
@@ -57,15 +58,14 @@ struct NativeFirstLaunchView: View {
                     }
                 }
             } else {
-                ProgressView()
+                AppShell(state: shell, ledger: nil, opensSetup: !example)
+                    .environment(\.nativeOverviewReferenceDate, referenceDate)
+                    .environment(\.nativeRootNotice, example ? AnyView(exampleNotice(accessory: true)) : nil)
             }
         }
         .disabled(leavingExample)
         .safeAreaInset(edge: .top, spacing: 0) {
-            if example, selected == nil {
-                NativeOverviewDemoBanner(
-                    action: requestStartOwn, disabled: personal == nil || opening || leavingExample)
-            }
+            if example, failed, selected == nil { exampleNotice(accessory: false) }
         }
         .alert(
             Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
@@ -77,10 +77,15 @@ struct NativeFirstLaunchView: View {
                 Text("Cancel", bundle: Bundle.veyrandiUI)
             }
         }
-        .task { if selected == nil { await open() } }
+        .onAppear { Task.immediate { if selected == nil { await open() } } }
         .environment(\.nativeSelectedFiles, NativeSelectedFiles())
         .environment(\.nativeDiagnosticReports, NativeDiagnosticsStore.standard)
         .modifier(NativeLongevityLaunch(personal: personal))
+    }
+
+    private func exampleNotice(accessory: Bool) -> some View {
+        NativeOverviewDemoBanner(
+            action: requestStartOwn, disabled: personal == nil || opening || leavingExample, accessory: accessory)
     }
 
     private var exampleAction: (() async throws -> Void)? {
@@ -111,7 +116,7 @@ struct NativeFirstLaunchView: View {
             example = true; reachedExample = true
             let demonstration = try NativeStoreConfiguration.demonstration(beside: base)
             exampleNamespace = demonstration.isolatedNamespace
-            let prepared = try await prepareExample(demonstration)
+            try await prepareExample(demonstration)
             #if DEBUG
                 if test, !exampleWasReset,
                     ProcessInfo.processInfo.arguments.contains("-native-test-damaged-example")
@@ -125,8 +130,6 @@ struct NativeFirstLaunchView: View {
                     }
                 }
             #endif
-            referenceDate = prepared.day
-            valuationInstant = prepared.instant
             selected = demonstration
         } catch {
             example = reachedExample
@@ -135,26 +138,26 @@ struct NativeFirstLaunchView: View {
         }
     }
 
-    private func prepareExample(_ configuration: NativeStoreConfiguration) async throws -> (day: Date, instant: Date) {
+    private func prepareExample(_ configuration: NativeStoreConfiguration) async throws {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
             deviceID: configuration.deviceID,
             name: { [bundle = Bundle.veyrandiUI] in
                 bundle.localizedString(forKey: $0, value: nil, table: nil)
             })
+        let date = sample.referenceDate
+        let parts = DateComponents(year: date.year, month: date.month, day: date.day, hour: 23, minute: 59)
+        guard let day = Calendar(identifier: .gregorian).date(from: parts) else {
+            throw DomainValidationError.invalidValue("example presentation date")
+        }
+        referenceDate = day
+        valuationInstant = sample.referenceInstant
         let completionKey = seededKey(configuration.spaceID.rawValue)
         if !UserDefaults.standard.bool(forKey: completionKey) {
             try await seedInitialExample(configuration, sample: sample)
             try Task.checkCancellation()
             UserDefaults.standard.set(true, forKey: completionKey)
         }
-        try Task.checkCancellation()
-        let date = sample.referenceDate
-        let parts = DateComponents(year: date.year, month: date.month, day: date.day, hour: 23, minute: 59)
-        guard let day = Calendar(identifier: .gregorian).date(from: parts) else {
-            throw DomainValidationError.invalidValue("example presentation date")
-        }
-        return (day, sample.referenceInstant)
     }
 
     private func seedInitialExample(

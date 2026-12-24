@@ -1,7 +1,5 @@
 # J-147 — Export a scoped report or validated fact
 
-Status: Planned.
-
 ## Goal and linked features
 
 Export a scoped report or validated fact. Features: F-236, F-025, F-026, F-047, F-140–F-153, F-076.

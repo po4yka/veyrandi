@@ -5,6 +5,7 @@ struct NativeConversationAmountCheck {
     let language: AppLanguage
     private let values: [String: NativeConversationValue]
     private let records: [String: NativeConversationRecord]
+    private let otherIDs: Set<String>
     let currencies: Set<String>
     let limits: [Counted: Int]
     let years: ClosedRange<Int>
@@ -22,6 +23,9 @@ struct NativeConversationAmountCheck {
         if let workValue { byID["workHours"] = workValue }
         self.values = byID
         self.records = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
+        otherIDs = Set(
+            context.categories.map(\.id) + context.tags.map(\.id) + context.accounts.map(\.id)
+                + context.budgets.map(\.id) + (context.subscriptions + context.planned).map(\.id))
         currencies = Set(values.map(\.money.currency.code) + records.map(\.amount.currency.code))
         let dates =
             [window.previous?.start ?? window.current.start, window.current.end]
@@ -73,7 +77,7 @@ struct NativeConversationAmountCheck {
             rest = tail[tail.index(after: close)...]
         }
         try appendText(rest, to: &parts)
-        for id in sentence.evidence {
+        for id in sentence.evidence where !otherIDs.contains(id) {
             if let value = values[id] {
                 evidence.append(.value(value))
             } else if let record = records[id] {

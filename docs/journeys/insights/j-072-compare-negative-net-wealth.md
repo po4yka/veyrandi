@@ -1,7 +1,5 @@
 # J-072 — Compare negative net wealth
 
-Status: Planned.
-
 ## Goal and linked features
 
 Include liabilities and incomplete assets before comparing net wealth. Uses F-043, F-140, F-142, and F-150–F-153.
