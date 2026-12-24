@@ -123,7 +123,8 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                 "AI analysis",
                 [
                     "Analysis on this device sends nothing.",
-                    "A cloud route sends only the data that you review to the provider that you choose.",
+                    "Cloud requests from Ask AI and AI-assisted entry send data to the provider that you choose.",
+                    "While “Review the data to send” is on, you see the data before each request.",
                 ]
             ),
             (
