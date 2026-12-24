@@ -29,8 +29,8 @@
         var body: some View {
             let paint = LumenThreadPaint(
                 tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
-            let gap = LumenThreadPaint.dash[1] * (1 - closed)
-            let dash = [LumenThreadPaint.dash.reduce(0, +) - gap, gap]
+            let gap: CGFloat = LumenThreadPaint.dash[1] * CGFloat(1 - closed)
+            let dash: [CGFloat] = [LumenThreadPaint.dash.reduce(0, +) - gap, gap]
             outline.stroke(paint.ink.opacity(paint.dim), style: StrokeStyle(lineWidth: paint.weight(), dash: dash))
                 .accessibilityHidden(true)
         }
