@@ -51,7 +51,8 @@ the app lock, and the Share extension are not in this rule.
   no input until it ends.
 - **A person who uses VoiceOver hears the state.** Placeholders are one element
   that says "In progress"; a spinner in a button adds the same words to its label;
-  a status row says its text.
+  a status row says its text. Use `LumenSpinner`: a bare `ProgressView` has no
+  words.
 - **The form does not move.** A placeholder has no pulse and no fade, so Reduce
   Motion shows the same form. The exceptions are in section 10: the pulse of the
   Lumen hero, the scan sweep, and the Thinking Orb.

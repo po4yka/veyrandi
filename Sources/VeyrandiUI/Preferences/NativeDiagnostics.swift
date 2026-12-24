@@ -94,7 +94,7 @@
                 } else if failed {
                     Text.shell("The file could not be read.")
                 } else {
-                    ProgressView().lumenHold().frame(maxWidth: .infinity).padding()
+                    LumenSpinner().lumenHold().frame(maxWidth: .infinity).padding()
                 }
             }
             .task(id: report.id) {

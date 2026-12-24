@@ -103,7 +103,7 @@
                 if let preparation = session.preparation {
                     LumenWaitStatus(label: "Preparing restore") { preparation.cancel() }
                 } else if session.isBusy || selection.request != nil {
-                    ProgressView().lumenHold().lumenOpenRows()
+                    LumenSpinner().lumenHold().lumenOpenRows()
                 }
                 if session.failed || selection.failed {
                     failureMessage.fixedSize(horizontal: false, vertical: true)

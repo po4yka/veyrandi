@@ -64,7 +64,7 @@
                         label: "Preparing file",
                         onCancel: session.retentionPending ? nil : { session.cancelPreparation() })
                 } else if session.isBusy {
-                    ProgressView().lumenHold().lumenOpenRows()
+                    LumenSpinner().lumenHold().lumenOpenRows()
                 }
                 if session.failed {
                     Text.shell(LocalizedStringKey(session.failureExplanationKey))

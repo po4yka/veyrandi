@@ -107,7 +107,7 @@
             Button {
                 Task { await checkStatus() }
             } label: {
-                Text.shell("Check save status").opacity(slow ? 0 : 1).overlay { if slow { ProgressView() } }
+                Text.shell("Check save status").opacity(slow ? 0 : 1).overlay { if slow { LumenSpinner() } }
             }
             .buttonStyle(.actionCapsule)
             .disabled(locked(model))

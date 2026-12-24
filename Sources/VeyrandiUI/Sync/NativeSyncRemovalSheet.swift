@@ -68,7 +68,7 @@
 
         @ViewBuilder private var next: some View {
             if care.working, slow {
-                ProgressView()
+                LumenSpinner()
             } else {
                 step.disabled(care.working)
             }

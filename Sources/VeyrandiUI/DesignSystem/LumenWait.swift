@@ -1,6 +1,10 @@
 #if os(iOS)
     import SwiftUI
 
+    struct LumenSpinner: View {
+        var body: some View { ProgressView().accessibilityLabel(Text.shell("wait.spoken")) }
+    }
+
     private struct LumenHoldModifier: ViewModifier {
         @State private var shown = false
 
@@ -19,7 +23,7 @@
             HStack(spacing: 8) {
                 content.frame(maxWidth: .infinity, alignment: .leading)
                 Color.clear.frame(width: 20, height: 20)
-                    .overlay { if working { ProgressView().lumenHold() } }
+                    .overlay { if working { LumenSpinner().lumenHold() } }
             }
         }
     }
@@ -118,7 +122,7 @@
         func lumenHold() -> some View { modifier(LumenHoldModifier()) }
 
         func lumenPlaceholder() -> some View {
-            redacted(reason: .placeholder).accessibilityRepresentation { ProgressView() }
+            redacted(reason: .placeholder).accessibilityRepresentation { LumenSpinner() }
         }
 
         func lumenSlow(_ waiting: Bool, _ slow: Binding<Bool>) -> some View {
@@ -133,7 +137,7 @@
         }
 
         func lumenSpoken(_ slow: Bool) -> some View {
-            overlay { if slow { Color.clear.accessibilityRepresentation { ProgressView() } } }
+            overlay { if slow { Color.clear.accessibilityRepresentation { LumenSpinner() } } }
         }
 
         func lumenWorking(_ working: Bool) -> some View { modifier(LumenWorkingModifier(working: working)) }
