@@ -72,7 +72,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się odczytać wszystkich udostępnionych rzeczy. Nic nie zachowano."
+            "value" : "Nie udało się odczytać wszystkich udostępnionych elementów. Nic nie zachowano."
           }
         },
         "pt-BR" : {
@@ -320,7 +320,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spróbuj ponownie"
+            "value" : "Ponów"
           }
         },
         "pt-BR" : {

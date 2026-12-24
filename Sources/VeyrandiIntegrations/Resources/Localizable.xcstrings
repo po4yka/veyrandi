@@ -563,7 +563,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%2$lld일 후 납부: %1$@"
+                  "value" : "%2$lld일 후 결제: %1$@"
                 }
               }
             }
@@ -824,7 +824,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내일 납부: %@"
+            "value" : "내일 결제: %@"
           }
         },
         "nl" : {
@@ -926,7 +926,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ मि."
+            "value" : "%@ मिनट"
           }
         },
         "id" : {
@@ -1046,7 +1046,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ j trav."
+            "value" : "%@ j. trav."
           }
         },
         "hi" : {
@@ -1082,7 +1082,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wd"
+            "value" : "%@ werkd."
           }
         },
         "pl" : {
@@ -1362,7 +1362,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir alışveriş “Değdi mi?” sorusu için hazır."
+            "value" : "Bir satın alma “Değdi mi?” sorusu için hazır."
           }
         },
         "uk" : {
@@ -1380,7 +1380,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有一笔消费可以做“值不值”回顾了。"
+            "value" : "有一笔购买可以回答“值得吗？”了。"
           }
         },
         "zh-Hant" : {
@@ -1487,7 +1487,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir alışveriş için karar zamanı."
+            "value" : "Bir satın alma için karar zamanı."
           }
         },
         "uk" : {
@@ -1826,7 +1826,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액이 숨겨져 있어요."
+            "value" : "금액이 가려져 있어요."
           }
         },
         "nl" : {
@@ -1981,7 +1981,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีซองที่เกินขีดจำกัด"
+            "value" : "มีซองที่เกินวงเงิน"
           }
         },
         "tr" : {
@@ -2167,13 +2167,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registro diario"
+            "value" : "Recordatorio diario"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisie quotidienne"
+            "value" : "Rappel quotidien"
           }
         },
         "hi" : {
@@ -2191,7 +2191,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promemoria quotidiano"
+            "value" : "Promemoria giornaliero"
           }
         },
         "ja" : {
@@ -2203,7 +2203,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매일 기록"
+            "value" : "매일 기록 알림"
           }
         },
         "nl" : {
@@ -2215,7 +2215,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codzienne zapisywanie"
+            "value" : "Codzienne przypomnienie"
           }
         },
         "pt-BR" : {
@@ -2233,13 +2233,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เตือนให้จดทุกวัน"
+            "value" : "การเตือนบันทึกรายวัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günlük kayıt"
+            "value" : "Günlük kayıt hatırlatması"
           }
         },
         "uk" : {
@@ -2257,13 +2257,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日记账"
+            "value" : "每日记账提醒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日記帳"
+            "value" : "每日記帳提醒"
           }
         }
       }
@@ -2359,7 +2359,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ≈%@"
+            "value" : "เหลืออีกประมาณ %@ วัน"
           }
         },
         "tr" : {
@@ -2485,7 +2485,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ≈%1$@ การใช้จ่ายช่วง %2$@: %3$@ ในชีวิตของคุณ ข้อมูล ณ %4$@"
+            "value" : "เหลืออีกประมาณ %1$@ วัน การใช้จ่ายช่วง %2$@: %3$@ ในชีวิตของคุณ ข้อมูล ณ %4$@"
           }
         },
         "tr" : {
@@ -2515,7 +2515,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "剩餘天數：≈%1$@。%2$@的支出：占你生命的 %3$@，截至 %4$@。"
+            "value" : "剩餘天數：≈%1$@。%2$@的支出：你生命中的 %3$@（截至 %4$@）。"
           }
         }
       }
@@ -2829,7 +2829,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "납부까지 %lld일 남았어요."
+                  "value" : "결제까지 %lld일 남았어요."
                 }
               }
             }
@@ -3090,7 +3090,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "납부일이 내일이에요."
+            "value" : "결제일이 내일이에요."
           }
         },
         "nl" : {
@@ -3216,7 +3216,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 계좌에서 납부해요. 금액은 숨겨져 있어요."
+            "value" : "%@ 계좌에서 결제해요. 금액은 가려져 있어요."
           }
         },
         "nl" : {
@@ -3414,7 +3414,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "العمر"
+            "value" : "زمن العمر"
           }
         },
         "de" : {
@@ -3504,7 +3504,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ömür süresi"
+            "value" : "Yaşam süresi"
           }
         },
         "uk" : {
@@ -3588,7 +3588,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月次の振り返り"
+            "value" : "月の振り返り"
           }
         },
         "ko" : {
@@ -3612,7 +3612,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisão do mês"
+            "value" : "Revisão mensal"
           }
         },
         "ru" : {
@@ -3827,7 +3827,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebih %@ pada periode ini."
+            "value" : "Melebihi batas sebesar %@ pada periode ini."
           }
         },
         "it" : {
@@ -3971,7 +3971,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예정 납부"
+            "value" : "예정 결제"
           }
         },
         "nl" : {
@@ -4007,7 +4007,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planlı ödeme"
+            "value" : "Planlanan ödeme"
           }
         },
         "uk" : {
@@ -4079,13 +4079,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulasan pembelian"
+            "value" : "Tinjauan pembelian"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controllo acquisto"
+            "value" : "Valutazione dell’acquisto"
           }
         },
         "ja" : {
@@ -4097,7 +4097,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구매 검토"
+            "value" : "구매 평가"
           }
         },
         "nl" : {
@@ -4133,7 +4133,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alışveriş değerlendirmesi"
+            "value" : "Satın alma değerlendirmesi"
           }
         },
         "uk" : {
