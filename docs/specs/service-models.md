@@ -769,7 +769,7 @@ Native rule conditions SHALL use account, currency, payee, purpose and payee-tex
 ### Requirement: Payees and rules page
 The page SHALL show the rules before the payees, and the name of the space as the subtitle. A rule SHALL show as one thread: a mark for each condition, then a disc with the icon and the color of its category. A rule with no category SHALL show the symbol of its first result. The row SHALL state the conditions and the results in words. Active rules SHALL come first, in rank order. An archived rule SHALL have a dashed thread, an empty disc and the word Archived. A payee SHALL show the letters of its name and the categories of the active rules that name it or match its name.
 
-A tap on a rule SHALL open its conditions, results, rank and Edit in place. A light for one record SHALL then pass along the thread one time, in 0.9 s at most. The same passage SHALL play one time after a save of a rule. A first view, Reduce Motion, Low Power Mode, an archived rule and hidden amounts SHALL show the still thread. At an accessibility text size, the row SHALL show the marks beside the words with no thread. While amounts are hidden, a rule SHALL show only the word Rule and neutral marks, and a tap SHALL open the editor, which offers to show amounts. A payee SHALL then keep its name with the digits masked, as other names do, SHALL show no categories, and a search SHALL match only the masked name.
+A tap on a rule SHALL open its conditions, results, rank and Edit in place. A light for one record SHALL then pass along the thread one time, in 0.9 s at most. The same passage SHALL play one time after a save of a rule. A first view, Reduce Motion, Low Power Mode, an archived rule and hidden amounts SHALL show the still thread. At an accessibility text size, the row SHALL show each mark above its words, with no thread. While amounts are hidden, a rule SHALL show only the word Rule and neutral marks, and a tap SHALL open the editor, which offers to show amounts. A payee SHALL then keep its name with the digits masked, as other names do, SHALL show no categories, and a search SHALL match only the masked name.
 
 #### Scenario: No payees and no rules
 - **WHEN** a person opens the page of a space with no payees and no rules
@@ -788,7 +788,7 @@ A tap on a rule SHALL open its conditions, results, rank and Edit in place. A li
 #### Scenario: Many payees and rules
 - **WHEN** a person opens the page of a space that has more than 12 payees and rules together
 - **THEN** the page offers a search of payee names and of the words of the rules
-- **AND** Add a payee stays above the payees, in the order of their names
+- **AND** Add a payee stays below the payees, which keep the order of their names
 
 ### Requirement: Native reusable entry templates
 The app SHALL manage named scoped templates and open a selected active template as an editable unsaved record with today's date and new operation identity. Archived or unavailable references SHALL require correction before saving. Selecting a template SHALL NOT commit financial effects.

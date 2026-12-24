@@ -11,31 +11,46 @@
         let played: () -> Void
         let toggle: () -> Void
         let edit: () -> Void
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
         @State private var passes = 0
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Button(action: toggle) {
-                    HStack(spacing: 12) {
-                        NativeRuleFace(summary: summary, passes: passes, captions: !open)
-                        Image(systemName: "chevron.down").font(Font.allo(.footnote))
-                            .foregroundStyle(Lumen.secondaryInk).rotationEffect(.degrees(open ? 180 : 0))
+            Button(action: toggle) {
+                let face = NativeRuleFace(summary: summary, passes: passes, captions: !open)
+                Group {
+                    if textSize.isAccessibilitySize {
+                        face.overlay(alignment: .topTrailing) { chevron }
+                    } else {
+                        HStack(alignment: .top, spacing: 12) {
+                            face
+                            chevron
+                        }
                     }
-                    .contentShape(.rect)
                 }
-                .buttonStyle(.lumenRowPress)
-                .accessibilityLabel(Text(verbatim: summary.spoken(Localizer(locale: locale))))
-                .accessibilityAddTraits(open ? .isSelected : [])
-                .accessibilityIdentifier("native.rules.item.\(rule.id.rawValue.uuidString)")
-                if open { details.transition(.opacity) }
+                .contentShape(.rect)
             }
+            .buttonStyle(.lumenRowPress)
+            .accessibilityLabel(Text(verbatim: summary.spoken(Localizer(locale: locale))))
+            .accessibilityAddTraits(open ? .isSelected : [])
+            .accessibilityIdentifier("native.rules.item.\(rule.id.rawValue.uuidString)")
             .padding(.vertical, 4)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .listRowSeparator(open ? .hidden : .automatic, edges: .bottom)
             .onChange(of: plays, initial: true) {
                 guard plays else { return }
                 passes += 1
                 played()
             }
+            .lumenRowID(rule.id)
+            if open { details.padding(.bottom, 4).listRowInsets(.top, 0) }
+        }
+
+        private var chevron: some View {
+            Image(systemName: hidden ? "chevron.forward" : "chevron.down").font(Font.allo(.footnote))
+                .foregroundStyle(Lumen.secondaryInk).rotationEffect(.degrees(open ? 180 : 0))
+                .frame(height: NativeRulePassage.mark)
         }
 
         private var details: some View {
@@ -89,9 +104,9 @@
         }
 
         private func line(_ values: [String], @ViewBuilder mark: () -> some View) -> some View {
-            HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
                 mark()
-                VStack(alignment: .leading, spacing: 4) { caption(values) }
+                caption(values)
             }
         }
 

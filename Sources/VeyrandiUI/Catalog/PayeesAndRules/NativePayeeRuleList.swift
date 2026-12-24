@@ -55,7 +55,6 @@
                                 toggle: { if hidden { edit(value.rule) } else { toggle(value.rule) } },
                                 edit: { edit(value.rule) }
                             )
-                            .lumenRowID(value.rule.id)
                         }
                         Button {
                             edit(nil)
@@ -72,6 +71,16 @@
 
         private func payeeSection(_ payees: [Counterparty]) -> some View {
             Section {
+                ForEach(payees, id: \.id) { value in
+                    Button {
+                        payee = .init(counterparty: value, locale: locale)
+                    } label: {
+                        NativePayeeRow(payee: value, categories: categories(of: value))
+                    }
+                    .buttonStyle(.lumenRowPress)
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                    .accessibilityIdentifier("native.payees.item.\(value.id.rawValue.uuidString)")
+                }
                 HStack(spacing: 12) {
                     if payees.isEmpty, term.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
                     Button {
@@ -82,15 +91,6 @@
                     .buttonStyle(.actionCapsule).accessibilityIdentifier("native.payees.new")
                 }
                 .nativeWriteControl()
-                ForEach(payees, id: \.id) { value in
-                    Button {
-                        payee = .init(counterparty: value, locale: locale)
-                    } label: {
-                        NativePayeeRow(payee: value, categories: categories(of: value))
-                    }
-                    .buttonStyle(.lumenRowPress)
-                    .accessibilityIdentifier("native.payees.item.\(value.id.rawValue.uuidString)")
-                }
             } header: {
                 Text.shell("Payees").foregroundStyle(Color.primary)
             }
@@ -161,19 +161,48 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
 
+        @Environment(\.dynamicTypeSize) private var textSize
+
         private static let shownCategories = 3
 
+        private var name: String { NativeNameMask.name(payee.name, hidden: hidden) }
+
         var body: some View {
-            let name = NativeNameMask.name(payee.name, hidden: hidden)
-            HStack(spacing: 12) {
-                NativeRuleTile(mark: .payee(name, locale: locale))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: name).foregroundStyle(Color.primary)
-                    if !payee.metadata.state.isActive {
-                        Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+            Group {
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 12) {
+                            tile
+                            Spacer(minLength: 0)
+                            results
+                        }
+                        title
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        tile
+                        title
+                        Spacer(minLength: 8)
+                        results
                     }
                 }
-                Spacer(minLength: 8)
+            }
+            .frame(minHeight: 44).contentShape(.rect)
+        }
+
+        private var tile: some View { NativeRuleTile(mark: .payee(name, locale: locale)) }
+
+        private var title: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: name).foregroundStyle(Color.primary)
+                if !payee.metadata.state.isActive {
+                    Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                }
+            }
+        }
+
+        private var results: some View {
+            HStack(spacing: 12) {
                 HStack(spacing: 4) {
                     ForEach(categories.prefix(Self.shownCategories), id: \.id) {
                         NativeEntityMark(identity: .of($0), form: .disc, discSize: 24)
@@ -185,7 +214,6 @@
                 Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 44).contentShape(.rect)
         }
     }
 #endif
