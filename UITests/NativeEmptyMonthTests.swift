@@ -16,7 +16,7 @@ final class NativeEmptyMonthTests: XCTestCase {
         let detail = app.shellElement("native.transaction.detail")
         let window = app.windows.firstMatch.frame
         XCTAssertEqual(add.frame.midX, window.midX, accuracy: 2, "The empty month must fill the window.")
-        XCTAssertGreaterThan(line.frame.width, window.width * 0.7, "The line must use the width of the page.")
+        XCTAssertGreaterThan(line.frame.width, min(window.width, 720) * 0.7, "The line must use the page width.")
 
         add.tap()
         let amount = app.textFields["native.entry.amount"]

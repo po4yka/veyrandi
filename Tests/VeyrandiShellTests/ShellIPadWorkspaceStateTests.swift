@@ -58,7 +58,7 @@ struct ShellIPadWorkspaceStateTests {
         #expect(state.recordPane(spaceID: space) == .noRecord)
     }
 
-    @Test("The empty month shows until it has a record, a filter, a search or an open page")
+    @Test("A month is empty until it has a record, a filter or a search")
     func emptyMonthAlone() throws {
         let fixture = try TransactionQueryFixture()
         let events = [fixture.expense, fixture.income]
@@ -79,9 +79,20 @@ struct ShellIPadWorkspaceStateTests {
         state.transactions.query.day = nil
         state.transactions.isSearchPresented = true
         #expect(!state.isAtEmptyMonth(empty, events: events))
-        state.transactions.isSearchPresented = false
+    }
+
+    @Test("The empty month waits for its load and for the open record or page before it takes the window")
+    func emptyMonthWaits() {
+        let state = state()
+        #expect(!state.hasNothingBesideTheList)
+        state.transactions.publishFirstRecord(nil)
+        #expect(state.hasNothingBesideTheList)
+        state.openRecord(spaceID: space, eventID: chosen)
+        #expect(!state.hasNothingBesideTheList)
+        state.closeOpenRecord { _ in false }
+        #expect(state.hasNothingBesideTheList)
         state.setPath([calendar], for: .transactions)
-        #expect(!state.isAtEmptyMonth(empty, events: events))
+        #expect(!state.hasNothingBesideTheList)
     }
 
     @Test("The panes need a regular width and a text size below the accessibility sizes")

@@ -11,7 +11,7 @@
 
         var body: some View {
             let empty = isAtEmptyMonth
-            let alone = empty && shell.transactions.firstRecord == nil
+            let alone = empty && shell.hasNothingBesideTheList
             NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
                 TransactionsRoot(
                     besideRecordPane: true, selectsRecord: !empty,

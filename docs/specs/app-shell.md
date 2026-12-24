@@ -1602,7 +1602,7 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 
 When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, or "No records yet" when the book has no record, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL show at once when the book has no record in the month, and SHALL otherwise wait for the current query. When only the book changed, the empty month SHALL stay until the new result replaces it. When the query changed in the same month and the book has a record in the month, the day line SHALL stay in place of the empty month.
 
-In a window that shows the record panes, the empty month SHALL be one page with no record pane, as wide as the other root pages. The panes SHALL come back when the month has a record, and when the person opens the search, turns on a filter or opens a page from Transactions.
+In a window that shows the record panes, the empty month SHALL be one page with no record pane, as wide as the other root pages. The panes SHALL come back when the month has a record, and when the person opens the search, turns on a filter or opens a page from Transactions. A record that the person opened SHALL stay open in its pane when the month changes, also beside an empty month.
 
 #### Scenario: New book
 
@@ -1645,7 +1645,7 @@ In a window that shows the record panes, the empty month SHALL be one page with 
 
 #### Scenario: Return to an empty month in an iPad window
 
-- **WHEN** the person goes from a month with records to a month without records
+- **WHEN** the person goes from a month with records to a month without records, and opened no record
 - **THEN** the page of the empty month shows, and no record opens in its place
 - **AND** the list and the record pane stay until the month is loaded, and then the empty month takes the window in one step
 
