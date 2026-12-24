@@ -10,8 +10,9 @@
         let ink: NativeIndependenceInk
         let locale: Locale
         @Environment(\.layoutDirection) private var direction
+        @ScaledMetric(relativeTo: .caption2) private var axis: CGFloat = 20
 
-        static let height: CGFloat = 148
+        private static let height: CGFloat = 128
 
         var animatableData: NativeIndependenceScene.AnimatableData {
             get { scene.animatableData }
@@ -19,12 +20,13 @@
         }
 
         var body: some View {
-            let frame = NativeIndependenceFrame(height: Self.height, width: 1)
+            let frame = NativeIndependenceFrame(height: Self.height + axis, width: 1, axis: axis)
             let gap = scene.raised - scene.target
             let edge = scene.target + gap * (1 - Motion.phase(gap, in: 0.1...0.22)) * (1 - scene.passed)
-            Canvas { [scene, ink, locale, direction] context, size in
+            Canvas { [scene, ink, locale, direction, axis] context, size in
                 let frame = NativeIndependenceFrame(
-                    height: size.height, width: size.width - Lumen.pageMargin, mirrored: direction == .rightToLeft)
+                    height: size.height, width: size.width - Lumen.pageMargin, axis: axis,
+                    mirrored: direction == .rightToLeft)
                 NativeIndependenceDrawing(scene: scene, ink: ink, frame: frame, locale: locale).draw(in: &context)
             }
             .overlay(alignment: .topLeading) {
@@ -43,7 +45,7 @@
                     .padding(.horizontal, Lumen.pageMargin)
                 }
             }
-            .frame(height: Self.height)
+            .frame(height: Self.height + axis)
         }
     }
 
@@ -54,13 +56,12 @@
     }
 
     struct NativeIndependenceFrame {
-        static let axis: CGFloat = 20
-
         let height: CGFloat
         let width: CGFloat
+        let axis: CGFloat
         var mirrored = false
 
-        var floor: CGFloat { height - Self.axis }
+        var floor: CGFloat { height - axis }
 
         func point(_ place: Double, _ level: Double) -> CGPoint {
             CGPoint(x: across(offset(place)), y: floor * CGFloat(1 - level))
@@ -78,6 +79,7 @@
         let locale: Locale
 
         private static let samples = 48
+        private static let top = 0.97
         private static let dashed = StrokeStyle(
             lineWidth: NativeChartStyle.earlierLineWidth, lineJoin: .round, dash: NativeChartStyle.dash)
         private static let steps = [1.0, 5, 10, 50, 100, 500, 1_000]
@@ -136,12 +138,13 @@
                     line, with: .color(ink.line),
                     style: StrokeStyle(lineWidth: NativeChartStyle.currentLineWidth, lineJoin: .round))
             }
-            if end < 1 {
+            let last = min(scene.saved.meeting(Self.top) ?? 1, 1)
+            if end < last {
                 let dim = NativeChartStyle.dimOpacity
                 context.stroke(
-                    path(scene.saved, from: end, to: 1),
+                    path(scene.saved, from: end, to: last),
                     with: .color(ink.line.opacity((dim + (1 - dim) * scene.passed) * scene.known)),
-                    lineWidth: NativeChartStyle.earlierLineWidth)
+                    style: StrokeStyle(lineWidth: NativeChartStyle.earlierLineWidth, lineCap: .round, lineJoin: .round))
             }
         }
 
@@ -225,7 +228,7 @@
             let widest = context.resolve(label(text.years(count * Int(step))))
             let room = widest.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width + 12
             let gap = Double(frame.width) * step / scene.years
-            let shown = Motion.phase(gap / Double(room), in: 1...1.3)
+            let shown = Motion.phase(gap / Double(room), in: 1...1.05)
             guard shown > 0 else { return }
             let coarser = index + 1 < Self.steps.count ? Self.steps[index + 1] : nil
             for tick in 1...count {

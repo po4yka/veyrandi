@@ -42,25 +42,18 @@
         var body: some View {
             if textSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 16) {
-                    timeFact
+                    VStack(alignment: .leading, spacing: 4) {
+                        timeFact
+                        delayLine
+                    }
                     if let target { fact("Target", target, id: "target") }
-                    leftFact
+                    leftFact()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 16) {
-                            timeFact
-                            Spacer(minLength: 0)
-                            leftFact
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            timeFact
-                            leftFact
-                        }
-                    }
-                    .padding(.horizontal, Lumen.pageMargin)
+                    facts.padding(.horizontal, Lumen.pageMargin)
+                    delayLine.padding(.horizontal, Lumen.pageMargin)
                     if let scene { plot(scene) }
                 }
                 .animation(reduceMotion ? nil : Motion.settle(), value: delay == nil)
@@ -71,38 +64,62 @@
             }
         }
 
-        private var timeFact: some View {
-            VStack(alignment: .leading, spacing: 4) {
-                VStack(alignment: .leading, spacing: 4) {
-                    title("Time to target")
-                    if case .failure(let gap) = preview.scenario {
-                        NativeIndependenceText.gap(.independence(gap)).font(Font.allo(.body))
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        rolling(time ?? Localizer(locale: locale)("Not set"))
-                            .font(Font.allo(.largeTitle, weight: .medium))
-                            .foregroundStyle(time == nil ? Lumen.secondaryInk : Color.primary)
+        @ViewBuilder private var facts: some View {
+            if preview.scenario?.gap == nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 16) {
+                        timeFact
+                        Spacer(minLength: 0)
+                        leftFact(.trailing)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        timeFact
+                        leftFact()
                     }
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier(
-                    preview.scenario?.gap == nil ? "native.independence.time" : "native.independence.unavailable")
-                if let delay {
-                    NativeIndependenceText.line(delay, locale: locale)
-                        .font(Font.allo(.subheadline)).monospacedDigit()
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("native.independence.delay")
-                        .transition(.opacity)
+            } else {
+                HStack(alignment: .top, spacing: 16) {
+                    timeFact.frame(maxWidth: .infinity, alignment: .leading)
+                    leftFact(.trailing)
                 }
             }
         }
 
-        @ViewBuilder private var leftFact: some View {
-            if let left { fact("Left", left, id: "left") }
+        private var timeFact: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                title("Time to target")
+                if case .failure(let gap) = preview.scenario {
+                    NativeIndependenceText.gap(.independence(gap)).font(Font.allo(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    rolling(time ?? Localizer(locale: locale)("Not set"))
+                        .font(Font.allo(.largeTitle, weight: .medium))
+                        .foregroundStyle(time == nil ? Lumen.secondaryInk : Color.primary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(
+                preview.scenario?.gap == nil ? "native.independence.time" : "native.independence.unavailable")
         }
 
-        private func fact(_ key: LocalizedStringKey, _ value: String, id: String) -> some View {
-            VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
+        @ViewBuilder private var delayLine: some View {
+            if let delay {
+                NativeIndependenceText.line(delay, locale: locale)
+                    .font(Font.allo(.subheadline)).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("native.independence.delay")
+                    .transition(.opacity)
+            }
+        }
+
+        @ViewBuilder private func leftFact(_ alignment: HorizontalAlignment = .leading) -> some View {
+            if let left { fact("Left", left, id: "left", alignment: alignment) }
+        }
+
+        private func fact(
+            _ key: LocalizedStringKey, _ value: String, id: String, alignment: HorizontalAlignment = .leading
+        ) -> some View {
+            VStack(alignment: alignment, spacing: 4) {
                 title(key)
                 rolling(value).font(Font.allo(.body, weight: .medium))
             }

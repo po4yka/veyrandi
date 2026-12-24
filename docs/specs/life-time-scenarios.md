@@ -25,7 +25,7 @@ Show how long a cost delays financial independence from the person's own inputs,
 
 The app SHALL show how long a cost delays financial independence from the yearly spending, yearly saving, current savings, withdrawal rate, and real yearly return. The target SHALL be the spending divided by the withdrawal rate. The delay SHALL be the time to the target with the cost minus the time without it; a scenario at or above its target SHALL have a time of zero. The page SHALL show each assumption with the result; the purchase check line SHALL show the two rates.
 
-The page SHALL calculate the result from the typed inputs before a save, and only Save SHALL store them. It SHALL show the time to the target first, then the amount left, and a plot where the savings line meets the target line. The app SHALL set no input by default: an input that the person did not give SHALL show "Not set". The page SHALL offer the published withdrawal rates as choices, each with its source: 4% (Bengen 1994) and 2.31% (Anarkulova et al. 2025).
+The page SHALL calculate the result from the typed inputs before a save, and only Save SHALL store them. The page SHALL show Save only while valid inputs differ from the stored scenario. It SHALL show the time to the target first, then the amount left, and a plot where the savings line meets the target line. The app SHALL set no input by default: an input that the person did not give SHALL show "Not set". The page SHALL offer the published withdrawal rates as choices, each with its source: 4% (Bengen 1994) and 2.31% (Anarkulova et al. 2025).
 
 #### Scenario: Hide a known delay
 
@@ -41,13 +41,14 @@ The page SHALL calculate the result from the typed inputs before a save, and onl
 #### Scenario: No input yet
 
 - **WHEN** a person opens the page with no saved scenario
-- **THEN** the time and each input show "Not set", no published rate is selected, and Save is not available
+- **THEN** the time and each input show "Not set", no published rate is selected, and the page shows no Save action
 
 #### Scenario: Result before a save
 
 - **WHEN** a person types a yearly spending of 24,000 and selects the published rate 4%
 - **THEN** the page shows the target 600,000 while the time stays "Not set"
 - **AND** after the person types a yearly saving of 20,000, current savings of 100,000, and a real return of 0, the page shows 25.0 years and 500,000 left with no save
+- **AND** Save shows, and goes away after it stores the scenario
 
 #### Scenario: Target already reached
 

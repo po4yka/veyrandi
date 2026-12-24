@@ -50,7 +50,9 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         XCTAssertFalse(target.label.contains("600,000.00"), target.label)
         XCTAssertTrue(element("native.independence.time", in: app).label.contains("25.0 years"))
         XCTAssertEqual(app.textFields["native.independence.withdrawal"].value as? String, "4")
-        lifeType("2000", into: app.textFields["native.independence.cost"], in: app)
+        let cost = app.textFields["native.independence.cost"]
+        lifeReveal(cost, in: app, inSheet: true)
+        lifeType("2000", into: cost, in: app)
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(delay.label.contains("37 days later"), delay.label)
@@ -67,7 +69,8 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         lifeReveal(rate, in: app, inSheet: true)
         XCTAssertTrue(rate.label.contains("Bengen 1994"), rate.label)
         XCTAssertFalse(rate.isSelected)
-        XCTAssertFalse(app.buttons["native.independence.save"].isEnabled)
+        let save = app.buttons["native.independence.save"]
+        XCTAssertFalse(save.exists)
         attach("Financial independence, not set", app)
         rate.tap()
         XCTAssertTrue(rate.isSelected)
@@ -82,8 +85,11 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         lifeType("0", into: app.textFields["native.independence.return"], in: app)
         XCTAssertTrue(time.label.contains("25.0 years"), time.label)
         XCTAssertTrue(element("native.independence.left", in: app).label.contains("€500,000"))
-        XCTAssertTrue(app.buttons["native.independence.save"].isEnabled)
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
         attach("Financial independence, before a save", app)
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.label.contains("25.0 years"), time.label)
     }
 
     func testAReachedAndAnUnreachableTargetSayTheirState() {
@@ -109,7 +115,9 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         let time = element("native.independence.time", in: app)
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(time.label.contains("25,0 года"), time.label)
-        lifeType("2000", into: app.textFields["native.independence.cost"], in: app)
+        let cost = app.textFields["native.independence.cost"]
+        lifeReveal(cost, in: app, inSheet: true)
+        lifeType("2000", into: cost, in: app)
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(delay.label.contains("на 37 дней позже"), delay.label)

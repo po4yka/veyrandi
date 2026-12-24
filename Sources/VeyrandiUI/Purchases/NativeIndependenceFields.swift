@@ -45,7 +45,7 @@
                         Text.shell(rate.source).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "checkmark").opacity(selected ? 1 : 0).accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
@@ -54,6 +54,7 @@
             .foregroundStyle(Color.primary)
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("native.independence.rate.\(rate.id)")
+            .listRowInsets(.vertical, textSize.isAccessibilitySize ? nil : 8)
         }
     }
 
@@ -65,7 +66,7 @@
         @Binding var text: String
         @FocusState private var focused: Bool
         @Environment(\.dynamicTypeSize) private var textSize
-        @ScaledMetric(relativeTo: .body) private var room: CGFloat = 148
+        @ScaledMetric(relativeTo: .body) private var room: CGFloat = 96
 
         var body: some View {
             let stacked = textSize.isAccessibilitySize
@@ -84,10 +85,11 @@
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: stacked ? .infinity : nil, minHeight: stacked ? nil : 44, alignment: .leading)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .layoutPriority(1)
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     TextField(text: $text, prompt: Text.shell("Not set").foregroundStyle(Lumen.secondaryInk)) {
@@ -103,9 +105,10 @@
                         Text(verbatim: unit).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
-                .frame(width: stacked ? nil : room)
+                .frame(minWidth: stacked ? nil : room)
             }
             .frame(minHeight: 44)
+            .listRowInsets(.vertical, stacked ? nil : 4)
         }
     }
 #endif

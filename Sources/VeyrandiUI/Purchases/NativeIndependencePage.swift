@@ -12,6 +12,7 @@
         @Environment(\.nativeCurrencySession) private var currencySession
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.verticalSizeClass) private var height
+        @Environment(\.nativePalette) private var palette
         @State private var draft: NativeIndependenceDraft?
         @State private var cost = ""
         @State private var yearly = false
@@ -35,6 +36,8 @@
 
         private var inputs: NativeIndependenceInputs? { fields.wrappedValue.inputs(currency: currency, locale: locale) }
 
+        private var savable: Bool { inputs != nil && inputs != stored }
+
         private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
 
         var body: some View {
@@ -51,18 +54,27 @@
                     .safeAreaBar(edge: .top, spacing: 0) {
                         if pinned { lead.padding(.top, 8) }
                     }
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button {
-                                Task { await save() }
-                            } label: {
-                                Text.shell("Save")
-                            }
-                            .disabled(inputs == nil || inputs == stored || session.isSaving)
-                            .accessibilityIdentifier("native.independence.save")
+                    .safeAreaBar(edge: .bottom) {
+                        VStack(spacing: 0) {
+                            if savable { saveAction.transition(.opacity) }
                         }
+                        .animation(Motion.fade, value: savable)
                     }
             }
+        }
+
+        private var saveAction: some View {
+            Button {
+                Task { await save() }
+            } label: {
+                Text.shell("Save")
+                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .lumenPrimaryAction()
+            .disabled(session.isSaving)
+            .accessibilityIdentifier("native.independence.save")
+            .padding()
         }
 
         private var form: some View {
