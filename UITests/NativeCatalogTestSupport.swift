@@ -255,7 +255,11 @@ extension XCTestCase {
         guard let tree = tree ?? app.accessibilityTree else { return .null }
         let window = tree.all(.window).first?.frame ?? app.windows.firstMatch.frame
         guard let navigation = app.visibleNavigationBarBottom() else { return .null }
-        let top = max(window.minY, navigation)
+        let titles = Set(tree.all(.navigationBar).map(\.identifier))
+        let titleRow = tree.all(.staticText)
+            .filter { titles.contains($0.label) && abs($0.frame.minY - navigation) < 1 }
+            .map(\.frame.maxY).max()
+        let top = max(window.minY, titleRow ?? navigation)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         let footers = [

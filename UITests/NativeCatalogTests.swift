@@ -108,7 +108,7 @@ final class NativePayeeRuleTests: XCTestCase {
         XCTAssertTrue(payee.waitForExistence(timeout: shellTimeout)); payee.tap()
         app.buttons["Exact shop"].firstMatch.tap()
         let category = app.shellElement("native.rules.category")
-        showCoreControl(category, in: app); category.tap()
+        showCoreControl(category, in: app, completeFrame: true); category.tap()
         app.buttons["Rule food"].firstMatch.tap()
         let account = app.shellElement("native.rules.account")
         showCoreControl(account, in: app); account.tap()
