@@ -236,7 +236,7 @@
                         Button {
                             Task { await submit() }
                         } label: {
-                            Text.shell(action).frame(maxWidth: .infinity)
+                            Text.shell(action).shellTintInk().frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent).controlSize(.large)
                         .disabled(trimmed.isEmpty || session.isBusy)

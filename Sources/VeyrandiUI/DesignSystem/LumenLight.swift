@@ -251,7 +251,7 @@
 
     extension View {
         func lumenPage() -> some View {
-            modifier(LumenPageBackdrop(mood: .neutral))
+            modifier(LumenPageBackdrop(mood: .neutral)).toggleStyle(ShellSwitchStyle())
         }
 
         @ViewBuilder

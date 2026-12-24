@@ -42,7 +42,7 @@
         }
 
         var tint: Color {
-            Color(ShellTint.assetName(for: palette), bundle: .presentation)
+            Lumen.tint(palette)
         }
 
         var values: [Double] {

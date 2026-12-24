@@ -152,7 +152,7 @@
 
         var body: some View {
             Button(action: action) {
-                label().frame(maxWidth: .infinity)
+                label().shellTintInk().frame(maxWidth: .infinity)
             }
             .lumenPrimaryAction()
             .controlSize(.large)

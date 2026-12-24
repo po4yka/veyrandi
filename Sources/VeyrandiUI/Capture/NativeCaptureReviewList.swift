@@ -29,7 +29,7 @@
                 ForEach(session.cards) { card in
                     NativeCaptureCardView(
                         session: session, card: card, today: today, openForm: openForm,
-                        tint: ShellTint.color(for: palette))
+                        tint: Lumen.tint(palette))
                 }
                 if !session.notUnderstood.isEmpty { notUnderstood }
                 if !session.unreadPages.isEmpty {
@@ -172,7 +172,7 @@
                 summary: NativeCaptureReview.summary(
                     session.cards, selected: session.selected, unit: session.unit, hidden: hidden,
                     notUnderstood: session.notUnderstood.count),
-                locale: locale, tint: ShellTint.color(for: palette), hidden: hidden
+                locale: locale, tint: Lumen.tint(palette), hidden: hidden
             ).attributed
         }
 

@@ -14,6 +14,14 @@ enum ShellTint {
         }
     }
 
+    static func markAssetName(for palette: NativePalette) -> String {
+        assetName(for: palette).replacingOccurrences(of: "Tint", with: "Mark")
+    }
+
+    static func solidAssetName(for palette: NativePalette) -> String {
+        assetName(for: palette).replacingOccurrences(of: "Tint", with: "Solid")
+    }
+
     static func inkAssetName(for palette: NativePalette) -> String {
         switch palette {
         case .slate: "ShellTintInk"
@@ -33,5 +41,34 @@ enum ShellTint {
         static func ink(for palette: NativePalette) -> Color {
             Color(inkAssetName(for: palette), bundle: Bundle.presentation)
         }
+
+        @MainActor
+        static func solid(for palette: NativePalette) -> Color {
+            Color(solidAssetName(for: palette), bundle: Bundle.presentation)
+        }
     #endif
 }
+
+#if os(iOS)
+    struct ShellSwitchStyle: ToggleStyle {
+        @Environment(\.nativePalette) private var palette
+
+        func makeBody(configuration: Configuration) -> some View {
+            Toggle(configuration).tint(ShellTint.solid(for: palette))
+        }
+    }
+
+    private struct ShellTintInkModifier: ViewModifier {
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.isEnabled) private var isEnabled
+
+        func body(content: Content) -> some View {
+            content.foregroundStyle(
+                isEnabled ? AnyShapeStyle(ShellTint.ink(for: palette)) : AnyShapeStyle(Lumen.secondaryInk))
+        }
+    }
+
+    extension View {
+        func shellTintInk() -> some View { modifier(ShellTintInkModifier()) }
+    }
+#endif

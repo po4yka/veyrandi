@@ -104,7 +104,7 @@
                 .contentShape(.rect)
             }
             .buttonStyle(.borderless)
-            .tint(scheme == .dark ? Color.primary : Lumen.tint(palette))
+            .tint(ShellTint.color(for: palette))
             .disabled(disabled)
             .accessibilityIdentifier("native.entry.capture.\(source.rawValue)")
         }

@@ -3,6 +3,7 @@ public import VeyrandiApplication
 
 public enum SystemSurfacePaletteAsset: String, CaseIterable, Sendable {
     case tint = "Tint"
+    case mark = "Mark"
     case chartInk = "ChartInk"
     case chartNeutral = "ChartNeutral"
     case coverDeep = "CoverDeep"

@@ -24,6 +24,10 @@ final class MacDisplay {
         Color(ShellTint.assetName(for: appearance?.value.palette ?? .slate), bundle: .presentation)
     }
 
+    var mark: Color {
+        Color(ShellTint.markAssetName(for: appearance?.value.palette ?? .slate), bundle: .presentation)
+    }
+
     func load(_ root: URL) async {
         guard !loading else { return }
         loading = true
