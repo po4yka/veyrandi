@@ -18,6 +18,8 @@ extension NativeConversationAmountCheck {
         .simplifiedChinese: eastAsianWords, .traditionalChinese: eastAsianWords, .arabic: arabicWords,
         .indonesian: indonesianWords, .hindi: hindiWords, .vietnamese: vietnameseWords, .thai: thaiWords,
         .polish: polishWords, .ukrainian: ukrainianWords, .dutch: dutchWords,
+        .swedish: swedishWords, .danish: danishWords, .norwegian: norwegianWords, .finnish: finnishWords,
+        .hebrew: hebrewWords,
     ]
 
     static let allWords = Array(wordsByLanguage.values)
