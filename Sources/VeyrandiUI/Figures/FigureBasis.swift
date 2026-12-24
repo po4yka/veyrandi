@@ -49,4 +49,14 @@ struct FigureBasis {
     ) -> (spent: ExactRational, left: ExactRational)? {
         NativeChallenges.time(challenge, ledger: ledger, today: today, over: over, in: time)
     }
+
+    func owned(_ item: NativeOwnedItem, ledger: LedgerBook, today: FinancialDate) -> NativeOwnedItemTime? {
+        NativeOwnedItemTime.makeIfAvailable(item, ledger: ledger, today: today, lifeTime: time)
+    }
+}
+
+extension FigureRenderer {
+    static func amount(_ amount: ExactQuantity?, beside time: ExactRational?) -> ExactQuantity? {
+        NativeLifeTime.follows(time, amount?.value) == nil ? nil : amount
+    }
 }
