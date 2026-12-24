@@ -8,7 +8,9 @@
         func currencySymbol(
             _ code: String, _ presentation: CurrencyFormatStyleConfiguration.Presentation = .narrow
         ) -> String {
-            zero(code, presentation).filter { !$0.isNumber && !$0.isWhitespace }
+            zero(code, presentation).filter {
+                !$0.isNumber && !$0.isWhitespace && !$0.unicodeScalars.contains(where: \.properties.isBidiControl)
+            }
         }
 
         func currencySymbolLeads(_ code: String) -> Bool {
@@ -97,11 +99,10 @@
         private func beads(_ size: CGSize, _ weave: Weave) -> some View {
             let facts = flow.facts(longevity, locale, hidden: hidden)
             return ForEach(facts.indices, id: \.self) { index in
+                let place = [0.23, 0.42, 0.68, 0.76][index]
                 SetupBead(text: facts[index], delay: Motion.seconds(Motion.long + Motion.fast * index))
-                    .frame(maxWidth: size.width * 0.42)
-                    .position(
-                        Weave.point(
-                            weave.thread([5, 25, 15, 35][index]).points, at: [0.23, 0.42, 0.68, 0.76][index]))
+                    .frame(maxWidth: 2 * size.width * min(place, 1 - place) - 32)
+                    .position(Weave.point(weave.thread([5, 25, 15, 35][index]).points, at: place))
             }
         }
 

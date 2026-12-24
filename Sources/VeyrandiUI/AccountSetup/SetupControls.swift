@@ -22,9 +22,11 @@
         var body: some View {
             Button(action: action) {
                 VStack(spacing: 8) { label }
-                    .font(Font.allo(.subheadline, weight: selected ? .semibold : .regular)).lineLimit(1)
-                    .minimumScaleFactor(0.7).padding(.horizontal, 4).padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 72)
+                    .font(Font.allo(.subheadline, weight: selected ? .semibold : .regular)).lineLimit(2)
+                    .multilineTextAlignment(.center).minimumScaleFactor(0.7).padding(.horizontal, 4).padding(
+                        .vertical, 8
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity)
                     .setupCard()
                     .overlay {
                         RoundedRectangle(cornerRadius: Lumen.innerRadius + 4, style: .continuous)
@@ -96,7 +98,7 @@
             let leads = locale.currencySymbolLeads(code)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if leads { Text(verbatim: symbol).foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true) }
-                TextField(text: $text, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) {
+                TextField(text: $text, prompt: Text(0, format: .number).foregroundStyle(Lumen.secondaryInk)) {
                     spoken
                 }
                 .fieldKeyboard(widthClass == .compact ? keyboard : .numbersAndPunctuation).autocorrectionDisabled()

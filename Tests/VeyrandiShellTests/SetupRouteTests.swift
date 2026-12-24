@@ -1,10 +1,17 @@
 import CoreGraphics
+import Foundation
 import Testing
 import VeyrandiCore
 
 @testable import VeyrandiUI
 
 struct SetupRouteTests {
+    #if os(iOS)
+        @Test func theCurrencySignHasNoDirectionMark() {
+            #expect(Locale(identifier: "ar_AE").currencySymbol("USD", .standard) == "US$")
+        }
+    #endif
+
     @Test func theFirstBookAsksEachQuestionOnceAndEndsReady() {
         let route = SetupRoute(personal: true)
         var walked: [SetupPage] = []
