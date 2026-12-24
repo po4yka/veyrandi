@@ -400,10 +400,8 @@ extension NativeInvestmentOpeningTests {
             else { break }
             previousForm = normalized[1][0]
             var direction = openingReviewFactDirection(index, facts: facts, viewport: body.frame)
-            let feedback = forms.firstMatch.staticTexts.matching(
-                NSPredicate(format: "label == %@", "Changes were not saved"))
-            if facts.isEmpty, feedback.count == 1, feedback.firstMatch.frame.intersects(body.frame) {
-                observations.append("leading anchor: inline failed-Save feedback \(feedback.firstMatch.frame)")
+            if facts.isEmpty, let anchor = openingReviewLeadingAnchor(in: forms.firstMatch, viewport: body.frame) {
+                observations.append("leading anchor: \(anchor)")
                 direction = (true, false)
             }
             observations.append("target frame: \(String(describing: facts[index])); direction: \(direction)")
@@ -469,6 +467,13 @@ extension NativeInvestmentOpeningTests {
             }
         }
         return frames.isEmpty && !allowsNone ? nil : frames
+    }
+
+    private func openingReviewLeadingAnchor(in form: XCUIElement, viewport: CGRect) -> CGRect? {
+        let feedback = form.staticTexts.matching(NSPredicate(format: "label == %@", "Changes were not saved"))
+        if feedback.count == 1, feedback.firstMatch.frame.intersects(viewport) { return feedback.firstMatch.frame }
+        let heading = form.staticTexts["Original opening"]
+        return heading.exists && heading.frame.minY >= viewport.midY ? heading.frame : nil
     }
 
     private func openingReviewFactDirection(

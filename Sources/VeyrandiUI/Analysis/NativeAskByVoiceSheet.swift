@@ -27,8 +27,7 @@
                     if !listening && !question.isEmpty { questionSection } else { stageSection }
                 }
                 .safeAreaInset(edge: .bottom) { dock }
-                .navigationTitle(Text.shell("Ask by voice"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Ask by voice")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

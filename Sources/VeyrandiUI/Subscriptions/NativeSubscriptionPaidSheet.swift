@@ -43,7 +43,7 @@
                                 Text.shell("Date")
                             }
                             .accessibilityIdentifier("native.subscription.paid.date")
-                            Picker(selection: $unit) {
+                            LumenPicker(selection: $unit) {
                                 if unit == nil {
                                     Text.shell("Choose an account").tag(ScopedReference<AccountUnit>?.none)
                                 }

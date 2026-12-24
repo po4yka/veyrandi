@@ -52,8 +52,7 @@
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(isRelease ? "Free up money set aside" : "Use money set aside"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(isRelease ? "Free up money set aside" : "Use money set aside")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -202,7 +201,7 @@
             .accessibilityIdentifier("native.budget.cash.use.confirmProtected")
         }
         var actualPicker: some View {
-            Picker(selection: $actualKey) {
+            LumenPicker(selection: $actualKey) {
                 Text.shell("Choose actual record").tag(Optional<String>.none)
                 ForEach(Array(eligibleActuals.enumerated()), id: \.element.component.id) { index, actual in
                     Text(verbatim: actualLabel(actual))

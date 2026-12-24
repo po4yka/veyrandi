@@ -39,8 +39,7 @@
                     NativePlanningDraftFailure(recovery: model)
                     reviewActions(model)
                 }
-                .navigationTitle(Text.shell("Review changes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review changes")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

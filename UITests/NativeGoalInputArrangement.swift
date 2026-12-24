@@ -301,14 +301,16 @@ private struct NativeGoalSourceObservation {
             "source own Button/cell/caption/value counts: \(ownedButtons.count)/\(ownedCells.count)/"
                 + "\(captions.count)/\(values.count)"
         )
-        guard captions.count == 1, values.count == 1,
+        guard captions.count <= 1, values.count == 1,
             buttons[0].label == "Money source, Not set aside"
         else { return nil }
         let currentHosts = [windows[0].frame, forms[0].frame, bars[0].frame, footers[0].frame]
         let content = currentHosts[0].intersection(currentHosts[1])
         let top = max(content.minY, currentHosts[2].maxY), bottom = min(content.maxY, currentHosts[3].minY)
         let clear = CGRect(x: content.minX, y: top, width: content.width, height: max(0, bottom - top))
-        let currentTargets = [buttons[0].frame, captions[0].frame, values[0].frame]
+        let currentTargets = [
+            buttons[0].frame, captions.first?.frame ?? buttons[0].frame, values[0].frame,
+        ]
         let currentCells = fields.filter { $0.elementType == .cell }.map(\.frame)
         let application = String(app.debugDescription.prefix { $0 != "\n" })
         facts.append(

@@ -31,7 +31,7 @@
             LumenForm {
                 Section {
                     if !jobs.isEmpty {
-                        Picker(selection: $job) {
+                        LumenPicker(selection: $job) {
                             Text.shell("Typed rate").tag(EntityID<Job>?.none)
                             ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                         } label: {

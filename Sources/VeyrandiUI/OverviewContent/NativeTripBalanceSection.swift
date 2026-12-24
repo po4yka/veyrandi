@@ -144,8 +144,7 @@
                     }
                     if failed { Text.shell("The change could not be saved. Try again.") }
                 }
-                .navigationTitle(Text.shell("Settle up"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Settle up")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
