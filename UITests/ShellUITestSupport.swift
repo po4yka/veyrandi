@@ -281,6 +281,10 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    var recordRows: XCUIElementQuery {
+        buttons.matching(NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#))
+    }
+
     func openEntryMethods() {
         let methods = buttons["native.entry.method"]
         guard methods.waitForExistence(timeout: 3) else { return }
@@ -319,6 +323,12 @@ extension XCUIApplication {
         if let control = identified.first(where: \.exists) { return control }
         return buttons.matching(title).firstMatch
     }
+
+    var shellSidebarCells: XCUIElementQuery {
+        cells.matching(NSPredicate(format: "identifier BEGINSWITH %@", "shell.tab."))
+    }
+
+    var showsShellSidebar: Bool { shellSidebarCells.allElementsBoundByIndex.contains(where: \.isHittable) }
 
     func shellSidebarToggle() -> XCUIElement {
         buttons.matching(
@@ -489,15 +499,18 @@ extension XCTestCase {
 
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
         var tab = shellTabButton(root, in: app)
-        if !tab.exists || !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
+        if app.showsShellSidebar {
+            tab = revealShellSidebarCell(root, in: app)
+        } else if !tab.exists || !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
             let sidebar = app.shellSidebarToggle()
             if sidebar.exists && sidebar.isHittable {
                 sidebar.tap()
                 tab = shellTabButton(root, in: app)
+                if app.showsShellSidebar { tab = revealShellSidebarCell(root, in: app) }
             }
         }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
-        revealShellSidebarCell(tab, in: app).tap()
+        tab.tap()
         let selected = NSPredicate(
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
             "BackButton", "shell.tab.\(root)", root.titles as NSArray)

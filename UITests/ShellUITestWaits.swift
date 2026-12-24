@@ -109,16 +109,25 @@ extension XCTestCase {
         pollUntil { [.runningBackground, .runningBackgroundSuspended].contains(app.state) } == .completed
     }
 
-    func revealShellSidebarCell(_ control: XCUIElement, in app: XCUIApplication) -> XCUIElement {
-        guard control.elementType == .cell else { return control }
+    func revealShellSidebarCell(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        let control = app.cells["shell.tab.\(root)"]
         let window = app.windows.firstMatch
-        for _ in 0..<4 {
+        for _ in 0..<8 {
             let visible = window.frame.insetBy(dx: 0, dy: 80)
-            let centre = control.frame.midY
-            guard centre < visible.minY || centre > visible.maxY else { break }
+            let cells = app.shellSidebarCells.allElementsBoundByIndex
+            guard let lane = cells.first?.frame.midX else { break }
+            let below: Bool
+            if control.exists {
+                let centre = control.frame.midY
+                guard !control.isHittable || centre < visible.minY || centre > visible.maxY else { break }
+                below = centre > visible.midY
+            } else {
+                let first = ShellRoot.allCases.first { app.cells["shell.tab.\($0)"].exists }
+                below = first.map { $0.rawValue < root.rawValue } ?? true
+            }
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
-                CGVector(dx: control.frame.midX - window.frame.minX, dy: window.frame.height / 2))
-            let distance = centre > visible.maxY ? -window.frame.height / 3 : window.frame.height / 3
+                CGVector(dx: lane - window.frame.minX, dy: window.frame.height / 2))
+            let distance = below ? -window.frame.height / 3 : window.frame.height / 3
             start.press(
                 forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow,
                 thenHoldForDuration: 0.1)
