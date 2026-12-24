@@ -13,11 +13,13 @@
         @State private var travel = 0.0
         @State private var shown: String?
         @FocusState private var typing: Bool
+        @ScaledMetric(relativeTo: .body) private var line = LumenThreadPaint.line
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.colorScheme) private var colorScheme
+        @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.horizontalSizeClass) private var widthClass
 
         private static let sky = 48.0
@@ -26,6 +28,14 @@
         private var sceneSize: CGSize {
             let scale = widthClass == .regular ? 1.4 : 1
             return CGSize(width: NativeCountryScene.size.width * scale, height: NativeCountryScene.size.height * scale)
+        }
+
+        private var ink: NativeCountryInk {
+            let thread = LumenThreadPaint(
+                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
+            return NativeCountryInk(
+                palette: palette, dark: thread.dark,
+                line: thread.weight() * NativeCountryScene.size.height / sceneSize.height)
         }
 
         private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
@@ -39,8 +49,7 @@
                 .background(alignment: .bottomTrailing) {
                     if let staged, !textSize.isAccessibilitySize {
                         NativeCountrySceneView(
-                            scene: .of(staged), ink: NativeCountryInk(palette: palette, dark: colorScheme == .dark),
-                            raised: raised, travel: travel, still: still
+                            scene: .of(staged), ink: ink, raised: raised, travel: travel, still: still
                         )
                         .id(staged)
                         .frame(width: sceneSize.width, height: sceneSize.height)
