@@ -12,6 +12,7 @@
         @State var key = ""
         @State var replacing = false
         @State var askRemove = false
+        @State private var removing = false
 
         var credential: NativeAICredentialStatus? { session.preferences.credentials[provider] }
         var working: Bool { session.busy != nil }
@@ -34,7 +35,11 @@
                 Text.shell("Remove the key from this device?"), isPresented: $askRemove, titleVisibility: .visible
             ) {
                 Button(role: .destructive) {
-                    Task { await session.removeKey(provider) }
+                    Task {
+                        removing = true
+                        await session.removeKey(provider)
+                        removing = false
+                    }
                 } label: {
                     Text.shell("Remove the key")
                 }
@@ -82,6 +87,14 @@
                 } label: {
                     Text.shell("Credit left on this key")
                 }
+            } else if provider == .openRouter, session.busy == provider, session.accounts[provider] == nil {
+                LabeledContent {
+                    Text(verbatim: "$000")
+                } label: {
+                    Text.shell("Credit left on this key")
+                }
+                .lumenPlaceholder()
+                .lumenHold()
             }
             Button {
                 replacing = true
@@ -92,7 +105,7 @@
             Button(role: .destructive) {
                 askRemove = true
             } label: {
-                Text.shell("Remove the key")
+                Text.shell("Remove the key").lumenWorking(removing)
             }
             .accessibilityIdentifier("native.ai.key.remove")
         }
@@ -175,7 +188,9 @@
                 Text.shell("Charges use reported tokens and dated prices. Your provider account has the exact charge.")
             }
         }
+    }
 
+    extension NativeAIRoutePage {
         var useSection: some View {
             Section {
                 if session.preferences.route == .cloud(provider) {

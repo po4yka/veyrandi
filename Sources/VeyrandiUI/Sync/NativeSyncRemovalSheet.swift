@@ -7,6 +7,7 @@
     struct NativeSyncRemovalSheet: View {
         @Bindable var care: NativeSyncCare
         @State private var check = ""
+        @State private var slow = false
 
         var body: some View {
             NavigationStack {
@@ -24,6 +25,7 @@
                 .toolbar { toolbar }
                 .interactiveDismissDisabled(care.working || care.pending?.made != nil && !isDone)
                 .disabled(care.working)
+                .lumenSlow(care.working, $slow)
                 .accessibilityIdentifier("native.sync.removal")
             }
         }
@@ -65,10 +67,10 @@
         }
 
         @ViewBuilder private var next: some View {
-            if care.working {
+            if care.working, slow {
                 ProgressView()
             } else {
-                step
+                step.disabled(care.working)
             }
         }
 

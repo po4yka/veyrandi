@@ -36,14 +36,15 @@ its card, because the card holds the actions and becomes the first plan row
 
 **Design default:** each wait on iPhone and iPad has one of these four cases. The
 case sets the form, so a page does not jump when its content arrives. This section
-owns the rule; other files link to it.
+owns the rule; other files link to it. The launch, the first load of the Overview,
+the app lock, and the Share extension are not in this rule.
 
 | Case | When | Form | Shared part |
 | --- | --- | --- | --- |
 | A page or a block loads | The content does not exist on the screen yet | Static placeholders in the frame of the content: rows for a list, a figure and a chart area for a block. A map, a file preview, or another page with no known frame has one spinner in its center | `LumenWaitRows`, `LumenWaitBlock` |
-| An action runs | A person pressed a button or a row | A spinner in the trailing space of that button or row. The space is reserved, so the size does not change. No row or section appears for the wait | `lumenWorking`, `LumenWorkButton` |
+| An action runs | A person pressed a button or a row | A spinner in the trailing space of that button or row. The space is reserved, so the size does not change. No row or section appears for the wait. A toolbar button or a capsule has no such space, so the spinner takes the place of its text | `lumenWorking`, `LumenWorkButton` |
 | A long run | An import, an export, a restore, or an AI run | A status row with text, and Cancel where the work can stop. The input kind sets the indicator ([section 10](10-motion-and-feedback.md)) | `LumenWaitStatus`, `NativeDocumentRunStatus`, `ThinkingOrbStatusRow` |
-| New content replaces old content | A month, a period, or a draft changes on the same page | Keep the last content with its own title. It accepts no action and VoiceOver does not read it. After the hold, placeholders replace its text | `lumenSlow`, `lumenKept` |
+| Content changes on the same page | A month or a period changes, or a form saves its draft | Keep the last content with its own title. It accepts no action. VoiceOver does not read an old month or an old chart; after the hold, placeholders replace its text. The fields of a form stay readable | `lumenSlow`, `lumenKept` |
 
 - **The hold is 300 ms** (`LumenHeroMotion.hold`). Before it ends, a wait shows
   nothing. A local save has no indicator: its controls stay in place and accept

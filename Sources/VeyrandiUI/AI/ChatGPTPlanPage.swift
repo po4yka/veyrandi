@@ -8,6 +8,7 @@
         let session: NativeAISettingsSession
         @State private var browser: Browser?
         @State private var authorization: Task<Void, Never>?
+        @State private var opened = false
 
         private struct Browser: Identifiable {
             let id = UUID()
@@ -45,7 +46,10 @@
             }
             .disabled(session.busy != nil)
             .navigationTitle(Text.shell("ChatGPT plan"))
-            .task { await session.openPlanSettings() }
+            .task {
+                await session.openPlanSettings()
+                opened = true
+            }
             .sheet(
                 item: $browser, onDismiss: { authorization?.cancel() },
                 content: { item in
@@ -87,7 +91,9 @@
                         Text.shell("Allow access to your ChatGPT plan to send a question.")
                     }
                 }
-                if session.planAccount?.permitsUsage != true {
+                if session.planAccount == nil, !opened {
+                    LumenWaitRows(count: 2)
+                } else if session.planAccount?.permitsUsage != true {
                     LumenWorkButton {
                         await connect(switchAccount: false)
                     } label: {

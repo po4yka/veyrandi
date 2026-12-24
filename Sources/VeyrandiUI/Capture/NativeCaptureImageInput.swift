@@ -99,10 +99,10 @@
                     } icon: {
                         Image(systemName: "photo")
                     }
-                    .lumenWorking(processing != nil && item != nil)
                 }
                 .accessibilityIdentifier("native.capture.image.library")
                 .disabled(processing != nil || session.busy)
+                .lumenWorking(processing != nil && item != nil)
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell("Veyrandi reads the image on this device. You can choose to attach it to the record.")

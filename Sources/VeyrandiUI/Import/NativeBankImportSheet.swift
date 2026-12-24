@@ -21,7 +21,7 @@
                     } else if files == nil {
                         Text.shell("The file could not be read.")
                     } else {
-                        Color.clear
+                        ProgressView().lumenHold()
                     }
                 }
                 .navigationTitle(Text.shell("Import a bank file"))

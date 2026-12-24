@@ -11,6 +11,8 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var recovery: NativePlanningDraftSession?
         @State private var askDiscard = false
+        @State private var checking = false
+        @State private var slow = false
         @State private var saveFailure: NativeLedgerSession.Failure?
 
         var body: some View {
@@ -26,6 +28,7 @@
                 }
             }
             .task { await checkStatus() }
+            .lumenSlow(checking, $slow)
         }
 
         private func reviewPage(_ model: NativePlanningDraftSession) -> some View {
@@ -44,7 +47,7 @@
                         } label: {
                             Text.shell("Done")
                         }
-                        .disabled(model.busy || ledger.isSaving || ledger.isLoading)
+                        .disabled(locked(model))
                     }
                 }
             }
@@ -84,7 +87,7 @@
                         Text.shell("Save reviewed changes")
                     }
                     .buttonStyle(.actionCapsule)
-                    .disabled(model.busy || ledger.isSaving || ledger.isLoading)
+                    .disabled(locked(model))
                     .accessibilityIdentifier("native.planning.review.confirm")
                     if let saveFailure {
                         Text.shell(
@@ -104,10 +107,10 @@
             Button {
                 Task { await checkStatus() }
             } label: {
-                Text.shell("Check save status")
+                Text.shell("Check save status").opacity(slow ? 0 : 1).overlay { if slow { ProgressView() } }
             }
             .buttonStyle(.actionCapsule)
-            .disabled(model.busy || ledger.isSaving || ledger.isLoading)
+            .disabled(locked(model))
             if !model.saved {
                 Button(role: .destructive) {
                     askDiscard = true
@@ -115,8 +118,12 @@
                     Text.shell("Discard changes")
                 }
                 .buttonStyle(.actionCapsule)
-                .disabled(model.busy || ledger.isSaving || ledger.isLoading)
+                .disabled(locked(model))
             }
+        }
+
+        private func locked(_ model: NativePlanningDraftSession) -> Bool {
+            checking || model.busy || ledger.isSaving || ledger.isLoading
         }
 
         @ViewBuilder private func ownerForm(_ value: NativePlanningDraft) -> some View {
@@ -137,6 +144,9 @@
         }
 
         private func checkStatus() async {
+            guard !checking else { return }
+            checking = true
+            defer { checking = false }
             let model = NativePlanningDraftSession(ledger: ledger)
             await model.resume(draft)
             if model.saved { await model.finishAccepted() }

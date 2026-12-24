@@ -62,6 +62,7 @@
                     choosing = true
                 } label: {
                     Text.shell(session.folder == nil ? "Choose folder" : "Change folder")
+                        .lumenWorking(session.selecting)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.choose")

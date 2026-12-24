@@ -137,7 +137,7 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 
 ### Requirement: Waits keep the layout
 
-Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../design/spec/13-state-and-recovery-design.md#waits) of the design. A wait SHALL show nothing before the 300 ms hold ends. A wait SHALL NOT add a row or a section for an action, and SHALL NOT replace content that is already on the screen with an indicator. VoiceOver SHALL read a state for each wait that is longer than the hold.
+Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../design/spec/13-state-and-recovery-design.md#waits) of the design, except the launch, the first load of the Overview, the app lock, and the Share extension. A wait SHALL show nothing before the 300 ms hold ends. A wait SHALL NOT add a row or a section for an action, and SHALL NOT replace content that is already on the screen with an indicator. VoiceOver SHALL read a state for each wait that is longer than the hold, except a local save, which keeps the fields of its form readable.
 
 #### Scenario: Calendar month changes
 

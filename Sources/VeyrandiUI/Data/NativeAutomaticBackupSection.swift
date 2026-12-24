@@ -33,10 +33,10 @@
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.backup.automatic")
-                Button {
-                    Task { await session.backUpNow() }
+                LumenWorkButton {
+                    await session.backUpNow()
                 } label: {
-                    Text.shell("Back up now").lumenWorking(session.busy)
+                    Text.shell("Back up now")
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.backup.now")

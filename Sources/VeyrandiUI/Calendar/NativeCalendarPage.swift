@@ -198,6 +198,7 @@
                                 onlyIncome: planned.groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        .lumenKept(waiting, slow: slow)
                         .listRowBackground(Color.clear)
                     }
                     NativePlannedDaysCard(

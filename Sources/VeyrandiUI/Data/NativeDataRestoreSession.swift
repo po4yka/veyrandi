@@ -27,6 +27,7 @@ public final class NativeDataRestoreSession {
     public private(set) var results: [NativeLocalRestoreLookup] = []
     public private(set) var accepted: NativeLocalRestoreAcceptance?
     public private(set) var isBusy = false
+    var preparation: Task<Void, Never>?
     public private(set) var failed = false { didSet { codeFailed = false } }
     public private(set) var codeFailed = false
     public private(set) var unknown = false

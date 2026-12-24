@@ -66,9 +66,8 @@
                 LumenWorkButton {
                     await care.answerNo()
                 } label: {
-                    Text.shell("No")
+                    Text.shell("No").accessibilityLabel(Text.shell("No, I did not remove a device"))
                 }
-                .accessibilityLabel(Text.shell("No, I did not remove a device"))
                 .accessibilityIdentifier("native.sync.question.no")
             } header: {
                 Text.shell("Sync is stopped")
@@ -124,9 +123,8 @@
                     LumenWorkButton {
                         await care.refuse(copy)
                     } label: {
-                        Text.shell("No")
+                        Text.shell("No").accessibilityLabel(Text.shell("No device shows this copy check"))
                     }
-                    .accessibilityLabel(Text.shell("No device shows this copy check"))
                     .accessibilityIdentifier("native.sync.otherCopy.no")
                 }
             } header: {

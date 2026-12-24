@@ -27,7 +27,7 @@
         let inputLocale: Locale
         let isRelease: Bool
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeCashBudgetUsePrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
         var currency: Currency? { input.budget.plan.budget.definition.currency }

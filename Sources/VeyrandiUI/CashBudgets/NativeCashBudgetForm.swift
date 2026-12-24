@@ -29,7 +29,7 @@
         let restoring: NativePlanningDraft?
         let inputLocale: Locale
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeCashBudgetPrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
 
