@@ -73,7 +73,6 @@
                         plot(scene)
                     }
                 }
-                .animation(nil, value: drawsPlot)
                 .animation(reduceMotion ? nil : Motion.settle(), value: delay == nil && missing == nil)
                 .onChange(of: preview, initial: true) {
                     let next = NativeIndependenceScene(preview, after: scene)

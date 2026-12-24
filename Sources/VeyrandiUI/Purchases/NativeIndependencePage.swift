@@ -97,6 +97,7 @@
                         .offset(y: 12)
                         .allowsHitTesting(false)
                 }
+                .animation(nil, value: fitsPlot)
         }
 
         private var saveAction: some View {
