@@ -93,7 +93,7 @@
             HStack(spacing: 8) {
                 Text.shell(title).foregroundStyle(Color.primary)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
+                Image(systemName: "chevron.forward").font(.system(.body, weight: .semibold)).imageScale(.small)
                     .foregroundStyle(Color(uiColor: .tertiaryLabel)).accessibilityHidden(true)
             }
             .contentShape(.rect)
