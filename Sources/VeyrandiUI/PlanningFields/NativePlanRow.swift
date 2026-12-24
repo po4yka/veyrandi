@@ -26,41 +26,71 @@
         let course: NativeChargeCourse?
         let stopped: Bool
         let name: String
-        let details: [String]
+        let state: String?
+        let next: FinancialDate?
         let schedule: String?
+        let today: FinancialDate?
         @ViewBuilder let amount: Amount
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.locale) private var locale
 
         var body: some View {
-            let isLarge = textSize.isAccessibilitySize
-            let layout =
-                isLarge
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             HStack(spacing: 12) {
-                if !isLarge { NativeCycleMark(identity: identity, course: course, stopped: stopped) }
-                layout {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: name)
-                        ForEach(isLarge ? joined : details, id: \.self) { detail in
-                            Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
-                        amount
-                        if !isLarge, let schedule {
-                            Text(verbatim: schedule).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                if textSize.isAccessibilitySize {
+                    large
+                } else {
+                    NativeCycleMark(identity: identity, course: course, stopped: stopped)
+                    regular
                 }
             }
             .contentShape(.rect)
         }
 
-        private var joined: [String] {
-            let facts = details + [schedule].compactMap(\.self)
-            return facts.isEmpty ? [] : [facts.joined(separator: " · ")]
+        private var regular: some View {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: name)
+                    if let state { fact(state) }
+                    if let next { fact(NativePlanText.day(next, locale: locale)) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 2) {
+                    amount
+                    if let schedule { fact(schedule) }
+                }
+            }
+        }
+
+        private var large: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: name)
+                if let state { fact(state) }
+                if let schedule { fact(schedule) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) {
+                        if let shortDay { Text(verbatim: shortDay + " · ") }
+                        amount
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let shortDay { Text(verbatim: shortDay) }
+                        amount
+                    }
+                }
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        private var shortDay: String? {
+            guard let next else { return nil }
+            guard next.year == today?.year, let date = NativeFinancialDay.display(next) else {
+                return NativePlanText.day(next, locale: locale)
+            }
+            return date.formatted(.dateTime.day().month().shown(in: locale))
+        }
+
+        private func fact(_ text: String) -> some View {
+            Text(verbatim: text).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
         }
     }
 #endif

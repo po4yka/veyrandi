@@ -10,6 +10,7 @@
         let today: FinancialDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
             let state = NativeSubscriptionStatus.state(plan, on: today)
@@ -19,13 +20,13 @@
             NativePlanRow(
                 identity: ledger.book.map { .subscription(plan.subscription, in: $0) } ?? .subscription(nil),
                 course: course, stopped: state.group != .active, name: name,
-                details: [
-                    state == .active ? nil : NativeSubscriptionStateText.word(state, locale: locale),
-                    state.group == .active ? next.map { NativePlanText.day($0, locale: locale) } : nil,
-                ].compactMap(\.self),
-                schedule: schedule.map {
-                    NativeRepeatingPaymentText(locale: locale, hidden: false).schedule($0.terms.settings.schedule)
-                }
+                state: state == .active ? nil : NativeSubscriptionStateText.word(state, locale: locale),
+                next: state.group == .active ? next : nil,
+                schedule: textSize.isAccessibilitySize
+                    ? nil
+                    : schedule.map {
+                        NativeRepeatingPaymentText(locale: locale, hidden: false).schedule($0.terms.settings.schedule)
+                    }, today: today
             ) {
                 NativeSubscriptionPrice(plan: plan, on: next ?? today, today: today)
             }

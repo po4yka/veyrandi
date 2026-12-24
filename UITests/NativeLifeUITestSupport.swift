@@ -11,7 +11,7 @@ extension XCTestCase {
     func openPlanningLink(_ link: String, page: String, in app: XCUIApplication) {
         selectShellRoot(.planning, in: app)
         let open = app.buttons[link]
-        lifeReveal(open, in: app)
+        lifeReveal(open, in: app, reach: 28)
         XCTAssertTrue(open.waitForExistence(timeout: shellTimeout), "Planning must offer \(link).")
         open.tap()
         XCTAssertTrue(app.shellElement(page).waitForExistence(timeout: shellTimeout), "\(page) must open.")
@@ -108,9 +108,9 @@ extension XCTestCase {
         }
     }
 
-    func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
+    func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false, reach: Int = 16) {
         var barDrag = inSheet
-        for step in 0..<32 {
+        for step in 0..<(2 * reach) {
             let window = app.windows.firstMatch
             if barDrag, let hidden = lifeBarOverlap(element, in: app) {
                 let before = element.frame.minY
@@ -137,10 +137,10 @@ extension XCTestCase {
                     withVelocity: .slow, thenHoldForDuration: 0.1)
                 continue
             }
-            if inSheet && step >= 16 { return }
+            if inSheet && step >= reach { return }
             let middle = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: window.frame.midX, dy: window.frame.midY))
-            let travel = (step < 16 ? -1 : 1) * window.frame.height / 3
+            let travel = (step < reach ? -1 : 1) * window.frame.height / 3
             middle.press(
                 forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: travel)),
                 withVelocity: .fast, thenHoldForDuration: 0.1)

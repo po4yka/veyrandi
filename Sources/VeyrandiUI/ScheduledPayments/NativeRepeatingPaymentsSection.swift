@@ -62,8 +62,9 @@
             NativePlanRow(
                 identity: row.identity(in: ledger.book),
                 course: course, stopped: row.isStopped, name: name,
-                details: [stateWord, row.next.map { text.date($0.dueDate) }].compactMap(\.self),
-                schedule: row.isOnce ? nil : text.schedule(row.current.recurrence.terms.settings.schedule)
+                state: stateWord, next: row.next?.dueDate,
+                schedule: row.isOnce ? nil : text.schedule(row.current.recurrence.terms.settings.schedule),
+                today: text.today
             ) {
                 if let next = row.next {
                     Text(verbatim: text.amount(next)).monospacedDigit()

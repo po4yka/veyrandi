@@ -435,7 +435,9 @@ thread mark: a solid line for the passed part, a dashed line for the rest, and a
 head in the tint at today. A paused, ending, ended, or archived plan SHALL have a
 dashed ring with no head, and its state in words. An active plan SHALL NOT show the word
 Active in its row. At an accessibility text size the row SHALL have no icon and no
-ring, and SHALL show the date and the repeat as one text.
+ring. It SHALL show the name, then the next charge and the price as one text, with
+no year for a date of this year. The row of a repeating payment SHALL also show the
+repeat. The page of a subscription shows its repeat.
 
 #### Scenario: Read the subscription list
 
