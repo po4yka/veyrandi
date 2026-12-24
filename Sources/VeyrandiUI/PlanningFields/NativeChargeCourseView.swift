@@ -64,7 +64,7 @@
         }
 
         private func word(_ charge: NativeChargeCourse.Charge) -> String {
-            if let status = charge.status { return text.status(status, income: income) }
+            if let status = charge.status { return text.status(status, income: income, estimated: charge.isEstimate) }
             let localizer = Localizer(locale: locale)
             return switch charge.kind {
             case .past: localizer("Paid")

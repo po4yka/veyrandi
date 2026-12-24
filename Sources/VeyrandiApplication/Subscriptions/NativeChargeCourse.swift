@@ -33,12 +33,12 @@ public struct NativeChargeCourse: Hashable, Sendable {
     }
 
     public var cycle: (passed: Int, whole: Int)? {
-        let next = planned.filter { $0.kind == .planned }.prefix(2).map(\.date)
+        let next = planned.filter { $0.kind == .planned }.map(\.date)
         guard let first = next.first else { return nil }
         if let last = past.last(where: { $0.kind != .skipped }) {
             return (last.date.days(to: today), max(1, last.date.days(to: first)))
         }
-        guard let second = next.dropFirst().first else { return nil }
+        guard let second = next.first(where: { $0 > first }) else { return nil }
         let whole = max(1, first.days(to: second))
         return (max(0, whole - today.days(to: first)), whole)
     }
@@ -54,8 +54,12 @@ public struct NativeChargeCourse: Hashable, Sendable {
         let start = max(plan.horizon.start, try today.adding(days: -reach))
         let end = min(plan.horizon.end, try today.adding(days: reach))
         var dates = start <= end ? try plan.chargeDates(in: .init(start: start, end: end)) : []
-        let hasNext = dates.last.map { $0 > today } ?? false
-        if !hasNext, let next = try NativeSubscriptionStatus.nextCharge(plan, after: end) { dates.append(next) }
+        let needed = dates.contains { $0 <= today } ? 1 : 2
+        while dates.count(where: { $0 > today }) < needed,
+            let next = try NativeSubscriptionStatus.nextCharge(plan, after: max(end, dates.last ?? end))
+        {
+            dates.append(next)
+        }
         let charges = dates.map { date in
             let charge = plan.terms(on: date)?.charge
             let isOpen = unpaid?.contains(date) ?? (date == today)

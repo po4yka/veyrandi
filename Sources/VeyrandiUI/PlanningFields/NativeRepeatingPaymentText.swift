@@ -40,10 +40,12 @@
                 ?? OverviewPresentation.spoken(value, estimated: estimated, locale: locale, signed: income)
         }
 
-        func status(_ status: NativeOccurrenceStatus, income: Bool = false) -> String {
+        func status(
+            _ status: NativeOccurrenceStatus, income: Bool = false, estimated: Bool = false
+        ) -> String {
             switch status {
             case .planned: localizer(income ? "Planned, not received" : "Planned, not paid")
-            case .remaining(let value): localizer("\(money(value, on: today, estimated: false)) left")
+            case .remaining(let value): localizer("\(money(value, on: today, estimated: estimated)) left")
             case .approved: localizer("Approved")
             case .paid: localizer(income ? "Received" : "Paid")
             case .skipped: localizer("Skipped")

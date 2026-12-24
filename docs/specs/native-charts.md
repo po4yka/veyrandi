@@ -396,7 +396,8 @@ The subscription detail SHALL show the price of the subscription over time as a 
 The subscription page and the sheet of a repeating payment SHALL show the price
 as the lead, then the charge course: at most 5 charges before today and at most
 6 after today, each as a pin at its true date. The height of a pin SHALL follow
-the amount, and a price of zero SHALL have no pin. A paid charge SHALL be solid. A
+the amount, with a lowest height of 8 points, and a price of
+zero SHALL have no pin. A paid charge SHALL be solid. A
 charge before today with no recorded payment SHALL be an outline, a skipped charge
 SHALL be a low mark, and a planned charge SHALL have the stripes of planned data. The
 tint SHALL mark today only. The two months below the course SHALL be the ends of its

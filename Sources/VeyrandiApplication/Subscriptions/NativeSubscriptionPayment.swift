@@ -52,25 +52,37 @@ public enum NativeSubscriptionPayment {
         let start = max(plan.horizon.start, try today.adding(days: -NativeChargeCourse.reach))
         let end = min(today, plan.horizon.end)
         guard start <= end else { return [] }
-        let dates = try plan.chargeDates(in: .init(start: start, end: end))
+        return try unpaid(
+            plan.chargeDates(in: .init(start: start, end: end)), payments: paidDays(plan, book: book))
+    }
+
+    static func unpaid(_ dates: [FinancialDate], payments: [FinancialDate]) throws -> Set<FinancialDate> {
         let starts = try dates.indices.map { try earliest(dates, at: $0) }
-        let paid = paidDays(plan, book: book)
+        let paid = dates.indices.map { index in
+            payments.filter { day in
+                day >= starts[index] && (index + 1 < starts.count ? day < starts[index + 1] : true)
+            }
+        }
         let open = dates.indices.filter { index in
-            let next = starts.indices.contains(index + 1) ? starts[index + 1] : nil
-            return !paid.contains { day in day >= starts[index] && next.map { day < $0 } ?? true }
+            guard paid[index].isEmpty else { return false }
+            guard index + 1 < dates.count else { return true }
+            let late = paid[index + 1].contains { $0 < dates[index + 1] }
+            return !(late && paid[index + 1].count > 1)
         }
         return Set(open.map { dates[$0] })
     }
 
     private static func earliest(_ dates: [FinancialDate], at index: Int) throws -> FinancialDate {
-        let early = try dates[index].adding(days: -earlyDays)
-        return index > 0 ? max(early, try dates[index - 1].adding(days: 1)) : early
+        let early = index > 0 ? min(earlyDays, dates[index - 1].days(to: dates[index]) / 2) : earlyDays
+        return try dates[index].adding(days: -early)
     }
 
     private static func paidDays(_ plan: SubscriptionPlan, book: LedgerBook) -> [FinancialDate] {
         let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
+        guard !linked.isEmpty else { return [] }
         return book.events.filter { event in
-            event.metadata.state.hasFinancialEffect && event.components.contains { linked.contains($0.id) }
+            event.metadata.state.hasFinancialEffect
+                && event.components.contains { linked.contains($0.id) && $0.purpose != .refund }
         }.map(\.dates.financialDate)
     }
 

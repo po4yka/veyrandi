@@ -14,7 +14,7 @@
 
         var body: some View {
             let state = NativeSubscriptionStatus.state(plan, on: today)
-            let course = NativeChargeCourse.value(plan, on: today)
+            let course = NativeChargeCourse.value(plan, book: ledger.book, on: today)
             let next = course?.planned.first?.date
             let isStopped = [.paused, .ended, .archived, .deleted].contains(state)
             let schedule = plan.recurrence(on: today) ?? plan.recurrences.last

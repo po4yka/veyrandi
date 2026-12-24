@@ -111,6 +111,30 @@ struct NativeChargeCourseTests {
         #expect(course.planned.map(\.date) == [try subscriptions.day(2031, 9, 24)])
     }
 
+    @Test("A long cycle before its first charge has the length of the next period")
+    func longCycleBeforeTheFirstCharge() throws {
+        let plan = try subscriptions.steady(
+            "Domain", .yearly(every: 5, month: 9, day: 24), "50", through: subscriptions.day(2036, 9, 30))
+        let course = try NativeChargeCourse.evaluate(plan, unpaid: nil, on: subscriptions.day(2026, 9, 14))
+        #expect(course.past.isEmpty)
+        #expect(course.cycle?.whole == 1826)
+        #expect(course.cycle?.passed == 1816)
+    }
+
+    @Test("Two charges on one date count as one date of the cycle")
+    func twoChargesOnOneDate() throws {
+        let day = { try subscriptions.day(2026, $0, $1) }
+        let course = try NativeChargeCourse(
+            past: [],
+            planned: [
+                .init(date: day(11, 1), amount: nil, kind: .planned),
+                .init(date: day(11, 1), amount: nil, kind: .planned),
+                .init(date: day(12, 1), amount: nil, kind: .planned),
+            ], today: day(10, 20))
+        #expect(course.cycle?.whole == 30)
+        #expect(course.cycle?.passed == 18)
+    }
+
     @Test("A repeating payment marks the overdue payment and moves past a pause")
     func repeating() throws {
         let fixture = try NativeEntryFixture()
