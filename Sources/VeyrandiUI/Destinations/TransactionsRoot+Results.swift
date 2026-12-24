@@ -145,11 +145,11 @@
             .modifier(
                 NativeTransactionSelectionValue(
                     selecting: selecting, selected: selected.contains(event.id),
-                    open: besideRecordPane && shownRecordID == event.id.rawValue)
+                    open: besideRecordPane && shell.shownRecordID == event.id.rawValue)
             )
             .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
             .lumenSwipeRow(
-                selecting || !(besideRecordPane && shownRecordID == event.id.rawValue) ? place : nil,
+                selecting || !(besideRecordPane && shell.shownRecordID == event.id.rawValue) ? place : nil,
                 separate: besideRecordPane
             ) {
                 if writable, !selecting {

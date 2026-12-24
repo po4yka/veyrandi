@@ -34,12 +34,15 @@ extension ShellState {
         return .record(spaceID: spaceID, eventID: eventID)
     }
 
-    func isAtEmptyMonth(_ month: FinancialDateRange?, events: [LedgerEvent]) -> Bool {
-        guard let month, transactions.showsWholeMonth(month, amountsHidden: amountsHidden) else { return false }
-        return !events.contains { $0.metadata.state.isActive && month.contains($0.dates.financialDate) }
+    func emptyMonthFillsWindow(
+        _ month: FinancialDateRange?, listIsEmpty: Bool?, events: @autoclosure () -> [LedgerEvent]
+    ) -> Bool {
+        guard let month, path(for: .transactions).isEmpty,
+            transactions.showsWholeMonth(month, amountsHidden: amountsHidden)
+        else { return false }
+        return listIsEmpty
+            ?? !events().contains { $0.metadata.state.isActive && month.contains($0.dates.financialDate) }
     }
-
-    var hasNothingBesideTheList: Bool { path(for: .transactions).isEmpty && transactions.firstRecord == nil }
 
     func openRecord(spaceID: UUID, eventID: UUID) {
         selection = .transactions

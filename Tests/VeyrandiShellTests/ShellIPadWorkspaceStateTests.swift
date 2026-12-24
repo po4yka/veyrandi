@@ -58,41 +58,53 @@ struct ShellIPadWorkspaceStateTests {
         #expect(state.recordPane(spaceID: space) == .noRecord)
     }
 
-    @Test("A month is empty until it has a record, a filter or a search")
-    func emptyMonthAlone() throws {
+    @Test("Before the list loads, the records of the book tell if the empty month fills the window")
+    func emptyMonthBeforeItsLoad() throws {
         let fixture = try TransactionQueryFixture()
         let events = [fixture.expense, fixture.income]
-        let empty = try FinancialDateRange(
-            start: FinancialDate(year: 2026, month: 8, day: 1), end: FinancialDate(year: 2026, month: 8, day: 31))
-        let own = try FinancialDateRange(
-            start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
+        let (empty, own) = try (month(8, days: 31), month(9, days: 30))
         let state = state()
-        #expect(state.isAtEmptyMonth(empty, events: events))
-        #expect(state.isAtEmptyMonth(empty, events: []))
-        #expect(!state.isAtEmptyMonth(own, events: events))
-        #expect(!state.isAtEmptyMonth(nil, events: events))
+        #expect(state.emptyMonthFillsWindow(empty, listIsEmpty: nil, events: events))
+        #expect(state.emptyMonthFillsWindow(empty, listIsEmpty: nil, events: []))
+        #expect(!state.emptyMonthFillsWindow(own, listIsEmpty: nil, events: events))
+        #expect(!state.emptyMonthFillsWindow(nil, listIsEmpty: nil, events: events))
         state.setAmountsHidden(true)
-        #expect(state.isAtEmptyMonth(empty, events: events))
-        state.setAmountsHidden(false)
-        state.transactions.query.day = empty.start
-        #expect(!state.isAtEmptyMonth(empty, events: events))
-        state.transactions.query.day = nil
-        state.transactions.isSearchPresented = true
-        #expect(!state.isAtEmptyMonth(empty, events: events))
+        #expect(state.emptyMonthFillsWindow(empty, listIsEmpty: nil, events: events))
     }
 
-    @Test("The empty month waits for its load and for the open record or page before it takes the window")
-    func emptyMonthWaits() {
+    @Test("The loaded list tells if the empty month fills the window, so the page and the panes change together")
+    func emptyMonthAfterItsLoad() throws {
+        let fixture = try TransactionQueryFixture()
+        let events = [fixture.expense, fixture.income]
+        let (empty, own) = try (month(8, days: 31), month(9, days: 30))
         let state = state()
-        #expect(!state.hasNothingBesideTheList)
-        state.transactions.publishFirstRecord(nil)
-        #expect(state.hasNothingBesideTheList)
+        #expect(!state.emptyMonthFillsWindow(empty, listIsEmpty: false, events: events))
+        #expect(state.emptyMonthFillsWindow(own, listIsEmpty: true, events: events))
+    }
+
+    @Test("A filter, a search, an open record or an open page keeps the panes beside an empty month")
+    func emptyMonthKeepsPanes() throws {
+        let empty = try month(8, days: 31)
+        let state = state()
+        #expect(state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
+        state.transactions.query.day = empty.start
+        #expect(!state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
+        state.transactions.query.day = nil
+        state.transactions.isSearchPresented = true
+        #expect(!state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
+        state.transactions.isSearchPresented = false
         state.openRecord(spaceID: space, eventID: chosen)
-        #expect(!state.hasNothingBesideTheList)
+        #expect(!state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
         state.closeOpenRecord { _ in false }
-        #expect(state.hasNothingBesideTheList)
+        #expect(state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
         state.setPath([calendar], for: .transactions)
-        #expect(!state.hasNothingBesideTheList)
+        #expect(!state.emptyMonthFillsWindow(empty, listIsEmpty: true, events: []))
+    }
+
+    private func month(_ month: Int, days: Int) throws -> FinancialDateRange {
+        try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: month, day: 1),
+            end: FinancialDate(year: 2026, month: month, day: days))
     }
 
     @Test("The panes need a regular width and a text size below the accessibility sizes")

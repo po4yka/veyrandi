@@ -63,4 +63,29 @@ final class NativeEmptyMonthTests: XCTestCase {
         XCTAssertEqual(
             nearest.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2, "The empty month must fill the window.")
     }
+
+    func testEmptyMonthFillsTheWindowAfterAMonthWithRecords() {
+        let book = NativeTestBook(currency: "EUR").account("Cash", opening: "100", openedDaysAgo: 45)
+            .expense("3.00", account: "Cash", daysAgo: 0)
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        selectShellRoot(.transactions, in: app)
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let detail = app.shellElement("native.transaction.detail")
+        let nearest = app.buttons["native.transactions.empty.nearest"]
+        for visit in ["first", "second"] {
+            XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(
+                detail.waitForExistence(timeout: isPad ? shellTimeout : 0), isPad,
+                "A month with records must have its record pane before the \(visit) empty month.")
+            guard movePeriod("native.transactions.month", .earlier(fromIndex: 0), in: app) else { return }
+            XCTAssertTrue(detail.waitForNonExistence(timeout: shellTimeout), "An empty month has no record to show.")
+            guard nearest.waitForExistence(timeout: shellTimeout) else {
+                return XCTFail("The \(visit) empty month must show its own page.")
+            }
+            XCTAssertEqual(
+                nearest.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2,
+                "The empty month must fill the window.")
+            nearest.tap()
+        }
+    }
 }

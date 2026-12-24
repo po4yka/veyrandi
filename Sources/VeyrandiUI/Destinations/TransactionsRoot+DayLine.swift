@@ -26,7 +26,7 @@
                     importFile: { importPresented = true },
                     open: { if let date = $0.displayDate(in: .current) { shell.selectMonth(date) } }
                 )
-                .frame(maxWidth: emptyMonthWidth)
+                .frame(maxWidth: besideRecordPane ? NativeReadableColumn.pageWidth - 40 : .infinity)
                 .frame(maxWidth: .infinity)
                 .lumenOpenRows()
             } else if let line = bridgedDayLine, let book = ledger.book {

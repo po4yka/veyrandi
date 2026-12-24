@@ -17,7 +17,7 @@
             } else if destination == .analytics {
                 NativeAnalyticsStackScope { stack }
             } else if destination == .transactions, showsRecordPanes {
-                TransactionsPanesView()
+                TransactionsRoot(besideRecordPane: true)
             } else {
                 stack
             }

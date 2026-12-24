@@ -3,34 +3,22 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct TransactionsPanesView: View {
+    struct TransactionsPanesView<RecordList: View>: View {
+        let emptyMonthFillsWindow: Bool
+        @ViewBuilder let list: RecordList
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
-            let empty = isAtEmptyMonth
-            let alone = empty && shell.hasNothingBesideTheList
-            NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
-                TransactionsRoot(
-                    besideRecordPane: true, selectsRecord: !empty,
-                    emptyMonthWidth: NativeReadableColumn.pageWidth - 40
-                )
-                .contentMargins(.horizontal, alone ? 20 : nil, for: .scrollContent)
-                .environment(\.horizontalSizeClass, .regular)
-                .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
-                .toolbar(removing: .sidebarToggle)
-            } detail: {
-                NavigationStack(path: panePath) {
-                    pane
-                        .lumenPage()
-                        .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+            ZStack {
+                if emptyMonthFillsWindow {
+                    NavigationStack { list.contentMargins(.horizontal, 20, for: .scrollContent) }
+                } else {
+                    panes
                 }
-                .environment(\.inRecordPane, true)
             }
-            .navigationSplitViewStyle(.balanced)
-            .environment(\.horizontalSizeClass, alone ? .compact : .regular)
             .lumenPage()
             .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
             .safeAreaInset(edge: .bottom) {
@@ -47,10 +35,21 @@
             }
         }
 
-        private var isAtEmptyMonth: Bool {
-            guard let book = ledger.book else { return false }
-            let month = OverviewPresentation.month(containing: shell.month(reference: referenceDate))
-            return shell.isAtEmptyMonth(month, events: book.events)
+        private var panes: some View {
+            NavigationSplitView(columnVisibility: .constant(.all)) {
+                list
+                    .environment(\.horizontalSizeClass, .regular)
+                    .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
+                    .toolbar(removing: .sidebarToggle)
+            } detail: {
+                NavigationStack(path: panePath) {
+                    pane
+                        .lumenPage()
+                        .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+                }
+                .environment(\.inRecordPane, true)
+            }
+            .navigationSplitViewStyle(.balanced)
         }
 
         private var panePath: Binding<[ShellRoute]> {
