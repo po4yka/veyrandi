@@ -28,6 +28,12 @@
             "value" : "${applicationName} cuánto queda del presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} budjettia jäljellä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} revisar una compra"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tarkista ostos"
           }
         },
         "fr" : {
@@ -278,6 +290,12 @@
             "value" : "${applicationName} buscar elementos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} etsi kohteita"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -401,6 +419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nuevo gasto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi meno"
           }
         },
         "fr" : {
@@ -528,6 +552,12 @@
             "value" : "${applicationName} nuevo ingreso"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi tulo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -651,6 +681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nueva transferencia"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi siirto"
           }
         },
         "fr" : {
@@ -778,6 +814,12 @@
             "value" : "${applicationName} lista de compras"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ostoslista"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} gastos de ${category}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} menot kategoriassa ${category}"
           }
         },
         "fr" : {
@@ -1028,6 +1076,12 @@
             "value" : "${applicationName} número de suscripciones"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tilausten määrä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1151,6 +1205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastos por categoría en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menot kategorioittain sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -1278,6 +1338,12 @@
             "value" : "Revisar una compra en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista ostos sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1401,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar elementos financieros en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsi talouskohteita sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -1528,6 +1600,12 @@
             "value" : "Cuántas suscripciones tengo en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montako tilausta minulla on sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1651,6 +1729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto presupuesto queda en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko budjettia on jäljellä sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -1778,6 +1862,12 @@
             "value" : "Cuánto gasté en ${category} este mes en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko käytin kategoriaan ${category} tässä kuussa sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1901,6 +1991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir la lista de compras en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa ostoslista sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -2028,6 +2124,12 @@
             "value" : "Registrar una transferencia en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa siirto sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2151,6 +2253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar un gasto en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa meno sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -2278,6 +2386,12 @@
             "value" : "Registrar un ingreso en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa tulo sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2401,6 +2515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto queda de mi presupuesto en ${applicationName}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko budjettia on jäljellä sovelluksessa ${applicationName}"
           }
         },
         "fr" : {
@@ -2528,6 +2648,12 @@
             "value" : "Cuándo vence ${payment} en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milloin ${payment} erääntyy sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2651,6 +2777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} cuándo vence ${payment}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} milloin ${payment} erääntyy"
           }
         },
         "fr" : {

@@ -29,6 +29,12 @@
             "value" : "%@ d. lab."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tpv"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -152,6 +158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld de %2$lld marcados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%2$lld merkitty"
           }
         },
         "fr" : {
@@ -279,6 +291,12 @@
             "value" : "Lista de compras"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostoslista"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,6 +421,12 @@
             "value" : "Hay que actualizar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivitys tarvitaan"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +548,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -655,6 +685,12 @@
             "value" : "%@ al mes"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kuussa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quedan %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jäljellä %@"
           }
         },
         "fr" : {
@@ -907,6 +949,12 @@
             "value" : "Quedan %@ · %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jäljellä %1$@ · %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1031,6 +1079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ de %@ planificados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ suunnitellusta"
           }
         },
         "fr" : {
@@ -1159,6 +1213,12 @@
             "value" : "Excedido por %@ · %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ylitys %1$@ · %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +1343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ planificado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suunniteltu %@"
           }
         },
         "fr" : {
@@ -1411,6 +1477,12 @@
             "value" : "%@ desde el %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (vrt. %2$@)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1537,6 +1609,12 @@
             "value" : "%@ este mes, montos ocultos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tässä kuussa, summat piilotettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1658,6 +1736,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1789,6 +1873,12 @@
             "value" : "%@ · planificado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · suunniteltu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1915,6 +2005,12 @@
             "value" : "%@ · renovación"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · uusiutuu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2036,6 +2132,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -2167,6 +2269,12 @@
             "value" : "%@, %@ al mes, %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ kuussa, %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +2401,12 @@
             "value" : "Sin categoría"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei kategoriaa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2414,6 +2528,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -2545,6 +2665,12 @@
             "value" : "%@, %@, quedan %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, jaksoa jäljellä %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2669,6 +2795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@, quedan %@, montos ocultos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, jaksoa jäljellä %3$@, summat piilotettu"
           }
         },
         "fr" : {
@@ -2797,6 +2929,12 @@
             "value" : "%@, %@, montos ocultos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, summat piilotettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2921,6 +3059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: %@ %@ al %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@, tilanne %5$@"
           }
         },
         "fr" : {
@@ -3049,6 +3193,12 @@
             "value" : "%@, %@: %@ %@ a los tipos de cambio del %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@, kurssit %5$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3173,6 +3323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: %@ al %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, tilanne %4$@"
           }
         },
         "fr" : {
@@ -3301,6 +3457,12 @@
             "value" : "%@, %@: %@ al %@, %@ desde el %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, tilanne %4$@, %5$@ (vrt. %6$@)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3425,6 +3587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: %@ planificados en los próximos 14 días"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ suunniteltu seuraaville 14 päivälle"
           }
         },
         "fr" : {
@@ -3553,6 +3721,12 @@
             "value" : "%@, %@: %@ planificados hasta el %@, %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ suunniteltu %4$@ asti, %5$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3679,6 +3853,12 @@
             "value" : "Quedan"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jäljellä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3800,6 +3980,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
@@ -3931,6 +4117,12 @@
             "value" : "%@, %@: %@, montos ocultos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, summat piilotettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +4247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: diferencia %@ en %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: erotus %3$@, jakso %4$@"
           }
         },
         "fr" : {
@@ -4183,6 +4381,12 @@
             "value" : "%@, %@: diferencia %@ en %@, ingresos %@, gastos %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: erotus %3$@, jakso %4$@, tulot %5$@, menot %6$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4307,6 +4511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: excedido por %@ en %@, quedan %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: ylitys %3$@, jakso %4$@, jaksoa jäljellä %5$@"
           }
         },
         "fr" : {
@@ -4435,6 +4645,12 @@
             "value" : "Excedido"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylitys"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4559,6 +4775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que queda del presupuesto principal."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitä pääbudjetista on jäljellä."
           }
         },
         "fr" : {
@@ -4687,6 +4909,12 @@
             "value" : "%@, montos ocultos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, summat piilotettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4811,6 +5039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, cargando"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ladataan"
           }
         },
         "fr" : {
@@ -4939,6 +5173,12 @@
             "value" : "%@, bloqueado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, lukittu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5063,6 +5303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, nada planificado en los próximos 14 días"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ei suunniteltua seuraaville 14 päivälle"
           }
         },
         "fr" : {
@@ -5191,6 +5437,12 @@
             "value" : "%@, excedido por %@ en %@, quedan %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ylitys %2$@, jakso %3$@, jaksoa jäljellä %4$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5312,6 +5564,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: %2$@, %3$@, %4$@"
@@ -5443,6 +5701,12 @@
             "value" : "%@: %@; siguiente el %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; seuraava %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5564,6 +5828,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@; %2$@"
@@ -5693,6 +5963,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@; la categoría más grande es %@, %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; suurin kategoria on %2$@, %3$@"
           }
         },
         "fr" : {
@@ -5888,6 +6164,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld cuentas"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tili"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tiliä"
                 }
               }
             }
@@ -6277,6 +6571,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategoria"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kategoriaa"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -6589,6 +6901,12 @@
             "value" : "%lld d"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pv"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6782,6 +7100,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld días"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivä"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivää"
                 }
               }
             }
@@ -7171,6 +7507,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivä jäljellä"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivää jäljellä"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -7550,6 +7904,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "faltan %lld días para empezar"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivä alkuun"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld päivää alkuun"
                 }
               }
             }
@@ -7939,6 +8311,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kuori ylittynyt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kuorta ylittynyt"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -8318,6 +8708,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld pagos"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maksu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld maksua"
                 }
               }
             }
@@ -8740,6 +9148,34 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg cuentas"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tili"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tiliä"
                     }
                   }
                 }
@@ -9331,6 +9767,34 @@
             }
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kuori"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg kuorta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9915,6 +10379,34 @@
             }
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld/%#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tuote"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg tuotetta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10459,6 +10951,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld suunniteltu tällä viikolla"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld suunniteltua tällä viikolla"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -10843,6 +11353,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kurssi puuttuu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kurssia puuttuu"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -11155,6 +11683,12 @@
             "value" : "%lld mostrados"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld näkyvissä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11348,6 +11882,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld suscripciones"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tilaus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tilausta"
                 }
               }
             }
@@ -11665,6 +12217,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11789,6 +12347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tili"
           }
         },
         "fr" : {
@@ -11917,6 +12481,12 @@
             "value" : "Cuentas"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilit"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12041,6 +12611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar registro"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusi kirjaus"
           }
         },
         "fr" : {
@@ -12169,6 +12745,12 @@
             "value" : "%@ por encima del ritmo uniforme"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasaista tahtia edellä: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12293,6 +12875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por encima del ritmo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahtia edellä"
           }
         },
         "fr" : {
@@ -12421,6 +13009,12 @@
             "value" : "%@ por encima del ritmo"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahtia edellä: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12545,6 +13139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los montos están ocultos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summat piilotettu"
           }
         },
         "fr" : {
@@ -12673,6 +13273,12 @@
             "value" : "Presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12797,6 +13403,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Presupuesto %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti · %@"
           }
         },
         "fr" : {
@@ -12925,6 +13537,12 @@
             "value" : "Presupuesto · %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti · %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13049,6 +13667,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flujo de efectivo"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kassavirta"
           }
         },
         "fr" : {
@@ -13177,6 +13801,12 @@
             "value" : "Día %lld"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivä %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13301,6 +13931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Día %1$lld de %2$lld"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivä %1$lld/%2$lld"
           }
         },
         "fr" : {
@@ -13429,6 +14065,12 @@
             "value" : "Días para tu próximo viaje."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivät seuraavaan matkaan."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13553,6 +14195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diferencia"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erotus"
           }
         },
         "fr" : {
@@ -13681,6 +14329,12 @@
             "value" : "Estimación"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arvio"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13805,6 +14459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gasto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno"
           }
         },
         "fr" : {
@@ -13933,6 +14593,12 @@
             "value" : "Ingresos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14057,6 +14723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incompleto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puutteellinen"
           }
         },
         "fr" : {
@@ -14185,6 +14857,12 @@
             "value" : "Mes pasado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viime kuukausi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14309,6 +14987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Límite"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raja"
           }
         },
         "fr" : {
@@ -14437,6 +15121,12 @@
             "value" : "Cargando"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ladataan"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14561,6 +15251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukittu"
           }
         },
         "fr" : {
@@ -14689,6 +15385,12 @@
             "value" : "Patrimonio neto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovarallisuus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14813,6 +15515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patrimonio neto de hoy y su cambio este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nettovarallisuus tänään ja sen muutos tässä kuussa."
           }
         },
         "fr" : {
@@ -14941,6 +15649,12 @@
             "value" : "Próximos 14 días"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraavat 14 päivää"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15065,6 +15779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente: %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraava: %@"
           }
         },
         "fr" : {
@@ -15193,6 +15913,12 @@
             "value" : "Sin cuentas"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei tilejä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15317,6 +16043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin presupuesto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei budjettia"
           }
         },
         "fr" : {
@@ -15445,6 +16177,12 @@
             "value" : "Sin moneda elegida"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valuuttaa ei valittu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15569,6 +16307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún sin datos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vielä tietoja"
           }
         },
         "fr" : {
@@ -15697,6 +16441,12 @@
             "value" : "Sin tipo de cambio"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei kurssia"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15821,6 +16571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay registros"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vielä tapahtumia"
           }
         },
         "fr" : {
@@ -15949,6 +16705,12 @@
             "value" : "Aún sin espacio"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vielä työtilaa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16073,6 +16835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin viajes planificados"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei suunniteltua matkaa"
           }
         },
         "fr" : {
@@ -16201,6 +16969,12 @@
             "value" : "No disponible"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei saatavilla"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16325,6 +17099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada planificado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei suunniteltua"
           }
         },
         "fr" : {
@@ -16453,6 +17233,12 @@
             "value" : "Abre Veyrandi"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Veyrandi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16577,6 +17363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Veyrandi para actualizar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivitä avaamalla Veyrandi"
           }
         },
         "fr" : {
@@ -16705,6 +17497,12 @@
             "value" : "Abre para desbloquear"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa lukitus apissa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16829,6 +17627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre para ver"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa nähdäksesi"
           }
         },
         "fr" : {
@@ -16957,6 +17761,12 @@
             "value" : "Abre un nuevo registro en Veyrandi."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa uuden kirjauksen Veyrandissa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17081,6 +17891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otros"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muut"
           }
         },
         "fr" : {
@@ -17209,6 +18025,12 @@
             "value" : "Excedido %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylitys %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17333,6 +18155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, quedan %@ en %@, faltan %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, jäljellä %2$@, jakso %3$@, aikaa %4$@"
           }
         },
         "fr" : {
@@ -17461,6 +18289,12 @@
             "value" : "Periodo"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakso"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17585,6 +18419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planificado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suunniteltu"
           }
         },
         "fr" : {
@@ -17713,6 +18553,12 @@
             "value" : "Pagos planificados en los próximos 14 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraavien 14 päivän suunnitellut maksut."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17837,6 +18683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planificado hasta el %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suunniteltu %@ asti"
           }
         },
         "fr" : {
@@ -17965,6 +18817,12 @@
             "value" : "Tipos de cambio del %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurssit %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18089,6 +18947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los reembolsos superaron los gastos en %@ este mes por %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyvitykset ylittivät tässä kuussa kategorian %1$@ menot summalla %2$@"
           }
         },
         "fr" : {
@@ -18217,6 +19081,12 @@
             "value" : "Los reembolsos superaron los gastos en %@ este mes por %@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyvitykset ylittivät tässä kuussa kategorian %1$@ menot summalla %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18341,6 +19211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los reembolsos superaron los gastos de este mes por %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyvitykset ylittivät tämän kuun menot summalla %@"
           }
         },
         "fr" : {
@@ -18469,6 +19345,12 @@
             "value" : "Los reembolsos superaron los gastos de este mes por %@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyvitykset ylittivät tämän kuun menot summalla %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18593,6 +19475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@: quedan %@ en %@, faltan %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: jäljellä %3$@, jakso %4$@, aikaa %5$@"
           }
         },
         "fr" : {
@@ -18721,6 +19609,12 @@
             "value" : "Espacio"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Työtila"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18845,6 +19739,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetty"
           }
         },
         "fr" : {
@@ -18973,6 +19873,12 @@
             "value" : "Gastado de lo planificado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetty suunnitellusta"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19097,6 +20003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La diferencia del mes, con ingresos y gastos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuukauden erotus sekä tulot ja menot."
           }
         },
         "fr" : {
@@ -19225,6 +20137,12 @@
             "value" : "El total de tus cuentas."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiliesi summa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19349,6 +20267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este mes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä kuukausi"
           }
         },
         "fr" : {
@@ -19477,6 +20401,12 @@
             "value" : "Hoy"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tänään"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19601,6 +20531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viaje"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matka"
           }
         },
         "fr" : {
@@ -19729,6 +20665,12 @@
             "value" : "Viaje terminado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matka päättyi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19853,6 +20795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, quedan, %@, %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, jäljellä, %2$@, %3$@"
           }
         },
         "fr" : {
@@ -19981,6 +20929,12 @@
             "value" : "Próximos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulossa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20107,6 +21061,12 @@
             "value" : "Actualizado %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivitetty %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20228,6 +21188,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -20358,6 +21324,12 @@
             "value" : "Presupuesto de fin de semana"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viikonlopun budjetti"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20482,6 +21454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastos totales por semana"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menot viikoittain"
           }
         },
         "fr" : {
@@ -20610,6 +21588,12 @@
             "value" : "Gastaste %@ en %@ este mes"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytit tässä kuussa kategoriassa %2$@ %1$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20734,6 +21718,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastaste %@ en %@ este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olet käyttänyt tässä kuussa %1$@ kategoriaan %2$@."
           }
         },
         "fr" : {
@@ -20862,6 +21852,12 @@
             "value" : "Gastaste %@ este mes"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytit tässä kuussa %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20986,6 +21982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastaste %@ este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytit tässä kuussa %@."
           }
         },
         "fr" : {
@@ -21114,6 +22116,12 @@
             "value" : "No gastaste nada en %@ este mes"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei menoja kategoriassa %@ tässä kuussa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21238,6 +22246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No gastaste nada en %@ este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei menoja kategoriassa %@ tässä kuussa."
           }
         },
         "fr" : {
@@ -21366,6 +22380,12 @@
             "value" : "aproximadamente %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noin %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21492,6 +22512,12 @@
             "value" : "%@ por encima del ritmo uniforme"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tasaista tahtia edellä: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21616,6 +22642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "montos ocultos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "summat piilotettu"
           }
         },
         "fr" : {
@@ -21811,6 +22843,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "en %lld cuentas"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tilillä"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tilillä"
                 }
               }
             }
@@ -22128,6 +23178,12 @@
             "value" : "ingresos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tulot"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22252,6 +23308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "total incompleto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puutteellinen summa"
           }
         },
         "fr" : {
@@ -22380,6 +23442,12 @@
             "value" : "bloqueado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lukittu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22504,6 +23572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "menos %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "miinus %@"
           }
         },
         "fr" : {
@@ -22632,6 +23706,12 @@
             "value" : "sin tipo de cambio"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ei kurssia"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22756,6 +23836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no disponible"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ei saatavilla"
           }
         },
         "fr" : {
@@ -22884,6 +23970,12 @@
             "value" : "de %@ planificados"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suunniteltu %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23008,6 +24100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "más %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@"
           }
         },
         "fr" : {
@@ -23136,6 +24234,12 @@
             "value" : "los próximos 14 días"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seuraavat 14 päivää"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23260,6 +24364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hoy"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tänään"
           }
         },
         "fr" : {
@@ -23455,6 +24565,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "totales semanales de gastos registrados, ingresos en %lld semanas"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "kirjattujen menojen viikkosummat, tuloja %lld viikolla"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "kirjattujen menojen viikkosummat, tuloja %lld viikolla"
                 }
               }
             }
@@ -23772,6 +24900,12 @@
             "value" : "%@ por %@ vence el %@ y se paga desde %@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): eräpäivä %3$@, tililtä %4$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23896,6 +25030,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ por %@ vence el %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): eräpäivä %3$@."
           }
         },
         "fr" : {
@@ -24024,6 +25164,12 @@
             "value" : "%@ vence el %@ y se paga desde %@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: eräpäivä %2$@, tililtä %3$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24148,6 +25294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vence el %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: eräpäivä %2$@."
           }
         },
         "fr" : {
@@ -24276,6 +25428,12 @@
             "value" : "Nada con el nombre %@ vence en los próximos 14 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraavien 14 päivän aikana ei eräänny maksua nimellä %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24400,6 +25558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vence el %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: eräpäivä %2$@"
           }
         },
         "fr" : {
@@ -24528,6 +25692,12 @@
             "value" : "%@ por %@ vence el %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@): eräpäivä %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24652,6 +25822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo de vida"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elinaika"
           }
         },
         "fr" : {
@@ -24780,6 +25956,12 @@
             "value" : "El conteo de días y el tiempo de trabajo de este mes."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivälaskuri ja tämän kuun työaika."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24904,6 +26086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días restantes: ≈%@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: ≈%@"
           }
         },
         "fr" : {
@@ -25032,6 +26220,12 @@
             "value" : "Gastado este mes: %@ de tu vida, %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytetty tässä kuussa: %1$@ elämästäsi, %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25156,6 +26350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, al %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, tilanne %2$@"
           }
         },
         "fr" : {
@@ -25284,6 +26484,12 @@
             "value" : "Este mes: %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tässä kuussa: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25408,6 +26614,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "días restantes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "päiviä jäljellä"
           }
         },
         "fr" : {
@@ -25536,6 +26748,12 @@
             "value" : "Al %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilanne %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25660,6 +26878,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, desactivado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pois käytöstä"
           }
         },
         "fr" : {
@@ -25788,6 +27012,12 @@
             "value" : "Actívalo en Veyrandi"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota käyttöön Veyrandissa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25912,6 +27142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pois käytöstä"
           }
         },
         "fr" : {
@@ -26040,6 +27276,12 @@
             "value" : "Actívalo en Veyrandi: Datos personales, Estimación de tiempo de vida."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ota käyttöön Veyrandissa: Henkilökohtaiset tiedot, Elinaika-arvio."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26161,6 +27403,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
@@ -26292,6 +27540,12 @@
             "value" : "%@ h"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26418,6 +27672,12 @@
             "value" : "%@ d"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pv"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26542,6 +27802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días restantes: aproximadamente %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: noin %@"
           }
         },
         "fr" : {

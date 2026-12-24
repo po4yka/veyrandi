@@ -28,6 +28,12 @@
             "value" : "Sin categoría"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei kategoriaa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir lista de compras"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa ostoslista"
           }
         },
         "fr" : {
@@ -278,6 +290,12 @@
             "value" : "Abre tu lista de compras abierta más reciente."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa uusimman avoimen ostoslistasi."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -402,6 +420,12 @@
             "value" : "El mensaje era demasiado largo. No se encontró ningún monto en la parte leída. No se guardó nada."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viesti oli liian pitkä. Luetusta osasta ei löytynyt summaa. Mitään ei tallennettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,6 +548,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo el inicio del mensaje se guardó para revisión en Veyrandi. Sin confirmar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vain viestin alku tallennettiin Veyrandiin tarkistettavaksi. Ei vahvistettu."
           }
         },
         "fr" : {
@@ -651,6 +681,12 @@
             "value" : "%1$@ al día · Faltan %2$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ päivässä · Puuttuu %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -774,6 +810,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ en %2$@ · quedan %3$@ en %4$@ · %5$@ al día · Sin confirmar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, paikka: %2$@ · %3$@ jäljellä budjetissa %4$@ · %5$@ päivässä · Ei vahvistettu"
           }
         },
         "fr" : {
@@ -901,6 +943,12 @@
             "value" : "%1$@ en %2$@ · quedan %3$@ en %4$@ · Sin confirmar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, paikka: %2$@ · %3$@ jäljellä budjetissa %4$@ · Ei vahvistettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1024,6 +1072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ al día."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ päivässä."
           }
         },
         "fr" : {
@@ -1151,6 +1205,12 @@
             "value" : "%1$@: quedan %2$@ · quedarán %3$@ después."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ jäljellä · %3$@ jää oston jälkeen."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1274,6 +1334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: quedan %2$@ · excedido por %3$@ después."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ jäljellä · Oston jälkeen ylitys %3$@."
           }
         },
         "fr" : {
@@ -1401,6 +1467,12 @@
             "value" : "Monto no disponible. No se guardó nada."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summa ei ole saatavilla. Mitään ei tallennettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1524,6 +1596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Presupuesto no disponible."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti ei ole saatavilla."
           }
         },
         "fr" : {
@@ -1651,6 +1729,12 @@
             "value" : "Presupuesto no disponible: elige una categoría."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti ei ole saatavilla: valitse kategoria."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1774,6 +1858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Presupuesto no disponible: no hay tipo de cambio de %1$@ a %2$@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti ei ole saatavilla: kurssia %1$@ → %2$@ ei ole."
           }
         },
         "fr" : {
@@ -1901,6 +1991,12 @@
             "value" : "Presupuesto no disponible: ningún presupuesto incluye esta categoría."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti ei ole saatavilla: mikään budjetti ei kata tätä kategoriaa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2024,6 +2120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En Veyrandi: Comprar ahora u Omitir."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandissa: Osta nyt tai Ohita."
           }
         },
         "fr" : {
@@ -2151,6 +2253,12 @@
             "value" : "En Veyrandi: Comprar ahora, Esperar u Omitir."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandissa: Osta nyt, Odota tai Ohita."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2274,6 +2382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revisar una compra"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista ostos"
           }
         },
         "fr" : {
@@ -2401,6 +2515,12 @@
             "value" : "Ingresa el monto en %@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anna summa valuutassa %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2524,6 +2644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre una revisión de compra con el artículo y el precio. No se guarda nada hasta que decidas."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa ostostarkistuksen, jossa on tuote ja hinta. Mitään ei tallenneta ennen kuin päätät."
           }
         },
         "fr" : {
@@ -2651,6 +2777,12 @@
             "value" : "Artículo"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuote"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2774,6 +2906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Precio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinta"
           }
         },
         "fr" : {
@@ -2901,6 +3039,12 @@
             "value" : "%1$@ está excedido por %2$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetin %1$@ ylitys: %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3024,6 +3168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quedan %1$@ en %2$@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetissa %2$@ on jäljellä %1$@."
           }
         },
         "fr" : {
@@ -3151,6 +3301,12 @@
             "value" : "Cuenta"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tili"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3274,6 +3430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuentas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilit"
           }
         },
         "fr" : {
@@ -3401,6 +3563,12 @@
             "value" : "Los montos están ocultos."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summat on piilotettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3524,6 +3692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Libro"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilikirja"
           }
         },
         "fr" : {
@@ -3651,6 +3825,12 @@
             "value" : "Quedan en el presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jäljellä budjetissa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3774,6 +3954,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Presupuestos"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetit"
           }
         },
         "fr" : {
@@ -3901,6 +4087,12 @@
             "value" : "Categorías"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoriat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4024,6 +4216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Categoría"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoria"
           }
         },
         "fr" : {
@@ -4151,6 +4349,12 @@
             "value" : "Gastos por categoría"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menot kategorioittain"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4274,6 +4478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una cuenta disponible."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse käytettävissä oleva tili."
           }
         },
         "fr" : {
@@ -4401,6 +4611,12 @@
             "value" : "Elige una categoría disponible."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valitse käytettävissä oleva kategoria."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4524,6 +4740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fecha"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivämäärä"
           }
         },
         "fr" : {
@@ -4651,6 +4873,12 @@
             "value" : "Por pagar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eräpäivä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4774,6 +5002,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingresa un monto válido."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anna kelvollinen summa."
           }
         },
         "fr" : {
@@ -4901,6 +5135,12 @@
             "value" : "Elemento financiero"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talouskohde"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5024,6 +5264,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo de elemento financiero"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kohteen tyyppi"
           }
         },
         "fr" : {
@@ -5151,6 +5397,12 @@
             "value" : "Buscar elementos financieros"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsi talouskohteita"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5274,6 +5526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca registros, cuentas, categorías, presupuestos, metas, servicios o pagos pendientes. No cambia nada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsii tapahtumia, tilejä, kategorioita, budjetteja, tavoitteita, palveluja tai erääntyviä maksuja. Se ei muuta mitään."
           }
         },
         "fr" : {
@@ -5401,6 +5659,12 @@
             "value" : "Encontrados: %lld."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löytyi %lld."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5524,6 +5788,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encontrados: %lld. Total: %@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löytyi %lld. Yhteensä: %@."
           }
         },
         "fr" : {
@@ -5651,6 +5921,12 @@
             "value" : "Desde"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mistä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5774,6 +6050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Metas"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavoitteet"
           }
         },
         "fr" : {
@@ -5901,6 +6183,12 @@
             "value" : "Tipo de elemento"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyyppi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6024,6 +6312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Límite"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enimmäismäärä"
           }
         },
         "fr" : {
@@ -6151,6 +6445,12 @@
             "value" : "Nombre"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6274,6 +6574,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muistiinpano"
           }
         },
         "fr" : {
@@ -6401,6 +6707,12 @@
             "value" : "No se encontró nada."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitään ei löytynyt."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6524,6 +6836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encontró nada en los registros más recientes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uusimmista tapahtumista ei löytynyt mitään."
           }
         },
         "fr" : {
@@ -6651,6 +6969,12 @@
             "value" : "Abre este libro en Veyrandi y vuelve a intentarlo. El bloqueo de la app impide esta acción."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa tämä tilikirja Veyrandissa ja yritä uudelleen. Apin lukitus estää tämän toiminnon."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6774,6 +7098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Veyrandi para verlo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Veyrandi nähdäksesi tämän."
           }
         },
         "fr" : {
@@ -6901,6 +7231,12 @@
             "value" : "Abre Veyrandi para desbloquearlo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa lukitus Veyrandissa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7024,6 +7360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre una transferencia en Veyrandi para revisarla. La guardas ahí."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa siirron Veyrandissa tarkistettavaksi. Tallennat sen siellä."
           }
         },
         "fr" : {
@@ -7151,6 +7493,12 @@
             "value" : "Abre un gasto en Veyrandi para revisarlo. Lo guardas ahí."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa menon Veyrandissa tarkistettavaksi. Tallennat sen siellä."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7274,6 +7622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre un ingreso en Veyrandi para revisarlo. Lo guardas ahí."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa tulon Veyrandissa tarkistettavaksi. Tallennat sen siellä."
           }
         },
         "fr" : {
@@ -7401,6 +7755,12 @@
             "value" : "Registro"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapahtuma"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7524,6 +7884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar gasto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa meno"
           }
         },
         "fr" : {
@@ -7651,6 +8017,12 @@
             "value" : "Registrar ingreso"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa tulo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7774,6 +8146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar transferencia"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa siirto"
           }
         },
         "fr" : {
@@ -7901,6 +8279,12 @@
             "value" : "Registros"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapahtumat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8024,6 +8408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los reembolsos superaron los gastos en %1$@ este mes por %2$@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän kuun hyvitykset ylittivät kategorian %1$@ menot summalla %2$@."
           }
         },
         "fr" : {
@@ -8151,6 +8541,12 @@
             "value" : "Revísalo en Veyrandi. Aún no se guarda."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista Veyrandissa. Ei vielä tallennettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8274,6 +8670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servicios"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palvelut"
           }
         },
         "fr" : {
@@ -8401,6 +8803,12 @@
             "value" : "Se muestran los primeros %lld. Hay más."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Näytetään ensimmäiset %lld. Lisääkin on."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8524,6 +8932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Número de suscripciones"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilausten määrä"
           }
         },
         "fr" : {
@@ -8651,6 +9065,12 @@
             "value" : "Indica cuántas suscripciones activas tienes."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kertoo, montako voimassa olevaa tilausta sinulla on."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8774,6 +9194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indica cuánto gastaste en una categoría este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kertoo, paljonko olet käyttänyt kategoriaan tässä kuussa."
           }
         },
         "fr" : {
@@ -8901,6 +9327,12 @@
             "value" : "Indica cuánto queda en tu presupuesto principal."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kertoo, paljonko pääbudjetissasi on jäljellä."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9024,6 +9456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksti"
           }
         },
         "fr" : {
@@ -9151,6 +9589,12 @@
             "value" : "El total está incompleto. Abre Veyrandi para verlo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summa on puutteellinen. Näet sen avaamalla Veyrandin."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9274,6 +9718,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo preparar este registro. No se guardó nada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapahtuman valmistelu ei onnistunut. Mitään ei tallennettu."
           }
         },
         "fr" : {
@@ -9401,6 +9851,12 @@
             "value" : "Hacia"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minne"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9524,6 +9980,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fecha inicial"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkupäivä"
           }
         },
         "fr" : {
@@ -9651,6 +10113,12 @@
             "value" : "Usa la moneda de la cuenta."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käytä tilin valuuttaa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9776,6 +10244,12 @@
             "value" : "¿Cuál es el precio?"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikä on hinta?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9899,6 +10373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué categoría?"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikä kategoria?"
           }
         },
         "fr" : {
@@ -10093,6 +10573,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Tienes %lld suscripciones activas."
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sinulla on %lld voimassa oleva tilaus."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sinulla on %lld voimassa olevaa tilausta."
                 }
               }
             }
@@ -10409,6 +10907,12 @@
             "value" : "Aún no tienes presupuesto."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinulla ei ole vielä budjettia."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10532,6 +11036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastaste %1$@ en %2$@ este mes."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olet käyttänyt tässä kuussa %1$@ kategoriaan %2$@."
           }
         },
         "fr" : {
@@ -10659,6 +11169,12 @@
             "value" : "No gastaste nada en %@ este mes."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategoriassa %@ ei ole menoja tässä kuussa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10782,6 +11298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar un pago de Wallet"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa Wallet-maksu"
           }
         },
         "fr" : {
@@ -10909,6 +11431,12 @@
             "value" : "Guarda un pago de Wallet para revisión en Veyrandi. No se confirma hasta que lo revises."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallentaa Wallet-maksun Veyrandiin tarkistettavaksi. Sitä ei vahvisteta ennen kuin tarkistat sen."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11032,6 +11560,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monto"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summa"
           }
         },
         "fr" : {
@@ -11159,6 +11693,12 @@
             "value" : "Comercio"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kauppias"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11282,6 +11822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarjeta"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kortti"
           }
         },
         "fr" : {
@@ -11409,6 +11955,12 @@
             "value" : "No se pudo guardar el pago."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksun tallentaminen ei onnistunut."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11532,6 +12084,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pago guardado para revisión. Sin confirmar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksu tallennettu tarkistettavaksi. Ei vahvistettu."
           }
         },
         "fr" : {
@@ -11659,6 +12217,12 @@
             "value" : "%1$@ en %2$@ · Sin confirmar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, paikka: %2$@ · Ei vahvistettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11782,6 +12346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo pago"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuleva maksu"
           }
         },
         "fr" : {
@@ -11909,6 +12479,12 @@
             "value" : "Fecha de vencimiento del pago"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksun eräpäivä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12032,6 +12608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indica cuándo vence un próximo pago."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kertoo, milloin tuleva maksu erääntyy."
           }
         },
         "fr" : {
@@ -12159,6 +12741,12 @@
             "value" : "Pago"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12282,6 +12870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuándo vence ${payment}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milloin ${payment} erääntyy"
           }
         },
         "fr" : {
@@ -12409,6 +13003,12 @@
             "value" : "Nada con el nombre %@ vence en los próximos 14 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraavien 14 päivän aikana ei eräänny maksua ”%@”."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12532,6 +13132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ por %2$@ vence el %3$@."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: eräpäivä %3$@, summa %2$@."
           }
         },
         "fr" : {
@@ -12659,6 +13265,12 @@
             "value" : "%1$@ vence el %2$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: eräpäivä %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12782,6 +13394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar ${amount} desde ${account} en ${book}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa ${amount} tililtä ${account} tilikirjaan ${book}"
           }
         },
         "fr" : {
@@ -12909,6 +13527,12 @@
             "value" : "Registrar ${amount} en ${account} del libro ${book}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa ${amount} tilille ${account} tilikirjaan ${book}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13032,6 +13656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transferir ${amount} de ${source} a ${destination} en ${book}"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siirrä ${amount} tililtä ${source} tilille ${destination} tilikirjassa ${book}"
           }
         },
         "fr" : {
@@ -13159,6 +13789,12 @@
             "value" : "Hasta"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loppupäivä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13282,6 +13918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Veyrandi y vuelve a intentarlo."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Veyrandi ja yritä uudelleen."
           }
         },
         "fr" : {
@@ -13409,6 +14051,12 @@
             "value" : "Devuelve los registros del libro abierto en un periodo como archivo CSV."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palauttaa avoimen tilikirjan tapahtumat ajanjaksolta CSV-tiedostona."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13532,6 +14180,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar un gasto con un token"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lisää meno käyttöavaimella"
           }
         },
         "fr" : {
@@ -13659,6 +14313,12 @@
             "value" : "Este token es para otro libro."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä käyttöavain on toiselle tilikirjalle."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13782,6 +14442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este token fue revocado."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä käyttöavain on mitätöity."
           }
         },
         "fr" : {
@@ -13909,6 +14575,12 @@
             "value" : "La exportación no está disponible para este libro."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämän tilikirjan vienti ei ole saatavilla."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14032,6 +14704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar registros"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vie tapahtumat"
           }
         },
         "fr" : {
@@ -14159,6 +14837,12 @@
             "value" : "Este token no puede agregar registros."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tällä käyttöavaimella ei voi lisätä tapahtumia."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14282,6 +14966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lee un pago del texto de un mensaje del banco. Lo revisas y guardas en Veyrandi."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukee maksun pankkiviestin tekstistä. Tarkistat ja tallennat sen Veyrandissa."
           }
         },
         "fr" : {
@@ -14409,6 +15099,12 @@
             "value" : "No se pudo guardar el mensaje."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viestin tallentaminen ei onnistunut."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14532,6 +15228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre un gasto en Veyrandi para revisarlo. Necesita un token con permiso para agregar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa menon Veyrandissa tarkistettavaksi. Se vaatii käyttöavaimen, jolla on lisäysoikeus."
           }
         },
         "fr" : {
@@ -14659,6 +15361,12 @@
             "value" : "Este token no es válido."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä käyttöavain ei kelpaa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14782,6 +15490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensaje"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viesti"
           }
         },
         "fr" : {
@@ -14909,6 +15623,12 @@
             "value" : "Capturar un mensaje del banco"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poimi pankkiviesti"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15034,6 +15754,12 @@
             "value" : "Leer registros con un token"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lue tapahtumat käyttöavaimella"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15157,6 +15883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Token"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käyttöavain"
           }
         },
         "fr" : {
@@ -15351,6 +16083,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld registros"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tapahtuma"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tapahtumaa"
                 }
               }
             }
@@ -15667,6 +16417,12 @@
             "value" : "Este token venció."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tämä käyttöavain on vanhentunut."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15790,6 +16546,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado para revisión en Veyrandi. Sin confirmar."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallennettu Veyrandiin tarkistettavaksi. Ei vahvistettu."
           }
         },
         "fr" : {
@@ -15917,6 +16679,12 @@
             "value" : "Devuelve los registros del libro abierto en un periodo como JSON. Necesita un token con permiso de lectura."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palauttaa avoimen tilikirjan tapahtumat ajanjaksolta JSON-muodossa. Se vaatii käyttöavaimen, jolla on lukuoikeus."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16040,6 +16808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu revisión está lista en Veyrandi."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkistus on valmis Veyrandissa."
           }
         },
         "fr" : {
