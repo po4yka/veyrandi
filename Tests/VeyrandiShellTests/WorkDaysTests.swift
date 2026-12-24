@@ -37,11 +37,12 @@
         }
 
         private func report(
-            _ full: NativeAnalyticsReport, parts: [NativeLifeTimePart], incomeComplete: Bool = true
+            _ full: NativeAnalyticsReport, parts: [NativeLifeTimePart], incomeComplete: Bool = true,
+            categories: [NativeOverviewCategory]? = nil
         ) -> NativeAnalyticsReport {
             NativeAnalyticsReport(
                 covered: full.covered, income: full.income, expense: full.expense, difference: full.difference,
-                categories: full.categories, accounts: full.accounts, rows: full.rows, days: full.days,
+                categories: categories ?? full.categories, accounts: full.accounts, rows: full.rows, days: full.days,
                 averageDailySpending: full.averageDailySpending, incomeEvents: full.incomeEvents,
                 rowsAreDays: full.rowsAreDays, comparison: full.comparison, estimate: full.estimate, gaps: full.gaps,
                 missingRateRows: full.missingRateRows,
@@ -70,6 +71,17 @@
             #expect((work.thread.left > 0) == (income > expense))
         }
 
+        @Test("The line travels one height for each day, also through a turn", arguments: [1, 3, 22])
+        func winding(passes: Int) {
+            let winding = WorkDaysMark.Winding(
+                passes: passes, pass: 1, size: CGSize(width: 300, height: 132), inset: 4)
+            let places = stride(from: 0.0, through: Double(passes), by: 1.0 / 64).map(winding.point(at:))
+            let steps = zip(places, places.dropFirst()).map { abs($1.y - $0.y) }
+            #expect(steps.allSatisfy { abs($0 - 124.0 / 64) < 1e-6 })
+            #expect(zip(places, places.dropFirst()).allSatisfy { $1.x >= $0.x })
+            #expect(places.first?.x == 4 && abs((places.last?.x ?? 0) - (passes == 1 ? 4 : 296)) < 1e-6)
+        }
+
         @Test("Each part of the mark has one choice")
         func choices() async throws {
             let work = try #require(WorkDays(try await report(), try figures()))
@@ -96,7 +108,7 @@
             #expect(work.isDeficit && work.thread.left == 0 && work.thread.coveredDay == nil)
             #expect(abs(try #require(work.thread.earned) - 1) < 1e-5)
             #expect(work.thread.length == work.thread.spent)
-            #expect(work.difference?.text.shown.hasPrefix("-") == false)
+            #expect(work.difference?.text.shown.hasPrefix("\u{2212}") == false)
             let money = try #require(full.difference?.value)
             #expect(work.differenceAmount == (money.isNegative ? full.difference : nil))
         }
@@ -126,6 +138,21 @@
             #expect(work.parts.count > 1 && !work.isSplit)
             #expect(work.thread.parts.count == 1 && work.choices.first == .cost(nil))
             #expect(work.thread.spent < known.thread.spent)
+        }
+
+        @Test("A category with a missing rate shows its time and no part of its amount")
+        func incompleteCategory() async throws {
+            let full = try await report()
+            let categories = full.categories.map {
+                NativeOverviewCategory(
+                    categoryID: $0.categoryID, isOther: $0.isOther, name: $0.name, amount: $0.amount, share: nil,
+                    percent: nil, compactPercent: nil, eventIDs: $0.eventIDs, complete: false, isEstimated: true)
+            }
+            let known = try #require(WorkDays(full, try figures()))
+            #expect(!known.parts.isEmpty && known.parts.allSatisfy { $0.amount != nil })
+            let partial = report(full, parts: full.life.parts, categories: categories)
+            let work = try #require(WorkDays(partial, try figures()))
+            #expect(work.parts.count == known.parts.count && work.parts.allSatisfy { $0.amount == nil })
         }
 
         @Test("The page shows work days in the money unit and nothing in hidden mode")

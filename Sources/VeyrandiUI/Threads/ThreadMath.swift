@@ -35,7 +35,7 @@ struct WorkThread: Equatable, Sendable {
     private static func snapped(_ days: Double) -> Double { (days * 1e6).rounded() / 1e6 }
 
     func span(at place: Double, height: Double = 0.5) -> Int? {
-        let index = min(Int(max(place, 0) * Double(passes)), passes - 1)
+        let index = Int((min(max(place, 0), 1) * Double(passes - 1)).rounded())
         let part = min(max(index.isMultiple(of: 2) ? height : 1 - height, 0), 1)
         let day = min((Double(index) + part) * pass, length)
         return spans.lastIndex { $0.lowerBound < $0.upperBound && $0.contains(day) }
@@ -43,31 +43,27 @@ struct WorkThread: Equatable, Sendable {
 }
 
 struct PromiseThread: Equatable, Sendable {
-    struct Run: Equatable {
-        let months: Range<Int>
-        let strength: Double
-    }
-
     static let mostThreads = 24.0
 
     let months: [Double]
-    let end: Double?
+    let ends: Bool
 
     var threads: Int { max(Int((months.max() ?? 0).rounded(.up)), 1) }
+    var end: Double? { ends ? runs(ofThread: 0).last?.upperBound : nil }
 
     static func unit(most days: Double) -> Double { WorkThread.unit(days, most: mostThreads) }
 
-    func runs(ofThread thread: Int) -> [Run] {
-        var runs: [Run] = []
-        for (month, days) in months.enumerated() {
-            let strength = min(max(days - Double(thread), 0), 1)
-            if let last = runs.last, last.months.upperBound == month, last.strength == strength {
-                runs[runs.count - 1] = Run(months: last.months.lowerBound..<(month + 1), strength: strength)
-            } else if strength > 0 {
-                runs.append(Run(months: month..<(month + 1), strength: strength))
+    func runs(ofThread thread: Int) -> [ClosedRange<Double>] {
+        months.enumerated().reduce(into: []) { runs, month in
+            let start = Double(month.offset)
+            let end = start + min(max(month.element - Double(thread), 0), 1)
+            guard end > start else { return }
+            if let last = runs.last, last.upperBound == start {
+                runs[runs.count - 1] = last.lowerBound...end
+            } else {
+                runs.append(start...end)
             }
         }
-        return runs
     }
 }
 
@@ -80,7 +76,6 @@ struct ThingThread: Equatable, Sendable {
     let days: Int
     let ended: Bool
 
-    var today: Double { minutes(on: Double(days)) }
     var end: Double {
         let age = Double(max(days, 2))
         return ended ? age : max(min(max(age * 2, Self.first), (minutes / Self.floor).rounded(.up)), age)
@@ -99,7 +94,7 @@ struct ThingThread: Equatable, Sendable {
 
     func selection(at place: Double) -> Int? {
         let step = Self.step(at: place)
-        return step == now ? nil : step
+        return abs(step - now) <= 1 || day(at: Self.place(of: step)) == days ? nil : step
     }
 
     func selection(after step: Int?, later: Bool) -> Int? {

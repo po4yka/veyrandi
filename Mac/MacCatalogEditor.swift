@@ -8,6 +8,7 @@ struct MacCatalogEditor: View {
     let source: FinancialEngineRead
     let item: MacCatalog.Item
     let close: () -> Void
+    @Environment(\.locale) private var locale
     @State private var input: NativeCatalogEditorValues?
     @State private var rule: NativeRuleEditorValues
     @State private var command: LedgerCommand?
@@ -60,7 +61,7 @@ struct MacCatalogEditor: View {
             TextField("Name", text: fields.name)
             if route.metadata != nil { Toggle("Archived", isOn: fields.archived) }
         } header: {
-            Text(route.title)
+            Text(LocalizedStringResource(route.title, locale: locale))
         }
         switch route.kind {
         case .category: category(fields, route: route)

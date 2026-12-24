@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
+        @State private var selection: WorkDays.Choice?
 
         var body: some View {
             LumenList {
@@ -46,7 +47,7 @@
             } else if !figures.hasBasis {
                 ThreadRateRow()
             } else if let work = WorkDays(report, figures.inTime) {
-                NativeWorkDaysContent(work: work, report: report)
+                NativeWorkDaysContent(work: work, report: report, selection: $selection)
             } else {
                 Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
             }
@@ -56,8 +57,8 @@
     private struct NativeWorkDaysContent: View {
         let work: WorkDays
         let report: NativeAnalyticsReport
+        @Binding var selection: WorkDays.Choice?
         @Environment(\.locale) private var locale
-        @State private var selection: WorkDays.Choice?
 
         private var text: Localizer { Localizer(locale: locale) }
         private var chosen: Int? { selection.flatMap(work.choices.firstIndex) }
@@ -69,24 +70,32 @@
             }
             .padding(.vertical, 8)
             .listRowSeparator(.hidden)
-            ForEach(work.parts, id: \.category.selectionKey) { part in
+            ForEach(Array(work.parts.enumerated()), id: \.element.category.selectionKey) { index, part in
                 let key = part.category.selectionKey
                 row(
-                    part.category.displayName(locale), part.time, OverviewColors.category(part.category), .cost(key))
+                    part.category.displayName(locale), part.time, OverviewColors.category(part.category), .cost(key),
+                    id: "part.\(index)")
                 if selection == .cost(key) { records(part) }
             }
             if let difference = work.difference, work.thread.left > 0 {
-                row(text("Earned, not spent"), difference.text, Lumen.income, .difference)
+                row(text("Earned, not spent"), difference.text, Lumen.income, .difference, id: "difference")
             }
         }
 
         private var readout: ThreadReadout {
+            var readout = figure
+            readout.cause = selection
+            if chosen != nil || work.part(selection) != nil { readout.clear = { selection = nil } }
+            return readout
+        }
+
+        private var figure: ThreadReadout {
             if selection == .difference, let difference = work.difference, chosen != nil {
                 return ThreadReadout(
                     label: text("Earned, not spent"), figure: difference.text,
                     details: amount(work.differenceAmount, estimated: report.estimate.difference), tint: Lumen.income)
             }
-            if case .cost(let key?) = selection, let part = work.part(key) {
+            if let part = work.part(selection) {
                 return ThreadReadout(
                     label: part.category.displayName(locale), figure: part.time,
                     details: amount(part.amount, estimated: part.category.isEstimated),
@@ -138,14 +147,9 @@
                 case .other: .categories
                 }
             return NavigationLink(value: ShellRoute.analytics(route)) {
-                LabeledContent {
-                    if let amount = amount(part.amount, estimated: part.category.isEstimated).first {
-                        Text(verbatim: amount.shown).monospacedDigit().accessibilityLabel(Text(verbatim: amount.spoken))
-                    }
-                } label: {
-                    Text.shell(route == .categories ? "Categories" : "Operations")
-                }
-                .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                Text.shell(route == .categories ? "Categories" : "Transactions")
+                    .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                    .padding(.leading, ThreadRow.inset)
             }
             .accessibilityIdentifier("native.workDays.records")
         }
@@ -170,16 +174,15 @@
         }
 
         private func row(
-            _ name: String, _ value: (shown: String, spoken: String), _ tint: Color, _ choice: WorkDays.Choice
+            _ name: String, _ value: (shown: String, spoken: String), _ tint: Color, _ choice: WorkDays.Choice,
+            id: String
         ) -> some View {
             let selected = selection == choice
             return ThreadRow(name: name, value: value, tint: tint, selected: selected) {
                 selection = selected ? nil : choice
             }
-            .accessibilityIdentifier(
-                choice == .difference
-                    ? "native.workDays.difference"
-                    : "native.workDays.part.\(work.choices.firstIndex(of: choice) ?? work.choices.count)")
+            .listRowInsets(.vertical, 4)
+            .accessibilityIdentifier("native.workDays.\(id)")
         }
     }
 #endif

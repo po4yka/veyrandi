@@ -55,12 +55,9 @@
 
     @MainActor
     enum NativeLifeFormat {
-        static func day(_ value: FinancialDate) -> String {
-            NativeFinancialDay.display(value)?.formatted(.dateTime.shown(in: .current).day().month().year()) ?? ""
-        }
-
-        static func range(_ value: FinancialDateRange) -> String {
-            day(value.start) + "\u{2009}\u{2013}\u{2009}" + day(value.end)
+        static func range(_ value: FinancialDateRange, locale: Locale) -> String {
+            [value.start, value.end].map { NativePlanText.day($0, locale: locale) }
+                .joined(separator: "\u{2009}\u{2013}\u{2009}")
         }
 
         static func input(_ money: Money, locale: Locale) -> String {
