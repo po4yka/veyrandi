@@ -129,7 +129,7 @@ def flatten(path):
 
 
 def elements(svg):
-    """(polylines, stroke width, solid) of each path, circle, and rectangle."""
+    """(polylines, stroke width, solid) of each path, line, polyline, circle, and rectangle."""
     # The input is a pinned Lucide file or a drawing of this repository; expat loads no external entities.
     root = ET.fromstring(svg)
     if root.get("viewBox", "0 0 24 24") != "0 0 24 24":
@@ -149,6 +149,10 @@ def elements(svg):
                 raise ValueError("unsupported corner of rect")
             path = (f"M{x + r} {y}H{x + w - r}A{r} {r} 0 0 1 {x + w} {y + r}V{y + h - r}A{r} {r} 0 0 1 {x + w - r} {y + h}"
                     f"H{x + r}A{r} {r} 0 0 1 {x} {y + h - r}V{y + r}A{r} {r} 0 0 1 {x + r} {y}Z")
+        elif tag == "line":
+            path = "M{} {}L{} {}".format(*(float(node.get(key, 0)) for key in ("x1", "y1", "x2", "y2")))
+        elif tag == "polyline":
+            path = "M" + node.get("points", "")
         elif tag == "path":
             path = node.get("d", "")
         elif tag in ("svg", "g", "title"):
