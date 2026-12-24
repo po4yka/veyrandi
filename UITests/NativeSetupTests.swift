@@ -2,17 +2,105 @@ import XCTest
 
 @MainActor
 final class NativeSetupTests: XCTestCase {
-    func testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard() {
+    func testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.setup.continue").isEnabled)
+        guard await passSetupColor(in: app) else { return }
+        let next = app.buttons["native.setup.continue"]
+        XCTAssertFalse(next.isEnabled)
+        XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, "Choose a currency.")
         app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        XCTAssertTrue(app.shellElement("native.setup.account").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.setup.save").isEnabled)
+        next.tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(next.isEnabled)
+        XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, "Choose a type.")
+        app.buttons["native.setup.type.cash"].tap()
+        XCTAssertEqual(account.value as? String, "Cash", "The type gives the first name.")
+        guard focusTextField(account, in: app) else { return }
+        for _ in 0..<4 { app.keyboards.keys["delete"].tap() }
+        XCTAssertFalse(next.isEnabled)
+        XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, "Enter an account name.")
+        nameSetupAccount("Wallet", in: app)
+        revealSetup(next, in: app)
+        next.doubleTap()
+        let opening = app.textFields["native.setup.opening"]
+        XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("shell.toolbar.avatar").exists)
+        guard focusTextField(opening, in: app) else { return }
+        opening.typeText("-")
+        XCTAssertFalse(app.buttons["native.setup.save"].isEnabled)
+        XCTAssertEqual(
+            app.staticTexts["native.setup.save.reason"].label, "Enter the balance.",
+            "A double tap on Continue must not save the account.")
     }
 
-    func testTimeZoneChangeKeepsSetupAvailableWhileNotificationAuthorizationIsPending() {
+    func testTheListFindsACurrencyByItsName() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        guard await passSetupColor(in: app) else { return }
+        app.buttons["native.setup.currency"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap(); search.typeText("Swiss")
+        let franc = app.buttons["CHF"].firstMatch
+        XCTAssertTrue(franc.waitForExistence(timeout: shellTimeout))
+        franc.tap()
+        let row = app.buttons["native.setup.currency"]
+        XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(row.label.contains("CHF"))
+        XCTAssertTrue(app.buttons["native.setup.continue"].isEnabled)
+    }
+
+    func testAFailedSaveKeepsTheEntriesAndASecondSaveMakesOneAccount() async {
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-first-save-failure",
+            ])
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        nameSetupAccount("Second try", in: app)
+        guard await typeSetupOpening("40", in: app) else { return }
+        let save = app.buttons["native.setup.save"]
+        save.tap()
+        let failure = app.staticTexts["Setup was not saved. Your entries remain available."]
+        XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.textFields["native.setup.opening"].value as? String, "40")
+        XCTAssertFalse(app.shellElement("shell.toolbar.avatar").exists)
+        attachSetup("Failed first save", app: app)
+        save.tap()
+        finishSetup(in: app)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(rows.firstMatch, in: app)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertTrue(rows.firstMatch.label.contains("Second try"))
+        XCTAssertTrue(rows.firstMatch.label.contains("€40.00"))
+    }
+
+    private func attachSetup(_ name: String, app: XCUIApplication) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    func testAClosedAppKeepsTheAccountAndDoesNotAskAgain() async {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"])
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        nameSetupAccount("Kept account", in: app)
+        guard await typeSetupOpening("75", in: app) else { return }
+        app.buttons["native.setup.save"].tap()
+        let title = app.staticTexts["native.setup.title"]
+        XCTAssertEqual(pollUntil { title.label == "Kept account is open" }, .completed)
+        XCTAssertFalse(app.buttons["native.setup.back"].exists, "A saved account has no way back to its form.")
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        revealNativeOverview(row, in: app)
+        XCTAssertTrue(row.label.contains("Kept account"))
+        XCTAssertTrue(row.label.contains("€75.00"))
+    }
+
+    func testTimeZoneChangeKeepsSetupAvailableWhileNotificationAuthorizationIsPending() async {
         let storeID = UUID().uuidString
         let previousZone = TimeZone.current.identifier == "Pacific/Honolulu" ? "Europe/Paris" : "Pacific/Honolulu"
         let app = launchShell(
@@ -22,49 +110,33 @@ final class NativeSetupTests: XCTestCase {
             ])
         let pending = app.staticTexts["native.test.notificationReadPending"]
         XCTAssertTrue(pending.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        XCTAssertTrue(app.shellElement("native.setup.account").waitForExistence(timeout: shellTimeout))
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         XCTAssertTrue(pending.exists)
     }
 
     func testAcceptedOpeningSurvivesRelaunchAndOpensScopedDetail() async {
         let storeID = UUID().uuidString
         let app = launchShell(ShellLaunch.english + ["-native-test-store", storeID])
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        let currency = app.buttons["EUR"].firstMatch
-        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
-        currency.tap()
-        let next = app.buttons["native.setup.continue"]
-        let nextReady = await waitForNativeAction(next, in: app)
-        XCTAssertTrue(nextReady)
-        guard nextReady else { return }
-        next.tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap()
-        account.typeText("Synthetic reserve")
-        let opening = app.textFields["native.setup.opening"]
-        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return }
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("1000.00")
-        XCTAssertEqual(opening.value as? String, "1000.00")
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        nameSetupAccount("Synthetic reserve", in: app)
+        guard await typeSetupOpening("1000.00", in: app) else { return }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready)
-        save.tap()
+        save.doubleTap()
+        finishSetup(in: app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        let row = rows.firstMatch
         revealNativeOverview(row, in: app)
+        XCTAssertEqual(rows.count, 1, "A double tap must make one account.")
         XCTAssertTrue(row.exists)
         XCTAssertTrue(row.label.contains("Synthetic reserve"))
         XCTAssertTrue(row.label.contains("€1,000.00"))
         app.terminate()
         app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("native.setup.currency").exists)
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
         revealNativeOverview(row, in: app)
         XCTAssertTrue(row.label.contains("Synthetic reserve"))
         XCTAssertTrue(row.label.contains("€1,000.00"))
@@ -86,13 +158,14 @@ final class NativeSetupTests: XCTestCase {
 final class NativeAdditionalAccountTests: XCTestCase {
     func testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
-        await createAccount(app, name: "Transfer source", opening: "100")
+        await createAccountFixture(named: "Transfer source", balance: "100", in: app)
         let add = app.buttons["native.accounts.add"]
         revealNativeOverview(add, in: app)
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         guard add.exists else { return }
         add.tap()
-        await createAccount(app, name: "Transfer destination", opening: "0")
+        XCTAssertTrue(app.collectionViews["native.setup.currency"].waitForExistence(timeout: shellTimeout))
+        await createAccountFixture(named: "Transfer destination", balance: "0", in: app)
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 2)
@@ -104,29 +177,40 @@ final class NativeAdditionalAccountTests: XCTestCase {
         XCTAssertTrue(labels.contains { $0.contains("Transfer source") && $0.contains("€100.00") })
         XCTAssertTrue(labels.contains { $0.contains("Transfer destination") && $0.contains("€0.00") })
     }
+}
 
-    private func createAccount(_ app: XCUIApplication, name: String, opening: String) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        let currency = app.buttons["EUR"].firstMatch
-        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
-        currency.tap()
-        let next = app.buttons["native.setup.continue"]
-        let nextReady = await waitForNativeAction(next, in: app)
-        XCTAssertTrue(nextReady)
-        guard nextReady else { return }
-        next.tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
-        account.tap(); account.typeText(name)
-        let field = app.textFields["native.setup.opening"]
-        guard await prepareNativeSetupControl(field, before: "native.setup.save", in: app) else { return }
-        field.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        field.typeText(opening)
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
+extension NativeBackupTests {
+    func testARestoreFromTheFirstPageOpensTheBookWithNoSetupQuestion() async {
+        let source = launchPreparedShell(.backupSource(), ShellLaunch.english)
+        await createVerifiedLocalBackup(in: source)
+        source.terminate()
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"])
+        guard await chooseSetupCurrency("USD", in: app) else { return }
+        nameSetupAccount("Not saved", in: app)
+        app.buttons["native.setup.back"].tap()
+        XCTAssertTrue(app.buttons["native.setup.currency"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.setup.back"].tap()
+        let restore = app.buttons["native.data.restore.open"]
+        let restoreReady = await waitForNativeAction(restore, in: app)
+        XCTAssertTrue(restoreReady); guard restoreReady else { return }; restore.tap()
+        guard await prepareOriginalRestore(in: app, name: "Restored book") else { return }
+        let confirm = app.buttons["native.data.restore.confirm"]
+        repeatAction(8, while: !confirm.isHittable) { app.swipeUp() }
+        let confirmReady = await waitForNativeAction(confirm, in: app)
+        XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
+        let open = app.buttons["native.data.restore.openAccepted"]
+        XCTAssertTrue(open.waitForExistence(timeout: shellTimeout))
+        let openReady = await waitForNativeAction(open, in: app)
+        XCTAssertTrue(openReady); guard openReady else { return }; open.tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists, "A restored book must ask no setup question.")
+        revealNativeOverview(rows.firstMatch, in: app)
+        XCTAssertEqual(rows.count, 1, "The restore must keep the accounts of the backup only.")
+        XCTAssertTrue(rows.firstMatch.label.contains("Backup source"))
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
     }
 }

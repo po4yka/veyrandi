@@ -137,12 +137,8 @@ final class NativePurchaseRateTests: XCTestCase {
         let addAccount = app.buttons["native.accounts.add"]
         revealNativeOverview(addAccount, in: app)
         addAccount.tap()
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["USD"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Dollars")
+        guard await chooseSetupCurrency("USD", in: app) else { return app }
+        nameSetupAccount("Dollars", in: app)
         guard await typeSetupOpening("100", in: app) else { return app }
         let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)

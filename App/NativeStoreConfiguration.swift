@@ -272,10 +272,12 @@ extension NativeStoreConfiguration {
         var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
             ledger: ledger, reviews: reviews)
         #if DEBUG
-            let failureRequested = ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure")
-            if isolatedNamespace != nil, failureRequested {
+            let arguments = ProcessInfo.processInfo.arguments
+            let refusesFirstAccount = arguments.contains("-native-test-first-save-failure")
+            if isolatedNamespace != nil, refusesFirstAccount || arguments.contains("-native-test-review-save-failure") {
                 executor = NativeReviewTestingExecutor(
-                    writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner)
+                    writable: ledger, reviews: reviews, url: activeURL, spaceID: activeSpaceID, owner: localOwner,
+                    refusesFirstAccount: refusesFirstAccount)
             }
         #endif
         return executor

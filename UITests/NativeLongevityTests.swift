@@ -7,13 +7,17 @@ final class NativeLongevityTests: XCTestCase {
         language + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + extra
     }
 
-    private func openLongevity(in app: XCUIApplication) {
+    private func openPersonalFacts(in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("privacy", in: app)
         let facts = app.shellElement("native.settings.personalFacts")
         for _ in 0..<8 { guard !(facts.exists && facts.isHittable) else { break }; app.swipeUp() }
         XCTAssertTrue(facts.waitForExistence(timeout: shellTimeout), "Privacy must offer Personal facts.")
         facts.tap()
+    }
+
+    private func openLongevity(in app: XCUIApplication) {
+        openPersonalFacts(in: app)
         let row = app.shellElement("native.personalFacts.longevity")
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "Personal facts must offer the life-time estimate.")
         row.tap()
@@ -367,12 +371,7 @@ final class NativeLongevityTests: XCTestCase {
         try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
     }
 
-    func testTheOfferAndTheRussianProfilePassTheAuditAtTheLargestTextSize() throws {
-        let offer = launchShell(arguments(["-native-test-life-offer"] + ShellLaunch.largestText))
-        XCTAssertTrue(offer.buttons["native.longevity.offer.skip"].waitForExistence(timeout: shellTimeout))
-        try offer.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
-        attach("First-launch offer at the largest text size", app: offer)
-        offer.terminate()
+    func testTheRussianProfilePassesTheAuditAtTheLargestTextSize() throws {
         let app = launchShell(
             arguments(
                 ["-native-test-life-profile", "DE", "1990"] + ShellLaunch.largestText, language: ShellLaunch.russian))
@@ -441,53 +440,164 @@ extension NativeLongevityTests {
 }
 
 extension NativeLongevityTests {
-    func testSkipTheFirstLaunchOffer() {
-        let launch = arguments(["-native-test-life-offer", "-native-test-pay-rate", "20", "EUR"])
-        let app = launchShell(launch)
-        let skip = app.buttons["native.longevity.offer.skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: shellTimeout), "The first launch must offer the profile.")
-        XCTAssertFalse(app.switches.firstMatch.exists, "The offer asks for no optional input.")
-        attach("First-launch offer", app: app)
-        skip.tap()
+    private func setUpToTheLifeQuestions(rate: String? = nil, _ extra: [String] = []) async -> XCUIApplication {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"] + extra)
+        guard await chooseSetupCurrency("EUR", in: app), await typeSetupOpening("100", in: app) else { return app }
+        app.buttons["native.setup.save"].tap()
+        let next = app.buttons["native.setup.continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: shellTimeout), "The account must be saved.")
+        revealSetup(next, in: app)
+        next.tap()
+        let field = app.textFields["native.setup.rate"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        if let rate {
+            guard typeInSetup(rate, into: field, in: app) else { return app }
+            next.tap()
+            XCTAssertTrue(element("native.setup.price", in: app).waitForExistence(timeout: shellTimeout))
+            waitForSetupPage(in: app)
+            next.tap()
+        } else {
+            app.buttons["native.setup.skip"].doubleTap()
+        }
+        XCTAssertTrue(app.buttons["native.setup.country"].waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
+    func testTheExampleShowsNoLifeQuestions() {
+        let app = launchShell(arguments(["-native-test-life-offer"]))
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
+        XCTAssertFalse(app.buttons["native.setup.country"].exists)
+    }
+
+    func testSkipTheLifeQuestionsOfTheSetup() async {
+        let app = await setUpToTheLifeQuestions(rate: "20")
+        XCTAssertFalse(app.switches.firstMatch.exists, "The setup asks for no optional input.")
+        attach("Country of the setup", app: app)
+        app.buttons["native.setup.skip"].tap()
+        XCTAssertEqual(
+            pollUntil { app.staticTexts["native.setup.title"].label == "Your book is ready" }, .completed)
+        app.buttons["native.setup.continue"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openLongevity(in: app)
         XCTAssertFalse(element("native.longevity.median", in: app).exists, "Skip saves no profile.")
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.buttons["native.longevity.offer.skip"].exists, "The offer shows once.")
+        XCTAssertFalse(app.scrollViews["native.setup.page"].exists, "The setup asks once.")
         let time = app.buttons["shell.unitSwitch.time"]
         time.tap()
         XCTAssertTrue(time.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         XCTAssertFalse(
-            app.buttons["native.longevity.offer.skip"].waitForExistence(timeout: 2), "The Time unit opens no offer.")
+            app.buttons["native.setup.country"].waitForExistence(timeout: 2), "The Time unit asks no life question.")
+        openPersonalFacts(in: app)
+        app.shellElement("native.personalFacts.timeRate").tap()
+        let hour = app.shellElement("native.timeRate.time")
+        XCTAssertTrue(hour.waitForExistence(timeout: shellTimeout), "The setup must store the hourly rate.")
+        XCTAssertTrue(hour.label.contains("20.00 euros") && hour.label.contains("1 hour"), hour.label)
     }
 
-    func testAcceptTheFirstLaunchOffer() {
-        let app = launchShell(arguments(["-native-test-life-offer"]))
-        let field = app.textFields["native.longevity.birthYear"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
-        field.tap()
-        field.typeText("1990")
-        app.buttons["native.longevity.offer.save"].tap()
-        let invalid = element("native.longevity.invalid", in: app)
-        XCTAssertTrue(invalid.waitForExistence(timeout: shellTimeout), "Save with no country must ask for it.")
-        XCTAssertEqual(invalid.label, "Select a country.")
-        let row = app.buttons["native.longevity.country"]
-        app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: app.frame.width * 0.85, dy: row.frame.midY)).tap()
+    func testAnswerTheLifeQuestionsOfTheSetup() async {
+        let app = await setUpToTheLifeQuestions()
+        let next = app.buttons["native.setup.continue"]
+        let reason = app.staticTexts["native.setup.continue.reason"]
+        XCTAssertFalse(next.isEnabled)
+        XCTAssertEqual(reason.label, "Select a country.")
+        let row = app.buttons["native.setup.country"]
+        row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
+        let search = app.searchFields.firstMatch
         XCTAssertTrue(
-            app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout),
+            search.waitForExistence(timeout: shellTimeout),
             "A tap in the free part of the card must open the country list.")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        search.tap(); search.typeText("Georgia")
+        let georgia = app.buttons["native.longevity.country.GE"].firstMatch
+        XCTAssertTrue(georgia.waitForExistence(timeout: shellTimeout))
+        georgia.tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout), "A selection must return to the question.")
+        XCTAssertTrue(row.label.contains("Georgia"))
+        XCTAssertFalse(reason.exists, "A selection must remove the message.")
+        next.tap()
+        let birth = element("native.setup.birth", in: app)
+        XCTAssertTrue(birth.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(reason.label, "Enter a birth year that gives an age from 0 to 110.")
+        birth.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
+        let year = birth.value as? String
+        XCTAssertTrue(next.isEnabled)
+        app.buttons["native.setup.back"].tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        lifeCountry("GE", in: app)
-        XCTAssertTrue(element("native.longevity.country", in: app).label.contains("Georgia"))
-        XCTAssertFalse(invalid.exists, "A selection must remove the message.")
-        XCTAssertEqual(field.value as? String, "1990", "The selection keeps the birth year.")
-        app.buttons["native.longevity.offer.save"].tap()
+        XCTAssertTrue(row.label.contains("Georgia"), "The way back keeps the country.")
+        next.tap()
+        XCTAssertTrue(birth.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(birth.value as? String, year, "The way back keeps the birth year.")
+        next.tap()
+        let title = app.staticTexts["native.setup.title"]
+        XCTAssertEqual(pollUntil { title.label.hasSuffix("probably remain") }, .completed)
+        attach("Estimate of the setup", app: app)
+        next.tap()
+        XCTAssertEqual(pollUntil { title.label == "Your book is ready" }, .completed)
+        next.tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openLongevity(in: app)
         XCTAssertTrue(element("native.longevity.median", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(element("native.longevity.count", in: app).exists)
+    }
+
+    func testTheSetupPagesPassTheAudit() async throws {
+        try await auditSetup([], name: "Setup")
+    }
+
+    func testTheSetupPagesPassTheAuditAtTheLargestTextSize() async throws {
+        try await auditSetup(ShellLaunch.largestText, name: "Setup at the largest text")
+    }
+
+    private func auditSetup(_ size: [String], name: String) async throws {
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"] + size)
+        let title = app.staticTexts["native.setup.title"]
+        let next = app.buttons["native.setup.continue"]
+        func audit(_ page: String) throws {
+            XCTAssertEqual(pollUntil { title.label == page }, .completed, "\(page): \(title.label)")
+            waitForSetupPage(in: app)
+            attach("\(name): \(page)", app: app)
+            try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
+        }
+        func advance() { revealSetup(next, in: app); next.tap() }
+        try audit("Choose your color")
+        advance()
+        try audit("Which currency do you use?")
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        try audit("Where is your money?")
+        guard await typeSetupOpening("100", in: app) else { return }
+        try audit("How much is there now?")
+        revealSetup(app.buttons["native.setup.save"], in: app)
+        app.buttons["native.setup.save"].tap()
+        try audit("Bank is open")
+        advance()
+        try audit("What do you earn in one hour?")
+        let rate = app.textFields["native.setup.rate"]
+        guard typeInSetup("20", into: rate, in: app) else { return }
+        advance()
+        XCTAssertTrue(element("native.setup.price", in: app).waitForExistence(timeout: shellTimeout))
+        try audit(title.label)
+        advance()
+        try audit("Where do you live?")
+        let country = app.buttons["native.setup.country"]
+        revealSetup(country, in: app)
+        country.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap(); search.typeText("Georgia")
+        app.buttons["native.longevity.country.GE"].firstMatch.tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
+        advance()
+        try audit("When were you born?")
+        let birth = element("native.setup.birth", in: app)
+        revealSetup(birth, in: app)
+        birth.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
+        advance()
+        XCTAssertEqual(pollUntil { title.label.hasSuffix("probably remain") }, .completed)
+        try audit(title.label)
+        app.buttons["native.setup.skip"].tap()
+        try audit("Your book is ready")
     }
 }

@@ -33,7 +33,7 @@ public final class NativeOverviewContentSession {
             try Task.checkCancellation()
             guard accepted.scope == scope else { throw DomainValidationError.scopeMismatch }
             value = accepted; failed = false
-        } catch { failed = true }
+        } catch { if !Task.isCancelled { failed = true } }
     }
 
     @discardableResult

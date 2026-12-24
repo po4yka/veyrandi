@@ -128,10 +128,8 @@ extension XCTestCase {
 
     func createAccountFixture(named title: String, balance: String, in app: XCUIApplication) async {
         guard await chooseSetupCurrency("EUR", in: app) else { return }
-        let name = app.textFields["native.setup.account"]
-        name.tap()
-        name.typeText(title)
-        XCTAssertTrue(waitForValue(title, of: name))
+        nameSetupAccount(title, in: app)
+        guard await openSetupBalance(in: app) else { return }
         let opening = app.textFields["native.setup.opening"]
         guard
             await prepareNativeSetupControl(
@@ -150,6 +148,7 @@ extension XCTestCase {
         }
         XCTAssertEqual(result, .completed, "The fixture must save through the visible, enabled Create account action.")
         save.tap()
+        finishSetup(in: app)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
@@ -157,6 +156,11 @@ extension XCTestCase {
         _ control: XCUIElement, before actionIdentifier: String, in app: XCUIApplication,
         usesHardwareInput: Bool = false
     ) async -> Bool {
+        guard !app.scrollViews["native.setup.page"].exists else {
+            revealSetup(control, in: app)
+            XCTAssertTrue(control.isHittable, "The setup control must be visible clear of the bars and the keyboard.")
+            return control.isHittable
+        }
         let observation = ShellSetupReadiness(
             identifier: actionIdentifier, requiresEnabled: false, usesHardwareInput: usesHardwareInput)
         let placement = pollUntil(holding: 3) { observation.evaluate(in: app) }
@@ -232,5 +236,15 @@ extension XCTestCase {
         if keyboard.exists, content.intersects(keyboard.frame) { bottom = min(bottom, keyboard.frame.minY) }
         guard bottom > top else { return nil }
         return CGRect(x: content.minX, y: top, width: content.width, height: bottom - top)
+    }
+}
+
+@MainActor
+final class SettledFrame {
+    private var last: CGRect?
+
+    func repeats(_ frame: CGRect) -> Bool {
+        defer { last = frame }
+        return last == frame
     }
 }

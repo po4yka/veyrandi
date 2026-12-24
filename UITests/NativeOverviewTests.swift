@@ -62,10 +62,10 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.setup.save"].exists)
         app.buttons["native.overview.demo.startOwn"].tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.scrollViews["native.setup.page"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists)
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.scrollViews["native.setup.page"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists)
     }
 
@@ -93,15 +93,7 @@ final class NativeOverviewTests: XCTestCase {
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         guard await replaceInitialExampleBook(in: app) else { return }
-        app.buttons["EUR"].firstMatch.tap(); app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        guard name.exists else { return }
-        name.tap(); name.typeText("Replacement example account")
-        guard await typeSetupOpening("100", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        guard ready else { XCTFail("Account review must be ready"); return }; save.tap()
+        await createAccountFixture(named: "Replacement example account", balance: "100", in: app)
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         assertCurrentMonth(in: app)
         app.buttons["shell.toolbar.add"].tap()

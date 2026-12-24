@@ -27,8 +27,6 @@ struct VeyrandiApp: App {
                         Color.clear
                     } else if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                         ThinkingOrbGallery()
-                    } else if ProcessInfo.processInfo.arguments.contains("-show-setup-journey") {
-                        NativeSetupJourney()
                     } else if ProcessInfo.processInfo.arguments.contains("-lumen-lab") {
                         LumenLabGallery(motion: NativeLightOpticsMotion.shared)
                     } else if ProcessInfo.processInfo.arguments.contains("-show-light-optics") {

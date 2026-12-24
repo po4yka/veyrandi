@@ -13,14 +13,28 @@ in the Lumen duration, and Reduce Motion shows it complete. The buttons stay at 
 accessibility text size they follow the text in the scroll content. The
 [service specification](../../specs/service-models.md) owns the behavior.
 
-The setup selects the primary currency, creates the first account, and records
-its opening balance before showing the dashboard. Validate input. Keep the
-balance label and currency visible with the value. Show the date once in the
-date control next to the field. **Design default:** start in a personal space.
-Shared-space creation and joining are accessible after setup. Each setup step has
-a docked primary button with the reason when it is off. The create action turns off
-at the first tap, so a second tap cannot create a second account. Completion shows
-only after the durable save; a failure shows that setup was not saved.
+## First setup
+
+**Owner decision (2026-12-24):** the first setup is one flow of 11 pages, with one question or one result on each
+page. The [setup specification](../../specs/first-setup.md) owns the order, the saves, and the ways out.
+
+- Forty threads are the one drawing of the flow. They never leave the page. Each answer gives them a new form: four
+  ribbons for the four colors, a rosette for the currency, the course of the balance for the account type, a level for
+  the balance, a knot for the opened account, the 40 hours of a work week for the hourly rate, the ground of the
+  country scene for the country, a stitch for each year for the birth year, and one current on the last page.
+- The knot of the opened account is the one signature moment, and the durable save gives the one success haptic.
+- A drag across the week moves the price, and a drag across the stitches moves the birth year. Minus and plus buttons
+  do the same, and VoiceOver has one adjustable value.
+- The threads move only after an answer or a page change, with the settle curve. With Reduce Motion they change with a
+  fade. The threads are neutral or in the tint; the setup shows no light and no color wash
+  ([section 9](09-visual-system.md), [section 10](10-motion-and-feedback.md)).
+- Each page has a large title, one sentence that says why the app asks, and one docked primary button with the reason
+  above it when it is off. Back, a progress line, and Skip are in the navigation bar. At an accessibility text size
+  the drawing is small and the button follows the content in the page.
+
+Validate input. Keep the currency visible with the balance. Show the date once in the date control next to the field.
+**Design default:** start in a personal space. Shared-space creation and joining are accessible after setup. The
+create action turns off at the first tap, so a second tap cannot create a second account.
 
 **Owner decision (2026-12-18):** the first account of a book brings starter
 categories in the language of the app: six for expenses (Groceries, Eating out,
@@ -28,10 +42,8 @@ Transport, Housing, Health, Subscriptions) and Salary for income. The same save
 creates them, so the first record can take a category at once. A later account
 adds none, and a book that already has a category gets none.
 
-**Owner decision (2026-12-22):** at the first launch the app offers the life-time
-profile one time, in a full-screen form above the first screen. The form is not a
-setup step: Skip and Save are in its navigation bar, with no docked button. Save with
-a missing value saves nothing and names the value. The
+**Owner decision (2026-12-24):** the app offers the life-time profile one time, as the last questions of the first
+setup. This replaces the full-screen form above the first screen of 2026-12-22. The
 [life-time specification](../../specs/life-time-estimate.md) owns the behavior.
 
 **Owner decision (2026-10-05):** setup stays short and has no feature tour. A What's
@@ -39,11 +51,11 @@ New sheet shows after an update with visible changes, starting with the first up
 after the first release. It never shows at first launch, over unsaved entry, or over
 the app lock.
 
-**Owner decision (2026-10-04):** the currency step shows a fixed Common currencies
-group (EUR, GEL, RUB, USD in code order) above the A to Z list. The group is the
+**Owner decision (2026-10-04):** the currency page shows a fixed group of common currencies
+(EUR, GEL, RUB, USD in code order). The group is the
 same for everyone, depends on no language, region, or location, and preselects nothing.
-Search matches the currency code and localized name. Group other codes separately.
-Keep restore outside the list of currencies. Translate example names only when
+All currencies opens the A to Z list, where search matches the currency code and localized name. Group other codes
+separately. Keep restore outside the list of currencies. Translate example names only when
 the app creates the example. Identify that book in Settings.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
