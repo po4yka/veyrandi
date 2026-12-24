@@ -2466,6 +2466,12 @@ keyboard.
 - **THEN** Cancel and Entry method retain their localized names and remain reachable
 - **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
 
+#### Scenario: A control beside the keyboard Done button
+
+- **WHEN** a field of the purchase check, a refund, a linked amount or a split has the focus, and another control of the form is visible beside Done
+- **THEN** a tap on that control operates it, because only the Done button above the keyboard takes taps
+- **AND** Done closes the keyboard and keeps the entered text, and Save stays available during the input
+
 ### Requirement: Continuous entry and financial privacy
 
 Resizing and display changes SHALL preserve active search input, unfinished entry text, and the current review without saving a record. Primary entry actions SHALL stay reachable with the keyboard visible. Hidden amounts and the scene privacy cover SHALL continue to protect financial content during layout changes and app switching.
