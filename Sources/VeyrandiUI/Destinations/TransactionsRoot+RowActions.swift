@@ -67,6 +67,7 @@
                     Image(systemName: "trash")
                 }
             }
+            .tint(ShellTint.destructive)
             .accessibilityIdentifier("native.transaction.row.trash")
         }
 

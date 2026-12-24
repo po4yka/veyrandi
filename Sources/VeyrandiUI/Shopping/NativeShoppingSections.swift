@@ -76,7 +76,7 @@
             .accessibilityAction(named: Text.shell("Edit item"), edit)
             .accessibilityAction(named: Text.shell("Remove item"), remove)
             .swipeActions {
-                Button(role: .destructive, action: remove) { Text.shell("Remove item") }
+                Button(role: .destructive, action: remove) { Text.shell("Remove item") }.tint(ShellTint.destructive)
                 Button(action: edit) { Text.shell("Edit item") }.tint(ShellTint.solid(for: palette))
             }
             .contextMenu {

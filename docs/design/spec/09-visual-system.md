@@ -134,6 +134,9 @@ Graphite the mark is equal to the tint. The system draws a white knob on a switc
 and a white symbol on a swipe action, and an app cannot change that white. The dark
 appearance tint is light, so these fills use the solid, on which white has 3:1 or
 more. `lumenPage()` gives the solid to each switch of a page.
+A swipe action that deletes also takes the tint of its page, not red. Each one sets
+`ShellTint.destructive`, the system red, on which white has 3:1 or more; the error
+color of the dark appearance is too light for a white symbol.
 
 The native tab bar draws a light tint lighter than its token value (Graphite
 `#4D4D4D` shows as about `#626264` on the selection lens, iOS 27.0). Measure a new

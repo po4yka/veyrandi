@@ -50,6 +50,7 @@
                 } label: {
                     Text.shell("Delete")
                 }
+                .tint(ShellTint.destructive)
             }
             .accessibilityIdentifier("native.purchases.challenge.\(challenge.id.uuidString)")
         }

@@ -128,15 +128,7 @@
                     .foregroundStyle(.primary)
                     .accessibilityIdentifier("native.life.job.shift.row")
                     .swipeActions {
-                        Button(role: .destructive) {
-                            Task {
-                                retry = await life?.write {
-                                    try $0.setShiftRemoved(shift.id, jobID: jobID, at: ledger.now())
-                                }
-                            }
-                        } label: {
-                            Text.shell("Remove")
-                        }
+                        removal("Remove") { try $0.setShiftRemoved(shift.id, jobID: jobID, at: ledger.now()) }
                     }
                 }
                 Button {
@@ -151,18 +143,23 @@
             }
         }
 
+        private func removal(
+            _ title: LocalizedStringKey, _ edit: @escaping (inout NativeLifeBook) throws -> Void
+        ) -> some View {
+            Button(role: .destructive) {
+                Task { retry = await life?.write(edit) }
+            } label: {
+                Text.shell(title)
+            }
+            .tint(ShellTint.destructive)
+        }
+
         private func receiptsSection(_ job: NativeJob) -> some View {
             Section {
                 ForEach(job.receipts) { link in
                     Text(verbatim: receiptText(link))
                         .swipeActions {
-                            Button(role: .destructive) {
-                                Task {
-                                    retry = await life?.write { try $0.unlinkReceipt(link.component, jobID: jobID) }
-                                }
-                            } label: {
-                                Text.shell("Unlink")
-                            }
+                            removal("Unlink") { try $0.unlinkReceipt(link.component, jobID: jobID) }
                         }
                 }
                 Button {

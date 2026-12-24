@@ -28,6 +28,7 @@
                                 } label: {
                                     Text.shell("Revoke")
                                 }
+                                .tint(ShellTint.destructive)
                             }
                         }
                         .accessibilityIdentifier("native.api.grant")

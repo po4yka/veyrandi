@@ -3,6 +3,7 @@ import VeyrandiApplication
 import VeyrandiPresentation
 #if os(iOS)
     import SwiftUI
+    import UIKit
 #endif
 
 enum ShellTint {
@@ -42,6 +43,8 @@ enum ShellTint {
         static func ink(for palette: NativePalette) -> Color {
             Color(inkAssetName(for: palette), bundle: Bundle.presentation)
         }
+
+        static let destructive = Color(uiColor: .systemRed)
 
         @MainActor
         static func solid(for palette: NativePalette) -> Color {

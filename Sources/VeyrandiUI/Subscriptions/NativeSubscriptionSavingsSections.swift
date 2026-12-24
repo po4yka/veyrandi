@@ -134,6 +134,7 @@
                 } label: {
                     Text.shell("Cancel subscription")
                 }
+                .tint(ShellTint.destructive)
                 .accessibilityIdentifier("native.subscription.couldSave.cancel")
             }
         }

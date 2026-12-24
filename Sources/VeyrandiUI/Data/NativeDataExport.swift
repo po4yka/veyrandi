@@ -192,7 +192,7 @@
                                 Image(systemName: "trash")
                             }
                         }
-                        .tint(Lumen.overspend)
+                        .tint(ShellTint.destructive)
                     }
                 }
             } header: {

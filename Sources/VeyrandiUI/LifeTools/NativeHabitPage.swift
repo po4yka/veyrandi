@@ -145,6 +145,7 @@
                             } label: {
                                 Text.shell("Resume")
                             }
+                            .tint(ShellTint.destructive)
                         }
                         .accessibilityIdentifier("native.life.habit.pause.row")
                 }
