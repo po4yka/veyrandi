@@ -33,6 +33,14 @@ struct NativeLifeTimeTests {
         #expect(try value.number == ExactDecimal("45"))
     }
 
+    @Test func zeroKeepsTheWorkDaysOfItsPageAndASmallValueKeepsItsMinutes() throws {
+        let none = try value("0").inWorkDays
+        #expect(none.unit == .days && none.number == .zero)
+        let small = try value("1").inWorkDays
+        #expect(try small.unit == .minutes && small.number == ExactDecimal("3"))
+        #expect(try value("120").inWorkDays.unit == .days)
+    }
+
     @Test func aValueBelowTwoDaysShowsHours() throws {
         let six = try value("120")
         #expect(six.unit == .hours)

@@ -1,8 +1,8 @@
 # AI analysis and financial insights
 
-Status: target architecture. The processing and calculation flows below are
-planned. No provider, public dataset, model generation, or entitlement is enabled
-by this document.
+Status: accepted design. The app has Ask AI with the Apple on-device route, the
+ChatGPT plan route, and the three own-key routes. Apple cloud is planned. This
+document enables no provider, public dataset, or entitlement.
 
 Use the [architecture overview](../architecture.md), [module contracts](module-contracts.md),
 [financial model](financial-model.md), [storage and sync](storage-and-sync.md), and
@@ -88,9 +88,10 @@ proof of permission or suitability. No fixed latest-model identifier is selected
 | ChatGPT plan | Application access, confirmed native authorization, granted inference permission and compatible request | Conditional plan-funded route; [ChatGPT notes](../ai/chatgpt-plan.md) retain native callback and preview limits |
 | OpenAI direct BYOK | Approved credential architecture, account/model rights and selected spending policy | User API account, Responses contract |
 | Anthropic direct BYOK | Approved credential architecture, workspace/model rights and applicable policy | User API workspace, Messages contract |
-| App-funded direct service | Provider-supported native authentication, bounded usage, entitlement and enforceable spending policy | App pays the selected provider; Anthropic App Attest is a reviewed documentation candidate, not enabled access |
 | OpenRouter BYOK | Router account, eligible endpoint, recipient/routing restrictions and funding | Router plus allowed upstream recipient; not a direct route by model branding |
 
+Veyrandi pays for no AI request, so there is no app-funded route
+([owner decision of 2026-12-21](../product-decisions.md#explicit-owner-decisions)).
 The [BYOK notes](../ai/byok-providers.md) own exact authentication, APIs and policy
 conflicts. User-owned credentials do not cancel provider warnings about client
 secrets. Review supported native authentication and device storage under the accepted

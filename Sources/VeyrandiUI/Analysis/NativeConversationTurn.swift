@@ -17,6 +17,7 @@
         var openPreview: (() -> Void)?
         var scope: AskAITurnScope?
         var askAgain: (() -> Void)?
+        var arrive: (() -> Void)?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
@@ -24,10 +25,7 @@
         private var runID: String { record.prepared.request.run.id.rawValue.uuidString }
 
         var body: some View {
-            NativeConversationQuestionText(question: record.prepared.request.conversation.question)
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            NativeConversationQuestionBubble(question: record.prepared.request.conversation.question)
                 .lumenOpenRows()
                 .accessibilityIdentifier("native.analysis.turn.question.\(runID)")
             if let answer = record.answer {
@@ -53,6 +51,7 @@
                     }
                     if record.prepared.model.provider != nil { NativeAIRunUsage(record: record) }
                 }
+                .askAIArrival(arrive)
             } else if record.state != .validated {
                 VStack(alignment: .leading, spacing: 6) {
                     Text.shell(LocalizedStringKey(record.statusKey))
@@ -113,6 +112,18 @@
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
             if hidden { Text.shell("Question hidden") } else { Text(verbatim: question) }
+        }
+    }
+
+    struct NativeConversationQuestionBubble: View {
+        static let radius: CGFloat = 20
+        let question: String
+
+        var body: some View {
+            NativeConversationQuestionText(question: question)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: Self.radius, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 

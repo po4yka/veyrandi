@@ -1,7 +1,5 @@
 # J-013 — Connect a read-only account
 
-Status: Planned.
-
 ## Goal and linked features
 
 Add selected institution history without overlapping existing manual records. Uses F-090, F-005, F-022, F-024, F-089, and F-088.

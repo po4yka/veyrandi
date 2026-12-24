@@ -47,6 +47,23 @@ struct NativeEntryRecentBoundaryTests {
         }
     }
 
+    @Test func recordsOfOtherKindsDoNotUseThePlacesOfTheSelectedKinds() throws {
+        let fixture = try NativeEntryFixture()
+        let income = try simple(fixture, purpose: .income, unit: fixture.sourceUnit, amount: "30", second: 1)
+        let expenses = try (2...4).map {
+            try simple(fixture, purpose: .expense, unit: fixture.sourceUnit, amount: "\($0)", second: Double($0))
+        }
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.source, fixture.destination],
+            units: [fixture.sourceUnit, fixture.destinationUnit],
+            openings: [fixture.sourceOpening, fixture.destinationOpening], events: [income] + expenses)
+        #expect(
+            try NativeEntryRecentOperation.recent(in: book, asOf: fixture.day).map(\.event) == expenses.reversed())
+        #expect(
+            try NativeEntryRecentOperation.recent(in: book, asOf: fixture.day, kinds: [.income]).map(\.event)
+                == [income])
+    }
+
     @Test func aTagOnTheSplitAndATagOnTheAmountAreDifferentOperations() throws {
         let fixture = try NativeEntryFixture()
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)

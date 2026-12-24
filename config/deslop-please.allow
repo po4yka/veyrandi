@@ -12,7 +12,6 @@ field-leak VeyrandiCore/Domain/Calculation/CalculationResolver::steps
 field-leak VeyrandiCore/Domain/Calculation/FinancialCalculationContext::cutoff
 field-leak VeyrandiCore/Domain/Capital/CostBasisHistoryState::realized
 field-leak VeyrandiCore/Domain/Planning/FundingBackingState::net
-field-leak VeyrandiPersistence/Agent/NativeAgentProposalStore::folder
 field-leak VeyrandiUI/AI/NativeAISettingsSession::accounts
 field-leak VeyrandiUI/AI/NativeAISettingsSession::catalogs
 field-leak VeyrandiUI/AI/NativeAISettingsSession::preferences
@@ -27,16 +26,15 @@ field-leak VeyrandiUI/Finance/NativeTransactionDayLine::categories
 field-leak VeyrandiUI/Finance/NativeTransactionDayLine::line
 field-leak VeyrandiUI/Life/NativeLifeSession::book
 field-leak VeyrandiUI/Longevity/NativeLongevitySession::model
+field-leak VeyrandiUI/Navigation/ShellState::lifeTimeUnit
+field-leak VeyrandiUI/Navigation/ShellState::unitRingFrame
+field-leak VeyrandiUI/Navigation/TransactionsPresentation::isSearchPresented
 field-leak VeyrandiUI/Planning/NativeBudgetPaceHours::axis
 field-leak VeyrandiUI/Planning/NativeBudgetPaceHours::cumulative
-field-leak VeyrandiUI/Preferences/NativeInterfaceSession::value
 field-leak VeyrandiUI/Preferences/NativeStatisticsSession::readFailures
 field-leak VeyrandiUI/Preferences/NativeStatisticsSession::reading
 field-leak VeyrandiUI/Privacy/PrivacyWindowAnchorView::windowChanged
 field-leak VeyrandiUI/Purchases/NativePurchaseSession::book
-field-leak VeyrandiUI/Navigation/ShellState::lifeTimeUnit
-field-leak VeyrandiUI/Navigation/ShellState::unitRingFrame
-field-leak VeyrandiUI/Navigation/TransactionsPresentation::isSearchPresented
 field-leak VeyrandiUI/Sync/NativeSharingSession::overview
 field-leak VeyrandiUI/Sync/NativeSyncSession::care
 field-leak VeyrandiUI/Sync/NativeSyncSession::status

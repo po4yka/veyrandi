@@ -1,6 +1,6 @@
 # F-112 — External service cancellation assistance
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

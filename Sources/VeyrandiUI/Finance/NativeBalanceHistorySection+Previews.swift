@@ -2,143 +2,142 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-    import VeyrandiPresentation
 
-    private enum BalanceHistoryPreviewFixture {
-        static func day(_ month: Int, _ day: Int) throws -> FinancialDate {
-            try FinancialDate(year: 2026, month: month, day: day)
-        }
+    private struct BalanceHistoryPreview {
+        let opening: AccountOpening
+        let history: NativeBalanceHistory
 
-        static func history(
-            start: (Int, Int), opening: String, changes: [(Int, Int, String)]
-        ) throws -> NativeBalanceHistory {
-            var cursor = try day(start.0, start.1)
-            let last = try day(9, 24)
-            var balance = try Money(opening, currency: .eur)
+        init(start: (Int, Int), opening amount: String, changes: [(Int, Int, String)]) throws {
+            let space = SpaceID()
+            let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 1_790_000_000))
+            let account = try Account(metadata: metadata, name: "Bank", type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
+            var day = try FinancialDate(year: 2026, month: start.0, day: start.1)
+            let last = try FinancialDate(year: 2026, month: 9, day: 24)
+            var balance = try Money(amount, currency: .eur)
+            opening = try AccountOpening(metadata: metadata, unit: unit, amount: balance, date: day)
             var points: [NativeBalanceHistoryPoint] = []
-            while cursor <= last {
-                for change in changes where change.0 == cursor.month && change.1 == cursor.day {
+            while day <= last {
+                for change in changes where change.0 == day.month && change.1 == day.day {
                     balance = try balance.adding(Money(change.2, currency: .eur))
                 }
-                points.append(NativeBalanceHistoryPoint(day: cursor, balance: balance, isCurrent: cursor.month == 9))
-                cursor = try cursor.adding(days: 1)
+                points.append(NativeBalanceHistoryPoint(day: day, balance: balance, isCurrent: day.month == 9))
+                day = try day.adding(days: 1)
             }
-            return NativeBalanceHistory(points: points)
+            history = NativeBalanceHistory(points: points)
         }
 
-        static var month: NativeBalanceHistory {
-            get throws { try history(start: (9, 1), opening: "2000.00", changes: [(9, 10, "-50.00")]) }
+        static var level: Self {
+            get throws { try Self(start: (4, 1), opening: "8700.00", changes: []) }
         }
 
-        static var twoMonths: NativeBalanceHistory {
+        static var oneRecord: Self {
+            get throws { try Self(start: (4, 1), opening: "8700.00", changes: [(9, 20, "-1200.00")]) }
+        }
+
+        static var records: Self {
             get throws {
-                try history(start: (8, 20), opening: "3200.00", changes: [(9, 5, "-800.00"), (9, 18, "500.00")])
+                try Self(
+                    start: (7, 20), opening: "3200.00",
+                    changes: [(8, 5, "-800.00"), (8, 18, "500.00"), (9, 4, "-1900.00"), (9, 15, "2400.00")])
             }
         }
 
-        static var overdrawn: NativeBalanceHistory {
-            get throws { try history(start: (9, 1), opening: "300.00", changes: [(9, 8, "-420.00")]) }
+        static var overdrawn: Self {
+            get throws { try Self(start: (9, 1), opening: "300.00", changes: [(9, 8, "-420.00")]) }
         }
 
-        static var narrowRange: NativeBalanceHistory {
-            get throws { try history(start: (9, 1), opening: "100.00", changes: [(9, 10, "-8.00")]) }
-        }
-
-        static var openedToday: NativeBalanceHistory {
-            get throws { try history(start: (9, 24), opening: "2000.00", changes: []) }
+        static var openedToday: Self {
+            get throws { try Self(start: (9, 24), opening: "2000.00", changes: []) }
         }
     }
 
     private struct BalanceHistoryPreviewHost: View {
-        let history: NativeBalanceHistory?
-        @Environment(\.locale) private var locale
+        let preview: BalanceHistoryPreview
+        var isAvailable = true
 
         var body: some View {
-            List { NativeBalanceHistorySection(load: load) }
-        }
-
-        private var load: NativeBalanceHistoryLoad {
-            guard let history else { return .unavailable }
-            return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
-        }
-    }
-
-    #Preview("One month") {
-        NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.month
-        } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            List {
+                NativeBalanceHistorySection(
+                    balance: preview.history.latest?.balance, currency: .eur, today: preview.history.latest?.day,
+                    opening: preview.opening, load: isAvailable ? .loaded(preview.history, checks: 0) : .unavailable)
+            }
         }
     }
 
-    #Preview("Neutral August and tinted September") {
+    #Preview("Without records") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.twoMonths
+            try BalanceHistoryPreview.level
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
+        }
+    }
+
+    #Preview("One record") {
+        NativePreviewFixture {
+            try BalanceHistoryPreview.oneRecord
+        } content: {
+            BalanceHistoryPreviewHost(preview: $0)
+        }
+    }
+
+    #Preview("Many records") {
+        NativePreviewFixture {
+            try BalanceHistoryPreview.records
+        } content: {
+            BalanceHistoryPreviewHost(preview: $0)
         }
     }
 
     #Preview("Crosses zero") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.overdrawn
+            try BalanceHistoryPreview.overdrawn
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
-        }
-    }
-
-    #Preview("Narrow range") {
-        NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.narrowRange
-        } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
         }
     }
 
     #Preview("Opened today") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.openedToday
+            try BalanceHistoryPreview.openedToday
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
         }
     }
 
     #Preview("Unavailable") {
-        BalanceHistoryPreviewHost(history: nil)
+        NativePreviewFixture {
+            try BalanceHistoryPreview.records
+        } content: {
+            BalanceHistoryPreviewHost(preview: $0, isAvailable: false)
+        }
     }
 
     #Preview("Amounts hidden") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.twoMonths
+            try BalanceHistoryPreview.records
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
         }
         .environment(\.amountsHidden, true)
     }
 
     #Preview("Russian") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.twoMonths
+            try BalanceHistoryPreview.records
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
         }
         .environment(\.locale, Locale(identifier: "ru_RU"))
     }
 
     #Preview("Accessibility size") {
         NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.twoMonths
+            try BalanceHistoryPreview.records
         } content: {
-            BalanceHistoryPreviewHost(history: $0)
+            BalanceHistoryPreviewHost(preview: $0)
         }
         .environment(\.dynamicTypeSize, .accessibility3)
-    }
-
-    #Preview("iPad width", traits: .fixedLayout(width: 1194, height: 520)) {
-        NativePreviewFixture {
-            try BalanceHistoryPreviewFixture.month
-        } content: {
-            BalanceHistoryPreviewHost(history: $0)
-        }
     }
 #endif

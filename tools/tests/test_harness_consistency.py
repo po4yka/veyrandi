@@ -29,7 +29,6 @@ CODEX_ONLY = {}
 COMMAND_DOCUMENT_GLOBS = ("AGENTS.md", "CLAUDE.md", "README.md", "docs/**/*.md", ".agents/skills/**/*.md", ".claude/plugins/**/*.md")
 COMMAND_DOCUMENT_EXCLUSIONS = {
     "docs/research/": "research notes quote commands from other projects and past states",
-    "docs/setup-validation.md": "a historical record that keeps each command as it ran",
     "docs/specs/": "spec scenarios name the commands that the scripts must reject",
 }
 SAMPLE_LANE = "ui"

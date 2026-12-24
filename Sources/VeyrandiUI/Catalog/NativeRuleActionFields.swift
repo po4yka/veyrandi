@@ -9,7 +9,7 @@
         @Environment(\.locale) private var locale
         var body: some View {
             Section {
-                Picker(selection: $input.category) {
+                LumenPicker(selection: $input.category) {
                     Text.shell("Not set").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                     ForEach(
                         book.catalog.categories.filter { $0.metadata.state.isActive || $0.id == input.category?.id },

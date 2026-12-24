@@ -57,7 +57,6 @@
             }
             .accessibilityIdentifier("native.connections")
             .navigationTitle(Text.shell("Connections")).toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
             .onAppear {
                 let now = ledger.now()
                 grants = personalAPI?.grants().count { $0.revokedAt == nil && $0.expiresAt > now } ?? 0

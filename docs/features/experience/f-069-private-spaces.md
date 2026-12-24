@@ -1,6 +1,6 @@
 # F-069 — Private spaces and book switching
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

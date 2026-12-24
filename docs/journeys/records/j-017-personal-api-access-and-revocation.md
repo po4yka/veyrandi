@@ -1,7 +1,5 @@
 # J-017 — Personal API access and revocation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Use a scoped personal integration without granting broader space or bank authority. Uses F-094, F-024, F-022, F-069, and F-071.

@@ -49,8 +49,7 @@
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .accessibilityIdentifier("native.purchases.inputForm")
-                .navigationTitle(Text.shell("Check a purchase"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Check a purchase")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         NativePurchaseCancel(edited: edited, saving: session.isSaving)

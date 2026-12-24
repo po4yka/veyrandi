@@ -1,6 +1,6 @@
 # F-206 — Plan lifecycle and milestone reminders
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

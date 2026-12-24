@@ -1,6 +1,6 @@
 # F-033 — Income plans and split paychecks
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

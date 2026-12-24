@@ -8,9 +8,9 @@ but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-This map groups the planned catalog by user workflow. Feature descriptions own
+This map groups the catalog by user workflow. Feature descriptions own
 the detailed scope; this page provides a concise completeness check and links.
-All 200 features are planned. The check covers the locally studied functionality
+The status line of each feature gives its state. The check covers the locally studied functionality
 and design options, including future companion ideas. It is not runtime evidence.
 The domain/data contracts resolve delegated financial defaults; provider access
 and source-specific evidence remain explicit activation gates.

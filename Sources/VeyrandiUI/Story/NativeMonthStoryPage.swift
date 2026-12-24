@@ -64,7 +64,7 @@
             } else if input == nil {
                 NativeStoryLine(key: "Choose a reporting currency and a valid report period.")
             } else {
-                ProgressView()
+                LumenWaitBlock()
             }
         }
 

@@ -206,6 +206,7 @@ struct LifeWireOwnedItem: Codable {
     let name: String
     let quantity: String
     let acquired: LedgerWireDay?
+    let lastDay: LedgerWireDay?
     let purchase: LifeWireRecordLink?
     let hoursJob: UUID?
     let warranty: LifeWireWarranty?
@@ -214,7 +215,8 @@ struct LifeWireOwnedItem: Codable {
 
     init(_ value: NativeOwnedItem) {
         id = value.id.rawValue; name = value.name; quantity = value.quantity.canonicalString
-        acquired = value.acquired.map(LedgerWireDay.init); purchase = value.purchase.map(LifeWireRecordLink.init)
+        acquired = value.acquired.map(LedgerWireDay.init); lastDay = value.lastDay.map(LedgerWireDay.init)
+        purchase = value.purchase.map(LifeWireRecordLink.init)
         hoursJob = value.hoursJob?.rawValue; warranty = value.warranty.map(LifeWireWarranty.init)
         archived = value.archived; createdAt = value.createdAt
     }
@@ -222,7 +224,7 @@ struct LifeWireOwnedItem: Codable {
     func value() throws -> NativeOwnedItem {
         try .init(
             id: .init(id), name: name, quantity: ExactDecimal(quantity), acquired: acquired?.value(),
-            purchase: purchase?.value(), hoursJob: hoursJob.map { .init($0) }, warranty: warranty?.value(),
-            archived: archived, createdAt: createdAt)
+            lastDay: lastDay?.value(), purchase: purchase?.value(), hoursJob: hoursJob.map { .init($0) },
+            warranty: warranty?.value(), archived: archived, createdAt: createdAt)
     }
 }

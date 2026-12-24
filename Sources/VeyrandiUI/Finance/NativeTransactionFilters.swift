@@ -28,8 +28,7 @@
                         minimumText = inputText(draft.minimumAmount)
                         maximumText = inputText(draft.maximumAmount)
                     }
-                    .navigationTitle(Text.shell("Filters"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Filters")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
@@ -79,7 +78,7 @@
         }
 
         private func accountPicker(_ book: LedgerBook) -> some View {
-            Picker(selection: $draft.account) {
+            LumenPicker(selection: $draft.account) {
                 Text.shell("Any value").tag(nil as ScopedReference<AccountUnit>?)
                 ForEach(book.units, id: \.id) { unit in
                     let name = book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code
@@ -92,7 +91,7 @@
         }
 
         private var purposePicker: some View {
-            Picker(selection: $draft.purpose) {
+            LumenPicker(selection: $draft.purpose) {
                 Text.shell("Any value").tag(nil as ComponentPurpose?)
                 ForEach(ComponentPurpose.allCases, id: \.self) { purpose in
                     Text.shell(LocalizedStringKey(purpose.nativeTitle)).tag(Optional(purpose))
@@ -103,7 +102,7 @@
         }
 
         private func categoryPicker(_ book: LedgerBook) -> some View {
-            Picker(selection: $draft.category) {
+            LumenPicker(selection: $draft.category) {
                 Text.shell("Any value").tag(nil as ScopedReference<VeyrandiCore.Category>?)
                 ForEach(book.catalog.categories, id: \.id) { category in
                     Text(verbatim: category.name)
@@ -115,7 +114,7 @@
         }
 
         private func currencyPicker(_ book: LedgerBook) -> some View {
-            Picker(selection: $draft.currency) {
+            LumenPicker(selection: $draft.currency) {
                 Text.shell("Any value").tag(nil as Currency?)
                 ForEach(Set(book.units.map(\.currency)).sorted { $0.code < $1.code }, id: \.self) { currency in
                     Text(verbatim: currency.code).tag(Optional(currency))
@@ -152,7 +151,7 @@
 
     extension NativeTransactionFilters {
         fileprivate func tagPicker(_ book: LedgerBook) -> some View {
-            Picker(selection: $draft.tag) {
+            LumenPicker(selection: $draft.tag) {
                 Text.shell("Any value").tag(nil as ScopedReference<VeyrandiCore.Tag>?)
                 let tags = book.catalog.tags.filter { $0.metadata.state.isActive || $0.id == draft.tag?.id }
                 ForEach(tags, id: \.id) { tag in
@@ -167,7 +166,7 @@
 
         fileprivate func payeePicker(_ book: LedgerBook) -> some View {
             let payees = book.catalog.counterparties.filter { $0.metadata.state.isActive || $0.id == draft.payee?.id }
-            return Picker(selection: $draft.payee) {
+            return LumenPicker(selection: $draft.payee) {
                 Text.shell("Any value").tag(nil as ScopedReference<Counterparty>?)
                 ForEach(payees, id: \.id) { payee in
                     Text(verbatim: payee.name)
@@ -180,7 +179,7 @@
         }
 
         fileprivate var statePicker: some View {
-            Picker(selection: $draft.state) {
+            LumenPicker(selection: $draft.state) {
                 Text.shell("Any value").tag(nil as NativeTransactionQuery.State?)
                 ForEach(NativeTransactionQuery.State.allCases, id: \.self) { state in
                     if let book = ledger.book {
@@ -203,10 +202,10 @@
         fileprivate func amountFields(_ currency: Currency) -> some View {
             Section {
                 TextField(text: $minimumText) { Text.shell("Minimum").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.transactions.filter.minimum")
                 TextField(text: $maximumText) { Text.shell("Maximum").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.transactions.filter.maximum")
             } header: {
                 Text(verbatim: Localizer(locale: locale)("Amount") + " · " + currency.code)

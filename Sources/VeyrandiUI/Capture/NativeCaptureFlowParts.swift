@@ -175,7 +175,7 @@
         var body: some View {
             if session.phase == .reading || session.phase == .analyzing {
                 if isDocumentRun {
-                    NativeDocumentRunStatus(
+                    LumenRunStatus(
                         label: session.phase == .reading
                             ? LocalizedStringResource("Reading", bundle: bundle)
                             : LocalizedStringResource("Analyzing", bundle: bundle),
@@ -201,28 +201,6 @@
                 }
                 .accessibilityIdentifier("native.capture.progress")
             }
-        }
-    }
-
-    struct NativeDocumentRunStatus: View {
-        let label: LocalizedStringResource
-        let sweeps: Bool
-        let onCancel: () -> Void
-        @Environment(\.locale) private var locale
-
-        var body: some View {
-            var localized = label
-            localized.locale = locale
-            return OrbStatusLayout(accessibilitySize: false) {
-                Text(localized).font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("orb.status")
-                Button(action: onCancel) {
-                    Text("Cancel", bundle: Bundle.veyrandiUI)
-                }
-                .buttonStyle(.bordered).controlSize(.large)
-                .accessibilityIdentifier("orb.cancel")
-            }
-            .scanSweep(active: sweeps)
         }
     }
 #endif

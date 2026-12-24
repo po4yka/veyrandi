@@ -30,9 +30,6 @@
             }
             .navigationTitle(Text.shell("Categories and tags"))
             .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                if !hidden, (ledger.book?.catalog.categories.count ?? 0) > 1 { EditButton() }
-            }
             .sheet(item: $editor) { NativeCatalogEditor(route: $0) }
             .sheet(item: $order) { NativeCatalogOrderReview(ids: $0.ids) }
             .accessibilityIdentifier("native.catalog.list")
@@ -65,7 +62,23 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.catalog.category.new").nativeWriteControl()
             } header: {
-                Text.shell("Categories").foregroundStyle(Color.primary)
+                let title = Text.shell("Categories").foregroundStyle(Color.primary)
+                if !hidden, (ledger.book?.catalog.categories.count ?? 0) > 1 {
+                    let edit = EditButton().buttonStyle(.actionCapsule)
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            title
+                            Spacer()
+                            edit
+                        }
+                        VStack(alignment: .leading) {
+                            title
+                            edit
+                        }
+                    }
+                } else {
+                    title
+                }
             }
 
         }

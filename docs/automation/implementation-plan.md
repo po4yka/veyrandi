@@ -1,6 +1,7 @@
 # Automation implementation and validation boundaries
 
-Status: Planned. This is a future execution plan, not a working Shortcuts adapter.
+Status: target plan. The app has a part of it; the [automation overview](README.md)
+names the features.
 
 ## Data movement and storage
 

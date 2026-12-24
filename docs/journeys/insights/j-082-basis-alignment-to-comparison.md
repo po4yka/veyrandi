@@ -1,7 +1,5 @@
 # J-082 — Basis alignment through a reproducible comparison
 
-Status: Planned.
-
 ## Goal and linked features
 
 Produce a comparison only after its user and statistical bases agree. Linked features: [F-150](../../features/insights/f-150-statistical-source-contracts.md), [F-152](../../features/insights/f-152-statistical-comparability.md), [F-153](../../features/insights/f-153-statistical-provenance-and-availability.md).

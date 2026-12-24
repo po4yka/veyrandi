@@ -40,7 +40,7 @@
             if route.kind == .correction { _second = State(initialValue: "") }
         }
 
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             switch route.kind {
             case .split: "Stock split"
             case .correction: "Correct quantity"
@@ -58,7 +58,7 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell(title)).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {
@@ -120,7 +120,7 @@
                 case .distribution:
                     field("Distribution amount", text: $first, id: "native.investment.action.amount")
                     Text(verbatim: currency.code)
-                    Picker(selection: unitID) {
+                    LumenPicker(selection: unitID) {
                         Text.shell("Choose account").tag(Optional<UUID>.none)
                         ForEach(units, id: \.id) { value in
                             Text(verbatim: accountName(value)).tag(Optional(value.id.rawValue))

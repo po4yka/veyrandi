@@ -1,7 +1,5 @@
 # J-096 — Analyze with a ChatGPT plan and recover from limits
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Complete a permitted analysis and recover without changing its billing path silently.

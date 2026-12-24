@@ -30,7 +30,7 @@
             TextField(text: input, prompt: prompt) {
                 Text.shell(label)
             }
-            .keyboardType(numeric ? .decimalPad : .default)
+            .fieldKeyboard(numeric ? .decimalPad : .default)
             .focused($focused)
             .accessibilityIdentifier(identifier)
             .onChange(of: focused) { display.reset() }
