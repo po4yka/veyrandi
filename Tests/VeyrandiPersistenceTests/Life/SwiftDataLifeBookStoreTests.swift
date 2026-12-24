@@ -188,7 +188,7 @@ struct SwiftDataLifeBookStoreTests {
             archived: true, createdAt: Self.instant)
         let item = NativeOwnedItem(
             name: "Kettle", quantity: try ExactDecimal("2"), acquired: day,
-            purchase: .init(event: .init(), component: .init()), hoursJob: job.id,
+            lastDay: try day.adding(days: 40), purchase: .init(event: .init(), component: .init()), hoursJob: job.id,
             warranty: .init(
                 starts: day, expires: try day.adding(days: 365), conditions: "Store terms", reminderDaysBefore: 30),
             archived: true, createdAt: Self.instant)

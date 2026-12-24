@@ -80,7 +80,8 @@ public enum NativeAgentWriteTools {
     private static func restore(_ book: NativeAgentBook) -> NativeAgentTool {
         NativeAgentTool(
             name: "restore", title: "Restore a trash group",
-            summary: "Restores the records of one trash group with their values before the trash.",
+            summary: "Restores the records of one trash group with their values before the trash. trashGroup "
+                + "comes from the reply of trash_records or from list with the kind trash.",
             level: .propose, effect: .additive, input: NativeAgentWriteSchemas.restoreInput,
             output: NativeAgentWriteSchemas.output
         ) { (arguments, level) async throws(NativeAgentToolError) in
