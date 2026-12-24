@@ -68,7 +68,7 @@
                 TextField(text: input($amount, field: .amount)) {
                     Text.shell("Amount").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).focused($focus, equals: .amount)
+                .fieldKeyboard(.numbersAndPunctuation).focused($focus, equals: .amount)
                 .accessibilityIdentifier("native.converter.amount")
                 currencyPicker("From currency", selection: $source, identifier: "native.converter.from")
                 currencyPicker("To currency", selection: $target, identifier: "native.converter.to")
@@ -107,7 +107,7 @@
                 TextField(text: input($enteredRate, field: .rate)) {
                     Text.shell("Rate for this calculation").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).focused($focus, equals: .rate)
+                .fieldKeyboard(.numbersAndPunctuation).focused($focus, equals: .rate)
                 .onChange(of: enteredRate) { if !enteredRate.isEmpty { rateCleared = false } }
                 .accessibilityIdentifier("native.converter.rate")
             } footer: {

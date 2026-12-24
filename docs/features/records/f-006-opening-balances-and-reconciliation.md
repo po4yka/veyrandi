@@ -1,6 +1,6 @@
 # F-006 — Opening balances and balance reconciliation
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

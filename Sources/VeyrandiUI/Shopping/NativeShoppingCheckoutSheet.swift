@@ -93,7 +93,7 @@
         @ViewBuilder private var fields: some View {
             Section {
                 TextField(text: $amount) { Text.shell("Actual checkout").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.checkout.amount")
                 LumenPicker(selection: accountSelection) {
                     ForEach(units, id: \.unit.id) { choice in

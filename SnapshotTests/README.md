@@ -1,6 +1,6 @@
 # Shell snapshot tests
 
-These seven XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the large title of a root. It has no toolbar, no avatar, and no root content. The avatar is the one place that shows the space, so no hosted image shows it; the root content needs a ledger session, so the installed-app UI tests check it.
+These eight XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the large title of a root. It has no toolbar, no avatar, and no root content. The avatar is the one place that shows the space, so no hosted image shows it; the root content needs a ledger session, so the installed-app UI tests check it.
 
 | Case | Hosted content | Fixed layout | Scale | Appearance | Dynamic Type | Locale |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -8,6 +8,7 @@ These seven XCTest cases compare hosted renders of the app shell with reviewed P
 | `testShellPhoneDark` | Overview root | iPhone 13 Pro portrait | 3 | Dark | Large | `en_US_POSIX` |
 | `testShellPhoneAccessibility5` | Overview root | iPhone 13 Pro portrait | 3 | Light | Accessibility 5 (maximum) | `en_US_POSIX` |
 | `testShellPhoneRussian` | Planning root | iPhone 13 Pro portrait | 3 | Light | Large | `ru_RU` |
+| `testShellPhoneRightToLeft` | Overview root, right-to-left layout | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
 | `testShellPadPortrait` | Overview root | iPad Pro 11 portrait | 2 | Light | Large | `en_US_POSIX` |
 | `testShellPadLandscape` | Overview root | iPad Pro 11 landscape | 2 | Light | Large | `en_US_POSIX` |
 | `testPrivacyCover` | Direct `PrivacyCover` surface, without a synthetic scene or window | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
@@ -94,7 +95,6 @@ These are hosted-view renders, not screenshots of a running app. A hosted `AppSh
 render the root content at tablet sizes on the profile's Simulator; they do not establish the sidebar, iPad
 interaction, rotation, or multitasking behavior. The separate `ipad` lane drives the installed app's
 native navigation, rotation, and sheets. Actual window resizing and keyboard input need manual checks.
-See the change's `evidence.md` for observed results and pending acceptance.
 
 The default image strategy uses the software layer renderer. It does not prove
 Metal shaders or all material and visual effects. The alternative

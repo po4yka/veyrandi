@@ -39,7 +39,11 @@
                     }
                     .accessibilityIdentifier("native.ai.review.new")
                 } footer: {
-                    Text.shell("A review runs only when you tap Generate. A cloud route shows the data to send first.")
+                    Text.shell(
+                        """
+                        A review runs only when you tap Generate. \
+                        Cloud requests follow the “Review the data to send” setting.
+                        """)
                 }
             }
             .navigationTitle(Text.shell("Periodic reviews"))

@@ -1,6 +1,6 @@
 # F-195 — Provider usage, cost, and error recovery
 
-Status: Implemented without live-key checks (changes `add-byok-cloud-ai` and `add-ai-token-counts-and-costs`, in Git history).
+Status: In the app. No check used a live key.
 
 Implemented on 2026-11-03:
 
@@ -30,4 +30,4 @@ Explain estimates, app allowances, provider charges, and failures separately.
 
 ## Dependencies and decisions
 
-Depends on F-076, F-088, F-160, F-166, and F-190 through F-194. User-funded and app-funded routes use distinct account, entitlement and cost identities under [provider contracts](../../ai/byok-providers.md). Estimate margins, local spending guardrails, provider-enforced limits, retry bounds and price refresh need implementation evidence; local caps cannot enforce a global app-funded quota. Provider credit differs from app subscriptions and consumer AI plans.
+Depends on F-076, F-088, F-160, F-166, and F-190 through F-194. [Provider contracts](../../ai/byok-providers.md) own the account and cost identities of each route. Estimate margins, local spending guardrails, provider-enforced limits, retry bounds and price refresh need implementation evidence. Provider credit differs from app subscriptions and consumer AI plans.

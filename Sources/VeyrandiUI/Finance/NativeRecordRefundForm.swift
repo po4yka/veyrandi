@@ -79,7 +79,7 @@
                     TextField(text: binding(.amount, $amount)) {
                         Text.shell("Amount").foregroundStyle(Lumen.secondaryInk)
                     }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .focused($focused, equals: .amount)
                     .monospacedDigit()
                     .accessibilityIdentifier("native.record.linked.amount")
@@ -87,7 +87,7 @@
                         TextField(text: binding(.credited, $credited)) {
                             Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .focused($focused, equals: .credited)
                         .monospacedDigit()
                         .accessibilityIdentifier("native.record.refund.credited")

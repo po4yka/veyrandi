@@ -1,7 +1,9 @@
 # Financial connector plugins
 
-Status: Planned. No live integration, connector SDK, credential flow, or network
-client is implemented. This family covers read-only financial data ingestion.
+Status: rules only. The connector host, the registry, authorization, account binding,
+and evidence validation exist in `Sources/VeyrandiApplication/Connectors` with tests.
+No live provider adapter and no screen exist. This family covers read-only financial
+data ingestion.
 
 ## Product contract
 

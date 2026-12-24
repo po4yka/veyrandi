@@ -1,6 +1,6 @@
 # F-152 — Statistical normalization and comparability
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

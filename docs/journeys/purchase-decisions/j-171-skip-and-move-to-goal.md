@@ -1,7 +1,5 @@
 # J-171 — Finish a wait, rate desire again, skip, and move the amount to a goal
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Finish a wait, rate desire again, skip, and move part of the amount to a goal.

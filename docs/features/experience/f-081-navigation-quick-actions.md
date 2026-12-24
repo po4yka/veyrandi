@@ -1,6 +1,6 @@
 # F-081 — Navigation, gestures, and reusable actions
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

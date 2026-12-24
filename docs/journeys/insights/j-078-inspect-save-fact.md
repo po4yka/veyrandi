@@ -1,7 +1,5 @@
 # J-078 — Inspect, save, and revisit a financial fact
 
-Status: Planned.
-
 ## Goal and linked features
 
 Understand a fact before keeping or sharing it. Features: F-140–F-148, F-150–F-153, F-082.

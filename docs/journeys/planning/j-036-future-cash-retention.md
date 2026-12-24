@@ -1,7 +1,5 @@
 # J-036 — Reserve future cash and inspect retention
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Fund a future period with actual money and inspect a separate historical cash retention measure.

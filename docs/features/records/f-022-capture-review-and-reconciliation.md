@@ -1,6 +1,6 @@
 # F-022 — Capture review and reconciliation
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

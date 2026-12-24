@@ -88,7 +88,7 @@
                         TextField(text: priceBinding) {
                             Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier(
+                        .fieldKeyboard(.decimalPad).focused($focused).accessibilityIdentifier(
                             "native.investment.price.amount"
                         )
                         .accessibilityLabel(Text.shell("Unit price"))

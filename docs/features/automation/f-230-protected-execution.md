@@ -1,6 +1,6 @@
 # F-230 — Protected action execution and target policy
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

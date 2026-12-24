@@ -1,6 +1,6 @@
 # F-014 — Voice and text transaction drafts
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

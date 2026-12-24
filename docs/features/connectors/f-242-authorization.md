@@ -1,6 +1,6 @@
 # F-242 — Connector authorization and scoped credentials
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

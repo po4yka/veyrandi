@@ -1,7 +1,5 @@
 # J-141 — Cancel or undo a bounded finance action
 
-Status: Planned.
-
 ## Goal and linked features
 
 Cancel or undo a bounded finance action. Features: F-231, F-223, F-003, F-022.

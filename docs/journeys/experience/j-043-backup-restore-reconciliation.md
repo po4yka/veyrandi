@@ -1,7 +1,5 @@
 # J-043 — Backup restore through derived-view reconciliation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Restore a selected snapshot with a clear effect on records, pending changes, and derived views. Linked features: [F-073](../../features/experience/f-073-sync-status-recovery.md), [F-074](../../features/experience/f-074-backup-restore.md), [F-075](../../features/experience/f-075-scoped-data-deletion.md), [F-079](../../features/experience/f-079-dashboard-blocks.md), [F-084](../../features/experience/f-084-home-lock-widgets.md).

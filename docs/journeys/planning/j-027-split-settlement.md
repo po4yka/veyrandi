@@ -1,7 +1,5 @@
 # J-027 — Split and settle a shared bill
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Allocate a paid bill among participants and track partial settlement independently from purchase spending.

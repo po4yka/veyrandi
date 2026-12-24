@@ -1,7 +1,5 @@
 # J-022 — Confirm a recurring bill once
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Process a due obligation and link its actual payment without duplicate spending.

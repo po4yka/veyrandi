@@ -4,7 +4,8 @@ Status: approved planning scope and selected design defaults, 2026-10-03.
 The owner approved documentation of the full catalog and delegated the remaining
 product choices. This document does not claim implemented behavior, production
 access, provider approval, or publication. All 200 features and 149 journeys
-remain Planned. Implementation proceeds by updating the spec in `docs/specs/` with the code.
+stay in the target scope; the status line of each [feature](features/README.md) gives its
+state. Implementation proceeds by updating the spec in `docs/specs/` with the code.
 
 ## Authority and document ownership
 
@@ -21,7 +22,7 @@ be enabled. A gate is not an unanswered general product preference.
 | [Data model](data-model.md) | Logical records, relations, constraints and commit boundaries |
 | [Security and recovery](architecture/security-and-recovery.md) | Keys, protection, deletion, backup, access and recovery |
 | [Financial model](architecture/financial-model.md) | Financial architecture and worked invariants |
-| [Storage and sync](architecture/storage-and-sync.md) | Persistence candidate evaluation and sync contracts |
+| [Storage and sync](architecture/storage-and-sync.md) | Persistence and sync contracts |
 | [Integrations](architecture/integrations.md) | Direct service access, source identity and conditional routes |
 | [AI and insights](architecture/ai-and-insights.md) | Model route eligibility, consent and evidence |
 | [DESIGN.md](../DESIGN.md) | Native presentation, navigation, appearance and accessibility |
@@ -54,7 +55,7 @@ funding, authority, or retention in a screen or adapter.
 | Infrastructure | Device, iCloud and direct user connections only; no application backend |
 | Sync protection | End-to-end encryption of financial contents is mandatory |
 | Tax scope | Recordkeeping, user rates, scenarios and export; no statutory tax engine |
-| External costs | Model both user-funded and application-funded service routes |
+| External costs | Model both user-funded and application-funded service routes. For AI, only the user pays (No app-funded AI route, 2026-12-21) |
 | Noncash archive (2026-11-08) | Net worth stops counting an archived noncash position from its archive date; its valuations and history stay |
 | Capital growth (2026-11-08) | First release includes growth assumptions (return, contributions, fees, tax, inflation, horizon) and the capital growth scenario |
 | Holding and goal images (2026-11-08) | An investment holding and a goal may have one optional image, kept in the encrypted attachment store and included in backups |
@@ -62,7 +63,7 @@ funding, authority, or retention in a screen or adapter.
 | Retained Capital snapshots (2026-11-08) | Veyrandi saves a Capital snapshot automatically at the end of each month, and the person can save one at any time; saved snapshots stay as recorded |
 | Personal facts entry (2026-11-08) | The Personal facts row is only in Settings › Privacy, not in Analytics. The hub shows only parts that work today, first Earning and saving equivalents; parts that need a statistical series wait until the owner approves one |
 | Ask AI proposal types (2026-11-08) | Besides a category, the model can propose to add tags to a record and to move a record to another account. Each change applies only through the reviewed Apply. The preview shows the balance effect of a move on both accounts. The cloud request review lists the tag and account names that are sent. The model still cannot propose an amount, a date or a note |
-| Ask AI periodic reviews (2026-11-08) | Manual only. A periodic review is a saved review with a name and a weekly or monthly cadence. Generate current review sends through the normal request review on a cloud route and runs at once on the device. One run per period: a second Generate opens that run. Pause, resume and delete. No standing consent, no allowance, no notifications, no background runs |
+| Ask AI periodic reviews (2026-11-08) | Manual only. A periodic review is a saved review with a name and a weekly or monthly cadence. Generate current review sends through the normal Ask AI request: on a cloud route, the switch "Review the data to send" controls the review of the data, and on the device it runs at once. One run per period: a second Generate opens that run. Pause, resume and delete. No standing consent, no allowance, no notifications, no background runs |
 | Ask AI usage and limit (2026-11-08) | Each run shows its usage: the app estimate from the dated price, and the tokens and charge that the provider reports, kept apart; Unknown when nothing is reported. The person can set a spending limit per period. The app checks the estimate against the limit before each send and refuses a send over the limit with a clear message |
 | Ask AI entry from cards (2026-11-08, changed 2026-12-22) | The insight card in Overview has "Ask about this". In Analytics the root has one Ask action, the AI item in the toolbar, and the pages behind the week, work, and yearly subscription cards have "Ask about this". It opens Ask AI with the period and accounts of the card or page as the scope and an empty composer, and sends nothing until the person asks |
 | Budget even pace (2026-11-09) | Planned-aware line. Each known planned payment of the budget counts in full on its due day, and the rest of the limit spreads evenly by calendar day over the period. Ahead means any amount above the even-pace amount while the limit is not reached; Over keeps its own state. Core calculates it with exact Money |
@@ -80,7 +81,7 @@ funding, authority, or retention in a screen or adapter.
 | Feed rights check (2026-11-11) | A research pass reads the terms of use of each exchange-rate and statistical feed and records the links and findings. The owner makes the final decision for each feed. Findings: [data feed rights](research/data-feed-rights.md) |
 | Shared records without a live check (2026-11-11) | Shared records, members, roles and invitations go behind an Application boundary and are checked against a test double of the CloudKit share. The live check with two iCloud accounts and a CloudKit container happens before release |
 | Siri check (2026-11-11) | App Intents are checked through Shortcuts in the Simulator. Real Siri is checked on a device before release |
-| Mockup gaps in the first release (2026-11-11) | All open rows of the mockup gap audit go into the first release, with these exceptions. Ask AI: Apple Private Cloud Compute and app-funded routes stay later. The ChatGPT plan route is in the first release (owner decision 2026-12-21, [ChatGPT plan access](ai/chatgpt-plan.md)). Rows that exist only as mockup proposals go into DESIGN.md first |
+| Mockup gaps in the first release (2026-11-11) | All open rows of the mockup gap audit go into the first release, with these exceptions. Ask AI: Apple Private Cloud Compute stays later, and there is no app-funded route (2026-12-21). The ChatGPT plan route is in the first release (owner decision 2026-12-21, [ChatGPT plan access](ai/chatgpt-plan.md)). Rows that exist only as mockup proposals go into DESIGN.md first |
 | No business tools (2026-11-11) | The app has no business tools: no business page, clients, income allocation, business tax or invoices. Remove them from the app and from the mockups |
 | Agent access (2026-11-27) | A local agent that the person connects on the Mac works under a grant with one book and one level. Read: the agent reads. Propose (the default): each change waits for review in the Mac app. Edit: the agent commits a change of at most 20 entities without that review, up to 100 entities in one hour (owner decision 2026-12-04), and each other change waits for review. This is a new path beside three earlier decisions, which keep their scope: Ask AI inside the app still applies each change only through the reviewed Apply and never writes by itself. A record that an agent created holds a mark. History import by an agent always goes through review, and accepts only dates before the opening of the account, so it changes no balance. The grant states that the agent sends what it reads to its model provider |
 | Hidden names and restart (2026-12-17) | In hidden mode a name stays, and each digit in it shows as "•" ("Rent ••••", "iPhone ••"). The name of an investment asset follows this rule too (2026-12-24). Analysis, Places, export, and the send to an AI provider keep their stricter rules. Hidden amounts stay hidden after a relaunch until the person shows them; this replaces the reset at relaunch of 2026-10-08 |
@@ -121,7 +122,7 @@ are independent. Initial fiat scope does not prevent later asset quantity models
 | 69–75: contexts and tools | A record can link to multiple contexts through attributed amounts without duplication. Sharing requires a space or scoped authorized output. Place data is optional. Work/pay, business classifications, settlements, shopping quantities, habit baselines and warranty documents have typed records. Details: [domain](domain-model.md), [data](data-model.md). |
 | 76–82: input and automation | First imports use user files with preview and mapping. Providers remain individually gated. Pending observations are separate from accepted actuals. User corrections are preserved over refreshed evidence. Explicit match/different decisions survive refresh. Locked capture preserves a protected draft; financial application needs an approved complete command. An external agent under an edit grant is the one other path (Agent access, 2026-11-27). Details: [integrations](architecture/integrations.md), [security](architecture/security-and-recovery.md). |
 | 83–89: reports and facts | Derived reports label their scope, date/currency basis and incomplete inputs. History recalculates after corrections; retained reports/facts are immutable dated snapshots with stale notices. Personal facts use only compatible approved distributions; work/saving equivalents run locally. Details: [domain](domain-model.md), [insights](insights/README.md). |
-| 90–95: AI | Local Apple and user API routes plus conditional native/provider routes are modeled separately. Both payers are represented. Consent is scoped per conversation/run; exclusion is default for attachments and identity data. AI proposes selected changes for review, never writes by itself. This rule is for AI inside the app; an external agent has its own grant (Agent access, 2026-11-27). Runs retain minimal reproducible inputs and user-controlled history. Details: [AI](architecture/ai-and-insights.md), [security](architecture/security-and-recovery.md). |
+| 90–95: AI | Local Apple and user API routes plus conditional native/provider routes are modeled separately. The user pays each provider. Consent is scoped per conversation/run; exclusion is default for attachments and identity data. AI proposes selected changes for review, never writes by itself. This rule is for AI inside the app; an external agent has its own grant (Agent access, 2026-11-27). Runs retain minimal reproducible inputs and user-controlled history. Details: [AI](architecture/ai-and-insights.md), [security](architecture/security-and-recovery.md). |
 | 96–103: durability | Persist manual/edit/import/AI drafts, exact accepted effects and replay results. Protect attachments and archives. Full backup/export, restore preview, 30-day trash, conflict handling and key recovery are explicit contracts. No unreleased-format compatibility is required. Details: [data](data-model.md), [security](architecture/security-and-recovery.md). |
 | 104–108: external services | Keep entitlement, payer and data authority separate. Expiry must not remove records or block local read/export. API, spreadsheet delivery, scheduled reports, execution, monitoring and browser access require a backend-free mechanism and verified provider rights. Details: [integrations](architecture/integrations.md), [delivery](architecture/delivery-plan.md). |
 | Purchase decisions (F-260–F-269) | Wait tiers in the reporting currency: below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days; the user can edit tiers per space. Purchase review at day 14. A less strict commitment change takes effect after a fixed 48 hours, the same for every commitment, with no user choice. Commitment kinds: a wait at or above an amount and a weekly or monthly cap for a category; a no-spend period is a challenge with allowance 0. A personal pattern needs 5 answers. No badges, levels, or scores. Copy is neutral. The purchase check offers Buy now, Wait, and Skip with equal weight. A not-spent amount is an estimate; only a confirmed transfer or funding allocation counts toward a goal. Nothing blocks a payment. Details: [purchase decisions](purchase-decisions/calculation-rules.md), [domain](domain-model.md). |
@@ -220,7 +221,7 @@ or an approved native provider flow without embedding server secrets. iCloud
 transports encrypted content; E2EE must be demonstrated for keys, attachments,
 sharing and recovery, not assumed from cloud availability.
 
-Application-funded services require provider-supported secure native attribution
+Application-funded services other than AI require provider-supported secure native attribution
 and enforceable costs without an application backend. A shared long-lived API
 secret in the app is prohibited. If a provider cannot meet these conditions, that
 route stays unavailable; user-funded or local routes may still work. Product IDs,
@@ -235,8 +236,9 @@ requires a supported user connection, recipient consent and verified scheduling
 limits. Browser/API features stay conditional on a backend-free, protected,
 authorized mechanism; there is no server implementation commitment.
 
-The native Mac development app supports account setup, balances and an expense journal.
-It can join a personal iPhone book through opt-in encrypted iCloud sync. The first
+The native Mac development app has the five destinations and Review
+([F-087](features/experience/f-087-mac-companion.md)). It can join a personal iPhone book
+through opt-in encrypted iCloud sync. The first
 release still targets iPhone and iPad. The Mac app gets its own interface with the same scope and
 look and feel (owner decision 2026-12-14, [DESIGN.md section 17](design/spec/17-mac.md)); the
 part that is not built is planned work. Mac distribution and watchOS are future work. See [delivery plan](architecture/delivery-plan.md)

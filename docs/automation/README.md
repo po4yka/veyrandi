@@ -1,7 +1,9 @@
 # Finance automation through Shortcuts
 
-Status: Planned. Official sources reviewed on 2026-10-03. No action, trigger,
-permission, widget, or personal automation was installed or activated.
+Status: partly in the app. The app has App Intents, App Shortcuts, and a Shortcuts
+page (F-220 to F-222, F-224, F-225, F-230, F-232, F-236); the other features are
+planned. Official sources were reviewed on 2026-10-03. Execution by Siri and by
+Shortcuts on a device is not verified.
 
 ## Product boundary
 

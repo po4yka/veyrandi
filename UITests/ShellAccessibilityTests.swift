@@ -121,6 +121,7 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(returned, "Closing the chooser must restore the avatar of the root.")
         avatar.tap()
         XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))
+        try auditPresentedSurface(in: app)
         closeShellSheet(in: app)
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["shell.toolbar.add"].isHittable)
