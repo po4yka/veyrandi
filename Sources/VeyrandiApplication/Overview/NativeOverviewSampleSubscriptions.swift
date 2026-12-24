@@ -6,7 +6,7 @@ extension NativeOverviewSampleLedger {
         let amounts = ["9.99", "2.99", "23.91"]
         let first = try [date(9, 28), date(10, 3), date(10, 7)][index]
         let schedules: [RecurrenceSchedule] = [
-            .monthly(every: 1, day: 28), .monthly(every: 1, day: 3), .yearly(every: 1, month: 10, day: 7),
+            .monthly(every: 1, day: 28), .monthly(every: 1, day: 3), .yearly(every: 1, month: first.month, day: 7),
         ]
         let horizon = try FinancialDateRange(start: dataset.referenceDate, end: dataset.referenceDate.adding(days: 365))
         let terms = try RecurrenceTerms(
