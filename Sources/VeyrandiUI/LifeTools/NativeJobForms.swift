@@ -102,7 +102,7 @@
                 title: existing == nil ? "Add pay terms" : "Edit pay terms", session: session, error: error,
                 identifier: "native.life.terms.save", save: save
             ) {
-                Picker(selection: $kind) {
+                LumenPicker(selection: $kind) {
                     ForEach(NativePayKind.allCases) { Text.shell($0.title).tag($0) }
                 } label: {
                     Text.shell("Pay type")

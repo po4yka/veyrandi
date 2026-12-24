@@ -89,7 +89,7 @@
                     if !input.hasRateHistory {
                         field("Annual rate · %", text: $draft.rate, id: "native.debt.rate").disabled(settled)
                     }
-                    Picker(selection: dayCount) {
+                    LumenPicker(selection: dayCount) {
                         Text(verbatim: "ACT/365").tag(DepositDayCount.actual365)
                         Text(verbatim: "ACT/360").tag(DepositDayCount.actual360)
                         Text(verbatim: "30E/360").tag(DepositDayCount.thirtyE360)
@@ -117,7 +117,7 @@
                     .accessibilityIdentifier("native.debt.pauseThrough")
                 }
                 if !linkableUnits.isEmpty {
-                    Picker(selection: $input.linkedUnit) {
+                    LumenPicker(selection: $input.linkedUnit) {
                         Text.shell("None").tag(ScopedReference<AccountUnit>?.none)
                         ForEach(linkableUnits, id: \.unit.id) { value in
                             Text(verbatim: value.name)

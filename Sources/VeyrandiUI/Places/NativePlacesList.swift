@@ -135,7 +135,7 @@
         var body: some View {
             NavigationStack {
                 form
-                    .navigationTitle(Text.shell("Filters")).toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Filters")
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button {
@@ -153,13 +153,13 @@
             LumenForm {
                 Section {
                     Picker(selection: range) {
-                        Text.shell("Week").tag(NativeAnalyticsRange.week)
-                        Text.shell("Month").tag(NativeAnalyticsRange.month)
-                        Text.shell("Year").tag(NativeAnalyticsRange.year)
+                        LumenWords("Week").tag(NativeAnalyticsRange.week)
+                        LumenWords("Month").tag(NativeAnalyticsRange.month)
+                        LumenWords("Year").tag(NativeAnalyticsRange.year)
                     } label: {
                         Text.shell("Period")
                     }
-                    .pickerStyle(.segmented)
+                    .lumenSegmentedPicker()
                     if let scope = analytics.input?.scope {
                         HStack {
                             step(scope, by: -1)
@@ -171,7 +171,7 @@
                 }
                 if let report = session.report {
                     Section {
-                        Picker(selection: $session.filter.account) {
+                        LumenPicker(selection: $session.filter.account) {
                             Text.shell("All accounts").tag(EntityID<Account>?.none)
                             ForEach(report.filterAccounts) { option in
                                 Text(verbatim: option.name).tag(EntityID<Account>?.some(option.id))
@@ -180,7 +180,7 @@
                             Text.shell("Account")
                         }
                         .accessibilityIdentifier("native.places.filter.accountPicker")
-                        Picker(selection: $session.filter.category) {
+                        LumenPicker(selection: $session.filter.category) {
                             Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
                             ForEach(report.filterCategories) { option in
                                 Text(verbatim: option.name).tag(EntityID<VeyrandiCore.Category>?.some(option.id))

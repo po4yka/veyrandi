@@ -41,7 +41,7 @@
         }
 
         private func languagePicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { value.language },
                     set: { language in
@@ -64,7 +64,7 @@
         }
 
         private func regionPicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding<String?>(
                     get: { session.value?.regionCode },
                     set: { region in Task { await session.apply(language: value.language, regionCode: region) } }
@@ -97,7 +97,7 @@
         private func weekStartPicker(
             _ session: NativeInterfaceSession, value: NativeInterfacePreferences
         ) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { session.value?.weekStart ?? value.weekStart },
                     set: { start in

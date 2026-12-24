@@ -24,8 +24,7 @@
                         ProgressView()
                     }
                 }
-                .navigationTitle(Text.shell("Import a bank file"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Import a bank file")
                 .toolbar {
                     ToolbarItem(placement: session?.step == .review ? .topBarTrailing : .cancellationAction) {
                         Button {

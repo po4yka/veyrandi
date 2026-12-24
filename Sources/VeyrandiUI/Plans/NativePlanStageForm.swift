@@ -77,7 +77,7 @@
             Section {
                 TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.plan.stage.name")
-                Picker(selection: $kind) {
+                LumenPicker(selection: $kind) {
                     ForEach(NativePlanStageKind.allCases, id: \.self) {
                         Text.shell(LocalizedStringKey(NativePlanText.stageKind($0))).tag($0)
                     }

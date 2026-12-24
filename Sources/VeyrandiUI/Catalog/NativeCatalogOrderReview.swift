@@ -30,7 +30,7 @@
                         ProgressView()
                     }
                 }
-                .navigationTitle(Text.shell("Category order"))
+                .lumenSheetTitle("Category order")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

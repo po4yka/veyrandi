@@ -149,7 +149,7 @@
     }
 
     struct NativeLifeSourcePicker: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let empty: LocalizedStringKey
         let sources: [NativeSourceRecords.Source]
         let pick: (NativeSourceRecords.Source) async -> Bool
@@ -184,8 +184,7 @@
                         Text.shell("Could not save").foregroundStyle(Color("OverviewNegative", bundle: .presentation))
                     }
                 }
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

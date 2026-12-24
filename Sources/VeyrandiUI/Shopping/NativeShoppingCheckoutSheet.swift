@@ -49,8 +49,7 @@
                     }
                     actions
                 }
-                .navigationTitle(Text.shell("Review checkout"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Review checkout")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -96,7 +95,7 @@
                 TextField(text: $amount) { Text.shell("Actual checkout").foregroundStyle(Lumen.secondaryInk) }
                     .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.checkout.amount")
-                Picker(selection: accountSelection) {
+                LumenPicker(selection: accountSelection) {
                     ForEach(units, id: \.unit.id) { choice in
                         Text(verbatim: accountLabel(choice)).tag(Optional(choice.unit.id))
                     }
