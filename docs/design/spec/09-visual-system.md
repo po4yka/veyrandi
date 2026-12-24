@@ -602,7 +602,7 @@ one set of colors, and one motion curve, and only an event starts their motion.
 | --- | --- | --- |
 | Form | Lines with round caps; no picture of an object | Flat shapes, as the illustration rule above states; the ground is a thread |
 | Line | 1.4 pt, scaled with the text; `LumenThreadPaint` owns the line, its lit weight, its Increase Contrast weight, and its dash | The same line for the ground and for each part that is a line |
-| Color | `LumenThreadPaint`: the label ink and one lit part in the palette tint. A category or status color only where the mark shows that category or status | `NativeCountryInk`; the colors give no financial meaning |
+| Color | `LumenThreadPaint`: the label ink and one lit part in the palette tint. A category or status color only where the mark shows that category or status | `NativeCountryInk`: the cover colors of the palette, and the `scene` colors of `color-tokens.json`, which the color gate keeps apart from the status colors; the colors give no financial meaning |
 | Motion | [Section 10](10-motion-and-feedback.md) | [Section 10](10-motion-and-feedback.md) |
 
 - A drawing adds no line width and no system color of its own.

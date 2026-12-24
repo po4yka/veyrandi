@@ -22,7 +22,7 @@
 
         func debt(_ value: DebtPlan) -> some View {
             Group {
-                Text(verbatim: NativeNameMask.name(value.debt.definition.name, hidden: hidden))
+                name(value.debt.definition.name)
                 money(value.debt.definition.principal)
             }
         }
@@ -31,21 +31,21 @@
             switch value.change {
             case .waiver(let dated):
                 Text.shell("Waive amount")
-                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+                name(value.source.debt.definition.name)
                 money(dated.settlement.amounts.principal)
                 money(dated.settlement.amounts.interest)
                 money(dated.settlement.amounts.fees)
                 date(dated.date)
             case .reversal:
                 Text.shell("Reverse entry")
-                if !hidden { Text(verbatim: value.source.debt.definition.name) }
+                name(value.source.debt.definition.name)
             }
             if !hidden { Text(verbatim: value.reason) }
         }
 
         @ViewBuilder func repayment(_ value: ReviewedDebtSettlement) -> some View {
             Text.shell("Record repayment")
-            if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            name(value.source.debt.definition.name)
             money(value.settlement.settlement.amounts.principal)
             money(value.settlement.settlement.amounts.interest)
             money(value.settlement.settlement.amounts.fees)
@@ -177,7 +177,7 @@
 
         @ViewBuilder func assetQuoteFacts(_ value: InvestmentAsset) -> some View {
             Text.shell("Investment holding")
-            if !hidden { Text(verbatim: value.asset.definition.name) }
+            name(value.asset.definition.name)
             if let target = value.allocationTarget {
                 LabeledContent {
                     Text(verbatim: NativePortfolioText.percent(target, locale: locale)).monospacedDigit()
