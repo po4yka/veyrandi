@@ -35,7 +35,7 @@ extension NativeConversationAmountCheck {
             || Self.numberStarts.contains { key.hasPrefix($0) } || key.prefixMatch(of: Self.turkishCompound) != nil
             || key.prefixMatch(of: Self.turkishFiftyForm) != nil
             || key.wholeMatch(of: Self.italianCompound) != nil
-            || key.wholeMatch(of: Self.finnishCompound) != nil
+            || language == .finnish && key.wholeMatch(of: Self.finnishCompound) != nil
     }
 }
 

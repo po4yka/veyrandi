@@ -12,10 +12,11 @@ extension NativeTableHeaders {
     static let danishWords: [NativeImportTarget: [String]] = [
         .accountType: ["kontotype"],
         .date: [
-            "dato", "bogføringsdato", "bogført", "bogført dato", "transaktionsdato", "posteringsdato", "rentedato",
+            "dato", "betalingsdato", "bogføringsdato", "bogført", "bogført dato", "transaktionsdato", "posteringsdato",
+            "rentedato",
             "valørdato",
         ],
-        .amount: ["beløb", "beløb i dkk", "transaktionsbeløb", "hævet"],
+        .amount: ["beløb", "beløb i dkk", "transaktionsbeløb", "hævet", "ud", "ind"],
         .account: ["kontonavn", "kontonummer"],
         .group: ["hovedkategori", "kategorigruppe"],
         .category: ["underkategori"],

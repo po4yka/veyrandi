@@ -24,12 +24,12 @@ extension NativeCaptureParser {
         "sv": "|för|på|hos|jag|betalade|betalat|köpte|köpt|kostade|kostar|spenderade|ungefär|cirka|ca|drygt"
     ]
     private static let swedishCurrencyWords: [String: Set<String>] = [
-        "EUR": ["euron"], "USD": ["dollarn"], "GBP": ["pund"], "SEK": ["sek"], "DKK": ["dkk"],
-        "NOK": ["nok"],
+        "EUR": ["euron"], "USD": ["dollarn"], "GBP": ["pund"],
     ]
 
     static func swedishCurrency(_ word: String, home: String?) -> String? {
         let krona = home.flatMap { kroneHomes.contains($0) ? $0 : nil }
+        if ["sek", "nok", "dkk"].contains(word) { return krona == nil ? nil : word.uppercased() }
         if ["krona", "kronan", "kronor", "kronorna"].contains(word) { return krona ?? "SEK" }
         return swedishCurrencyWords.first { $0.value.contains(word) }?.key
     }
@@ -43,7 +43,7 @@ extension NativeCaptureParser {
             months.firstIndex(of: String(name.lowercased().prefix(3))).map { String($0 + 1) }
         }
         let named = #"(?<![\d.,])(?:den\s+)?(\d{1,2})(?::[ae])?\s+("# + names + #")(?!\p{L})\.?"#
-        add(named + #",?\s+((?:19|20)\d{2})(?!\d|\s*(?:kr|SEK|:-))"#) { parts, _ in
+        add(named + #",?\s+((?:19|20)\d{2})(?!\d|\s*(?:kr|SEK|:-|r\.|rok))"#) { parts, _ in
             month(parts[2]).flatMap { day(parts[3], $0, parts[1]) }
         }
         if reading.language == "sv" {
@@ -55,7 +55,7 @@ extension NativeCaptureParser {
         }
         let relative = [
             ("idag|i dag|i morse|i förmiddags|i eftermiddags|ikväll|i kväll", 0), ("i förrgår|förrgår", -2),
-            ("igår|i går", -1), ("i övermorgon|övermorgon", 2), ("imorgon|i morgon", 1),
+            ("igår|i går(?! (?:aftes|kveld|morges))", -1), ("i övermorgon|övermorgon", 2), ("imorgon|i morgon", 1),
         ]
         for (words, days) in relative {
             add(#"(?<!\p{L})(?:"# + words + #")(?!\p{L})"#) { _, today in shifted(today, days: days) }

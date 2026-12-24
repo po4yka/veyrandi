@@ -43,13 +43,13 @@ extension NativeCaptureParser {
     }
 
     static func addDanishDates(_ add: DateRule, reading: Reading) {
-        add(#"(?<![\d/])(\d{1,2})/(\d{1,2})[ ]?-[ ]?((?:20)?\d{2})(?![\d/-])"#) { parts, _ in
+        guard reading.language == nil || reading.language == "da" else { return }
+        add(#"(?<![\d/])(\d{1,2})/(\d{1,2})-((?:20)?\d{2})(?![\d/-]|[ ]?kr|[.,]\d)"#) { parts, _ in
             day(parts[3].count == 2 ? "20" + parts[3] : parts[3], parts[2], parts[1])
         }
-        guard reading.language == nil || reading.language == "da" else { return }
         let relative = [
-            ("i dag|i morges|i aftes(?!$)", 0), ("i forgårs", -2), ("i går(?: aftes| morges)?", -1),
-            ("i overmorgen", 2), ("i morgen", 1),
+            ("i dag|i morges|i aften", 0), ("i forgårs", -2),
+            ("i aftes|i går(?: aftes| morges)?(?! kveld)", -1), ("i overmorgen", 2), ("i morgen", 1),
         ]
         for (words, days) in relative {
             add(#"(?<!\p{L})(?:"# + words + #")(?!\p{L})"#) { _, today in shifted(today, days: days) }

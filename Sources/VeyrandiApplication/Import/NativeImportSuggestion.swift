@@ -47,7 +47,8 @@ extension NativeImportSettings {
             for (target, words) in NativeTableHeaders.keys where result[target] == nil {
                 let match = headers.first { header in
                     let key = NativeImportValues.key(header).trimmingCharacters(in: NativeTableHeaders.headerMarks)
-                    return !used.contains(header) && !(german && key == "valuta")
+                    let otherParty = exact && key == "kontonummer"
+                    return !used.contains(header) && !(german && (key == "valuta" || otherParty))
                         && words.contains { exact ? isWhole($0, heading: key) : isPart($0, of: key, for: target) }
                 }
                 if let match {
@@ -73,7 +74,10 @@ extension NativeImportSettings {
         if target != .date, dated || parts.contains(where: dates.contains) {
             return false
         }
-        return ["nom", "jour", "data", "conta", "grup", "rekening", "ut", "inn", "ud", "ind"].contains(word)
+        let wholeWords = [
+            "nom", "jour", "data", "conta", "grup", "rekening", "ut", "inn", "ud", "ind", "dato", "tili", "nimi",
+        ]
+        return wholeWords.contains(word)
             ? parts.contains(word) : heading.contains(word)
     }
 }

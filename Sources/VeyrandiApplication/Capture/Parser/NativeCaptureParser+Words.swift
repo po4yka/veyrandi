@@ -163,13 +163,13 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
-            + [polishBalanceWords, finnishBalanceWords, swedishBalanceWords, danishBalanceWords].joined(separator: "|")
+            + [polishBalanceWords, nordicBalanceWords].joined(separator: "|")
             + "|disponible|disponibile|disponível|bak[iİı]ye|"
             + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|(?<!\\p{L})[ובלה]?(?:" + NativeHebrewText.balanceWords + ")(?!\\p{L})"
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
-            + "|(?<!\\p{L})(?:\(ukrainianBalance)|\(norwegianBalanceWords))(?!\\p{L})|" + NativeThaiText.balanceWords
+            + "|(?<!\\p{L})(?:\(ukrainianBalance))(?!\\p{L})|" + NativeThaiText.balanceWords
             + #"|(?<!\p{L})avl\.? ?bal(?!\p{L})|"# + hindiBalanceWords
         guard
             let match = regex(pattern, caseInsensitive: true).firstMatch(

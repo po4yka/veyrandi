@@ -28,7 +28,7 @@ extension NativeCaptureParser {
         unknownCurrencyCode: ["kruunu", "kruunua", "kruunun", "kruunut", "frangi", "frangin", "frangit"],
     ]
 
-    static func addFinnishDates(_ add: DateRule) {
+    static func addFinnishDates(_ add: DateRule, reading: Reading) {
         let stems = [
             "tammi", "helmi", "maalis", "huhti", "touko", "kesä", "heinä", "elo", "syys", "loka", "marras", "joulu",
         ]
@@ -46,9 +46,10 @@ extension NativeCaptureParser {
             stems.firstIndex(of: parts[1].lowercased()).flatMap { day(parts[3], String($0 + 1), parts[2]) }
         }
         let relative = [
-            ("tänään", 0), ("toissapäivänä|toissa päivänä", -2), ("eilen", -1), ("ylihuomenna", 2), ("huomenna", 1),
+            ("tänään", 0), ("toissapäivänä|toissa päivänä", -2), ("ylihuomenna", 2), ("huomenna", 1),
         ]
-        for (words, days) in relative {
+        let yesterday = [nil, "fi"].contains(reading.language) ? [("eilen", -1)] : []
+        for (words, days) in relative + yesterday {
             add(#"(?<!\p{L})(?:"# + words + #")(?!\p{L})"#) { _, today in shifted(today, days: days) }
         }
     }

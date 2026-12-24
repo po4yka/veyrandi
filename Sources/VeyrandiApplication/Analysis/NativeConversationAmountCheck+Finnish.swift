@@ -7,7 +7,9 @@ extension NativeConversationAmountCheck {
             "rupla", "ruplaa", "ruplan", "jeni", "jeniä", "frangin", "frangit", "milj", "mrd",
             "satoja", "satasen", "satanen", "satasta", "tusina", "tusinan", "tusinaa",
         ],
-        parts: ["tuhat", "tuhann", "tuhans", "miljoon", "miljard", "kymmen", "seitsem", "kahdeksa", "yhdeksä"],
+        parts: [
+            "tuhat", "tuhanne", "tuhante", "tuhans", "miljoon", "miljard", "kymmen", "seitsem", "kahdeksa", "yhdeksä",
+        ],
         numbers: [
             "nolla", "nollan",
             "kaksi", "kahden", "kahta", "kahdessa", "kahdesta", "kahteen", "kahdella", "kahdelle",

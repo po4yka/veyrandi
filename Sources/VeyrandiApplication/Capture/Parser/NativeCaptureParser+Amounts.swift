@@ -42,7 +42,8 @@ extension NativeCaptureParser {
             + "סה״כ|סה\"כ|סך הכל|לתשלום|סכום|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
-            + ukrainianTotals + "|yhteensä|loppusumma|" + swedishTotalWords + "|" + danishTotalWords
+            + ukrainianTotals + "|"
+            + [finnishTotalWords, swedishTotalWords, danishTotalWords, norwegianTotalWords].joined(separator: "|")
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
         let before =

@@ -3,7 +3,10 @@ import Foundation
 extension NativeTableHeaders {
     static let norwegianWords: [NativeImportTarget: [String]] = [
         .accountType: ["kontotype"],
-        .date: ["dato", "bokføringsdato", "bokført dato", "bokført", "rentedato", "transaksjonsdato", "utført dato"],
+        .date: [
+            "dato", "betalingsdato", "bokføringsdato", "bokført dato", "bokført", "rentedato", "transaksjonsdato",
+            "utført dato",
+        ],
         .amount: [
             "beløp", "beløp ut", "beløp inn", "ut av konto", "ut fra konto", "inn på konto", "ut", "inn", "uttak",
             "innskudd",

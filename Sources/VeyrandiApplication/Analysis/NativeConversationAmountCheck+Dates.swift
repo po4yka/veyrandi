@@ -97,7 +97,7 @@ extension NativeConversationAmountCheck {
         "sierpień", "wrzesień", "październik", "listopad", "grudzień",
     ]
     private static let nordicYearLeads: [AppLanguage: Set<String>] = [
-        .swedish: ["sedan", "under", "år"], .norwegian: ["i", "siden", "fra", "til"],
+        .swedish: ["från", "sedan", "till", "under", "år"], .norwegian: ["i", "siden", "fra", "til"],
         .danish: ["i", "siden", "fra", "til", "året"],
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]

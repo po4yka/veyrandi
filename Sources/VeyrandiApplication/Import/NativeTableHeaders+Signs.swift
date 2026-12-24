@@ -9,10 +9,10 @@ extension NativeTableHeaders {
             "סכום עסקה", "סכום העסקה", "obciążenia", "số tiền ghi nợ", "ghi nợ",
             "phát sinh nợ",
             "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
-        ] + hindiSpending + swedishSpending).map(NativeImportValues.key) + norwegianSpending
+        ] + hindiSpending + swedishSpending + danishWithdrawn).map(NativeImportValues.key) + norwegianSpending
 
     private static let withdrawn = Set(
-        spending + ["debet", "debit", "mutasi debet", "mutasi debit"] + danishWithdrawn.map(NativeImportValues.key))
+        spending + ["debet", "debit", "mutasi debet", "mutasi debit"])
     private static let received = Set(
         (danishReceived + [
             "credit", "credit amount", "deposit", "deposit amt.", "deposit amount", "kredit", "mutasi kredit",

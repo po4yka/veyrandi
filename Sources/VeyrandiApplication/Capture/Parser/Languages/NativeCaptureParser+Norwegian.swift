@@ -17,9 +17,12 @@ extension NativeCaptureParser {
 
     static let norwegianRepeatWords: [(spaced: String, unspaced: String, rule: NativeCaptureRepeat)] = [
         ("av og til|fra tid til annen|jevnlig|noen ganger|med noen ukers mellomrom", "(?!)", .unclear),
-        (#"hver måned|månedlig|i måneden|i mnd\.?|(?:per|pr\.?) (?:måned|mnd\.?)"#, "(?!)", .monthly),
-        (#"hver uke|ukentlig|i uken|(?:per|pr\.?) uke"#, "(?!)", .weekly),
-        (#"hvert år|årlig|i året|(?:per|pr\.?) år"#, "(?!)", .yearly),
+        (
+            #"hver måned|månedlig|(?<!tidligere )(?<!senere )i måneden|i mnd\.?|(?:per|pr\.?) (?:måned|mnd\.?)"#,
+            "(?!)", .monthly
+        ),
+        (#"hver uke|ukentlig|(?<!tidligere )(?<!senere )i uken|(?:per|pr\.?) uke"#, "(?!)", .weekly),
+        (#"hvert år|årlig|(?<!tidligere )(?<!senere )i året|(?:per|pr\.?) år"#, "(?!)", .yearly),
     ]
 
     static let norwegianTotalWords = "totalt|å betale|til betaling|i alt|til sammen"

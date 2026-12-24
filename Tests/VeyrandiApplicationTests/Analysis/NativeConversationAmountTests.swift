@@ -254,6 +254,11 @@ struct NativeConversationAmountTests {
         (.dutch, "De contributie steeg sinds maart."), (.english, "Spending on pond supplies rose."),
         (.french, "Nul doute que les dépenses ont augmenté."), (.turkish, "Harcama önceki aya göre arttı."),
         (.english, "Spending on fire insurance rose."),
+        (.italian, "La mia analisi mostra un aumento."),
+        (.indonesian, "Pengeluaran untuk pariwisata naik."),
+        (.indonesian, "Sesuaikan anggaran dengan kebutuhannya."),
+        (.finnish, "Tarkista, mille tilille maksu kirjattiin."),
+        (.swedish, "Utgifterna ökade från 2026."),
     ])
     func anOrdinaryWordIsNotAnAmount(language: AppLanguage, text: String) async throws {
         #expect(try await answer(text, language: language).state == .validated)

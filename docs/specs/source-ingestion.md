@@ -272,7 +272,12 @@ Capture SHALL read Ukrainian dates with month names, the words for today, yester
 - **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Norwegian, Indonesian and Vietnamese, the filler words of Polish, Dutch, Norwegian, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it. The Danish joining, filler and income words SHALL apply only in a Danish locale, the Danish relative days also in typed text with no language, and the Danish multipliers only in a Danish locale or with the home currency DKK.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Norwegian, Indonesian and Vietnamese, the filler words of Polish, Dutch, Norwegian, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it. The Danish joining, filler and income words SHALL apply only in a Danish locale, the Danish relative days also in typed text with no language, and the Danish multipliers only in a Danish locale or with the home currency DKK. The Danish date form "24/12-2026" SHALL apply only in a Danish locale or in text with no language, and a price after "5/12 -" SHALL stay a price. The Finnish "eilen" SHALL apply only in a Finnish locale or in text with no language. "sek", "nok" and "dkk" in small letters SHALL be money only when the home currency is a krone or krona. In a German bank file, "Kontonummer" SHALL NOT take the place of a column that names the own account.
+
+#### Scenario: A date and a price in an English locale
+- **WHEN** a person enters "Lunch 5/12 - 20 $" in an English locale
+- **THEN** the draft holds 20 USD
+- Test: `NativeCaptureNordicBoundaryTests.wordsOfOneLanguageKeepTheAmountAndTheDay`
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
