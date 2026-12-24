@@ -73,7 +73,7 @@
                     input,
                     context: .init(
                         read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
-                        now: ledger.now()))
+                        now: ledger.instant(nil)))
                 return .init(check, amountsHidden: hidden)
             }
         }
