@@ -14,6 +14,7 @@
         @State private var trips: [NativeOverviewTrip] = []
         @State private var isLoaded = false
         @State private var creating = false
+        @State private var held = false
 
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
 
@@ -53,7 +54,8 @@
                 }
             }
             .navigationTitle(Text.shell("Trips and events")).toolbarTitleDisplayMode(.inline)
-            .onChange(of: content?.value?.trips, initial: true) { if !creating { show() } }
+            .onChange(of: content?.value?.trips, initial: true) { if !held { show() } }
+            .onChange(of: creating) { if creating { held = true } }
             .sheet(isPresented: $creating, onDismiss: show) {
                 NativeOverviewTripEditor(original: nil, now: ledger.now())
             }
@@ -75,6 +77,7 @@
         }
 
         private func show() {
+            held = false
             guard let next = content?.value?.trips else { return }
             defer { isLoaded = true }
             guard next != trips else { return }

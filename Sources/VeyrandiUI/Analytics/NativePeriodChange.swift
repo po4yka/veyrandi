@@ -93,6 +93,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(verbatim: sentence.shown).font(Font.allo(.body, weight: .medium))
+                    .contentTransition(.identity)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text(verbatim: sentence.spoken))
                 if let figure {
