@@ -15,6 +15,13 @@ extension XCTestCase {
         send.tap()
     }
 
+    @MainActor func openAnalysisDetails(_ app: XCUIApplication) {
+        let line = app.buttons["native.analysis.deviceOnly"]
+        XCTAssertTrue(line.waitForExistence(timeout: shellTimeout), "The place of the analysis must be stated.")
+        line.tap()
+        XCTAssertTrue(app.buttons["native.analysis.route.done"].waitForExistence(timeout: shellTimeout))
+    }
+
     @MainActor func openAnalysisRuns(_ app: XCUIApplication) {
         let link = app.buttons["native.analysis.runs"]
         for _ in 0..<6 {

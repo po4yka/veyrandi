@@ -22,6 +22,12 @@ the decisions here. Each entry names the file that holds the code.
 - The request uses the reporting currency and the rates of Settings for accounts in several currencies. The reviewed request keeps these rates. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 - A retry reads the current records and has its own review. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 
+- An example question is written and sent in the model language, not in the interface language. A question in an unsupported language makes the model refuse the request, also after the person selects English. (`Sources/VeyrandiUI/Destinations/AskAIQuestionCard.swift`)
+- The example questions stay visible when the model cannot answer. An empty page does not show what Ask AI can do, and it hid them for each person whose language the on-device model does not support. (`Sources/VeyrandiUI/Destinations/AskAIPage+Opening.swift`)
+- One orb stays on the page through the sleeping, awake and thinking states. A slot marks its place, so the orb moves and is not replaced. (`Sources/VeyrandiUI/Destinations/AskAIOrb.swift`)
+- The arrival plays for the first text of a run: the first streamed sentence, or the checked answer when nothing streamed. A second effect for the checked answer would hide the text that the person already reads. (`Sources/VeyrandiUI/Destinations/AskAIPage+Opening.swift`)
+- A run that Trash restores into the open thread does not take the place of the running question. The page keeps its orb and its Cancel action until the run ends. (`Sources/VeyrandiUI/Destinations/AskAIPage+Opening.swift`)
+
 ### VeyrandiUI: Ask AI privacy
 
 - Hidden mode shows no text of a streamed answer in AskAIProvisionalAnswer. The model prose can name an account. Each amount stays a placeholder until the check. (`Sources/VeyrandiUI/Destinations/AskAIPageParts.swift`)
