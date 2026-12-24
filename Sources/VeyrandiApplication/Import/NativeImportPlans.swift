@@ -172,6 +172,7 @@ enum NativeImportAccountTypes {
         return words.first { type, names in
             let nordic = [finnishWords, swedishWords, norwegianWords, danishWords]
             let added = ([hindiWords] + nordic).flatMap { $0[type, default: []] }
+            return (names + added).contains { NativeImportValues.key($0) == key }
         }?.key
     }
 }

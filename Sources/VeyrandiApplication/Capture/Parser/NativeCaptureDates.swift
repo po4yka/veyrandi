@@ -202,7 +202,9 @@ extension NativeCaptureParser {
             add(words) { _, today in shifted(today, days: days) }
         }
     }
+}
 
+extension NativeCaptureParser {
     static func shifted(_ day: FinancialDate, days: Int) -> FinancialDate? {
         do {
             return try day.adding(days: days)
@@ -218,9 +220,7 @@ extension NativeCaptureParser {
         else { return nil }
         return FinancialDate(checkedYear: NativeThaiText.commonEra(year), month: month, day: day)
     }
-}
 
-extension NativeCaptureParser {
     private static let monthNames: [[String]] = [
         [
             "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
