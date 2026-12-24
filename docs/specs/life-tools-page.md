@@ -21,7 +21,7 @@ Each row of the page SHALL show the name of the item, its state in words, and on
 | Weekend budget | An arch stands on the line of the days; its height is the part of the budget that is left, and its lit part ends at the current day. A budget with no known amount left is a pale dashed arch at the full height | The amount left, the amount over the budget, or the amount spent when there is no budget |
 | Job | Seven lines are the last seven days, with today at the bottom; a line is 24 hours, and each shift that starts on one of these days is a thread from its start to its end. The part of a shift after today has no line, and the words count the whole shift | The paid hours of the last seven days |
 | Habit | One thread with the newest slot at the end: a loop is avoided, a gap is consumed, and a pale dashed line has no record | The current streak |
-| Owned item | Each arc is one month, and the last arc of a year is longer; after 24 months an arc is one quarter, and after 72 months it is one year | The word "Acquired" and the time since the acquired date; an item with no acquired date uses the day of its linked purchase |
+| Owned item | Each arc is one month, and the last arc of a year is longer; after 24 months an arc is one quarter, and after 72 months it is one year | The word "Acquired" and the time since the acquired date; an item with no acquired date uses the day of its linked purchase. In the first month the words count the day of acquisition as day 1. The arcs stop at the last day of the item with no lit end, and from that day the words state the days that it was with the person. The work time a day comes last, when [life-time-threads](life-time-threads.md) gives it a value |
 
 #### Scenario: Two items in the basket
 
@@ -42,6 +42,11 @@ Each row of the page SHALL show the name of the item, its state in words, and on
 
 - **WHEN** an owned item has no acquired date and no linked purchase
 - **THEN** its arcs are pale and the row states no age
+
+#### Scenario: An item after its last day
+
+- **WHEN** an owned item has an acquired date of 1 August and a last day of 5 September, and today is 23 December
+- **THEN** the arcs show one month and the words say that the item was with the person for 36 days
 
 ### Requirement: An empty tool invites the first item
 
@@ -87,7 +92,7 @@ A mark SHALL move one time, for 900 ms, from its last shown state to its new sta
 
 ### Requirement: Hidden amounts on the page
 
-When amounts are hidden, a weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, the digits of its name SHALL be masked, and its arch SHALL be a pale dashed line at the full height. A change to or from hidden amounts SHALL have no motion.
+When amounts are hidden, a weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, the digits of its name SHALL be masked, and its arch SHALL be a pale dashed line at the full height. The row of an owned item SHALL state no work time. A change to or from hidden amounts SHALL have no motion.
 
 #### Scenario: Hide amounts on the page
 

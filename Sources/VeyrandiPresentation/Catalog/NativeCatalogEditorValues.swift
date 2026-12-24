@@ -1,5 +1,4 @@
 public import Foundation
-public import SwiftUI
 import VeyrandiApplication
 public import VeyrandiCore
 
@@ -16,7 +15,7 @@ public struct NativeCatalogEditorRoute: Identifiable {
     public var forIncome = false
     public var suggestedName = ""
     public var isCategory: Bool { kind == .category }
-    public var title: LocalizedStringKey {
+    public var title: String.LocalizationValue {
         switch kind {
         case .category: "Category"
         case .tag: "Tag"

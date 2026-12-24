@@ -48,7 +48,7 @@
                     Text.shell("Stated terms").foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityIdentifier("native.life.warranty.conditions")
-                if hasEnd {
+                if hasEnd, item.lastDay == nil {
                     Toggle(isOn: $remind) { Text.shell("Remind me") }
                         .accessibilityIdentifier("native.life.warranty.remind")
                     if remind {
@@ -89,7 +89,7 @@
                 return
             }
             let reminder = hasEnd && remind ? days : nil
-            if reminder != nil, !(await session.requestReminderPermission()) {
+            if reminder != nil, item.lastDay == nil, !(await session.requestReminderPermission()) {
                 error = "Allow notifications in Settings, or turn off the reminder."
                 return
             }

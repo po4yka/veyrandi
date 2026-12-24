@@ -1,6 +1,6 @@
 # F-260 — Purchase check
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

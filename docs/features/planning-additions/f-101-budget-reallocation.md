@@ -1,6 +1,6 @@
 # F-101 — Budget reallocation and overspending cover
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

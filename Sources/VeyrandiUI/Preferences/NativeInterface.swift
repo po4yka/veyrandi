@@ -1,6 +1,6 @@
 #if os(iOS)
     public import SwiftUI
-    import VeyrandiApplication
+    public import VeyrandiApplication
 
     private struct NativeInterfaceSessionKey: EnvironmentKey {
         static let defaultValue: NativeInterfaceSession? = nil
@@ -15,11 +15,12 @@
 
     private struct NativeInterfaceModifier: ViewModifier {
         let session: NativeInterfaceSession?
+        let opening: NativeInterfacePreferences?
         @Environment(\.locale) private var systemLocale
 
         func body(content: Content) -> some View {
             let system = systemLocale.withFinancialMonths
-            let locale = session?.value?.displayLocale(overriding: system) ?? system
+            let locale = (session?.value ?? opening)?.displayLocale(overriding: system) ?? system
             content
                 .environment(\.nativeInterfaceSession, session)
                 .environment(\.locale, locale)
@@ -29,8 +30,10 @@
 
     public extension View {
         @MainActor
-        func nativeInterface(_ session: NativeInterfaceSession?) -> some View {
-            modifier(NativeInterfaceModifier(session: session))
+        func nativeInterface(
+            _ session: NativeInterfaceSession?, opening: NativeInterfacePreferences? = nil
+        ) -> some View {
+            modifier(NativeInterfaceModifier(session: session, opening: opening))
         }
     }
 #endif

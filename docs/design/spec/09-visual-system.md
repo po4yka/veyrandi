@@ -619,4 +619,4 @@ one set of colors, and one motion curve, and only an event starts their motion.
 ## Checks
 
 [Rules and their checks](../../rules.md) maps the rules of this document to these checks:
-[`screen-blur`](../../rules.md#source-rules), [`color-picker`](../../rules.md#source-rules), [`continuous-corners`](../../rules.md#source-rules), [`norn-mark`](../../rules.md#source-rules).
+[`screen-blur`](../../rules.md#source-rules), [`placeholder-ink`](../../rules.md#source-rules), [`color-picker`](../../rules.md#source-rules), [`continuous-corners`](../../rules.md#source-rules), [`norn-mark`](../../rules.md#source-rules).

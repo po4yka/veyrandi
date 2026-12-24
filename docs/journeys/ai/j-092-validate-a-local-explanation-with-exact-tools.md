@@ -1,7 +1,5 @@
 # J-092 — Validate a local explanation with exact tools
 
-Status: Planned.
-
 ## Goal and linked features
 
 Get a structured explanation whose amounts come from deterministic financial services. Use F-182, F-162, F-165, and the relevant report features.

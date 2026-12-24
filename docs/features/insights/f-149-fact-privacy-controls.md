@@ -1,6 +1,6 @@
 # F-149 — Fact privacy and user controls
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

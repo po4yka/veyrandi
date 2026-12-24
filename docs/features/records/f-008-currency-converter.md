@@ -1,6 +1,6 @@
 # F-008 — Currency converter and travel defaults
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

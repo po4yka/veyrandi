@@ -52,6 +52,7 @@
 
     private struct PrivacyCoverModifier: ViewModifier {
         let state: ShellState
+        let isBookOpen: Bool
         @Environment(\.applicationLockSession) private var lockSession
         @Environment(\.nativeAppearanceMode) private var appearance
         @Environment(\.nativePalette) private var palette
@@ -59,8 +60,8 @@
         func body(content: Content) -> some View {
             content.frostOnUnlock(locked: lockSession?.isLocked == true).background {
                 PrivacyWindowAnchor(
-                    state: state, amountsHidden: state.amountsHidden, lockSession: lockSession,
-                    lockCovered: lockSession?.shouldCover == true,
+                    state: state, amountsHidden: state.amountsHidden, isBookOpen: isBookOpen,
+                    lockSession: lockSession, lockCovered: lockSession?.shouldCover == true,
                     presentation: NativePrivacyPresentation(appearance: appearance, palette: palette, locale: locale)
                 )
                 .accessibilityHidden(true)
@@ -73,8 +74,8 @@
             environment(\.applicationLockSession, session)
         }
 
-        public func privacyCover(state: ShellState) -> some View {
-            modifier(PrivacyCoverModifier(state: state))
+        public func privacyCover(state: ShellState, isBookOpen: Bool = true) -> some View {
+            modifier(PrivacyCoverModifier(state: state, isBookOpen: isBookOpen))
         }
     }
 #endif

@@ -1,7 +1,5 @@
 # J-011 — Trace a total and export evidence
 
-Status: Planned.
-
 ## Goal and linked features
 
 Explain a report total through its source records and create a matching portable document. Uses F-013, F-047, F-025, F-026, F-007, F-069, and F-077.

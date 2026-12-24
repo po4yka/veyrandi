@@ -79,8 +79,7 @@
                         .accessibilityIdentifier("native.plans.template.\(template.name)")
                     }
                 }
-                .navigationTitle(Text.shell("Templates"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Templates")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

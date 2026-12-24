@@ -1,7 +1,5 @@
 # J-002 — Correct and duplicate a record
 
-Status: Planned.
-
 ## Goal and linked features
 
 Find a payment, correct its amount, and reuse its details for a separate purchase. Uses F-013, F-003, F-012, and F-001.

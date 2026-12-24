@@ -1,7 +1,5 @@
 # J-100 — User-owned key setup and rotation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Connect a personal API account and later replace its key without exposing secrets or changing financial data. Links: [F-190](../../features/ai/f-190-secure-byok-profiles.md), [F-194](../../features/ai/f-194-model-capability-contracts.md), and [F-166](../../features/ai/f-166-run-history-control.md).

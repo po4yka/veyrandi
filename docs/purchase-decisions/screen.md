@@ -39,7 +39,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 - Desire rating (1–5), optional "Reasons" chips, then Buy now, Wait longer, and Skip with equal weight.
 - Before the end, one line says "The wait ends {date}." There is no extra confirmation.
 - **Skip result:** "Not spent {amount} (estimate)" and "Move to goal". Move to goal opens the existing funding or transfer review. The goal row changes only after Save.
-- **Buy now result:** the existing match candidates first, then "Add new" for the filled Expense form. After save, a match card links the record to the plan.
+- **Buy now result:** the existing match candidates first, then "Add new" for the filled Expense form. Save closes the form, links the new record to the purchase as Bought, and closes the sheet, with no match card.
 
 ## Outcomes and the Not spent figure (F-262)
 

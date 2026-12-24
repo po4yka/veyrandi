@@ -31,7 +31,7 @@
         let restoring: NativePlanningDraft?
         let inputLocale: Locale
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeGoalPrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
 
@@ -58,14 +58,11 @@
                 Group {
                     if saved {
                         completion
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New goal" : "Edit goal"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.original == nil ? "New goal" : "Edit goal")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -200,7 +197,7 @@
                         set: { value in
                             guard !hidden || focused == "native.goal.amount" else { return }
                             typedAmount = true; amountText = value
-                        }), prompt: Text(verbatim: "0")
+                        }), prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)
                 ) { Text.shell("Target amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .accessibilityLabel(Text.shell("Target amount"))

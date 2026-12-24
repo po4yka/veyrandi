@@ -109,6 +109,7 @@
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
         @Environment(\.horizontalSizeClass) private var width
+        @Environment(\.lumenLightIsReady) private var isReady
         @State private var scroll = LumenScroll()
         @State private var onScreen = false
         @State private var cover = LumenCover()
@@ -134,7 +135,7 @@
             let usesOptics = optics && width == .compact && contrast != .increased && !reduceTransparency
             if optics {
                 let page = LumenOpticsPage(
-                    mood: mood, isActive: usesOptics, isShown: inSheet == false, animated: lights,
+                    mood: mood, isActive: usesOptics, isShown: inSheet == false && isReady, animated: lights,
                     lowPower: lowPower, scroll: scroll)
                 grounded(content.modifier(page), animated: animated, lights: lights, lit: !usesOptics)
             } else {
@@ -148,12 +149,12 @@
                 .scrollContentBackground(.hidden)
                 .background {
                     Group {
-                        if inSheet == false { Lumen.page.ignoresSafeArea() }
-                        if inSheet == false, lit {
+                        LumenPageGround(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
+                            .ignoresSafeArea()
+                        if inSheet == false, isReady, lit {
                             LumenBackdrop(mood: mood, animated: lights).modifier(LumenHeroLight(scroll: scroll))
                         }
                         LumenClockSource(clock: clock, paused: !animated) { _ in Color.clear }
-                        LumenCoverProbe(onChange: { cover.isCovered = $0 }, onSheet: { inSheet = $0 })
                     }
                     .accessibilityHidden(true)
                 }
@@ -180,7 +181,7 @@
         }
     }
 
-    private struct LumenCoverProbe: UIViewRepresentable {
+    private struct LumenPageGround: UIViewRepresentable {
         let onChange: (Bool) -> Void
         let onSheet: (Bool) -> Void
 
@@ -221,6 +222,7 @@
                 super.didMoveToWindow()
                 guard window != nil else { return }
                 let sheet = isInSheet
+                backgroundColor = sheet ? nil : UIColor(Lumen.page)
                 guard sheet != reportedSheet else { return }
                 reportedSheet = sheet
                 Task { @MainActor [weak self] in self?.onSheet?(sheet) }
@@ -244,6 +246,7 @@
 
     extension EnvironmentValues {
         @Entry var lumenCover: LumenCover?
+        @Entry var lumenLightIsReady = true
     }
 
     extension View {

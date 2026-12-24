@@ -1,7 +1,5 @@
 # J-051 — Bill negotiation through verified savings
 
-Status: Planned.
-
 ## Goal and linked features
 
 Assess a proposed reduction against later bills and the agreed fees, rather than treating an offer as earned savings. Linked features: [F-111](../../features/experience-additions/f-111-recurring-charge-review.md), [F-113](../../features/experience-additions/f-113-bill-negotiation-requests.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md).

@@ -1,7 +1,7 @@
 # Planned purchases and expenses
 
-Status: Planned. This family defines a separate planning screen and complete
-paths from intention to reviewed funding and actual spending.
+Status: in the app. This family defines the Plans screen (`Sources/VeyrandiUI/Plans`)
+and complete paths from intention to reviewed funding and actual spending.
 
 ## Product purpose
 

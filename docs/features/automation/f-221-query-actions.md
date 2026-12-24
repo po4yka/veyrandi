@@ -1,6 +1,6 @@
 # F-221 — Scoped finance query actions
 
-Status: Partly implemented (change `complete-native-ui-inventory`, in Git history): the Find action reads a protected catalog of bounded items; actual Siri and Shortcuts execution is not verified.
+Status: In the app. The Find action reads a protected catalog of bounded items. Execution by Siri and Shortcuts on a device is not verified.
 
 ## Purpose
 

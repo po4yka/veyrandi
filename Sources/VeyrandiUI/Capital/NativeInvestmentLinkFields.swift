@@ -11,7 +11,7 @@
         @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
-            Picker(selection: linkedAccount) {
+            LumenPicker(selection: linkedAccount) {
                 Text.shell("Not linked to an account").tag(Optional<String>.none)
                 ForEach(accounts, id: \.id) { account in
                     Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))

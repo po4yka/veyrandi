@@ -1,7 +1,5 @@
 # J-139 — Configure a user-selected shortcut widget button
 
-Status: Planned.
-
 ## Goal and linked features
 
 Configure a user-selected shortcut widget button. Features: F-229, F-084, F-085, F-230.

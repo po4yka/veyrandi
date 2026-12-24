@@ -40,7 +40,7 @@
                     }
                     .accessibilityIdentifier("native.life.retry").lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .environment(\.nativeLifeToolsPlaying, visible && creating == nil)
@@ -57,7 +57,9 @@
                     case .window: NativeWeekendWindowForm(session: life, existing: nil, now: ledger.now())
                     case .job: NativeJobForm(session: life, existing: nil)
                     case .habit: NativeHabitForm(session: life, existing: nil, now: ledger.now())
-                    case .item: NativeOwnedItemForm(session: life, existing: nil, now: ledger.now())
+                    case .item:
+                        NativeOwnedItemForm(
+                            session: life, existing: nil, now: ledger.instant(referenceDate))
                     }
                 }
             }

@@ -91,7 +91,7 @@
 
         private var account: some View {
             Section {
-                Picker(selection: Binding(get: { session.unit?.id }, set: { session.selectUnit($0) })) {
+                LumenPicker(selection: Binding(get: { session.unit?.id }, set: { session.selectUnit($0) })) {
                     if session.unit == nil {
                         Text.shell("Choose account").tag(Optional<EntityID<AccountUnit>>.none)
                     }

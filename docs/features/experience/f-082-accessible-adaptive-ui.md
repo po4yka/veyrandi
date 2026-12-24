@@ -1,6 +1,6 @@
 # F-082 — Accessible and adaptive interfaces
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

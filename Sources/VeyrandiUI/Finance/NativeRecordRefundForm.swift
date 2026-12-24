@@ -79,7 +79,7 @@
                     TextField(text: binding(.amount, $amount)) {
                         Text.shell("Amount").foregroundStyle(Lumen.secondaryInk)
                     }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .focused($focused, equals: .amount)
                     .monospacedDigit()
                     .accessibilityIdentifier("native.record.linked.amount")
@@ -87,7 +87,7 @@
                         TextField(text: binding(.credited, $credited)) {
                             Text.shell("Credited to the account").foregroundStyle(Lumen.secondaryInk)
                         }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .focused($focused, equals: .credited)
                         .monospacedDigit()
                         .accessibilityIdentifier("native.record.refund.credited")
@@ -108,8 +108,7 @@
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed.removeAll()
             }
-            .navigationTitle(Text.shell("Record a refund"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Record a refund")
             .interactiveDismissDisabled(commit.locked)
             .onDisappear { Task { await commit.release(ledger: ledger) } }
             .toolbar { toolbar }
@@ -143,7 +142,7 @@
         private var sharesSection: some View {
             Section {
                 ForEach(Array(shares.enumerated()), id: \.element.id) { index, share in
-                    Picker(selection: categoryBinding(share)) {
+                    LumenPicker(selection: categoryBinding(share)) {
                         Text.shell("No category").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
                             Text(verbatim: value.name).tag(Optional(value.id))

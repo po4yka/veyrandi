@@ -1,7 +1,5 @@
 # J-004 — Classification and template entry
 
-Status: Planned.
-
 ## Goal and linked features
 
 Reuse a merchant rule and a template while keeping account and label choices visible. Uses F-009, F-010, F-011, F-012, F-001, and F-069.

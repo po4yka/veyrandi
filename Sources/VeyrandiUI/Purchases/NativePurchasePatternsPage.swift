@@ -139,7 +139,7 @@
         private var settingsSection: some View {
             Section {
                 if !hidden, let jobs = life?.book?.jobs.filter({ !$0.archived }), !jobs.isEmpty {
-                    Picker(selection: payJob) {
+                    LumenPicker(selection: payJob) {
                         Text.shell("Typed rate").tag(EntityID<Job>?.none)
                         ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                     } label: {

@@ -1,7 +1,5 @@
 # J-135 — Capture a selected message or invoice email
 
-Status: Planned.
-
 ## Goal and linked features
 
 Capture a selected message or invoice email. Features: F-225, F-014, F-016, F-022, F-224.

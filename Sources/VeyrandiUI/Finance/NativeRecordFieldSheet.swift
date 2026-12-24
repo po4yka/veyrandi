@@ -43,8 +43,7 @@
                     }
                 }
                 .modifier(NativeCatalogSearch(query: $search, enabled: field == .category && !available.isEmpty))
-                .navigationTitle(Text.shell(field == .category ? "All categories" : "Tags"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(field == .category ? "All categories" : "Tags")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

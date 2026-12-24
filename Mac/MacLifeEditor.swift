@@ -67,6 +67,10 @@ struct MacLifeEditor: View {
                     TextField("Quantity", text: $quantity)
                     Toggle("Purchase date", isOn: $dated)
                     if dated { DatePicker("Date", selection: $starts, displayedComponents: .date) }
+                    if edit.row != nil { Toggle("I no longer have it", isOn: $limited) }
+                    if limited {
+                        DatePicker("Last day", selection: $ends, in: ...Date(), displayedComponents: .date)
+                    }
                 case .weekends:
                     TextField("Budget", text: $amount)
                     dates
@@ -138,6 +142,8 @@ struct MacLifeEditor: View {
                 quantity = input.text(item.quantity)
                 dated = item.acquired != nil
                 starts = item.acquired.flatMap(MacWorkDraft.date) ?? starts
+                limited = item.lastDay != nil
+                ends = item.lastDay.flatMap(MacWorkDraft.date) ?? ends
             }
         case .weekends:
             if let window = book.weekendWindows.first(where: { $0.id == row.id }) {
@@ -178,7 +184,8 @@ struct MacLifeEditor: View {
     private var fieldIssue: Text? {
         if DomainText.label(name, maximumLength: 80) == nil { return Text("Enter a name up to 80 characters.") }
         guard let currency else { return Text("Choose a currency in Currency.") }
-        let ranged = edit.kind == .weekends || (edit.kind == .habits && limited)
+        let ranged =
+            edit.kind == .weekends || (edit.kind == .habits && limited) || (edit.kind == .items && dated && limited)
         if ranged, starts > ends { return Text("The end date is before the start date.") }
         switch edit.kind {
         case .shopping:
@@ -188,6 +195,15 @@ struct MacLifeEditor: View {
         case .items:
             do { _ = try input.number(quantity) } catch {
                 return Text("Enter a number of zero or more in Quantity.")
+            }
+            if limited, !dated, var item = edit.life.book.ownedItems.first(where: { $0.id.rawValue == edit.row?.id }),
+                let read = ledger.read
+            {
+                item.acquired = nil
+                item.lastDay = MacFinancialDateText.localDay(ends)
+                if NativeOwnedItems.endsBeforePurchase(item, ledger: read.ledger) {
+                    return Text("The last day is before the purchase date.")
+                }
             }
         case .weekends, .habits:
             let label = edit.kind == .weekends ? Text("Budget") : Text("Usual cost")
@@ -256,6 +272,7 @@ private extension MacLifeEditor {
                 ?? NativeOwnedItem(id: .init(id), name: label, createdAt: Date())
             value.name = label
             value.acquired = dated ? first : nil
+            value.lastDay = limited ? last : nil
             value.quantity = try input.number(quantity)
             book.ownedItems.replace(value)
         case .habits:

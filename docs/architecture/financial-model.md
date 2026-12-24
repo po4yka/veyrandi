@@ -1,7 +1,7 @@
 # Financial model
 
-Status: Accepted target design, 2026-10-03. These contracts guide future
-implementation. The app does not yet have a persistent financial ledger.
+Status: accepted design, 2026-10-03. The app has a persistent ledger that follows
+these contracts. The [living specs](../development-workflow.md) own the exact built behavior.
 
 The [product decisions](../product-decisions.md) records the owner's policy.
 [Domain model](../domain-model.md) defines terms and deterministic financial

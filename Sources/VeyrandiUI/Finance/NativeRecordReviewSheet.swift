@@ -102,7 +102,7 @@
                     confirmation
 
                 }
-                .navigationTitle(Text.shell(restoring ? "Restore records" : "Move to Trash"))
+                .lumenSheetTitle(restoring ? "Restore records" : "Move to Trash")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

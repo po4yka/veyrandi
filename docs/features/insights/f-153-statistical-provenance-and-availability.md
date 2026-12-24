@@ -1,6 +1,6 @@
 # F-153 — Statistical provenance, freshness, and uncertainty
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

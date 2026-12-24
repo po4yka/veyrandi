@@ -32,8 +32,7 @@
                     code = kit.qrCode
                     codes = await care.codes(of: kit)
                 }
-                .navigationTitle(Text.shell("Recovery kit"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Recovery kit")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -114,8 +113,7 @@
                     if scanFailed { Text.shell("Could not use the camera. Check camera access in Settings.") }
                     if let failure = session.failure { Text.shell(NativeSyncSettings.message(failure)) }
                 }
-                .navigationTitle(Text.shell("Join with a recovery kit"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Join with a recovery kit")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -148,8 +146,7 @@
                     scanning = false
                 }
                 .ignoresSafeArea()
-                .navigationTitle(Text.shell("Scan the QR code"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Scan the QR code")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
