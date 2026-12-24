@@ -96,6 +96,10 @@
             rest = min(Double(day < 0 ? day + 30 : day) / 31, 0.99)
         }
 
+        init?(of item: NativeOwnedItem, in ledger: LedgerBook, today: FinancialDate) {
+            self.init(since: Self.start(of: item, in: ledger), today: min(item.lastDay ?? today, today))
+        }
+
         static func start(of item: NativeOwnedItem, in ledger: LedgerBook) -> FinancialDate? {
             item.acquired ?? NativeOwnedItems.purchase(item, ledger: ledger)?.day
         }
