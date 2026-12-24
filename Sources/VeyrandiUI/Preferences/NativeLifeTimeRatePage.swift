@@ -10,108 +10,250 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @State private var amount = ""
         @State private var minutes = ""
+        @State private var costs: [NativeTimedCost]?
+        @State private var chosen: NativeTimedCost.ID?
+        @State private var drawn: WorkSpool?
+        @State private var loaded = false
+        @State private var covered = false
+        @State private var setting = false
+        @FocusState private var focus: NativeTimeExchangeFields.Field?
 
-        private var rate: MoneyTimeRate? {
-            ledger?.financialDay(referenceDate).flatMap { lifeTime?.rate(on: $0) }
+        private var day: FinancialDate? { ledger?.financialDay(referenceDate) }
+        private var rate: MoneyTimeRate? { day.flatMap { lifeTime?.rate(on: $0) } }
+
+        private var typed: Bool { !amount.isEmpty || !minutes.isEmpty }
+        private var cost: NativeTimedCost? { costs?.first { $0.id == chosen } ?? costs?.first }
+
+        private var exchange: NativeTimeExchange? {
+            guard !hidden, let rate, costs != nil else { return nil }
+            if !amount.isEmpty {
+                guard let money = NativeTimeExchange.money(amount, currency: rate.currency, locale: locale),
+                    let hours = NativeTimeExchange.hours(of: money, at: rate)
+                else { return nil }
+                return NativeTimeExchange(money: money, hours: hours, life: figures.life(money, at: rate))
+            }
+            if !minutes.isEmpty {
+                guard let hours = NativeTimeExchange.hours(forMinutes: minutes, locale: locale),
+                    let money = NativeTimeExchange.money(forMinutes: minutes, at: rate, locale: locale)
+                else { return nil }
+                return NativeTimeExchange(money: money, hours: hours, life: figures.life(hours: hours))
+            }
+            if let cost {
+                return NativeTimeExchange(
+                    title: cost.title, money: cost.money, hours: cost.hours, life: cost.time.ofYourLife)
+            }
+            return rate.shownMoney(forHours: .one).map {
+                NativeTimeExchange(money: $0, hours: .one, life: figures.life(hours: .one))
+            }
+        }
+
+        private var spool: WorkSpool? {
+            guard rate != nil else { return nil }
+            return WorkSpool(hours: exchange.flatMap { OverviewChartGeometry.number($0.hours) } ?? 0)
         }
 
         var body: some View {
-            LumenForm {
-                if hidden {
-                    Section { Text.shell("Amounts are hidden") }
-                } else if let rate {
-                    rateSection(rate)
+            ScrollViewReader { proxy in
+                LumenForm {
                     Section {
-                        TextField(text: $amount) { Text.shell("Amount") }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.timeRate.amount")
-                        if let text = timeText(rate) {
-                            Text(verbatim: text).monospacedDigit().accessibilityIdentifier("native.timeRate.time")
-                        }
-                    }
-                    Section {
-                        TextField(text: $minutes) { Text.shell("Minutes") }
-                            .keyboardType(.decimalPad)
-                            .accessibilityIdentifier("native.timeRate.minutes")
-                        if let money = Self.money(forMinutes: minutes, at: rate, locale: locale) {
-                            Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
-                                .accessibilityIdentifier("native.timeRate.money")
-                        }
-                    }
-                } else {
-                    Section {
-                        if let purchases {
-                            NavigationLink {
-                                NativeEarningBasisPage(session: purchases)
-                            } label: {
-                                Text.shell("Earning basis")
+                        lead
+                            .onGeometryChange(for: CGFloat.self) {
+                                $0.size.height
+                            } action: { _ in
+                                if focus != nil { proxy.scrollTo("native.timeRate.fields", anchor: .bottom) }
                             }
-                            .accessibilityIdentifier("native.timeRate.basis")
+                            .lumenRowID("native.timeRate.lead").lumenOpenRows()
+                    }
+                    if hidden {
+                        if purchases != nil { Section { rateRow(nil) } }
+                    } else if let rate {
+                        Section {
+                            NativeTimeExchangeFields(
+                                amount: $amount, minutes: $minutes, focus: $focus, exchange: exchange
+                            )
+                            .lumenRowID("native.timeRate.fields")
+                            rateRow(rate)
+                            dayRow(rate)
                         }
+                        if let costs, !costs.isEmpty {
+                            Section {
+                                ForEach(costs) { row in
+                                    NativeTimedCostRow(cost: row, selected: !typed && row.id == cost?.id) {
+                                        select(row.id)
+                                        withAnimation(reduceMotion ? nil : Motion.settle()) {
+                                            proxy.scrollTo("native.timeRate.lead")
+                                        }
+                                    }
+                                }
+                            } header: {
+                                Text.shell("Costs")
+                            }
+                        }
+                        Section { unitRow(rate) }
                     }
                 }
             }
+            .contentMargins(.top, 0, for: .scrollContent)
+            .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("native.timeRate")
             .navigationTitle(Text.shell("Money and time")).toolbarTitleDisplayMode(.inline)
             .settingsSheetClose()
-        }
-
-        @ViewBuilder private func rateSection(_ rate: MoneyTimeRate) -> some View {
-            let text = Localizer(locale: locale)
-            let unit = Money(.one, currency: rate.currency)
-            Section {
-                if let minutes = Self.minutesPerUnit(rate, locale: locale) {
-                    LabeledContent {
-                        Text(verbatim: minutes).monospacedDigit()
-                    } label: {
-                        Text(verbatim: text("Minutes for \(text.money(unit))"))
-                    }
-                    .accessibilityIdentifier("native.timeRate.perUnit")
+            .navigationDestination(isPresented: $setting) {
+                if let purchases { NativeRateSetting(session: purchases) }
+            }
+            .onChange(of: figures, initial: true) { load() }
+            .onChange(of: ledger?.financialRead?.basis) { load() }
+            .onChange(of: spool) { wind() }
+            .onChange(of: covered) { wind() }
+            .onChange(of: amount) { if !amount.isEmpty { minutes = "" } }
+            .onChange(of: minutes) { if !minutes.isEmpty { amount = "" } }
+            .onDisappear { covered = true }
+            .task {
+                guard covered else { return }
+                if !reduceMotion {
+                    do { try await Task.sleep(for: Motion.medium) } catch { return }
                 }
-                if let hour = rate.shownMoney(forHours: .one) {
-                    LabeledContent {
-                        Text(verbatim: text.money(hour)).monospacedDigit()
-                    } label: {
-                        Text.shell("1 hour")
-                    }
-                    .accessibilityIdentifier("native.timeRate.perHour")
-                }
+                covered = false
             }
         }
 
-        static func minutesPerUnit(_ rate: MoneyTimeRate, locale: Locale) -> String? {
-            let minutes: ExactRational
-            do { minutes = try rate.minutesForOneUnit() } catch { return nil }
-            let fraction = minutes.canonicalNumerator + "/" + minutes.canonicalDenominator
-            do {
-                let rounded = try minutes.quantized(using: .init(scale: 6)).value
-                guard rounded.isPositive else { return fraction }
-                return rounded.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...6)))
-            } catch { return fraction }
+        private func select(_ id: NativeTimedCost.ID) {
+            focus = nil
+            amount = ""
+            minutes = ""
+            chosen = id
         }
 
-        private func entered(_ text: String, _ currency: Currency) -> Money? {
-            do {
-                let money = try LocalizedMoneyInput.parse(text, currency: currency, locale: locale)
-                return money.isNegative ? nil : money
-            } catch { return nil }
+        private func load() {
+            costs =
+                rate == nil || hidden ? nil : day.map { NativeTimedCost.latest(in: ledger, asOf: $0, figures: figures) }
+            guard !loaded, !hidden else { return }
+            drawn = spool
+            loaded = true
         }
 
-        private func timeText(_ rate: MoneyTimeRate) -> String? {
-            guard let money = entered(amount, rate.currency) else { return nil }
-            return figures.life(money, at: rate)
+        private func wind() {
+            guard !hidden, !covered else { return }
+            withAnimation(Motion.settle(reduceMotion ? Motion.reduced : Motion.lumenDuration)) { drawn = spool }
         }
 
-        static func money(forMinutes text: String, at rate: MoneyTimeRate, locale: Locale) -> Money? {
-            do {
-                let minutes = try NativeLocalizedDecimalInput.parse(
-                    text, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
-                return minutes.isNegative ? nil : rate.shownMoney(forMinutes: minutes)
-            } catch { return nil }
+        private var lead: some View {
+            VStack(spacing: 16) {
+                WorkSpoolMark(face: hidden ? .hidden : rate == nil ? .unset : .time(drawn ?? WorkSpool(hours: 0)))
+                if hidden {
+                    Text.shell("Amounts are hidden").foregroundStyle(Lumen.secondaryInk)
+                } else if rate == nil {
+                    NativeRateOffer(open: purchases == nil ? nil : { setting = true })
+                } else if let exchange {
+                    NativeTimeExchangeReadout(exchange: exchange)
+                } else if typed {
+                    Text.shell("Enter a valid amount.").foregroundStyle(Lumen.secondaryInk)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+
+        @ViewBuilder private func rateRow(_ rate: MoneyTimeRate?) -> some View {
+            let hour = rate?.shownMoney(forHours: .one)
+            let row = LabeledContent {
+                if let hour { Text(verbatim: Localizer(locale: locale).money(hour)).monospacedDigit() }
+            } label: {
+                label(rate == nil ? nil : WorkSpoolGlyph(unit: .hour), Text.shell("Hourly rate"))
+            }
+            if let purchases {
+                NavigationLink {
+                    NativeRateSetting(session: purchases)
+                } label: {
+                    row
+                }
+                .accessibilityIdentifier("native.timeRate.perHour")
+            } else {
+                row.accessibilityIdentifier("native.timeRate.perHour")
+            }
+        }
+
+        @ViewBuilder private func dayRow(_ rate: MoneyTimeRate) -> some View {
+            let text = Localizer(locale: locale)
+            let days = spool?.daysPerMark ?? 1
+            if let money = rate.shownMoney(forHours: ExactRational(ExactDecimal(integer: Int64(days * 8)))) {
+                LabeledContent {
+                    Text(verbatim: text.money(money)).monospacedDigit()
+                } label: {
+                    label(WorkSpoolGlyph(unit: .day), Text(verbatim: text("\(days) work days")))
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perDay")
+            }
+        }
+
+        @ViewBuilder private func unitRow(_ rate: MoneyTimeRate) -> some View {
+            let text = Localizer(locale: locale)
+            if let minutes = NativeTimeExchange.minutesPerUnit(rate, locale: locale) {
+                LabeledContent {
+                    Text(verbatim: minutes).monospacedDigit()
+                } label: {
+                    Text(verbatim: text("Minutes for \(text.money(Money(.one, currency: rate.currency)))"))
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.timeRate.perUnit")
+            }
+        }
+
+        private func label(_ glyph: WorkSpoolGlyph?, _ title: Text) -> some View {
+            HStack(spacing: 12) {
+                glyph
+                title
+            }
+        }
+    }
+
+    private struct NativeTimeExchangeReadout: View {
+        let exchange: NativeTimeExchange
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            VStack(spacing: 4) {
+                if let title = exchange.title {
+                    Text(verbatim: title).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                }
+                LumenMoneyText(money: exchange.money, size: .row)
+                if let life = exchange.life {
+                    Text(verbatim: life).font(Lumen.figureFont(22, weight: .semibold, relativeTo: .title2))
+                        .contentTransition(reduceMotion ? .identity : .numericText())
+                        .animation(reduceMotion ? nil : Motion.settle(), value: life)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.timeRate.time")
+        }
+    }
+
+    private struct NativeRateOffer: View {
+        let open: (() -> Void)?
+
+        var body: some View {
+            Text.shell("Costs can show as the work time you gave for them.")
+                .multilineTextAlignment(.center).foregroundStyle(Lumen.secondaryInk)
+            if let open {
+                Button(action: open) {
+                    Text.shell("Set hourly rate")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.timeRate.basis")
+            }
+        }
+    }
+
+    private struct NativeRateSetting: View {
+        let session: NativePurchaseSession
+        @Environment(\.dismiss) private var dismiss
+
+        var body: some View {
+            NativeEarningBasisPage(session: session) { dismiss() }
         }
     }
 #endif

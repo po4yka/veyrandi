@@ -12,7 +12,9 @@ public enum NativeAgentReadTools {
     private static func overview(_ book: NativeAgentBook) -> NativeAgentTool {
         NativeAgentTool(
             name: "overview", title: "Book overview",
-            summary: "Accounts, the balance of each account unit today, and counts. Call this first.",
+            summary: "The accounts, each account unit with its currency, opening date, and balance today, the "
+                + "number of records and entities, and the dates of the first and last record. Call this first: "
+                + "the other tools take its identifiers. For net worth and debts use capital.",
             level: .read, effect: .read, input: ["type": "object", "additionalProperties": false],
             output: NativeAgentReadSchemas.overview
         ) { (_, _) async throws(NativeAgentToolError) in
@@ -67,7 +69,9 @@ public enum NativeAgentReadTools {
         let kinds = listKinds + ["events"]
         return NativeAgentTool(
             name: "get", title: "Get one entity",
-            summary: "One entity in the canonical form by kind and identifier. The kind events returns a record.",
+            summary: "One entity in the canonical form by kind and identifier, with its current revision. Use it "
+                + "before a change of one entity and after a conflict. The kind events returns a record. For all "
+                + "entities of a kind use list, and to find records use search_records.",
             level: .read, effect: .read, input: NativeAgentReadSchemas.kindInput(kinds, id: true),
             output: NativeAgentReadSchemas.getOutput
         ) { (arguments, _) async throws(NativeAgentToolError) in

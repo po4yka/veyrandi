@@ -98,7 +98,6 @@
                 }
             }
             .navigationTitle(Text.shell("Setup guides")).toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
         }
     }
 

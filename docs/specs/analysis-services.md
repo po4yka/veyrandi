@@ -121,14 +121,33 @@ Before dispatch and delivery, Application SHALL recheck current repository autho
 
 ### Requirement: Native account analysis review and history
 
-Ask AI SHALL remain a pushed Analytics page. It SHALL show actual on-device
-readiness, the selected model language, and an explicit on-device recipient
-explanation. It SHALL list excluded notes, attachments, locations, other spaces
-and non-account domains.
+Ask AI SHALL remain a pushed Analytics page. Before the first question, the page
+SHALL show example questions from the records and the scope, and an explicit
+statement of where the question and the data go. It SHALL show the model, the
+model language, the readiness and the rule that answers change no records on
+demand from that statement. An example question SHALL use the model language, both
+on the page and in the request. A route that is not ready SHALL claim no
+recipient, except that a state of the on-device model names this device. Ask AI
+SHALL list excluded notes, attachments, locations, other spaces and non-account
+domains.
 
 #### Scenario: Unavailable native model still explains its route
 - **WHEN** the chosen device or language cannot run the on-device model
-- **THEN** the native page states the actual readiness reason and offers a recheck without dispatch, remote fallback or fabricated answer
+- **THEN** the native page states the actual readiness reason and offers the action that can change it, without dispatch, remote fallback or fabricated answer
+- **AND** the example questions stay on the page and cannot start a request
+
+#### Scenario: The model does not support the language
+- **WHEN** the on-device model does not support the model language
+- **THEN** the page says so, and offers English and the choice of another route
+- **AND** after the choice of English the example questions change to English
+
+#### Scenario: The book has no records
+- **WHEN** the open space has no record or no account
+- **THEN** the page states that there are no records and offers to add one, with no example question
+
+#### Scenario: A question is in progress
+- **WHEN** a request runs
+- **THEN** the page shows the asked question, the processing state and a Cancel action until the run ends
 
 #### Scenario: Protected and interrupted native result
 - **WHEN** amounts are hidden, the page leaves the foreground, the person cancels, or current source authority changes
@@ -153,7 +172,7 @@ but not sent SHALL NOT start a request.
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence

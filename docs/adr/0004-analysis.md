@@ -184,13 +184,13 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: AI readiness
 
-- The runtime text is a raw system build string. The person needs only the readiness. (`Sources/VeyrandiUI/Analysis/NativeAnalysisReadinessSection.swift`)
+- The runtime text is a raw system build string. The person needs only the readiness. (`Sources/VeyrandiUI/Destinations/AskAIRouteSheet.swift`)
 
 ### VeyrandiUI: AI routes
 
-- A route that is not ready claims no recipient. An unavailable cloud route then never reads as this device. (`Sources/VeyrandiUI/Analysis/NativeAnalysisReadinessSection.swift`)
-- A failure action never moves a request to another route. (`Sources/VeyrandiUI/Analysis/NativeAnalysisReadinessSection.swift`)
-- Veyrandi never moves a failed request to another route. The short route promise appears only with a retry or a route choice, once on this surface. (`Sources/VeyrandiUI/Analysis/NativeAnalysisReadinessSection.swift`)
+- A route that is not ready claims no recipient. An unavailable cloud route then never reads as this device. (`Sources/VeyrandiUI/Destinations/AskAIRouteSheet.swift`)
+- A failure action never moves a request to another route. (`Sources/VeyrandiUI/Analysis/NativeAnalysisRecoveryButton.swift`)
+- Veyrandi never moves a failed request to another route. The short route promise appears only with a retry or a route choice, once on this surface. (`Sources/VeyrandiUI/Analysis/NativeAnalysisRecoveryButton.swift`)
 - A review names its route. After a route change, the app does not offer the reviewed facts for sending. (`Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift`)
 - A retry keeps the route and the approval. After a route change, only a new review can send the facts. (`Sources/VeyrandiUI/Analysis/NativeAnalysisSession.swift`)
 

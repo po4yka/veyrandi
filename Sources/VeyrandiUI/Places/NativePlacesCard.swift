@@ -44,7 +44,7 @@
                     .font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) { figures(place) }
+                    HStack(alignment: .top, spacing: 16) { figures(place) }.fixedSize()
                     VStack(alignment: .leading, spacing: 8) { figures(place) }
                 }
                 Text(

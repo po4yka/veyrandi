@@ -11,30 +11,27 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @State private var isCap = true
-        @State private var amount = ""
-        @State private var currency: Currency?
-        @State private var category: EntityID<VeyrandiCore.Category>?
-        @State private var period = NativeCapPeriod.weekly
-        @State private var days = 14
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @CommitmentReadings private var readings
+        @State private var draft: NativeCommitmentDraft
+        @State private var initial: NativeCommitmentDraft?
+        @State private var deleting = false
         @State private var failed = false
 
-        @State private var initial: Fields?
-
-        private struct Fields: Equatable {
-            let isCap: Bool
-            let amount: String
-            let currency: Currency?
-            let category: EntityID<VeyrandiCore.Category>?
-            let period: NativeCapPeriod
-            let days: Int
+        init(
+            session: NativePurchaseSession, original: NativeSpendingCommitment?, firstKind: NativeCommitmentKind = .cap
+        ) {
+            self.session = session
+            self.original = original
+            _draft = State(initialValue: NativeCommitmentDraft(kind: firstKind, currency: nil))
         }
 
-        private var fields: Fields {
-            .init(isCap: isCap, amount: amount, currency: currency, category: category, period: period, days: days)
-        }
+        private var edited: Bool { initial.map { $0 != draft } ?? false }
 
-        private var edited: Bool { initial.map { $0 != fields } ?? false }
+        private var changed: Bool {
+            guard let initial, let rule else { return false }
+            return rule != initial.rule(locale: locale) || draft.paused != initial.paused
+        }
 
         var body: some View {
             NavigationStack {
@@ -42,8 +39,16 @@
                     if hidden {
                         NativeShowAmountsButton(identifier: "native.purchases.commitment.showAmounts")
                     } else {
+                        if original == nil { kindSection }
                         ruleSection
-                        changeSection
+                        if original != nil {
+                            Section {
+                                NativeCommitmentDelayPreview(
+                                    changed: changed, pending: changed ? outcome?.pending : original?.pending,
+                                    now: ledger.now())
+                            }
+                            changeSection
+                        }
                         if failed { Text.shell("Check the amount, the currency, and the category.") }
                     }
                 }
@@ -60,7 +65,7 @@
                         } label: {
                             Text.shell("Save")
                         }
-                        .disabled(hidden || rule == nil || session.isSaving)
+                        .disabled(hidden || rule == nil || session.isSaving || (original != nil && !changed))
                         .accessibilityIdentifier("native.purchases.commitment.save")
                     }
                 }
@@ -69,70 +74,74 @@
             .interactiveDismissDisabled(edited || session.isSaving)
         }
 
-        @ViewBuilder private var ruleSection: some View {
+        private var kindSection: some View {
             Section {
-                Picker(selection: $isCap) {
-                    Text.shell("Category cap").tag(true)
-                    Text.shell("Wait before buying").tag(false)
-                } label: {
-                    Text.shell("Spending rule")
+                NativeCommitmentKindTiles(
+                    selection: draft.kind, identifier: "native.purchases.commitment.kind"
+                ) { chosen in
+                    withAnimation(reduceMotion ? nil : Motion.settle()) { draft.kind = chosen }
                 }
-                .disabled(original != nil)
-                .accessibilityIdentifier("native.purchases.commitment.kind")
-                TextField(text: $amount) {
-                    Text.shell(isCap ? "Cap" : "From amount").foregroundStyle(Lumen.secondaryInk)
-                }
-                .keyboardType(.decimalPad)
-                .accessibilityIdentifier("native.purchases.commitment.amount")
-                Picker(selection: $currency) {
-                    ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
-                } label: {
-                    Text.shell("Currency")
-                }
-                if isCap {
-                    Picker(selection: $category) {
-                        Text.shell("Choose a category").tag(EntityID<VeyrandiCore.Category>?.none)
-                        ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                            Text(verbatim: $0.name).tag(Optional($0.id))
-                        }
-                    } label: {
-                        Text.shell("Category")
-                    }
-                    .accessibilityIdentifier("native.purchases.commitment.category")
-                    Picker(selection: $period) {
-                        Text.shell("Every week").tag(NativeCapPeriod.weekly)
-                        Text.shell("Every month").tag(NativeCapPeriod.monthly)
-                    } label: {
-                        Text.shell("Period")
-                    }
-                } else {
-                    Stepper(value: $days, in: NativeCommitmentRule.waitDaysRange) {
-                        Text.shell("Wait \(days) days")
-                    }
-                    .accessibilityIdentifier("native.purchases.commitment.days")
-                }
-            } footer: {
-                timing
             }
         }
 
-        @ViewBuilder private var changeSection: some View {
-            if let original {
-                Section {
-                    Button {
-                        Task { await apply(rule: original.rule, paused: true) }
-                    } label: {
-                        Text.shell("Pause")
-                    }
+        private var ruleSection: some View {
+            Section {
+                NativeCommitmentFields(draft: $draft, currencies: currencies)
+                if let shown {
+                    figure(shown)
+                } else if draft.kind == .wait {
+                    NativeCommitmentWaitTrack(days: draft.days).padding(.vertical, 4)
+                }
+            } footer: {
+                if original == nil { Text.shell("A looser rule, a pause, or a delete applies after 48 hours.") }
+            }
+        }
+
+        private func figure(_ commitment: NativeSpendingCommitment) -> some View {
+            let now = ledger.now()
+            let cap = readings.cap(commitment, at: now)
+            let waiting = readings.waiting(commitment, in: session.book.waits, at: now)
+            return VStack(alignment: .leading, spacing: 8) {
+                NativeCommitmentMark(commitment: commitment, cap: cap, waiting: waiting, now: now)
+                NativeCommitmentStatus(cap: cap, waiting: waiting, now: now, showsOver: true)
+            }
+            .padding(.vertical, 4)
+        }
+
+        private var changeSection: some View {
+            Section {
+                Toggle(isOn: $draft.paused) { Text.shell("Paused") }
+                    .accessibilityIdentifier("native.purchases.commitment.paused")
+                Button(role: .destructive) {
+                    deleting = true
+                } label: {
+                    Text.shell("Delete spending rule")
+                }
+                .accessibilityIdentifier("native.purchases.commitment.delete")
+                .confirmationDialog(Text.shell("Delete spending rule"), isPresented: $deleting) {
                     Button(role: .destructive) {
                         Task { await apply(rule: nil, paused: false) }
                     } label: {
                         Text.shell("Delete spending rule")
                     }
-                } footer: {
-                    Text.shell("A pause or a delete applies after 48 hours.")
+                } message: {
+                    Text.shell("This change is less strict, so it applies after 48 hours.")
                 }
             }
+        }
+
+        private var rule: NativeCommitmentRule? { draft.rule(locale: locale) }
+
+        private var outcome: NativeSpendingCommitment? {
+            guard let original, let rule else { return nil }
+            var copy = original
+            copy.change(to: rule, paused: draft.paused, at: ledger.now())
+            return copy
+        }
+
+        private var shown: NativeSpendingCommitment? {
+            if let original { return changed ? outcome : original }
+            return rule.map { NativeSpendingCommitment(rule: $0) }
         }
 
         private var currencies: [Currency] {
@@ -141,41 +150,19 @@
                 .filter { seen.insert($0.code).inserted }
         }
 
-        private var rule: NativeCommitmentRule? {
-            guard let currency, let money = LocalizedMoneyInput.money(amount, currency: currency, locale: locale),
-                money.amount > .zero
-            else { return nil }
-            if !isCap { return .waitAtOrAbove(money, days: days) }
-            guard let category else { return nil }
-            return .cap(category: category, period: period, limit: money)
-        }
-
-        @ViewBuilder private var timing: some View {
-            if let original, let rule, original.rule.isLooser(rule) {
-                Text.shell("This change is less strict, so it applies after 48 hours.")
-            } else if original != nil {
-                Text.shell("This change is stricter, so it applies at once.")
-            }
-        }
-
         private func fill() {
             guard initial == nil else { return }
-            defer { initial = fields }
-            currency = currency ?? currencies.first
-            guard let original else { return }
-            switch original.rule {
-            case .waitAtOrAbove(let money, let waitDays):
-                isCap = false; currency = money.currency; days = waitDays
-                amount = LocalizedMoneyInput.text(money, locale: locale)
-            case .cap(let id, let value, let limit):
-                isCap = true; category = id; period = value; currency = limit.currency
-                amount = LocalizedMoneyInput.text(limit, locale: locale)
+            if let original {
+                draft = NativeCommitmentDraft(original, locale: locale)
+            } else {
+                draft.currency = currencies.first
             }
+            initial = draft
         }
 
         private func save() async {
             guard let rule else { failed = true; return }
-            await apply(rule: rule, paused: false)
+            await apply(rule: rule, paused: draft.paused)
         }
 
         private func apply(rule: NativeCommitmentRule?, paused: Bool) async {
@@ -190,5 +177,4 @@
             if saved { dismiss() } else { failed = true }
         }
     }
-
 #endif
