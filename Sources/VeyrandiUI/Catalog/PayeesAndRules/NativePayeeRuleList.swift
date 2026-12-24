@@ -26,8 +26,13 @@
             let payees = payees, rules = rules
             ScrollViewReader { proxy in
                 LumenList {
+                    if !term.isEmpty, rules.isEmpty, payees.isEmpty {
+                        Section {
+                            Text.shell("No matching payees or rules").foregroundStyle(Lumen.secondaryInk)
+                        }
+                    }
                     ruleSection(rules)
-                    payeeSection(payees)
+                    if term.isEmpty || !payees.isEmpty { payeeSection(payees) }
                 }
                 .sheet(
                     item: $rule, onDismiss: { showSaved(in: proxy) },
@@ -82,7 +87,7 @@
                     .accessibilityIdentifier("native.payees.item.\(value.id.rawValue.uuidString)")
                 }
                 HStack(spacing: 12) {
-                    if payees.isEmpty, term.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
+                    if payees.isEmpty { NativeRuleTile(mark: .symbol("storefront"), open: true) }
                     Button {
                         payee = .init(counterparty: nil, locale: locale)
                     } label: {
@@ -189,11 +194,15 @@
             .frame(minHeight: 44).contentShape(.rect)
         }
 
-        private var tile: some View { NativeRuleTile(mark: .payee(name, locale: locale)) }
+        private var tile: some View {
+            NativeRuleTile(
+                mark: .payee(name, locale: locale),
+                side: textSize.isAccessibilitySize ? NativeRulePassage.largeMark : NativeRulePassage.mark)
+        }
 
         private var title: some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: name).foregroundStyle(Color.primary)
+                LumenWords(verbatim: name).foregroundStyle(Color.primary)
                 if !payee.metadata.state.isActive {
                     Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
@@ -205,6 +214,10 @@
                 HStack(spacing: 4) {
                     ForEach(categories.prefix(Self.shownCategories), id: \.id) {
                         NativeEntityMark(identity: .of($0), form: .disc, discSize: 24)
+                    }
+                    if categories.count > Self.shownCategories {
+                        Text(verbatim: "+\(categories.count - Self.shownCategories)")
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
                 }
                 .accessibilityElement()

@@ -31,13 +31,13 @@
                     }
                 }
                 .transaction(value: open) { if reduceMotion { $0.animation = nil } }
+                .padding(.vertical, 4)
                 .contentShape(.rect)
             }
             .buttonStyle(.lumenRowPress)
             .accessibilityLabel(Text(verbatim: summary.spoken(Localizer(locale: locale))))
             .accessibilityAddTraits(open ? .isSelected : [])
             .accessibilityIdentifier("native.rules.item.\(rule.id.rawValue.uuidString)")
-            .padding(.vertical, 4)
             .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             .listRowSeparator(open ? .hidden : .automatic, edges: .bottom)
             .task(id: plays) {
@@ -52,7 +52,7 @@
         private var chevron: some View {
             Image(systemName: hidden ? "chevron.forward" : "chevron.down").font(Font.allo(.footnote))
                 .foregroundStyle(Lumen.secondaryInk).rotationEffect(.degrees(open ? 180 : 0))
-                .frame(height: NativeRulePassage.mark)
+                .frame(height: textSize.isAccessibilitySize ? NativeRulePassage.largeMark : NativeRulePassage.mark)
         }
 
         private var details: some View {
@@ -78,12 +78,18 @@
 
         var body: some View {
             if textSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let mark = summary.marks.first { line(conditions) { NativeRuleTile(mark: mark) } }
+                let side = NativeRulePassage.largeMark
+                let layout =
+                    captions
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    if let mark = summary.marks.first { line(conditions) { NativeRuleTile(mark: mark, side: side) } }
                     if let outcome = summary.outcomes.first {
-                        line(outcomes) { NativeRuleDisc(outcome: outcome, fill: summary.active ? 1 : 0) }
+                        line(outcomes) {
+                            NativeRuleDisc(outcome: outcome, fill: summary.active ? 1 : 0, side: side)
+                        }
                     }
-                    archived
+                    if captions { archived }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -108,13 +114,13 @@
         private func line(_ values: [String], @ViewBuilder mark: () -> some View) -> some View {
             VStack(alignment: .leading, spacing: 4) {
                 mark()
-                caption(values)
+                if captions { caption(values) }
             }
         }
 
         @ViewBuilder private func caption(_ values: [String]) -> some View {
             if let first = values.first {
-                Text(verbatim: first).foregroundStyle(Color.primary)
+                LumenWords(verbatim: first).foregroundStyle(Color.primary)
                 if values.count > 1 {
                     Text(verbatim: values.dropFirst().joined(separator: " · "))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -135,17 +141,17 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    if !textSize.isAccessibilitySize {
+                if !textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
                         NativeRuleThread(marks: [.symbol("storefront")], outcome: nil)
+                        HStack(alignment: .top, spacing: 16) {
+                            Text.shell("Payee")
+                            Spacer(minLength: 0)
+                            Text.shell("Category")
+                        }
+                        .foregroundStyle(Lumen.secondaryInk)
+                        .accessibilityHidden(true)
                     }
-                    HStack(alignment: .top, spacing: 16) {
-                        Text.shell("Payee")
-                        Spacer(minLength: 0)
-                        Text.shell("Category")
-                    }
-                    .foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityHidden(true)
                 }
                 Text.shell("A rule changes new drafts. Saved records keep their classification.")
                     .foregroundStyle(Color.primary)

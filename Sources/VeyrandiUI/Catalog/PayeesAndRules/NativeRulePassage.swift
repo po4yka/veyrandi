@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NativeRulePassage: Equatable, Sendable {
     static let mark = 36.0
+    static let largeMark = 48.0
     static let gap = 10.0
     static let lead = 20.0
     static let check = 0.45

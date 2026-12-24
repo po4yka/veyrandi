@@ -7,6 +7,7 @@
         let mark: NativeRuleMark
         var lift = 0.0
         var open = false
+        var side = NativeRulePassage.mark
         @Environment(\.nativePalette) private var palette
 
         private static let shape = RoundedRectangle(cornerRadius: Lumen.innerRadius * 0.8, style: .continuous)
@@ -14,9 +15,9 @@
         var body: some View {
             let tint = open ? Lumen.secondaryInk : Lumen.tint(palette)
             glyph
-                .foregroundStyle(tint)
+                .foregroundStyle(open ? Lumen.secondaryInk : Color.primary)
                 .dynamicTypeSize(...LumenAccountMonogram.largest)
-                .frame(width: NativeRulePassage.mark, height: NativeRulePassage.mark)
+                .frame(width: side, height: side)
                 .background {
                     if open {
                         Self.shape.fill(Lumen.card)
@@ -34,7 +35,7 @@
         @ViewBuilder private var glyph: some View {
             switch mark {
             case .letters(let text):
-                Text(verbatim: text).font(Font.allo(text.count > 2 ? .caption2 : .footnote, weight: .medium))
+                Text(verbatim: text).font(Font.allo(.footnote, weight: .medium))
                     .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 4)
             case .symbol(let name): Image(systemName: name).font(.footnote.weight(.medium))
             }
@@ -44,6 +45,7 @@
     struct NativeRuleDisc: View {
         let outcome: NativeRuleSummary.Outcome?
         var fill = 1.0
+        var side = NativeRulePassage.mark
         @ScaledMetric(relativeTo: .footnote) private var glyphSize: CGFloat = 21
 
         var body: some View {
@@ -63,7 +65,7 @@
                 .mask { Circle().scale(outcome == nil ? 0 : fill) }
             }
             .dynamicTypeSize(...LumenAccountMonogram.largest)
-            .frame(width: NativeRulePassage.mark, height: NativeRulePassage.mark)
+            .frame(width: side, height: side)
             .accessibilityHidden(true)
         }
 
@@ -71,7 +73,8 @@
             if let symbol = outcome == nil ? "tag" : outcome?.symbol {
                 Image(systemName: symbol).font(.footnote.weight(.medium))
             } else {
-                Image(style.glyph, bundle: .presentation).font(.system(size: min(glyphSize, 26))).imageScale(.small)
+                Image(style.glyph, bundle: .presentation).font(.system(size: min(glyphSize, side * 0.72)))
+                    .imageScale(.small)
             }
         }
     }
