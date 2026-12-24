@@ -11,23 +11,38 @@
         var showsUnitSwitch = false
         @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.nativeRootTitleEdge) private var titleEdge
+        @Environment(\.nativeRootNotice) private var rootNotice
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
-            if let period = lead {
+            let notice = isSearchPresented ? nil : rootNotice
+            if notice != nil || lead != nil {
                 if placement == .list {
                     Section {
                         EmptyView()
                     } header: {
-                        measured(period)
+                        rows(notice)
                             .accessibilityElement(children: .contain)
                             .listRowInsets(EdgeInsets())
                     }
                     .listSectionSpacing(.custom(12))
                 } else {
-                    measured(period)
+                    rows(notice)
                 }
+            }
+        }
+
+        private func rows(_ notice: AnyView?) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                if let notice {
+                    notice
+                        .padding(.leading, rowInset)
+                        .padding(.trailing, placement == .list ? 0 : 16)
+                        .textCase(nil)
+                        .accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
+                }
+                if let lead { measured(lead) }
             }
         }
 
@@ -55,6 +70,7 @@
 
         private func measured(_ period: AnyView) -> some View {
             period
+                .environment(\.nativeRootPeriodInset, rowInset)
                 .padding(.leading, placement == .list ? min(shift, 0) : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { proxy in
@@ -72,6 +88,8 @@
                 }
                 .textCase(nil)
         }
+
+        private var rowInset: CGFloat { placement == .list ? 0 : max(shift, 16) }
 
         private var shift: CGFloat {
             guard let titleEdge, let leadingEdge else { return 0 }
@@ -214,10 +232,11 @@
         func body(content: Content) -> some View {
             content
                 .environment(\.nativeRootTitleEdge, titleEdge)
-                .onGeometryChange(for: CGFloat.self) { [readableInset] proxy in
-                    proxy.frame(in: .global).minX - readableInset
+                .onGeometryChange(for: CGFloat.self) { [readableInset, isRegularWidth] proxy in
+                    let margin: CGFloat = isRegularWidth || proxy.size.width >= 414 ? 20 : 16
+                    return proxy.frame(in: .global).minX - readableInset + margin
                 } action: { edge in
-                    titleEdge = edge + (isRegularWidth ? 20 : 16)
+                    titleEdge = edge
                 }
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     geometry.contentOffset.y + geometry.contentInsets.top > 44
@@ -256,6 +275,7 @@
 
     extension EnvironmentValues {
         @Entry var nativeRootTitleEdge: CGFloat?
+        @Entry var nativeRootPeriodInset: CGFloat = 0
     }
 
     extension View {

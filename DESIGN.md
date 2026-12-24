@@ -59,7 +59,7 @@ extends life (2026-11-27).
 | Editing | Add and edit source data from both reports and AI dialogue |
 | AI changes | Preview and explicit confirmation of the selected changes |
 | Events | Dedicated pages for trips and other life contexts |
-| First launch | Short currency, account, and opening-balance setup before dashboard |
+| First launch | One welcome screen with two ways in, own data or the example; own data opens a short currency, account, and opening-balance setup before the dashboard ([section 12](docs/design/spec/12-setup-spaces-and-privacy.md), 2026-12-24) |
 | Drawings | A thread mark shows money, time, a state, or a process; a flat scene shows a real place or thing; one line, one set of colors, one motion curve ([section 9](docs/design/spec/09-visual-system.md#threads-and-scenes), 2026-12-23) |
 | Motion | Keep the object in view. Follow the gesture and let the person reverse it. See [Continuous motion](docs/design/spec/10-motion-and-feedback.md#continuous-motion). |
 | Spaces | Personal and shared spaces with their own data and dashboards |

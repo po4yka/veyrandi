@@ -25,7 +25,7 @@ GUIDES = {
     "Capline-M": 1055.54, "Baseline-L": 1556, "Capline-L": 1485.54,
 }
 TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
-ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "A": 7}
+ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "A": 7}
 LINE = "fill:none;stroke:#27AAE1;opacity:1;stroke-width:0.5;"
 TEXT = "stroke:none;fill:black;font-family:sans-serif;font-size:13;text-anchor:end;"
 
@@ -33,6 +33,7 @@ THREAD_WIDTH = 2.2
 LIGHT_FROM = (-0.498, -0.867)
 STRIP_CENTER, STRIP_HALF = 0.27, 0.21
 RIM = 0.86
+SHORT = 3
 STRAIGHT, LEAST_TURN = 1.5, math.radians(10)
 
 STEP, MARGIN = 0.05, 2
@@ -109,10 +110,12 @@ def flatten(path):
             command = "l" if command == "m" else "L"
         elif kind == "A":
             lines[-1] += arc(at, *values[:5], end)
-        elif kind in "CS":
+        elif kind in "CSQ":
             pairs = [(values[k] + ox, values[k + 1] + oy) for k in range(0, len(values), 2)]
             if kind == "S":
                 pairs.insert(0, (2 * at[0] - control[0], 2 * at[1] - control[1]) if control else at)
+            elif kind == "Q":
+                pairs = [tuple((side[n] + 2 * pairs[0][n]) / 3 for n in (0, 1)) for side in (at, end)]
             for k in range(1, 17):
                 t, u = k / 16, 1 - k / 16
                 lines[-1].append(tuple(
@@ -126,7 +129,7 @@ def flatten(path):
 
 
 def elements(svg):
-    """(polylines, stroke width, solid) of each path and circle."""
+    """(polylines, stroke width, solid) of each path, circle, and rectangle."""
     # The input is a pinned Lucide file or a drawing of this repository; expat loads no external entities.
     root = ET.fromstring(svg)
     if root.get("viewBox", "0 0 24 24") != "0 0 24 24":
@@ -140,6 +143,12 @@ def elements(svg):
         if tag == "circle":
             x, y, r = (float(node.get(key)) for key in ("cx", "cy", "r"))
             path = f"M{x - r} {y}A{r} {r} 0 1 1 {x + r} {y}A{r} {r} 0 1 1 {x - r} {y}Z"
+        elif tag == "rect":
+            x, y, w, h, r = (float(node.get(key, 0)) for key in ("x", "y", "width", "height", "rx"))
+            if float(node.get("ry", r)) != r:
+                raise ValueError("unsupported corner of rect")
+            path = (f"M{x + r} {y}H{x + w - r}A{r} {r} 0 0 1 {x + w} {y + r}V{y + h - r}A{r} {r} 0 0 1 {x + w - r} {y + h}"
+                    f"H{x + r}A{r} {r} 0 0 1 {x} {y + h - r}V{y + r}A{r} {r} 0 0 1 {x + r} {y}Z")
         elif tag == "path":
             path = node.get("d", "")
         elif tag in ("svg", "g", "title"):
@@ -184,6 +193,8 @@ def fields(drawing, thread):
         reach = 1.8 if thread else half + 0.2
         own = {}
         for line in lines:
+            # On a dot or a short dash the strip of light looks like dust.
+            lit = max(max(axis) - min(axis) for axis in zip(*line, strict=True)) >= SHORT
             for a, b in itertools.pairwise(line) if len(line) > 1 else [(line[0], line[0])]:
                 ex, ey = b[0] - a[0], b[1] - a[1]
                 length = ex * ex + ey * ey
@@ -193,7 +204,7 @@ def fields(drawing, thread):
                     vx, vy = x - a[0] - ex * t, y - a[1] - ey * t
                     distance = math.hypot(vx, vy)
                     if cell not in own or distance < own[cell][0]:
-                        own[cell] = (distance, vx, vy, vx * lx + vy * ly)
+                        own[cell] = (distance, vx, vy, vx * lx + vy * ly, lit)
         filled = set()
         if solid:
             edges = [edge for line in lines for edge in itertools.pairwise(line + line[:1])]
@@ -204,7 +215,7 @@ def fields(drawing, thread):
                 if crossings % 2:
                     filled.add(cell)
         for cell in own.keys() | filled:
-            hit = own.get(cell, (reach, 0, 0, 0))
+            hit = own.get(cell, (reach, 0, 0, 0, True))
             value = half + hit[0] if cell in filled else half - hit[0]
             if value > body[cell]:
                 body[cell] = value
@@ -212,9 +223,9 @@ def fields(drawing, thread):
     if not thread:
         return body, None
     strip = [-9.0] * (SIDE * SIDE)
-    for cell, (distance, vx, vy, toward) in near.items():
+    for cell, (distance, vx, vy, toward, lit) in near.items():
         rho = distance / radius
-        if rho >= 1:
+        if rho >= 1 or not lit:
             continue
         value = min(STRIP_HALF - abs(toward / radius + STRIP_CENTER), RIM - rho)
         if rho > 0.42:
