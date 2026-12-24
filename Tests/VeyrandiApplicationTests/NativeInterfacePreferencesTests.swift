@@ -33,8 +33,10 @@ struct NativeInterfacePreferencesTests {
     @Test(arguments: [
         ("es_ES", AppLanguage.latinAmericanSpanish), ("es_MX", .latinAmericanSpanish), ("pt_PT", .brazilianPortuguese),
         ("zh_CN", .simplifiedChinese), ("zh_TW", .traditionalChinese), ("zh_HK", .traditionalChinese),
-        ("zh_SG", .simplifiedChinese), ("fr_CA", .french), ("uk_UA", .ukrainian), ("sv_SE", .english),
-        ("ar_EG", .arabic), ("hi_IN", .hindi), ("nl_BE", .dutch),
+        ("zh_SG", .simplifiedChinese), ("fr_CA", .french), ("uk_UA", .ukrainian), ("cs_CZ", .english),
+        ("ar_EG", .arabic), ("hi_IN", .hindi), ("nl_BE", .dutch), ("sv_FI", .swedish),
+        ("da_DK", .danish), ("nb_NO", .norwegian), ("no_NO", .norwegian), ("nn_NO", .norwegian), ("fi_FI", .finnish),
+        ("he_IL", .hebrew), ("iw_IL", .hebrew),
     ])
     func aRegionalLocaleUsesTheNearestLanguage(identifier: String, language: AppLanguage) {
         #expect(AppLanguage(matching: Locale(identifier: identifier)) == language)

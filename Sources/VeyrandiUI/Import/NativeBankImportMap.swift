@@ -104,6 +104,7 @@
             .utf8: "UTF-8", .utf16: "UTF-16", .gb18030: "GB18030", .shiftJIS: "Shift_JIS",
             .windows1256: "Windows-1256", .iso88592: "ISO-8859-2",
             .iso88596: "ISO-8859-6", .windows874: "Windows-874 (TIS-620)",
+            .iso88598: "ISO-8859-8", .windows1255: "Windows-1255",
         ]
 
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
