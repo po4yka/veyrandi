@@ -47,7 +47,7 @@ final class NativeHiddenBookTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.portfolio.targets"].exists)
     }
 
-    func testVoiceOverSpeaksNoAmountOrNameOnTheRoots() async throws {
+    func testVoiceOverSpeaksNoAmountOrPercentOnTheRoots() async throws {
         let app = await launchHiddenBook()
         let voiceOver = XCUIDevice.shared.voiceOverService
         var spoken: [String] = []
@@ -66,19 +66,37 @@ final class NativeHiddenBookTests: XCTestCase {
         XCTAssertFalse(spoken.contains { $0.contains("••••") }, "VoiceOver reads the hidden dots.")
         for line in spoken {
             XCTAssertNil(line.range(of: #"[€$£]\s?\d|\d\s?(euro|dollar)|\d\s?%"#, options: .regularExpression), line)
-            for name in names { XCTAssertFalse(line.contains(name), line) }
         }
+    }
+
+    func testVoiceOverSpeaksNamesWithoutTheirDigits() throws {
+        let book = NativeTestBook(currency: "EUR").account("Everyday 407", opening: "500")
+            .category("Groceries 518").expense("12.50", category: "Groceries 518")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        hideAmounts(in: app)
+        selectShellRoot(.transactions, in: app)
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        defer { try? voiceOver.disable() }
+        var line = ""
+        for _ in 0..<30 where !line.contains("Groceries") { line = try voiceOver.moveForward().utterance }
+        XCTAssertTrue(line.contains("Groceries") && line.contains("Everyday"), "The words of a name stay: \(line)")
+        XCTAssertFalse(line.contains("518") || line.contains("407"), "The digits of a name stay private: \(line)")
     }
 
     private func launchHiddenBook() async -> XCUIApplication {
         let app = launchLifeExample()
         shellTabButton(.overview, in: app).tap()
+        hideAmounts(in: app)
+        return app
+    }
+
+    private func hideAmounts(in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let control = app.switches["shell.settings.amounts"]
         XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
         setShellSwitch(control, to: "1")
         app.buttons["shell.sheet.close"].tap()
-        return app
     }
 
     private func open(_ identifier: String, in app: XCUIApplication) {
