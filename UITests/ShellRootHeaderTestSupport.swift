@@ -357,12 +357,12 @@ private extension XCTestCase {
         guard ready else { return }
         captureNativeHeader(startOwn, root: .overview, in: app, name: "Existing example exit remains actionable")
         startOwn.tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
         app.terminate()
         app.launchArguments = arguments
         app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists, "The real personal-setup exit must survive relaunch.")
         restoreShellPortrait()
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))

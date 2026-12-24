@@ -429,10 +429,10 @@ extension NativeOverviewTests {
         XCTAssertTrue(waitForShell(lock, property: "value", equals: "1"))
         app.shellElement("shell.sheet.close").tap()
         app.buttons["native.overview.demo.startOwn"].tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.lock.title").exists)
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.lock.title").exists)
     }
 
@@ -511,9 +511,9 @@ extension NativeOverviewTests {
         XCTAssertTrue(ready); guard ready else { return }
         startOwn.tap()
         XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists, "Starting personal setup must remain accepted after relaunch.")
     }
 
