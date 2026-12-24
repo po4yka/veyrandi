@@ -21,7 +21,7 @@
                 }
                 layout {
                     Text.shell(title).frame(maxWidth: .infinity, alignment: .leading)
-                    value.foregroundStyle(Lumen.secondaryInk).monospacedDigit()
+                    value.foregroundStyle(Lumen.secondaryInk).monospacedDigit().layoutPriority(1)
                 }
             }
         }
