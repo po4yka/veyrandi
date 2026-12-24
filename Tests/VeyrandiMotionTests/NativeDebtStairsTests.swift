@@ -1,4 +1,7 @@
 import Testing
+import VeyrandiCore
+
+@testable import VeyrandiApplication
 @testable import VeyrandiUI
 
 struct NativeDebtStairsTests {
@@ -19,6 +22,24 @@ struct NativeDebtStairsTests {
         #expect(new.step(at: 0.2) == nil)
         #expect(new.step(at: 0.5) == 0)
         #expect(new.step(at: 1) == 2)
+    }
+
+    @Test func theLastStepHasATapAreaBeforeItsPlace() {
+        #expect(new.step(at: 0.95) == 1)
+        #expect(new.step(at: 0.95, reach: 0.06) == 2)
+        #expect(new.step(at: 0.5, reach: 0.06) == 0)
+    }
+
+    @Test func aCourseWithNoForecastEndsToday() throws {
+        let day = { try FinancialDate(year: 2026, month: 1, day: $0) }
+        let amount = { MoneyCalculations.quantity(try Money($0, currency: .eur)) }
+        let course = try NativeDebtCourse(
+            borrowed: amount("400"), repaid: amount("100"), opened: day(1), today: day(11),
+            recorded: [.init(date: day(6), left: amount("300"))], planned: [])
+        let stairs = NativeDebtStairs(course)
+        #expect(stairs.today == 1)
+        #expect(!stairs.ends)
+        #expect(stairs.treads.last == .init(start: 0.5, level: 0.75))
     }
 
     @Test func theTurnStartsOnTheOldStairsAndEndsOnTheNewStairs() {

@@ -1613,9 +1613,12 @@ Below the amount, the detail SHALL show the repaid principal of the borrowed
 principal and the course of the debt as stairs: a solid step for each recorded
 settlement, a striped step for each planned payment, and a bead on the step of
 today. A selected step SHALL show its date and the amount left, and a planned step
-SHALL also have the word Planned. A waived amount SHALL lower the stairs and SHALL
+SHALL also have the word Planned. The month in which the debt ends SHALL have the
+word Planned and its basis, the minimum payment. The course SHALL be one element
+for VoiceOver, with an action for each step. A waived amount SHALL lower the stairs and SHALL
 NOT count as repaid. The detail SHALL draw planned steps only when the minimum
-payments and the dated waivers clear the debt.
+payments and the dated waivers clear the debt. If they do not, the stairs SHALL
+end today, with the date of today below them.
 Consecutive monthly payments of one amount SHALL be one row with its dates and
 its count. The detail SHALL show the repayments section only when a repayment
 exists. The repayment form SHALL show
@@ -1637,7 +1640,7 @@ repayment SHALL close the form with no question.
 
 #### Scenario: Minimum payments that do not clear the debt
 - **WHEN** the interest of a debt is more than its minimum payment
-- **THEN** the detail shows only the next payment and draws a level dashed line after today
+- **THEN** the detail shows only the next payment, and the stairs end today with no planned step
 
 #### Scenario: Hidden retained repayment
 - **WHEN** a retained repayment form or debt detail is opened while amounts are hidden

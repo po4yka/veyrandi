@@ -13,8 +13,6 @@ struct NativeDebtStairs: Equatable, Sendable {
         let level: Double
     }
 
-    static let openShare = 0.86
-
     let treads: [Tread]
     let today: Double
     let ends: Bool
@@ -29,8 +27,7 @@ struct NativeDebtStairs: Equatable, Sendable {
         let whole = OverviewChartGeometry.value(course.borrowed) ?? 0
         let ends = !course.planned.isEmpty
         let days = Double(course.opened.days(to: course.planned.last?.date ?? course.today))
-        let share = ends ? 1 : Self.openShare
-        let place = { (elapsed: Int) in days > 0 ? min(max(Double(elapsed) / days, 0), 1) * share : 0 }
+        let place = { (elapsed: Int) in days > 0 ? min(max(Double(elapsed) / days, 0), 1) : 1 }
         let steps = (course.recorded + course.planned).map { level in
             Tread(
                 start: place(course.opened.days(to: level.date)),
@@ -42,7 +39,8 @@ struct NativeDebtStairs: Equatable, Sendable {
 
     func level(at place: Double) -> Double { treads.last { $0.start <= place }?.level ?? 1 }
 
-    func step(at place: Double) -> Int? {
+    func step(at place: Double, reach: Double = 0) -> Int? {
+        let place = treads.last.map { place >= $0.start - reach ? max(place, $0.start) : place } ?? place
         guard let index = treads.lastIndex(where: { $0.start <= place }), index > 0 else { return nil }
         return index - 1
     }

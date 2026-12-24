@@ -195,7 +195,7 @@
         }
 
         @ViewBuilder private func optional(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String, as meaning: NativeFigure.Meaning
+            _ title: String.LocalizationValue, _ value: ExactQuantity?, id: String, as meaning: NativeFigure.Meaning
         ) -> some View {
             if hidden || value?.value.isZero != true {
                 NativeDebtAmountRow(title, exact: value, id: id, on: today, as: meaning)
@@ -249,7 +249,7 @@
         private func settlements(_ source: DebtPlan) -> some View {
             Section {
                 ForEach(source.settlements, id: \.settlement.id) { value in
-                    HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
                         settlementRow(value)
                         if value.settlement.metadata.state.hasFinancialEffect {
                             Button {
@@ -260,7 +260,8 @@
                                 } icon: {
                                     Image(systemName: "arrow.uturn.backward")
                                 }
-                                .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+                                .labelStyle(.titleAndIcon).font(Font.allo(.subheadline))
+                                .frame(minHeight: 44).contentShape(.rect)
                             }
                             .buttonStyle(.borderless)
                             .disabled(!isActive || ledger.isSaving || ledger.isLoading)

@@ -52,18 +52,25 @@
                             old: old, stairs: NativeDebtStairs(course), turn: turn, selection: $selection)
                         captions(course)
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(title).accessibilityValue(Text(verbatim: spoken(course)))
+                    .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1, in: course) }
+                    .accessibilityIdentifier("native.debt.course")
                     .onChange(of: course) { selection = nil }
                 }
             }
             .fixedSize(horizontal: false, vertical: true).padding(.vertical, 4)
         }
 
+        private var title: Text {
+            Text.shell(hidden || direction == .owed ? "Left to repay" : "Owed to me")
+        }
+
         private var figure: some View {
             let value = reading?.position.principal.quantizedMoney
             let estimated = value?.quantization.wasRounded == true
             return VStack(alignment: .leading, spacing: 4) {
-                Text.shell(hidden || direction == .owed ? "Left to repay" : "Owed to me")
-                    .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                title.font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                 LumenMoneyText(
                     money: value?.money, size: .hero, estimated: estimated,
                     time: value.flatMap { figures.text($0.money, on: today, as: .level, estimated: estimated) })
@@ -88,14 +95,51 @@
                 } else {
                     Text(verbatim: month(course.opened))
                     if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    if let last = course.planned.last {
-                        Text("Debt-free in \(month(last.date))", bundle: Bundle.veyrandiUI)
-                            .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
-                            .accessibilityIdentifier("native.debt.end")
-                    }
+                    end(course)
                 }
             }
             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        }
+
+        @ViewBuilder private func end(_ course: NativeDebtCourse) -> some View {
+            if let last = course.planned.last {
+                VStack(alignment: textSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
+                    Text("Debt-free in \(month(last.date))", bundle: Bundle.veyrandiUI)
+                    Text(verbatim: basis)
+                }
+                .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+            } else if let day = NativeFinancialDay.display(course.today) {
+                Text(day, style: .date)
+            }
+        }
+
+        private var basis: String {
+            let localizer = Localizer(locale: locale)
+            return localizer("Planned") + " · " + localizer("Minimum payment")
+        }
+
+        private func step(_ change: Int, in course: NativeDebtCourse) {
+            let past = course.recorded.count
+            let next = selection.map { $0 + change } ?? (change > 0 && !course.planned.isEmpty ? past : past - 1)
+            if (0..<past + course.planned.count).contains(next) { selection = next }
+        }
+
+        private func spoken(_ course: NativeDebtCourse) -> String {
+            let localizer = Localizer(locale: locale)
+            guard let selection, let level = level(selection, of: course) else {
+                let end = course.planned.last.map { [localizer("Debt-free in \(month($0.date))"), basis] }
+                return ([month(course.opened)] + (end ?? [day(course.today)])).joined(separator: ", ")
+            }
+            return [
+                day(level.date), selection >= course.recorded.count ? localizer("Planned") : nil,
+                words(level.left, as: .level).map { localizer("\($0.spoken) left") },
+            ]
+            .compactMap(\.self).joined(separator: ", ")
+        }
+
+        private func day(_ date: FinancialDate) -> String {
+            NativeFinancialDay.display(date)?.formatted(
+                Date.FormatStyle(date: .long, time: .omitted).shown(in: locale)) ?? ""
         }
 
         private func level(_ index: Int, of course: NativeDebtCourse) -> NativeDebtCourse.Level? {

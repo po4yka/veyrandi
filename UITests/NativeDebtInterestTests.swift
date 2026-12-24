@@ -27,7 +27,7 @@ final class NativeDebtInterestTests: XCTestCase {
         assertValue("native.debt.annualRate", includes: "10", in: app)
         reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
         let title = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@ AND identifier != %@", "Debt-free in", "native.debt.end")
+            NSPredicate(format: "label BEGINSWITH %@", "Debt-free in")
         ).firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.debt.story.stale").exists)

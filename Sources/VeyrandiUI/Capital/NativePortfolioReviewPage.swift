@@ -13,8 +13,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) private var palette
         @State private var editing = false
         @State private var adding = false
         @State private var shares: [NativeAllocationShare] = []
@@ -58,18 +56,14 @@
                     }
                     Section {
                         ForEach(Array(lines.enumerated()), id: \.element.asset) { rank, line in
-                            Button {
-                                selection = selection == line.asset ? nil : line.asset
-                            } label: {
-                                row(line, rank: rank, estimated: review.isEstimated)
-                            }
-                            .buttonStyle(.plain).disabled(hidden)
-                            .accessibilityAddTraits(selection == line.asset ? .isSelected : [])
-                            .accessibilityIdentifier("native.portfolio.row.\(line.asset.rawValue.uuidString)")
+                            holding(line, rank: rank, estimated: review.isEstimated)
+                                .accessibilityIdentifier("native.portfolio.row.\(line.asset.rawValue.uuidString)")
                         }
                     }
-                } else {
+                } else if review != nil {
                     empty
+                } else if query != nil, ledger.financialRead != nil {
+                    Text.shell("The report could not be calculated. Check its source and period.")
                 }
             }
             .navigationTitle(Text.shell("Portfolio review")).toolbarTitleDisplayMode(.inline)
@@ -101,7 +95,7 @@
                         estimated: review.isEstimated)
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier("native.portfolio.total")
-                if !hidden, shares.contains(where: { $0.current != nil || $0.target != nil }) {
+                if !hidden, shares.contains(where: { $0.current != nil }) {
                     NativeAllocationBands(shares: shares, selection: $selection)
                 }
             }
@@ -147,61 +141,22 @@
             }
         }
 
-        private func row(_ line: NativePortfolioReview.Line, rank: Int, estimated: Bool) -> some View {
-            let layout =
-                textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            return HStack(alignment: .firstTextBaseline, spacing: 12) {
-                if !hidden {
-                    RoundedRectangle(cornerRadius: Lumen.barRadius, style: .continuous)
-                        .fill(OverviewColors(palette: palette).ink.opacity(NativeAllocationShare.strength(rank)))
-                        .frame(width: 12, height: 12).accessibilityHidden(true)
+        @ViewBuilder private func holding(
+            _ line: NativePortfolioReview.Line, rank: Int, estimated: Bool
+        ) -> some View {
+            if hidden {
+                NativePortfolioHoldingRow(
+                    line: line, rank: rank, estimated: estimated, selected: false, hasTargets: false)
+            } else {
+                Button {
+                    selection = selection == line.asset ? nil : line.asset
+                } label: {
+                    NativePortfolioHoldingRow(
+                        line: line, rank: rank, estimated: estimated, selected: selection == line.asset,
+                        hasTargets: shares.contains { $0.target != nil })
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    layout {
-                        Text(verbatim: NativeNameMask.name(line.name, hidden: hidden))
-                            .fontWeight(selection == line.asset ? .medium : .regular)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        OverviewAmount(money: line.value, estimated: estimated)
-                    }
-                    if !hidden {
-                        layout {
-                            weights(line).frame(maxWidth: .infinity, alignment: .leading)
-                            if let adjustment = line.adjustment, !adjustment.isZero {
-                                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                    Text.shell("Adjustment")
-                                    OverviewAmount(money: adjustment, signed: true, estimated: true)
-                                }
-                            }
-                        }
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    }
-                }
+                .buttonStyle(.plain).accessibilityAddTraits(selection == line.asset ? .isSelected : [])
             }
-            .contentShape(.rect)
-            .accessibilityElement(children: .combine)
-        }
-
-        private func weights(_ line: NativePortfolioReview.Line) -> some View {
-            let text = Localizer(locale: locale)
-            let current = line.currentWeight.map { NativePortfolioText.percent($0, locale: locale) }
-            let target = line.target.map { NativePortfolioText.percent($0, locale: locale) }
-            let hasTargets = shares.contains { $0.target != nil }
-            return HStack(spacing: 4) {
-                Text(verbatim: current ?? "—")
-                if hasTargets {
-                    Image(systemName: "arrow.forward").imageScale(.small)
-                    Text(verbatim: target ?? "—")
-                }
-            }
-            .monospacedDigit()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                Text(
-                    verbatim: ([text("Current"), current ?? text("Unavailable")]
-                        + (hasTargets ? [text("Target"), target ?? text("Unavailable")] : []))
-                        .joined(separator: " ")))
         }
     }
 

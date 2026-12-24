@@ -53,7 +53,7 @@
                 .id(shares.map(\.id))
                 .frame(height: hasTargets ? NativeAllocationMark.height : NativeAllocationMark.bar)
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
-                .contentShape(.rect)
+                .padding(.vertical, hasTargets ? 0 : 8).contentShape(.rect)
                 .onGeometryChange(for: CGFloat.self) {
                     $0.size.width
                 } action: {
@@ -62,6 +62,7 @@
                 .gesture(SpatialTapGesture().onEnded { choose(at: $0.location) })
                 .animation(reduceMotion ? nil : Motion.settle(Motion.short), value: selection)
                 .nativeScrubHaptic(selection)
+                .padding(.vertical, hasTargets ? 0 : -8)
                 if hasTargets { title("Target") }
             }
             .accessibilityHidden(true)

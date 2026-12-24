@@ -31,14 +31,14 @@
             }
             .gesture(SpatialTapGesture().onEnded { choose(at: $0.location.x) })
             .nativeScrubHaptic(selection)
-            .accessibilityHidden(true)
         }
 
         private func choose(at offset: CGFloat) {
             let inset = NativeDebtStairsMark.bead
             guard width > inset * 2 else { return }
             let place = min(max((offset - inset) / (width - inset * 2), 0), 1)
-            let step = stairs.step(at: direction == .rightToLeft ? 1 - place : place)
+            let step = stairs.step(
+                at: direction == .rightToLeft ? 1 - place : place, reach: 22 / (width - inset * 2))
             selection = step == selection ? nil : step
         }
     }
@@ -155,20 +155,18 @@
         }
 
         private func planned(in context: inout GraphicsContext) {
+            guard stairs.ends else { return }
             let line = outline(today...1)
-            if stairs.ends {
-                var inside = context
-                inside.clip(to: area(line, today...1))
-                var stripes = Path()
-                for offset in stride(from: -size.height, to: size.width, by: 7) {
-                    stripes.move(to: CGPoint(x: offset, y: 0))
-                    stripes.addLine(to: CGPoint(x: offset + size.height, y: size.height))
-                }
-                inside.stroke(
-                    stripes, with: .color(ink.line.opacity(NativeChartStyle.plannedStripeOpacity)),
-                    lineWidth: NativeChartStyle.ruleWidth)
+            var inside = context
+            inside.clip(to: area(line, today...1))
+            var stripes = Path()
+            for offset in stride(from: -size.height, to: size.width, by: 7) {
+                stripes.move(to: CGPoint(x: offset, y: 0))
+                stripes.addLine(to: CGPoint(x: offset + size.height, y: size.height))
             }
-            guard stairs.ends || stairs.level(at: today) > 0 else { return }
+            inside.stroke(
+                stripes, with: .color(ink.line.opacity(NativeChartStyle.plannedStripeOpacity)),
+                lineWidth: NativeChartStyle.ruleWidth)
             context.stroke(line, with: .color(ink.line.opacity(NativeChartStyle.outlineOpacity)), style: ink.dashed)
         }
 
