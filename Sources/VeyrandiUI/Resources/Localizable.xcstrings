@@ -36806,6 +36806,132 @@
         }
       }
     },
+    "What you have, where it goes, and the hours of work behind it." : {
+      "comment" : "One sentence below the app name on the welcome screen. It says what the app shows: the money that the person has, where the money goes, and the hours of work that the money stands for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما لديك، وأين يذهب، وساعات العمل التي وراءه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du hast, wohin es geht und wie viele Arbeitsstunden dahinterstecken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you have, where it goes, and the hours of work behind it."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que tienes, en qué se va y las horas de trabajo que hay detrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous avez, où va votre argent et les heures de travail qu’il représente."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके पास कितना है, वह कहाँ जाता है और उसके पीछे काम के कितने घंटे हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa yang Anda miliki, ke mana perginya, dan jam kerja di baliknya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che hai, dove va e le ore di lavoro che ci sono dietro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いくらあるか、何に使っているか、そのために何時間働いたか。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가진 돈과 쓰는 곳, 그리고 그 돈에 담긴 근무 시간."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je hebt, waar het heen gaat en hoeveel uur werk erachter zit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ile masz, na co to idzie i ile godzin pracy za tym stoi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você tem, para onde vai e as horas de trabalho por trás disso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько у вас есть, на что уходят деньги и сколько часов работы за ними стоит."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีเท่าไร เงินไปที่ไหน และต้องทำงานกี่ชั่วโมงจึงได้มา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neyiniz var, nereye gidiyor ve arkasında kaç saatlik çalışma var."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки у вас є, куди йдуть гроші та скільки годин роботи за ними стоїть."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có bao nhiêu, tiền đi đâu và bao nhiêu giờ làm việc đằng sau đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有多少钱，钱花到哪里，背后是多少小时的工作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有多少錢，錢花到哪裡，背後是多少小時的工作。"
+          }
+        }
+      }
+    },
     "Who owes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -416765,7 +416891,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer avec mes données"
+            "value" : "Utiliser mes données"
           }
         },
         "hi" : {
@@ -471674,6 +471800,7 @@
       }
     },
     "Try an example" : {
+      "comment" : "Button. On the welcome screen it opens the example book. In text entry it fills the field with a sample text.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -471769,7 +471896,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Örneği deneyin"
+            "value" : "Örneği dene"
           }
         },
         "uk" : {
