@@ -187,19 +187,21 @@
             let text = Localizer(locale: locale)
             let current = line.currentWeight.map { NativePortfolioText.percent($0, locale: locale) }
             let target = line.target.map { NativePortfolioText.percent($0, locale: locale) }
+            let hasTargets = shares.contains { $0.target != nil }
             return HStack(spacing: 4) {
                 Text(verbatim: current ?? "—")
-                Image(systemName: "arrow.forward").imageScale(.small)
-                Text(verbatim: target ?? "—")
+                if hasTargets {
+                    Image(systemName: "arrow.forward").imageScale(.small)
+                    Text(verbatim: target ?? "—")
+                }
             }
             .monospacedDigit()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 Text(
-                    verbatim: [
-                        text("Current"), current ?? text("Unavailable"), text("Target"),
-                        target ?? text("Unavailable"),
-                    ].joined(separator: " ")))
+                    verbatim: ([text("Current"), current ?? text("Unavailable")]
+                        + (hasTargets ? [text("Target"), target ?? text("Unavailable")] : []))
+                        .joined(separator: " ")))
         }
     }
 

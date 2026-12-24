@@ -1733,6 +1733,8 @@ the same holdings, in the order of the current shares, and SHALL join the two
 segments of each holding. The part of the target strip with no target SHALL have
 a dashed outline. A row SHALL show the same ink strength as its segments. The
 review SHALL show no strips when amounts are hidden or when no share is known.
+When no holding has a target, the review SHALL show the strip of the current
+shares only, and a row SHALL show its current share with no target.
 With hidden amounts, the holdings SHALL keep the order of the book, because the
 order of the shares shows which holding is the largest.
 

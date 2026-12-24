@@ -43,15 +43,15 @@
         var body: some View {
             let ink = OverviewColors(palette: palette).ink
             VStack(alignment: .leading, spacing: 8) {
-                title("Current")
+                if hasTargets { title("Current") }
                 NativeAllocationMark(
                     values: NativeRadialFractions(values: shares.flatMap { [$0.current ?? 0, $0.target ?? 0] }),
                     linked: shares.map { $0.current != nil && $0.target != nil },
-                    selected: shares.firstIndex { $0.id == selection }, ink: ink,
+                    hasTargets: hasTargets, selected: shares.firstIndex { $0.id == selection }, ink: ink,
                     track: NativeChartStyle.trackOpacity(scheme), plain: contrast == .increased
                 )
                 .id(shares.map(\.id))
-                .frame(height: NativeAllocationMark.height)
+                .frame(height: hasTargets ? NativeAllocationMark.height : NativeAllocationMark.bar)
                 .scaleEffect(x: direction == .rightToLeft ? -1 : 1)
                 .contentShape(.rect)
                 .onGeometryChange(for: CGFloat.self) {
@@ -62,10 +62,12 @@
                 .gesture(SpatialTapGesture().onEnded { choose(at: $0.location) })
                 .animation(reduceMotion ? nil : Motion.settle(Motion.short), value: selection)
                 .nativeScrubHaptic(selection)
-                title("Target")
+                if hasTargets { title("Target") }
             }
             .accessibilityHidden(true)
         }
+
+        private var hasTargets: Bool { shares.contains { $0.target != nil } }
 
         private func title(_ key: LocalizedStringKey) -> some View {
             Text.shell(key).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
@@ -73,7 +75,7 @@
 
         private func choose(at point: CGPoint) {
             let offset = direction == .rightToLeft ? width - point.x : point.x
-            let upper = point.y < NativeAllocationMark.height / 2
+            let upper = !hasTargets || point.y < NativeAllocationMark.height / 2
             let edges = NativeAllocationMark.edges(
                 shares.map { (upper ? $0.current : $0.target) ?? 0 }, in: width)
             let index = edges.firstIndex { !$0.isEmpty && $0.contains(offset) }
@@ -87,6 +89,7 @@
         static let height: CGFloat = 128
         var values: NativeRadialFractions
         let linked: [Bool]
+        let hasTargets: Bool
         let selected: Int?
         let ink: Color
         let track: Double
@@ -126,7 +129,7 @@
         }
 
         var body: some View {
-            Canvas { [values, linked, selected, ink, track, plain] context, size in
+            Canvas { [values, linked, hasTargets, selected, ink, track, plain] context, size in
                 let count = values.values.count / 2
                 let upper = Self.edges((0..<count).map { values.values[$0 * 2] }, in: size.width)
                 let lower = Self.edges((0..<count).map { values.values[$0 * 2 + 1] }, in: size.width)
@@ -136,7 +139,7 @@
                     let strength = NativeAllocationShare.strength(index) * (selected == index ? 0.5 : 0.2)
                     context.fill(ribbon, with: .color(ink.opacity(selected ?? index == index ? strength : track)))
                 }
-                for (edges, top) in [(upper, CGFloat.zero), (lower, floor)] {
+                for (edges, top) in [(lower, floor), (upper, CGFloat.zero)].suffix(hasTargets ? 2 : 1) {
                     let whole = CGRect(x: 0, y: top, width: size.width, height: Self.bar)
                     let used = edges.last(where: { !$0.isEmpty })?.upperBound ?? 0
                     if used < size.width - 1 {
