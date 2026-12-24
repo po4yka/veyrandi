@@ -8,7 +8,6 @@
     struct NativeCatalogEditor: View {
         let route: NativeCatalogEditorRoute
         let onSave: () -> Void
-        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -168,7 +167,7 @@
             Button {
                 Task { await save() }
             } label: {
-                Text.shell("Save").font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                Text.shell("Save").font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

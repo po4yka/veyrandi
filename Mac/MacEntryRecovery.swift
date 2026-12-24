@@ -30,7 +30,7 @@ struct MacEntryRecovery: View {
             HStack {
                 Button("Discard if unsaved") { resolve(discard: true) }
                 Button("Retry original save") { resolve(discard: false) }
-                    .buttonStyle(.borderedProminent)
+                    .macPrimaryAction()
                     .disabled(entry.basis.accessRevision != ledger.read?.basis.accessRevision)
             }
             .disabled(ledger.changingBook)

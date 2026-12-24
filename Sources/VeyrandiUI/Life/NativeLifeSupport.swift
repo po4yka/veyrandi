@@ -130,12 +130,11 @@
 
         var body: some View {
             Button(role: role, action: action) {
-                Group {
-                    if role == nil { Text.shell(title).shellTintInk() } else { Text.shell(title) }
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                Text.shell(title).shellTintInk(overspend: role == .destructive)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
+            .tint(role == .destructive ? Lumen.overspend : nil)
             .accessibilityIdentifier(identifier)
         }
     }

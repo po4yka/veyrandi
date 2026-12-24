@@ -20,7 +20,6 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.verticalSizeClass) private var verticalSizeClass
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) var palette
         let locale: Locale
         let asset: InvestmentAsset
         let sourceBasis: CalculationReadBasis
@@ -170,7 +169,7 @@
                 Text.shell(
                     retained ? (unknown ? "Check save status" : "Save") : "Review opening changes"
                 )
-                .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                .font(Font.allo(.body, weight: .medium)).shellTintInk()
                 .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

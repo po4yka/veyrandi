@@ -8,7 +8,6 @@
     struct NativeRuleEditor: View {
         let value: ClassificationRule?
         let id: UUID
-        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -129,10 +128,8 @@
                 Button {
                     Task { await prepare() }
                 } label: {
-                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        ShellTint.ink(for: palette)
-                    )
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).shellTintInk()
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction().disabled(!input.canReview || source == nil)
                 .accessibilityIdentifier("native.rules.review").padding()

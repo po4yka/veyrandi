@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
-        @Environment(\.nativePalette) var palette
         @Environment(\.dynamicTypeSize) private var textSize
         let locale: Locale
         let spaceName: String?
@@ -125,7 +124,7 @@
                 Task { await advance() }
             } label: {
                 Text.shell(retained ? (unknown ? "Check save status" : "Save trade") : "Review trade")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

@@ -9,7 +9,6 @@
         let record: NativeAnalysisRecord
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativePalette) private var palette
         @State private var rows: [NativeChangeRow]
         @State private var results: [String: NativeChangeResult]?
         @State private var applying = false
@@ -37,6 +36,7 @@
                     )
                     .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
                 }
+                .toggleStyle(ShellSwitchStyle())
                 .lumenSheet()
                 .lumenSheetTitle("Review changes")
                 .toolbar {
@@ -79,7 +79,7 @@
         }
 
         private func actionLabel(_ text: Text) -> some View {
-            text.font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+            text.font(Font.allo(.body, weight: .medium)).shellTintInk()
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
 

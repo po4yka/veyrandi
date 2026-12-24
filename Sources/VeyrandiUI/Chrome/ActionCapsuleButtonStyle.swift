@@ -1,5 +1,5 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
     import UIKit
     import VeyrandiPresentation
 

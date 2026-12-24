@@ -8,7 +8,6 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var initial: NativeSubscriptionFields
         @State private var fields: NativeSubscriptionFields
@@ -153,7 +152,7 @@
                                 ? "Review changes"
                                 : submission?.failure == nil ? "Save subscription" : "Retry original save"
                         )
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                     }.lumenPrimaryAction().disabled(
                         ledger.isLoading || ledger.isSaving || submission?.isSubmitting == true

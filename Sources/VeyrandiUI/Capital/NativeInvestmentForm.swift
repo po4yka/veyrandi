@@ -11,7 +11,6 @@
         @Environment(\.amountsHidden) var hidden
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Environment(\.dynamicTypeSize) var textSize
-        @Environment(\.nativePalette) var palette
         let locale: Locale
         @State var input: NativeInvestmentInput
         @State var quantityText = ""

@@ -20,7 +20,6 @@
         let choice: SubscriptionLifecycleChoice
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @State private var start: FinancialDate
         @State private var end: FinancialDate
@@ -217,7 +216,7 @@
                                 ? "Review changes"
                                 : submission?.failure == nil ? "Save tracking changes" : "Retry original save"
                         )
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette)).frame(
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk().frame(
                             maxWidth: .infinity, minHeight: 44)
                     }.lumenPrimaryAction().disabled(
                         ledger.isSaving || ledger.isLoading || submission?.isSubmitting == true

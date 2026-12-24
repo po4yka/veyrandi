@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         private let locale: Locale
         @State var input: NativeInvestmentPriceInput
         @State private var priceText: String
@@ -108,8 +107,7 @@
                 Button {
                     prepare()
                 } label: {
-                    Text.shell("Review price").font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        ShellTint.ink(for: palette))
+                    Text.shell("Review price").font(Font.allo(.body, weight: .medium)).shellTintInk()
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
                 .disabled(busy || price == nil).accessibilityIdentifier("native.investment.price.review")
@@ -137,7 +135,7 @@
                     Task { await save(pending) }
                 } label: {
                     Text.shell(unknown ? "Check save status" : "Save price").font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .shellTintInk()
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
                 .disabled(busy || ledger.isSaving || ledger.isLoading).accessibilityIdentifier(

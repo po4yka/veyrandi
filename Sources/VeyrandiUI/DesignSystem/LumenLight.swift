@@ -96,7 +96,7 @@
         var optics = false
 
         func body(content: Content) -> some View {
-            content.modifier(LumenPageBackdrop(mood: mood, optics: optics))
+            content.modifier(LumenPageBackdrop(mood: mood, optics: optics)).toggleStyle(ShellSwitchStyle())
         }
     }
 

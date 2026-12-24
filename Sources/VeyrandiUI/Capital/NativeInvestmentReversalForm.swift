@@ -46,7 +46,6 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
-        @Environment(\.nativePalette) var palette
         let route: NativeInvestmentReversalRoute
         let locale: Locale
         @State var operationID = UUID()
@@ -151,9 +150,7 @@
                 Task { await advance() }
             } label: {
                 confirmTitle
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        retained ? Color("OverviewOnIdentity", bundle: .presentation) : ShellTint.ink(for: palette)
-                    )
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk(overspend: retained)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

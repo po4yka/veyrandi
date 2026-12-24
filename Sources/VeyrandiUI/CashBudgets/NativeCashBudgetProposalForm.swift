@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeBudgetUndoNotice.self) private var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @State private var input: NativeCashBudgetProposalInput
         @State private var submission: NativeCashBudgetReviewSubmission?
@@ -107,7 +106,7 @@
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Set aside proposed amounts" : "Retry original save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

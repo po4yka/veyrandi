@@ -11,7 +11,6 @@
         @Environment(\.dismiss) private var dismiss
         private let locale: Locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @State var input: NativeDebtInput
         @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var principalText = ""
@@ -163,7 +162,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

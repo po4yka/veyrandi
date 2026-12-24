@@ -80,7 +80,8 @@
                 plot
                 if !hidden {
                     NativeOverviewDayScrubber(
-                        days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts, tint: tint,
+                        days: snapshot.days.filter(\.canSelect), selection: $selection, parts: parts,
+                        tint: ShellTint.solid(for: palette),
                         figures: chartFigures)
                 }
             }

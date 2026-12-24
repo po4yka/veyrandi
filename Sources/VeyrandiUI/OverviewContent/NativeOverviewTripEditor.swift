@@ -16,7 +16,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) private var palette
         @State private var tripID: UUID
         @State private var name: String
         @State private var start: Date
@@ -190,7 +189,7 @@
                 Task { await save() }
             } label: {
                 Text.shell("Save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

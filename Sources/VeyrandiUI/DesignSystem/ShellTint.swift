@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiApplication
 import VeyrandiPresentation
 #if os(iOS)
@@ -61,14 +62,20 @@ enum ShellTint {
     private struct ShellTintInkModifier: ViewModifier {
         @Environment(\.nativePalette) private var palette
         @Environment(\.isEnabled) private var isEnabled
+        let overspend: Bool
+
+        private var ink: Color {
+            overspend ? Color("OverviewOnIdentity", bundle: .presentation) : ShellTint.ink(for: palette)
+        }
 
         func body(content: Content) -> some View {
-            content.foregroundStyle(
-                isEnabled ? AnyShapeStyle(ShellTint.ink(for: palette)) : AnyShapeStyle(Lumen.secondaryInk))
+            content.foregroundStyle(isEnabled ? AnyShapeStyle(ink) : AnyShapeStyle(Lumen.secondaryInk))
         }
     }
 
     extension View {
-        func shellTintInk() -> some View { modifier(ShellTintInkModifier()) }
+        func shellTintInk(overspend: Bool = false) -> some View {
+            modifier(ShellTintInkModifier(overspend: overspend))
+        }
     }
 #endif

@@ -120,7 +120,6 @@
     private struct NativeTemplateDetails: View {
         let id: EntityID<EntryTemplate>
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativePalette) private var palette
         @Environment(\.nativeBookWritable) private var writable
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -176,7 +175,7 @@
                 using = value
             } label: {
                 Text.shell("Use now").font(Font.allo(.body, weight: .medium))
-                    .foregroundStyle(ShellTint.ink(for: palette)).frame(maxWidth: .infinity, minHeight: 44)
+                    .shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()
             .disabled(!value.metadata.state.isActive)

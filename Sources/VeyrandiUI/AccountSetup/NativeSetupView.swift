@@ -13,7 +13,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @Environment(\.nativeCurrencySession) private var currencySettings
         @State private var savingCurrency = false
         @State private var currencyFailed = false
@@ -265,7 +264,7 @@
                 }
                 Button(action: action) {
                     Text.shell(key).font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .shellTintInk()
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .lumenPrimaryAction().disabled(!enabled)

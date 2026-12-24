@@ -38,6 +38,7 @@ struct MacDayLine: View {
     let results: NativeTransactionResults
     @Binding var selection: FinancialDate?
     @Environment(\.locale) private var locale
+    @Environment(\.macPalette) private var palette
     @State private var currency: Currency?
     @State private var hover: FinancialDate?
 
@@ -96,6 +97,8 @@ struct MacDayLine: View {
         .padding(.horizontal, 12)
     }
 
+    private var mark: Color { Color(ShellTint.markAssetName(for: palette), bundle: .presentation) }
+
     private func bar(_ point: Point, largest: Double) -> some View {
         let height = largest > 0 ? point.magnitude / largest * 46 : 0
         let selected = selection == point.day
@@ -104,7 +107,7 @@ struct MacDayLine: View {
         } label: {
             VStack(spacing: 4) {
                 Capsule()
-                    .fill(point.totals?.expense.isNegative == true ? Lumen.income : Color.accentColor)
+                    .fill(point.totals?.expense.isNegative == true ? Lumen.income : mark)
                     .frame(maxWidth: 16).frame(height: max(2, height))
                     .opacity(point.empty ? 0.14 : selected || hover == point.day ? 1 : 0.66)
                     .frame(maxWidth: .infinity, minHeight: 46, alignment: .bottom)

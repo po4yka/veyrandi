@@ -133,7 +133,6 @@
         let query: NativeOverviewQuery
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @State private var texts: [EntityID<Asset>: String] = [:]
         @State private var operationID = UUID()
         @State private var pending: NativePortfolioTargetsPrepared?
@@ -204,7 +203,7 @@
                     Task { await advance() }
                 } label: {
                     Text.shell(pending != nil ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
