@@ -138,7 +138,8 @@ public enum NativePlannedCalendar {
             let identity = NativeEntityIdentity.subscription(category?.color)
             return expansion.charges.map {
                 NativePlannedItem(
-                    source: source, name: $0.name, date: $0.date, amount: $0.amount, isEstimate: false, status: nil,
+                    source: source, name: $0.name, date: $0.date, amount: $0.amount, isEstimate: $0.isEstimate,
+                    status: nil,
                     category: category?.name, identity: identity)
             }
                 + expansion.gaps.map {

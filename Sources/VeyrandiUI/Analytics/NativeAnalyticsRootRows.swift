@@ -104,9 +104,9 @@
         @Environment(\.locale) private var locale
         @Figures private var figures
 
-        private var difference: String? {
+        private func difference(_ hours: NativeAnalyticsHours?) -> String? {
             guard !hidden, let report else { return nil }
-            if let time = NativeAnalyticsHours.of(report, figures)?.texts(
+            if let time = hours?.texts(
                 figures, money: (report.income, report.expense, report.difference), estimated: report.estimate)?[2]
             {
                 return time.shown
@@ -116,18 +116,18 @@
                 money, estimated: report.estimate.difference, signed: true, locale: locale)
         }
 
-        private var workDays: (shown: String, spoken: String)? {
-            guard figures.showsTime, let report else { return nil }
-            return WorkDays.spent(report, figures)?.text
+        private func workDays(_ hours: NativeAnalyticsHours?) -> (shown: String, spoken: String)? {
+            guard figures.showsTime, let report, let hours else { return nil }
+            return WorkDays.spent(hours, report, figures)?.text
         }
 
-        private var leader: String? {
+        private func leader(_ hours: NativeAnalyticsHours?) -> String? {
             guard !hidden, let report, report.expense != nil, report.categories.count > 1,
                 let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
             let text = Localizer(locale: locale)
-            if let hours = NativeAnalyticsHours.of(report, figures),
+            if let hours,
                 let top = figures.ranked(
                     report.categories, hours: report.categories.map { $0.hours(in: hours.categories, among: []) }
                 )?.first
@@ -139,8 +139,10 @@
         }
 
         var body: some View {
-            row("Cash flow", detail: difference, route: .cashFlow, id: "cashFlow")
-            row("Categories", detail: leader, route: .categories, id: "categories")
+            let hours = report.flatMap { NativeAnalyticsHours.of($0, figures) }
+            let workDays = workDays(hours)
+            row("Cash flow", detail: difference(hours), route: .cashFlow, id: "cashFlow")
+            row("Categories", detail: leader(hours), route: .categories, id: "categories")
             row("Work days", detail: workDays?.shown, spoken: workDays?.spoken, route: .workDays, id: "workDays")
         }
 

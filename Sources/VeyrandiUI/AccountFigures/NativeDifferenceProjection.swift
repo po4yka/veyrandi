@@ -7,6 +7,15 @@
             guard case let .loaded(totals) = phase else { return [] }
             return totals.missingRates?.currencyCodes ?? []
         }
+
+        static func loading(month date: Date, hidden: Bool) -> Self {
+            let calendar = Calendar(identifier: .gregorian)
+            let month = calendar.dateInterval(of: .month, for: date) ?? .init(start: date, end: date + 1)
+            return .init(
+                period: .init(
+                    start: month.start, end: month.end.addingTimeInterval(-1), calendar: calendar, timing: .inProgress),
+                currency: .eur, isHidden: hidden, phase: .loading)
+        }
     }
 
     enum NativeDifferenceProjection {

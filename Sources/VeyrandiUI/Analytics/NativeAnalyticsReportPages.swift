@@ -116,7 +116,7 @@
                 } else if session.failed {
                     Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .accessibilityIdentifier("native.analytics.cashFlow")

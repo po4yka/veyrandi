@@ -104,7 +104,7 @@
                 DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Date") }
                 LabeledContent {
                     HStack(spacing: 8) {
-                        TextField(text: $statementText) { Text(verbatim: "0") }
+                        TextField(text: $statementText) { Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk) }
                             .keyboardType(.numbersAndPunctuation).monospacedDigit().multilineTextAlignment(.trailing)
                             .focused($focused)
                             .accessibilityLabel(Text.shell("Statement balance"))

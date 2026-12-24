@@ -78,7 +78,9 @@
                                 editedExtra = identifier
                                 text.wrappedValue = replacement
                             }
-                        }), prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
+                        }),
+                    prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
+                        .foregroundStyle(Lumen.secondaryInk)
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .accessibilityLabel(Text.shell(title))
                 .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled()

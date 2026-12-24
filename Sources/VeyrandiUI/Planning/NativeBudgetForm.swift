@@ -67,8 +67,6 @@
                         NativeBudgetCompletion(
                             budgetID: input.budgetID, operationID: input.operationID, inputLocale: inputLocale
                         ) { dismiss() }
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
@@ -310,7 +308,7 @@
 
         var prepared: NativeBudgetPrepared? { submission?.pending }
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
         func clearPrivateInputPermission() {
             typedFields.removeAll()

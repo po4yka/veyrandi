@@ -270,7 +270,7 @@
                     } else if damaged {
                         Text.shell("This attachment could not be read.")
                     } else {
-                        ProgressView()
+                        LumenSpinner().lumenHold()
                     }
                 }
                 .lumenSheetTitle(item.isImage ? "Photo" : "PDF document")

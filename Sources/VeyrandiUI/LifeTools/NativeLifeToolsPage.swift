@@ -40,7 +40,7 @@
                     }
                     .accessibilityIdentifier("native.life.retry").lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .environment(\.nativeLifeToolsPlaying, visible && creating == nil)
