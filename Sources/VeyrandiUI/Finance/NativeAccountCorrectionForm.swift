@@ -63,6 +63,7 @@
                                         ? "Save"
                                         : submission?.isRetained == false ? "Retry review" : "Retry original save")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(busy || (command == nil && parsed == nil))
                             .accessibilityIdentifier("native.accountCorrection.save")
                         }

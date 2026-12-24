@@ -77,16 +77,16 @@
                 Button {
                     Task { await resolvePending(retry: true) }
                 } label: {
-                    Text.shell("Retry").frame(minHeight: 44)
+                    Text.shell("Retry")
                 }
-                .disabled(busy)
+                .buttonStyle(.actionCapsule).disabled(busy)
                 .accessibilityIdentifier("native.life.checkout.retry")
                 Button {
                     Task { await reviewAgain() }
                 } label: {
-                    Text.shell("Review again").frame(minHeight: 44)
+                    Text.shell("Review again")
                 }
-                .disabled(busy)
+                .buttonStyle(.actionCapsule).disabled(busy)
                 .accessibilityIdentifier("native.life.checkout.pending.again")
             }
         }
@@ -105,9 +105,9 @@
                 Button {
                     itemEditor = .init(item: nil)
                 } label: {
-                    Text.shell("Add item").frame(minHeight: 44)
+                    Text.shell("Add item")
                 }
-                .accessibilityIdentifier("native.life.item.add").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.item.add").nativeWriteControl()
             } header: {
                 Text.shell("Shopping items")
             }
@@ -130,9 +130,9 @@
                     Button {
                         checkingOut = true
                     } label: {
-                        Text.shell("Review checkout").frame(minHeight: 44)
+                        Text.shell("Review checkout")
                     }
-                    .disabled(list.pendingCheckout != nil || ledger.financialRead == nil)
+                    .buttonStyle(.actionCapsule).disabled(list.pendingCheckout != nil || ledger.financialRead == nil)
                     .accessibilityIdentifier("native.life.checkout.review")
                     if !list.archived {
                         NativeLifeActivityButton(
@@ -142,15 +142,15 @@
                 Button {
                     editingList = true
                 } label: {
-                    Text.shell("Edit shopping list").frame(minHeight: 44)
+                    Text.shell("Edit shopping list")
                 }
-                .accessibilityIdentifier("native.life.list.edit").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.list.edit").nativeWriteControl()
                 Button {
                     Task { await change { try $0.toggleArchive(listID: listID) } }
                 } label: {
-                    LumenWords(list.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(list.archived ? "Restore" : "Archive")
                 }
-                .disabled(saving)
+                .buttonStyle(.actionCapsule).disabled(saving)
                 .accessibilityIdentifier("native.life.list.archive")
             }
         }

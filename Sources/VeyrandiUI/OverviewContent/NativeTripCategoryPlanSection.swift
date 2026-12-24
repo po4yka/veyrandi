@@ -46,8 +46,9 @@
                 Button {
                     editing = true
                 } label: {
-                    Text.shell(trip.extras.categoryPlan.isEmpty ? "Plan by category" : "Edit plan").frame(minHeight: 44)
+                    Text.shell(trip.extras.categoryPlan.isEmpty ? "Plan by category" : "Edit plan")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.trip.category.edit").nativeWriteControl()
             } header: {
                 Text.shell("Budget by category").foregroundStyle(Lumen.secondaryInk)

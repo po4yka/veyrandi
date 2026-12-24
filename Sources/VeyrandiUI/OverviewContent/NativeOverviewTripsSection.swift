@@ -78,6 +78,7 @@
                 } label: {
                     Text.shell("New trip or event")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(content?.value == nil)
                 .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
             }

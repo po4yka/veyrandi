@@ -177,6 +177,7 @@
                     } label: {
                         Text.shell("Copy")
                     }
+                    .buttonStyle(.actionCapsule)
                 } footer: {
                     Text.shell("This token is shown only now. Keep it in the shortcut that uses it.")
                 }

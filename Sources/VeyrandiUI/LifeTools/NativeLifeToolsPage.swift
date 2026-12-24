@@ -37,8 +37,9 @@
                     Button {
                         Task { await life?.load() }
                     } label: {
-                        Text.shell("Retry").frame(minHeight: 44)
+                        Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.life.retry").lumenOpenRows()
                 } else {
                     LumenWaitRows()

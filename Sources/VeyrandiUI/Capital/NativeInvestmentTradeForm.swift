@@ -149,6 +149,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.done")
             }
         }

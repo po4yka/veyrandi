@@ -56,6 +56,7 @@
                             } label: {
                                 Text.shell("Allocation targets")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.portfolio.targets")
                         }
                     }

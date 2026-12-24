@@ -38,6 +38,7 @@
                 } label: {
                     Text.shell("Back up now")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.backup.now")
                 NativeDataRestoreLink()

@@ -50,7 +50,7 @@
                         } label: {
                             Text.shell("Deliver this month")
                         }
-                        .disabled(busy || ledger.book == nil || state.amountsHidden)
+                        .buttonStyle(.actionCapsule).disabled(busy || ledger.book == nil || state.amountsHidden)
                         .accessibilityIdentifier("native.sheets.deliver")
                         if !state.amountsHidden, let last, !last.fileName.isEmpty,
                             last.spaceID == ledger.spaceID.rawValue
@@ -74,7 +74,7 @@
                             preferences.set(NativeSpreadsheetLastDelivery?.none, forKey: Self.lastKey)
                         } label: {
                             Text.shell("Forget folder")
-                        }
+                        }.buttonStyle(.actionCapsule)
                     } footer: {
                         Text.shell("Delivered files stay in the folder.")
                     }
@@ -136,7 +136,7 @@
                 } label: {
                     Text.shell(folder == nil ? "Choose folder" : "Change folder")
                 }
-                .disabled(state.amountsHidden || busy)
+                .buttonStyle(.actionCapsule).disabled(state.amountsHidden || busy)
                 .accessibilityIdentifier("native.sheets.choose")
             }
         }

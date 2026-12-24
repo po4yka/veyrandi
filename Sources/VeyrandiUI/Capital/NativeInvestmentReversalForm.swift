@@ -171,6 +171,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.reversal.done")
             }
             .onAppear { noticeFocused = true }

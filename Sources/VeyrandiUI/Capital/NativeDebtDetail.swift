@@ -249,8 +249,9 @@
                         Button {
                             route = .reverse(value.settlement.id)
                         } label: {
-                            Text.shell("Reverse entry").frame(minHeight: 44)
+                            Text.shell("Reverse entry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(!isActive || ledger.isSaving || ledger.isLoading)
                         .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")
                         .nativeWriteControl()

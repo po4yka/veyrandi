@@ -45,6 +45,7 @@
                         } label: {
                             Text.shell("Edit the source text")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(session.busy || session.hasRetainedCommand)
                     }
                 } footer: {

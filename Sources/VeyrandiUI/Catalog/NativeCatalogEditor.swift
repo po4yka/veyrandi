@@ -88,6 +88,7 @@
                 } label: {
                     Text.shell("Show amounts")
                 }
+                .buttonStyle(.actionCapsule)
             } else if let review = submission?.pending {
                 NativeReviewedCommandContent(review: review)
                 NativeCatalogReviewActions(

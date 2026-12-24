@@ -139,6 +139,7 @@
             } label: {
                 Text.shell("Add a cost")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
             if !plan.usesStatedEstimate {
                 Button {
@@ -146,6 +147,7 @@
                 } label: {
                     Text.shell("Range and quote")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.estimate.open").nativeWriteControl()
             }
         }

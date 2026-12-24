@@ -73,6 +73,7 @@
                 } label: {
                     Text.shell("Edit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.noncash.edit").nativeWriteControl()
             }
         }
@@ -113,8 +114,9 @@
                         Button {
                             correct(value, of: position)
                         } label: {
-                            Text.shell("Correct valuation").frame(minHeight: 44)
+                            Text.shell("Correct valuation")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.noncash.correct.\(value.id.uuidString)")
                     }
                 }

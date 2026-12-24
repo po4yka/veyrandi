@@ -72,6 +72,7 @@
                 } label: {
                     Text.shell("Delete prepared file")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.export.discard.confirm")
             } message: {
                 Text.shell(

@@ -89,6 +89,7 @@
                             } label: {
                                 Text.shell("Done")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.noncash.done")
                         }
                     } else {

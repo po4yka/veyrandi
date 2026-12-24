@@ -242,6 +242,7 @@
                     } label: {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.goal.assignment.done")
                 }
             }

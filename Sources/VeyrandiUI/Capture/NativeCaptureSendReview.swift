@@ -102,6 +102,7 @@
                 } label: {
                     Text.shell("Analyze on this device instead")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.capture.send.device")
             }
         }
@@ -127,6 +128,7 @@
             } label: {
                 Text.shell("Count the tokens with \(envelope.recipient.name)")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(session.tokenCount == .counting)
             .accessibilityIdentifier("native.capture.send.count")
             Group {

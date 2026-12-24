@@ -64,6 +64,7 @@
                     } label: {
                         Text.shell("Save")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(draft == nil && profile != nil)
                     .accessibilityIdentifier("native.longevity.save")
                 } footer: {
@@ -76,6 +77,7 @@
                         } label: {
                             Text.shell("Delete profile")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.longevity.delete")
                     }
                 }
@@ -116,6 +118,7 @@
                 } label: {
                     Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.longevity.retry")
             }
         }

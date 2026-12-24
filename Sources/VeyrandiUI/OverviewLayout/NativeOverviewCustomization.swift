@@ -28,6 +28,7 @@
                             } label: {
                                 Text.shell("Use current version for these inputs")
                             }
+                            .buttonStyle(.actionCapsule)
                         }
                     }
                 }

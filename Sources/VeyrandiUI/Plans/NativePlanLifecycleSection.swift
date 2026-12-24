@@ -74,6 +74,7 @@
             } label: {
                 Text.shell(title)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plan.status.\(id)")
         }
 
@@ -84,6 +85,7 @@
             } label: {
                 Text.shell("Complete plan")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(check?.canComplete != true)
             .accessibilityIdentifier("native.plan.status.complete")
             if let check, !check.canComplete {

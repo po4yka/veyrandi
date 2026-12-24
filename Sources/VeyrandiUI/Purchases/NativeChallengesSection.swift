@@ -19,6 +19,7 @@
                 } label: {
                     Text.shell("Add challenge")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
                 ForEach(session.book.challenges) { challenge in
                     NavigationLink {

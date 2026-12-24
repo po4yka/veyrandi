@@ -17,6 +17,7 @@
                 } label: {
                     Text.shell("Add to waiting list")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.wait.add").nativeWriteControl()
                 ForEach(open) { wait in row(wait) }
                 let totals = NativeWaitDecisions.notSpentIfAvailable(session.book.waits)

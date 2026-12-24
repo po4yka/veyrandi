@@ -181,6 +181,7 @@
                 Button(role: .destructive, action: removal.remove) {
                     Text.shell("Remove attachment")
                 }
+                .buttonStyle(.actionCapsule)
             } message: { _ in
                 Text.shell(note)
             }

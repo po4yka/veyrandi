@@ -224,7 +224,7 @@
                         dismiss()
                     } label: {
                         Text.shell("Done")
-                    }.accessibilityIdentifier("native.budget.cash.done")
+                    }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.budget.cash.done")
                 }
             }
         }

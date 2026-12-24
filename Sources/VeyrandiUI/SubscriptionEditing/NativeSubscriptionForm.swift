@@ -123,6 +123,7 @@
                         } label: {
                             Text.shell("Edit details")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 } footer: {
                     Text.shell("Saving does not pay or cancel anything at the service.")

@@ -145,14 +145,16 @@
                 Button {
                     editing = true
                 } label: {
-                    Text.shell("Edit").frame(minHeight: 44)
+                    Text.shell("Edit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.window.edit").nativeWriteControl()
                 Button {
                     Task { retry = await life?.write { book in try book.toggleArchive(windowID: window.id) } }
                 } label: {
-                    LumenWords(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(window.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(life?.isSaving ?? true)
                 .accessibilityIdentifier("native.life.window.archive").nativeWriteControl()
             }

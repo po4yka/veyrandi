@@ -216,6 +216,7 @@
                     } label: {
                         Text.shell("Apply")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(plan.command == nil || commit.locked)
                     .accessibilityIdentifier("native.record.batch.apply")
                 }

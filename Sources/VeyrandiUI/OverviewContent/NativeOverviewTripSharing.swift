@@ -82,6 +82,7 @@
                 } label: {
                     Text.shell("Currency converter")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.trip.converter")
                 if failed { Text.shell("The change could not be saved. Try again.") }
             } header: {

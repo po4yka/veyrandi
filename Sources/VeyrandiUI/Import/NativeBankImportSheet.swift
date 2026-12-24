@@ -90,6 +90,7 @@
                     } label: {
                         Text.shell("Choose a file")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isReading)
                     .accessibilityIdentifier("native.import.choose")
                     if let failure = session.readFailure {
@@ -164,6 +165,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(!session.canClose)
                 .accessibilityIdentifier("native.import.finish")
             }
@@ -204,6 +206,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(submission.isSubmitting)
                         .accessibilityIdentifier("native.import.undo.retry")
                     } else {
@@ -223,6 +226,7 @@
             } label: {
                 Text.shell("Undo import").lumenWorking(session.undoSubmission != nil)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.import.undo")
         }
     }

@@ -53,7 +53,7 @@
                         shell.setAmountsHidden(false)
                     } label: {
                         Text.shell("Show amounts")
-                    }
+                    }.buttonStyle(.actionCapsule)
                 }
                 fields
                 if failure == .save {
@@ -63,7 +63,7 @@
                         Task { await content?.load() }
                     } label: {
                         Text.shell("Reload saved Overview")
-                    }
+                    }.buttonStyle(.actionCapsule)
                     if let current = content?.value, current.revision != editRevision {
                         if current.trips.contains(where: { $0.id == tripID }) {
                             NavigationLink {
@@ -79,7 +79,7 @@
                             editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")
-                        }
+                        }.buttonStyle(.actionCapsule)
                     }
                 }
                 if textSize.isAccessibilitySize {
@@ -272,7 +272,7 @@
                         selection.remove(id)
                     } label: {
                         Text.shell("Unlink unavailable record")
-                    }
+                    }.buttonStyle(.actionCapsule)
                 }
             }
             .navigationTitle(Text.shell("Link existing records"))

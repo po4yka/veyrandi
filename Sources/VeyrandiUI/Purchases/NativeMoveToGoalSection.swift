@@ -41,6 +41,7 @@
                     } label: {
                         Text.shell("Move to goal")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(goal == nil)
                     .accessibilityIdentifier("native.purchases.wait.moveToGoal").nativeWriteControl()
                     .sheet(item: $route, onDismiss: record) { route in

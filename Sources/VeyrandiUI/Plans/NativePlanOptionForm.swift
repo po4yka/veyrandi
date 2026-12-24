@@ -81,6 +81,7 @@
                     } label: {
                         Text.shell("Add a cost")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.option.cost.add")
                 } header: {
                     Text.shell("Costs")
@@ -91,6 +92,7 @@
                     } label: {
                         Text.shell("Remove option")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.option.remove")
                     .disabled(life?.isSaving != false)
                 }

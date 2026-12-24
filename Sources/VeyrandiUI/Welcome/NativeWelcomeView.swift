@@ -72,9 +72,8 @@
                     withAnimation(Motion.fade, tryExample)
                 } label: {
                     Text.shell("Try an example").font(Font.allo(.body, weight: .medium))
-                        .padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
                 }
-                .buttonStyle(.borderless).accessibilityIdentifier("native.welcome.example")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.welcome.example")
             }
             .padding(.vertical, 8).frame(maxWidth: 528)
         }

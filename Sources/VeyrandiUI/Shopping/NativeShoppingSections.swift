@@ -135,8 +135,9 @@
                         Button(role: .destructive) {
                             reverse(checkout)
                         } label: {
-                            Text.shell("Reverse checkout").frame(minHeight: 44)
+                            Text.shell("Reverse checkout")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.life.checkout.reverse").nativeWriteControl()
                     }
                 }

@@ -29,6 +29,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isSaving)
                 } else {
                     NativeLifeAmountField(
@@ -50,6 +51,7 @@
                     } label: {
                         Text.shell("Record a refund")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(saving || expense == nil)
                     .accessibilityIdentifier("native.purchases.refund.save")
                     if failed { Text.shell("Use an amount up to the purchase and a date on or after it.") }

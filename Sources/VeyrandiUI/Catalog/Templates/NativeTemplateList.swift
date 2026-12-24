@@ -51,6 +51,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                     .lumenOpenRows()
                 }

@@ -166,6 +166,7 @@
                     } label: {
                         Text.shell("Currency and rates")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             if !snapshot.capital.missing.isEmpty {

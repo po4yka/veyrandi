@@ -77,6 +77,7 @@
                     } label: {
                         Text.shell("Enter it in the form")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capture.form")
                 }
             }

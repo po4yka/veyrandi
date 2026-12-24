@@ -157,8 +157,9 @@
                             Button(role: .destructive) {
                                 reverse(action)
                             } label: {
-                                Text.shell("Reverse action").frame(minHeight: 44)
+                                Text.shell("Reverse action")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(!source.position.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
                             .accessibilityIdentifier(
                                 "native.investment.action.reverse." + action.id.rawValue.uuidString)

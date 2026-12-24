@@ -120,6 +120,7 @@
                     } label: {
                         Text.shell("Choose \(row.name)")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.compare.choose.\(row.name)")
                 }
             } footer: {

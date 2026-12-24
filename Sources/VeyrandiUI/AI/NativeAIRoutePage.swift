@@ -101,12 +101,14 @@
             } label: {
                 Text.shell("Replace the key")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.ai.key.replace")
             Button(role: .destructive) {
                 askRemove = true
             } label: {
                 Text.shell("Remove the key").lumenWorking(removing)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.ai.key.remove")
         }
 
@@ -126,6 +128,7 @@
             } label: {
                 Text.shell("Check and save the key")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || working)
             .accessibilityIdentifier("native.ai.key.save")
             if replacing {
@@ -134,6 +137,7 @@
                 } label: {
                     Text.shell("Keep the current key")
                 }
+                .buttonStyle(.actionCapsule)
             }
             if let page = provider.keyPage { NativeAIKeyPageLink(page: page, provider: provider) }
             if provider == .openRouter { signIn }
@@ -206,6 +210,7 @@
                     } label: {
                         Text.shell("Use \(provider.name)")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.blocker(provider) != nil || working)
                     .accessibilityIdentifier("native.ai.use")
                 }

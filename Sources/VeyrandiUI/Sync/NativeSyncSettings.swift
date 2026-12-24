@@ -67,12 +67,14 @@
                 } label: {
                     Text.shell("Keep this device's version")
                 }
+                .buttonStyle(.actionCapsule)
             }
             Button {
                 Task { await session.sync(choice: .init(conflict: conflict, keepLocal: false)) }
             } label: {
                 Text.shell("Keep the other device's version")
             }
+            .buttonStyle(.actionCapsule)
         }
 
         private var removalShown: Binding<Bool> {
@@ -99,6 +101,7 @@
                 } label: {
                     Text.shell("Turn on iCloud sync")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.enable")
                 Button {
@@ -106,6 +109,7 @@
                 } label: {
                     Text.shell("Join with a recovery kit")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.join")
             } footer: {
@@ -149,6 +153,7 @@
                 } label: {
                     Text.shell("Sync now").lumenWorking(session.syncing)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.now")
             }
@@ -164,6 +169,7 @@
                 } label: {
                     Text.shell("Show recovery kit")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.showKit")
                 LumenWorkButton {
@@ -171,6 +177,7 @@
                 } label: {
                     Text.shell("Remove device")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(
                     session.busy || session.care.working || session.care.pending != nil
                         || !session.care.joining.isEmpty
@@ -181,6 +188,7 @@
                 } label: {
                     Text.shell("Enter a new kit or kit code")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy || session.care.working)
                 .accessibilityIdentifier("native.sync.enter")
                 Button(role: .destructive) {
@@ -188,6 +196,7 @@
                 } label: {
                     Text.shell("Turn off on this device").lumenWorking(session.turningOff)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(!session.canTurnOff)
                 .accessibilityIdentifier("native.sync.disable")
             }

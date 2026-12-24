@@ -95,6 +95,7 @@
                     } label: {
                         Text.shell("Undo")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(undoing?.isSubmitting == true || ledger.isSaving)
                     .accessibilityIdentifier("native.subscription.undo")
                     if undoing?.failure != nil || undoFailed {
@@ -105,7 +106,7 @@
                     dismiss()
                 } label: {
                     Text.shell("Done")
-                }.accessibilityIdentifier("native.subscription.done")
+                }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.subscription.done")
             } else {
                 if submission?.pending == nil {
                     if choice == .pause || choice == .resume {
@@ -170,6 +171,7 @@
                     } label: {
                         Text.shell("Edit details")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

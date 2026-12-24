@@ -31,7 +31,7 @@
                             dismiss()
                         } label: {
                             Text.shell("Done")
-                        }.accessibilityIdentifier("native.rules.done")
+                        }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.done")
                     } else if hidden {
                         Text.shell("Show details to edit this item.")
                         Button {
@@ -39,6 +39,7 @@
                         } label: {
                             Text.shell("Show amounts")
                         }
+                        .buttonStyle(.actionCapsule)
                     } else if let review = submission?.pending {
                         NativeReviewedCommandContent(review: review)
                         NativeCatalogReviewActions(
@@ -94,6 +95,7 @@
                     } label: {
                         Text.shell("Add a condition")
                     }
+                    .buttonStyle(.actionCapsule)
                     if input.conditions.isEmpty {
                         Text.shell("With no conditions, this rule matches every new record.")
                     }
@@ -117,6 +119,7 @@
                         } label: {
                             Text.shell(input.archived ? "Restore" : "Archive")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.rules.archive")
                     }
                     Text.shell("A rule changes new drafts. Saved records keep their classification.")

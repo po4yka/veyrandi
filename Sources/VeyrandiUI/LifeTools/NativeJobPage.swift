@@ -103,9 +103,9 @@
                 Button {
                     sheet = .terms(nil)
                 } label: {
-                    Text.shell("Add pay terms").frame(minHeight: 44)
+                    Text.shell("Add pay terms")
                 }
-                .accessibilityIdentifier("native.life.job.terms.add").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.job.terms.add").nativeWriteControl()
             } header: {
                 Text.shell("Pay terms")
             }
@@ -134,9 +134,9 @@
                 Button {
                     sheet = .shift(nil)
                 } label: {
-                    Text.shell("Add shift").frame(minHeight: 44)
+                    Text.shell("Add shift")
                 }
-                .disabled(job.terms.isEmpty)
+                .buttonStyle(.actionCapsule).disabled(job.terms.isEmpty)
                 .accessibilityIdentifier("native.life.job.shift.add").nativeWriteControl()
             } header: {
                 Text.shell("Shifts")
@@ -165,9 +165,9 @@
                 Button {
                     sheet = .receipt
                 } label: {
-                    Text.shell("Link income record").frame(minHeight: 44)
+                    Text.shell("Link income record")
                 }
-                .disabled(ledger.book == nil)
+                .buttonStyle(.actionCapsule).disabled(ledger.book == nil)
                 .accessibilityIdentifier("native.life.job.receipt.add").nativeWriteControl()
             } header: {
                 Text.shell("Income receipts")
@@ -195,9 +195,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit job").frame(minHeight: 44)
+                    Text.shell("Edit job")
                 }
-                .accessibilityIdentifier("native.life.job.edit").nativeWriteControl()
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.life.job.edit").nativeWriteControl()
                 Button {
                     Task {
                         retry = await life?.write { book in
@@ -206,9 +206,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(job.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(job.archived ? "Restore" : "Archive")
                 }
-                .disabled(saving)
+                .buttonStyle(.actionCapsule).disabled(saving)
                 .accessibilityIdentifier("native.life.job.archive").nativeWriteControl()
             }
         }

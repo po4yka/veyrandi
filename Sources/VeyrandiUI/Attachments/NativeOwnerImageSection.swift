@@ -51,6 +51,7 @@
                 } label: {
                     Text.shell("Remove image")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(busy || ledger.isSaving)
                 .accessibilityIdentifier("native.owner.image.remove").nativeWriteControl()
             }
