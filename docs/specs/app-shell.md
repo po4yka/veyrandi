@@ -874,6 +874,10 @@ Every native string, date, and number that the app shows or speaks SHALL use the
 - **THEN** the layout of each page and each sheet goes from right to left, and an arrow between two names points from the source to the target
 - **AND** when the person then selects German in the same Settings sheet, the sheet opens again at its first page from left to right, and no text is mirrored
 
+#### Scenario: No interface language selected
+- **WHEN** the person has selected no language in the app, or selects System setting again
+- **THEN** the layout keeps the direction of the system, also when the system forces a right-to-left layout for text in English
+
 #### Scenario: New strings have both languages
 - **WHEN** a palette name, the template load failure, or the model readiness row shows
 - **THEN** it has an English and a Russian value in the package catalog
