@@ -1456,7 +1456,7 @@ Native Add SHALL provide the chosen entry default, method chooser, manual forms,
 - **THEN** the affected route explains the denial and manual or supported file entry remains usable
 
 ### Requirement: Personal facts at first sight
-Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the median of the life-time estimate, and the numbers of saved facts and sources. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a flag at the age of financial independence. The life line SHALL be a thread mark: solid to today, dashed from today to the range, with a tick at each end of the range and a longer tick at the median. The text below the line SHALL name the population and SHALL say that this is not a forecast.
+Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the median of the life-time estimate, and the numbers of saved facts and sources. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a flag at the age of financial independence. The life line SHALL be a thread mark: solid to today, dashed from today to the range, with a tick at each end of the range and a longer tick at the median. The text below the line SHALL name the population and SHALL say that this is not a forecast. At an accessibility text size the rows SHALL have no symbol, and the life line and its text SHALL be below the rows of the estimate.
 
 #### Scenario: Change the independence scenario
 - **WHEN** the person saves a higher yearly saving and returns to Personal facts
@@ -1468,7 +1468,7 @@ Personal facts SHALL show the values that the person has set: the money value of
 - **AND** with no estimate, or with the count off, the line does not show
 
 ### Requirement: Connections at first sight
-Connections SHALL start with a map of the channels: Apple Pay and the share sheet into the book, and the Personal data API and the spreadsheet folder out of it. An open channel SHALL have a solid line and a closed channel a dashed line. The book mark SHALL show the number of payments that wait for a review. The map SHALL be a thread mark, and its tint SHALL mark the waiting payments only. Each row SHALL keep its state in words.
+Connections SHALL start with a map of the channels: Apple Pay and the share sheet into the book, and the Personal data API and the spreadsheet folder out of it. An open channel SHALL have a solid line and a closed channel a dashed line. The book mark SHALL show the number of payments that wait for a review. The map SHALL be a thread mark, and its tint SHALL mark the waiting payments only. Each row SHALL keep its state in words, and SHALL have no symbol at an accessibility text size.
 
 #### Scenario: A payment arrives
 - **WHEN** Connections is open and it receives a new Apple Pay payment

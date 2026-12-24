@@ -15,8 +15,10 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             HStack(spacing: 12) {
-                Image(systemName: symbol).font(.system(size: min(size, 26))).foregroundStyle(Lumen.secondaryInk)
-                    .frame(width: 30).accessibilityHidden(true)
+                if !textSize.isAccessibilitySize {
+                    Image(systemName: symbol).font(.system(size: size)).foregroundStyle(Lumen.secondaryInk)
+                        .frame(width: 30).accessibilityHidden(true)
+                }
                 layout {
                     Text.shell(title).frame(maxWidth: .infinity, alignment: .leading)
                     value.foregroundStyle(Lumen.secondaryInk).monospacedDigit()

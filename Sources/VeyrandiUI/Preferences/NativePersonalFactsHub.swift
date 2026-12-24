@@ -12,6 +12,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
 
         private var text: Localizer { Localizer(locale: locale) }
@@ -38,17 +39,9 @@
 
         var body: some View {
             LumenForm {
-                if let estimate {
-                    Section {
-                        NativeLifeLine(
-                            scale: .init(
-                                age: estimate.age, low: estimate.lowYears, median: estimate.medianYears,
-                                high: estimate.highYears, independence: freeYears))
-                    } footer: {
-                        Text(verbatim: text.estimateGroup(estimate) + " " + text("life.notForecast"))
-                    }
-                }
+                if !textSize.isAccessibilitySize { lifeLine }
                 equivalents
+                if textSize.isAccessibilitySize { lifeLine }
                 if let statistics {
                     Section {
                         NavigationLink {
@@ -79,6 +72,19 @@
             .accessibilityIdentifier("native.personalFacts")
             .navigationTitle(Text.shell("Personal facts")).toolbarTitleDisplayMode(.inline)
             .settingsSheetClose()
+        }
+
+        @ViewBuilder private var lifeLine: some View {
+            if let estimate {
+                Section {
+                    NativeLifeLine(
+                        scale: .init(
+                            age: estimate.age, low: estimate.lowYears, median: estimate.medianYears,
+                            high: estimate.highYears, independence: freeYears))
+                } footer: {
+                    Text(verbatim: text.estimateGroup(estimate) + " " + text("life.notForecast"))
+                }
+            }
         }
 
         private var equivalents: some View {

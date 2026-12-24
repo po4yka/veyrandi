@@ -80,6 +80,7 @@
                 if isLit {
                     Text(waiting, format: .number.locale(locale))
                         .font(Lumen.figureFont(17, weight: .semibold, relativeTo: .body))
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .contentTransition(reduceMotion ? .opacity : .numericText())
                 } else {
                     Image(systemName: "book.closed").font(.system(size: min(glyph, 20) + 2))
