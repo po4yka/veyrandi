@@ -183,11 +183,9 @@
                     ) {
                         let value = position { $0.holdingID == holding.position.id }
                         NativePositionRow(
-                            name: hidden
-                                ? Localizer(locale: locale)("Investment holding")
-                                : ledger.book?.capital.assets.first { $0.asset.id == holding.position.asset.id }?
-                                    .asset.definition.name
-                                    ?? Localizer(locale: locale)("Unavailable"),
+                            name: ledger.book?.capital.assets.first { $0.asset.id == holding.position.asset.id }
+                                .map { NativeNameMask.name($0.asset.definition.name, hidden: hidden) }
+                                ?? Localizer(locale: locale)("Unavailable"),
                             amount: value?.amount, isEstimated: value?.isEstimated ?? false, showsShare: true,
                             percent: value?.compactPercent)
                     }

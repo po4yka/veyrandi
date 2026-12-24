@@ -11,18 +11,23 @@
         var source: LifeTableSource
         var basis: LifeTableBasis
 
-        init(profile: LongevityProfile?) {
+        init(profile: LongevityProfile?, locale: Locale) {
             country = profile?.country ?? ""
-            birthYear = profile.map { String($0.birthYear) } ?? ""
+            birthYear = profile?.birthYear.formatted(.number.grouping(.never).locale(locale)) ?? ""
             choice = profile?.choice ?? .combined
             source = profile?.source ?? .unitedNations
             basis = profile?.basis ?? .period
         }
 
+        func year(in locale: Locale) -> Int? {
+            NativeLocalizedDecimalInput.value(birthYear, maximumFractionDigits: 0, localeIdentifier: locale.identifier)
+                .flatMap { Int($0.canonicalString) }
+        }
+
         @MainActor
-        func save(in session: NativeLongevitySession, now: Date) async -> NativeLongevityInvalid? {
+        func save(in session: NativeLongevitySession, now: Date, locale: Locale) async -> NativeLongevityInvalid? {
             guard !country.isEmpty else { return .country }
-            guard let year = Int(birthYear) else { return .birthYear }
+            guard let year = year(in: locale) else { return .birthYear }
             return await session.save(
                 LongevityProfile(country: country, birthYear: year, choice: choice, source: source, basis: basis),
                 now: now)
