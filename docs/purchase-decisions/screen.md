@@ -59,7 +59,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 - **Threads:** one row for each group, with its name, "{n} of {m}", the percent, and a thread with one loop for each answer. A filled loop is an answer "Not worth it". Each row links to its records. The [chart spec](../specs/native-charts.md) owns the thread.
 - **Not enough data:** "Answers: {n} of 5" with no rate. The thread shows a dashed loop for each missing answer.
 - **No answers:** one thread with five dashed loops and "Answers: 0 of 5".
-- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. While no group has a rate, the switches of the categories to review follow it, also in the Analytics report. When the page opens with no category selected and no purchase to review, the switches are above the list.
+- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. The row "Categories" follows it, with the number of categories to review, or "None". It opens the page with their switches.
 
 ## Commitments settings (F-265)
 

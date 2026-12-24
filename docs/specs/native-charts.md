@@ -493,24 +493,24 @@ on categories when no group has a rate above zero. Categories and payees SHALL b
 in the order of their rate, then of their answers; the other groups keep their
 natural order. A new answer SHALL NOT change the order of categories or payees
 until the person selects groups again or opens the page again. When a record with
-an answer is deleted, its loop SHALL leave the thread on the same curve. The purchases that
-wait for an answer SHALL be on the same page below the threads. While no group has a
-rate, the page SHALL also show the categories whose purchases get a question. When
-the page opens with no such category and no purchase to review, these switches SHALL
-stay above the purchases until the page closes, so that a purchase that appears does
-not move the switches. While the threads change after an answer, the page SHALL NOT
-accept a touch on the purchases below them. With hidden amounts, the page SHALL show
-"Amounts are hidden" in place of the threads, the purchases, and the switches.
+an answer is deleted, its loop SHALL leave the thread on the same curve.
+
+The purchases that wait for an answer SHALL be on the same page below the threads.
+Below them, one row SHALL show the number of categories whose purchases get a
+question, and it SHALL open a page with a switch for each category. A switch SHALL
+NOT move the rows of its page. While the threads change after an answer, the page
+SHALL NOT accept a touch on the purchases below them. With hidden amounts, the page
+SHALL show "Amounts are hidden" in place of the threads, the purchases, and the categories.
 
 #### Scenario: No answers
 
 - **WHEN** the person opens the page and no purchase has an answer
-- **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the category switches
+- **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the row of the categories
 
 #### Scenario: First category to review
 
-- **WHEN** no category is selected, no purchase waits for review, and the person turns a category on
-- **THEN** its purchases appear below the switches, and each switch keeps its place
+- **WHEN** no category is selected, and the person opens the categories and turns one on
+- **THEN** each switch keeps its place, and the purchases of the category are below the threads when the person goes back
 
 #### Scenario: First answer
 

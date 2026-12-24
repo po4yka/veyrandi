@@ -19,14 +19,12 @@
         @State private var pay = ""
         @State private var invalid: String?
         @State private var loaded = false
-        @State private var choosing = false
         @State private var settling = false
         @State private var review: NativeReviewablePurchase?
         @State private var held: [NativePatternGroup]?
 
         var body: some View {
             let groups = held ?? groups
-            let asks = !report || groups.allSatisfy { $0.percent == nil }
             return LumenList {
                 if !hidden { NativePatternThreads(groups: groups) }
                 if session.failed {
@@ -34,14 +32,13 @@
                         .accessibilityIdentifier("native.purchases.patterns.failed")
                 }
                 if !hidden {
-                    if asks && choosing { categoriesSection }
                     NativePurchaseReviewSection(session: session) { sheet in
                         guard case .review(let purchase) = sheet else { return }
                         held = groups
                         review = purchase
                     }
                     .allowsHitTesting(!settling)
-                    if asks && !choosing { categoriesSection }
+                    categoriesSection
                 }
                 if hidden { Text.shell("Amounts are hidden") }
                 if !report {
@@ -67,7 +64,6 @@
                 guard !loaded else { return }
                 loaded = true
                 let settings = session.book.settings
-                choosing = settings.reviewCategories.isEmpty && !isReviewDue
                 threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
                 pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
             }
@@ -89,14 +85,6 @@
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
-
-        private var isReviewDue: Bool {
-            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return false }
-            let currency = currencySession?.value
-            return NativePurchaseReviews.dueIfAvailable(
-                ledger: book, book: session.book, reportingCurrency: currency?.reportingCurrency,
-                rates: currency?.activeRates ?? [], today: today)?.isEmpty == false
-        }
 
         private var groups: [NativePatternGroup] {
             guard let book = ledger.book else { return [] }
@@ -145,12 +133,18 @@
         @ViewBuilder private var categoriesSection: some View {
             let categories = NativePurchaseCatalog.categories(ledger.book)
             if !categories.isEmpty {
+                let chosen = categories.count(where: { session.book.settings.reviewCategories.contains($0.id) })
                 Section {
-                    ForEach(categories, id: \.id) { category in
-                        Toggle(isOn: reviewed(category.id)) { Text(verbatim: category.name) }
+                    NavigationLink {
+                        NativeReviewCategoriesPage(session: session)
+                    } label: {
+                        LabeledContent {
+                            if chosen == 0 { Text.shell("None") } else { Text(chosen, format: .number) }
+                        } label: {
+                            Text.shell("Categories")
+                        }
                     }
-                } header: {
-                    Text.shell("Review purchases of \(reviewMinimum) or more in").foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.purchases.patterns.categories")
                 }
             }
         }
@@ -224,32 +218,10 @@
             }
         }
 
-        private var reviewMinimum: String {
-            NativePurchaseAmountInput.reviewMinimum(
-                reportingCurrency: currencySession?.value?.reportingCurrency, locale: locale)
-        }
-
         private var payJob: Binding<EntityID<Job>?> {
             Binding(
                 get: { session.book.settings.payJob },
                 set: { value in Task { await session.update { $0.settings.payJob = value } } })
         }
-
-        private func reviewed(_ id: EntityID<VeyrandiCore.Category>) -> Binding<Bool> {
-            Binding(
-                get: { session.book.settings.reviewCategories.contains(id) },
-                set: { value in
-                    Task {
-                        await session.update { book in
-                            if value {
-                                book.settings.reviewCategories.insert(id)
-                            } else {
-                                book.settings.reviewCategories.remove(id)
-                            }
-                        }
-                    }
-                })
-        }
-
     }
 #endif
