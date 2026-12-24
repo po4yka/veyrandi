@@ -1213,7 +1213,7 @@ no new permission or network route is needed.
 #### Scenario: Accessibility layout keeps the result before secondary example controls
 - **GIVEN** a labelled example book at an accessibility text size
 - **WHEN** Overview is opened
-- **THEN** the example identity and date remain visible in a native disclosure, its exact Start with my data action remains available on expansion, and financial text keeps the selected Dynamic Type size
+- **THEN** the example identity and date remain visible, its exact Start with my data action remains available in the notice or in the control that the notice opens, and financial text keeps the selected Dynamic Type size
 - **AND** hidden chart geometry is compact and independent of text scaling, with equal neutral marks and safe day selection controls
 
 #### Scenario: Current accessibility chart and row defaults

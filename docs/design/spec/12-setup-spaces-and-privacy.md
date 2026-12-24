@@ -9,7 +9,7 @@ the quiet button below it and opens the example. The welcome shows again until t
 person selects one. It has no more pages, no feature list, no account, and no
 permission request, and it does not show the light. One thread that parts into nine
 is its drawing, with one part in the tint. It draws one time when the screen opens,
-and Reduce Motion shows it complete. The buttons stay at the bottom; at an
+in the Lumen duration, and Reduce Motion shows it complete. The buttons stay at the bottom; at an
 accessibility text size they follow the text in the scroll content. The
 [service specification](../../specs/service-models.md) owns the behavior.
 

@@ -29,6 +29,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.horizontalSizeClass) private var widthClass
+        @Environment(\.nativeRootTitleEdge) private var titleEdge
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
         @State private var appliedReference: Date?
@@ -354,7 +355,8 @@
                 let latest = max(recorded?.upperBound ?? today, today)
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
-                    selected: NativeStoryMonth(containing: day), inset: widthClass == .regular ? Lumen.pageMargin : 16
+                    selected: NativeStoryMonth(containing: day),
+                    inset: widthClass == .regular ? Lumen.pageMargin : titleEdge ?? 16
                 ) { month in
                     guard let next = month.displayDate(in: .current) else { return }
                     chartMotion.request()

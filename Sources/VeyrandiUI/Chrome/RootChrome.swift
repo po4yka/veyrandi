@@ -229,10 +229,11 @@
         func body(content: Content) -> some View {
             content
                 .environment(\.nativeRootTitleEdge, titleEdge)
-                .onGeometryChange(for: CGFloat.self) { [readableInset] proxy in
-                    proxy.frame(in: .global).minX - readableInset
+                .onGeometryChange(for: CGFloat.self) { [readableInset, isRegularWidth] proxy in
+                    let margin: CGFloat = isRegularWidth || proxy.size.width >= 414 ? 20 : 16
+                    return proxy.frame(in: .global).minX - readableInset + margin
                 } action: { edge in
-                    titleEdge = edge + (isRegularWidth ? 20 : 16)
+                    titleEdge = edge
                 }
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     geometry.contentOffset.y + geometry.contentInsets.top > 44

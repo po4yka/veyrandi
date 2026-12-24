@@ -64,12 +64,12 @@ struct NativeFirstLaunchView: View {
             } else {
                 AppShell(state: shell, ledger: nil, opensSetup: !example)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
-                    .environment(\.nativeRootNotice, example ? AnyView(exampleNotice(accessory: true)) : nil)
+                    .environment(\.nativeRootNotice, example ? AnyView(exampleNotice(inRoot: true)) : nil)
             }
         }
         .disabled(leavingExample)
         .safeAreaInset(edge: .top, spacing: 0) {
-            if example, failed, selected == nil { exampleNotice(accessory: false) }
+            if example, failed, selected == nil { exampleNotice(inRoot: false) }
         }
         .alert(
             Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
@@ -87,9 +87,9 @@ struct NativeFirstLaunchView: View {
         .modifier(NativeLongevityLaunch(personal: welcoming ? nil : personal))
     }
 
-    private func exampleNotice(accessory: Bool) -> some View {
+    private func exampleNotice(inRoot: Bool) -> some View {
         NativeOverviewDemoBanner(
-            action: requestStartOwn, disabled: personal == nil || opening || leavingExample, accessory: accessory)
+            action: requestStartOwn, disabled: personal == nil || opening || leavingExample, inRoot: inRoot)
     }
 
     private var exampleAction: (() async throws -> Void)? {

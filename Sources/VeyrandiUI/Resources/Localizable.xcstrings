@@ -416891,7 +416891,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Commencer avec mes données"
+            "value" : "Utiliser mes données"
           }
         },
         "hi" : {
@@ -471800,6 +471800,7 @@
       }
     },
     "Try an example" : {
+      "comment" : "Button. On the welcome screen it opens the example book. In text entry it fills the field with a sample text.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {

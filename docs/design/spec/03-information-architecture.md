@@ -52,8 +52,8 @@ spaces with the selected one, and Settings. This replaces the decision of
 2026-10-16, which put a space-name Menu in a scroll header below the large title.
 
 **Owner decision (2026-11-23):** Overview, Transactions, and Analytics show a period
-row directly below the large title. Capital and Planning have none. The row is
-text only:
+row directly below the large title, or below the example notice when the root shows
+one. Capital and Planning have none. The row is text only:
 
 - The selected period is the first word, in a heavier weight, on the leading edge
   of the title. The earlier periods follow it, from the newest to the oldest, and
@@ -94,8 +94,8 @@ for this row only.
 only. The owner selected this header in a SwiftUI comparison on the Simulator:
 
 - The display unit switch is at the trailing edge of the period row, on each root
-  that shows the switch and a period row. The period row is the first row below the
-  title; it fades before the switch. This replaces the place "above the period row"
+  that shows the switch and a period row. The period row is directly below the
+  title or the example notice; it fades before the switch. This replaces the place "above the period row"
   of 2026-11-27.
 - A root with no visible period row, and each root at an accessibility text size,
   keeps the switch in a row of its own below the title.
@@ -106,9 +106,10 @@ only. The owner selected this header in a SwiftUI comparison on the Simulator:
   which names the example book ([section 12](12-setup-spaces-and-privacy.md)).
   The notice is in the content and scrolls with it. Search hides it with the
   period row. The tab bar has no bottom accessory for it: there it covered the
-  content of each root. The notice is one line; its text stops at the
-  largest standard size. When the name and the exit do not fit, the notice is
-  one control that opens the exit. This replaces the decision of 2026-12-21,
+  content of each root. The notice is one line. When the line is too long,
+  the date moves below the name, in the same row; the date always shows. The text
+  stops at the largest standard size. When the name and the exit do not fit, the
+  notice is one control that opens the exit. This replaces the decision of 2026-12-21,
   which kept the notice on the Overview root only.
 
 **Design default:** when spaces persist, a space screen uses the Personal

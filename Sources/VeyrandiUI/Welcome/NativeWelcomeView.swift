@@ -20,7 +20,7 @@
                 ScrollView {
                     VStack(spacing: 0) {
                         WelcomeThread()
-                            .frame(height: max(geometry.size.height - words, large ? 160 : 220))
+                            .frame(height: max(geometry.size.height - words, large ? 160 : 120))
                         VStack(alignment: .leading, spacing: 28) {
                             name
                             if large { actions }
@@ -84,7 +84,7 @@
 
         var body: some View {
             WelcomeThreadMark(progress: drawn || reduceMotion ? 1 : 0)
-                .onAppear { withAnimation(Motion.settle(Motion.lumenDuration * 1.6)) { drawn = true } }
+                .onAppear { withAnimation(Motion.lumen.delay(Motion.seconds(Motion.short))) { drawn = true } }
         }
     }
 

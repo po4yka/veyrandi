@@ -11,9 +11,9 @@ struct NativeOverviewDemoBanner: View {
     @State private var detailsExpanded = false
     let action: () -> Void
     var disabled = false
-    var accessory = false
+    var inRoot = false
     var body: some View {
-        if accessory { line } else { boxed }
+        if inRoot { line } else { boxed }
     }
     private var line: some View {
         ViewThatFits(in: .horizontal) {
@@ -23,7 +23,7 @@ struct NativeOverviewDemoBanner: View {
                 startButton
             }
             HStack(spacing: 12) {
-                name
+                stackedLabel
                 Spacer(minLength: 0)
                 startButton
             }
@@ -31,7 +31,7 @@ struct NativeOverviewDemoBanner: View {
                 startButton
             } label: {
                 HStack(spacing: 8) {
-                    name
+                    stackedLabel
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.up.chevron.down").font(Font.allo(.subheadline))
                 }
