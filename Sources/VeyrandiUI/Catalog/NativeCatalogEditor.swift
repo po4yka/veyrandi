@@ -54,7 +54,11 @@
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true && (edited || submission?.canClose == false))
-            .onChange(of: submission?.saved == true) { _, saved in if saved { onSave() } }
+            .onChange(of: submission?.saved == true) { _, saved in
+                guard saved else { return }
+                onSave()
+                dismiss()
+            }
             .onDisappear { Task { await submission?.close() } }
             .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
@@ -211,22 +215,20 @@
 
     extension NativeCatalogEditor {
         @ToolbarContentBuilder private var controls: some ToolbarContent {
-            if saving || submission?.saved != true {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        if edited {
-                            previousFocus = focused
-                            focused = nil
-                            discard = true
-                        } else {
-                            dismiss()
-                        }
-                    } label: {
-                        Text.shell("Cancel")
+            ToolbarItem(placement: .cancellationAction) {
+                Button {
+                    if edited {
+                        previousFocus = focused
+                        focused = nil
+                        discard = true
+                    } else {
+                        dismiss()
                     }
-                    .accessibilityIdentifier("native.catalog.cancel")
-                    .disabled(saving || submission?.canClose == false)
+                } label: {
+                    Text.shell("Cancel")
                 }
+                .accessibilityIdentifier("native.catalog.cancel")
+                .disabled(saving || submission?.saved == true || submission?.canClose == false)
             }
             if focused != nil {
                 ToolbarItem(placement: .confirmationAction) {
@@ -256,7 +258,6 @@
                     return
                 }
                 await submission.submit(at: ledger.now())
-                if submission.saved { dismiss() }
             } catch { invalid = true }
         }
     }

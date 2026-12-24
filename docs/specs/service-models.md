@@ -722,7 +722,7 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 
 #### Scenario: Save in place
 - **WHEN** a person saves a category, tag, payee or template form
-- **THEN** its fields and actions stay in place, accept no input, and the form closes after the save
+- **THEN** its fields and actions stay in place, accept no input, and the form closes after the save, also after a second save from the review
 - **AND** the review with Save and Keep editing appears only when the save does not finish
 
 #### Scenario: Failed or stale edit

@@ -31,6 +31,30 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         XCTAssertTrue(field.isEnabled && save.isEnabled)
     }
 
+    func testSecondTagSaveFromTheReviewClosesTheForm() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-review-save-failure-once"])
+        openCatalog(app)
+        enter("Second save tag", kind: "tag", in: app)
+        await finishCoreInput(in: app)
+        let save = app.buttons["native.catalog.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout), "A failed save must show the review.")
+        let again = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(again); guard again else { return }
+        save.tap()
+        XCTAssertTrue(keep.waitForNonExistence(timeout: shellTimeout), "The form must close after the second save.")
+        XCTAssertFalse(save.exists)
+        let tag = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.catalog.tag.", "Second save tag")
+        ).firstMatch
+        reveal(tag, in: app)
+        XCTAssertTrue(tag.exists, "The second save must keep the tag.")
+    }
+
     private func catalogJourney(
         arguments: [String], capture: String, archivedLabel: String, darkLabel: String? = nil
     ) async {
