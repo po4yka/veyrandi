@@ -171,7 +171,8 @@ A processing indicator may loop only while its owning workflow is active. **Owne
 Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
 Reduce Motion uses a static representative frame. The indicator does not measure
 progress, own work, or delay outcomes. Difference card loading retains its static
-placeholders. Development galleries are available only in DEBUG builds. Respect
+placeholders. [Section 13](13-state-and-recovery-design.md#waits) gives the form
+of each other wait. Development galleries are available only in DEBUG builds. Respect
 Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
 tuning and timing require real-screen inspection; this baseline does not claim
 measured frame rates. The motion tokens below are review values that the

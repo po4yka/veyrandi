@@ -32,7 +32,7 @@
                         .accessibilityIdentifier("native.settings.inbox.row")
                     }
                 } else {
-                    ProgressView().frame(maxWidth: .infinity)
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Inbox"))

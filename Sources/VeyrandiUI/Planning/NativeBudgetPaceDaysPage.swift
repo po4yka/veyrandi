@@ -48,7 +48,7 @@
             Group {
                 switch phase {
                 case .loaded(let pace): NativeBudgetPaceDaysList(pace: pace, today: ledger.financialDay(referenceDate))
-                case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .loading: List { LumenWaitRows().lumenListRows() }
                 case .unavailable:
                     List {
                         Group { Text.shell("Unavailable") }

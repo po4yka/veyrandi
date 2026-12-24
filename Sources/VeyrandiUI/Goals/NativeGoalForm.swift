@@ -31,7 +31,7 @@
         let restoring: NativePlanningDraft?
         let inputLocale: Locale
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeGoalPrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
 
@@ -58,8 +58,6 @@
                 Group {
                     if saved {
                         completion
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }

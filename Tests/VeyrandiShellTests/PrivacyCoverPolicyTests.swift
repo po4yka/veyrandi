@@ -29,6 +29,21 @@ struct PrivacyCoverPolicyTests {
             PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: false, hidesInAppSwitcher: true) == expected)
     }
 
+    @Test("A scene that connects has no cover only until the book is open", arguments: [true, false])
+    func connecting(isBookOpen: Bool) {
+        for (amountsHidden, hidesInAppSwitcher) in [(true, false), (false, true), (true, true)] {
+            #expect(
+                PrivacyCoverPolicy.isCovered(
+                    phase: .inactive, amountsHidden: amountsHidden, hidesInAppSwitcher: hidesInAppSwitcher,
+                    isConnecting: true, isBookOpen: isBookOpen) == isBookOpen)
+        }
+    }
+
+    @Test("A scene that was active keeps its cover also when no book is open")
+    func closedBook() {
+        #expect(PrivacyCoverPolicy.isCovered(phase: .inactive, amountsHidden: true, isBookOpen: false))
+    }
+
     @Test(
         "The cover fades out in 0.2 seconds, and Reduce Motion removes it at once",
         arguments: [(false, 0.2), (true, 0.0)]

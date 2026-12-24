@@ -84,7 +84,7 @@
                         actions(record)
                     }
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Analysis run"))

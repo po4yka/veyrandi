@@ -47,7 +47,7 @@
                 } else if life?.book != nil {
                     Text.shell("Unavailable")
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(plan.map { Text(verbatim: $0.name) } ?? Text.shell("Plan"))

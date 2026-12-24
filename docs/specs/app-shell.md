@@ -21,6 +21,9 @@ paths:
   - App/NativeAppView.swift
   - App/NativeAmountsHiddenPreference.swift
   - App/NativeAppView+Open.swift
+  - App/NativeAppView+Mount.swift
+  - App/NativeFirstLaunchView.swift
+  - App/NativeOpeningPreference.swift
   - App/NativeAppViewProtection.swift
 ---
 # app-shell Specification
@@ -51,6 +54,44 @@ The app SHALL provide exactly five root destinations in this order: Overview, Tr
 - **WHEN** the list of destinations is read
 - **THEN** it holds exactly the five destinations in the order above
 - **AND** every symbol loads from the app resources as a symbol image
+
+### Requirement: One surface from launch to the first figures
+
+From the launch screen to the first Overview figures, the app SHALL show one surface. The launch screen SHALL have the page color. The shell SHALL then show its tab bar or sidebar, the Overview title, the toolbar, and the current month at their final places, with placeholders at the places of the lead caption, figure, flow, and text. The content SHALL replace the placeholders at the same places. No spinner, splash page, or logo animation SHALL show in this time, and a delay or a fade SHALL NOT hide a change of the layout. The ledger read that opens a stored book SHALL also supply the space, the Overview layout, and the ledger session, with no second read for them. While the app lock is on, the lock screen replaces this surface until the person unlocks the app.
+
+#### Scenario: Open a book with accounts
+
+- **WHEN** the app launches and the book had an account at the last opening
+- **THEN** each frame has the page color of the current appearance, on the launch screen and in the app
+- **AND** the shell and the placeholders show from the first frame of the app
+- **AND** the light of Overview starts with the first content of Overview, and it starts one time
+- **AND** the shell accepts no tap and opens no sheet, also not What's New, before the book is open
+- **AND** until the book is open, VoiceOver reads one loading element and no tab, toolbar item, or placeholder
+- **AND** Customize Overview and the blocks show together with the first figures
+- **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
+
+#### Scenario: Prepare the example
+
+- **WHEN** the app launches with the example for the first time
+- **THEN** the notice of the example shows at its final place in the Overview content while the app prepares the example
+- **AND** the month is the month of the example
+
+#### Scenario: Open a book without accounts
+
+- **WHEN** the app launches and the last opening had no account
+- **THEN** an empty page with the page color shows until the first-account form replaces it
+- **AND** no tab bar and no placeholder show before the form
+
+#### Scenario: Saved appearance and language
+
+- **WHEN** the person saved a mode, a palette, a language, or a region that is different from the device setting
+- **THEN** the first frame of the app uses the saved values
+- **AND** the launch screen follows the device mode, because iOS draws it before the app runs
+
+#### Scenario: The book does not open
+
+- **WHEN** the book cannot open
+- **THEN** the page of the failure replaces the placeholders and offers its recovery actions
 
 ### Requirement: One adaptive container
 
@@ -474,12 +515,19 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 ### Requirement: Privacy cover trigger
 
-The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on.
+The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on. From the connection of a scene to its first activation, hidden amounts and Hide in the app switcher SHALL NOT show the cover while no book is open, because the launch surface shows no amount. When the book opens before the first activation, the cover SHALL show. The app lock SHALL still show it.
 
 #### Scenario: Hidden and not active
 
 - **WHEN** amounts are hidden and the scene is inactive or in the background
 - **THEN** the cover is shown
+
+#### Scenario: Launch with hidden amounts
+
+- **WHEN** amounts are hidden, the app lock is off, and the app launches
+- **THEN** the cover is not shown while the scene waits for its first activation and no book is open
+- **AND** the cover is shown when the book opens before the first activation
+- **AND** the cover is shown when the scene enters the background, also before a first activation
 
 #### Scenario: Hidden and active
 

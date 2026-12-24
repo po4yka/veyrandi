@@ -100,7 +100,7 @@
                     }
                     .accessibilityIdentifier("native.access.retry")
                 case .loading where session.isOffered:
-                    ProgressView()
+                    LumenWaitRows()
                 case .loading, .ready:
                     if session.offers.isEmpty {
                         Text.shell("Nothing is for sale yet.").foregroundStyle(Lumen.secondaryInk)
