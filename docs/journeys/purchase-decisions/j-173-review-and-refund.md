@@ -1,7 +1,5 @@
 # J-173 — Answer a purchase review and record a refund inside the return window
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Answer "Worth it?" after a purchase, then record a refund inside the return window.

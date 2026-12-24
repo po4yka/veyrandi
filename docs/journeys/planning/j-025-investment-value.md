@@ -1,7 +1,5 @@
 # J-025 — Record and value an investment
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Record an asset trade, then compare its current value and allocation with the original cash movement.

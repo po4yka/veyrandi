@@ -1,6 +1,6 @@
 # F-243 — Connected account selection and binding
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

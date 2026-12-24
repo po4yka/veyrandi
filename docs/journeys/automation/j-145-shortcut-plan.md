@@ -1,7 +1,5 @@
 # J-145 — Create a purchase plan through a shortcut
 
-Status: Planned.
-
 ## Goal and linked features
 
 Create a purchase plan through a shortcut. Features: F-235, F-201, F-202, F-203, F-205, F-220, F-232.

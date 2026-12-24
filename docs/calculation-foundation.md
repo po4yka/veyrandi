@@ -1,9 +1,10 @@
 # Calculation execution foundation
 
 This document describes the implemented public calculation boundary in
-`VeyrandiCore`. The foundation executes bounded formulas. It does not implement
-forecast generation, recurrence expansion, debt schedules, investment returns,
-or statistical provider services. See [numeric contracts](numerical-contracts.md)
+`VeyrandiCore`. The foundation executes bounded formulas. The
+[financial engines](financial-engines.md) and the
+[calculation runtime](remaining-financial-calculations.md) own forecasts, recurrence,
+debt schedules and investment returns. See [numeric contracts](numerical-contracts.md)
 and [business models](business-models.md) for their input records.
 
 ## One immutable read

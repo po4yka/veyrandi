@@ -1,6 +1,6 @@
 # F-166 — AI run history, cancellation, and result control
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

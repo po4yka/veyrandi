@@ -1,6 +1,6 @@
 # F-083 — Language, calendar, and currency settings
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

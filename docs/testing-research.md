@@ -1,9 +1,9 @@
 # Testing framework research
 
 Research date: 2026-10-03. Scope: unit, UI, end-to-end (e2e), and screenshot
-checks for the current Veyrandi shell. This research supports the
-`add-layered-testing` specification. Execution evidence belongs in the change's
-`evidence.md`; framework selection is not proof that tests passed.
+checks. This dated record gives the reasons for the framework choices.
+[Testing](testing.md) owns the current lanes and commands. A framework choice is not
+proof that tests passed.
 
 ## Selected frameworks
 
@@ -24,8 +24,8 @@ make their coverage and results explicit; they do not require different engines.
 Swift Testing is included in Swift 6.0+ toolchains and Xcode 16+. Its maintainers
 recommend the built-in copy. A separate package adds compilation costs and can
 cause integration or runtime problems when mixed with the built-in library.
-Use `import Testing` only in test code. Keep the project's tools 6.2 and Swift 6
-language baseline; no `swift-testing` package dependency is needed.
+Use `import Testing` only in test code. Keep the Swift tools version of `Package.swift` and the Swift 6
+language mode; no `swift-testing` package dependency is needed.
 [Swift Testing distributions](https://github.com/swiftlang/swift-testing/blob/main/Documentation/Distributions.md).
 
 Swift Testing runs tests in parallel by default. Give each test its own state,
@@ -68,7 +68,7 @@ comparison. See [the testing procedure](testing.md).
 | Maestro | Separate CLI; Java 17+ | Native XCTest already covers the requested Apple app flows. Another runtime adds setup without a current requirement. |
 | Appium | Server, client sessions, and separately installed platform drivers | No current cross-platform automation or remote device requirement justifies this extra service and driver graph. |
 | Uber iOSSnapshotTestCase | UIView/CALayer reference image comparison | A second image framework duplicates the selected strategy and adds another baseline workflow. |
-| Prefire | Generates snapshot tests from previews through plugins | Five explicit render contracts do not need a generator or another build plugin. |
+| Prefire | Generates snapshot tests from previews through plugins | Explicit render contracts do not need a generator or another build plugin. |
 
 These are project decisions, not claims that the alternatives are defective.
 Sources: [Maestro CLI requirements](https://docs.maestro.dev/maestro-cli/how-to-install-maestro-cli),
@@ -85,14 +85,12 @@ evidence requirements. A passing check in one layer does not prove the others.
 
 Portable unit tests can run on the Mac host. Simulator checks validate the iOS
 graph separately. XCTest with XCUIAutomation is the native UI tool; the local
-WatchOS SDK also exposes its application proxy. Mac and Watch app targets and
-their runtime lanes still need implementation before this project can claim
-support. [Apple: XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation).
+WatchOS SDK also exposes its application proxy. A Watch app target and its
+runtime lane still need implementation before this project can claim support. [Apple: XCUIAutomation](https://developer.apple.com/documentation/xcuiautomation).
 
-The app has no financial flow, ledger, persistence, or external AI service yet.
-Shell lifecycle tests cannot establish those behaviors. Tablet-sized renders
-cannot establish iPad interaction. Add integration tests at real adapter
-boundaries when those adapters exist; no empty integration target is added now.
+On the research date the app had no financial flow, ledger, persistence, or external
+AI service. The integration and persistence test targets came later. Tablet-sized
+renders cannot establish iPad interaction.
 
 The pre-release data policy in `AGENTS.md` takes priority over general research
 or skill advice about migrations and compatibility. Use fresh test stores;

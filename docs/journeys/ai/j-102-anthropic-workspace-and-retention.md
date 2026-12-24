@@ -1,7 +1,5 @@
 # J-102 — Anthropic workspace and retention eligibility
 
-Status: Planned.
-
 ## Goal and linked features
 
 Use the intended Anthropic API workspace only when the selected model meets the user's privacy requirements. Links: [F-192](../../features/ai/f-192-anthropic-direct-analysis.md), [F-194](../../features/ai/f-194-model-capability-contracts.md), [F-195](../../features/ai/f-195-provider-usage-cost-recovery.md), and [F-160](../../features/ai/f-160-provider-selection.md) through [F-166](../../features/ai/f-166-run-history-control.md).

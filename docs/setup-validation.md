@@ -1,15 +1,13 @@
 > Naming notice (2026-10-06): Product names, paths, and command examples
 > below use the current Veyrandi identity. These are normalized historical
 > examples, not new command runs. Recorded dates and outcomes are unchanged.
-> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+> The original text is in the Git history of this file.
 
 # Setup validation
 
 Historical record. Product labels and command examples use the current naming.
 The examples are current-name equivalents of the original commands, not new
-executions. Original transcripts are retained in ignored local output. Current
-identity validation is recorded in the standardize-product-identity change.
-
+executions. For the current checks, use [testing](testing.md).
 
 Observed on 2026-10-03. This record applies to the initial application shell.
 It is not acceptance evidence for future finance or AI features.

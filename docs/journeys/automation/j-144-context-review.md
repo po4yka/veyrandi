@@ -1,7 +1,5 @@
 # J-144 — Run a scheduled or contextual finance review
 
-Status: Planned.
-
 ## Goal and linked features
 
 Run a scheduled or contextual finance review. Features: F-234, F-221, F-039, F-066, F-224, F-230.

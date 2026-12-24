@@ -1,6 +1,6 @@
 # F-103 — Cash retention age
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Rules only.
 
 ## Purpose
 

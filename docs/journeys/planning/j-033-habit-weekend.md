@@ -1,7 +1,5 @@
 # J-033 — Review habit savings and a weekend plan
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare a habit baseline with recorded behavior, then distinguish avoided-cost estimates from actual saved cash.

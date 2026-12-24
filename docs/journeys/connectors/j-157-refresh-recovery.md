@@ -1,7 +1,5 @@
 # J-157 — Recover an expired or interrupted connection
 
-Status: Planned.
-
 ## Goal and linked features
 
 Freshness reports actual persisted progress while previous history stays available. Features: F-068, F-091, F-246, F-248.

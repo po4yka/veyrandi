@@ -1,6 +1,6 @@
 # F-077 — Private display and app access
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 
