@@ -9,6 +9,7 @@ paths:
   - Sources/VeyrandiUI/Destinations/PlanningRoot.swift
   - Sources/VeyrandiUI/LifeTools/NativeLifeToolsPage.swift
   - Sources/VeyrandiUI/LifeTools/NativeOwnedItemPage.swift
+  - Sources/VeyrandiUI/LifeTools/ToolMarks/NativeLifeToolRows.swift
   - Sources/VeyrandiUI/LifeTools/NativeWarrantyForm.swift
   - Sources/VeyrandiUI/Threads
   - Mac/MacLifeEditor.swift
@@ -99,7 +100,7 @@ On iPhone and iPad, an owned item with a linked purchase SHALL show the work tim
 
 When the person edits an item, they SHALL be able to state that they no longer have it and set its last day. The last day SHALL NOT be after the current day in the form, and SHALL NOT be before the Acquired date, or before the purchase date when no Acquired date is set. When a purchase that is linked later makes this order wrong, the item SHALL say so in place of the mark and SHALL offer the edit. A warranty reminder SHALL NOT be sent after the last day, and an item with a last day SHALL offer no reminder. An archived item with no last day SHALL continue to count its days, because Archive hides a record and does not state what happened to the item.
 
-A tap or a hold and drag on the mark SHALL show the value of another day, and the selection SHALL stay after the finger lifts. A tap on the current day SHALL show the current value. Assistive technology SHALL reach the same days with the adjustable action of the value. The part of the mark after the current day SHALL be dashed, and the axis SHALL name the day at its end. The list of owned items SHALL show the current value of each item, and a strand with one scale for all items when two items have a different strand. At an accessibility text size the list SHALL show no strand. A value under one minute SHALL show as less than one minute. An item with no linked purchase, with a purchase after the current day, or with a full refund SHALL have no value and no mark. When the purchase has no equivalent on its date, the item SHALL say that the value is unavailable.
+A tap or a hold and drag on the mark SHALL show the value of another day, and the selection SHALL stay after the finger lifts. A tap on the current day SHALL show the current value. Assistive technology SHALL reach the same days with the adjustable action of the value. The part of the mark after the current day SHALL be dashed, and the axis SHALL name the day at its end. The row of an item on the [Life tools page](life-tools-page.md) SHALL show the current value in words, after the time of ownership. A value under one minute SHALL show as less than one minute. An item with no linked purchase, with a purchase after the current day, or with a full refund SHALL have no value and no mark. When the purchase has no equivalent on its date, the item SHALL say that the value is unavailable.
 
 #### Scenario: A coat after two years
 
@@ -132,7 +133,7 @@ Each mark SHALL be hidden from VoiceOver. The rows, the text, and the adjustable
 #### Scenario: Hide the work time of a thing
 
 - **WHEN** amounts are hidden and the person opens an owned item that has a purchase
-- **THEN** the list row and the item page show no work time and no mark
+- **THEN** the list row shows no work time, and the item page shows no work time and no mark
 
 #### Scenario: No hourly rate
 

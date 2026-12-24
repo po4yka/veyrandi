@@ -14,7 +14,7 @@ The owner asked for the finished ideas and did not select a form or a place. The
 | --- | --- | --- |
 | Work days of a period | `wound` | Analytics, a row below Categories; it follows the selected period |
 | Promised time | `lanes` | Planning, a row in the group of the long-term tools |
-| The thread of a thing | one form | The page of an owned item, and a strand in each row of the list |
+| The thread of a thing | one form | The page of an owned item |
 
 ## 1. Work days of a month
 
@@ -75,7 +75,7 @@ Calculation:
 - Minutes for each day = the work time of the purchase ÷ the days with the thing. The day of purchase is day 1.
 - The bundle has a logarithmic thickness: full at the price on day 1, one line at 1 minute a day or less. On a linear scale, all of the change is in the first week and the rest is a flat line. A thickness that is half as large is therefore not half of the work time, so the axis has the values of day 1, day 30, day 365, and its last day.
 - The time axis has a square-root scale, so the first month and the later years are both readable. The dashed part after today goes to two times the current age, and to day 30 for a new thing.
-- In the list, each thing has the same scale, so the thickness of two things can be compared. When all strands are equal, they say nothing and the list does not show them.
+- The list shows the work time a day in words. A row has one mark, and on the Life tools page that mark is the arcs of the months of ownership, so the first form with a strand in each row is removed.
 
 | Case | Behavior |
 | --- | --- |

@@ -55,23 +55,4 @@
             most * CGFloat(thread.thickness(on: 1 + pow(place, 2) * (thread.end - 1)))
         }
     }
-
-    struct StrandMark: ThreadDrawing {
-        static let size = CGSize(width: 64, height: 28)
-        private static let pitch: CGFloat = 3.2
-
-        let count: Int
-
-        static func count(_ thickness: Double) -> Int { max(Int((thickness * 8).rounded()), 1) }
-
-        func draw(in frame: ThreadFrame, _ context: inout GraphicsContext, _ size: CGSize) {
-            for index in 0..<count {
-                let level = size.height / 2 + (CGFloat(index) - CGFloat(count - 1) / 2) * Self.pitch
-                var path = Path()
-                path.move(to: CGPoint(x: 1, y: level))
-                path.addLine(to: CGPoint(x: size.width - 1, y: level))
-                frame.stroke(path, frame.ink.opacity(frame.paint.spent), in: &context)
-            }
-        }
-    }
 #endif

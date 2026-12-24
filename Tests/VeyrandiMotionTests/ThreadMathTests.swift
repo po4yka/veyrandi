@@ -113,13 +113,6 @@ struct ThreadMathTests {
         #expect(coat.day(at: coat.place(of: 365)) == 365)
     }
 
-    @Test("A thing with a small work time has a thinner bundle on the scale of a large one")
-    func sharedScale() {
-        let kettle = ThingThread(minutes: 120, days: 60, ended: false)
-        #expect(kettle.thickness(on: 60, against: 240) == log(2) / log(240))
-        #expect(kettle.thickness(on: 60, against: 240) < kettle.thickness(on: 60))
-    }
-
     @Test("Each step of the adjustment shows another day, and the current day is the way back")
     func adjustment() {
         let coat = ThingThread(minutes: 1440, days: 40, ended: false)

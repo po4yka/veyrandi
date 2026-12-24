@@ -108,26 +108,10 @@
         }
     }
 
-    struct NativeOwnedItemStrand: View {
-        let count: Int
-
-        var body: some View {
-            ThreadMark(drawing: StrandMark(count: count), height: StrandMark.size.height)
-                .frame(width: StrandMark.size.width)
-        }
-    }
-
     extension ThingThread {
         init?(_ time: NativeOwnedItemTime) {
             guard let hours = time.hours.flatMap(OverviewChartGeometry.number) else { return nil }
             self.init(minutes: hours * 60, days: time.days, ended: time.ended)
-        }
-
-        static func strands(_ times: [EntityID<OwnedItem>: NativeOwnedItemTime]) -> [EntityID<OwnedItem>: Int] {
-            let threads = times.compactMapValues(ThingThread.init)
-            let most = threads.values.map(\.today).max()
-            let counts = threads.mapValues { StrandMark.count($0.thickness(on: Double($0.days), against: most)) }
-            return Set(counts.values).count > 1 ? counts : [:]
         }
     }
 #endif

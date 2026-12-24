@@ -112,8 +112,8 @@ struct ThingThread: Equatable, Sendable {
         return next == now ? nil : next
     }
 
-    func thickness(on day: Double, against most: Double? = nil) -> Double {
-        let full = max(most ?? minutes, Self.floor * 2)
+    func thickness(on day: Double) -> Double {
+        let full = max(minutes, Self.floor * 2)
         return min(max(log(max(minutes(on: day), Self.floor)) / log(full), 0), 1)
     }
 }

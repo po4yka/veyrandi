@@ -9,27 +9,28 @@
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.dynamicTypeSize) private var textSize
-        @Figures private var figures
+        @Environment(\.nativeBookWritable) private var writable
         @State private var includeArchived = false
         @State private var creating: NativeLifeCreation?
         @State private var retry: NativeLifeRetry?
+        @State private var memory = NativeLifeToolMemory()
+        @State private var visible = false
 
         var body: some View {
             LumenList {
                 if let book = life?.book {
-                    Section {
-                        Toggle(isOn: $includeArchived) { Text.shell("Include archived") }
-                            .accessibilityIdentifier("native.life.filter")
-                    }
                     shoppingSection(book)
                     weekendSection(book)
                     jobSection(book)
                     habitSection(book)
                     ownedSection(book)
+                    if book.hasArchivedTools {
+                        Section {
+                            Toggle(isOn: $includeArchived) { Text.shell("Include archived") }
+                                .accessibilityIdentifier("native.life.filter")
+                        }
+                    }
                 } else if life?.failure == .load {
                     Text.shell("Life tools could not be loaded.").lumenOpenRows()
                     Button {
@@ -41,6 +42,11 @@
                 } else {
                     ProgressView()
                 }
+            }
+            .environment(\.nativeLifeToolsPlaying, visible && creating == nil)
+            .background { NativeLifePagePresence { visible = $0 }.accessibilityHidden(true) }
+            .onChange(of: life?.book, initial: true) { _, book in
+                if let book { memory.open(book.toolIDs) }
             }
             .navigationTitle(Text.shell("Life tools"))
             .accessibilityIdentifier("native.life.tools")
@@ -60,19 +66,21 @@
             .nativeLifeWriteFailure($retry, session: life)
         }
 
+        private var space: UUID { ledger.spaceID.rawValue }
+        private var today: FinancialDate? { ledger.financialDay(referenceDate) }
+
         private func visible(_ archived: Bool) -> Bool { includeArchived || !archived }
 
         private func shoppingSection(_ book: NativeLifeBook) -> some View {
             let lists = book.shoppingLists.filter { visible($0.archived) }
             return Section {
-                createButton("New shopping list", kind: .list)
                 ForEach(lists) { list in
-                    row(
-                        list.name, archived: list.archived,
-                        route: .shoppingList(root: root, spaceID: space, listID: list.id)
-                    )
+                    NavigationLink(value: ShellRoute.shoppingList(root: root, spaceID: space, listID: list.id)) {
+                        NativeShoppingToolRow(list: list, memory: memory)
+                    }
                     .accessibilityIdentifier("native.life.list.row.\(list.id.uuidString)")
                 }
+                createRow("New shopping list", kind: .list, invitation: lists.isEmpty ? NativeSheafDrawing.blank : nil)
             } header: {
                 Text.shell("Shopping lists")
             }
@@ -81,14 +89,14 @@
         private func weekendSection(_ book: NativeLifeBook) -> some View {
             let windows = book.weekendWindows.filter { visible($0.archived) }
             return Section {
-                createButton("New weekend budget", kind: .window)
                 ForEach(windows) { window in
-                    row(
-                        window.name, archived: window.archived,
-                        route: .weekendWindow(root: root, spaceID: space, windowID: window.id)
-                    )
+                    NavigationLink(value: ShellRoute.weekendWindow(root: root, spaceID: space, windowID: window.id)) {
+                        NativeWeekendToolRow(window: window, today: today, memory: memory)
+                    }
                     .accessibilityIdentifier("native.life.window.row.\(window.id.uuidString)")
                 }
+                createRow(
+                    "New weekend budget", kind: .window, invitation: windows.isEmpty ? NativeArchDrawing.blank : nil)
             } header: {
                 Text.shell("Weekend budgets")
             }
@@ -97,15 +105,14 @@
         private func jobSection(_ book: NativeLifeBook) -> some View {
             let jobs = book.jobs.filter { visible($0.archived) }
             return Section {
-                createButton("New job", kind: .job)
                 ForEach(Array(jobs.enumerated()), id: \.element.id) { index, job in
-                    row(
-                        job.name, archived: job.archived,
-                        route: .job(root: root, spaceID: space, jobID: job.id.rawValue)
-                    )
+                    NavigationLink(value: ShellRoute.job(root: root, spaceID: space, jobID: job.id.rawValue)) {
+                        NativeJobToolRow(job: job, today: today, memory: memory)
+                    }
                     .accessibilityIdentifier("native.life.job.row.\(job.id.rawValue.uuidString)")
                     .swipeActions(edge: .leading) { moveActions(jobs, index) }
                 }
+                createRow("New job", kind: .job, invitation: jobs.isEmpty ? NativeRosterDrawing.blank : nil)
             } header: {
                 Text.shell("Jobs")
             }
@@ -136,14 +143,13 @@
         private func habitSection(_ book: NativeLifeBook) -> some View {
             let habits = book.habits.filter { visible($0.archived) }
             return Section {
-                createButton("New habit", kind: .habit)
                 ForEach(habits) { habit in
-                    row(
-                        habit.name, archived: habit.archived,
-                        route: .habit(root: root, spaceID: space, habitID: habit.id.rawValue)
-                    )
+                    NavigationLink(value: ShellRoute.habit(root: root, spaceID: space, habitID: habit.id.rawValue)) {
+                        NativeHabitToolRow(habit: habit, today: today, memory: memory)
+                    }
                     .accessibilityIdentifier("native.life.habit.row.\(habit.id.rawValue.uuidString)")
                 }
+                createRow("New habit", kind: .habit, invitation: habits.isEmpty ? NativeLoopDrawing.blank : nil)
             } header: {
                 Text.shell("Habits")
             }
@@ -151,71 +157,60 @@
 
         private func ownedSection(_ book: NativeLifeBook) -> some View {
             let items = book.ownedItems.filter { visible($0.archived) }
-            let times = times(items)
-            let strands = ThingThread.strands(times)
             return Section {
-                createButton("New owned item", kind: .item)
                 ForEach(items) { item in
-                    ownedRow(item, time: times[item.id], strands: strands[item.id])
-                        .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
+                    NavigationLink(value: ShellRoute.ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)) {
+                        NativeOwnedToolRow(item: item, today: today, memory: memory)
+                    }
+                    .accessibilityIdentifier("native.life.item.row.\(item.id.rawValue.uuidString)")
                 }
+                createRow("New owned item", kind: .item, invitation: items.isEmpty ? NativeRingsDrawing.blank : nil)
             } header: {
                 Text.shell("Owned items")
             }
         }
 
-        private func times(_ items: [NativeOwnedItem]) -> [EntityID<OwnedItem>: NativeOwnedItemTime] {
-            guard !hidden, let lifeTime, let book = ledger.book, let today = ledger.financialDay(referenceDate) else {
-                return [:]
-            }
-            return items.reduce(into: [:]) { times, item in
-                times[item.id] = NativeOwnedItemTime.makeIfAvailable(
-                    item, ledger: book, today: today, lifeTime: lifeTime)
-            }
-        }
-
-        private func ownedRow(_ item: NativeOwnedItem, time: NativeOwnedItemTime?, strands: Int?) -> some View {
-            NavigationLink(value: ShellRoute.ownedItem(root: root, spaceID: space, itemID: item.id.rawValue)) {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        LumenWords(verbatim: item.name)
-                        if let time, let day = figures.workTime(ofDay: time.days, time) {
-                            Text.shell("\(day.shown) a day").monospacedDigit()
-                                .accessibilityLabel(Text.shell("\(day.spoken) a day"))
-                                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        @ViewBuilder
+        private func createRow(
+            _ title: LocalizedStringKey, kind: NativeLifeCreation, invitation: (some NativeLifeToolDrawing)?
+        ) -> some View {
+            if writable {
+                Button {
+                    creating = kind
+                } label: {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label {
+                            Text.shell(title)
+                        } icon: {
+                            Image(systemName: "plus")
                         }
-                        if item.archived {
-                            Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
+                        if let invitation { NativeLifeToolMark(invitation: invitation) }
                     }
-                    Spacer(minLength: 0)
-                    if let strands, !textSize.isAccessibilitySize { NativeOwnedItemStrand(count: strands) }
+                    .padding(.vertical, invitation == nil ? 0 : 4)
+                    .contentShape(.rect)
                 }
+                .disabled(life?.isSaving ?? true)
+                .accessibilityIdentifier("native.life.new.\(kind.rawValue)")
+            } else if let invitation {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text.shell("None").foregroundStyle(Lumen.secondaryInk)
+                    NativeLifeToolMark(invitation: invitation)
+                }
+                .padding(.vertical, 4)
             }
         }
+    }
 
-        private var space: UUID { ledger.spaceID.rawValue }
-
-        private func createButton(_ title: LocalizedStringKey, kind: NativeLifeCreation) -> some View {
-            Button {
-                creating = kind
-            } label: {
-                Text.shell(title)
-            }
-            .buttonStyle(.actionCapsule)
-            .disabled(life?.isSaving ?? true)
-            .accessibilityIdentifier("native.life.new.\(kind.rawValue)").nativeWriteControl()
+    extension NativeLifeBook {
+        fileprivate var hasArchivedTools: Bool {
+            shoppingLists.contains(where: \.archived) || weekendWindows.contains(where: \.archived)
+                || jobs.contains(where: \.archived) || habits.contains(where: \.archived)
+                || ownedItems.contains(where: \.archived)
         }
 
-        private func row(_ name: String, archived: Bool, route: ShellRoute) -> some View {
-            NavigationLink(value: route) {
-                VStack(alignment: .leading, spacing: 2) {
-                    LumenWords(verbatim: name)
-                    if archived {
-                        Text.shell("Archived").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    }
-                }
-            }
+        fileprivate var toolIDs: [UUID] {
+            shoppingLists.map(\.id) + weekendWindows.map(\.id) + jobs.map(\.id.rawValue) + habits.map(\.id.rawValue)
+                + ownedItems.map(\.id.rawValue)
         }
     }
 
