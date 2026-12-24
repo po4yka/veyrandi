@@ -204,7 +204,6 @@ The owner answered the open questions of the period row change (section 3; the `
 - The by-hand VoiceOver check is the evidence for the adjustable action of the period row; XCUITest cannot send that adjustment.
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
-
 ## 2026-11-26
 
 The owner answered the question of how UI test fixtures reach an accepted book (`docs/testing.md`; the `test-validation` and `development-workflow` contracts; the change `prepare-ui-test-books`).
@@ -546,7 +545,31 @@ curve, and only an event starts the motion. The owner made the choice after an a
 several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
 [section 10](spec/10-motion-and-feedback.md)).
 
+## 2026-12-24
+
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
+
+Owner decision (2026-12-24): "Welcome with choice. One screen: own data or example; the life-time form moves to the
+end of setup". The first launch opens a welcome, not the example. The owner compared three SwiftUI variants on the
+Simulator, in light, in dark, and at the largest text size: a drawn thread, a card with example amounts, and two cards
+that describe the choices. The owner selected the thread ([section 12](spec/12-setup-spaces-and-privacy.md),
+[requirement](../specs/service-models.md)).
+
+Owner decision (2026-12-24): the example notice and its exit are the first row below the title of each root, and a row
+of Settings. This replaces the decision of 2026-12-21, which kept the notice on the Overview root only. The reason of
+that decision stays true: the notice is in the content and scrolls with it, so it does not cover a root as the bottom
+accessory of the tab bar did ([section 3](spec/03-information-architecture.md)).
+
+Owner decision (2026-12-24): the example takes its day from the time when it is made: the latest 24th of a month that
+is over. It keeps that day. Before, its day was always 24 September 2026, so the example became older each day. The
+owner compared this rule with the exact day on which the example is made, which shows almost no spending at the start
+of a month, and with no change ([requirement](../specs/service-models.md)).
+
+The owner selected 15 more category icons, 24 in total: entertainment, clothes, education, children, pets, sport,
+gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six are Lucide icons. Nine are Veyrandi
+drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
+category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
 
 The owner asked for a renewal calendar that explains itself, in place of twelve gray tiles and a legend of five lines. Each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
