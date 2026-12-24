@@ -78,12 +78,14 @@ public enum NativeSubscriptionPayment {
     }
 
     private static func paidDays(_ plan: SubscriptionPlan, book: LedgerBook) -> [FinancialDate] {
-        let linked = Set(book.effectiveActualLinks(for: plan).map(\.actual.id))
-        guard !linked.isEmpty else { return [] }
-        return book.events.filter { event in
-            event.metadata.state.hasFinancialEffect
-                && event.components.contains { linked.contains($0.id) && $0.purpose != .refund }
-        }.map(\.dates.financialDate)
+        var found: [EntityID<LedgerEvent>: FinancialDate] = [:]
+        for link in book.effectiveActualLinks(for: plan) {
+            guard let event = book.event(containing: link.actual.id),
+                event.components.contains(where: { $0.id == link.actual.id && $0.purpose != .refund })
+            else { continue }
+            found[event.id] = event.dates.financialDate
+        }
+        return Array(found.values)
     }
 
     public static func units(
