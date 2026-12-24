@@ -20,7 +20,7 @@ paths:
   - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot.swift
   - Sources/VeyrandiUI/Navigation/TransactionsPresentation.swift
-  - Sources/VeyrandiUI/Shell/TransactionsPanesView.swift
+  - Sources/VeyrandiUI/Destinations/TransactionsPanesView.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+DayLine.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot+Results.swift
   - Sources/VeyrandiUI/Destinations/NativeEmptyMonth.swift

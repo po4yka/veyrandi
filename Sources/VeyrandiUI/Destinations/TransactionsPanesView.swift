@@ -8,6 +8,7 @@
         @ViewBuilder let list: RecordList
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(RouteDestination.self) private var routes
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var bannerHeight: CGFloat = 0
 
@@ -45,7 +46,7 @@
                 NavigationStack(path: panePath) {
                     pane
                         .lumenPage()
-                        .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+                        .navigationDestination(for: ShellRoute.self) { routes.render($0) }
                 }
                 .environment(\.inRecordPane, true)
             }
