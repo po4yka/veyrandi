@@ -6,6 +6,7 @@ extension NativeEntryTests {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccountFixture(named: "Entry source", balance: "500", in: app)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.receipt")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         method.tap()
