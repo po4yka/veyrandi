@@ -94,7 +94,7 @@
                 if let name = NativePurchaseCatalog.categoryName(plan.category, in: ledger.book) {
                     fact("Category", value: Text(verbatim: NativeNameMask.name(name, hidden: hidden)))
                 }
-                if let note = plan.note { Text(verbatim: note) }
+                if let note = NativeNameMask.note(plan.note, hidden: hidden) { Text(verbatim: note) }
                 if plan.archived { Text.shell("Archived").accessibilityIdentifier("native.plan.archived") }
             }
         }

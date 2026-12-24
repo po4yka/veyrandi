@@ -57,6 +57,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.amountsHidden) private var hidden
         @ScaledMetric(relativeTo: .body) private var markWidth = NativePlanThreadFigure.row
         @State private var deleting: NativePlanTemplate?
         @State private var naming: NativePlan?
@@ -177,7 +178,7 @@
                 } label: {
                     Text.shell("Priority")
                 }
-                if let note = template.note { Text(verbatim: note) }
+                if let note = NativeNameMask.note(template.note, hidden: hidden) { Text(verbatim: note) }
             }
         }
 
