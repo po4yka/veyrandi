@@ -6,8 +6,8 @@ struct NativeDebtPayoffTests {
     private func day(_ year: Int, _ month: Int, _ day: Int) throws -> FinancialDate {
         try .init(year: year, month: month, day: day)
     }
-    private func step(_ date: FinancialDate, _ amount: Money) throws -> NativeDebtPaymentStep {
-        .init(date: date, amount: amount, principal: try MoneyCalculations.quantity(amount))
+    private func step(_ date: FinancialDate, _ amount: Money) -> NativeDebtPaymentStep {
+        .init(date: date, amount: amount, principal: MoneyCalculations.quantity(amount))
     }
     private func rows(_ payoff: RetainedDebtPayoff) -> [String] {
         payoff.rows.map { "\($0.date.month)/\($0.date.day) \($0.total.amount.canonicalString)" }
