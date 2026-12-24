@@ -163,7 +163,8 @@ enum NativeTableHeaders {
     static let headerMarks = CharacterSet.whitespaces.union(.init(charactersIn: "#"))
 
     static let keys = words.map { target, words in
-        (target, (words + (hindiWords[target] ?? []) + (finnishWords[target] ?? [])).map(NativeImportValues.key))
+        let added = [hindiWords, finnishWords, swedishWords].flatMap { $0[target] ?? [] }
+        return (target, (words + added).map(NativeImportValues.key))
     }
 
     static func nameDate(_ cells: [String]) -> Bool {

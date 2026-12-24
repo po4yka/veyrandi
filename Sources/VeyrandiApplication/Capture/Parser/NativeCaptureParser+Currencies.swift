@@ -171,6 +171,7 @@ extension NativeCaptureParser {
             return home.flatMap { pesoCodes.contains($0) ? $0 : nil } ?? unknownCurrencyCode
         }
         if word == "lira", home == "TRY" { return "TRY" }
+        if let code = swedishCurrency(word, home: home) { return code }
         let rupeeHome = home.flatMap { rupeeHomes.contains($0) ? $0 : nil }
         if rupeeWords.contains(word) { return rupeeHome ?? "INR" }
         if word == "rupee" || word == "rupees", let rupeeHome { return rupeeHome }

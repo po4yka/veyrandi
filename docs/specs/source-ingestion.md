@@ -118,6 +118,22 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 - **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
 - **THEN** the row is an expense of 12.50
 
+### Requirement: Swedish input
+
+The capture rules SHALL read Swedish relative days, month names, dates without a year in a Swedish locale, amounts in the forms "12:50 kr" and "12:-", the multipliers tusen, tkr, miljoner, mnkr and miljarder, and Swedish repeat, income, total, invoice and balance words. "kr" SHALL take the home currency only when that currency is SEK, NOK, DKK or ISK. A bare "12:50" SHALL NOT be an amount when it can be a time of day. The bank file import SHALL read the column, account type and repeat words of Swedish bank files, and SHALL join the columns "Insättning" and "Uttag" into one signed amount.
+
+#### Scenario: A Swedish sentence
+- **WHEN** a person enters "kaffe 12,50 kr i förrgår" in a Swedish locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in SEK, and the date two days before today
+
+#### Scenario: A time of day
+- **WHEN** a person enters "möte kl 12:50" in a Swedish locale
+- **THEN** no draft is made
+
+#### Scenario: A file with withdrawal and deposit columns
+- **WHEN** a person imports a file with the value "12,50" in the column "Uttag"
+- **THEN** the row is an expense of 12.50
+
 ### Requirement: Thai input
 
 The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.

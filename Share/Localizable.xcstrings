@@ -99,6 +99,12 @@
             "value" : "Не удалось прочитать все материалы. Ничего не сохранено."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att läsa alla delade objekt. Inget sparades."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara meddelandet."
           }
         },
         "th" : {
@@ -371,6 +383,12 @@
             "value" : "Повторить"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök igen"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +523,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмена"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
           }
         },
         "th" : {
@@ -644,6 +668,12 @@
             "value" : "Готово"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -779,6 +809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не сохранено. Поделитесь текстом с суммой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget sparades. Dela text som innehåller ett belopp."
           }
         },
         "th" : {
@@ -918,6 +954,12 @@
             "value" : "Конец текста не поместился и не был прочитан."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutet av den delade texten var för långt för att läsas."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparat för granskning i Veyrandi."
           }
         },
         "th" : {

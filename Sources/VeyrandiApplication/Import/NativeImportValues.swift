@@ -45,6 +45,9 @@ public enum NativeImportValues {
     private static let dongMark = "(?i:₫|đ|vnđ|vnd)"
     private static let trailingDongMark = #"\s*"# + dongMark + #"(?=\s*[)\-]?\s*$)"#
     private static let indianRupeeMark = #"(?i)₹|(?<![a-z])INR(?![a-z])"#
+    private static let kronaMark = #"(?i)(?<![a-z])kr(?![a-z])"#
+    private static let trailingKronaMark = #"(?i)\s*(?<![a-z])(?:kr|SEK)\.?(?=\s*[)\-]?\s*$)"#
+    private static let sekMark = #"(?i)(?<![a-z])SEK(?![a-z])"#
     private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
 
     static func plainAmount(_ text: String) -> String {
@@ -66,6 +69,7 @@ public enum NativeImportValues {
             .replacing(#/\s*(?:грн\.?|₴)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacing(#/(?i)\s*(?:zł|PLN)(?=\s*[)\-]?\s*$)/#, with: "")
             .replacingOccurrences(of: trailingDongMark, with: "", options: .regularExpression)
+            .replacingOccurrences(of: trailingKronaMark, with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -78,6 +82,10 @@ public enum NativeImportValues {
         }
         if ["₪", "ש\"ח", "ש״ח", "NIS"].contains(where: text.contains) { return currency.code == "ILS" }
         if text.contains("円") { return currency.code == "JPY" }
+        if text.range(of: sekMark, options: .regularExpression) != nil { return currency.code == "SEK" }
+        if text.range(of: kronaMark, options: .regularExpression) != nil {
+            return ["SEK", "NOK", "DKK", "ISK"].contains(currency.code)
+        }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
         if text.contains("฿") || text.contains("บาท") { return currency.code == "THB" }
         if text.contains(where: "¥￥".contains) { return ["JPY", "CNY"].contains(currency.code) }
