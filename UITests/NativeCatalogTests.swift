@@ -204,7 +204,10 @@ final class NativeTemplateTests: XCTestCase {
         openSettingsPage("templates", in: app)
         let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
             .firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout)); item.tap()
+        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout))
+        let spoken = item.label + " " + (item.value as? String ?? "")
+        XCTAssertTrue(spoken.contains("EUR, Not set"), "VoiceOver must read the open amount: \(spoken)")
+        item.tap()
         let use = app.buttons["native.templates.use"]
         showCoreControl(use, in: app); use.tap()
         let keypadDone = app.buttons["native.entry.inputDone"]
@@ -227,14 +230,19 @@ final class NativeTemplateTests: XCTestCase {
         let coffee = recent.matching(NSPredicate(format: "label CONTAINS %@", "Flat white")).firstMatch
         XCTAssertTrue(coffee.waitForExistence(timeout: shellTimeout))
         captureCore(app, "Templates offer recent records")
-        coffee.tap()
         let name = app.textFields["native.catalog.name"]
+        coffee.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        app.buttons["native.catalog.cancel"].tap()
+        XCTAssertTrue(name.waitForNonExistence(timeout: shellTimeout))
+        let items = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
+        XCTAssertFalse(items.firstMatch.exists, "A canceled form must not save a template.")
+        coffee.tap()
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Morning coffee")
         await saveCoreCatalogEditor(app, rule: false)
-        let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.templates.item."))
-            .firstMatch
+        let item = items.firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: shellTimeout))
-        for part in ["Morning coffee", "4.20", "Coffee", "Shell fixture account"] {
+        for part in ["Morning coffee", "−€4.20", "Coffee", "Shell fixture account"] {
             XCTAssertTrue(item.label.contains(part), "The row must show \(part): \(item.label)")
         }
         XCTAssertFalse(recent.firstMatch.exists)

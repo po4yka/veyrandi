@@ -4,6 +4,8 @@
     import VeyrandiPresentation
 
     enum NativeTemplateFill {
+        static let visible = 0.5
+
         static func ink(_ fill: Double, order: Int) -> Double {
             let start = 0.07 * Double(min(order, 8))
             return Motion.unitCurve.value(at: part(Motion.settleTime(reaching: fill), from: start, to: start + 0.42))
@@ -29,10 +31,14 @@
         var body: some View {
             let paint = LumenThreadPaint(
                 tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
-            let gap: CGFloat = LumenThreadPaint.dash[1] * CGFloat(1 - closed)
-            let dash: [CGFloat] = [LumenThreadPaint.dash.reduce(0, +) - gap, gap]
-            outline.stroke(paint.ink.opacity(paint.dim), style: StrokeStyle(lineWidth: paint.weight(), dash: dash))
-                .accessibilityHidden(true)
+            let scale: CGFloat = line / LumenThreadPaint.line
+            let gap: CGFloat = LumenThreadPaint.dash[1] * scale * CGFloat(1 - closed)
+            let dash: [CGFloat] = [LumenThreadPaint.dash.reduce(0, +) * scale - gap, gap]
+            outline.stroke(
+                paint.ink.opacity(max(paint.dim, NativeTemplateFill.visible)),
+                style: StrokeStyle(lineWidth: paint.weight(), dash: dash)
+            )
+            .accessibilityHidden(true)
         }
     }
 
@@ -46,10 +52,15 @@
     }
 
     struct NativeTemplateRule: View {
+        var width: CGFloat?
         var closed = 0.0
+        @ScaledMetric(relativeTo: .body) private var scale = 1.0
 
         var body: some View {
-            NativeTemplateThread(outline: NativeTemplateLine(), closed: closed).frame(height: LumenThreadPaint.line)
+            let width = width.map { $0 * scale }
+            NativeTemplateThread(outline: NativeTemplateLine(), closed: closed)
+                .frame(minWidth: 0, idealWidth: width, maxWidth: width ?? .infinity)
+                .frame(height: LumenThreadPaint.line * scale)
         }
     }
 
@@ -67,14 +78,14 @@
         var body: some View {
             let ink = reduceMotion ? fill : NativeTemplateFill.ink(fill, order: 0)
             let shown = reduceMotion ? fill : NativeTemplateFill.value(ink)
-            let ring = identity == nil ? 1 : reduceMotion ? 0 : NativeTemplateFill.trace(ink)
+            let ring = identity == nil ? 1 : reduceMotion ? 1 - fill : NativeTemplateFill.trace(ink)
             NativeEntityMark(identity: identity ?? .uncategorized, form: form)
                 .scaleEffect(reduceMotion ? 1 : Motion.menuFrom + (1 - Motion.menuFrom) * shown)
                 .opacity(identity == nil ? 0 : shown)
                 .overlay {
                     NativeTemplateThread(
                         outline: Circle().inset(by: LumenThreadPaint.line / 2),
-                        closed: identity == nil ? 0 : NativeTemplateFill.closed(ink)
+                        closed: identity == nil || reduceMotion ? 0 : NativeTemplateFill.closed(ink)
                     )
                     .opacity(ring)
                 }
@@ -86,7 +97,6 @@
         let order: Int
         let open: Bool
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @Environment(\.layoutDirection) private var direction
 
         var animatableData: Double {
             get { fill }
@@ -94,18 +104,18 @@
         }
 
         func body(content: Content) -> some View {
-            let ink = reduceMotion ? fill : NativeTemplateFill.ink(fill, order: order)
-            let trace = open ? 1 : reduceMotion ? 0 : NativeTemplateFill.trace(ink)
+            let still = open || reduceMotion
+            let ink = NativeTemplateFill.ink(fill, order: order)
+            let trace = open ? 1 : reduceMotion ? 1 - fill : NativeTemplateFill.trace(ink)
             content
-                .opacity(reduceMotion ? fill : 1)
+                .opacity(reduceMotion && !open ? fill : 1)
                 .mask(alignment: .leading) {
                     Rectangle().padding(-4)
-                        .scaleEffect(
-                            x: reduceMotion ? 1 : NativeTemplateFill.value(ink),
-                            anchor: direction == .rightToLeft ? .trailing : .leading)
+                        .scaleEffect(x: still ? 1 : NativeTemplateFill.value(ink), anchor: .leading)
                 }
                 .overlay(alignment: .bottom) {
-                    NativeTemplateRule(closed: open ? 0 : NativeTemplateFill.closed(ink)).opacity(trace).offset(y: 4)
+                    NativeTemplateRule(closed: still ? 0 : NativeTemplateFill.closed(ink))
+                        .opacity(trace).offset(y: 4)
                 }
         }
     }
@@ -122,14 +132,15 @@
         var body: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                 NativeTemplateMark(identity: nil).overlay {
-                    Image(systemName: "plus").font(Font.allo(.footnote, weight: .medium)).accessibilityHidden(true)
+                    Image(systemName: "plus").font(Font.allo(.footnote, weight: .medium))
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text.shell("Add a template").frame(maxWidth: .infinity, alignment: .leading)
-                        if !textSize.isAccessibilitySize { NativeTemplateRule().frame(width: 56) }
+                        if !textSize.isAccessibilitySize { NativeTemplateRule(width: 60) }
                     }
-                    NativeTemplateRule().frame(width: 128).padding(.bottom, 8)
+                    NativeTemplateRule(width: 124).padding(.bottom, 8)
                 }
             }
             .contentShape(.rect)
