@@ -201,6 +201,8 @@
         let kind: Kind
         let session: NativeLocalBooksSession
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
         @State private var name = ""
         @State private var submitted = false
         @FocusState private var focused: Bool
@@ -209,14 +211,16 @@
         private var title: String.LocalizationValue {
             if case .create = kind { "New space" } else { "Rename space" }
         }
-        private var action: LocalizedStringKey {
+        private var action: String.LocalizationValue {
             if case .create = kind { "Create" } else { "Rename" }
         }
+        private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
 
         var body: some View {
             NavigationStack {
                 LumenForm {
                     nameSection
+                    if !pinned { save.listRowInsets(.init()).lumenOpenRows() }
                 }
                 .lumenSheetTitle(title)
                 .toolbar {
@@ -228,26 +232,30 @@
                         }
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 8) {
-                        if trimmed.isEmpty {
-                            Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
-                        Button {
-                            Task { await submit() }
-                        } label: {
-                            Text.shell(action).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
-                        .disabled(trimmed.isEmpty || session.isBusy)
-                        .accessibilityIdentifier("native.space.save")
-                    }
-                    .padding()
+                .safeAreaBar(edge: .bottom) {
+                    if pinned { save.padding() }
                 }
             }
             .onAppear {
                 if case .rename(let book) = kind { name = book.name }
                 focused = true
+            }
+        }
+
+        private var save: some View {
+            VStack(spacing: 8) {
+                if trimmed.isEmpty {
+                    Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        .multilineTextAlignment(.center)
+                }
+                Button {
+                    Task { await submit() }
+                } label: {
+                    LumenWords(action).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+                .disabled(trimmed.isEmpty || session.isBusy)
+                .accessibilityIdentifier("native.space.save")
             }
         }
 
