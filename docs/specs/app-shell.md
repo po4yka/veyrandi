@@ -866,7 +866,8 @@ Every native string, date, and number that the app shows or speaks SHALL use the
 
 #### Scenario: Arabic interface on an English system
 - **WHEN** the system language is English and the person selects Arabic in the app
-- **THEN** the layout goes from right to left, and an arrow between two names points from the source to the target
+- **THEN** the layout of each page and each sheet goes from right to left, and an arrow between two names points from the source to the target
+- **AND** when the person then selects German in the same Settings sheet, the sheet opens again at its first page from left to right, and no text is mirrored
 
 #### Scenario: New strings have both languages
 - **WHEN** a palette name, the template load failure, or the model readiness row shows

@@ -2,8 +2,7 @@ public import Foundation
 public import SwiftUI
 
 public extension LayoutDirection {
-    func following(_ locale: Locale, over system: Locale) -> LayoutDirection {
-        guard locale.language.languageCode != system.language.languageCode else { return self }
-        return locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
+    init(of locale: Locale) {
+        self = locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
 }
