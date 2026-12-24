@@ -95,6 +95,14 @@ class LucideSymbolTests(unittest.TestCase):
                 expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}")
                 self.assertEqual(symbol.read_text(), expected)
 
+    def test_the_category_symbols_match_their_drawings(self):
+        for drawing in sorted((ROOT / "docs/design/category-symbols").glob("*.svg")):
+            with self.subTest(drawing.stem):
+                symbol = ROOT / "Sources/VeyrandiPresentation/Resources/Symbols.xcassets" / (
+                    f"{drawing.stem}.symbolset/{drawing.name}")
+                expected = lucide_symbol.template(drawing.read_text(), f"Veyrandi {drawing.stem}", thread=True)
+                self.assertEqual(symbol.read_text(), expected)
+
     def test_the_settings_symbols_match_their_drawings(self):
         symbols = ROOT / "Sources/VeyrandiPresentation/Resources/Symbols.xcassets"
         drawings = sorted((ROOT / "docs/design/settings-symbols").glob("*.svg"))

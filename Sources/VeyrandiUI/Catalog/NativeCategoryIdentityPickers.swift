@@ -8,7 +8,7 @@
         @Binding var color: CategoryColor?
 
         var body: some View {
-            LumenPicker(selection: $icon) {
+            Picker(selection: $icon) {
                 ForEach(CategoryIcon.allCases, id: \.self) { icon in
                     Label {
                         Text.shell(icon.nativeTitle)
@@ -20,6 +20,7 @@
             } label: {
                 Text.shell("Icon")
             }
+            .pickerStyle(.navigationLink)
             .accessibilityIdentifier("native.catalog.icon")
             Picker(selection: $color) {
                 ForEach(CategoryColor.allCases, id: \.self) { color in
