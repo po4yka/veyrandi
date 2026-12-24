@@ -320,10 +320,14 @@
     struct NativeOccurrenceRowLabel: View {
         let occurrence: NativeOccurrence
         let text: NativeRepeatingPaymentText
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-            HStack {
-                Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true)
+            let isLarge = textSize.isAccessibilitySize
+            let layout =
+                isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            layout {
+                if !isLarge { Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.date(occurrence.dueDate))
                     Text(verbatim: text.status(occurrence.status, income: occurrence.isIncome)).font(
@@ -331,7 +335,7 @@
                     )
                     .foregroundStyle(Lumen.secondaryInk)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: text.amount(occurrence))
             }
         }

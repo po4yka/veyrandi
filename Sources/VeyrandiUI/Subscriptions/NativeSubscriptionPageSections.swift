@@ -48,10 +48,9 @@
         @Environment(\.locale) private var locale
 
         var body: some View {
-            Label {
-                Text(verbatim: NativeSubscriptionStateText.word(state, locale: locale))
-            } icon: {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Image(systemName: NativeSubscriptionStateText.symbol(state)).accessibilityHidden(true)
+                Text(verbatim: NativeSubscriptionStateText.word(state, locale: locale))
             }
             .font(Font.allo(.subheadline))
             .foregroundStyle(Lumen.secondaryInk)
