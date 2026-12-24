@@ -47,7 +47,7 @@
                 ) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
+                .fieldKeyboard(.decimalPad).focused($focused, equals: id).accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             } label: {
                 Text.shell(title)

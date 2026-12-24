@@ -153,6 +153,10 @@ separator (`DecimalText.normalize`). It removes leading and trailing zeros, so
 `-1234.50` and `001` are accepted. The system parser is lenient: in `ru_RU` it reads the pasted text
 `1234.56` as `123456`. On a parse failure, keep the draft.
 
+Set the keyboard of a number field with `.fieldKeyboard(.decimalPad)`, not with
+`.keyboardType`. Without it, the typed digits do not show in Arabic
+([ADR 0067](../../../docs/adr/0067-veyrandi-ui.md#number-fields)).
+
 ## Tests
 
 - Test formatting with Swift Testing, parameterized over EN and RU and the edge

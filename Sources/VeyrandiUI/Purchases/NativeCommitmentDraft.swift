@@ -49,7 +49,7 @@
             TextField(text: $draft.amount) {
                 Text.shell(draft.kind == .cap ? "Cap" : "From amount").foregroundStyle(Lumen.secondaryInk)
             }
-            .keyboardType(.decimalPad)
+            .fieldKeyboard(.decimalPad)
             .accessibilityIdentifier("native.purchases.commitment.amount")
             Picker(selection: $draft.currency) {
                 ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }

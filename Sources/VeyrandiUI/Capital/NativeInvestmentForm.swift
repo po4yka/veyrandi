@@ -243,7 +243,7 @@
                 TextField(text: binding) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad).autocorrectionDisabled().focused($focused, equals: field)
+                .fieldKeyboard(.decimalPad).autocorrectionDisabled().focused($focused, equals: field)
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             }.id(field)

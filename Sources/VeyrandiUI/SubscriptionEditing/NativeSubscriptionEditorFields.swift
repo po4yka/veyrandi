@@ -244,7 +244,7 @@
                     Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value").foregroundStyle(
                         Lumen.secondaryInk)
                 }
-                .keyboardType(money ? .numbersAndPunctuation : .default).focused(focus, equals: id)
+                .fieldKeyboard(money ? .numbersAndPunctuation : .default).focused(focus, equals: id)
                 .accessibilityIdentifier(id)
             } label: {
                 Text.shell(label).fixedSize(horizontal: false, vertical: true)

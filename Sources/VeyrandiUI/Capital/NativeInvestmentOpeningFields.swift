@@ -102,7 +102,7 @@
                 TextField(text: binding) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
+                .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             }.id(id)

@@ -117,20 +117,20 @@
                 }
                 if kind == .hourly {
                     TextField(text: $overtime) { Text.shell("Overtime multiplier").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .accessibilityIdentifier("native.life.terms.overtime")
                 } else {
                     TextField(text: $referenceHours) {
                         Text.shell(kind == .fixed ? "Hours in one period" : "Hours for one piece").foregroundStyle(
                             Lumen.secondaryInk)
                     }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.reference")
                 }
                 TextField(text: $deduction) {
                     Text.shell("Tax and deductions, percent").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad)
+                .fieldKeyboard(.decimalPad)
                 .accessibilityIdentifier("native.life.terms.deduction")
             }
         }

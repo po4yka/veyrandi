@@ -212,7 +212,7 @@
         private func partSection(_ part: Part, index: Int) -> some View {
             Section {
                 TextField(text: amountBinding(part.id)) { Text.shell("Amount").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .focused($focused, equals: .amount(part.id))
                     .monospacedDigit()
                     .accessibilityLabel(Text.shell("Amount, part \(index + 1)"))

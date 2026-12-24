@@ -81,7 +81,7 @@
                         }), prompt: Text(verbatim: hidden && !text.wrappedValue.isEmpty ? "•••" : "0")
                 ) { Text.shell(title).foregroundStyle(Lumen.secondaryInk) }
                 .accessibilityLabel(Text.shell(title))
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
+                .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled()
                 .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
             }
         }

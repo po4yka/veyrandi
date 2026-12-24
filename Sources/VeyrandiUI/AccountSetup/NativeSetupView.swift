@@ -180,7 +180,7 @@
                     VStack(alignment: .leading, spacing: 8) {
                         balanceLabel.font(Font.allo(.subheadline)).accessibilityHidden(true)
                         TextField(text: $opening, prompt: Text(verbatim: "0")) { balanceLabel }
-                            .keyboardType(.numbersAndPunctuation)
+                            .fieldKeyboard(.numbersAndPunctuation)
                             .focused($focus, equals: .opening)
                             .accessibilityLabel(balanceLabel)
                             .accessibilityIdentifier("native.setup.opening")

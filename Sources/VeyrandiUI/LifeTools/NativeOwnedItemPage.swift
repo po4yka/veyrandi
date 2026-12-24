@@ -268,7 +268,7 @@
                 TextField(text: $name) { Text.shell("Item name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.item.name")
                 TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
                 Toggle(isOn: $hasAcquired) { Text.shell("Has a purchase date") }
                 if hasAcquired {
