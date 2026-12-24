@@ -34,6 +34,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ללא קטגוריה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת רשימת הקניות"
           }
         },
         "hi" : {
@@ -284,6 +296,12 @@
             "value" : "Ouvre votre liste de courses ouverte la plus récente."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת רשימת הקניות הפתוחה החדשה ביותר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -408,6 +426,12 @@
             "value" : "Le message était trop long. Aucun montant n’a été trouvé dans la partie lue. Rien n’a été enregistré."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההודעה ארוכה מדי. בחלק שנקרא לא נמצא סכום. דבר לא נשמר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -530,6 +554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seul le début du message a été enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רק תחילת ההודעה נשמרה לבדיקה ב־Veyrandi. לא אושר."
           }
         },
         "hi" : {
@@ -657,6 +687,12 @@
             "value" : "%1$@ par jour · Il manque %2$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ליום · חסרים %2$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -780,6 +816,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · %5$@ par jour · Non confirmé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ אצל %2$@ · בתקציב %4$@ נותרו %3$@ · %5$@ ליום · לא אושר"
           }
         },
         "hi" : {
@@ -907,6 +949,12 @@
             "value" : "%1$@ chez %2$@ · Reste %3$@ dans %4$@ · Non confirmé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ אצל %2$@ · בתקציב %4$@ נותרו %3$@ · לא אושר"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1030,6 +1078,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ → %2$@ par jour."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ← %2$@ ליום."
           }
         },
         "hi" : {
@@ -1157,6 +1211,12 @@
             "value" : "%1$@ : reste %2$@ · reste %3$@ après."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: נותרו %2$@ · אחרי הקנייה יישארו %3$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1280,6 +1340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : reste %2$@ · dépassement de %3$@ après."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: נותרו %2$@ · אחרי הקנייה תהיה חריגה של %3$@."
           }
         },
         "hi" : {
@@ -1407,6 +1473,12 @@
             "value" : "Montant non disponible. Rien n’a été enregistré."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכום אינו זמין. דבר לא נשמר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1530,6 +1602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התקציב אינו זמין."
           }
         },
         "hi" : {
@@ -1657,6 +1735,12 @@
             "value" : "Budget non disponible : choisissez une catégorie."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התקציב אינו זמין: יש לבחור קטגוריה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1780,6 +1864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget non disponible : aucun taux de %1$@ vers %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התקציב אינו זמין: אין שער המרה מהמטבע %1$@ אל המטבע %2$@."
           }
         },
         "hi" : {
@@ -1907,6 +1997,12 @@
             "value" : "Budget non disponible : aucun budget ne couvre cette catégorie."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התקציב אינו זמין: אין תקציב שכולל את הקטגוריה הזו."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2030,6 +2126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acheter maintenant ou Passer dans Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה עכשיו או דילוג ב־Veyrandi."
           }
         },
         "hi" : {
@@ -2157,6 +2259,12 @@
             "value" : "Acheter maintenant, Attendre ou Passer dans Veyrandi."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה עכשיו, המתנה או דילוג ב־Veyrandi."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2280,6 +2388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier un achat"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדיקת קנייה"
           }
         },
         "hi" : {
@@ -2407,6 +2521,12 @@
             "value" : "Saisissez le montant en %@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נא להזין את הסכום במטבע %@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2530,6 +2650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une vérification d’achat avec l’article et le prix. Rien n’est enregistré avant votre décision."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת בדיקת קנייה עם הפריט והמחיר. דבר לא נשמר עד להחלטה."
           }
         },
         "hi" : {
@@ -2657,6 +2783,12 @@
             "value" : "Article"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פריט"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2780,6 +2912,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prix"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחיר"
           }
         },
         "hi" : {
@@ -2907,6 +3045,12 @@
             "value" : "%1$@ : dépassement de %2$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה בתקציב %1$@: %2$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3030,6 +3174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %1$@ dans %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בתקציב %2$@ נותרו %1$@."
           }
         },
         "hi" : {
@@ -3157,6 +3307,12 @@
             "value" : "Compte"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חשבון"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3280,6 +3436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comptes"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חשבונות"
           }
         },
         "hi" : {
@@ -3407,6 +3569,12 @@
             "value" : "Les montants sont masqués."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3530,6 +3698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Livre de comptes"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פנקס"
           }
         },
         "hi" : {
@@ -3657,6 +3831,12 @@
             "value" : "Reste du budget"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותר בתקציב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3780,6 +3960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budgets"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציבים"
           }
         },
         "hi" : {
@@ -3907,6 +4093,12 @@
             "value" : "Catégories"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קטגוריות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4030,6 +4222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Catégorie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קטגוריה"
           }
         },
         "hi" : {
@@ -4157,6 +4355,12 @@
             "value" : "Dépenses par catégorie"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאות לפי קטגוריה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4280,6 +4484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un compte disponible."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לבחור חשבון זמין."
           }
         },
         "hi" : {
@@ -4407,6 +4617,12 @@
             "value" : "Choisissez une catégorie disponible."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לבחור קטגוריה זמינה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4530,6 +4746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תאריך"
           }
         },
         "hi" : {
@@ -4657,6 +4879,12 @@
             "value" : "À payer"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לתשלום"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4780,6 +5008,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisissez un montant valide."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להזין סכום תקין."
           }
         },
         "hi" : {
@@ -4907,6 +5141,12 @@
             "value" : "Élément financier"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פריט כספי"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5030,6 +5270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Type d’élément financier"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוג הפריט הכספי"
           }
         },
         "hi" : {
@@ -5157,6 +5403,12 @@
             "value" : "Trouver des éléments financiers"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש פריטים כספיים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5280,6 +5532,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouve des opérations, comptes, catégories, budgets, objectifs, services ou échéances. Ne modifie rien."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש רשומות, חשבונות, קטגוריות, תקציבים, יעדים, שירותים ותשלומים קרובים. דבר לא משתנה."
           }
         },
         "hi" : {
@@ -5407,6 +5665,12 @@
             "value" : "Résultats : %lld."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נמצאו: %lld."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5530,6 +5794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résultats : %lld. Total : %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נמצאו: %lld. סה״כ: %@."
           }
         },
         "hi" : {
@@ -5657,6 +5927,12 @@
             "value" : "De"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאת"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5780,6 +6056,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectifs"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יעדים"
           }
         },
         "hi" : {
@@ -5907,6 +6189,12 @@
             "value" : "Type d’élément"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוג הפריט"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6030,6 +6318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מגבלה"
           }
         },
         "hi" : {
@@ -6157,6 +6451,12 @@
             "value" : "Nom"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שם"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6280,6 +6580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Note"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הערה"
           }
         },
         "hi" : {
@@ -6407,6 +6713,12 @@
             "value" : "Aucun résultat."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נמצא דבר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6530,6 +6842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun résultat dans les opérations les plus récentes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נמצא דבר ברשומות האחרונות."
           }
         },
         "hi" : {
@@ -6657,6 +6975,12 @@
             "value" : "Ouvrez ce livre de comptes dans Veyrandi, puis réessayez. Le verrouillage de l’app bloque cette action."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את הפנקס הזה ב־Veyrandi ולנסות שוב. נעילת האפליקציה חוסמת את הפעולה הזו."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6780,6 +7104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour voir ceci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi כדי לראות."
           }
         },
         "hi" : {
@@ -6907,6 +7237,12 @@
             "value" : "Ouvrez Veyrandi pour le déverrouiller."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi כדי לבטל את הנעילה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7030,6 +7366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un virement dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת העברה ב־Veyrandi לבדיקה. השמירה נעשית שם."
           }
         },
         "hi" : {
@@ -7157,6 +7499,12 @@
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Vous l’enregistrez là."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת הוצאה ב־Veyrandi לבדיקה. השמירה נעשית שם."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7280,6 +7628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre un revenu dans Veyrandi pour vérification. Vous l’enregistrez là."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת הכנסה ב־Veyrandi לבדיקה. השמירה נעשית שם."
           }
         },
         "hi" : {
@@ -7407,6 +7761,12 @@
             "value" : "Opération"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רשומה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7530,6 +7890,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הוצאה"
           }
         },
         "hi" : {
@@ -7657,6 +8023,12 @@
             "value" : "Noter un revenu"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הכנסה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7780,6 +8152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un virement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום העברה"
           }
         },
         "hi" : {
@@ -7907,6 +8285,12 @@
             "value" : "Opérations"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רשומות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8030,6 +8414,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הזיכויים בקטגוריה “%1$@” עלו על ההוצאות בסכום של %2$@."
           }
         },
         "hi" : {
@@ -8157,6 +8547,12 @@
             "value" : "Vérifiez dans Veyrandi. Pas encore enregistré."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לבדוק ב־Veyrandi. עדיין לא נשמר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8280,6 +8676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Services"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שירותים"
           }
         },
         "hi" : {
@@ -8407,6 +8809,12 @@
             "value" : "Les %lld premiers sont affichés. Il y en a d’autres."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מוצגים הראשונים: %lld. יש עוד."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8530,6 +8938,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombre d’abonnements"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מספר המינויים"
           }
         },
         "hi" : {
@@ -8657,6 +9071,12 @@
             "value" : "Indique combien d’abonnements actifs vous avez."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצגת מספר המינויים הפעילים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8780,6 +9200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique combien vous avez dépensé dans une catégorie ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצגת הסכום שהוצא החודש בקטגוריה."
           }
         },
         "hi" : {
@@ -8907,6 +9333,12 @@
             "value" : "Indique le montant restant dans votre budget principal."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצגת הסכום שנותר בתקציב הראשי."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9030,6 +9462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "טקסט"
           }
         },
         "hi" : {
@@ -9157,6 +9595,12 @@
             "value" : "Le total est incomplet. Ouvrez Veyrandi pour le voir."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכום הכולל חלקי. יש לפתוח את Veyrandi כדי לראות אותו."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9280,6 +9724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de préparer cette opération. Rien n’a été enregistré."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה להכין את הרשומה. דבר לא נשמר."
           }
         },
         "hi" : {
@@ -9407,6 +9857,12 @@
             "value" : "Vers"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אל"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9530,6 +9986,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date de début"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתאריך"
           }
         },
         "hi" : {
@@ -9657,6 +10119,12 @@
             "value" : "Utilisez la devise du compte."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להשתמש במטבע החשבון."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9782,6 +10250,12 @@
             "value" : "Quel est le prix ?"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה המחיר?"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9905,6 +10379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quelle catégorie ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איזו קטגוריה?"
           }
         },
         "hi" : {
@@ -10111,6 +10591,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Vous avez %lld abonnements actifs."
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יש לך מינוי פעיל אחד."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יש לך שני מינויים פעילים."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יש לך %lld מינויים פעילים."
                 }
               }
             }
@@ -10415,6 +10919,12 @@
             "value" : "Vous n’avez pas encore de budget."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין אין תקציב."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10538,6 +11048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הוצאו %1$@ בקטגוריה “%2$@”."
           }
         },
         "hi" : {
@@ -10665,6 +11181,12 @@
             "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש אין הוצאות בקטגוריה “%@”."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10788,6 +11310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un paiement de l’app Cartes"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום תשלום Wallet"
           }
         },
         "hi" : {
@@ -10915,6 +11443,12 @@
             "value" : "Enregistre un paiement de l’app Cartes pour vérification dans Veyrandi. Il n’est pas confirmé tant que vous ne l’avez pas vérifié."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שמירת תשלום Wallet לבדיקה ב־Veyrandi. הוא לא מאושר עד לבדיקה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11038,6 +11572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Montant"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סכום"
           }
         },
         "hi" : {
@@ -11165,6 +11705,12 @@
             "value" : "Commerçant"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בית עסק"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11288,6 +11834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כרטיס"
           }
         },
         "hi" : {
@@ -11415,6 +11967,12 @@
             "value" : "Impossible d’enregistrer le paiement."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את התשלום."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11538,6 +12096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement enregistré pour vérification. Non confirmé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התשלום נשמר לבדיקה. לא אושר."
           }
         },
         "hi" : {
@@ -11665,6 +12229,12 @@
             "value" : "%1$@ chez %2$@ · Non confirmé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ אצל %2$@ · לא אושר"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11788,6 +12358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement à venir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלום קרוב"
           }
         },
         "hi" : {
@@ -11915,6 +12491,12 @@
             "value" : "Date d’échéance du paiement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מועד התשלום"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12038,6 +12620,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indique quand un paiement à venir arrive à échéance."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הצגת המועד של תשלום קרוב."
           }
         },
         "hi" : {
@@ -12165,6 +12753,12 @@
             "value" : "Paiement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלום"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12288,6 +12882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand arrive l’échéance de ${payment}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתי מועד התשלום ${payment}"
           }
         },
         "hi" : {
@@ -12415,6 +13015,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ב־14 הימים הקרובים אין תשלום בשם %@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12538,6 +13144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: מועד התשלום %3$@, %2$@."
           }
         },
         "hi" : {
@@ -12665,6 +13277,12 @@
             "value" : "%1$@ : à payer le %2$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: מועד התשלום %2$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12788,6 +13406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter ${amount} depuis ${account} dans ${book}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום ${amount} מהחשבון ${account} בפנקס ${book}"
           }
         },
         "hi" : {
@@ -12915,6 +13539,12 @@
             "value" : "Noter ${amount} vers ${account} dans ${book}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום ${amount} אל החשבון ${account} בפנקס ${book}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13038,6 +13668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Virer ${amount} de ${source} vers ${destination} dans ${book}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "העברת ${amount} מהחשבון ${source} אל החשבון ${destination} בפנקס ${book}"
           }
         },
         "hi" : {
@@ -13165,6 +13801,12 @@
             "value" : "Jusqu’au"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עד"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13288,6 +13930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi ולנסות שוב."
           }
         },
         "hi" : {
@@ -13415,6 +14063,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période sous forme de fichier CSV."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החזרת הרשומות של הפנקס הפתוח בתקופה כקובץ CSV."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13538,6 +14192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une dépense avec un jeton"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוספת הוצאה עם אסימון"
           }
         },
         "hi" : {
@@ -13665,6 +14325,12 @@
             "value" : "Ce jeton concerne un autre livre de comptes."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האסימון הזה שייך לפנקס אחר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13788,6 +14454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce jeton a été révoqué."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האסימון הזה בוטל."
           }
         },
         "hi" : {
@@ -13915,6 +14587,12 @@
             "value" : "L’exportation n’est pas disponible pour ce livre de comptes."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הייצוא אינו זמין בפנקס הזה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14038,6 +14716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter les opérations"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ייצוא רשומות"
           }
         },
         "hi" : {
@@ -14165,6 +14849,12 @@
             "value" : "Ce jeton ne permet pas d’ajouter des opérations."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האסימון הזה לא יכול להוסיף רשומות."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14288,6 +14978,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lit un paiement dans le texte d’un message bancaire. Vous le vérifiez et l’enregistrez dans Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קריאת תשלום מתוך הטקסט של הודעת בנק. הבדיקה והשמירה נעשות ב־Veyrandi."
           }
         },
         "hi" : {
@@ -14415,6 +15111,12 @@
             "value" : "Impossible d’enregistrer le message."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את ההודעה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14538,6 +15240,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre une dépense dans Veyrandi pour vérification. Nécessite un jeton avec droit d’ajout."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת הוצאה ב־Veyrandi לבדיקה. נדרש אסימון עם הרשאת הוספה."
           }
         },
         "hi" : {
@@ -14665,6 +15373,12 @@
             "value" : "Ce jeton n’est pas valide."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האסימון הזה אינו תקף."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14788,6 +15502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Message"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעה"
           }
         },
         "hi" : {
@@ -14915,6 +15635,12 @@
             "value" : "Saisir un message bancaire"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קליטת הודעת בנק"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15040,6 +15766,12 @@
             "value" : "Lire les opérations avec un jeton"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קריאת רשומות עם אסימון"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15163,6 +15895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeton"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אסימון"
           }
         },
         "hi" : {
@@ -15369,6 +16107,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld opérations"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "רשומה אחת"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שתי רשומות"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld רשומות"
                 }
               }
             }
@@ -15673,6 +16435,12 @@
             "value" : "Ce jeton a expiré."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תוקף האסימון הזה פג."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15796,6 +16564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi. Non confirmé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשמר לבדיקה ב־Veyrandi. לא אושר."
           }
         },
         "hi" : {
@@ -15923,6 +16697,12 @@
             "value" : "Renvoie les opérations du livre de comptes ouvert sur une période au format JSON. Nécessite un jeton avec droit de lecture."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החזרת הרשומות של הפנקס הפתוח בתקופה כ־JSON. נדרש אסימון עם הרשאת קריאה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16046,6 +16826,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre vérification est prête dans Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הבדיקה מוכנה ב־Veyrandi."
           }
         },
         "hi" : {

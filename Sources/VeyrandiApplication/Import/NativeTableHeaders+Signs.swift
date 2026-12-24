@@ -4,7 +4,10 @@ extension NativeTableHeaders {
     static let spending =
         ([
             "출금액", "출금금액", "이용금액", "승인금액", "결제금액", "出金", "出金額", "利用金額", "ご利用金額",
-            "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "obciążenia", "số tiền ghi nợ", "ghi nợ", "phát sinh nợ",
+            "お支払金額", "お支払い金額", "支払い金額", "مدين", "مبلغ السحب", "חובה", "בחובה", "חובה בש\"ח", "חובה בש״ח", "סכום חיוב",
+            "סכום החיוב",
+            "סכום עסקה", "סכום העסקה", "obciążenia", "số tiền ghi nợ", "ghi nợ",
+            "phát sinh nợ",
             "ถอนเงิน", "ถอน", "จำนวนเงินถอน",
         ] + hindiSpending).map(NativeImportValues.key)
 
@@ -13,7 +16,8 @@ extension NativeTableHeaders {
         [
             "credit", "credit amount", "deposit", "deposit amt.", "deposit amount", "kredit", "mutasi kredit",
             "uznania",
-            "số tiền ghi có", "ghi có", "phát sinh có", "जमा", "जमा राशि", "क्रेडिट", "دائن", "مبلغ الإيداع",
+            "số tiền ghi có", "ghi có", "phát sinh có", "जमा", "जमा राशि", "क्रेडिट", "دائن", "مبلغ الإيداع", "זכות", "בזכות",
+            "זכות בש\"ח", "זכות בש״ח",
             "ฝากเงิน", "ฝาก", "จำนวนเงินฝาก", "입금액", "입금금액", "入金", "入金額",
         ].map(NativeImportValues.key))
 

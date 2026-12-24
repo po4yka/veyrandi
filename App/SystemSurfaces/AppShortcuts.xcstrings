@@ -34,6 +34,12 @@
             "value" : "${applicationName} reste du budget"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} כמה נותר בתקציב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -157,6 +163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} vérifier un achat"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} בדיקת קנייה"
           }
         },
         "hi" : {
@@ -284,6 +296,12 @@
             "value" : "${applicationName} trouver des éléments"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} חיפוש פריטים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouvelle dépense"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הוצאה חדשה"
           }
         },
         "hi" : {
@@ -534,6 +558,12 @@
             "value" : "${applicationName} nouveau revenu"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הכנסה חדשה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -657,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouveau virement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} העברה חדשה"
           }
         },
         "hi" : {
@@ -784,6 +820,12 @@
             "value" : "${applicationName} liste de courses"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} רשימת קניות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -907,6 +949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} dépenses pour ${category}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הוצאות בקטגוריה ${category}"
           }
         },
         "hi" : {
@@ -1034,6 +1082,12 @@
             "value" : "${applicationName} nombre d’abonnements"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} מספר המינויים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépenses par catégorie dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאות לפי קטגוריה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1284,6 +1344,12 @@
             "value" : "Vérifier un achat dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדיקת קנייה באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1407,6 +1473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouver des éléments financiers dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש פריטים כספיים באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1534,6 +1606,12 @@
             "value" : "Combien d’abonnements ai-je dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה מינויים יש לי באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1657,6 +1735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combien reste-t-il de budget dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה תקציב נותר באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1784,6 +1868,12 @@
             "value" : "Combien ai-je dépensé pour ${category} ce mois-ci dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה הוצאתי על ${category} החודש באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1907,6 +1997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת רשימת הקניות באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2034,6 +2130,12 @@
             "value" : "Noter un virement dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום העברה באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2157,6 +2259,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הוצאה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2284,6 +2392,12 @@
             "value" : "Noter un revenu dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הכנסה באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2407,6 +2521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quel est le reste de mon budget dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה נותר בתקציב באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2534,6 +2654,12 @@
             "value" : "Quand arrive l’échéance de ${payment} dans ${applicationName}"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתי מועד התשלום ${payment} באפליקציית ${applicationName}"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2657,6 +2783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} quand arrive l’échéance de ${payment}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} מתי מועד התשלום ${payment}"
           }
         },
         "hi" : {

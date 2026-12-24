@@ -33,6 +33,12 @@
             "value" : "Impossible de lire tous les éléments partagés. Rien n’a été enregistré."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לקרוא את כל הפריטים ששותפו. דבר לא נשמר."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer le message."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את ההודעה."
           }
         },
         "hi" : {
@@ -281,6 +293,12 @@
             "value" : "Réessayer"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ניסיון חוזר"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,6 +421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול"
           }
         },
         "hi" : {
@@ -530,6 +554,12 @@
             "value" : "Terminé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיום"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +683,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’a été enregistré. Partagez un texte contenant un montant."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דבר לא נשמר. יש לשתף טקסט עם סכום."
           }
         },
         "hi" : {
@@ -780,6 +816,12 @@
             "value" : "La fin du texte partagé était trop longue pour être lue."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוף הטקסט ששותף היה ארוך מדי לקריאה."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשמר לבדיקה ב־Veyrandi."
           }
         },
         "hi" : {

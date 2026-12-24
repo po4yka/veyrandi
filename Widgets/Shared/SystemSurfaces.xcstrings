@@ -35,6 +35,12 @@
             "value" : "%@ j. trav."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ימי עבודה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -158,6 +164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld sur %2$lld cochés"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סומנו %1$lld מתוך %2$lld"
           }
         },
         "hi" : {
@@ -285,6 +297,12 @@
             "value" : "Liste de courses"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רשימת קניות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -409,6 +427,12 @@
             "value" : "Mise à jour requise"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נדרש עדכון"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -530,6 +554,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ %2$@"
@@ -661,6 +691,12 @@
             "value" : "%@ par mois"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ בחודש"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו %@"
           }
         },
         "hi" : {
@@ -913,6 +955,12 @@
             "value" : "Reste %1$@ · %2$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו %1$@ · %2$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1037,6 +1085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ sur %2$@ prévus"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ מתוך %2$@ שתוכננו"
           }
         },
         "hi" : {
@@ -1165,6 +1219,12 @@
             "value" : "Dépassement %1$@ · %2$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה של %1$@ · %2$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1289,6 +1349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ prévus"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתוכנן: %@"
           }
         },
         "hi" : {
@@ -1417,6 +1483,12 @@
             "value" : "%1$@ depuis le %2$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ מאז %2$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,6 +1615,12 @@
             "value" : "%@ ce mois-ci, montants masqués"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ החודש, הסכומים מוסתרים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1664,6 +1742,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
@@ -1795,6 +1879,12 @@
             "value" : "%@ · prévu"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · מתוכנן"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1921,6 +2011,12 @@
             "value" : "%@ · renouvellement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · מתחדש"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2042,6 +2138,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@"
@@ -2173,6 +2275,12 @@
             "value" : "%1$@, %2$@ par mois, %3$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ בחודש, %3$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2299,6 +2407,12 @@
             "value" : "Sans catégorie"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ללא קטגוריה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2420,6 +2534,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, %3$@"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, %3$@"
@@ -2551,6 +2671,12 @@
             "value" : "%1$@, %2$@, encore %3$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, נותרו %3$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2675,6 +2801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, encore %3$@, montants masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, נותרו %3$@, הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -2803,6 +2935,12 @@
             "value" : "%1$@, %2$@, montants masqués"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, הסכומים מוסתרים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2927,6 +3065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ %4$@ au %5$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ נכון ל־%5$@"
           }
         },
         "hi" : {
@@ -3055,6 +3199,12 @@
             "value" : "%1$@, %2$@ : %3$@ %4$@ aux taux du %5$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ %4$@ לפי השערים של %5$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3179,6 +3329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ au %4$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ נכון ל־%4$@"
           }
         },
         "hi" : {
@@ -3307,6 +3463,12 @@
             "value" : "%1$@, %2$@ : %3$@ au %4$@, %5$@ depuis le %6$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@ נכון ל־%4$@, %5$@ מאז %6$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3431,6 +3593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@ prévus dans les 14 prochains jours"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: מתוכננים %3$@ ב־14 הימים הקרובים"
           }
         },
         "hi" : {
@@ -3559,6 +3727,12 @@
             "value" : "%1$@, %2$@ : %3$@ prévus jusqu’au %4$@, %5$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: מתוכננים %3$@ עד %4$@, %5$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3683,6 +3857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותר"
           }
         },
         "hi" : {
@@ -3811,6 +3991,12 @@
             "value" : "%1$@, %2$@ : %3$@, %4$@, %5$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, %4$@, %5$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3935,6 +4121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : %3$@, montants masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: %3$@, הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -4063,6 +4255,12 @@
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: הפרש %3$@ בחודש %4$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4187,6 +4385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : différence %3$@ en %4$@, revenus %5$@, dépenses %6$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: הפרש %3$@ בחודש %4$@, הכנסה %5$@, הוצאה %6$@"
           }
         },
         "hi" : {
@@ -4315,6 +4519,12 @@
             "value" : "%1$@, %2$@ : dépassement de %3$@ en %4$@, encore %5$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: חריגה של %3$@ בחודש %4$@, נותרו %5$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4439,6 +4649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépassement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה"
           }
         },
         "hi" : {
@@ -4567,6 +4783,12 @@
             "value" : "Ce qu’il reste du budget principal."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה שנותר בתקציב הראשי."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4691,6 +4913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, montants masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -4819,6 +5047,12 @@
             "value" : "%@, chargement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, בטעינה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4943,6 +5177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, verrouillé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, נעול"
           }
         },
         "hi" : {
@@ -5071,6 +5311,12 @@
             "value" : "%@, rien de prévu dans les 14 prochains jours"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, לא מתוכנן דבר ב־14 הימים הקרובים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5195,6 +5441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, dépassement de %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, חריגה של %2$@ בחודש %3$@, נותרו %4$@"
           }
         },
         "hi" : {
@@ -5323,6 +5575,12 @@
             "value" : "%1$@ : %2$@, %3$@, %4$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, %3$@, %4$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5447,6 +5705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ ; prochain le %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@; הבא בתאריך %3$@"
           }
         },
         "hi" : {
@@ -5575,6 +5839,12 @@
             "value" : "%1$@ ; %2$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; %2$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5699,6 +5969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ ; la plus grosse catégorie est %2$@, %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@; הקטגוריה הגדולה ביותר: %2$@, %3$@"
           }
         },
         "hi" : {
@@ -5906,6 +6182,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "חשבון אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שני חשבונות"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld חשבונות"
                 }
               }
             }
@@ -6295,6 +6595,30 @@
             }
           }
         },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "קטגוריה אחת"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שתי קטגוריות"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld קטגוריות"
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "variations" : {
             "plural" : {
@@ -6595,6 +6919,12 @@
             "value" : "%lld j"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ימ׳"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6800,6 +7130,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יום אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יומיים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ימים"
                 }
               }
             }
@@ -7189,6 +7543,30 @@
             }
           }
         },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "נותר יום אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "נותרו יומיים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "נותרו %lld ימים"
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "variations" : {
             "plural" : {
@@ -7568,6 +7946,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld jours avant le début"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יום אחד להתחלה"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "יומיים להתחלה"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ימים להתחלה"
                 }
               }
             }
@@ -7957,6 +8359,30 @@
             }
           }
         },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "מעטפה אחת בחריגה"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שתי מעטפות בחריגה"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld מעטפות בחריגה"
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "variations" : {
             "plural" : {
@@ -8336,6 +8762,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld paiements"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "פריט אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שני פריטים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld פריטים"
                 }
               }
             }
@@ -8768,6 +9218,40 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg comptes"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld מתוך %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "חשבון אחד"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "שני חשבונות"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg חשבונות"
                     }
                   }
                 }
@@ -9359,6 +9843,40 @@
             }
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld מתוך %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "מעטפה אחת"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "שתי מעטפות"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg מעטפות"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9943,6 +10461,40 @@
             }
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld מתוך %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "תשלום אחד"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "שני תשלומים"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg תשלומים"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10477,6 +11029,30 @@
             }
           }
         },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "תשלום מתוכנן אחד השבוע"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שני תשלומים מתוכננים השבוע"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld תשלומים מתוכננים השבוע"
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "variations" : {
             "plural" : {
@@ -10861,6 +11437,30 @@
             }
           }
         },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "חסר שער אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "חסרים שני שערים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "חסרים %lld שערים"
+                }
+              }
+            }
+          }
+        },
         "hi" : {
           "variations" : {
             "plural" : {
@@ -11161,6 +11761,12 @@
             "value" : "%lld affichés"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מוצגים %lld"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11366,6 +11972,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld abonnements"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "מינוי אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "שני מינויים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld מינויים"
                 }
               }
             }
@@ -11671,6 +12301,12 @@
             "value" : "%1$lld–%2$lld"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld–%2$lld"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11795,6 +12431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חשבון"
           }
         },
         "hi" : {
@@ -11923,6 +12565,12 @@
             "value" : "Comptes"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חשבונות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12047,6 +12695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une saisie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוספת רשומה"
           }
         },
         "hi" : {
@@ -12175,6 +12829,12 @@
             "value" : "Au-dessus du rythme régulier de %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעל הקצב האחיד ב־%@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12299,6 +12959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Au-dessus du rythme"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעל הקצב"
           }
         },
         "hi" : {
@@ -12427,6 +13093,12 @@
             "value" : "Au-dessus du rythme de %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעל הקצב ב־%@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12551,6 +13223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -12679,6 +13357,12 @@
             "value" : "Budget"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12803,6 +13487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב %@"
           }
         },
         "hi" : {
@@ -12931,6 +13621,12 @@
             "value" : "Budget · %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב · %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13055,6 +13751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flux de trésorerie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תזרים מזומנים"
           }
         },
         "hi" : {
@@ -13183,6 +13885,12 @@
             "value" : "Jour %lld"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יום %lld"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13307,6 +14015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %1$lld sur %2$lld"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יום %1$lld מתוך %2$lld"
           }
         },
         "hi" : {
@@ -13435,6 +14149,12 @@
             "value" : "Jours avant votre prochain voyage."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים עד הטיול הבא שלך."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13559,6 +14279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Différence"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפרש"
           }
         },
         "hi" : {
@@ -13687,6 +14413,12 @@
             "value" : "Estimation"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הערכה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13811,6 +14543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépense"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאה"
           }
         },
         "hi" : {
@@ -13939,6 +14677,12 @@
             "value" : "Revenu"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכנסה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14063,6 +14807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incomplet"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלקי"
           }
         },
         "hi" : {
@@ -14191,6 +14941,12 @@
             "value" : "Mois dernier"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש שעבר"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14315,6 +15071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plafond"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מגבלה"
           }
         },
         "hi" : {
@@ -14443,6 +15205,12 @@
             "value" : "Chargement"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בטעינה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14567,6 +15335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouillé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נעול"
           }
         },
         "hi" : {
@@ -14695,6 +15469,12 @@
             "value" : "Patrimoine net"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שווי נקי"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14819,6 +15599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patrimoine net du jour et sa variation ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השווי הנקי היום והשינוי בו החודש."
           }
         },
         "hi" : {
@@ -14947,6 +15733,12 @@
             "value" : "14 prochains jours"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 הימים הקרובים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15071,6 +15863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivant : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הבא: %@"
           }
         },
         "hi" : {
@@ -15199,6 +15997,12 @@
             "value" : "Aucun compte"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין חשבונות"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15323,6 +16127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun budget"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין תקציב"
           }
         },
         "hi" : {
@@ -15451,6 +16261,12 @@
             "value" : "Aucune devise choisie"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נבחר מטבע"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15575,6 +16391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de données"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין עדיין נתונים"
           }
         },
         "hi" : {
@@ -15703,6 +16525,12 @@
             "value" : "Aucun taux"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין שער"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15827,6 +16655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune opération pour le moment"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין עדיין רשומות"
           }
         },
         "hi" : {
@@ -15955,6 +16789,12 @@
             "value" : "Pas encore d’espace"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין עדיין מרחב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16079,6 +16919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun voyage prévu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא מתוכנן טיול"
           }
         },
         "hi" : {
@@ -16207,6 +17053,12 @@
             "value" : "Non disponible"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא זמין"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16331,6 +17183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de prévu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא מתוכנן דבר"
           }
         },
         "hi" : {
@@ -16459,6 +17317,12 @@
             "value" : "Ouvrez Veyrandi"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת Veyrandi"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16583,6 +17447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour actualiser"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi לעדכון"
           }
         },
         "hi" : {
@@ -16711,6 +17581,12 @@
             "value" : "Ouvrir pour déverrouiller"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח לביטול הנעילה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16835,6 +17711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir pour voir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח לצפייה"
           }
         },
         "hi" : {
@@ -16963,6 +17845,12 @@
             "value" : "Ouvre une nouvelle saisie dans Veyrandi."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת רשומה חדשה ב־Veyrandi."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17087,6 +17975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחר"
           }
         },
         "hi" : {
@@ -17215,6 +18109,12 @@
             "value" : "Dépassement %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17339,6 +18239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, reste %2$@ en %3$@, encore %4$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, נותרו %2$@ בחודש %3$@, עוד %4$@"
           }
         },
         "hi" : {
@@ -17467,6 +18373,12 @@
             "value" : "Période"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקופה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17591,6 +18503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתוכנן"
           }
         },
         "hi" : {
@@ -17719,6 +18637,12 @@
             "value" : "Paiements prévus dans les 14 prochains jours."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלומים מתוכננים ב־14 הימים הקרובים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17843,6 +18767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prévu jusqu’au %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתוכנן עד %@"
           }
         },
         "hi" : {
@@ -17971,6 +18901,12 @@
             "value" : "Taux du %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שערים של %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18095,6 +19031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses « %1$@ » ce mois-ci de %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הזיכויים בקטגוריה “%1$@” עלו על ההוצאות ב־%2$@"
           }
         },
         "hi" : {
@@ -18223,6 +19165,12 @@
             "value" : "Les remboursements ont dépassé les dépenses dans %1$@ ce mois-ci de %2$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הזיכויים בקטגוריה “%1$@” עלו על ההוצאות בסכום של %2$@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18347,6 +19295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הזיכויים עלו על ההוצאות ב־%@"
           }
         },
         "hi" : {
@@ -18475,6 +19429,12 @@
             "value" : "Les remboursements ont dépassé les dépenses ce mois-ci de %@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הזיכויים עלו על ההוצאות ב־%@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18599,6 +19559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ : reste %3$@ en %4$@, encore %5$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@: נותרו %3$@ בחודש %4$@, עוד %5$@"
           }
         },
         "hi" : {
@@ -18727,6 +19693,12 @@
             "value" : "Espace"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מרחב"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18851,6 +19823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépensé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאו"
           }
         },
         "hi" : {
@@ -18979,6 +19957,12 @@
             "value" : "Dépensé sur le prévu"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאו מתוך המתוכנן"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19103,6 +20087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La différence du mois, avec les revenus et les dépenses."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההפרש של החודש, עם הכנסה והוצאה."
           }
         },
         "hi" : {
@@ -19231,6 +20221,12 @@
             "value" : "Le total de vos comptes."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכום הכולל בחשבונות שלך."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19355,6 +20351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce mois-ci"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש"
           }
         },
         "hi" : {
@@ -19483,6 +20485,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היום"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19607,6 +20615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voyage"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "טיול"
           }
         },
         "hi" : {
@@ -19735,6 +20749,12 @@
             "value" : "Voyage terminé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הטיול הסתיים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19859,6 +20879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, Reste, %2$@, %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, נותר, %2$@, %3$@"
           }
         },
         "hi" : {
@@ -19987,6 +21013,12 @@
             "value" : "À venir"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלומים קרובים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20113,6 +21145,12 @@
             "value" : "Mis à jour à %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עודכן ב־%@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20234,6 +21272,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi. %@"
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi. %@"
@@ -20364,6 +21408,12 @@
             "value" : "Budget du week-end"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב לסוף השבוע"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20488,6 +21538,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Totaux des dépenses par semaine"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סך ההוצאות לפי שבוע"
           }
         },
         "hi" : {
@@ -20616,6 +21672,12 @@
             "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הוצאת %1$@ בקטגוריה “%2$@”"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20740,6 +21802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הוצאו %1$@ בקטגוריה “%2$@”."
           }
         },
         "hi" : {
@@ -20868,6 +21936,12 @@
             "value" : "Vous avez dépensé %@ ce mois-ci"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הוצאת %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20992,6 +22066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez dépensé %@ ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש הוצאת %@."
           }
         },
         "hi" : {
@@ -21120,6 +22200,12 @@
             "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש אין לך הוצאות בקטגוריה “%@”"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21244,6 +22330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש אין הוצאות בקטגוריה “%@”."
           }
         },
         "hi" : {
@@ -21372,6 +22464,12 @@
             "value" : "environ %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בערך %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21498,6 +22596,12 @@
             "value" : "au-dessus du rythme régulier de %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעל הקצב האחיד ב־%@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21622,6 +22726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "montants masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -21829,6 +22939,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "sur %lld comptes"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "בחשבון אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "בשני חשבונות"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ב־%lld חשבונות"
                 }
               }
             }
@@ -22134,6 +23268,12 @@
             "value" : "revenus"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכנסה"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22258,6 +23398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "total incomplet"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סכום חלקי"
           }
         },
         "hi" : {
@@ -22386,6 +23532,12 @@
             "value" : "verrouillé"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נעול"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22510,6 +23662,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "moins %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מינוס %@"
           }
         },
         "hi" : {
@@ -22638,6 +23796,12 @@
             "value" : "aucun taux"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין שער"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22762,6 +23926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "indisponible"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא זמין"
           }
         },
         "hi" : {
@@ -22890,6 +24060,12 @@
             "value" : "sur %@ prévus"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתוך %@ שתוכננו"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23014,6 +24190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "plus %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פלוס %@"
           }
         },
         "hi" : {
@@ -23142,6 +24324,12 @@
             "value" : "les 14 prochains jours"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 הימים הקרובים"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23266,6 +24454,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aujourd’hui"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היום"
           }
         },
         "hi" : {
@@ -23473,6 +24667,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "totaux hebdomadaires des dépenses, revenus sur %lld semaines"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "סכומים שבועיים של הוצאות שנרשמו, הכנסה בשבוע אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "סכומים שבועיים של הוצאות שנרשמו, הכנסה בשני שבועות"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "סכומים שבועיים של הוצאות שנרשמו, הכנסה ב־%lld שבועות"
                 }
               }
             }
@@ -23778,6 +24996,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@ depuis %4$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ בסכום %2$@ לתשלום בתאריך %3$@ מהחשבון “%4$@”."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23902,6 +25126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : %2$@ à payer le %3$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: מועד התשלום %3$@, %2$@."
           }
         },
         "hi" : {
@@ -24030,6 +25260,12 @@
             "value" : "%1$@ : à payer le %2$@ depuis %3$@."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ לתשלום בתאריך %2$@ מהחשבון “%3$@”."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24154,6 +25390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: מועד התשלום %2$@."
           }
         },
         "hi" : {
@@ -24282,6 +25524,12 @@
             "value" : "Aucune échéance nommée %@ dans les 14 prochains jours."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ב־14 הימים הקרובים אין תשלום בשם %@."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24406,6 +25654,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ : à payer le %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ לתשלום בתאריך %2$@"
           }
         },
         "hi" : {
@@ -24534,6 +25788,12 @@
             "value" : "%1$@ (%2$@) : à payer le %3$@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ בסכום %2$@ לתשלום בתאריך %3$@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24658,6 +25918,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זמן חיים"
           }
         },
         "hi" : {
@@ -24786,6 +26052,12 @@
             "value" : "Le décompte des jours et le temps de travail de ce mois."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ספירת הימים וזמן העבודה של החודש."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24910,6 +26182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : ≈%@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: ≈%@"
           }
         },
         "hi" : {
@@ -25038,6 +26316,12 @@
             "value" : "Dépensé ce mois-ci : %@ de votre vie, %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאות החודש: %@ מהחיים שלך, %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25162,6 +26446,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, au %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, נכון ל־%@"
           }
         },
         "hi" : {
@@ -25290,6 +26580,12 @@
             "value" : "Ce mois-ci : %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש: %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25414,6 +26710,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "jours restants"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים נותרו"
           }
         },
         "hi" : {
@@ -25542,6 +26844,12 @@
             "value" : "Au %@"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נכון לתאריך %@"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25666,6 +26974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, désactivé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, כבוי"
           }
         },
         "hi" : {
@@ -25794,6 +27108,12 @@
             "value" : "À activer dans Veyrandi"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להפעיל ב־Veyrandi"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25918,6 +27238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Désactivé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבוי"
           }
         },
         "hi" : {
@@ -26046,6 +27372,12 @@
             "value" : "À activer dans Veyrandi : Faits personnels, Estimation du temps de vie."
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להפעיל ב־Veyrandi: עובדות אישיות, אומדן זמן החיים."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26170,6 +27502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ דק׳"
           }
         },
         "hi" : {
@@ -26298,6 +27636,12 @@
             "value" : "%@ h"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ שע׳"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26424,6 +27768,12 @@
             "value" : "%@ j"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ימ׳"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26548,6 +27898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : environ %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: בערך %@"
           }
         },
         "hi" : {

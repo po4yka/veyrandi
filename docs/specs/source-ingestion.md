@@ -225,6 +225,21 @@ The capture parser SHALL read Arabic-Indic digits with the separators `٫` and `
 - Test: `NativeImportArabicTests.arabicEncodingsAreDetected`
 - Test: `NativeImportArabicTests.columnAccountAndRepeatWords`
 
+### Requirement: Hebrew entry text and bank files are read
+The capture parser SHALL read the Hebrew names of the Gregorian months with their one-letter prefixes, the Hebrew words for relative days, the shekel sign and the words for the shekel, the words for other common currencies, `אלף`, `מיליון` and `מיליארד` after a number, and amounts that hold invisible direction marks. It SHALL not make an amount from a split amount that has a spoken part, such as agorot. Bank import SHALL map Hebrew column names, join the `חובה` and `זכות` columns into one signed amount, and read Windows-1255 and ISO-8859-8 bytes.
+
+#### Scenario: Hebrew amount, currency and date
+- **WHEN** a person enters a Hebrew purchase with a shekel amount and a relative day
+- **THEN** the draft holds the amount in ILS with that date
+- Test: `NativeCaptureHebrewTests.amountsAndCurrenciesAreRead`
+- Test: `NativeCaptureHebrewTests.datesAreRead`
+
+#### Scenario: Hebrew bank file
+- **WHEN** the person imports a CSV file with Hebrew column names in Windows-1255 or ISO-8859-8 bytes
+- **THEN** the map step shows the text and proposes the columns
+- Test: `NativeImportHebrewTests.hebrewEncodingsAreDetected`
+- Test: `NativeImportHebrewTests.columnAccountAndRepeatWords`
+
 ### Requirement: Indonesian amounts, dates and bank files
 Capture SHALL read the rupiah signs "Rp" and "IDR", the units "rb", "ribu", "jt", "juta", "miliar", "milyar" and "triliun", the Indonesian month names and relative days, and the Indonesian words for a repeat. Bank import SHALL map Indonesian column names, read "Rp", "DB" and "CR" in an amount, join separate "Debet" and "Kredit" columns into one signed amount, read a period as a thousands separator when a value shows it, and read Indonesian month names in a date.
 

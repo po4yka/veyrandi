@@ -109,6 +109,7 @@ extension NativeCaptureParser {
                 #"gastos?|disponível|recebido|despesas|receitas|gastado|ingresos|"#,
                 #"harcanan|kullan[iİı]lab[iİı]l[iİı]r|g[iİı]derler|gel[iİı]rler|지출|수입|사용 ?가능|"#,
                 #"المصروفات|الإيرادات|المنفق|المتاح|المستلم)(?!\p{L})"#,
+                "|(?<!\\p{L})(?:" + NativeHebrewText.summaryWords + ")(?!\\p{L})",
                 #"|支出|收入|可用額度"#,
                 "|(?<!\\p{L})(?:\(ukrainianSummary))(?!\\p{L})",
             ].joined()
@@ -139,6 +140,7 @@ extension NativeCaptureParser {
                 #"(거래|이용|사용) ?내역|كشف (?:ال)?حساب|حركات الحساب|العمليات)(?!\p{L})"#,
                 #"|交易明细|账单明细|对账单|流水(?!号)|對帳單|交易明細|帳戶明細|消費明細"#,
                 "|" + NativeThaiText.statementWords,
+                "|(?<!\\p{L})(?:" + NativeHebrewText.statementWords + ")(?!\\p{L})",
             ].joined(),
             in: text)
     }
@@ -200,6 +202,7 @@ extension NativeCaptureParser {
                 + #"saldo|kontostand|anfangssaldo|endsaldo|solde|bak[iİı]ye|잔액|잔고|누적|이월|"#
                 + #"الرصيد(?: الافتتاحي| الختامي| السابق)?|رصيد (?:أول|آخر) المدة|"#
                 + polishBalanceWords + #")(?!\p{L})"#
+                + #"|(?<!\p{L})[ובלה]?(?:"# + NativeHebrewText.balanceWords + #")(?!\p{L})"#
                 + #"|余额(?!支付|宝|付款)|餘額|残高|"# + NativeThaiText.balanceWords, in: line)
     }
 }
