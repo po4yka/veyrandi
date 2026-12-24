@@ -101,15 +101,15 @@ only. The owner selected this header in a SwiftUI comparison on the Simulator:
   keeps the switch in a row of its own below the title.
 - The switch is not in the large title row. That place was built and observed on
   iOS 27.0: assistive technology cannot reach a control there.
-- **Owner decision (2026-12-21):** the example notice and its exit are the first
-  item of the Overview root and the first row of Settings. Since 2026-12-23 the
-  row is below the head of Settings, which names the example book
-  ([section 12](12-setup-spaces-and-privacy.md)). No other root shows
-  the notice, and the tab bar has no bottom accessory for it: there it covered
-  the content of each root. The notice is one line; its text stops at the
+- **Owner decision (2026-12-24):** the example notice and its exit are the first
+  row below the large title of each root, and a row of Settings below its head,
+  which names the example book ([section 12](12-setup-spaces-and-privacy.md)).
+  The notice is in the content and scrolls with it. Search hides it with the
+  period row. The tab bar has no bottom accessory for it: there it covered the
+  content of each root. The notice is one line; its text stops at the
   largest standard size. When the name and the exit do not fit, the notice is
-  one control that opens the exit. This replaces the rule that the notice is in
-  the bottom accessory of the tab bar.
+  one control that opens the exit. This replaces the decision of 2026-12-21,
+  which kept the notice on the Overview root only.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

@@ -11,23 +11,38 @@
         var showsUnitSwitch = false
         @Environment(ShellState.self) private var shell: ShellState?
         @Environment(\.nativeRootTitleEdge) private var titleEdge
+        @Environment(\.nativeRootNotice) private var rootNotice
         @Environment(\.dynamicTypeSize) private var textSize
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
-            if let period = lead {
+            let notice = isSearchPresented ? nil : rootNotice
+            if notice != nil || lead != nil {
                 if placement == .list {
                     Section {
                         EmptyView()
                     } header: {
-                        measured(period)
+                        rows(notice)
                             .accessibilityElement(children: .contain)
                             .listRowInsets(EdgeInsets())
                     }
                     .listSectionSpacing(.custom(12))
                 } else {
-                    measured(period)
+                    rows(notice)
                 }
+            }
+        }
+
+        private func rows(_ notice: AnyView?) -> some View {
+            VStack(alignment: .leading, spacing: 0) {
+                if let notice {
+                    notice
+                        .padding(.leading, placement == .list ? 0 : max(shift, 16))
+                        .padding(.trailing, placement == .list ? 0 : 16)
+                        .textCase(nil)
+                        .accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
+                }
+                if let lead { measured(lead) }
             }
         }
 

@@ -851,14 +851,32 @@ After the device time zone changes, the app SHALL recalculate the daily logging 
 
 ### Requirement: Separate first-launch demonstration space
 
-On a fresh installation the app SHALL offer the complete Overview in a separate
-durable demonstration space labeled Example data. Start with my data SHALL leave
-the demonstration namespace and open the ordinary empty account setup. Existing
-personal data SHALL open normally and MUST NOT be replaced, seeded or deleted.
+On a fresh installation the app SHALL first show one welcome screen with two choices: Start with my data and Try an example. The app MUST NOT make the example before the person selects it. Start with my data SHALL open the ordinary empty account setup. Try an example SHALL open the complete Overview in a separate durable demonstration space labeled Example data, and Start with my data there SHALL leave the demonstration namespace and open the same setup, not the welcome. The app SHALL keep the choice, and the welcome SHALL NOT show after it. The welcome SHALL have one page and SHALL NOT ask for an account or a permission. Existing personal data SHALL open normally with no welcome and MUST NOT be replaced, seeded or deleted.
+
+#### Scenario: First launch
+- **WHEN** a new user opens the app
+- **THEN** the welcome shows with both choices, and no tab bar, example, or other form shows
+- **AND** no example store exists on the device
+
+#### Scenario: Relaunch before a choice
+- **WHEN** the user closes the app on the welcome and opens it again
+- **THEN** the welcome shows again
+
+#### Scenario: Start with own data
+- **WHEN** the user chooses Start with my data on the welcome
+- **THEN** the personal setup opens, and a relaunch opens the setup and not the welcome
+
+#### Scenario: Try the example
+- **WHEN** the user chooses Try an example on the welcome
+- **THEN** the example Overview opens with the example notice, and a relaunch opens the example and not the welcome
 
 #### Scenario: Explore and start personal recording
-- **WHEN** a new user opens the app, explores Overview and chooses Start with my data
+- **WHEN** a new user opens the example, explores Overview and chooses Start with my data
 - **THEN** examples remain isolated, personal setup contains no example transactions, and a relaunch preserves the selected personal path
+
+#### Scenario: Welcome at the largest text size
+- **WHEN** the welcome shows at the largest accessibility text size in Russian
+- **THEN** the name, the sentence, and both choices are complete, and the user can reach each choice
 
 #### Scenario: Leave an empty replacement example book
 - **WHEN** a user replaces the example book and reaches first-account setup before adding an account
@@ -879,17 +897,34 @@ One shared synthetic dataset SHALL supply the demonstration and explicit test
 fixtures through the real accepted storage and calculation paths. The fixture
 date SHALL be explicit, and examples MUST NOT appear as the person's financial
 records. The dataset SHALL contain at least two complete months before the month of
-the fixture date.
+the fixture date. A test fixture SHALL use 24 September 2026. A demonstration that a person opens SHALL use the latest 24th of a month that is over in each time zone at the time when the app makes the demonstration, so that no time of the demonstration is later than the real time. The app SHALL keep that date for the life of the demonstration, also when it completes an interrupted preparation. All dates of the dataset SHALL move by the same number of months, and a day that a month does not have SHALL become the last day of that month.
+
+#### Scenario: Make the example on another date
+- **WHEN** a person opens a new example on 2 January 2027
+- **THEN** the example shows 24 December 2026 as its day, December 2026 as its current month, and October and November as complete months
+- **AND** each month has the same income, spending, and month-end totals as in the test fixture
+
+#### Scenario: Make the example on the 24th
+- **WHEN** a person opens a new example on 24 December 2026
+- **THEN** the example shows 24 November 2026 as its day, and each edit of its records saves
+
+#### Scenario: Keep the date of the example
+- **WHEN** the person opens the same example again in a later month
+- **THEN** the example keeps its day and its records
+
+#### Scenario: New date after a reset
+- **WHEN** the person resets the example in a later month
+- **THEN** the fresh example takes its day from the time of the reset
 
 #### Scenario: Compare with complete earlier months
-- **WHEN** a person selects July or August 2026 in the example book, or compares September with the days before it
+- **WHEN** a person selects July or August 2026 in the example book with the fixture date, or compares September with the days before it
 - **THEN** each earlier month has income and usual expenses, and its category totals differ from the other months
 - **AND** the net worth of each month end from June agrees with the records and the fund price of that day
 
 #### Scenario: Replace the designated example book
 - **WHEN** the user replaces the designated example book with another local book inside the demonstration namespace, records an ordinary dated opening balance and expense, and relaunches
 - **THEN** Example data and Start with my data remain available, the replacement book uses the actual current month and valuation clock, and its Difference reflects its accepted expense rather than the original example's fixed reference date
-- **AND** the designated original example book retains its explicit fixture date, and personal namespaces remain unchanged
+- **AND** the designated original example book retains its saved date, and personal namespaces remain unchanged
 
 ### Requirement: Native Overview accepted financial projection
 

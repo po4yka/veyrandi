@@ -303,7 +303,7 @@ private extension XCTestCase {
     func assertDemoActualExitAndRelaunch(_ app: XCUIApplication, banner: XCUIElement, arguments: [String]) async {
         selectShellRoot(.overview, in: app)
         let scroll = app.scrollViews["native.accounts"].firstMatch
-        for _ in 0..<8 where !(banner.exists && banner.isHittable) { scroll.swipeDown() }
+        revealExampleNotice(banner, in: scroll, of: app)
         guard exampleNoticeIsAvailable(banner, in: app) else { return }
         let startOwn = app.buttons["native.overview.demo.startOwn"]
         if !startOwn.exists {
@@ -348,8 +348,11 @@ private extension XCTestCase {
                 guard positionNativeRootControl(periods.firstMatch, root: root, in: app) else { return false }
                 XCTAssertEqual(periods.count, 1, "The example must keep exactly one period row on \(root).")
             }
+            let container = app.shellElement(root.containerIdentifier)
+            revealExampleNotice(banner, in: container, of: app)
+            guard exampleNoticeIsAvailable(banner, in: app) else { return false }
             let notices = app.staticTexts.matching(identifier: "native.overview.demo.label").count
-            XCTAssertEqual(notices, root == .overview ? 1 : 0, "Only Overview holds the example notice: \(root).")
+            XCTAssertEqual(notices, 1, "Each root holds one example notice: \(root).")
             captureNativeHeader(banner, root: root, in: app, name: "Example notice and period row on \(root)")
         }
         return true
@@ -361,11 +364,11 @@ private extension XCTestCase {
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
         XCTAssertTrue(period.isHittable)
-        XCTAssertFalse(banner.exists, "Transactions holds no example notice.")
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(period.waitForNonExistence(timeout: shellTimeout), "The period row hides during Search.")
+        XCTAssertFalse(banner.exists, "The example notice hides during Search.")
         let query = russian ? "30,80" : "30.80"
         let field = app.searchFields.firstMatch
         let closeLabel = russian ? "Закрыть" : "close"
@@ -466,17 +469,22 @@ private extension XCTestCase {
         return assertDemoSearchContext(app, query: query)
     }
 
+    func revealExampleNotice(_ label: XCUIElement, in container: XCUIElement, of app: XCUIApplication) {
+        let control = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
+        for _ in 0..<8 where ![label, control].contains(where: { $0.exists && $0.isHittable }) { container.swipeDown() }
+    }
+
     func exampleNoticeIsAvailable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let present = element.waitForExistence(timeout: shellTimeout)
         let accessory = app.otherElements["shell.rootNotice"]
-        XCTAssertTrue(accessory.exists, "The Overview root must hold the example notice.")
+        XCTAssertTrue(accessory.exists, "The root must hold the example notice.")
         let label = element.identifier == "native.overview.demo.label"
         let control = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
         let available =
             present && accessory.exists && app.windows.firstMatch.frame.contains(element.frame)
             && (!label || accessory.frame.intersects(element.frame))
             && (element.isHittable || (label && control.exists && control.isHittable))
-        XCTAssertTrue(available, "The example notice must be available at the top of the Overview root.")
+        XCTAssertTrue(available, "The example notice must be available at the top of the root.")
         return available
     }
 
@@ -541,6 +549,7 @@ private extension XCTestCase {
         guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "native.transactions.month").count, 1)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "native.overview.demo.label").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         captureNativeHeader(period, root: .transactions, in: app, name: "Period row restored after Search")
         let closedValue = field.exists ? field.value as? String : nil
@@ -567,6 +576,7 @@ private extension XCTestCase {
         guard positionNativeRootControl(period, root: .transactions, in: app) else { return false }
         XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.buttons.matching(identifier: "native.transactions.month").count, 1)
+        XCTAssertEqual(app.staticTexts.matching(identifier: "native.overview.demo.label").count, 1)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
         captureNativeHeader(
             period, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
