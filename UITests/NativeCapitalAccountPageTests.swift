@@ -67,7 +67,8 @@ extension NativeCapitalTests {
         XCTAssertTrue(difference.label.contains("19.50"), difference.label)
         app.buttons["native.account.reconcile.save"].tap()
         XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€480.50"].firstMatch.waitForExistence(timeout: shellTimeout))
+        let balance = app.shellElement("native.account.detail.balance")
+        XCTAssertTrue(waitForShell(balance, property: "label", equals: "480.50 euros"), balance.label)
 
         more.tap(); app.buttons["Reconcile"].firstMatch.tap()
         let history = app.buttons.matching(
