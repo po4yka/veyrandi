@@ -1,6 +1,6 @@
 # F-220 — Typed finance action contracts
 
-Status: Partly implemented (change `complete-native-ui-inventory`, in Git history): record expense, income, and transfer actions open a draft for review; actual Siri and Shortcuts execution is not verified.
+Status: In the app. The expense, income, and transfer actions open a draft for review. Execution by Siri and Shortcuts on a device is not verified.
 
 ## Purpose
 

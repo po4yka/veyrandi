@@ -17,10 +17,10 @@ the decisions here. Each entry names the file that holds the code.
 - A periodic review from Settings starts its own thread over its period. If the completed run of that period exists, it opens instead, so one period never sends twice. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 - A busy page drops the pending review, as it drops a question, so the review is never sent later without a tap. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 - A busy page drops the pending question, so the question is never sent later without a tap. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
-- Each question, also a retry, is a new run. The device route runs it, and a cloud route reviews it first. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
+- Each question, also a retry, is a new run. The page shows the review first when needsReview asks for it, or when the scope of a source card needs a new review. Otherwise the question runs at once. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 - A failed question returns to an empty composer for correction. Unsent text in the composer has priority. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 - The request uses the reporting currency and the rates of Settings for accounts in several currencies. The reviewed request keeps these rates. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
-- A retry reads the current records and has its own review. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
+- A retry reads the current records. The same rule as for a new question decides about its review. (`Sources/VeyrandiUI/Destinations/AskAIPage.swift`)
 
 - An example question is written and sent in the model language, not in the interface language. A question in an unsupported language makes the model refuse the request, also after the person selects English. (`Sources/VeyrandiUI/Destinations/AskAIQuestionCard.swift`)
 - The example questions stay visible when the model cannot answer. An empty page does not show what Ask AI can do, and it hid them for each person whose language the on-device model does not support. (`Sources/VeyrandiUI/Destinations/AskAIPage+Opening.swift`)

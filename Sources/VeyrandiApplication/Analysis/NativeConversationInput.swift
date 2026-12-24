@@ -19,9 +19,10 @@ public struct NativeConversationInput: Hashable, Sendable {
         short sentences, at most 24. Use only the input. Say so when the input does not answer the question.
         Write each amount only as a token: the id of a value or a record in braces, such as {v3} or {r2}. The app \
         replaces the token with the amount. Never write an amount, a currency symbol, a currency code, a currency \
-        name or a number word in the text. Write a count or a period in digits before its unit, such as 3 days or \
-        2 categories, and only when the input holds that many. Write a date as in the input, such as 2026-11-01; a \
-        year of the input, or a day beside its month name, is also accepted. Write no other number.
+        name or a number word in the text. Write a count or a period in digits before its unit, such as 3 days or 2 \
+        categories and never two categories, and only when the input holds that many. Write a date as in the input, \
+        such as 2026-11-01; a year of the input, or a day beside its month name, is also accepted. Write no other \
+        number.
         Budgets, subscriptions and planned payments, when present, name their amounts by value ids: a budget has the \
         limit and the spending of its current period, a subscription its next charge, a planned payment its next due \
         payment. For a subscription forecast, subscriptionYear is the total of the next 12 full calendar months. \
@@ -32,7 +33,9 @@ public struct NativeConversationInput: Hashable, Sendable {
         For a comparison of weeks, totalChange is the difference before rounding each total. \
         For spending, approximate marks an estimated amount. For work, it applies only to the hours. \
         The app marks estimates in the answer.
-        For each sentence, list the ids of the values and records that support it as evidence.
+        For each sentence, list the ids of the values and records that support it as evidence. Evidence holds no \
+        other id: name a category, a tag, an account, a budget, a subscription or a planned payment in the text by \
+        its name. Never write an id in the text without braces.
         Propose a change only when the question asks for a correction or a record is clearly wrong. A change names \
         a record id and one kind. Kind category: a category id; an empty category removes the category. Kind tags: \
         tag ids that join the record. Kind account: the id of another account in the currency of the record's \

@@ -1,7 +1,5 @@
 # J-071 — View an income position
 
-Status: Planned.
-
 ## Goal and linked features
 
 Read a supported income band and understand why a second comparison may be unavailable. Uses F-140, F-141, and F-150–F-153.

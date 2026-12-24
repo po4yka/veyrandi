@@ -14,17 +14,6 @@
         }
     }
 
-    extension NativeLifeTime {
-        static func isUnderOneMinute(_ hours: ExactRational) -> Bool {
-            let size = hours.isNegative ? difference(.zero, hours) : hours
-            return difference(size, share(.one, of: 60))?.isNegative ?? false
-        }
-
-        static func countsInWorkDays(_ totals: [ExactRational?]) -> Bool {
-            totals.contains { NativeLifeTimeValue.shown($0)?.unit == .days }
-        }
-    }
-
     extension FigureRenderer {
         func workTime(_ hours: ExactRational?, estimated: Bool = false, inWorkDays: Bool = false) -> WorkTime? {
             guard let hours else { return nil }

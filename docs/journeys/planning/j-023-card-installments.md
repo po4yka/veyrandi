@@ -1,7 +1,5 @@
 # J-023 — Track card installments and repayment
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Follow a purchase, its installment obligations, and repayments without counting the purchase twice.

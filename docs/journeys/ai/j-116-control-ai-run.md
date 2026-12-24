@@ -1,7 +1,5 @@
 # J-116 — Cancel, revisit, and delete an AI run
 
-Status: Planned.
-
 ## Goal and linked features
 
 Cancel, revisit, and delete an AI run. Features: F-025, F-074–F-078, F-166, F-195.

@@ -1,7 +1,5 @@
 # J-076 — Compare recurring cost alternatives
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Inspect cumulative actual charges and compare future uses of a recurring amount.

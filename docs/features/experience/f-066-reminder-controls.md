@@ -1,6 +1,6 @@
 # F-066 — Reminder schedules and delivery status
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

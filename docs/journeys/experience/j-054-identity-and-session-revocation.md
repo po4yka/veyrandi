@@ -1,7 +1,5 @@
 # J-054 — External identity through session revocation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Protect remote service access while preserving local-only financial tracking and separate permissions. Linked features: [F-067](../../features/experience/f-067-onboarding-guest.md), [F-077](../../features/experience/f-077-private-display-lock.md), [F-089](../../features/experience/f-089-permissions-service-status.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md).

@@ -192,7 +192,7 @@ rather than for every visual or API edit.
 - **WHEN** a change affects only agent guidance, skill text/discovery, or agent hooks and leaves
   application code, executable skill tools, build configuration, and shared validation scripts unchanged
 - **THEN** local acceptance checks edited text and links, affected hook regression
-  tests, skill integrity and discovery when affected, and strict specs for contract changes
+  tests, skill integrity and discovery when affected, and `python3 tools/check-specs.py` for contract changes
 - **AND** it does not require unrelated Swift compilation, artwork renders, or Simulator runs
 - **AND** normal CI retains its full gate
 

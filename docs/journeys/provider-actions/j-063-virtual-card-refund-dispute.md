@@ -1,7 +1,5 @@
 # J-063 — Use a virtual card and track a later refund or dispute
 
-Status: Planned.
-
 ## Goal and linked features
 
 Choose an eligible card route and follow an actual charge through refund or dispute. Features: F-003, F-017, F-022, F-092, F-132, F-133.

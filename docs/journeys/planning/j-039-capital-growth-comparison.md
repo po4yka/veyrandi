@@ -1,7 +1,5 @@
 # J-039 — Compare capital growth assumptions
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare possible future capital values and preserve the distinction between contributions and valuation gains.

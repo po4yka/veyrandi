@@ -1,7 +1,5 @@
 # J-149 — Launch and return from a reviewed shortcut
 
-Status: Planned.
-
 ## Goal and linked features
 
 Run a selected workflow from the app and understand its return state. Features: F-068, F-223, F-224, F-237.

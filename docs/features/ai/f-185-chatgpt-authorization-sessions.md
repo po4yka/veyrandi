@@ -1,6 +1,6 @@
 # F-185 — ChatGPT authorization and isolated sessions
 
-Status: Planned. This scope is not implemented.
+Status: In the app. No check used a live account.
 
 ## Purpose
 

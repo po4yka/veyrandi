@@ -1,7 +1,5 @@
 # J-126 — Move a plan after reviewing budget impact
 
-Status: Planned.
-
 ## Goal and linked features
 
 Move a plan after reviewing budget impact. Features: F-205, F-033, F-034, F-203, F-204.

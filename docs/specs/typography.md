@@ -7,6 +7,7 @@ paths:
   - Sources/VeyrandiUI/Amounts
   - Sources/VeyrandiUI/Calendar/NativePlannedRows.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionSummary.swift
+  - Sources/VeyrandiUI/Input/NativeFieldKeyboard.swift
   - Sources/VeyrandiUI/PlanningFields/NativePlannedText.swift
   - Sources/VeyrandiUI/Records
 ---
@@ -132,6 +133,21 @@ An amount in a row, a section header, or a detail SHALL show each digit, its sig
 
 - **WHEN** a record has a note that is longer than one line
 - **THEN** the note wraps and the amount stays at the trailing edge, level with the first line
+
+### Requirement: A typed number is visible in each reading direction
+
+A field for an amount, a rate, a quantity, or a different number SHALL show each digit while the person types and when the field opens with a value. This applies in a left-to-right and in a right-to-left language, with Western digits and with the digits of the locale. In a right-to-left language, a field that aligns its text to the leading edge SHALL show the number at the right edge, where its prompt is.
+
+#### Scenario: Digits typed in Arabic
+
+- **WHEN** the interface is Arabic and a person types 125 into the empty hourly rate
+- **THEN** the field shows the three digits at the right edge, with the caret beside them, and Save is available
+- Test: `NativeLifeTimeUnitTests.testDigitsStayVisibleWhileThePersonTypesInArabic`
+
+#### Scenario: Saved rate opened in Arabic
+
+- **WHEN** the interface is Arabic and a person opens and selects an hourly rate that has a saved value
+- **THEN** the field shows the saved value before and during the edit
 
 ### Requirement: A record row says what happened
 A record row SHALL let the person read the kind of record without opening it. A refund row SHALL say Refund in its details. A transfer row SHALL name the source account first and the destination account after an arrow, and VoiceOver SHALL say Transfer to in place of the arrow. A record with two or more categories SHALL join their names with a plus sign. A row whose title is a note SHALL also show the payee in its details. In hidden mode the names SHALL follow the shared name mask.

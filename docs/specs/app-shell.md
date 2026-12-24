@@ -282,7 +282,7 @@ Add SHALL open a sheet on every root. The sheet SHALL state that adding records 
 
 ### Requirement: Settings sheet host
 
-While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. Settings SHALL NOT show space switching, New space, Join, or a disabled placeholder. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
+While the device has one space, the avatar SHALL open the Settings sheet on every root. While the device has more than one space, the avatar SHALL open the space menu, and the Settings command of that menu SHALL open the Settings sheet. Settings SHALL show only rows that work: a row that would open an empty feature SHALL be absent. Purchases and access SHALL show only while the App Store offers a product or the person has access. Unfinished changes SHALL show only while a change waits or saved reviews could not be opened. Delete local space SHALL stand in its own group at the end, apart from the daily rows. A choice on a Settings page SHALL apply at once, with no Save button. Every page and sheet that Settings opens SHALL have a Close button. Restore of a backup SHALL stand only beside an action that makes a backup: on the Backup page (Sync and backup when sync is available) and in Import and export. The Backup page SHALL offer Delete a backup only while a backup exists. In the example book the Backup page SHALL say that the example book has no backup. The head of Settings SHALL show one mark for each space of this device, with its name, and New space. Settings SHALL NOT show Join or a disabled placeholder. The mark of the open space SHALL have the selected trait. A choice of another mark SHALL open that space when the marks settle, within 0.4 seconds, and a second choice before that SHALL replace the first one. When the space does not open, the head SHALL show the space that stays open and a message that the records are kept. While the list of spaces cannot be read, the header of This space SHALL name the open space. In hidden mode a space other than Personal SHALL show its number and not its name, also in its mark, and New space SHALL be unavailable. In the example book the head SHALL name the book Example book. The rows SHALL stand in the groups This space, Only you, All spaces, App, and Help, and each row SHALL have a decorative icon that VoiceOver skips. At an accessibility text size the rows SHALL have no icon. A row SHALL show its current value only after the value is read, and no value when the read fails. Close SHALL return to the same destination and stack. Closing it SHALL return accessibility focus to the avatar.
 
 #### Scenario: Open Settings
 
@@ -299,6 +299,25 @@ While the device has one space, the avatar SHALL open the Settings sheet on ever
 - **WHEN** the Settings sheet is shown
 - **THEN** every row responds to the user
 - **AND** no row is disabled, only a placeholder, or a door to an empty page
+
+#### Scenario: Several spaces in the head
+
+- **WHEN** the device has more than one space and Settings opens
+- **THEN** the head shows a mark and a name for each space, and only the open space has the selected trait
+- **AND** at an accessibility text size the marks are rows that show each name in full
+
+#### Scenario: Choose another space in the head
+
+- **WHEN** the user taps the mark of another space
+- **THEN** the space opens, and the mark opens while the mark of the space before folds
+- **AND** with Reduce Motion the old mark fades to the new one, with no movement
+- **AND** when the user taps the mark of the open space before the marks settle, no space changes
+
+#### Scenario: Current values
+
+- **WHEN** the reporting currency is set and the values are read
+- **THEN** the Reporting currency row shows its code, and Appearance, Language and region, AI analysis, and Sync and backup show their state
+- **AND** VoiceOver reads the value with the row
 
 #### Scenario: Nothing waits
 

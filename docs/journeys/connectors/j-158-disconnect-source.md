@@ -1,7 +1,5 @@
 # J-158 — Pause and disconnect without losing accepted history
 
-Status: Planned.
-
 ## Goal and linked features
 
 Access stops locally and remote revocation status remains truthful. Features: F-075, F-091, F-249, F-250.

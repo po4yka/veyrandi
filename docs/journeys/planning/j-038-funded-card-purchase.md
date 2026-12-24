@@ -1,7 +1,5 @@
 # J-038 — Fund and repay a credit card purchase
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Reserve actual cash for a card purchase, then record repayment without duplicating spending.
