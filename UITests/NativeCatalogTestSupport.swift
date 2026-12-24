@@ -254,12 +254,17 @@ extension XCTestCase {
     ) -> CGRect {
         guard let tree = tree ?? app.accessibilityTree else { return .null }
         let window = tree.all(.window).first?.frame ?? app.windows.firstMatch.frame
-        guard let navigation = app.visibleNavigationBarBottom() else { return .null }
-        let titles = Set(tree.all(.navigationBar).map(\.identifier))
+        let bars = tree.all(.navigationBar)
+        let navigation = app.visibleNavigationBarBottom()
+        let barBottoms = navigation.map { [$0] } ?? bars.map(\.frame.maxY)
         let titleRow = tree.all(.staticText)
-            .filter { titles.contains($0.label) && abs($0.frame.minY - navigation) < 1 }
+            .filter { text in
+                bars.contains { $0.identifier == text.label }
+                    && barBottoms.contains { abs(text.frame.minY - $0) < 1 }
+            }
             .map(\.frame.maxY).max()
-        let top = max(window.minY, titleRow ?? navigation)
+        guard let chrome = titleRow ?? navigation else { return .null }
+        let top = max(window.minY, chrome)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         let footers = [

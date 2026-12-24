@@ -2,12 +2,12 @@ import XCTest
 
 @MainActor
 final class NativePayeeRuleTests: XCTestCase {
-    func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async {
-        await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
+    func testSavedPayeeRuleSuggestsCategoryAfterRestartWithoutSavingRecord() async throws {
+        try await ruleJourney(arguments: ShellLaunch.english, categoryLabel: "All categories", captureName: "EN")
     }
 
-    func testRussianLargestRuleReviewAndUnsavedReuse() async {
-        await ruleJourney(
+    func testRussianLargestRuleReviewAndUnsavedReuse() async throws {
+        try await ruleJourney(
             arguments: ShellLaunch.russian + ShellLaunch.largestText,
             categoryLabel: "Все категории", captureName: "RU AX5 dark", darkLabel: "Тёмная")
     }
@@ -88,7 +88,7 @@ final class NativePayeeRuleTests: XCTestCase {
 
     private func ruleJourney(
         arguments: [String], categoryLabel: String, captureName: String, darkLabel: String? = nil
-    ) async {
+    ) async throws {
         let app = launchPreparedShell(.shellFixture.category("Rule food").tag("Rule work"), arguments)
         if let darkLabel {
             openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -128,6 +128,7 @@ final class NativePayeeRuleTests: XCTestCase {
         rule.tap()
         XCTAssertTrue(app.shellElement("native.rules.edit").waitForExistence(timeout: shellTimeout))
         captureCore(app, "Open rule \(captureName)")
+        try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.add", in: app)

@@ -150,7 +150,7 @@
                             Text.shell("Category")
                         }
                         .foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityHidden(true)
+                        .accessibilityElement(children: .combine)
                     }
                 }
                 Text.shell("A rule changes new drafts. Saved records keep their classification.")

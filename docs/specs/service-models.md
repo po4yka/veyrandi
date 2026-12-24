@@ -774,6 +774,7 @@ A tap on a rule SHALL open its conditions, results, rank and Edit in place. A li
 #### Scenario: No payees and no rules
 - **WHEN** a person opens the page of a space with no payees and no rules
 - **THEN** an empty thread from Payee to Category offers Add a rule in place, and an empty mark offers Add a payee in place
+- **AND** VoiceOver reads each word that the empty thread shows
 
 #### Scenario: Save a rule
 - **WHEN** a person saves a rule and closes the editor
