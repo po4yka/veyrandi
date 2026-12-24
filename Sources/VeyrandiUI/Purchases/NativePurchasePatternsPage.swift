@@ -25,12 +25,12 @@
         var body: some View {
             let groups = held ?? groups
             return LumenList {
+                if !hidden { NativePatternThreads(groups: groups) }
+                if session.failed {
+                    Text.shell("Could not save. Your last change was not kept. Try again.")
+                        .accessibilityIdentifier("native.purchases.patterns.failed")
+                }
                 if !hidden {
-                    NativePatternThreads(groups: groups)
-                    if session.failed {
-                        Text.shell("Could not save. Your last change was not kept. Try again.")
-                            .accessibilityIdentifier("native.purchases.patterns.failed")
-                    }
                     NativePurchaseReviewSection(session: session) { sheet in
                         guard case .review(let purchase) = sheet else { return }
                         held = groups
@@ -46,9 +46,10 @@
                 }
             }
             .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: groups)
-            .nativeChangeHaptic(.success, on: session.book.reviews.count { $0.answer != nil })
+            .nativeChangeHaptic(.success, on: session.book.reviews.compactMap(\.answer))
             .sheet(item: $review) { purchase in
-                NativePurchaseReviewSheet(session: session, purchase: purchase).onDisappear { held = nil }
+                NativePurchaseReviewSheet(session: session, purchase: purchase)
+                    .onDisappear { if review == nil { held = nil } }
             }
             .navigationTitle(Text.shell(report ? "Purchase patterns" : "Spending patterns"))
             .toolbarTitleDisplayMode(.inline)

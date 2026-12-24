@@ -35,7 +35,6 @@
                 }
             }
             Section {
-                if groups.isEmpty { NativePatternThreadRow(group: nil).lumenRowID(0) }
                 ForEach(shown) { row in
                     NativePatternThreadRow(group: row.group)
                         .accessibilityIdentifier("native.purchases.patterns.group.\(row.id)")
@@ -142,7 +141,7 @@
                     name.foregroundStyle(.primary)
                     if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                 }
-                figure.foregroundStyle(Lumen.secondaryInk).monospacedDigit()
+                figure.monospacedDigit()
             }
         }
 
@@ -150,10 +149,11 @@
             if let group, let percent = group.percent {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text.shell("\(group.notWorthIt.formatted()) of \(group.answered.formatted())")
-                    Text(percent, format: .percent).fontWeight(.medium).foregroundStyle(.primary)
+                        .foregroundStyle(Lumen.secondaryInk)
+                    Text(percent, format: .percent).fontWeight(.medium)
                 }
             } else {
-                answers
+                answers.foregroundStyle(Lumen.secondaryInk)
             }
         }
     }
@@ -171,7 +171,7 @@
     }
 
     extension NativePatternKey {
-        fileprivate func label(locale: Locale) -> Text {
+        @MainActor fileprivate func label(locale: Locale) -> Text {
             switch self {
             case .category(let name?), .payee(let name?): Text(verbatim: name)
             case .category(nil): Text.shell("No category")

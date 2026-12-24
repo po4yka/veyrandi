@@ -481,14 +481,16 @@ SHALL be filled, so from five answers the length of the filled part is the rate.
 the filled loops. When a loop has too little width for this line, the line SHALL
 become thinner with the step.
 A group with fewer than five answers SHALL show its count of five and no percent.
-With no answers, the page SHALL show one thread with five dashed loops.
+With no answers, the page SHALL show one thread with five dashed loops. The first
+answer SHALL draw its loop in this thread.
 
 The person SHALL select the groups: category, payee, weekday, time of day, or days
 after income. The page SHALL open on the groups that contain the highest rate, or
 on categories when no group has a rate above zero. Categories and payees SHALL be
 in the order of their rate, then of their answers; the other groups keep their
 natural order. A new answer SHALL NOT change the order of categories or payees
-until the person selects groups again or opens the page again. The purchases that
+until the person selects groups again or opens the page again. When a record with
+an answer is deleted, its loop SHALL leave the thread on the same curve. The purchases that
 wait for an answer SHALL be on the same page below the threads. While no group has a
 rate, the page SHALL also show the categories whose purchases get a question.
 
@@ -496,6 +498,11 @@ rate, the page SHALL also show the categories whose purchases get a question.
 
 - **WHEN** the person opens the page and no purchase has an answer
 - **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the category switches
+
+#### Scenario: First answer
+
+- **WHEN** the page shows the thread with no answers and a purchase gets its answer
+- **THEN** the first dashed loop of this thread becomes a drawn loop, and the thread takes the name of the category
 
 #### Scenario: Four and five answers
 

@@ -22,7 +22,7 @@ public enum NativePatternDimension: CaseIterable, Hashable, Sendable {
 public struct NativePatternBoard: Equatable, Sendable {
     public struct Row: Identifiable, Equatable, Sendable {
         public let id: Int
-        public let group: NativePatternGroup
+        public let group: NativePatternGroup?
     }
 
     public private(set) var dimension: NativePatternDimension
@@ -36,12 +36,13 @@ public struct NativePatternBoard: Equatable, Sendable {
     public mutating func turn(to dimension: NativePatternDimension, in groups: [NativePatternGroup]) {
         self.dimension = dimension
         let own = groups.filter { NativePatternDimension($0.key) == dimension }
-        let ranked = own.sorted { ($0.percent ?? -1, $0.answered) > ($1.percent ?? -1, $1.answered) }
+        let ranked = own.sorted { Self.rank($0) > Self.rank($1) }
         order = (dimension.isRanked ? ranked : own).map(\.key)
     }
 
     public func rows(_ groups: [NativePatternGroup]) -> [Row] {
         let own = groups.filter { NativePatternDimension($0.key) == dimension }
+        guard !own.isEmpty else { return [Row(id: 0, group: nil)] }
         let keys = order + own.map(\.key).filter { !order.contains($0) }
         let rows = own.compactMap { group in keys.firstIndex(of: group.key).map { Row(id: $0, group: group) } }
         return dimension.isRanked ? rows.sorted { $0.id < $1.id } : rows
@@ -52,6 +53,8 @@ public struct NativePatternBoard: Equatable, Sendable {
     }
 
     private static func leading(_ groups: [NativePatternGroup]) -> NativePatternGroup? {
-        groups.filter { ($0.percent ?? 0) > 0 }.max { ($0.percent ?? 0) < ($1.percent ?? 0) }
+        groups.filter { ($0.percent ?? 0) > 0 }.max { rank($0) < rank($1) }
     }
+
+    private static func rank(_ group: NativePatternGroup) -> (Int, Int) { (group.percent ?? -1, group.answered) }
 }
