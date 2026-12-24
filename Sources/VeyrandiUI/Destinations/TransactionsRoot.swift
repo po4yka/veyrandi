@@ -61,9 +61,6 @@
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         var selecting: Bool { shell.transactions.selecting }
-        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
-
-        var shownRecordID: UUID? { selectsRecord ? shell.shownRecordID : nil }
 
         private var records: some View {
             @Bindable var shell = shell
@@ -265,6 +262,9 @@
     }
 
     extension TransactionsRoot {
+        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
+        var shownRecordID: UUID? { selectsRecord ? shell.shownRecordID : nil }
+
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
             Binding(
                 get: { selecting ? nil : shownRecordID.map { .init($0) } },
