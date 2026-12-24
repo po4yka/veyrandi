@@ -17,7 +17,6 @@
         init(_ loops: [Loop]) { self.loops = Array(loops.prefix(Self.room)) }
 
         var pulls: [Double] { loops.map { returned.contains($0.id) ? 0 : 1 } }
-        var waiting: Int { loops.count - returned.count }
 
         mutating func update(_ current: [Loop], restored: Set<UUID>) {
             let shown = Set(loops.map(\.id))
@@ -42,22 +41,20 @@
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.colorSchemeContrast) private var contrast
 
-        private var fade: AnyTransition {
-            .asymmetric(
-                insertion: thread.waiting == 0 ? .opacity : .identity,
-                removal: thread.waiting <= 1 ? .identity : .opacity)
-        }
-
         var body: some View {
+            let paint = LumenThreadPaint(
+                tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
             ZStack {
-                NativeTrashThreadLine(
-                    loops: thread.loops, pulls: .init(values: thread.pulls),
-                    paint: LumenThreadPaint(
-                        tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line
-                    )
-                )
-                .id(still ? thread.returned : nil)
-                .transition(fade)
+                if thread.loops.isEmpty {
+                    Canvas { context, size in
+                        NativeTrashThreadPath(size: size, pulls: [1], line: paint.weight(lit: true))
+                            .drawFreePlace(paint, in: context)
+                    }
+                } else {
+                    NativeTrashThreadLine(loops: thread.loops, pulls: .init(values: thread.pulls), paint: paint)
+                        .id(still ? thread.returned : nil)
+                        .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                }
             }
             .flipsForRightToLeftLayoutDirection(true)
             .frame(maxWidth: 280)
@@ -97,9 +94,9 @@
 
         private var step: Double { min(Self.step, (size.width - 2 * Self.turn) / Double(max(pulls.count, 1))) }
         private var start: Double { (size.width - step * Double(pulls.count)) / 2 }
-        private var level: Double {
-            let slack = pulls.max() ?? 0
-            return size.height / 2 + (line / 2 - size.height / 2) * slack
+        private var level: Double { line / 2 }
+        private var ends: (CGPoint, CGPoint) {
+            (CGPoint(x: line / 2, y: level), CGPoint(x: size.width - line / 2, y: level))
         }
 
         private func point(_ index: Int, _ place: Double) -> CGPoint {
@@ -110,11 +107,26 @@
 
         private func loop(_ index: Int) -> [CGPoint] { (0...48).map { point(index, Double($0) / 48) } }
 
+        func drawFreePlace(_ paint: LumenThreadPaint, in context: GraphicsContext) {
+            let ink = GraphicsContext.Shading.color(paint.ink.opacity(paint.dim))
+            var place = Path()
+            place.addLines(loop(0))
+            var thread = Path()
+            thread.addLines([ends.0, point(0, 0)])
+            thread.addLines([point(0, 1), ends.1])
+            context.stroke(thread, with: ink, style: paint.style())
+            context.stroke(
+                place, with: ink,
+                style: .init(
+                    lineWidth: paint.weight(), lineJoin: .round, dash: LumenThreadPaint.dash,
+                    dashPhase: LumenThreadPaint.dash[0]))
+        }
+
         func draw(_ timeLeft: [Double], _ paint: LumenThreadPaint, in context: GraphicsContext) {
             var ink = Path()
-            ink.move(to: CGPoint(x: line / 2, y: level))
+            ink.move(to: ends.0)
             for index in pulls.indices { for point in loop(index) { ink.addLine(to: point) } }
-            ink.addLine(to: CGPoint(x: size.width - line / 2, y: level))
+            ink.addLine(to: ends.1)
             context.stroke(ink, with: .color(paint.ink.opacity(paint.dim)), style: paint.style())
             for index in pulls.indices {
                 var lit = Path()

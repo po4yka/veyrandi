@@ -170,13 +170,16 @@
             var next = before
             next.update(loops, restored: Set(known.filter { $0.returned(to: book) }.map(\.group.id.rawValue)))
             let event = next.returned.count > before.returned.count
+            let leaves = event && loops.isEmpty && !still
+            if loops.isEmpty, !leaves { next = .init([]) }
             if event, covered { guard (try? await Task.sleep(for: Motion.long)) != nil else { return } }
             covered = false
             let motion = still ? Motion.settle(Motion.reduced) : Motion.lumen
-            withAnimation(event ? motion : nil) { thread = next }
-            let leaves = event && loops.isEmpty && !still
+            withAnimation(event && (leaves || !loops.isEmpty) ? motion : nil) { thread = next }
             if leaves { guard (try? await Task.sleep(for: Motion.short)) != nil else { return } }
             withAnimation(leaves ? Motion.settle() : nil) { known = entries }
+            guard leaves, (try? await Task.sleep(for: Motion.lumenDuration - Motion.short)) != nil else { return }
+            withAnimation(Motion.fade) { thread = .init([]) }
         }
     }
 

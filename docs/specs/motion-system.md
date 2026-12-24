@@ -172,7 +172,7 @@ Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../
 - **THEN** the page returns to its fields with no failure text and no accepted restore
 
 ### Requirement: Trash thread
-The Trash page SHALL show one thread with a loop for each removed group, the newest removal first in the reading direction. The lit part of a loop SHALL show the share of the 30 days that is left. The thread SHALL show at most twelve loops; a waiting group SHALL get a loop when the page opens again or when no visible loop is left. The thread SHALL use the shared thread paint. It SHALL move only after a restore, one time, and SHALL have no loop of motion. VoiceOver SHALL skip the thread, because the rows and the text of the page state the same facts.
+The Trash page SHALL show one thread with a loop for each removed group, the newest removal first in the reading direction. The lit part of a loop SHALL show the share of the 30 days that is left. The thread SHALL show at most twelve loops; a waiting group SHALL get a loop when the page opens again or when no visible loop is left. When Trash is empty, the thread SHALL show one dashed loop with no lit part: the free place for a record. The thread SHALL use the shared thread paint and its dash. It SHALL move only after a restore, one time, and SHALL have no loop of motion. VoiceOver SHALL skip the thread, because the rows and the text of the page state the same facts.
 
 #### Scenario: First view
 - **WHEN** the Trash page opens
@@ -189,6 +189,7 @@ The Trash page SHALL show one thread with a loop for each removed group, the new
 - **THEN** the thread becomes straight
 - **AND** it keeps its place for the short duration, until the row is gone
 - **AND** the same thread then moves to the center of the page, and the text of the empty state fades in below it
+- **AND** when the thread is straight, the dashed loop of the free place fades in on it one time
 
 #### Scenario: Restore from a covering page
 - **WHEN** the restore occurs on the detail or in the review sheet
@@ -201,7 +202,7 @@ The Trash page SHALL show one thread with a loop for each removed group, the new
 #### Scenario: Reduce Motion or Low Power Mode in Trash
 - **WHEN** Reduce Motion or Low Power Mode is on
 - **THEN** the returned loop fades out in the reduced duration, with no movement, and the other loops stay visible
-- **AND** after the last restore the empty state replaces the list at once, and the straight thread fades in at its place in the reduced duration
+- **AND** after the last restore the empty state with the dashed loop replaces the list at once
 
 ### Requirement: Category branch to its page
 
