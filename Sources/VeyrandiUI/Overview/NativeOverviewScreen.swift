@@ -97,13 +97,13 @@
             .sheet(isPresented: $addingAccount) {
                 if let ledger {
                     NativeSetupView(
-                        purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+                        purpose: .additionalAccount, now: ledger.instant(nil), onAccepted: { addingAccount = false })
                 }
             }
             .sheet(isPresented: $addingGoal) {
                 if let ledger {
                     NativeGoalForm(
-                        input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
+                        input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.instant(nil))
                 }
             }
             .task(id: input) { await reload() }
@@ -125,8 +125,8 @@
             if let snapshot = current {
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
-                if snapshot.hasMissingValues, let ledger {
-                    NavigationLink(value: ledger.spaceID.overviewRoute(.unavailableValues)) {
+                if snapshot.hasMissingValues {
+                    NavigationLink(value: snapshot.basis.spaceID.overviewRoute(.unavailableValues)) {
                         Label {
                             Text.shell("Review unavailable values")
                         } icon: {
