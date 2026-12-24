@@ -66,7 +66,7 @@
                 showsWeek ? comparison.map { NativePeriodChange($0, hours: hours) } : month.map { .init($0) }
             before = current?.figure(in: ledger.book)
             guard !reduceMotion, before != nil else {
-                withAnimation(Motion.fade) { span = next }
+                span = next
                 return
             }
             withAnimation(Motion.lumen) {

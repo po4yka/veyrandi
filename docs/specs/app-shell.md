@@ -1968,7 +1968,7 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 
 ### Requirement: Compare periods and report rows
 
-The Compare periods page SHALL show the change from the first period to the second as a bridge: a level line for the first total, one floating step for each category change in its category color, and a level line with a bead for the second total. The bridge SHALL fold the changes after the fifth into one neutral step when there are more than six, and its last level SHALL agree with the second total. When the week and the month both have a comparison, one control SHALL select the period. A new selection SHALL fold the old steps and walk the bead along the new steps one time. With Reduce Motion the page SHALL change with a fade.
+The Compare periods page SHALL show the change from the first period to the second as a bridge: a level line for the first total, one floating step for each category change in its category color, and a level line with a bead for the second total. The bridge SHALL fold the changes after the fifth into one neutral step when there are more than six, and its last level SHALL agree with the second total. When the week and the month both have a comparison, one control SHALL select the period. A new selection SHALL fold the old steps and walk the bead along the new steps one time. With Reduce Motion the page SHALL show the new period at once, with no movement.
 
 Each category row SHALL show the category icon, the two amounts, the signed change and a signed bar on one scale, and SHALL open the records of the two periods.
 

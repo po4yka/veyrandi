@@ -98,7 +98,7 @@
                 if let figure {
                     NativeChangeBridgeChart(old: old, figure: figure, turn: turn, selection: $selection)
                 }
-                totals
+                totals.transaction { $0.animation = nil }.geometryGroup()
                 if let selection, let figure { readout(selection, named: figure.named) }
             }
             .padding(.vertical, 4)
