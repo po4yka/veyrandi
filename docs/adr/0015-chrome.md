@@ -35,6 +35,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Shell layout
 
 - The system large title starts 16 points after the leading edge of a column that is narrower than 414 points, and 20 in a wider column. The list column of Transactions on an iPad is narrow, although its environment has the regular width class. On an iPad the safe area includes the readable-content inset, and the title starts before that inset. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+- During a rotation the measured edges and the bar width change by about 1e-13 points from one layout pass to the next. The edges set the inset of the header, so each change started a new pass and the app froze. `withoutLayoutNoise` rounds them to a thousandth of a point. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - Global header frames cross native List hosts. Only the root resolves an anchor in its own host. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - The leading edge of a global frame is its right side from right to left. The header compares the title edge and the row edge on that side, because the list column of Transactions on an iPad has different margins on its two sides. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - The example notice follows the title edge only on a root with a period row. On Planning and Capital it starts on the edge of the cards below it. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
