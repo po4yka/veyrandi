@@ -40,7 +40,7 @@
 
         private func spoken(_ figure: NativeGoalRowFigure) -> String {
             let amounts = Self.amounts(figure, locale: locale, spoken: true)
-            return ([name, percent(figure)].compactMap { $0 } + [amounts]).joined(separator: ", ")
+            return ([name, percent(figure)].compactMap { $0 } + [amounts]).listed(in: locale)
         }
 
         private func percent(_ figure: NativeGoalRowFigure) -> String? {

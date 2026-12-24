@@ -41,7 +41,7 @@
                 }
                 LabeledContent {
                     if let tokens = model.contextTokens {
-                        Text.shell("Tokens: \(tokens.formatted())")
+                        Text.shell("Tokens: \(tokens.formatted(.number.locale(locale)))")
                     } else {
                         Text.shell("Not reported")
                     }

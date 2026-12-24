@@ -54,7 +54,7 @@ struct MacEntryRecovery: View {
                 MacMoneyText(money: component.amount)
             }
         case .trashEvents(let records, let snapshots):
-            LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted())
+            LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted(.number.locale(locale)))
         case .repeatingPayment(let plan):
             Text(verbatim: plan.rule.name)
             if plan.payment.direction == .receivable { Text("Income") }

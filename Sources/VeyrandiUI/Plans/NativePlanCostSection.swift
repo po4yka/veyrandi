@@ -177,10 +177,8 @@
         }
 
         private func details(_ cost: NativePlanCost) -> String {
-            let bundle = Bundle.veyrandiUI
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
+            let localizer = Localizer(locale: locale)
+            func text(_ key: String) -> String { localizer(String.LocalizationValue(key)) }
             var parts = [text(NativePlanText.costKind(cost.kind))]
             if cost.quantity > 1 { parts.append("× \(cost.quantity)") }
             if cost.frequency != .once { parts.append(text(NativePlanText.frequency(cost.frequency))) }
