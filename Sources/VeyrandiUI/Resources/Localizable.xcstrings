@@ -1,127 +1,128 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ a day" : {
+    "%@ of work a day" : {
+      "comment" : "The work time of the price of a thing, divided by the days that the thing is with the person.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ في اليوم"
+            "value" : "%@ من العمل في اليوم"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ pro Tag"
+            "value" : "%@ Arbeit pro Tag"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a day"
+            "value" : "%@ of work a day"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ al día"
+            "value" : "%@ de trabajo al día"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ par jour"
+            "value" : "%@ de travail par jour"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ प्रति दिन"
+            "value" : "प्रति दिन %@ का काम"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ per hari"
+            "value" : "%@ kerja per hari"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ al giorno"
+            "value" : "%@ di lavoro al giorno"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1日%@"
+            "value" : "1日%@の労働"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루 %@"
+            "value" : "하루 %@ 근무"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ per dag"
+            "value" : "%@ werk per dag"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ na dzień"
+            "value" : "%@ pracy na dzień"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ por dia"
+            "value" : "%@ de trabalho por dia"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ в день"
+            "value" : "%@ работы в день"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ต่อวัน"
+            "value" : "ทำงาน %@ ต่อวัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günde %@"
+            "value" : "Günde %@ iş"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ на день"
+            "value" : "%@ роботи на день"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ mỗi ngày"
+            "value" : "%@ làm việc mỗi ngày"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天%@"
+            "value" : "每天%@工时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天 %@"
+            "value" : "每天 %@ 工時"
           }
         }
       }
@@ -1273,25 +1274,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld рабочий день"
+                  "value" : "%lld рабочий день"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld рабочих дня"
+                  "value" : "%lld рабочих дня"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld рабочих дней"
+                  "value" : "%lld рабочих дней"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld рабочего дня"
+                  "value" : "%lld рабочего дня"
                 }
               }
             }
@@ -1333,25 +1334,25 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld робочий день"
+                  "value" : "%lld робочий день"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld робочі дні"
+                  "value" : "%lld робочі дні"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld робочих днів"
+                  "value" : "%lld робочих днів"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld робочого дня"
+                  "value" : "%lld робочого дня"
                 }
               }
             }
@@ -6284,7 +6285,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا توجد تكاليف مخططة في الأشهر 12 القادمة."
+            "value" : "لا توجد تكاليف مخططة في الأشهر ١٢ القادمة."
           }
         },
         "de" : {
@@ -6399,6 +6400,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未來 12 個月沒有計畫中的支出。"
+          }
+        }
+      }
+    },
+    "Not to scale" : {
+      "comment" : "Note below the thread of an owned thing: the length of the line is not proportional to the days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرسم غير مطابق للمقياس"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht maßstabsgetreu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not to scale"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está a escala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas à l’échelle"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैमाने के अनुसार नहीं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak sesuai skala"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non in scala"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実際の縮尺ではありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실제 비율과 다름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet op schaal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez zachowania skali"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fora de escala"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб условный"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ตรงตามมาตราส่วน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçekli değil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Масштаб умовний"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không theo tỷ lệ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未按比例绘制"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未按比例繪製"
           }
         }
       }
@@ -6524,6 +6651,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一條線：%@"
+          }
+        }
+      }
+    },
+    "One line: %@ a month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخط الواحد: %@ في الشهر"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Linie: %@ pro Monat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One line: %@ a month"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una línea: %@ al mes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une ligne : %@ par mois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक लाइन: हर महीने %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu garis: %@ per bulan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una linea: %@ al mese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1本の線：月%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선 하나: 한 달에 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eén lijn: %@ per maand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedna linia: %@ miesięcznie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma linha: %@ por mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна линия: %@ в месяц"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หนึ่งเส้น: %@ ต่อเดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir çizgi: ayda %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна лінія: %@ на місяць"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một đường: %@ mỗi tháng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一条线：每月%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一條線：每月 %@"
           }
         }
       }
@@ -37308,103 +37560,104 @@
         }
       }
     },
-    "Work time a day" : {
+    "Work time for a day with it" : {
+      "comment" : "The work time of the price of a thing, divided by the days that the thing is with the person.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "وقت العمل لكل يوم اقتناء"
+            "value" : "وقت العمل لكل يوم معك"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbeitszeit pro Tag"
+            "value" : "Arbeitszeit für einen Tag damit"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Work time a day"
+            "value" : "Work time for a day with it"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiempo de trabajo al día"
+            "value" : "Tiempo de trabajo por día contigo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temps de travail par jour"
+            "value" : "Temps de travail par jour avec vous"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "प्रति दिन काम का समय"
+            "value" : "आपके पास हर दिन के लिए काम का समय"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waktu kerja per hari kepemilikan"
+            "value" : "Waktu kerja per hari bersama Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo di lavoro al giorno"
+            "value" : "Tempo di lavoro per giorno con te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1日あたりの労働時間"
+            "value" : "手元にある1日あたりの労働時間"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루당 근무 시간"
+            "value" : "함께한 하루당 근무 시간"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Werktijd per dag in bezit"
+            "value" : "Werktijd per dag bij je"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czas pracy na dzień posiadania"
+            "value" : "Czas pracy na dzień u ciebie"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo de trabalho por dia"
+            "value" : "Tempo de trabalho por dia com você"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Время работы за день с вещью"
+            "value" : "Рабочее время за день с вещью"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เวลาทำงานต่อวันที่เป็นเจ้าของ"
+            "value" : "เวลาทำงานต่อวันที่อยู่กับคุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gün başına çalışma süresi"
+            "value" : "Sizde kaldığı gün başına çalışma süresi"
           }
         },
         "uk" : {
@@ -37416,19 +37669,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giờ làm mỗi ngày sở hữu"
+            "value" : "Giờ làm cho mỗi ngày ở bên bạn"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天折合工时"
+            "value" : "每陪伴你一天折合工时"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每天折合工時"
+            "value" : "每陪伴你一天折合工時"
           }
         }
       }
@@ -200511,6 +200764,132 @@
         }
       }
     },
+    "Edit owned item" : {
+      "comment" : "Life tools: jobs, habits, and owned items.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل المقتنى"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegenstand bearbeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit owned item"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar artículo propio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le bien"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपना आइटम एडिट करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubah barang milik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica oggetto posseduto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "持ち物を編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유 물품 편집"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig bezit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edytuj rzecz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar item próprio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить вещь"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แก้ไขของที่เป็นเจ้าของ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşyayı düzenle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати річ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sửa món đồ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑物品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "編輯物品"
+          }
+        }
+      }
+    },
     "Edit job" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",
@@ -226257,128 +226636,128 @@
         }
       }
     },
-    "Has a purchase date" : {
+    "Has an acquisition date" : {
       "comment" : "Life tools: jobs, habits, and owned items.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "له تاريخ شراء"
+            "value" : "له تاريخ اقتناء"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hat ein Kaufdatum"
+            "value" : "Hat ein Erwerbsdatum"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has a purchase date"
+            "value" : "Has an acquisition date"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiene fecha de compra"
+            "value" : "Tiene fecha de adquisición"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A une date d’achat"
+            "value" : "A une date d’acquisition"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खरीद की तारीख है"
+            "value" : "हासिल करने की तारीख है"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada tanggal pembelian"
+            "value" : "Ada tanggal perolehan"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ha una data di acquisto"
+            "value" : "Ha una data di acquisizione"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "購入日あり"
+            "value" : "取得日あり"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구매 날짜 있음"
+            "value" : "취득일 있음"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heeft een aankoopdatum"
+            "value" : "Heeft een verwervingsdatum"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ma datę zakupu"
+            "value" : "Ma datę nabycia"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tem data de compra"
+            "value" : "Tem data de aquisição"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Есть дата покупки"
+            "value" : "Есть дата приобретения"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีวันที่ซื้อ"
+            "value" : "มีวันที่ได้มา"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satın alma tarihi var"
+            "value" : "Edinme tarihi var"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Має дату покупки"
+            "value" : "Має дату придбання"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Có ngày mua"
+            "value" : "Có ngày mua được"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有购买日期"
+            "value" : "有购入日期"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有購買日期"
+            "value" : "有取得日期"
           }
         }
       }
@@ -282982,7 +283361,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأشهر 12 القادمة"
+            "value" : "الأشهر ١٢ القادمة"
           }
         },
         "de" : {
@@ -283107,7 +283486,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الأشهر 12 القادمة، حسب الخطة"
+            "value" : "الأشهر ١٢ القادمة، حسب الخطة"
           }
         },
         "de" : {

@@ -210,6 +210,22 @@ struct NativePromisedTimeTests {
         #expect(time.promises.map(\.isEstimate) == [false, true])
     }
 
+    @Test func aSubscriptionWithAPriceRangeIsAnEstimate() throws {
+        let plans = try NativeSubscriptionPlanFixture(space: fixture.space)
+        let end = try FinancialDate(year: 2030, month: 1, day: 1)
+        let monthly = RecurrenceSchedule.monthly(every: 1, day: 5)
+        let time = try time(
+            [],
+            subscriptions: [
+                plans.steady("Video", monthly, "20", through: end),
+                plans.plan(
+                    "Cloud", monthly, anchor: plans.today, through: end,
+                    prices: [.init(first: plans.today, last: end, amount: "10", most: "14")]),
+            ])
+        #expect(time.promises.map(\.name) == ["Video", "Cloud"])
+        #expect(time.promises.map(\.isEstimate) == [false, true])
+    }
+
     @Test func thePageHasASourceOnlyWithAnActiveCost() throws {
         let plans = try NativeSubscriptionPlanFixture(space: fixture.space)
         let end = try FinancialDate(year: 2030, month: 1, day: 1)
@@ -241,6 +257,7 @@ struct NativePromisedTimeTests {
         #expect(time.promises[0].isEstimate)
         #expect(time.promises[1].hours == nil)
         #expect(time.hours() == nil && time.load() == nil)
+        #expect(time.pricedHours == (try hours("960")))
         #expect(time.hours(without: [time.promises[1].id]) == (try hours("960")))
     }
 }

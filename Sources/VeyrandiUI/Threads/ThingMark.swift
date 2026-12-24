@@ -3,7 +3,7 @@
 
     struct ThingMark: ThreadDrawing {
         static let height: CGFloat = 132
-        private static let strands = 12
+        private static let strands = 13
         private static let steps = 48
 
         let thread: ThingThread

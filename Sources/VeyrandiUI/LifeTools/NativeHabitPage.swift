@@ -100,7 +100,7 @@
                         LabeledContent {
                             LumenWords(Self.title(habit.outcome(on: slot))).foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            Text(verbatim: NativeLifeFormat.day(slot))
+                            Text(verbatim: NativePlanText.day(slot, locale: locale))
                         }
                         .frame(minHeight: 44)
                     }
@@ -131,7 +131,7 @@
         private func pausesSection(_ habit: NativeHabit) -> some View {
             Section {
                 ForEach(habit.pauses, id: \.self) { pause in
-                    Text(verbatim: NativeLifeFormat.range(pause))
+                    Text(verbatim: NativeLifeFormat.range(pause, locale: locale))
                         .swipeActions {
                             Button(role: .destructive) {
                                 Task {
