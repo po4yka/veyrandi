@@ -1,8 +1,7 @@
-public import SwiftUI
 public import VeyrandiCore
 
 extension CategoryColor {
-    public var nativeTitle: LocalizedStringKey {
+    public var nativeTitle: String {
         switch self {
         case .housing: "Red"
         case .eating: "Yellow"
@@ -17,7 +16,7 @@ extension CategoryColor {
 }
 
 extension CategoryIcon {
-    public var nativeTitle: LocalizedStringKey {
+    public var nativeTitle: String {
         switch self {
         case .tag: "Tag"
         case .house: "House"

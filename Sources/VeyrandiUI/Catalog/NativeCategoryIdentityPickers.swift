@@ -12,7 +12,7 @@
             Picker(selection: $icon) {
                 ForEach(CategoryIcon.allCases, id: \.self) { icon in
                     Label {
-                        Text.shell(icon.nativeTitle)
+                        LumenWords(String.LocalizationValue(icon.nativeTitle))
                     } icon: {
                         Image(icon.rawValue, bundle: .presentation)
                             .symbolRenderingMode(contrast == .standard ? .hierarchical : .monochrome)
@@ -28,7 +28,7 @@
             Picker(selection: $color) {
                 ForEach(CategoryColor.allCases, id: \.self) { color in
                     Label {
-                        Text.shell(color.nativeTitle)
+                        LumenWords(String.LocalizationValue(color.nativeTitle))
                     } icon: {
                         Image(systemName: "circle.fill").foregroundStyle(OverviewColors.category(color))
                     }

@@ -97,7 +97,7 @@ struct MacCatalogEditor: View {
             Picker("Icon", selection: fields.icon) {
                 ForEach(CategoryIcon.allCases, id: \.self) { icon in
                     Label {
-                        Text(icon.nativeTitle)
+                        Text(LocalizedStringKey(icon.nativeTitle))
                     } icon: {
                         Image(icon.rawValue, bundle: .presentation)
                     }.tag(icon)
@@ -107,7 +107,7 @@ struct MacCatalogEditor: View {
                 Text("Automatic").tag(CategoryColor?.none)
                 ForEach(CategoryColor.allCases, id: \.self) { color in
                     Label {
-                        Text(color.nativeTitle)
+                        Text(LocalizedStringKey(color.nativeTitle))
                     } icon: {
                         Image(systemName: "circle.fill").foregroundStyle(Lumen.category(color))
                     }.tag(Optional(color))
