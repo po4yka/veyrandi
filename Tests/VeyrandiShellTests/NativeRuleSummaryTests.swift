@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import Testing
+    import VeyrandiApplication
     import VeyrandiCore
 
     @testable import VeyrandiUI
@@ -9,11 +10,11 @@
         private let space = SpaceID()
         private let locale = Locale(identifier: "en_US")
 
-        private func metadata(_ state: RecordState = .active) throws -> RecordMetadata {
+        private func metadata(_ state: LifecycleState = .active) throws -> RecordMetadata {
             try .init(spaceID: space, createdAt: Date(timeIntervalSince1970: 1_790_208_000), state: state)
         }
 
-        private func book(_ operations: [LedgerOperation]) throws -> LedgerBook {
+        private func book(_ operations: [LedgerCommandOperation]) throws -> LedgerBook {
             let command = try LedgerCommand(
                 identity: CommandIdentity(payloadDigest: "rules"), operations: operations, authorDeviceID: UUID(),
                 detailedHistory: false)
@@ -68,7 +69,7 @@
         @Test func aRuleWithNoConditionsTakesEachNewRecord() throws {
             let every = try ClassificationRule(
                 metadata: metadata(), rank: 1, conditions: [], action: .init(excludedFromReports: true))
-            let summary = NativeRuleSummary(every, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
+            let summary = try NativeRuleSummary(every, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
             #expect(summary.conditions.map(\.value) == ["New record"])
             #expect(summary.outcomes.map(\.symbol) == ["eye.slash"])
         }
@@ -78,7 +79,7 @@
             let rule = try ClassificationRule(
                 metadata: metadata(), rank: 1, conditions: [.account(account)],
                 action: .init(excludedFromReports: true))
-            let summary = NativeRuleSummary(rule, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
+            let summary = try NativeRuleSummary(rule, in: LedgerBook(spaceID: space), hidden: false, locale: locale)
             #expect(summary.spoken(Localizer(locale: locale)).hasPrefix("Account Unavailable, Then set"))
         }
 
