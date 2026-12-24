@@ -86,6 +86,20 @@ struct NativeIndependenceSceneTests {
                 && !NativeIndependenceDraft.rejectsPercent(draft.real, locale))
     }
 
+    @Test func theFirstInputWithoutAValueIsNamedOnceAnInputIsGiven() throws {
+        let currency = try Currency(code: "EUR")
+        let locale = Locale(identifier: "en_US")
+        var draft = NativeIndependenceDraft(nil, locale: locale)
+        #expect(draft.missing(currency: currency, locale: locale) == nil)
+        draft.withdrawal = "4"
+        #expect(draft.missing(currency: currency, locale: locale) == "Yearly spending")
+        (draft.spending, draft.saving, draft.savings) = ("24000", "20000", "abc")
+        #expect(draft.missing(currency: currency, locale: locale) == "Current savings")
+        (draft.savings, draft.real) = ("0", "0")
+        #expect(draft.missing(currency: currency, locale: locale) == nil)
+        #expect(draft.missing(currency: nil, locale: locale) == nil)
+    }
+
     @Test func aWholeAmountRoundsUpWithoutBinaryNoise() throws {
         let currency = try Currency(code: "EUR")
         let locale = Locale(identifier: "en_US")

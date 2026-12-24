@@ -53,6 +53,10 @@ struct NativeIndependencePreview: Equatable {
         }
     }
 
+    var raised: Double? {
+        after.flatMap { Self.target(spending: $0.spending, withdrawalRate: $0.withdrawalRate) }
+    }
+
     static func target(spending: Double, withdrawalRate: Double) -> Double? {
         let steady = IndependenceInputs(
             spending: spending, saving: 1, savings: 0, withdrawalRate: withdrawalRate, realReturn: 0)
@@ -89,9 +93,7 @@ extension NativeIndependenceScene {
         guard let aim = preview.target else { return }
         aimed = 1
         let after = preview.after
-        let raisedAim = after.flatMap {
-            NativeIndependencePreview.target(spending: $0.spending, withdrawalRate: $0.withdrawalRate)
-        }
+        let raisedAim = preview.raised
         let held = preview.inputs?.savings ?? 0
         amount = Self.span(
             max(aim, held, min(raisedAim ?? 0, aim * 2)), previous: previous?.aimed == 1 ? previous?.amount : nil,

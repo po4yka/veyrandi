@@ -40,13 +40,14 @@
                 HStack(spacing: 12) {
                     layout {
                         Text(verbatim: NativeIndependenceText.share(rate.percent, locale: locale))
-                            .monospacedDigit()
+                            .monospacedDigit().foregroundStyle(.tint)
                             .frame(minWidth: column, alignment: .leading)
                         Text.shell(rate.source).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "checkmark").opacity(selected ? 1 : 0).accessibilityHidden(true)
+                    Image(systemName: "checkmark").foregroundStyle(.tint).opacity(selected ? 1 : 0)
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(.rect)
@@ -64,7 +65,7 @@
         let unit: String?
         let id: String
         @Binding var text: String
-        let focus: FocusState<String?>.Binding
+        @FocusState.Binding var focus: String?
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var room: CGFloat = 96
 
@@ -75,30 +76,23 @@
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             layout {
-                Button {
-                    focus.wrappedValue = id
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text.shell(title)
-                        if let note {
-                            Text.shell(note).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell(title)
+                    if let note {
+                        Text.shell(note).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: stacked ? .infinity : nil, minHeight: stacked ? nil : 44, alignment: .leading)
-                    .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
+                .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
                 .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: unit == "%" ? 4 : 8) {
                     TextField(text: $text, prompt: Text.shell("Not set").foregroundStyle(Lumen.secondaryInk)) {
                         Text.shell(title)
                     }
                     .keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                     .multilineTextAlignment(stacked ? .leading : .trailing)
                     .monospacedDigit()
-                    .focused(focus, equals: id)
+                    .focused($focus, equals: id)
                     .accessibilityHint(note.map { Text.shell($0) } ?? Text(verbatim: ""))
                     .accessibilityIdentifier("native.independence.\(id)")
                     if let unit, !text.isEmpty {
@@ -107,7 +101,18 @@
                 }
                 .frame(minWidth: stacked ? nil : room)
             }
-            .frame(minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .overlay {
+                if focus != id {
+                    Button {
+                        focus = id
+                    } label: {
+                        Color.clear.contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
+                }
+            }
             .listRowInsets(.vertical, stacked ? nil : note == nil ? 4 : 8)
             .lumenRowID(id)
         }

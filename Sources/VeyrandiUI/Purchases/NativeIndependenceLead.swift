@@ -7,6 +7,7 @@
     struct NativeIndependenceLead: View {
         let preview: NativeIndependencePreview
         let delay: NativeCheckLine<NativeIndependenceDelay>?
+        let missing: String.LocalizationValue?
         let currency: Currency?
         @State private var scene: NativeIndependenceScene?
         @Environment(\.locale) private var locale
@@ -30,6 +31,17 @@
             return whole(target - savings)
         }
 
+        private var trial: String? {
+            guard case .value(let value) = delay, value.delay.years > 0 else { return nil }
+            let text = Localizer(locale: locale)
+            guard value.delay.years * 365.25 >= 1 else { return text("With this cost: less than a day later") }
+            let years = text.scenarioYears(value.delay.years)
+            guard let raised = preview.raised.flatMap(whole), raised != target else {
+                return text("With this cost: \(years) later")
+            }
+            return text("With this cost: \(years) later, target \(raised)")
+        }
+
         private var ink: NativeIndependenceInk {
             let colors = OverviewColors(palette: palette)
             return NativeIndependenceInk(
@@ -44,7 +56,7 @@
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         timeFact
-                        delayLine
+                        noteLine
                     }
                     if let target { fact("Target", target, id: "target") }
                     leftFact()
@@ -53,10 +65,10 @@
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     facts.padding(.horizontal, Lumen.pageMargin)
-                    delayLine.padding(.horizontal, Lumen.pageMargin)
+                    noteLine.padding(.horizontal, Lumen.pageMargin)
                     if let scene { plot(scene) }
                 }
-                .animation(reduceMotion ? nil : Motion.settle(), value: delay == nil)
+                .animation(reduceMotion ? nil : Motion.settle(), value: delay == nil && missing == nil)
                 .onChange(of: preview, initial: true) {
                     let next = NativeIndependenceScene(preview, after: scene)
                     withAnimation(scene == nil || reduceMotion ? nil : Motion.settle(Motion.long)) { scene = next }
@@ -102,14 +114,21 @@
                 preview.scenario?.gap == nil ? "native.independence.time" : "native.independence.unavailable")
         }
 
-        @ViewBuilder private var delayLine: some View {
+        @ViewBuilder private var noteLine: some View {
             if let delay {
-                NativeIndependenceText.line(delay, locale: locale)
-                    .font(Font.allo(.subheadline)).monospacedDigit()
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("native.independence.delay")
-                    .transition(.opacity)
+                note(
+                    trial.map { Text(verbatim: $0) } ?? NativeIndependenceText.line(delay, locale: locale), id: "delay")
+            } else if let missing {
+                let text = Localizer(locale: locale)
+                note(Text(verbatim: text("Missing: \(text(missing))")), id: "missing")
             }
+        }
+
+        private func note(_ text: Text, id: String) -> some View {
+            text.font(Font.allo(.subheadline)).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("native.independence.\(id)")
+                .transition(.opacity)
         }
 
         @ViewBuilder private func leftFact(_ alignment: HorizontalAlignment = .leading) -> some View {
@@ -147,7 +166,8 @@
                             .accessibilityLabel(Text.shell("Financial independence"))
                             .accessibilityAddTraits(.isImage)
                             .accessibilityChartDescriptor(
-                                NativeIndependenceDescriptor(scene: scene, currency: currency, locale: locale))
+                                NativeIndependenceDescriptor(
+                                    scene: scene, trial: trial, currency: currency, locale: locale))
                     }
                 }
         }

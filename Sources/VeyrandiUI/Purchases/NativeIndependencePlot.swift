@@ -23,6 +23,7 @@
             let frame = NativeIndependenceFrame(height: Self.height + axis, width: 1, axis: axis)
             let gap = scene.raised - scene.target
             let edge = scene.target + gap * (1 - Motion.phase(gap, in: 0.1...0.22)) * (1 - scene.passed)
+            let line = frame.point(0, edge).y
             Canvas { [scene, ink, locale, direction, axis] context, size in
                 let frame = NativeIndependenceFrame(
                     height: size.height, width: size.width - Lumen.pageMargin, axis: axis,
@@ -40,8 +41,9 @@
                     .minimumScaleFactor(0.7)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.independence.target")
-                    .alignmentGuide(.top) { [passed = scene.passed] in ($0.height + 5) * (1 - passed) - 5 * passed }
-                    .offset(y: frame.point(0, edge).y)
+                    .visualEffect { [passed = scene.passed] content, label in
+                        content.offset(y: line + 5 * passed - (label.size.height + 5) * (1 - passed))
+                    }
                     .padding(.horizontal, Lumen.pageMargin)
                 }
             }
@@ -140,10 +142,9 @@
             }
             let last = min(scene.saved.meeting(Self.top) ?? 1, 1)
             if end < last {
-                let dim = NativeChartStyle.dimOpacity
                 context.stroke(
                     path(scene.saved, from: end, to: last),
-                    with: .color(ink.line.opacity((dim + (1 - dim) * scene.passed) * scene.known)),
+                    with: .color(ink.neutral.mix(with: ink.line, by: scene.passed).opacity(scene.known)),
                     style: StrokeStyle(lineWidth: NativeChartStyle.earlierLineWidth, lineCap: .round, lineJoin: .round))
             }
         }
@@ -227,7 +228,10 @@
             let count = Int(steps)
             let widest = context.resolve(label(text.years(count * Int(step))))
             let room = widest.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width + 12
-            guard Double(frame.width) * step / scene.years >= Double(room) else { return }
+            let gap = Double(frame.width) * step / scene.years
+            let first = context.resolve(label(text.years(Int(step))))
+            let lead = first.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width / 2
+            guard gap >= Double(room), frame.offset(step / scene.years) - lead > start else { return }
             let coarser = index + 1 < Self.steps.count ? Self.steps[index + 1] : nil
             for tick in 1...count {
                 let years = Double(tick) * step
@@ -235,7 +239,7 @@
                 let offset = frame.offset(years / scene.years)
                 let resolved = context.resolve(label(text.years(Int(years))))
                 let half = resolved.measure(in: CGSize(width: frame.width, height: Self.lineRoom)).width / 2
-                guard offset - half > start, offset + half < frame.width + Lumen.pageMargin - 6 else { continue }
+                guard offset + half < frame.width + Lumen.pageMargin - 6 else { continue }
                 context.draw(resolved, at: CGPoint(x: frame.across(offset), y: top), anchor: .top)
             }
         }
@@ -247,6 +251,7 @@
 
     struct NativeIndependenceDescriptor: AXChartDescriptorRepresentable {
         let scene: NativeIndependenceScene
+        let trial: String?
         let currency: Currency
         let locale: Locale
 
@@ -256,21 +261,36 @@
                 NativeIndependenceText.whole(level * scene.amount, currency: currency, locale: locale)
             }
             let end = min(scene.meeting.flatMap { $0 > 0 ? $0 : nil } ?? 1, 1)
-            let levels = (0...4).map { end * Double($0) / 4 }.map { ($0, scene.saved.level(at: $0)) }
-            let points = levels.compactMap { place, level in
-                amount(level).map { AXDataPoint(x: place * scene.years, y: level * scene.amount, label: $0) }
+            let later = min(scene.spentMeeting.flatMap { $0 > 0 ? $0 : nil } ?? 1, 1)
+            func levels(_ curve: NativeIndependenceCurve, to end: Double) -> [(place: Double, level: Double)] {
+                (0...4).map { end * Double($0) / 4 }.map { ($0, curve.level(at: $0)) }
+                    .filter { amount($0.level) != nil }
             }
-            let shown = levels.map(\.1).filter { amount($0) != nil } + [scene.target]
+            func points(_ levels: [(place: Double, level: Double)]) -> [AXDataPoint] {
+                levels.map { .init(x: $0.place * scene.years, y: $0.level * scene.amount, label: amount($0.level)) }
+            }
+            let saved = levels(scene.saved, to: end)
+            let spent = scene.forked == 0 ? [] : levels(scene.spent, to: later)
+            let targets = [scene.target] + (spent.isEmpty ? [] : [scene.raised])
+            var series = [
+                AXDataSeriesDescriptor(name: text("Current savings"), isContinuous: true, dataPoints: points(saved))
+            ]
+            if !spent.isEmpty {
+                series.append(
+                    .init(name: trial ?? text("Try a cost"), isContinuous: true, dataPoints: points(spent)))
+            }
+            let shown = (saved + spent).map(\.level) + targets
             let years = AXNumericDataAxisDescriptor(
-                title: text("Years"), range: 0...(end * scene.years), gridlinePositions: []
+                title: text("Years"), range: 0...((spent.isEmpty ? end : max(end, later)) * scene.years),
+                gridlinePositions: []
             ) { $0 > 0 ? text.scenarioYears($0) : text("Now") }
             let amounts = AXNumericDataAxisDescriptor(
-                title: text("Target"), range: ((shown.min() ?? 0) * scene.amount)...((shown.max() ?? 1) * scene.amount),
-                gridlinePositions: [scene.target * scene.amount]
+                title: text("Amount"), range: ((shown.min() ?? 0) * scene.amount)...((shown.max() ?? 1) * scene.amount),
+                gridlinePositions: targets.map { $0 * scene.amount }
             ) { amount($0 / scene.amount) ?? "" }
             return AXChartDescriptor(
                 title: text("Financial independence"), summary: nil, xAxis: years, yAxis: amounts, additionalAxes: [],
-                series: [AXDataSeriesDescriptor(name: text("Current savings"), isContinuous: true, dataPoints: points)])
+                series: series)
         }
     }
 #endif

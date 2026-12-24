@@ -40,6 +40,18 @@ struct NativeIndependenceDraft: Equatable {
             spending: spent.amount.doubleApproximation, withdrawalRate: rate.doubleApproximation / 100)
     }
 
+    func missing(currency: Currency?, locale: Locale) -> String.LocalizationValue? {
+        guard currency != nil else { return nil }
+        let given: [(title: String.LocalizationValue, valid: Bool)] = [
+            ("Yearly spending", Self.money(spending, currency, locale) != nil),
+            ("Yearly saving", Self.money(saving, currency, locale) != nil),
+            ("Current savings", Self.money(savings, currency, locale) != nil),
+            ("Withdrawal rate", Self.percent(withdrawal, locale: locale) != nil),
+            ("Real yearly return", Self.percent(real, locale: locale) != nil),
+        ]
+        return given.contains(where: \.valid) ? given.first { !$0.valid }?.title : nil
+    }
+
     func hasInvalidAmount(currency: Currency?, locale: Locale) -> Bool {
         [spending, saving, savings].contains { Self.rejectsAmount($0, currency, locale) }
     }

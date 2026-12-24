@@ -57,8 +57,12 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
             cost.frame.maxY, app.keyboards.firstMatch.frame.minY, "The field in use must stay above the keyboard.")
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(delay.label.contains("37 days later"), delay.label)
+        XCTAssertEqual(delay.label, "With this cost: 37 days later")
         attach("Financial independence, delay of 2,000", app)
+        app.switches["native.independence.yearly"].switches.firstMatch.tap()
+        let raised = "With this cost: 5.6 years later, target €650,000"
+        XCTAssertTrue(delay.wait(for: \.label, toEqual: raised, timeout: shellTimeout), delay.label)
+        attach("Financial independence, yearly cost of 2,000", app)
     }
 
     func testTheResultFollowsTheInputsBeforeASave() {
@@ -77,6 +81,9 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         rate.tap()
         XCTAssertTrue(rate.isSelected)
         XCTAssertEqual(app.textFields["native.independence.withdrawal"].value as? String, "4")
+        let missing = element("native.independence.missing", in: app)
+        XCTAssertTrue(missing.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(missing.label, "Missing: Yearly spending")
         lifeType("24000", into: app.textFields["native.independence.spending"], in: app)
         let target = element("native.independence.target", in: app)
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
@@ -86,6 +93,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         lifeType("100000", into: app.textFields["native.independence.savings"], in: app)
         lifeType("0", into: app.textFields["native.independence.return"], in: app)
         XCTAssertTrue(time.label.contains("25.0 years"), time.label)
+        XCTAssertTrue(missing.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(element("native.independence.left", in: app).label.contains("€500,000"))
         XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
         attach("Financial independence, before a save", app)

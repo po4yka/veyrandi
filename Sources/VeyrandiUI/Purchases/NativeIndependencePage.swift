@@ -39,6 +39,13 @@
 
         private var savable: Bool { inputs != nil && inputs != stored }
 
+        private var available: Bool {
+            guard let scenario = inputs?.scenario, case .success = IndependenceEngine.scenario(scenario) else {
+                return false
+            }
+            return true
+        }
+
         private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
 
         var body: some View {
@@ -58,7 +65,17 @@
                     }
                     .safeAreaBar(edge: .bottom) {
                         VStack(spacing: 0) {
-                            if savable { saveAction.transition(.opacity) }
+                            if savable {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    if saveFailed {
+                                        problem("The scenario could not be saved. Try again.").padding([
+                                            .horizontal, .top,
+                                        ])
+                                    }
+                                    saveAction
+                                }
+                                .transition(.opacity)
+                            }
                         }
                         .animation(Motion.fade, value: savable)
                     }
@@ -99,7 +116,7 @@
                     amountsFooter
                 }
                 rates
-                trial
+                if available { trial }
             }
         }
 
@@ -143,12 +160,7 @@
         private var lead: some View {
             let inputs = inputs
             let money = NativeIndependenceDraft.money(cost, currency, locale)
-            let available =
-                if let scenario = inputs?.scenario, case .success = IndependenceEngine.scenario(scenario) {
-                    true
-                } else {
-                    false
-                }
+            let available = available
             return NativeIndependenceLead(
                 preview: NativeIndependencePreview(
                     target: fields.wrappedValue.target(currency: currency, locale: locale), inputs: inputs?.scenario,
@@ -157,13 +169,12 @@
                             let amount = $0.amount.doubleApproximation
                             return yearly ? .yearly(amount) : .once(amount)
                         } : nil),
-                delay: available ? money.flatMap { inputs?.delay(of: $0, yearly: yearly) } : nil, currency: currency)
+                delay: available ? money.flatMap { inputs?.delay(of: $0, yearly: yearly) } : nil,
+                missing: fields.wrappedValue.missing(currency: currency, locale: locale), currency: currency)
         }
 
         @ViewBuilder private var amountsFooter: some View {
-            if saveFailed {
-                problem("The scenario could not be saved. Try again.")
-            } else if currency == nil {
+            if currency == nil {
                 problem("Set a reporting currency in Settings.")
             } else if fields.wrappedValue.hasInvalidAmount(currency: currency, locale: locale) {
                 problem("Enter a valid amount.")
