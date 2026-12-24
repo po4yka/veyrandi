@@ -41,7 +41,7 @@ The waiting list SHALL show each open wait one time, with the wait that ends fir
 
 ### Requirement: Threads of the waiting list
 
-Above the rows, a thread mark SHALL show the time of the waits, as the "Threads and scenes" rule of `docs/design/spec/09-visual-system.md` states. Each open wait SHALL be one thread that goes to the vertical line of the decision, for the 7 waits that end first. The lit part SHALL show the share of the wait that passed, and dashes SHALL show the share that is left. Only an ended wait SHALL reach the line. A purchase that was bought SHALL continue after the line. A purchase that was skipped SHALL turn at the line and go back. The mark SHALL keep the 7 latest decisions of the last 30 days. The row of each purchase SHALL show its own thread in the same form. In a right-to-left language the mark SHALL be mirrored. The mark SHALL show no amount and take no touch, and it SHALL be hidden from VoiceOver, because the rows give the same facts and actions. With no open wait and no recent decision, the page SHALL show no mark. At an accessibility text size, the page and its rows SHALL show no mark.
+Above the rows, a thread mark SHALL show the time of the waits, as the "Threads and scenes" rule of `docs/design/spec/09-visual-system.md` states. Each open wait SHALL be one thread that goes to the vertical line of the decision, for the 7 waits that end first. The lit part SHALL show the share of the wait that passed, and dashes SHALL show the share that is left. Only an ended wait SHALL reach the line. A purchase that was bought SHALL continue after the line, and its thread SHALL rest with a gap after the line, so that it does not touch an ended wait. A purchase that was skipped SHALL turn at the line and go back. The mark SHALL keep the 7 latest decisions of the last 30 days. The row of each purchase SHALL show its own thread in the same form. In a right-to-left language the mark SHALL be mirrored. The mark SHALL show no amount and take no touch, and it SHALL be hidden from VoiceOver, because the rows give the same facts and actions. With no open wait and no recent decision, the page SHALL show no mark. At an accessibility text size, the page and its rows SHALL show no mark.
 
 #### Scenario: Half of a wait
 
@@ -76,7 +76,7 @@ The mark SHALL move only for a change of the waits, and each change SHALL play o
 
 ### Requirement: Decided purchases
 
-The Decided section SHALL show the purchases that were bought or skipped in the last 30 days, with the latest decision first. Above them it SHALL show "Not spent (estimate)" for the last prices of all skipped waits and "Moved to goals" for the confirmed funding. The two figures SHALL stay separate and SHALL have no sum. Hidden amounts SHALL hide the two figures. A removed wait SHALL NOT show.
+The Decided section SHALL show the purchases that were bought or skipped in the last 30 days, with the latest decision first. Above them it SHALL show "Not spent (estimate)" for the last prices of all skipped waits and "Moved to goals" for the confirmed funding. Each figure SHALL say that it is for all time, because the rows are for 30 days. The two figures SHALL stay separate and SHALL have no sum. Hidden amounts SHALL hide the two figures. A removed wait SHALL NOT show.
 
 #### Scenario: One skipped and one bought purchase
 

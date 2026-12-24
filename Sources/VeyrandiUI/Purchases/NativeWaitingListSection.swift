@@ -23,7 +23,7 @@
                         .listRowSeparator(.hidden)
                 }
                 if waits.isEmpty {
-                    Text.shell("Nothing is waiting. Check a purchase before you buy.")
+                    Text.shell("Nothing is waiting.")
                         .foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("native.purchases.empty")
                 }
@@ -88,7 +88,7 @@
                 }
             }
             .font(Font.allo(.footnote, weight: ready ? .medium : .regular))
-            .foregroundStyle(ready ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
+            .foregroundStyle(ready ? AnyShapeStyle(.primary) : AnyShapeStyle(Lumen.secondaryInk))
         }
     }
 #endif

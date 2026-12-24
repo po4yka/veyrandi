@@ -104,16 +104,17 @@
 
         private var bend: CGFloat { min(turn.x - gate, (turn.y - level) / 2) }
 
-        func path(way: Double) -> (line: Path, gate: Double) {
+        func path(way: Double) -> (line: Path, gate: Double, rest: Double) {
             var line = Path()
             guard way < 0 else {
                 line.move(to: CGPoint(x: start, y: level))
+                let run: CGFloat = 24
                 let shift = way > 0 ? outLevel - level : 0
                 guard shift != 0 else {
                     line.addLine(to: CGPoint(x: end, y: level))
-                    return (line, (gate - start) / (end - start))
+                    let length = end - start
+                    return (line, (gate - start) / length, whole ? 0 : (gate + run - start) / length)
                 }
-                let run = (end - gate) / 2
                 let angle = 2 * atan(abs(shift) / run)
                 let radius = run / (2 * sin(angle))
                 let reach = radius * tan(angle / 2)
@@ -123,7 +124,9 @@
                 line.addArc(tangent1End: entry, tangent2End: exit, radius: radius)
                 line.addArc(tangent1End: exit, tangent2End: finish, radius: radius)
                 line.addLine(to: finish)
-                return (line, (gate - start) / (end - start + 2 * radius * angle - run))
+                let bent = gate - start + 2 * radius * angle
+                let length = bent + end - gate - run
+                return (line, (gate - start) / length, bent / length)
             }
             let corner = CGPoint(x: turn.x, y: level)
             let finish = CGPoint(x: start, y: turn.y)
@@ -132,7 +135,7 @@
             line.addArc(tangent1End: turn, tangent2End: finish, radius: bend)
             line.addLine(to: finish)
             let length = 2 * (turn.x - start) + turn.y - level - (4 - .pi) * bend
-            return (line, (gate - start) / length)
+            return (line, (gate - start) / length, whole ? 0 : 0.5)
         }
     }
 
@@ -150,7 +153,6 @@
             let travel = abs(way)
             let path = course.path(way: way)
             let head = passed * path.gate + (1 - passed * path.gate) * travel
-            let rest = course.whole ? 0 : way < 0 ? 0.5 : path.gate
             let front = path.line.trimmedPath(from: 0, to: max(head, 0.001)).currentPoint ?? .zero
             if head < path.gate {
                 var ahead = Path()
@@ -162,7 +164,7 @@
             }
             let color = paint.tint.mix(with: paint.ink, by: travel)
             stroke(
-                path.line.trimmedPath(from: rest * travel, to: head),
+                path.line.trimmedPath(from: path.rest * travel, to: head),
                 with: .color(color.opacity(1 + (paint.dim - 1) * travel)),
                 style: paint.style(lit: passed >= 1 && travel == 0))
             if travel < 1 { paint.head(at: front, color: color.opacity(1 - travel), in: &self) }

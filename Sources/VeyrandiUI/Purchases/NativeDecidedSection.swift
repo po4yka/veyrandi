@@ -5,6 +5,8 @@
     import VeyrandiPresentation
 
     struct NativeDecidedSection: View {
+        private typealias Figure = (shown: String, spoken: String, single: Bool)
+
         let session: NativePurchaseSession
         let shown: [NativePurchaseWait]
         let still: Bool
@@ -35,36 +37,42 @@
         }
 
         private func figure(
-            _ title: LocalizedStringKey, _ value: (shown: String, spoken: String),
-            before: (shown: String, spoken: String)?
+            _ title: LocalizedStringKey, _ value: Figure, before: Figure?
         ) -> some View {
-            VStack(alignment: .leading, spacing: 2) {
+            let shown = before ?? value
+            return VStack(alignment: .leading, spacing: 2) {
                 Text.shell(title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                Text(verbatim: (before ?? value).shown)
+                Text(verbatim: shown.shown)
                     .font(Font.allo(.title2, weight: .medium)).monospacedDigit()
+                    .lineLimit(shown.single ? 1 : nil)
+                    .minimumScaleFactor(shown.single ? 0.1 : 1)
                     .contentTransition(still ? .opacity : .numericText())
                     .accessibilityLabel(Text(verbatim: value.spoken))
+                Text.shell("All time").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
         }
 
-        private func notSpent(_ waits: [NativePurchaseWait]) -> (shown: String, spoken: String)? {
+        private func notSpent(_ waits: [NativePurchaseWait]) -> Figure? {
             guard !text.hidden else { return nil }
             let totals = NativeWaitDecisions.notSpentIfAvailable(waits)
             guard !totals.isEmpty else { return nil }
-            return text.total(waits.filter { $0.outcome == .skipped }.map(\.price)) ?? list(totals)
+            guard let total = text.total(waits.filter { $0.outcome == .skipped }.map(\.price)) else {
+                return list(totals)
+            }
+            return (total.shown, total.spoken, true)
         }
 
-        private func moved(_ waits: [NativePurchaseWait]) -> (shown: String, spoken: String)? {
+        private func moved(_ waits: [NativePurchaseWait]) -> Figure? {
             guard !text.hidden, let book = ledger.book else { return nil }
             let moved = NativePurchaseReminders.movedIfAvailable(waits, ledger: book)
             return moved.isEmpty ? nil : list(moved)
         }
 
-        private func list(_ amounts: [Money]) -> (shown: String, spoken: String) {
+        private func list(_ amounts: [Money]) -> Figure {
             let list = amounts.map(text.money).formatted(.list(type: .and).locale(text.locale))
-            return (list, list)
+            return (list, list, amounts.count == 1)
         }
     }
 #endif
