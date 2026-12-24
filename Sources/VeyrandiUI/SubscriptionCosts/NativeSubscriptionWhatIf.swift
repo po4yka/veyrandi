@@ -66,6 +66,7 @@
         let today: FinancialDate?
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.dynamicTypeSize) private var textSize
         @Figures private var figures
 
         private static let height: CGFloat = 12
@@ -74,10 +75,11 @@
         private var colors: OverviewColors { .init(palette: palette) }
 
         var body: some View {
+            let layout = nativePlanRowLayout(textSize)
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
+                layout {
                     title.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
-                    Spacer(minLength: 8)
+                    if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                     OverviewAmount(
                         money: money,
                         time: figures.text(money, on: today, as: .cost, estimated: false))

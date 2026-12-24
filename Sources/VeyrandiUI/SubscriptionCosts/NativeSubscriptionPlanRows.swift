@@ -55,7 +55,7 @@
         }
     }
 
-    private func nativePlanRowLayout(_ textSize: DynamicTypeSize) -> AnyLayout {
+    func nativePlanRowLayout(_ textSize: DynamicTypeSize) -> AnyLayout {
         textSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
