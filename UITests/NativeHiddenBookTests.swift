@@ -72,8 +72,12 @@ final class NativeHiddenBookTests: XCTestCase {
     func testVoiceOverSpeaksNamesWithoutTheirDigits() throws {
         let book = NativeTestBook(currency: "EUR").account("Everyday 407", opening: "500")
             .category("Groceries 518").expense("12.50", category: "Groceries 518")
+            .holding("Index fund 629")
         let app = launchPreparedShell(book, ShellLaunch.english)
         hideAmounts(in: app)
+        selectShellRoot(.capital, in: app)
+        let missing = app.staticTexts["No price: Index fund •••"].firstMatch
+        XCTAssertTrue(missing.waitForExistence(timeout: shellTimeout), "Capital names the asset without its digits.")
         selectShellRoot(.transactions, in: app)
         let voiceOver = XCUIDevice.shared.voiceOverService
         try voiceOver.enable()
