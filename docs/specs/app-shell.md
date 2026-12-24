@@ -1915,6 +1915,11 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 - **WHEN** the person selects a day with a payment in the week
 - **THEN** the list moves to that day and accessibility focus goes to its date heading
 
+#### Scenario: Weekday names above the week
+
+- **WHEN** the week has room for seven columns, for example on an iPhone 18 Pro Max in portrait, and VoiceOver reads it
+- **THEN** the row of short weekday names is one element, and it speaks the full names in the order of the columns
+
 #### Scenario: Large text in the list
 
 - **WHEN** the text size is an accessibility size
