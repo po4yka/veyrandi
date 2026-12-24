@@ -13,6 +13,7 @@
         @Environment(\.locale) private var locale
         @State private var editor: NativeCatalogEditorRoute?
         @State private var order: NativeCatalogOrderRoute?
+        @State private var held = false
 
         var body: some View {
             let use = NativeCatalogUse(ledger.book)
@@ -22,7 +23,7 @@
                     if !use.categories.isEmpty {
                         NativeCatalogPalette(
                             categories: ledger.book?.catalog.categories ?? [], use: use,
-                            held: editor != nil || order != nil)
+                            held: held)
                     }
                 }
                 categories(use)
@@ -30,10 +31,13 @@
             }
             .navigationTitle(Text.shell("Categories and tags"))
             .toolbarTitleDisplayMode(.inline)
-            .sheet(item: $editor) { NativeCatalogEditor(route: $0) }
-            .sheet(item: $order) { NativeCatalogOrderReview(ids: $0.ids) }
+            .onChange(of: editor != nil || order != nil) { if $1 { held = true } }
+            .sheet(item: $editor, onDismiss: release) { NativeCatalogEditor(route: $0) }
+            .sheet(item: $order, onDismiss: release) { NativeCatalogOrderReview(ids: $0.ids) }
             .accessibilityIdentifier("native.catalog.list")
         }
+
+        private func release() { held = false }
 
         private func categories(_ use: NativeCatalogUse) -> some View {
             Section {
