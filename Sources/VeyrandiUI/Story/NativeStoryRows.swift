@@ -20,7 +20,12 @@
 
         private func elapsed(_ month: NativeStoryMonth) -> Double {
             guard let today, NativeStoryMonth(containing: today) == month else { return 1 }
-            return Double(today.day) / Double(month.last.day)
+            do {
+                return Double(today.day) / Double(try month.last.day)
+            } catch {
+                NativeFailureLog.record("story month length", error)
+                return 1
+            }
         }
 
         private func hasRecords(in month: NativeStoryMonth) -> Bool {
