@@ -8,6 +8,7 @@
         var appearance: NativeAppearanceMode = .system
         var palette: NativePalette = .slate
         var locale: Locale = .current
+        var layoutDirection: LayoutDirection = .leftToRight
     }
 
     private struct ApplicationLockSessionKey: EnvironmentKey {
@@ -46,6 +47,7 @@
             }
             .environment(\.nativePalette, presentation.palette)
             .environment(\.locale, presentation.locale)
+            .environment(\.layoutDirection, presentation.layoutDirection)
             .tint(ShellTint.color(for: presentation.palette))
         }
     }
@@ -57,12 +59,14 @@
         @Environment(\.nativeAppearanceMode) private var appearance
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
+        @Environment(\.layoutDirection) private var layoutDirection
         func body(content: Content) -> some View {
             content.frostOnUnlock(locked: lockSession?.isLocked == true).background {
                 PrivacyWindowAnchor(
                     state: state, amountsHidden: state.amountsHidden, isBookOpen: isBookOpen,
                     lockSession: lockSession, lockCovered: lockSession?.shouldCover == true,
-                    presentation: NativePrivacyPresentation(appearance: appearance, palette: palette, locale: locale)
+                    presentation: NativePrivacyPresentation(
+                        appearance: appearance, palette: palette, locale: locale, layoutDirection: layoutDirection)
                 )
                 .accessibilityHidden(true)
             }

@@ -119,6 +119,7 @@
     }
 
     struct NativeTripSettleUpSheet: View {
+        @Environment(\.layoutDirection) private var layoutDirection
         let trip: NativeOverviewTrip
         let balances: [NativeTripCurrencyBalance]
         @Environment(NativeLedgerSession.self) private var ledger
@@ -169,7 +170,7 @@
         private func row(_ transfer: NativeTripTransfer) -> some View {
             let members = trip.extras.sharing.members
             return HStack {
-                Text(verbatim: "\(members[transfer.from]) → \(members[transfer.recipient])")
+                Text(verbatim: layoutDirection.flow([members[transfer.from], members[transfer.recipient]]))
                 Spacer()
                 if hidden {
                     Text.shell("Amount hidden")

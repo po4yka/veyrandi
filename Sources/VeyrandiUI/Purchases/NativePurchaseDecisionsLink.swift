@@ -63,7 +63,8 @@
                 }
                 if let moved, !moved.isEmpty {
                     LabeledContent {
-                        Text(verbatim: moved.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                        Text(verbatim: moved.map(text.money).formatted(.list(type: .and).locale(text.locale)))
+                            .monospacedDigit()
                             .foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Moved to goals")
@@ -78,7 +79,8 @@
                 Text(verbatim: time.shown).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                     .accessibilityLabel(Text(verbatim: time.spoken))
             } else {
-                Text(verbatim: totals.map(text.money).formatted(.list(type: .and))).monospacedDigit()
+                Text(verbatim: totals.map(text.money).formatted(.list(type: .and).locale(text.locale)))
+                    .monospacedDigit()
                     .foregroundStyle(Lumen.secondaryInk)
             }
         }

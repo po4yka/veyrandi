@@ -154,6 +154,7 @@
     }
 
     private struct NativeAccessOfferPage: View {
+        @Environment(\.locale) private var locale
         let session: NativeAccessSession
         let offer: NativeAccessOffer
 
@@ -164,7 +165,7 @@
                     Button {
                         Task { await session.purchase(offer) }
                     } label: {
-                        Text.shell("Buy")
+                        Text(verbatim: Localizer(locale: locale)(key: "access.buy", "Buy"))
                     }
                     .disabled(session.isBusy || session.isGranted(productID: offer.id))
                     .accessibilityIdentifier("native.access.buy")

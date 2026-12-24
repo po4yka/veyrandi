@@ -102,14 +102,9 @@
                     Text.shell(
                         "Preview a budget limit move to \(name). Ledger records and account balances stay the same.")
                     if invalid || donors.isEmpty {
-                        Text.shell(
-                            """
-                            Select a source envelope and use a positive amount within the source envelope available \
-                            limit.
-                            """
-                        )
-                        .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
-                        .accessibilityIdentifier("native.budget.cover.error")
+                        Text(verbatim: Localizer(locale: locale)(Self.invalidText))
+                            .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                            .accessibilityIdentifier("native.budget.cover.error")
                     }
                 }
                 Section {

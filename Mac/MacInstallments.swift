@@ -22,13 +22,14 @@ struct MacInstallments {
 }
 
 struct MacInstallmentFields: View {
+    @Environment(\.locale) private var locale
     @Binding var draft: MacInstallments
 
     var body: some View {
         Toggle("Pay in parts", isOn: $draft.enabled).toggleStyle(.checkbox).accessibilityIdentifier("partsEnabled")
         if draft.enabled {
             Stepper(value: $draft.count, in: 2...120) {
-                LabeledContent("Payments", value: draft.count.formatted())
+                LabeledContent("Payments", value: draft.count.formatted(.number.locale(locale)))
             }
             DatePicker("First payment", selection: $draft.first, displayedComponents: .date)
             Picker("Repeat", selection: $draft.interval) {

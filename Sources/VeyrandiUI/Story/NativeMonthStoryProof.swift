@@ -66,10 +66,7 @@
                 time?.spoken.income ?? OverviewPresentation.money(story.income).map { localizer.money($0) } ?? ""
             let spending =
                 time?.spoken.spending ?? OverviewPresentation.money(story.spending).map { localizer.money($0) } ?? ""
-            let bundle = Bundle.veyrandiUI
-            let incomeTitle = String(localized: "Income", bundle: bundle, locale: locale)
-            let spendingTitle = String(localized: "Spent", bundle: bundle, locale: locale)
-            return "\(incomeTitle) \(income), \(spendingTitle) \(spending)"
+            return "\(localizer("Income")) \(income), \(localizer("Spent")) \(spending)"
         }
 
         private func track(_ title: LocalizedStringKey, _ ratio: Double) -> some View {
@@ -113,7 +110,7 @@
                 let percent = OverviewPresentation.percentage(value, locale: locale, compact: true)
                 return "\(category.name ?? Localizer(locale: locale)("No category")) \(percent)"
             }
-            .joined(separator: ", ")
+            .listed(in: locale)
         }
     }
 
@@ -159,9 +156,9 @@
                 let amount =
                     times?[week.firstDay]?.spoken
                     ?? OverviewPresentation.money(week.spending).map { localizer.money($0) } ?? ""
-                return "\(week.firstDay)–\(week.lastDay): \(amount)"
+                return localizer.labeled("\(week.firstDay)–\(week.lastDay)", amount)
             }
-            .joined(separator: ", ")
+            .listed(in: locale)
         }
     }
 #endif
