@@ -53,6 +53,32 @@ The Add sheet SHALL show the entry form as its first content, with the title of 
 - **WHEN** the person opens Add from a trip that has a travel account
 - **THEN** the form uses the travel account, also after the defaults arrive
 
+### Requirement: Save closes the entry form
+After a confirmed save, the entry form SHALL close with no Saved page and no Done button, also when a purchase decision opened it. The undo banner SHALL show the new record. Only three records SHALL show the Saved page with Done, because the form has more work after the save: a record of a trip, a record of a plan payment, and a record from a capture that has other drafts. A failed save SHALL keep the form open with the input.
+
+#### Scenario: Save a new record from Add
+- **WHEN** the person opens Add, enters an amount, and taps Save
+- **THEN** the form closes and the undo banner shows the record
+- Test: `NativeEntryTests.testManualExpenseReachesSavedAndAddAnother`
+
+#### Scenario: Save the record of a purchase decision
+- **WHEN** the person selects Buy now, then Add new, and taps Save in the filled form
+- **THEN** the form and the Decide sheet close
+- **AND** the plan shows Bought and the new record is linked to the purchase
+- Test: `NativePurchasePlanFlowTests.testBuyNowFromAddOpensTheFilledFormAndTheSavedRecordBuysThePlan`
+
+#### Scenario: Add the record of a bought purchase later
+- **WHEN** the person selects Add a record on a plan that has a purchase with no record, then Add new, and taps Save
+- **THEN** the form and the Decide sheet close
+- **AND** the plan offers Add a record no more and shows the difference from the last price
+- Test: `NativePurchasePlanFlowTests.testBoughtWithoutARecordShowsOnTheRowAndARecordAddedLaterLinksIt`
+
+#### Scenario: Save the record of a plan payment
+- **WHEN** the person selects Record payment on a plan and taps Save
+- **THEN** the Saved page shows, and Done closes it
+- **AND** the plan counts the payment as paid
+- Test: `NativePlansTests.testRecordPaymentPaysTheFirstUnpaidStageAcrossARelaunch`
+
 ### Requirement: Category chips show the category
 Each category chip of the entry form SHALL show the icon of the category in the category color, and the name in the label color. The chip SHALL have a target of 44 points or more and a pressed state. An outline and the selected trait SHALL mark the selection. The chips SHALL NOT show when amounts are hidden.
 
