@@ -37,7 +37,7 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(Text.shell("Record trade")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Record trade")
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {

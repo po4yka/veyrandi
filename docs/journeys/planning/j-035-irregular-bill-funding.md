@@ -1,7 +1,5 @@
 # J-035 — Prepare for an irregular bill
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Accumulate a category reserve and distinguish a repeat contribution from a refill target.

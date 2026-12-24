@@ -1,7 +1,5 @@
 # J-062 — Block a recurring charge and separately cancel a service
 
-Status: Planned.
-
 ## Goal and linked features
 
 Stop an eligible provider charge route and track service cancellation independently. Features: F-060–F-062, F-089, F-112, F-132.

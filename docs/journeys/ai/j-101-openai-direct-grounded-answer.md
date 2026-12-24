@@ -1,7 +1,5 @@
 # J-101 — Direct OpenAI request to grounded answer
 
-Status: Planned.
-
 ## Goal and linked features
 
 Obtain a direct API answer from the user's selected OpenAI account with visible evidence and storage controls. Links: [F-191](../../features/ai/f-191-openai-direct-analysis.md), [F-194](../../features/ai/f-194-model-capability-contracts.md), [F-195](../../features/ai/f-195-provider-usage-cost-recovery.md), and [F-161](../../features/ai/f-161-analysis-scope-coverage.md) through [F-166](../../features/ai/f-166-run-history-control.md).

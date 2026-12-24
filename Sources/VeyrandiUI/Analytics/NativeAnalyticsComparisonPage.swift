@@ -16,7 +16,6 @@
         @Environment(\.nativeOverviewRouteRoot) private var routeRoot
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Figures private var figures
@@ -51,8 +50,8 @@
             .navigationTitle(Text.shell("Compare periods")).toolbarTitleDisplayMode(.inline)
         }
 
-        @ViewBuilder private var picker: some View {
-            let picker = Picker(
+        private var picker: some View {
+            Picker(
                 selection: Binding {
                     span
                 } set: {
@@ -64,13 +63,7 @@
             } label: {
                 Text.shell("Period")
             }
-            Group {
-                if textSize.isAccessibilitySize {
-                    picker.pickerStyle(.menu)
-                } else {
-                    picker.pickerStyle(.segmented)
-                }
-            }
+            .lumenSegmentedPicker()
             .lumenOpenRows().accessibilityIdentifier("native.analytics.comparison.span")
         }
 

@@ -25,6 +25,7 @@ struct SystemSurfaceText {
 
     func callAsFunction(_ value: String.LocalizationValue) -> String {
         String(localized: LocalizedStringResource(value, table: "SystemSurfaces", locale: locale, bundle: .main))
+            .withSinglePeriods
     }
 
     func facts(_ parts: [String]) -> String {

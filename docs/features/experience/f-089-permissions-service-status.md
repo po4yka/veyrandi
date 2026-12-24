@@ -1,6 +1,6 @@
 # F-089 — Permissions and service status
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

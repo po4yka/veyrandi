@@ -36,7 +36,7 @@
                 TextField(text: $name) { Text.shell("Item name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.item.name")
                 TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
                 TextField(text: $unit) { Text.shell("Unit").foregroundStyle(Lumen.secondaryInk) }
                 NativeLifeAmountField(
@@ -48,7 +48,7 @@
                 }
                 NativeLifeAmountField(title: "Line discount", text: $discount, identifier: "native.life.item.discount")
                 TextField(text: $tax) { Text.shell("Tax, percent").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.item.tax")
                 if !hidden { estimate }
                 Toggle(isOn: $inBasket) { Text.shell("In basket") }

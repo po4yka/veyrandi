@@ -58,6 +58,8 @@ public struct EstimateRange: Hashable, Sendable {
     public let target: Money?
     public let high: Money?
 
+    public var isRange: Bool { low != high }
+
     public init(low: Money? = nil, target: Money? = nil, high: Money? = nil) throws {
         let values = [low, target, high].compactMap { $0 }
         for money in values { try DomainValidation.nonnegative(money) }

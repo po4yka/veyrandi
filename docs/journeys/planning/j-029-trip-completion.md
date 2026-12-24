@@ -1,7 +1,5 @@
 # J-029 — Plan and close a trip
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Track trip spending in its chosen currency and review the completed trip.

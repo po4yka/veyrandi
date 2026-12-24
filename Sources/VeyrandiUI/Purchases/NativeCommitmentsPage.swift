@@ -10,7 +10,7 @@
         var body: some View {
             LumenList {
                 if let purchases, purchases.loaded {
-                    NativeCommitmentsSection(session: purchases) { sheet = $0 }
+                    NativeCommitmentsSection(session: purchases, present: { sheet = $0 }, titled: false)
                     if purchases.failed {
                         Text.shell("Could not save. Your last change was not kept. Try again.")
                             .accessibilityIdentifier("native.settings.commitments.failed")
@@ -18,7 +18,7 @@
                 } else if purchases?.failed == true {
                     Text.shell("Purchase decisions are unavailable.")
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Spending rules"))

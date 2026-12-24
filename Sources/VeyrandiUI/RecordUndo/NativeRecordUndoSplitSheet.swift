@@ -31,8 +31,7 @@
                     .disabled(commit.saving)
                     .accessibilityIdentifier("native.record.split.undoConfirm")
                 }
-                .navigationTitle(Text.shell("Undo split"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Undo split")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

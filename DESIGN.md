@@ -60,6 +60,7 @@ extends life (2026-11-27).
 | AI changes | Preview and explicit confirmation of the selected changes |
 | Events | Dedicated pages for trips and other life contexts |
 | First launch | Short currency, account, and opening-balance setup before dashboard |
+| Drawings | A thread mark shows money, time, a state, or a process; a flat scene shows a real place or thing; one line, one set of colors, one motion curve ([section 9](docs/design/spec/09-visual-system.md#threads-and-scenes), 2026-12-23) |
 | Motion | Keep the object in view. Follow the gesture and let the person reverse it. See [Continuous motion](docs/design/spec/10-motion-and-feedback.md#continuous-motion). |
 | Spaces | Personal and shared spaces with their own data and dashboards |
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
@@ -209,7 +210,7 @@ every UI task. Then read only the files whose trigger matches the change. A cita
 | 10 | Motion and feedback | [spec/10-motion-and-feedback.md](docs/design/spec/10-motion-and-feedback.md) | a change affects motion, a gesture, a loading state, haptics, or feedback. Check each motion iteration on both iPhone and iPad |
 | 11 | iPhone, iPad, accessibility, and localization | [spec/11-iphone-ipad-accessibility-and-localization.md](docs/design/spec/11-iphone-ipad-accessibility-and-localization.md) | a change touches layout size, iPad, accessibility, or localization |
 | 12 | Setup, spaces, and privacy | [spec/12-setup-spaces-and-privacy.md](docs/design/spec/12-setup-spaces-and-privacy.md) | a change touches setup, spaces, sharing, or private display |
-| 13 | State and recovery design | [spec/13-state-and-recovery-design.md](docs/design/spec/13-state-and-recovery-design.md) | a change touches an empty, error, locked, or recovery state |
+| 13 | State and recovery design | [spec/13-state-and-recovery-design.md](docs/design/spec/13-state-and-recovery-design.md) | a change touches a wait or an empty, error, locked, or recovery state |
 | 14 | Implementation acceptance flows | [spec/14-implementation-acceptance-flows.md](docs/design/spec/14-implementation-acceptance-flows.md) | you plan or check an acceptance flow |
 | 15 | Remaining implementation decisions | [spec/15-remaining-implementation-decisions.md](docs/design/spec/15-remaining-implementation-decisions.md) | you look for an open implementation decision |
 | 16 | Widgets | [spec/16-widgets.md](docs/design/spec/16-widgets.md) | a change adds or edits a widget, a Live Activity, or Lock Screen output |

@@ -1,6 +1,6 @@
 # F-079 — Dashboard blocks and primary figures
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

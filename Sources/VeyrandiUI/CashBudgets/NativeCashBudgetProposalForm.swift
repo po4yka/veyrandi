@@ -20,7 +20,7 @@
         private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
         private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         private var prepared: NativeCashBudgetReviewSubmission.Pending? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
 
@@ -56,14 +56,11 @@
                                 .accessibilityIdentifier("native.budget.cash.proposal.done")
                             }
                         }
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
                 }
-                .navigationTitle(Text.shell("Set aside for envelopes"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Set aside for envelopes")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }

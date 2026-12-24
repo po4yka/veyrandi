@@ -1,6 +1,6 @@
 # F-088 — Purchases, entitlements, and Family Sharing
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -1,7 +1,5 @@
 # J-048 — Received ledger history through subscription discovery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Turn evidence from an authorized transaction feed into a reviewed tracking record without duplicate payments. Linked features: [F-060](../../features/experience/f-060-subscription-records.md), [F-110](../../features/experience-additions/f-110-ledger-subscription-discovery.md), [F-111](../../features/experience-additions/f-111-recurring-charge-review.md).

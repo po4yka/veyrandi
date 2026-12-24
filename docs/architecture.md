@@ -20,7 +20,7 @@ validation evidence; this architecture does not set a first-release feature list
 | [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
 | [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |
 | [Integrations](architecture/integrations.md) | Capture, compiled connectors, system actions, and transport |
-| [Currency rate runtime](currency-rate-integrations.md) | Twelve source routes, queries, exact conversion and credentials |
+| [Currency rate runtime](currency-rate-integrations.md) | Eleven source routes, queries, exact conversion and credentials |
 | [AI and insights](architecture/ai-and-insights.md) | Analysis, reviewed proposals, statistical data, and facts |
 | [Execution and privacy](architecture/execution-and-privacy.md) | Command flow, state, cancellation, access, and disclosure |
 | [Delivery plan](architecture/delivery-plan.md) | Vertical slices, acceptance gates, and approved defaults |

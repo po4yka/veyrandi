@@ -1,7 +1,5 @@
 # J-146 — Inspect or fund a goal and match an obligation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Inspect or fund a goal and match an obligation. Features: F-235, F-040, F-100, F-102, F-204, F-207, F-220, F-232.

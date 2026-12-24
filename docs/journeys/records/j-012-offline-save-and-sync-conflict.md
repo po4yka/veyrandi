@@ -1,7 +1,5 @@
 # J-012 — Offline save and sync conflict
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep a local record usable and resolve competing edits when optional synchronization resumes. Uses F-001, F-072, F-073, F-069, F-071, and F-089.

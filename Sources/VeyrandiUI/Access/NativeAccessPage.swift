@@ -56,7 +56,6 @@
             .accessibilityIdentifier("native.access.page")
             .navigationTitle(Text.shell("Purchases and access"))
             .toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
             .task { await session.reload() }
             .refreshable { await session.reload() }
             .manageSubscriptionsSheet(isPresented: $managesSubscriptions)
@@ -101,7 +100,7 @@
                     }
                     .accessibilityIdentifier("native.access.retry")
                 case .loading where session.isOffered:
-                    ProgressView()
+                    LumenWaitRows()
                 case .loading, .ready:
                     if session.offers.isEmpty {
                         Text.shell("Nothing is for sale yet.").foregroundStyle(Lumen.secondaryInk)

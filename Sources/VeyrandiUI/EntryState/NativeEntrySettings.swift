@@ -32,7 +32,7 @@
         }
 
         private var accountPicker: some View {
-            Picker(selection: accountBinding) {
+            LumenPicker(selection: accountBinding) {
                 Text.shell("No default account").tag(Optional<ScopedReference<AccountUnit>>.none)
                 ForEach(activeUnits, id: \.id) { unit in
                     Text(verbatim: accountLabel(unit))
@@ -54,7 +54,6 @@
                 Text.shell("The default account is unavailable. Choose an active account.")
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
             }
-            if session?.busy == true { ProgressView() }
             if session?.failed == true {
                 Text.shell(
                     session?.value == nil

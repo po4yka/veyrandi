@@ -1,6 +1,6 @@
 # F-076 — AI consent, data flow, quotas, and failures
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 
@@ -23,7 +23,7 @@ Give the user control over optional AI processing before any financial content l
 
 ## Dependencies, defaults and gates
 
-Model local and eligible direct routes separately, with user-funded/app-funded payer identity, explicit scope, exclusions and usage. Default consent is conversation/run-specific; persistent profiles are opt-in. No embedded shared provider secret or application backend. AI has no ledger/payment authority.
+Model local and eligible direct routes separately, with the payer identity, explicit scope, exclusions and usage. Default consent is conversation/run-specific; persistent profiles are opt-in. No embedded shared provider secret or application backend. AI has no ledger/payment authority.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

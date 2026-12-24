@@ -73,7 +73,7 @@
                         if let focused { proxy.scrollTo(focused, anchor: .center) }
                     }
                 }
-                .navigationTitle(Text.shell("Edit account"))
+                .lumenSheetTitle("Edit account")
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
@@ -119,7 +119,7 @@
                 ) {
                     Text.shell("Opening balance").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
+                .fieldKeyboard(.numbersAndPunctuation).focused($focused, equals: "amount")
                 .accessibilityLabel(Text.shell("Opening balance"))
                 .accessibilityIdentifier("native.accountCorrection.opening")
                 .id("amount")

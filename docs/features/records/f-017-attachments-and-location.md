@@ -1,6 +1,6 @@
 # F-017 — Transaction attachments and location
 
-Status: Attachments implemented (change `add-record-attachments-and-ai-usage`, in Git history). Record location is implemented by name, Apple Maps search, and the current place on the record page and the entry form; the Places report is implemented in Analytics (`complete-native-ui-inventory`, tasks 3.2 and 4.4b).
+Status: In the app. Record location works by name, by Apple Maps search, and by the current place, and Analytics has the Places report.
 
 ## Purpose
 

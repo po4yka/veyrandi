@@ -78,7 +78,7 @@ final class NativeSetupTests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         XCTAssertTrue(app.shellElement("native.account.detail").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["Opening balance"].exists)
+        XCTAssertTrue(app.shellElement("native.account.detail.opening").exists)
     }
 }
 

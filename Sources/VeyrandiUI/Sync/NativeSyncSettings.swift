@@ -94,8 +94,8 @@
 
         @ViewBuilder private var disabled: some View {
             Section {
-                Button {
-                    Task { await session.enable() }
+                LumenWorkButton {
+                    await session.enable()
                 } label: {
                     Text.shell("Turn on iCloud sync")
                 }
@@ -147,11 +147,10 @@
                 Button {
                     Task { await session.sync() }
                 } label: {
-                    Text.shell("Sync now")
+                    Text.shell("Sync now").lumenWorking(session.syncing)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.now")
-                if session.busy { ProgressView() }
             }
             if !session.status.conflicts.isEmpty { conflicts }
             NativeSyncWaitingRecords(events: session.status.waitingEvents)
@@ -160,15 +159,15 @@
 
         @ViewBuilder private var ownerActions: some View {
             Section {
-                Button {
-                    Task { await session.showKit() }
+                LumenWorkButton {
+                    await session.showKit()
                 } label: {
                     Text.shell("Show recovery kit")
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.showKit")
-                Button {
-                    Task { await session.care.startRemoval() }
+                LumenWorkButton {
+                    await session.care.startRemoval()
                 } label: {
                     Text.shell("Remove device")
                 }
@@ -187,7 +186,7 @@
                 Button(role: .destructive) {
                     confirmingOff = true
                 } label: {
-                    Text.shell("Turn off on this device")
+                    Text.shell("Turn off on this device").lumenWorking(session.turningOff)
                 }
                 .disabled(!session.canTurnOff)
                 .accessibilityIdentifier("native.sync.disable")

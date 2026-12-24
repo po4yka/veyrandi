@@ -51,7 +51,7 @@
                 ([period, unit]
                 + (unavailable.isEmpty
                     ? [] : [localizer("Unavailable values") + ": " + unavailable.joined(separator: "; ")]))
-                .filter { !$0.isEmpty }.joined(separator: ". ")
+                .filter { !$0.isEmpty }.joined(separator: ". ").withSinglePeriods
         }
 
         var days: [(id: String, label: String, value: String)] {

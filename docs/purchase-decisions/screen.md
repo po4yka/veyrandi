@@ -39,7 +39,7 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 - Desire rating (1–5), optional "Reasons" chips, then Buy now, Wait longer, and Skip with equal weight.
 - Before the end, one line says "The wait ends {date}." There is no extra confirmation.
 - **Skip result:** "Not spent {amount} (estimate)" and "Move to goal". Move to goal opens the existing funding or transfer review. The goal row changes only after Save.
-- **Buy now result:** the existing match candidates first, then "Add new" for the filled Expense form. After save, a match card links the record to the plan.
+- **Buy now result:** the existing match candidates first, then "Add new" for the filled Expense form. Save closes the form, links the new record to the purchase as Bought, and closes the sheet, with no match card.
 
 ## Outcomes and the Not spent figure (F-262)
 
@@ -62,9 +62,11 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 
 - **Cap rows:** the amount left, "Over by {amount} (actual)", or "Forecast over by {amount}" when planned payments of the period cross the cap.
 - **Location:** Settings → This space → "Spending rules" (RU "Правила трат"), next to Payees and rules. A commitment is the term of the data and of these contracts; a screen says "spending rule" ([word list](../design/word-list.md)).
-- **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
-- **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
-- **Save:** a stricter edit saves at once. A less strict edit shows "Schedule change", and the result shows the effective time.
+- **No rule:** the two kinds, "Category cap" and "Wait before buying", are two choices, below "Add spending rule", each with the mark of its kind and no progress. A choice opens the form. No paragraph explains the kinds.
+- **List rows:** scope and value, then the mark of the kind. Each mark is a thread mark ([section 9](../design/spec/09-visual-system.md)) with the line of `LumenThreadPaint`. A cap has a thread with the spending in the tint and a post at the limit; the part after the post is over. Dashes show a forecast that crosses the limit, and a thread that is all dashes has an unknown amount. The thread does not have the color of the category, because a red category looks like an overspend. A wait has one tick for each day and a ring at its end, and names the purchase whose wait ends first. A head shows the time left of a wait on the days of the rule.
+- **Pending change:** a row below the rule has the new rule, Paused, or Deleted, the time until it applies ("in 48 hours"), a ruler of 48 hours that fills, the effective time, and "Cancel change". The rule in force does not change before that time.
+- **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The mark of the rule follows the values. The delay of 48 hours is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
+- **Save:** a stricter edit saves at once. The ruler above the switch Paused states the delay before an edit too. For a less strict edit or a pause, the change moves to the end of the 48 hours, and Save puts it on the list as a pending change. A delete asks for a confirmation that states the delay.
 - **Wait by price:** the editor of the wait thresholds, on the same page.
 
 ## Challenge page (F-266)

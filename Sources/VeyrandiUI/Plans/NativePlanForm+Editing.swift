@@ -4,7 +4,7 @@
     import VeyrandiCore
 
     extension NativePlanForm {
-        var title: LocalizedStringKey {
+        var title: String.LocalizationValue {
             if route.original != nil { return "Edit plan" }
             if route.copy != nil, kind != .purchase { return "New plan" }
             return kind == .purchase ? "New purchase" : "New planned expense"

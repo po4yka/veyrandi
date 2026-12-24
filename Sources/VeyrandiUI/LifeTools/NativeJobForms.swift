@@ -102,7 +102,7 @@
                 title: existing == nil ? "Add pay terms" : "Edit pay terms", session: session, error: error,
                 identifier: "native.life.terms.save", save: save
             ) {
-                Picker(selection: $kind) {
+                LumenPicker(selection: $kind) {
                     ForEach(NativePayKind.allCases) { Text.shell($0.title).tag($0) }
                 } label: {
                     Text.shell("Pay type")
@@ -117,20 +117,20 @@
                 }
                 if kind == .hourly {
                     TextField(text: $overtime) { Text.shell("Overtime multiplier").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .accessibilityIdentifier("native.life.terms.overtime")
                 } else {
                     TextField(text: $referenceHours) {
                         Text.shell(kind == .fixed ? "Hours in one period" : "Hours for one piece").foregroundStyle(
                             Lumen.secondaryInk)
                     }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.terms.reference")
                 }
                 TextField(text: $deduction) {
                     Text.shell("Tax and deductions, percent").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad)
+                .fieldKeyboard(.decimalPad)
                 .accessibilityIdentifier("native.life.terms.deduction")
             }
         }

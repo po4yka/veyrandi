@@ -95,6 +95,8 @@ final class NativeOverviewRouteTests: XCTestCase {
         askNativeQuestion("Second question", in: app)
         let progress = app.shellElement("native.analysis.progress")
         XCTAssertTrue(progress.waitForExistence(timeout: shellTimeout), "The second run must be running.")
+        XCTAssertEqual(
+            app.shellElement("native.analysis.asked").label, "Second question", "The asked question stays visible.")
         reveal(history, in: app)
         history.tap()
         let run = app.buttons
