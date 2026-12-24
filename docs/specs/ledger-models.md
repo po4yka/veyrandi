@@ -736,6 +736,7 @@ Account correction and record payee/note editors SHALL resolve their original re
 #### Scenario: Retention failure keeps review without dispatch
 - **WHEN** the reviewed command cannot be retained or its acknowledgement is uncertain before confirmation
 - **THEN** the editor keeps its exact candidate, offers retry of retaining that review and does not dispatch it until durable retention is confirmed
+- **AND** Retry review names the action only after a retention fails, and it stays through the retry; during the first retention the action keeps its Save label and accepts no input
 - **AND** original receipt recovery and authoritative abandonment remain the only routes that resolve a retained intent
 
 ### Requirement: Entry defaults hide saved account names
