@@ -61,10 +61,11 @@ extension NativeOverviewSampleLedger {
         let names = ["Weekly groceries", "Rent", "Gym"]
         let amounts = ["45", "702", "35"]
         let categories = [11, 10, 15]
-        let schedules: [RecurrenceSchedule] = [
-            .weekly(every: 1, weekdays: [6]), .monthly(every: 1, day: 1), .monthly(every: 1, day: 5),
-        ]
         let starts = [try date(9, 26), try date(10, 1), try date(10, 5)]
+        let schedules: [RecurrenceSchedule] = [
+            .weekly(every: 1, weekdays: [try NativeCaptureReview.isoWeekday(starts[0])]),
+            .monthly(every: 1, day: 1), .monthly(every: 1, day: 5),
+        ]
         var input = NativeRepeatingPaymentInput(
             spaceID: dataset.scope.spaceID, name: dataset.name(names[index]),
             amount: try Money(amounts[index], currency: .eur),
@@ -84,7 +85,7 @@ extension NativeOverviewSampleLedger {
             let assets = try Money(row.assets, currency: .eur)
             let liabilities = try Money(row.liabilities, currency: .eur)
             return try CapitalSnapshot(
-                id: .init(id(430 + index)), metadata: metadata, date: date(row.month + 1, 1).adding(days: -1),
+                id: .init(id(430 + index)), metadata: metadata, date: monthEnd(row.month),
                 origin: .monthEnd, currency: .eur, assets: assets, liabilities: liabilities,
                 netWorth: assets.subtracting(liabilities), estimates: .exact)
         }

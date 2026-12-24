@@ -2,7 +2,18 @@
 
 This file holds section 12 of the [Veyrandi design](../../../DESIGN.md) router.
 
-First launch selects the primary currency, creates the first account, and records
+**Owner decision (2026-12-24):** the first launch opens one welcome screen. It has
+the name of the app, one sentence that says what the app shows, and two ways in:
+Start with my data is the primary button and opens the setup, and Try an example is
+the quiet button below it and opens the example. The welcome shows again until the
+person selects one. It has no more pages, no feature list, no account, and no
+permission request, and it does not show the light. One thread that parts into nine
+is its drawing, with one part in the tint. It draws one time when the screen opens,
+in the Lumen duration, and Reduce Motion shows it complete. The buttons stay at the bottom; at an
+accessibility text size they follow the text in the scroll content. The
+[service specification](../../specs/service-models.md) owns the behavior.
+
+The setup selects the primary currency, creates the first account, and records
 its opening balance before showing the dashboard. Validate input. Keep the
 balance label and currency visible with the value. Show the date once in the
 date control next to the field. **Design default:** start in a personal space.
