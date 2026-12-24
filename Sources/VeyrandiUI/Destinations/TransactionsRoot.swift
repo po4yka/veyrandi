@@ -21,7 +21,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var filtersPresented = false
-        @State private var importPresented = false
+        @State var importPresented = false
         @State var reviewingSelection = false
         @State var batchEditing = false
         @State var rowTrash: LedgerEvent?
@@ -29,6 +29,8 @@
         @State var rowAdd: EntrySource?
         @State var drafts: NativeEntrySession?
         @State var memo: (key: ResultsKey, results: NativeTransactionResults?)?
+        @State var firstMark: NativeFirstMark?
+        @State var arrival: Revision?
         @State var dayLine: (key: NativeTransactionDayLine.Key, line: NativeTransactionDayLine?)?
 
         struct DraftsKey: Hashable {
@@ -140,7 +142,12 @@
                 }
             }
             .nativeAddSheet(isPresented: $rowEditing, initial: rowAdd)
-            .onChange(of: resultsKey?.query) { _, _ in shell.transactions.selected.removeAll() }
+            .onChange(of: resultsKey?.query) { _, _ in
+                shell.transactions.selected.removeAll()
+                firstMark = nil
+            }
+            .onAppear { arrival = ledger.book?.generation }
+            .onDisappear { firstMark = nil }
             .task(id: resultsKey) {
                 guard let key = resultsKey, let book = ledger.book else {
                     memo = nil
@@ -164,7 +171,8 @@
                 let saved =
                     ledger.justSaved && results?.days.isEmpty == false && memo?.key.query == key.query
                     && memo?.key.canBridge(to: key) == true
-                withAnimation(saved && !reduceMotion ? Motion.settle(Motion.short) : nil) {
+                updateFirstMark(to: results, of: book, key: key, saved: saved)
+                withAnimation(saved && !reduceMotion && !showsEmptyMonth ? Motion.settle(Motion.short) : nil) {
                     memo = (key, results)
                     shell.transactions.publishFirstRecord(key.query.firstRecord(in: results), for: key.query)
                 }
@@ -205,16 +213,6 @@
                             fileName: Localizer(locale: locale)("Records"), records: records.map(\.id), request: $0)
                     })
         }
-
-        private var openRecord: Binding<EntityID<LedgerEvent>?> {
-            Binding(
-                get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },
-                set: { id in
-                    guard !selecting, let id else { return }
-                    shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
-                })
-        }
-
     }
 
     extension TransactionsRoot {
@@ -264,6 +262,15 @@
     }
 
     extension TransactionsRoot {
+        private var openRecord: Binding<EntityID<LedgerEvent>?> {
+            Binding(
+                get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },
+                set: { id in
+                    guard !selecting, let id else { return }
+                    shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+                })
+        }
+
         private var filtersButton: some View {
             NativeTransactionsFiltersButton { filtersPresented = true }
                 .labelStyle(.titleAndIcon)

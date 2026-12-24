@@ -70,5 +70,20 @@ final class NativeHabitTests: XCTestCase {
         tapListed(lifeRow("native.life.habit.row.", containing: "Synthetic tea", in: app), in: app)
         waitListed(app.shellElement("native.life.habit.cost"), contains: "4.00", "The estimate must stay.", in: app)
         XCTAssertFalse(app.shellElement("native.life.habit.pause.row").exists, "The resumed habit has no pause.")
+        archiveAndShowAgain(app)
+    }
+
+    private func archiveAndShowAgain(_ app: XCUIApplication) {
+        let archive = app.buttons["native.life.habit.archive"]
+        tapListed(archive, in: app)
+        lifeWaitLabel(archive, contains: "Restore", "The habit must be archived.")
+        lifeBack(in: app)
+        let filter = app.switches["native.life.filter"]
+        lifeReveal(filter, in: app)
+        XCTAssertTrue(filter.waitForExistence(timeout: shellTimeout), "An archived habit must show the switch.")
+        let row = lifeRow("native.life.habit.row.", containing: "Synthetic tea", in: app)
+        XCTAssertFalse(row.exists, "An archived habit is not on the page while the switch is off.")
+        setShellSwitch(filter, to: "1")
+        waitListed(row, contains: "Archived", "The switch must show the archived habit with its state.", in: app)
     }
 }

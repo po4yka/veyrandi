@@ -6,6 +6,9 @@ paths:
   - Sources/VeyrandiIntegrations/AI
   - Sources/VeyrandiPersistence/Analysis
   - Sources/VeyrandiUI/Analysis
+  - Sources/VeyrandiUI/AI/NativeAISettings.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteMap.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteThreads.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisProposals.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift
@@ -45,6 +48,42 @@ infer consent or silently use another model route.
 #### Scenario: Russian or unavailable model
 - **WHEN** the selected language is unsupported or the model is unavailable
 - **THEN** preparation or dispatch identifies that exact state without generation, translation, remote fallback or a fabricated successful response
+
+### Requirement: The settings page draws the data route
+
+The analysis settings page SHALL draw the selected route: the data stays on
+the device, or it leaves for a named recipient. For a cloud route, the page
+SHALL name the payer. For OpenRouter, it SHALL show OpenRouter as a stop
+before the model provider, and SHALL NOT name that provider: a request does not
+select it, and the prefix of a model identifier names only the author. Each route row SHALL give its recipient and its
+payer, also to VoiceOver and at the accessibility text sizes. The page SHALL
+state that the app never changes the route itself. The drawing SHALL show the
+stored preference and SHALL NOT start a request. It SHALL move only after a
+change of the route or of the review, not when the page opens.
+
+#### Scenario: Select another route
+- **WHEN** the person selects a provider with a stored key and a model
+- **THEN** the drawing shows the data leaving the device for that recipient and names the payer
+
+#### Scenario: Analysis is off
+- **WHEN** the person turns analysis off
+- **THEN** no data leaves the device in the drawing, and the page states that Ask AI and cloud analysis are off
+
+#### Scenario: The on-device model is unavailable
+- **WHEN** the on-device route is selected and the device cannot run the model
+- **THEN** the drawing has no point of analysis, the text below it states the reason, and the route does not change
+
+#### Scenario: A provider is connected but the device is the route
+- **WHEN** the on-device route is selected and a provider that serves AI-assisted entry has a stored key and a model
+- **THEN** the page states that analysis on this device sends nothing, and that AI-assisted entry still offers a cloud provider
+
+#### Scenario: The review is off
+- **WHEN** the person turns off the review of the data
+- **THEN** the page states that AI-assisted entry sends cloud requests without a review, and that Ask AI shows the data the first time after the app opens and then after a change of the route, the model, the key, the data scope, the prices or the analysis language, and the drawing opens the edge of the device if a cloud route is selected
+
+#### Scenario: Reduced motion
+- **WHEN** Reduce Motion or Low Power Mode is on and the route changes
+- **THEN** the old drawing fades to the new one and no light moves along the threads
 
 ### Requirement: Model output selects facts without financial authority
 
@@ -121,14 +160,33 @@ Before dispatch and delivery, Application SHALL recheck current repository autho
 
 ### Requirement: Native account analysis review and history
 
-Ask AI SHALL remain a pushed Analytics page. It SHALL show actual on-device
-readiness, the selected model language, and an explicit on-device recipient
-explanation. It SHALL list excluded notes, attachments, locations, other spaces
-and non-account domains.
+Ask AI SHALL remain a pushed Analytics page. Before the first question, the page
+SHALL show example questions from the records and the scope, and an explicit
+statement of where the question and the data go. It SHALL show the model, the
+model language, the readiness and the rule that answers change no records on
+demand from that statement. An example question SHALL use the model language, both
+on the page and in the request. A route that is not ready SHALL claim no
+recipient, except that a state of the on-device model names this device. Ask AI
+SHALL list excluded notes, attachments, locations, other spaces and non-account
+domains.
 
 #### Scenario: Unavailable native model still explains its route
 - **WHEN** the chosen device or language cannot run the on-device model
-- **THEN** the native page states the actual readiness reason and offers a recheck without dispatch, remote fallback or fabricated answer
+- **THEN** the native page states the actual readiness reason and offers the action that can change it, without dispatch, remote fallback or fabricated answer
+- **AND** the example questions stay on the page and cannot start a request
+
+#### Scenario: The model does not support the language
+- **WHEN** the on-device model does not support the model language
+- **THEN** the page says so, and offers English and the choice of another route
+- **AND** after the choice of English the example questions change to English
+
+#### Scenario: The book has no records
+- **WHEN** the open space has no record or no account
+- **THEN** the page states that there are no records and offers to add one, with no example question
+
+#### Scenario: A question is in progress
+- **WHEN** a request runs
+- **THEN** the page shows the asked question, the processing state and a Cancel action until the run ends
 
 #### Scenario: Protected and interrupted native result
 - **WHEN** amounts are hidden, the page leaves the foreground, the person cancels, or current source authority changes
@@ -153,7 +211,7 @@ but not sent SHALL NOT start a request.
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence

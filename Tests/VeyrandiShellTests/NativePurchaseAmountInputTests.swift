@@ -87,7 +87,7 @@ struct NativePurchaseAmountInputTests {
         @MainActor func subminuteRate() throws {
             let rate = try MoneyTimeRate(
                 perHour: ExactRational(ExactDecimal(integer: 1200)), currency: Currency(code: "JPY"))
-            #expect(NativeLifeTimeRatePage.minutesPerUnit(rate, locale: russian) == "0,05")
+            #expect(NativeTimeExchange.minutesPerUnit(rate, locale: russian) == "0,05")
         }
 
         @Test("The converter accepts fractional minutes in a currency with no minor units")
@@ -95,9 +95,9 @@ struct NativePurchaseAmountInputTests {
             let yen = try Currency(code: "JPY")
             let rate = try MoneyTimeRate(perHour: ExactRational(ExactDecimal(integer: 1200)), currency: yen)
             #expect(
-                NativeLifeTimeRatePage.money(forMinutes: "90,5", at: rate, locale: russian)
+                NativeTimeExchange.money(forMinutes: "90,5", at: rate, locale: russian)
                     == Money(ExactDecimal(integer: 1810), currency: yen))
-            #expect(NativeLifeTimeRatePage.money(forMinutes: "-0,5", at: rate, locale: russian) == nil)
+            #expect(NativeTimeExchange.money(forMinutes: "-0,5", at: rate, locale: russian) == nil)
         }
     #endif
 

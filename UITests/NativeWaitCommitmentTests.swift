@@ -28,7 +28,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
         discard.tap()
         XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
-        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        openPatterns(in: app)
         let rate = app.textFields["native.purchases.payBasis"]
         XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
@@ -59,7 +59,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
             pollUntil { !saveLimit.isEnabled && !(threshold.value as? String ?? "").contains("53") }, .completed)
         app.navigationBars.buttons["BackButton"].firstMatch.tap()
         XCTAssertTrue(threshold.waitForNonExistence(timeout: shellTimeout))
-        lifeTap(app.buttons["native.purchases.patterns"], in: app)
+        openPatterns(in: app)
         XCTAssertTrue(threshold.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(app.staticTexts["native.purchases.threshold.currency"].label, "USD")
         XCTAssertEqual(app.staticTexts["native.purchases.payBasis.currency"].label, "EUR")
@@ -77,12 +77,9 @@ final class NativeWaitCommitmentTests: XCTestCase {
         let app = launchLifeExample()
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
 
-        let add = app.buttons["native.purchases.commitment.add"]
+        let add = app.buttons["native.purchases.commitment.add.wait"]
         lifeReveal(add, in: app)
-        tapCapsule(add)
-        lifeChoose(
-            app.shellElement("native.purchases.commitment.kind"),
-            option: NSPredicate(format: "label == %@", "Wait before buying"), in: app)
+        add.tap()
         lifeType("200", into: app.textFields["native.purchases.commitment.amount"], in: app)
         let days = app.steppers["native.purchases.commitment.days"]
         XCTAssertTrue(days.waitForExistence(timeout: shellTimeout))
@@ -134,6 +131,10 @@ final class NativeWaitCommitmentTests: XCTestCase {
         wait.tap()
         XCTAssertTrue(wait.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(check.waitForExistence(timeout: shellTimeout))
+        lifeReveal(row, in: app)
+        let left = text("14 days left", in: app)
+        XCTAssertTrue(left.waitForExistence(timeout: shellTimeout), "The rule must show the wait that ends first.")
+        retain("Commitment row, one purchase waits", in: app)
     }
 
     func testCommitmentShowsItsThresholdInLifeTime() async throws {
@@ -145,12 +146,9 @@ final class NativeWaitCommitmentTests: XCTestCase {
         unit.tap()
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let add = app.buttons["native.purchases.commitment.add"]
+        let add = app.buttons["native.purchases.commitment.add.wait"]
         lifeReveal(add, in: app)
-        tapCapsule(add)
-        lifeChoose(
-            app.shellElement("native.purchases.commitment.kind"),
-            option: NSPredicate(format: "label == %@", "Wait before buying"), in: app)
+        add.tap()
         lifeType("200", into: app.textFields["native.purchases.commitment.amount"], in: app)
         app.buttons["native.purchases.commitment.save"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wait 14 days at")).firstMatch
@@ -171,8 +169,7 @@ final class NativeWaitCommitmentTests: XCTestCase {
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
         let add = app.buttons["native.purchases.challenge.add"]
-        lifeReveal(add, in: app)
-        tapCapsule(add)
+        lifeTap(add, in: app)
         lifeType("Cafe month", into: app.textFields["Name"], in: app)
         lifeType("100", into: app.textFields["Allowance"], in: app)
         let cafes = app.switches["Cafes"]
@@ -213,7 +210,46 @@ final class NativeWaitCommitmentTests: XCTestCase {
         retain("Cap, money", in: app)
     }
 
-    private func launchCap(unit: String) -> XCUIApplication {
+    func testRaisedCapStaysOverUntilTheDelayEndsAndCanBeCancelled() {
+        let app = launchCap(unit: "money", limit: "30")
+        let over = app.buttons["native.purchases.commitment.records"]
+        lifeReveal(over, in: app)
+        XCTAssertTrue(over.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(over.label.contains("Over by €10.00"), over.label)
+        retain("Cap, over", in: app)
+
+        let rule = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cafes: at most")).firstMatch
+        rule.tap()
+        let amount = app.textFields["native.purchases.commitment.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        let save = app.buttons["native.purchases.commitment.save"]
+        XCTAssertFalse(save.isEnabled, "An unchanged rule has nothing to save.")
+        amount.tap()
+        let delete = app.keys.matching(NSPredicate(format: "label ==[c] %@", "delete")).firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: shellTimeout))
+        for _ in ".00" { delete.tap() }
+        XCTAssertTrue(waitForValue("30", of: amount))
+        XCTAssertFalse(save.isEnabled, "The same limit in another form is not a change.")
+        XCTAssertFalse(text("This change is", in: app).exists)
+        for _ in "30" { delete.tap() }
+        amount.typeText("60")
+        XCTAssertTrue(text("This change is less strict", in: app).waitForExistence(timeout: shellTimeout))
+        retain("Cap, raise in the form", in: app)
+        save.tap()
+
+        let cancel = app.buttons["native.purchases.commitment.pending.cancel"]
+        lifeReveal(cancel, in: app)
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(text("48 hours", in: app).exists)
+        XCTAssertTrue(over.exists, "The old limit stays in force until the delay ends.")
+        XCTAssertTrue(rule.label.contains("30"), rule.label)
+        retain("Cap, pending raise", in: app)
+        cancel.tap()
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(over.exists)
+    }
+
+    private func launchCap(unit: String, limit: String = "100") -> XCUIApplication {
         let app = launchPreparedShell(
             NativeTestBook(currency: "EUR").account("Cafe card", opening: "500").category("Cafes")
                 .expense("40", category: "Cafes"),
@@ -223,10 +259,10 @@ final class NativeWaitCommitmentTests: XCTestCase {
         control.tap()
         XCTAssertTrue(control.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         openPlanningLink("native.purchases.open", page: "native.purchases.check", in: app)
-        let add = app.buttons["native.purchases.commitment.add"]
+        let add = app.buttons["native.purchases.commitment.add.cap"]
         lifeReveal(add, in: app)
-        tapCapsule(add)
-        lifeType("100", into: app.textFields["native.purchases.commitment.amount"], in: app)
+        add.tap()
+        lifeType(limit, into: app.textFields["native.purchases.commitment.amount"], in: app)
         lifeChoose(
             app.shellElement("native.purchases.commitment.category"),
             option: NSPredicate(format: "label == %@", "Cafes"), in: app)
@@ -235,6 +271,12 @@ final class NativeWaitCommitmentTests: XCTestCase {
         lifeReveal(rule, in: app)
         XCTAssertTrue(rule.waitForExistence(timeout: shellTimeout))
         return app
+    }
+
+    private func openPatterns(in app: XCUIApplication) {
+        let patterns = app.buttons["native.purchases.patterns"]
+        lifeReveal(patterns, in: app)
+        lifeTap(patterns, in: app)
     }
 
     private func tapCapsule(_ element: XCUIElement) {

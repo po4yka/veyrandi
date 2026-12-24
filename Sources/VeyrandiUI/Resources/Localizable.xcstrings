@@ -2144,6 +2144,131 @@
         }
       }
     },
+    "AI-assisted entry sends cloud requests without a review. Ask AI shows the data the first time after the app opens, then after a change of:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل الإدخال بمساعدة الذكاء الاصطناعي الطلبات السحابية دون مراجعة. يعرض “سؤال الذكاء الاصطناعي” البيانات في المرة الأولى بعد فتح التطبيق، ثم بعد تغيّر أي مما يلي:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die KI-gestützte Erfassung sendet Cloud-Anfragen ohne Prüfung. „KI fragen“ zeigt die Daten beim ersten Mal nach dem Öffnen der App und danach nach einer Änderung an:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-assisted entry sends cloud requests without a review. Ask AI shows the data the first time after the app opens, then after a change of:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La captura con IA envía solicitudes a la nube sin revisión. “Preguntar a la IA” muestra los datos la primera vez después de abrir la app y luego cuando cambia algo de esto:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie assistée par IA envoie les requêtes cloud sans vérification. Demander à l’IA affiche les données la première fois après l’ouverture de l’app, puis si l’un de ces éléments change :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI की मदद वाली एंट्री क्लाउड अनुरोध बिना जाँच के भेजती है। “AI से पूछें” ऐप खुलने के बाद डेटा पहली बार दिखाता है, फिर इनमें से कुछ बदलने पर:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri berbantuan AI mengirim permintaan cloud tanpa tinjauan. Tanya AI menampilkan data pada kali pertama setelah app dibuka, lalu setelah salah satu dari ini berubah:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inserimento con IA invia le richieste al cloud senza controllo. Chiedi all’IA mostra i dati la prima volta dopo l’apertura dell’app e poi se cambia uno di questi elementi:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI入力は確認なしでクラウドにリクエストを送信します。「AIに質問」は、アプリを開いてから初回と、次のいずれかが変わったときにデータを表示します："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 보조 입력은 클라우드 요청을 검토 없이 보내요. AI에게 묻기는 앱을 연 뒤 처음 한 번, 그다음에는 다음 중 하나가 바뀔 때 데이터를 보여 줘요:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoer met AI verstuurt cloudverzoeken zonder controle. Vraag AI toont de gegevens de eerste keer nadat de app is geopend en daarna als een van deze wijzigt:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadzanie z pomocą AI wysyła zapytania do chmury bez sprawdzania. „Zapytaj AI” pokazuje dane za pierwszym razem po otwarciu aplikacji, a potem, gdy zmieni się:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada assistida por IA envia solicitações na nuvem sem revisão. O “Perguntar à IA” mostra os dados na primeira vez após a abertura do app e depois se um destes itens mudar:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод с ИИ отправляет облачные запросы без проверки. «Спросить ИИ» показывает данные в первый раз после запуска приложения, а потом — если изменится:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การกรอกด้วย AI จะส่งคำขอคลาวด์โดยไม่มีการตรวจสอบ “ถาม AI” จะแสดงข้อมูลในครั้งแรกหลังเปิดแอป และเมื่อสิ่งใดต่อไปนี้เปลี่ยน:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ destekli giriş, bulut isteklerini inceleme olmadan gönderir. Yapay zekâya sor, verileri uygulama açıldıktan sonra ilk seferde ve sonra şunlardan biri değişince gösterir:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введення за допомогою ШІ надсилає хмарні запити без перевірки. «Запитати ШІ» показує дані вперше після запуску застосунку, а потім — якщо зміниться:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập liệu có AI hỗ trợ gửi yêu cầu đám mây mà không cần xem lại. Hỏi AI hiển thị dữ liệu ở lần đầu sau khi mở ứng dụng, sau đó khi một trong các mục này thay đổi:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI辅助记录会直接发送云端请求，不经核对。“询问AI”会在打开App后首次以及以下任一项变化后显示数据："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 輔助輸入會直接傳送雲端要求，不經核對。「詢問 AI」會在打開 App 後首次以及以下任一項變更後顯示資料："
+          }
+        }
+      }
+    },
     "Access to this book changed. Check again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5394,6 +5519,131 @@
         }
       }
     },
+    "Costs can show as the work time you gave for them." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن عرض التكاليف بوقت العمل الذي بذلته لقاءها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgaben können als Arbeitszeit angezeigt werden, die du dafür aufgewendet hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costs can show as the work time you gave for them."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los costos se pueden mostrar como el tiempo de trabajo que diste por ellos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les coûts peuvent s’afficher en temps de travail que vous leur avez consacré."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लागतें काम के उस समय के रूप में दिख सकती हैं जो आपने उनके लिए दिया।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biaya bisa ditampilkan sebagai waktu kerja yang Anda berikan untuk membayarnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I costi possono essere mostrati come il tempo di lavoro che hai dato per sostenerli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "費用は、それに費やした労働時間として表示できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비용을 그 금액을 벌기 위한 근무 시간으로 표시할 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kosten kunnen worden getoond als de werktijd die je ervoor hebt gegeven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koszty mogą być pokazywane jako czas pracy, który za nie oddano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os custos podem aparecer como o tempo de trabalho que você deu por eles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расходы можно показывать как рабочее время, которое вы за них отдали."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค่าใช้จ่ายแสดงเป็นเวลาทำงานที่คุณแลกมาได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maliyetler, onlar için verdiğiniz çalışma süresi olarak gösterilebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Витрати можна показувати як робочий час, який ви за них віддали."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi phí có thể hiện theo thời gian làm việc bạn đã bỏ ra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花费可以按你付出的工作时间显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花費可以換算成你付出的工作時間顯示。"
+          }
+        }
+      }
+    },
     "Costs can show as the work time you gave for them. Enter what you earn in one hour after tax." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8392,6 +8642,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "損益"
+          }
+        }
+      }
+    },
+    "Total gain or loss" : {
+      "comment" : "Caption above the total result of an investment holding: held, sold and income parts together, with no period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجمالي الربح أو الخسارة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewinn oder Verlust insgesamt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total gain or loss"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancia o pérdida total"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gain ou perte au total"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुल मुनाफ़ा या घाटा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total untung atau rugi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guadagno o perdita totale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "損益合計"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 손익"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totale winst of totaal verlies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Łączny zysk lub strata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganho ou perda total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая прибыль или убыток"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำไรหรือขาดทุนรวม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam kazanç veya kayıp"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальний прибуток або збиток"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tổng lãi hoặc lỗ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总盈亏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總損益"
           }
         }
       }
@@ -32542,6 +32918,131 @@
         }
       }
     },
+    "Set hourly rate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديد أجر الساعة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stundensatz festlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set hourly rate"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir tarifa por hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définir le taux horaire"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रति घंटा दर तय करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur tarif per jam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta tariffa oraria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時給を設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간당 금액 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel uurtarief in"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustaw stawkę godzinową"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir valor por hora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать ставку в час"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งค่าจ้างต่อชั่วโมง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saatlik ücreti belirle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задати погодинну ставку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt lương giờ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置时薪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定時薪"
+          }
+        }
+      }
+    },
     "Save small purchase limit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34802,132 +35303,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 個工作日"
-          }
-        }
-      }
-    },
-    "spendingRules.explanation" : {
-      "comment" : "The footer of the spending rules list.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قاعدة الإنفاق حدّ تضعه لنفسك: انتظار قبل عملية شراء كبيرة، أو أقصى ما تنفقه على فئة كل أسبوع أو شهر. الميزانية تخطط للمال، والقاعدة تبيّن متى تخالفها. يسري التغيير الأكثر صرامة فورًا. أما رفع الحد أو تقصير الانتظار أو الإيقاف المؤقت أو الحذف فينتظر 48 ساعة."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Ausgabenregel ist eine Grenze, die du dir selbst setzt: eine Wartezeit vor einem großen Kauf oder das Höchste, was du pro Woche oder Monat in einer Kategorie ausgibst. Ein Budget plant Geld; eine Regel zeigt, wann du sie brichst. Eine strengere Änderung gilt sofort. Ein höheres Limit, eine kürzere Wartezeit, eine Pause oder ein Löschen wartet 48 Stunden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A spending rule is a limit that you set for yourself: a wait before a large purchase, or the most that you spend in a category each week or month. A budget plans money; a rule shows when you break it. A stricter change applies at once. A higher limit, a shorter wait, a pause, or a delete waits 48 hours."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una regla de gasto es un límite que te pones: esperar antes de una compra grande, o el máximo que gastas en una categoría cada semana o mes. Un presupuesto planifica el dinero; una regla te muestra cuándo la incumples. Un cambio más estricto se aplica de inmediato. Un límite más alto, una espera más corta, una pausa o una eliminación esperan 48 horas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une règle de dépenses est une limite que vous vous fixez : une attente avant un gros achat, ou le maximum que vous dépensez dans une catégorie chaque semaine ou chaque mois. Un budget planifie l’argent ; une règle montre quand vous l’enfreignez. Un changement plus strict s’applique aussitôt. Un plafond plus élevé, une attente plus courte, une pause ou une suppression attendent 48 heures."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "खर्च का नियम आपकी खुद के लिए तय की हुई सीमा है: बड़ी खरीद से पहले इंतज़ार, या किसी कैटेगरी में हर हफ़्ते या महीने का अधिकतम खर्च। बजट पैसे का प्लान बनाता है; नियम दिखाता है कि वह कब टूटा। सख्त बदलाव तुरंत लागू होता है। ऊँची सीमा, कम इंतज़ार, रोक या डिलीट 48 घंटे बाद लागू होता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aturan pengeluaran adalah batas yang Anda tetapkan sendiri: jeda sebelum pembelian besar, atau jumlah terbanyak yang Anda belanjakan dalam suatu kategori tiap minggu atau bulan. Anggaran merencanakan uang; aturan menunjukkan saat Anda melanggarnya. Perubahan yang lebih ketat langsung berlaku. Batas lebih tinggi, jeda lebih singkat, penghentian sementara, atau penghapusan menunggu 48 jam."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una regola di spesa è un limite che ti dai: un’attesa prima di un acquisto importante, o il massimo che spendi in una categoria ogni settimana o mese. Un budget pianifica il denaro; una regola mostra quando la infrangi. Una modifica più severa si applica subito. Un limite più alto, un’attesa più breve, una pausa o un’eliminazione aspettano 48 ore."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支出ルールは、自分で決める制限です。高額な買い物の前の待ち時間や、カテゴリごとに週や月で使う上限を設定できます。予算はお金を計画し、ルールは守れなかったときにそれを示します。厳しくする変更はすぐに適用されます。上限の引き上げ、待ち時間の短縮、停止、削除は48時間後に有効になります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "지출 규칙은 스스로 정하는 한도예요. 큰 구매 전 대기 기간이나 카테고리별 주간 또는 월간 최대 지출액을 정해요. 예산은 돈을 계획하고, 규칙은 어겼을 때 알려 줘요. 더 엄격한 변경은 바로 적용돼요. 한도 상향, 대기 기간 단축, 일시 중지, 삭제는 48시간 후에 적용돼요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een uitgavenregel is een grens die je jezelf stelt: een wachttijd vóór een grote aankoop, of het meeste dat je per week of maand in een categorie uitgeeft. Een budget plant geld; een regel laat zien wanneer je hem overtreedt. Een strengere wijziging geldt meteen. Een hogere limiet, een kortere wachttijd, een pauze of verwijderen gaat pas na 48 uur in."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zasada wydatków to limit, który ustalasz dla siebie: czas oczekiwania przed dużym zakupem lub najwyższa kwota na kategorię w tygodniu albo miesiącu. Budżet planuje pieniądze, a zasada pokazuje, kiedy ją łamiesz. Surowsza zmiana działa od razu. Wyższy limit, krótsze oczekiwanie, wstrzymanie lub usunięcie czekają 48 godzin."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma regra de gastos é um limite que você define para si: uma espera antes de uma compra grande, ou o máximo que você gasta em uma categoria por semana ou por mês. Um orçamento planeja o dinheiro; uma regra mostra quando você a descumpre. Uma mudança mais rígida vale na hora. Um limite maior, uma espera menor, uma pausa ou uma exclusão levam 48 horas para valer."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Правило трат — это ограничение, которое вы ставите себе: подождать перед крупной покупкой или тратить в категории не больше суммы в неделю или месяц. Бюджет распределяет деньги, а правило показывает, когда вы его нарушили. Более строгое изменение действует сразу. Больший лимит, более короткое ожидание, пауза или удаление вступают в силу через 48 часов."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "กฎการใช้จ่ายคือข้อจำกัดที่คุณตั้งให้ตัวเอง เช่น รอก่อนซื้อของราคาสูง หรือใช้จ่ายในหมวดหมู่หนึ่งไม่เกินจำนวนต่อสัปดาห์หรือเดือน งบประมาณใช้วางแผนเงิน ส่วนกฎจะแสดงเมื่อคุณทำผิดกฎ การเปลี่ยนให้เข้มขึ้นมีผลทันที การเพิ่มวงเงิน การลดเวลารอ การหยุดชั่วคราว หรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Harcama kuralı, kendiniz için koyduğunuz bir sınırdır: büyük bir alışverişten önce beklemek veya bir kategoride her hafta ya da ay en fazla belirli bir tutar harcamak. Bütçe parayı planlar; kural ise onu ne zaman aştığınızı gösterir. Daha sıkı bir değişiklik hemen uygulanır. Daha yüksek limit, daha kısa bekleme, duraklatma veya silme 48 saat bekler."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Правило витрат — це обмеження, яке ви задаєте собі: зачекати перед великою покупкою або витрачати на категорію не більше певної суми на тиждень чи на місяць. Бюджет планує гроші, а правило показує, коли ви його порушили. Суворіша зміна діє одразу. Вищий ліміт, коротше очікування, пауза або видалення набувають чинності через 48 годин."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quy tắc chi tiêu là giới hạn bạn tự đặt: chờ trước một khoản mua lớn, hoặc mức chi tối đa cho một danh mục mỗi tuần hoặc mỗi tháng. Ngân sách lên kế hoạch cho tiền; quy tắc cho thấy khi bạn vi phạm. Thay đổi chặt hơn áp dụng ngay. Hạn mức cao hơn, thời gian chờ ngắn hơn, tạm dừng hoặc xóa phải chờ 48 giờ."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "消费规则是你给自己设的限制：大额购买前先等一等，或规定每周、每月在某个分类上最多花多少。预算用来规划资金，规则会显示你何时违反了它。更严格的更改立即生效。提高上限、缩短等待时间、暂停或删除，需等待48小时。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支出規則是你為自己設定的限制：大額消費前先等待，或限定某分類每週或每月最多花費多少。預算用來規劃金錢；規則會顯示你何時違反了它。較嚴格的變更立即生效。提高上限、縮短等待、暫停或刪除需等待 48 小時。"
           }
         }
       }
@@ -53431,131 +53806,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送時檢查"
-          }
-        }
-      }
-    },
-    "Recipient: OpenAI · Paid by: your ChatGPT plan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلم: OpenAI · الدفع من: خطة ChatGPT لديك"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenAI · Bezahlt über: dein ChatGPT-Abo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenAI · Paid by: your ChatGPT plan"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Lo paga: tu plan de ChatGPT"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenAI · Payé par : votre abonnement ChatGPT"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पाने वाला: OpenAI · भुगतान: आपका ChatGPT प्लान"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenAI · Dibayar oleh: paket ChatGPT Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: il tuo piano ChatGPT"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenAI · 支払い元：ご利用のChatGPTプラン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "받는 곳: OpenAI · 결제: 내 ChatGPT 요금제"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenAI · Betaald via: je ChatGPT-abonnement"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenAI · Opłaca: twój plan ChatGPT"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenAI · Pago por: seu plano do ChatGPT"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenAI · Оплата: ваша подписка ChatGPT"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenAI · ชำระโดย: แพ็กเกจ ChatGPT ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alıcı: OpenAI · Ödeyen: ChatGPT planınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отримувач: OpenAI · Оплата: ваш план ChatGPT"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Người nhận: OpenAI · Trả bởi: gói ChatGPT của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 费用由你的ChatGPT套餐支付"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付費方：你的 ChatGPT 方案"
           }
         }
       }
@@ -82798,127 +83048,127 @@
         }
       }
     },
-    "A pause or a delete applies after 48 hours." : {
+    "A looser rule, a pause, or a delete applies after 48 hours." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يسري الإيقاف المؤقت أو الحذف بعد 48 ساعة."
+            "value" : "يسري تخفيف القاعدة أو إيقافها مؤقتًا أو حذفها بعد 48 ساعة."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Pause oder ein Löschen gilt nach 48 Stunden."
+            "value" : "Eine Lockerung, eine Pause oder ein Löschen gilt erst nach 48 Stunden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pause or a delete applies after 48 hours."
+            "value" : "A looser rule, a pause, or a delete applies after 48 hours."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una pausa o una eliminación se aplica después de 48 horas."
+            "value" : "Una regla menos estricta, una pausa o una eliminación se aplica después de 48 horas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une pause ou une suppression s’applique au bout de 48 heures."
+            "value" : "Un assouplissement, une pause ou une suppression s’applique au bout de 48 heures."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रोक या डिलीट 48 घंटे बाद लागू होता है।"
+            "value" : "नियम में ढील, रोक या डिलीट 48 घंटे बाद लागू होता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeda atau penghapusan berlaku setelah 48 jam."
+            "value" : "Aturan yang lebih longgar, jeda, atau penghapusan berlaku setelah 48 jam."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una pausa o un’eliminazione si applica dopo 48 ore."
+            "value" : "Una regola meno severa, una pausa o un’eliminazione si applica dopo 48 ore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一時停止と削除は48時間後に適用されます。"
+            "value" : "条件の緩和、一時停止、削除は48時間後に適用されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일시 중지나 삭제는 48시간 후에 적용돼요."
+            "value" : "규칙 완화, 일시 중지, 삭제는 48시간 후에 적용돼요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een pauze of verwijderen gaat pas na 48 uur in."
+            "value" : "Een soepelere regel, een pauze of verwijderen gaat pas na 48 uur in."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymanie lub usunięcie zacznie działać po 48 godzinach."
+            "value" : "Złagodzenie, wstrzymanie lub usunięcie zasady zacznie obowiązywać po 48 godzinach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma pausa ou uma exclusão vale depois de 48 horas."
+            "value" : "Uma regra menos rígida, uma pausa ou uma exclusão vale depois de 48 horas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пауза или удаление вступают в силу через 48 часов."
+            "value" : "Смягчение, пауза или удаление вступают в силу через 48 часов."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การหยุดชั่วคราวหรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
+            "value" : "การผ่อนปรนกฎ การหยุดชั่วคราว หรือการลบจะมีผลหลังรอ 48 ชั่วโมง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duraklatma veya silme 48 saat sonra geçerli olur."
+            "value" : "Gevşetme, duraklatma veya silme 48 saat sonra geçerli olur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пауза або видалення набувають чинності через 48 годин."
+            "value" : "Пом’якшення, пауза або видалення набувають чинності через 48 годин."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Việc tạm dừng hoặc xóa có hiệu lực sau 48 giờ."
+            "value" : "Việc nới lỏng, tạm dừng hoặc xóa quy tắc có hiệu lực sau 48 giờ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暂停或删除在48小时后生效。"
+            "value" : "放宽、暂停或删除在48小时后生效。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫停或刪除會在 48 小時後生效。"
+            "value" : "放寬、暫停或刪除會在 48 小時後生效。"
           }
         }
       }
@@ -128714,131 +128964,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "之前"
-          }
-        }
-      }
-    },
-    "Before each request" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قبل كل طلب"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vor jeder Anfrage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Before each request"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antes de cada solicitud"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avant chaque requête"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हर अनुरोध से पहले"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sebelum tiap permintaan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prima di ogni richiesta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リクエストのたび"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "요청 전마다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vóór elk verzoek"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przed każdym żądaniem"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antes de cada solicitação"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед каждым запросом"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ก่อนแต่ละคำขอ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her istekten önce"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед кожним запитом"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trước mỗi yêu cầu"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次请求前"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次要求前"
           }
         }
       }
@@ -215622,6 +215747,132 @@
         }
       }
     },
+    "Fees included" : {
+      "comment" : "Label of a row with the total of the trade fees. The gains above already count these fees.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرسوم المشمولة"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darin enthaltene Gebühren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fees included"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisiones incluidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frais inclus"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शामिल शुल्क"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termasuk biaya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commissioni incluse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手数料（計上済み）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포함된 수수료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclusief kosten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W tym prowizje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taxas incluídas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В том числе комиссии"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รวมค่าธรรมเนียมแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dahil olan ücretler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зокрема комісії"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã gồm phí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已计入的手续费"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已計入的手續費"
+          }
+        }
+      }
+    },
     "Fees per year, %" : {
       "localizations" : {
         "ar" : {
@@ -290731,6 +290982,133 @@
         }
       }
     },
+    "No records yet" : {
+      "comment" : "Transactions: the title of a book that has no record.",
+      "extractionState" : "manual",
+      "generatesSymbol" : false,
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد سجلات بعد"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Buchungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No records yet"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay registros"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune opération pour le moment"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई रिकॉर्ड नहीं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada catatan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun movimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録はまだありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록이 아직 없어요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen transacties"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak transakcji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há lançamentos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записей пока нет"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีรายการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz kayıt yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записів ще немає"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa có bản ghi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无记录"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚無紀錄"
+          }
+        }
+      }
+    },
     "No records yet." : {
       "comment" : "Life tools: Life tools empty section text.",
       "extractionState" : "manual",
@@ -295226,131 +295604,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法使用"
-          }
-        }
-      }
-    },
-    "Not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "غير متاح بعد"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht verfügbar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not available yet"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no disponible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore disponible"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अभी उपलब्ध नहीं"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum tersedia"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora disponibile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ利用できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 사용할 수 없음"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog niet beschikbaar"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze niedostępne"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não disponível"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока недоступно"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังใช้ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz mevcut değil"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поки недоступно"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa khả dụng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂不可用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚無法使用"
           }
         }
       }
@@ -304602,6 +304855,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在"
+          }
+        }
+      }
+    },
+    "Now %@" : {
+      "comment" : "The current value of a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الآن %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekarang %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bây giờ %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在 %@"
           }
         }
       }
@@ -319116,6 +319495,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已付款"
+          }
+        }
+      }
+    },
+    "Paid %@" : {
+      "comment" : "An amount of money that the person paid for a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدفوع %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezahlt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payé %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुकाए गए %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibayar %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagato %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支払い済み %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지불 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betaald %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opłacone %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระแล้ว %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödenen %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã trả %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已支付 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已付款 %@"
           }
         }
       }
@@ -349147,6 +349652,132 @@
         }
       }
     },
+    "Received %@" : {
+      "comment" : "An amount of money that the person received for a sold part of a holding.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المستلَم %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhalten %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibido %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reçu %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मिले %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diterima %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricevuto %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受取済み %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받음 %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvangen %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otrzymane %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recebido %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получено %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ได้รับแล้ว %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alınan %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримано %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nhận %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收到 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收到 %@"
+          }
+        }
+      }
+    },
     "From account" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -350393,381 +351024,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接收方"
-          }
-        }
-      }
-    },
-    "Recipient: Anthropic · Paid by: your API account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: Anthropic · الدفع: حسابك في API"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: Anthropic · Bezahlt von: deinem API-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: Anthropic · Paid by: your API account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: Anthropic · Paga: tu cuenta de API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : Anthropic · Payé par : votre compte API"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: Anthropic · भुगतान: आपके API खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: Anthropic · Dibayar oleh: akun API Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: Anthropic · Paga: il tuo account API"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：Anthropic・支払い：自分のAPIアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: Anthropic · 비용 부담: 내 API 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: Anthropic · Betaald door: je API-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: Anthropic · Płaci: twoje konto API"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: Anthropic · Pago por: sua conta de API"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: Anthropic · Оплата: ваш API-аккаунт"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: Anthropic · ผู้จ่าย: บัญชี API ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: Anthropic · Ödeyen: API hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: Anthropic · Оплата: ваш обліковий запис API"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: Anthropic · Trả phí: tài khoản API của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：Anthropic · 付费方：你的API账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：Anthropic · 付費方：你的 API 帳號"
-          }
-        }
-      }
-    },
-    "Recipient: OpenAI · Paid by: your API account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: OpenAI · الدفع: حسابك في API"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenAI · Bezahlt von: deinem API-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenAI · Paid by: your API account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: tu cuenta de API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenAI · Payé par : votre compte API"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: OpenAI · भुगतान: आपके API खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenAI · Dibayar oleh: akun API Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: il tuo account API"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenAI・支払い：自分のAPIアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: OpenAI · 비용 부담: 내 API 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenAI · Betaald door: je API-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenAI · Płaci: twoje konto API"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenAI · Pago por: sua conta de API"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenAI · Оплата: ваш API-аккаунт"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenAI · ผู้จ่าย: บัญชี API ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: OpenAI · Ödeyen: API hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: OpenAI · Оплата: ваш обліковий запис API"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: OpenAI · Trả phí: tài khoản API của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付费方：你的API账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付費方：你的 API 帳號"
-          }
-        }
-      }
-    },
-    "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: OpenRouter ومزوّد النموذج · الدفع: حسابك في OpenRouter"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenRouter und der Modellanbieter · Bezahlt von: deinem OpenRouter-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenRouter y el proveedor del modelo · Paga: tu cuenta de OpenRouter"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenRouter et le fournisseur du modèle · Payé par : votre compte OpenRouter"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: OpenRouter और मॉडल प्रोवाइडर · भुगतान: आपके OpenRouter खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenRouter dan penyedia model · Dibayar oleh: akun OpenRouter Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenRouter e il fornitore del modello · Paga: il tuo account OpenRouter"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenRouterとモデル提供元・支払い：自分のOpenRouterアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: OpenRouter 및 모델 제공업체 · 비용 부담: 내 OpenRouter 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenRouter en de modelprovider · Betaald door: je OpenRouter-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenRouter i dostawca modelu · Płaci: twoje konto OpenRouter"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenRouter e o provedor do modelo · Pago por: sua conta OpenRouter"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenRouter и провайдер модели · Оплата: ваш аккаунт OpenRouter"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenRouter และผู้ให้บริการโมเดล · ผู้จ่าย: บัญชี OpenRouter ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: OpenRouter ve model sağlayıcı · Ödeyen: OpenRouter hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: OpenRouter і постачальник моделі · Оплата: ваш обліковий запис OpenRouter"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: OpenRouter và nhà cung cấp mô hình · Trả phí: tài khoản OpenRouter của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenRouter和模型服务商 · 付费方：你的OpenRouter账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenRouter 與模型供應商 · 付費方：你的 OpenRouter 帳號"
           }
         }
       }
@@ -400326,132 +400582,6 @@
         }
       }
     },
-    "Show all plans" : {
-      "comment" : "Plans page and plan wishlist.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "إظهار كل الخطط"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle Pläne anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show all plans"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar todos los planes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher tous les plans"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सभी प्लान दिखाएँ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tampilkan semua rencana"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra tutti i piani"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての計画を表示"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 계획 보기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon alle plannen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokaż wszystkie plany"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar todos os planos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показать все планы"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แสดงแผนทั้งหมด"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm planları göster"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показати всі плани"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiện tất cả kế hoạch"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示所有计划"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "顯示所有計畫"
-          }
-        }
-      }
-    },
     "Show all records" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -403081,127 +403211,752 @@
         }
       }
     },
-    "Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. When it is off, Ask AI shows it again only after the route, key, scope or prices change." : {
+    "Before each cloud request from Ask AI and AI-assisted entry." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض ما يُرسَل إلى المزوّد قبل كل طلب سحابي من “سؤال الذكاء الاصطناعي” والإدخال بمساعدة الذكاء الاصطناعي. عند إيقافه، لا يعرضه “سؤال الذكاء الاصطناعي” مرة أخرى إلا بعد تغيّر المسار أو المفتاح أو النطاق أو الأسعار."
+            "value" : "قبل كل طلب سحابي من “سؤال الذكاء الاصطناعي” والإدخال بمساعدة الذكاء الاصطناعي."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt vor jeder Cloud-Anfrage aus „KI fragen“ und der KI-gestützten Erfassung, was an den Anbieter geht. Wenn die Option aus ist, zeigt „KI fragen“ dies erst wieder, nachdem sich Route, Schlüssel, Datenumfang oder Preise geändert haben."
+            "value" : "Vor jeder Cloud-Anfrage aus „KI fragen“ und der KI-gestützten Erfassung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. When it is off, Ask AI shows it again only after the route, key, scope or prices change."
+            "value" : "Before each cloud request from Ask AI and AI-assisted entry."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra lo que se envía al proveedor antes de cada solicitud a la nube desde “Preguntar a la IA” y la captura con IA. Si está desactivado, “Preguntar a la IA” solo vuelve a mostrarlo cuando cambian la ruta, la clave, el alcance o los precios."
+            "value" : "Antes de cada solicitud a la nube desde “Preguntar a la IA” y la captura con IA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche ce qui sera envoyé au fournisseur avant chaque requête cloud de Demander à l’IA et de la saisie assistée par IA. Si l’option est désactivée, Demander à l’IA ne l’affiche à nouveau qu’après un changement de voie, de clé, de portée ou de prix."
+            "value" : "Avant chaque requête cloud de Demander à l’IA et de la saisie assistée par IA."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask AI और AI की मदद वाली एंट्री के हर क्लाउड अनुरोध से पहले दिखाता है कि प्रोवाइडर को क्या जाएगा। बंद होने पर Ask AI इसे सिर्फ़ रूट, कुंजी, दायरा या कीमत बदलने पर दोबारा दिखाता है।"
+            "value" : "“AI से पूछें” और AI की मदद वाली एंट्री के हर क्लाउड अनुरोध से पहले।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan data yang dikirim ke penyedia sebelum setiap permintaan cloud dari Tanya AI dan entri berbantuan AI. Jika nonaktif, Tanya AI menampilkannya lagi hanya setelah rute, kunci, cakupan, atau harga berubah."
+            "value" : "Sebelum setiap permintaan cloud dari Tanya AI dan entri berbantuan AI."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra cosa viene inviato al fornitore prima di ogni richiesta al cloud da Chiedi all’IA e dall’inserimento con IA. Se è disattivato, Chiedi all’IA lo mostra di nuovo solo se cambiano il percorso, la chiave, l’ambito o i prezzi."
+            "value" : "Prima di ogni richiesta al cloud da Chiedi all’IA e dall’inserimento con IA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「AIに質問」とAI入力で、クラウドにリクエストするたびに、送信前にプロバイダへ送る内容を表示します。オフの場合、「AIに質問」ではルート、キー、対象範囲、価格が変わったときだけ再び表示します。"
+            "value" : "「AIに質問」とAI入力がクラウドにリクエストするたびに、送信前に表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI에게 묻기와 AI 보조 입력의 클라우드 요청 전에 제공업체로 보낼 내용을 매번 보여 줘요. 끄면 AI에게 묻기는 경로, 키, 범위 또는 가격이 바뀐 뒤에만 다시 보여 줘요."
+            "value" : "AI에게 묻기와 AI 보조 입력의 클라우드 요청 전마다 보여 줘요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont wat er naar de provider gaat vóór elk cloudverzoek van Vraag AI en invoer met AI. Als dit uit staat, toont Vraag AI het pas weer nadat de route, sleutel, het bereik of de prijzen zijn gewijzigd."
+            "value" : "Vóór elk cloudverzoek van Vraag AI en invoer met AI."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje, co trafi do dostawcy, przed każdym zapytaniem do chmury z „Zapytaj AI” i z wprowadzania z pomocą AI. Gdy ta opcja jest wyłączona, „Zapytaj AI” pokaże to ponownie dopiero po zmianie trybu, klucza, zakresu danych lub cen."
+            "value" : "Przed każdym zapytaniem do chmury z „Zapytaj AI” i z wprowadzania z pomocą AI."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra o que vai para o provedor antes de cada solicitação na nuvem do “Perguntar à IA” e da entrada assistida por IA. Quando desativado, o “Perguntar à IA” mostra novamente somente depois que a rota, a chave, o escopo ou os preços mudarem."
+            "value" : "Antes de cada solicitação na nuvem do “Perguntar à IA” e da entrada assistida por IA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает, что уйдёт провайдеру, перед каждым облачным запросом из «Спросить ИИ» и ввода с ИИ. Если выключено, «Спросить ИИ» покажет это снова только после смены маршрута, ключа, данных запроса или цен."
+            "value" : "Перед каждым облачным запросом из «Спросить ИИ» и ввода с ИИ."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แสดงข้อมูลที่จะส่งไปยังผู้ให้บริการก่อนคำขอคลาวด์แต่ละครั้งจาก “ถาม AI” และการกรอกด้วย AI เมื่อปิดไว้ “ถาม AI” จะแสดงอีกครั้งเฉพาะเมื่อเส้นทาง คีย์ ขอบเขต หรือราคาเปลี่ยน"
+            "value" : "ก่อนคำขอคลาวด์แต่ละครั้งจาก “ถาม AI” และการกรอกด้วย AI"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapay zekâya sor ve yapay zekâ destekli girişteki her bulut isteğinden önce sağlayıcıya neyin gideceğini gösterir. Kapalıyken Yapay zekâya sor bunu yalnızca yol, anahtar, kapsam veya fiyatlar değişince yeniden gösterir."
+            "value" : "Yapay zekâya sor ve yapay zekâ destekli girişteki her bulut isteğinden önce."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує, що надсилається постачальнику, перед кожним хмарним запитом із «Запитати ШІ» та введення за допомогою ШІ. Коли вимкнено, «Запитати ШІ» показує це знову лише після зміни маршруту, ключа, обсягу даних або цін."
+            "value" : "Перед кожним хмарним запитом із «Запитати ШІ» та введення за допомогою ШІ."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiển thị nội dung sẽ gửi đến nhà cung cấp trước mỗi yêu cầu đám mây từ Hỏi AI và nhập liệu có AI hỗ trợ. Khi tắt, Hỏi AI chỉ hiển thị lại sau khi phương án, khóa, phạm vi hoặc giá thay đổi."
+            "value" : "Trước mỗi yêu cầu đám mây từ Hỏi AI và nhập liệu có AI hỗ trợ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“询问AI”和AI辅助记录发出每次云端请求之前，显示将发给服务商的内容。关闭后，仅当路由、密钥、范围或价格变化时，“询问AI”才会再次显示。"
+            "value" : "在“询问AI”和AI辅助记录每次发出云端请求之前。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「詢問 AI」和 AI 輔助輸入的每次雲端要求前，顯示將傳送給供應商的內容。關閉時，「詢問 AI」僅在處理方式、金鑰、資料範圍或價格變更後才會再次顯示。"
+            "value" : "在「詢問 AI」和 AI 輔助輸入每次發出雲端要求之前。"
+          }
+        }
+      }
+    },
+    "You can still choose a cloud provider in AI-assisted entry." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يزال بإمكانك اختيار مزوّد سحابي في الإدخال بمساعدة الذكاء الاصطناعي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der KI-gestützten Erfassung kannst du weiterhin einen Cloud-Anbieter wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still choose a cloud provider in AI-assisted entry."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la captura con IA todavía puedes elegir un proveedor en la nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la saisie assistée par IA, vous pouvez toujours choisir un fournisseur cloud."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI की मदद वाली एंट्री में आप अब भी क्लाउड प्रोवाइडर चुन सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tetap dapat memilih penyedia cloud di entri berbantuan AI."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell’inserimento con IA puoi comunque scegliere un fornitore cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI入力では、引き続きクラウドのプロバイダを選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 보조 입력에서는 여전히 클라우드 제공업체를 선택할 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij invoer met AI kun je nog steeds een cloudprovider kiezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We wprowadzaniu z pomocą AI nadal możesz wybrać dostawcę w chmurze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na entrada assistida por IA, você ainda pode escolher um provedor na nuvem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во вводе с ИИ всё ещё можно выбрать облачного провайдера."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณยังเลือกผู้ให้บริการคลาวด์ได้ในการกรอกด้วย AI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ destekli girişte yine de bir bulut sağlayıcısı seçebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У введенні за допомогою ШІ ви й далі можете вибрати хмарного постачальника."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn vẫn có thể chọn nhà cung cấp đám mây khi nhập liệu có AI hỗ trợ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在AI辅助记录中，你仍可选择云端服务商。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 AI 輔助輸入中，你仍可選擇雲端供應商。"
+          }
+        }
+      }
+    },
+    "Data recipient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستلِم البيانات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenempfänger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data recipient"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatario de los datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinataire des données"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा प्राप्तकर्ता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penerima data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatario dei dati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データの送信先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 받는 곳"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvanger van gegevens"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbiorca danych"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatário dos dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель данных"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้รับข้อมูล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri alıcısı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одержувач даних"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bên nhận dữ liệu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据接收方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料接收方"
+          }
+        }
+      }
+    },
+    "Route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المسار"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रूट"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เส้นทาง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phương án"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路由"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "處理方式"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفتاح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleutel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คีย์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khóa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鑰"
+          }
+        }
+      }
+    },
+    "Prices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسعار"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prix"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीमतें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harga"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prezzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가격"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prijzen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preços"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyatlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціни"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价格"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "價格"
           }
         }
       }
@@ -438620,6 +439375,132 @@
         }
       }
     },
+    "The amounts are in different currencies, so the total gain or loss is unknown." : {
+      "comment" : "Shown on an investment holding in place of its total result.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المبالغ بعملات مختلفة، لذلك لا يمكن حساب إجمالي الربح أو الخسارة."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Beträge haben verschiedene Währungen, daher lässt sich der gesamte Gewinn oder Verlust nicht berechnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The amounts are in different currencies, so the total gain or loss is unknown."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los montos están en monedas distintas, por eso no se puede calcular la ganancia o pérdida total."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les montants sont dans des devises différentes : le gain ou la perte au total n’est donc pas calculé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रकमें अलग-अलग करेंसी में हैं, इसलिए कुल मुनाफ़ा या घाटा नहीं निकाला जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlahnya memakai mata uang berbeda, jadi total untung atau rugi tidak dapat dihitung."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli importi sono in valute diverse, quindi non è possibile calcolare il guadagno o la perdita totale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額の通貨が異なるため、損益の合計は表示されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "금액의 통화가 서로 달라 전체 손익을 표시하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De bedragen zijn in verschillende valuta’s, dus de totale winst of het totale verlies kan niet worden berekend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwoty są w różnych walutach, więc nie można obliczyć łącznego zysku ani straty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os valores estão em moedas diferentes, por isso não é possível calcular o ganho ou a perda total."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суммы в разных валютах, поэтому общая прибыль или убыток не рассчитаны."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยอดเงินเป็นคนละสกุลเงิน จึงคำนวณกำไรหรือขาดทุนรวมไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutarlar farklı para birimlerinde olduğu için toplam kazanç veya kayıp gösterilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суми в різних валютах, тому загальний прибуток або збиток не можна обчислити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các số tiền dùng những loại tiền tệ khác nhau nên không tính được tổng lãi hoặc lỗ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金额的币种不同，因此无法计算总盈亏。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金額的幣別不同，因此無法計算總損益。"
+          }
+        }
+      }
+    },
     "The price changes from %@ to %@ (%@) on %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -473779,6 +474660,132 @@
         }
       }
     },
+    "Unrealized gain" : {
+      "comment" : "Gain or loss on the units that the person still holds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الربح غير المحقق"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht realisierter Gewinn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealized gain"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganancia no realizada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus-value latente"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "न वसूला गया लाभ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keuntungan belum terealisasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guadagno non realizzato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含み損益"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미실현 손익"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongerealiseerde winst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niezrealizowany wynik"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganho não realizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нереализованный результат"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำไรที่ยังไม่รับรู้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerçekleşmemiş kazanç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нереалізований результат"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lãi lỗ chưa thực hiện"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未实现收益"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未實現損益"
+          }
+        }
+      }
+    },
     "Until a date" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -505996,131 +507003,6 @@
         }
       }
     },
-    "1 hour" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ساعة واحدة"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Stunde"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 hour"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 hora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 heure"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 घंटा"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 jam"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 ora"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1時間"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1시간"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 uur"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 godzina"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 hora"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 час"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 ชั่วโมง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 saat"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 година"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 giờ"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1小时"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 小時"
-          }
-        }
-      }
-    },
     "Minutes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -510412,131 +511294,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "支出，%@"
-          }
-        }
-      }
-    },
-    "Earning basis" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أساس الكسب"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verdienstgrundlage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Earning basis"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de ingresos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de rémunération"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कमाई का आधार"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dasar penghasilan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base di guadagno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "収入の基準"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소득 기준"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verdienbasis"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podstawa zarobków"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base de ganhos"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "База заработка"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เกณฑ์รายได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kazanç dayanağı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "База заробітку"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cơ sở thu nhập"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收入基准"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "收入計算基準"
           }
         }
       }
