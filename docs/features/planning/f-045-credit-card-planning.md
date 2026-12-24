@@ -1,6 +1,6 @@
 # F-045 — Credit cards and manual credit indicators
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Rules only.
 
 ## Purpose
 

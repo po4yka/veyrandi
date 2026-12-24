@@ -282,17 +282,17 @@ The Overview root SHALL have one switch between the money unit and the life-time
 
 ### Requirement: Life time for income and balances
 
-In the life-time unit an income amount SHALL show its work-time equivalent at the selected earning rate, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one day as 24 hours. A negative balance SHALL keep its sign.
+In the life-time unit an income amount SHALL show its work-time equivalent at the selected earning rate, and a balance SHALL be named as time that the person has stored. Each value SHALL be the amount divided by the default earning basis, with one work day as 8 hours. A negative balance SHALL keep its sign.
 
 #### Scenario: Balance
 
 - **WHEN** the display unit is life time, a balance is 9,600, and the earning basis is 20 for each eligible hour
-- **THEN** the balance shows 20 days
+- **THEN** the balance shows 60 work days
 
 #### Scenario: Income
 
 - **WHEN** the display unit is life time, an income is 2,400, and the earning basis is 20 for each eligible hour
-- **THEN** the income shows the equivalent of 5 days at the selected rate
+- **THEN** the income shows the equivalent of 15 work days at the selected rate
 
 #### Scenario: Interest and mixed income
 

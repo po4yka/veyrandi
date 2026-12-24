@@ -1,6 +1,6 @@
 # F-048 — Charts, heatmaps, and money flow
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # F-075 — Scoped data deletion
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

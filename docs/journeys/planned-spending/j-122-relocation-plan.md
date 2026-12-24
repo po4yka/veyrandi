@@ -1,7 +1,5 @@
 # J-122 — Plan a relocation with a refundable deposit
 
-Status: Planned.
-
 ## Goal and linked features
 
 Plan a relocation with a refundable deposit. Features: F-202, F-203, F-204, F-205, F-207.

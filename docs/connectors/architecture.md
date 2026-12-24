@@ -1,6 +1,7 @@
 # Connector host and adapter architecture
 
-Status: Planned. This is a proposed interface boundary, not an existing module.
+Status: partly built. `Sources/VeyrandiApplication/Connectors` holds the host, the
+registry, and the evidence rules. No live provider adapter exists.
 
 ## Ownership and placement
 

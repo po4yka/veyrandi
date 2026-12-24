@@ -1,7 +1,5 @@
 # J-034 — Fund actual cash and cover overspending
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Assign received cash, then move a category reserve to cover a real expense shortage.

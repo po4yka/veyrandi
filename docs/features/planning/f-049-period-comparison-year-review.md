@@ -1,6 +1,6 @@
 # F-049 — Period comparison and year review
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

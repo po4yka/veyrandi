@@ -1,7 +1,5 @@
 # J-103 — OpenRouter setup to constrained route
 
-Status: Planned.
-
 ## Goal and linked features
 
 Use an OpenRouter key with approved recipients and billing. Links: [F-193](../../features/ai/f-193-openrouter-route-policy.md), [F-190](../../features/ai/f-190-secure-byok-profiles.md), [F-195](../../features/ai/f-195-provider-usage-cost-recovery.md), and [F-160](../../features/ai/f-160-provider-selection.md), [F-161](../../features/ai/f-161-analysis-scope-coverage.md), and [F-166](../../features/ai/f-166-run-history-control.md).

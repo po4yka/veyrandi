@@ -11,7 +11,7 @@ difference.
 
 | Rule | Owner |
 | --- | --- |
-| Hero figure: Geist Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `docs/specs/summary-card.md` |
+| Hero figure: Allo Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `docs/specs/summary-card.md` |
 | Exact values; whole units only on a compact surface with an exact accessible value; minor units, zero, large values, shrink floor, symbol or code | DESIGN.md section 2, Number display (owner decision 2026-10-05) |
 | Estimates: "≈" and a no-break space before each estimated or converted figure; the word Estimate once, in the hero caption | DESIGN.md section 2, Number display (owner decision 2026-10-14) |
 | Sign and color by record type | DESIGN.md section 6 |

@@ -1,8 +1,7 @@
 # Connector implementation backlog
 
-Status: Planned. The actionable TDD task list is
-in the tasks of the change `define-financial-connector-plugins` (Git history).
-No implementation task is marked complete by this planning request.
+Status: partly built. The host and its rules exist; the live adapters are planned.
+The [backlog](../backlog.md) holds the open requirements.
 
 ## Delivery order
 

@@ -1,7 +1,5 @@
 # J-016 — Split a purchase and cash transfer
 
-Status: Planned.
-
 ## Goal and linked features
 
 Allocate one mixed purchase across categories and distinguish cash received from spending. Uses F-093, F-009, F-002, F-092, and F-047.

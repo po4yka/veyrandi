@@ -1,7 +1,5 @@
 # J-104 — Model refresh to task eligibility
 
-Status: Planned.
-
 ## Goal and linked features
 
 Choose a model that can satisfy the task's output and privacy contract, during catalog changes or offline use. Links: [F-194](../../features/ai/f-194-model-capability-contracts.md), [F-191](../../features/ai/f-191-openai-direct-analysis.md), [F-192](../../features/ai/f-192-anthropic-direct-analysis.md), [F-193](../../features/ai/f-193-openrouter-route-policy.md), and [F-160](../../features/ai/f-160-provider-selection.md), [F-164](../../features/ai/f-164-retrieval-context.md), and [F-165](../../features/ai/f-165-grounded-output-quality.md).

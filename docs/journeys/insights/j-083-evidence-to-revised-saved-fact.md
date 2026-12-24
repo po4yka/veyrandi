@@ -1,7 +1,5 @@
 # J-083 — Fact evidence through a revised saved result
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep a saved statistical fact explainable when its source becomes stale or is revised. Linked features: [F-148](../../features/insights/f-148-personal-fact-feed.md), [F-151](../../features/insights/f-151-statistical-data-retrieval.md), [F-153](../../features/insights/f-153-statistical-provenance-and-availability.md).

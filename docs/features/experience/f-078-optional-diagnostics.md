@@ -1,6 +1,6 @@
 # F-078 — Optional diagnostics and support evidence
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

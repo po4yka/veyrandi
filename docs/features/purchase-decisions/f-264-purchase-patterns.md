@@ -1,6 +1,6 @@
 # F-264 — Personal purchase patterns
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

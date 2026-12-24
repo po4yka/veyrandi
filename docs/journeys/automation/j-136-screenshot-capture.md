@@ -1,7 +1,5 @@
 # J-136 — Capture a screenshot or selected table
 
-Status: Planned.
-
 ## Goal and linked features
 
 Capture a screenshot or selected table. Features: F-226, F-015, F-018, F-022, F-076.

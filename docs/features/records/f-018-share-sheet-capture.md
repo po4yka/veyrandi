@@ -1,6 +1,6 @@
 # F-018 — Share sheet capture
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -1,7 +1,5 @@
 # J-123 — Plan vacation tickets with staged payments
 
-Status: Planned.
-
 ## Goal and linked features
 
 Plan vacation tickets with staged payments. Features: F-202, F-038, F-052, F-206, F-207.

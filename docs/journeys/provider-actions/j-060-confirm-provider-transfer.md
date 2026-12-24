@@ -1,7 +1,5 @@
 # J-060 — Confirm a provider transfer and reconcile it
 
-Status: Planned.
-
 ## Goal and linked features
 
 Complete one eligible transfer or exchange and show one actual movement. Features: F-002, F-007, F-022, F-090–F-092, F-130.

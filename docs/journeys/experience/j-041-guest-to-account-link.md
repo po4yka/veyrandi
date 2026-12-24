@@ -1,7 +1,5 @@
 # J-041 — Guest records through account linking
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep guest records intact while the user chooses whether to connect an application account. Linked features: [F-067](../../features/experience/f-067-onboarding-guest.md), [F-069](../../features/experience/f-069-private-spaces.md), [F-072](../../features/experience/f-072-local-record-storage.md), [F-073](../../features/experience/f-073-sync-status-recovery.md).
