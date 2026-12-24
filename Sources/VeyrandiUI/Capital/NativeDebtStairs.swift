@@ -1,4 +1,5 @@
 import VeyrandiApplication
+import VeyrandiCore
 import VeyrandiPresentation
 
 struct NativeDebtStairs: Equatable, Sendable {
