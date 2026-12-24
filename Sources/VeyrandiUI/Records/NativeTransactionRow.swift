@@ -62,7 +62,8 @@
 
         @ViewBuilder private var rowContent: some View {
             if ledger?.isWaitingToSync(event.id) == true { NativeSyncMarker() }
-            let names = NativeTransactionRowNames(event: event, book: ledger?.book, hidden: hidden)
+            let names = NativeTransactionRowNames(
+                event: event, book: ledger?.book, hidden: hidden, localizer: Localizer(locale: locale))
             if event.components.count == 1, let component = event.components.first {
                 LabeledContent {
                     amount(component)
@@ -80,7 +81,8 @@
                 }
             }
             if let detail = detail(names) {
-                Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: detail.shown).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityLabel(Text(verbatim: detail.spoken))
             }
         }
 
@@ -88,7 +90,7 @@
             Text.shell(LocalizedStringKey(hidden ? "Record" : component.purpose.nativeTitle))
         }
 
-        private func detail(_ names: NativeTransactionRowNames) -> String? {
+        private func detail(_ names: NativeTransactionRowNames) -> (shown: String, spoken: String)? {
             var parts = showsAccount ? names.details : names.details.filter { $0 != names.account }
             if names.title != nil, event.components.contains(where: { $0.purpose == .refund }) {
                 parts.insert(Localizer(locale: locale)("Refund"), at: 0)
@@ -96,7 +98,9 @@
             if showsDate, let date = NativeFinancialDay.display(event.dates.financialDate) {
                 parts.append(date.formatted(.dateTime.year().month().day().shown(in: locale)))
             }
-            return parts.isEmpty ? nil : parts.joined(separator: " · ")
+            guard !parts.isEmpty else { return nil }
+            let spoken = parts.map { $0 == names.account ? names.spokenAccount ?? $0 : $0 }
+            return (parts.joined(separator: " · "), spoken.joined(separator: " · "))
         }
 
         private var amountFont: Font? {
@@ -168,9 +172,10 @@
     struct NativeTransactionRowNames {
         private(set) var title: String?
         private(set) var account: String?
+        private(set) var spokenAccount: String?
         private(set) var details: [String] = []
 
-        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool) {
+        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool, localizer: Localizer) {
             guard let book else { return }
             let catalog = book.catalog
             let note = hidden ? nil : event.content.note?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -187,13 +192,18 @@
                 && event.movements.contains { !$0.amount.isNegative && !$0.amount.isZero }
             let ordered =
                 outgoing ? event.movements.sorted { $0.amount.isNegative && !$1.amount.isNegative } : event.movements
-            let account = Self.distinct(
+            let accounts = Self.distinct(
                 ordered.compactMap { movement in
                     book.units.first { $0.id == movement.accountUnit.id }.flatMap { unit in
                         book.accounts.first { $0.id == unit.account.id }?.name
                     }
                 }
-            ).joined(separator: outgoing ? " → " : ", ")
+            )
+            let account = outgoing ? accounts.joinedByArrow(in: localizer.locale) : accounts.joined(separator: ", ")
+            if outgoing, accounts.count > 1 {
+                let spoken = accounts.prefix(1) + accounts.dropFirst().map { localizer("Transfer to \($0)") }
+                spokenAccount = NativeNameMask.name(spoken.joined(separator: ", "), hidden: hidden)
+            }
             let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
             title = shown.map { NativeNameMask.name($0, hidden: hidden) }
             self.account = account.isEmpty ? nil : NativeNameMask.name(account, hidden: hidden)

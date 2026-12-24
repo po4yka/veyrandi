@@ -35,7 +35,8 @@
                                 hours: value.hours, money: ExactRational(money.amount), as: .cost, estimated: false)
                         ])?.first, value.hours.isPositive
                     else { continue }
-                    let names = NativeTransactionRowNames(event: event, book: book, hidden: false)
+                    let names = NativeTransactionRowNames(
+                        event: event, book: book, hidden: false, localizer: figures.localizer)
                     costs.append(
                         .init(
                             id: event.id, title: names.title ?? figures.localizer("Record"),

@@ -229,6 +229,7 @@ private struct MacHistoryRow: View {
     let row: NativeHistoryImportReview.Row
     let categories: [NativeHistoryImportReview.Category]
     @Binding var decision: NativeHistoryDecision
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -262,7 +263,7 @@ private struct MacHistoryRow: View {
             if let name = row.payee ?? row.note { Text(verbatim: name) } else { Text("Record") }
             HStack(spacing: 8) {
                 if let date = row.date { MacFinancialDateText(day: date) }
-                Text(verbatim: row.toAccount.map { "\(row.account) → \($0)" } ?? row.account)
+                Text(verbatim: [row.account, row.toAccount].compactMap(\.self).joinedByArrow(in: locale))
                 Text(verbatim: row.source)
                 if row.state == .possibleDuplicate || row.kept {
                     if let match = row.match {

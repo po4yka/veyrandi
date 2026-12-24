@@ -169,8 +169,14 @@
 
         private func row(_ transfer: NativeTripTransfer) -> some View {
             let members = trip.extras.sharing.members
+            let (payer, recipient) = (members[transfer.from], members[transfer.recipient])
+            let localizer = Localizer(locale: locale)
             return HStack {
-                Text(verbatim: "\(members[transfer.from]) → \(members[transfer.recipient])")
+                Text(verbatim: [payer, recipient].joinedByArrow(in: locale))
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: [localizer("Payer"), payer, localizer("Recipient"), recipient]
+                                .joined(separator: ", ")))
                 Spacer()
                 if hidden {
                     Text.shell("Amount hidden")
@@ -179,7 +185,7 @@
                 {
                     Text(verbatim: time.shown).monospacedDigit().accessibilityLabel(Text(verbatim: time.spoken))
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(transfer.amount)).monospacedDigit()
+                    Text(verbatim: localizer.money(transfer.amount)).monospacedDigit()
                 }
             }
             .accessibilityElement(children: .combine)

@@ -134,7 +134,7 @@ An amount in a row, a section header, or a detail SHALL show each digit, its sig
 - **THEN** the note wraps and the amount stays at the trailing edge, level with the first line
 
 ### Requirement: A record row says what happened
-A record row SHALL let the person read the kind of record without opening it. A refund row SHALL say Refund in its details. A transfer row SHALL name the source account first and the destination account after an arrow. A record with two or more categories SHALL join their names with a plus sign. A row whose title is a note SHALL also show the payee in its details. In hidden mode the names SHALL follow the shared name mask.
+A record row SHALL let the person read the kind of record without opening it. A refund row SHALL say Refund in its details. A transfer row SHALL name the source account first and the destination account after an arrow, and VoiceOver SHALL say Transfer to in place of the arrow. A record with two or more categories SHALL join their names with a plus sign. A row whose title is a note SHALL also show the payee in its details. In hidden mode the names SHALL follow the shared name mask.
 
 #### Scenario: Refund and transfer
 - **WHEN** the list holds a refund from Shop and a transfer from Everyday to Savings

@@ -261,7 +261,8 @@ private struct MacRateSettings: View {
                 }
                 ForEach(ledger.currencies?.activeRates ?? [], id: \.id) { value in
                     HStack {
-                        Text(verbatim: value.pair.source.code + " → " + value.pair.destination.code)
+                        Text(
+                            verbatim: [value.pair.source, value.pair.destination].map(\.code).joinedByArrow(in: locale))
                         MacFinancialDateText(day: value.provenance.date)
                         Spacer()
                         Text(value.rate.decimalValue, format: .number.precision(.fractionLength(0...20)))
