@@ -41,6 +41,25 @@ public struct NativeAnalyticsInput: Hashable, Sendable {
         self.includesImported = includesImported
     }
 
+    public init(
+        read: FinancialEngineRead, query: NativeOverviewQuery, range: NativeAnalyticsRange, period: FinancialDateRange
+    ) throws {
+        let scope = try NativeAnalyticsScope(range: range, containing: period.start, firstWeekday: query.firstWeekday)
+        var filter = NativeAnalyticsFilter()
+        if scope.period != period {
+            filter.period = try .init(start: period.start, end: max(period.start, min(period.end, query.today)))
+        }
+        self.init(
+            read: read, scope: scope, today: query.today, reportingCurrency: query.reportingCurrency,
+            rates: query.rates, filter: filter, includesImported: query.includesImported)
+    }
+
+    public func filtered(by filter: NativeAnalyticsFilter) -> Self {
+        .init(
+            read: read, scope: scope, today: today, reportingCurrency: reportingCurrency, rates: rates, filter: filter,
+            includesImported: includesImported)
+    }
+
     func query(_ period: FinancialDateRange, _ selection: FinancialReportSelection) -> FinancialReportQuery {
         var selection = selection
         selection.includesImported = includesImported

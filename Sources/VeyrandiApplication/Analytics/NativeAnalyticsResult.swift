@@ -35,10 +35,7 @@ public struct NativeAnalyticsResult: Sendable {
 
     public func filtered(by filter: NativeAnalyticsFilter) throws -> NativeAnalyticsReport {
         guard !filter.isEmpty else { return report }
-        return try NativeAnalyticsProjection.calculate(
-            .init(
-                read: input.read, scope: input.scope, today: input.today, reportingCurrency: input.reportingCurrency,
-                rates: input.rates, filter: filter, includesImported: input.includesImported))
+        return try NativeAnalyticsProjection.calculate(input.filtered(by: filter))
     }
 
     private static func section<Value>(_ name: String, _ calculate: () throws -> Value) throws -> Value? {
