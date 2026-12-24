@@ -17,6 +17,7 @@
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.layoutDirection) private var layoutDirection
         @Environment(\.nativeBookWritable) private var writable
 
         public init(state: ShellState, ledger: NativeLedgerSession?, opensSetup: Bool = false) {
@@ -107,6 +108,7 @@
                 ForEach(RootDestination.allCases, id: \.self) { destination in
                     Tab(value: destination) {
                         DestinationStack(destination: destination)
+                            .id(layoutDirection)
                             .background { ShellAccessibilityGate(isHidden: !isOpen) }
                     } label: {
                         Label {

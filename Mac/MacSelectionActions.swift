@@ -224,9 +224,11 @@ struct MacChangeReview: View {
     private func changes(_ action: MacRecordHistory.Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             let snapshots = review.command.snapshots
-            LabeledContent("Records to change", value: (action.ids.count + snapshots.count).formatted())
+            LabeledContent(
+                "Records to change", value: (action.ids.count + snapshots.count).formatted(.number.locale(locale))
+            )
             let omitted = review.ids.subtracting(action.ids).count
-            if omitted > 0 { LabeledContent("Unchanged", value: omitted.formatted()) }
+            if omitted > 0 { LabeledContent("Unchanged", value: omitted.formatted(.number.locale(locale))) }
             let book = review.read.ledger
             let names = MacJournalNames(book)
             List {
@@ -261,7 +263,7 @@ struct MacChangeReview: View {
     private var choices: some View {
         let book = review.read.ledger
         let names = MacJournalNames(book)
-        return Picker("Change", selection: $change) {
+        return Picker("selection.change", selection: $change) {
             Text("Choose a change").tag(Optional<NativeRecordEditChange>.none)
             Section("Category") {
                 Text("Clear category").tag(Optional(NativeRecordEditChange.category(nil)))

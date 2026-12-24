@@ -144,7 +144,7 @@ struct MacWaitTiers: View {
                 HStack {
                     TextField("From amount", text: $row.from)
                     Stepper(value: $row.days, in: 1...365) {
-                        LabeledContent("Days", value: row.days.formatted())
+                        LabeledContent("Days", value: row.days.formatted(.number.locale(locale)))
                     }
                     Button("Remove", systemImage: "minus.circle") { rows.removeAll { $0.id == row.id } }
                         .labelStyle(.iconOnly)

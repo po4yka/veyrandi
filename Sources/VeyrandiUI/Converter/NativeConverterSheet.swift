@@ -246,7 +246,7 @@
                 if value.isManual {
                     Text.shell("Manual rate")
                 } else {
-                    Text(verbatim: value.sources.joined(separator: ", "))
+                    Text(verbatim: value.sources.listed(in: locale))
                 }
                 if let date = value.rateDate.flatMap(NativeFinancialDay.display) {
                     Text(date, format: .dateTime.year().month().day())

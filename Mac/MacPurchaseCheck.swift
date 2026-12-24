@@ -166,9 +166,9 @@ struct MacPurchaseCheck: View {
                 if wait.outcome == nil { try wait.decide(.bought(event: nil), desire: nil, at: Date()) }
                 let language = locale
                 let names = NativeInstallmentNames(
-                    fees: String(localized: "Fees", locale: language),
-                    interest: String(localized: "Interest", locale: language),
-                    payment: { String(localized: "Payment \($0) of \($1)", locale: language) })
+                    fees: String(localized: LocalizedStringResource("Fees", locale: language)),
+                    interest: String(localized: LocalizedStringResource("Interest", locale: language)),
+                    payment: { String(localized: LocalizedStringResource("Payment \($0) of \($1)", locale: language)) })
                 if plan == nil {
                     plan = try NativePurchasePlans.installmentPlan(for: wait, terms: terms, names: names, at: Date())
                 }

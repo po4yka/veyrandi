@@ -1291,7 +1291,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: sisa %2$@ · Lebih %3$@ setelahnya."
+            "value" : "%1$@: sisa %2$@ · Lewat %3$@ setelahnya."
           }
         },
         "it" : {
@@ -2005,13 +2005,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“الشراء الآن” أو “تخطٍّ” في Veyrandi."
+            "value" : "“الشراء الآن” أو “تخطي” في Veyrandi."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Veyrandi „Jetzt kaufen“ oder „Auslassen“."
+            "value" : "In Veyrandi „Jetzt kaufen“ oder „Überspringen“."
           }
         },
         "en" : {
@@ -2130,13 +2130,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“الشراء الآن” أو “الانتظار” أو “تخطٍّ” في Veyrandi."
+            "value" : "“الشراء الآن” أو “الانتظار” أو “تخطي” في Veyrandi."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Veyrandi „Jetzt kaufen“, „Warten“ oder „Auslassen“."
+            "value" : "In Veyrandi „Jetzt kaufen“, „Warten“ oder „Überspringen“."
           }
         },
         "en" : {
@@ -2238,7 +2238,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在Veyrandi中选择立即购买、等等或跳过。"
+            "value" : "在Veyrandi中选择“现在购买”“等待”或“跳过”。"
           }
         },
         "zh-Hant" : {
@@ -2619,7 +2619,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以品項與價格打開消費查看。在你決定前不會儲存任何內容。"
+            "value" : "以品項與價格打開「檢查消費」。在你決定前不會儲存任何內容。"
           }
         }
       }
@@ -2726,7 +2726,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позиція"
+            "value" : "Покупка"
           }
         },
         "vi" : {
@@ -2916,7 +2916,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ lebih %2$@."
+            "value" : "%1$@ melebihi batas sebesar %2$@."
           }
         },
         "it" : {
@@ -3648,7 +3648,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disponible en el presupuesto"
+            "value" : "Quedan en el presupuesto"
           }
         },
         "fr" : {
@@ -3726,7 +3726,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Залишок бюджету"
+            "value" : "Залишилося в бюджеті"
           }
         },
         "vi" : {
@@ -4684,7 +4684,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "납부일"
+            "value" : "결제일"
           }
         },
         "nl" : {
@@ -5309,7 +5309,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기록, 계좌, 카테고리, 예산, 목표, 서비스, 납부 예정 항목을 찾아요. 아무것도 바꾸지 않아요."
+            "value" : "기록, 계좌, 카테고리, 예산, 목표, 서비스, 결제 예정 항목을 찾아요. 아무것도 바꾸지 않아요."
           }
         },
         "nl" : {
@@ -5404,7 +5404,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld trouvé(s)."
+            "value" : "Résultats : %lld."
           }
         },
         "hi" : {
@@ -5529,7 +5529,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld trouvé(s). Total : %@."
+            "value" : "Résultats : %lld. Total : %@."
           }
         },
         "hi" : {
@@ -5678,13 +5678,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移動元"
+            "value" : "振替元"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보내는 곳"
+            "value" : "출금 계좌"
           }
         },
         "nl" : {
@@ -6107,13 +6107,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giới hạn"
+            "value" : "Hạn mức"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "限额"
+            "value" : "上限"
           }
         },
         "zh-Hant" : {
@@ -6339,7 +6339,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บันทึกช่วยจำ"
+            "value" : "โน้ต"
           }
         },
         "tr" : {
@@ -6648,7 +6648,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre este libro en Veyrandi y vuelve a intentarlo. El bloqueo de la app cierra esta acción."
+            "value" : "Abre este libro en Veyrandi y vuelve a intentarlo. El bloqueo de la app impide esta acción."
           }
         },
         "fr" : {
@@ -6666,7 +6666,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka buku ini di Veyrandi, lalu coba lagi. Kunci app menutup tindakan ini."
+            "value" : "Buka buku ini di Veyrandi, lalu coba lagi. Kunci app memblokir tindakan ini."
           }
         },
         "it" : {
@@ -6690,7 +6690,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open dit boek in Veyrandi en probeer het opnieuw. Het appslot blokkeert deze actie."
+            "value" : "Open dit boek in Veyrandi en probeer het opnieuw. De appvergrendeling blokkeert deze actie."
           }
         },
         "pl" : {
@@ -6738,7 +6738,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在Veyrandi中打开此账本，然后重试。应用锁阻止了此操作。"
+            "value" : "请在Veyrandi中打开此账本，然后重试。App锁阻止了此操作。"
           }
         },
         "zh-Hant" : {
@@ -8023,7 +8023,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los reembolsos superaron los gastos de %1$@ este mes por %2$@."
+            "value" : "Los reembolsos superaron los gastos en %1$@ este mes por %2$@."
           }
         },
         "fr" : {
@@ -8047,7 +8047,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo mese i rimborsi per %1$@ hanno superato le spese di %2$@."
+            "value" : "Questo mese i rimborsi per %1$@ hanno superato di %2$@ le spese."
           }
         },
         "ja" : {
@@ -8107,7 +8107,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tháng này, tiền hoàn trong %1$@ nhiều hơn chi tiêu %2$@."
+            "value" : "Tháng này, tiền hoàn lớn hơn chi tiêu trong %1$@: chênh %2$@."
           }
         },
         "zh-Hans" : {
@@ -8446,7 +8446,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczba pokazanych pierwszych wyników: %lld. Jest ich więcej."
+            "value" : "Pokazano pierwsze wyniki: %lld. Jest ich więcej."
           }
         },
         "pt-BR" : {
@@ -9428,13 +9428,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移動先"
+            "value" : "振替先"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "받는 곳"
+            "value" : "입금 계좌"
           }
         },
         "nl" : {
@@ -9464,7 +9464,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถึง"
+            "value" : "ไปยัง"
           }
         },
         "tr" : {
@@ -9523,13 +9523,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desde la fecha"
+            "value" : "Fecha inicial"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À partir du"
+            "value" : "Date de début"
           }
         },
         "hi" : {
@@ -9613,7 +9613,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "起始日期"
+            "value" : "开始日期"
           }
         },
         "zh-Hant" : {
@@ -10537,7 +10537,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous avez dépensé %1$@ en %2$@ ce mois-ci."
+            "value" : "Vous avez dépensé %1$@ pour « %2$@ » ce mois-ci."
           }
         },
         "hi" : {
@@ -10662,7 +10662,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous n’avez rien dépensé en %@ ce mois-ci."
+            "value" : "Vous n’avez rien dépensé pour « %@ » ce mois-ci."
           }
         },
         "hi" : {
@@ -10787,7 +10787,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noter un paiement Wallet"
+            "value" : "Noter un paiement de l’app Cartes"
           }
         },
         "hi" : {
@@ -10853,7 +10853,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wallet ödemesi kaydet"
+            "value" : "Cüzdan ödemesi kaydet"
           }
         },
         "uk" : {
@@ -10871,7 +10871,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "记录一笔Wallet付款"
+            "value" : "记录一笔钱包付款"
           }
         },
         "zh-Hant" : {
@@ -10912,7 +10912,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistre un paiement Wallet pour vérification dans Veyrandi. Il n’est pas confirmé tant que vous ne l’avez pas vérifié."
+            "value" : "Enregistre un paiement de l’app Cartes pour vérification dans Veyrandi. Il n’est pas confirmé tant que vous ne l’avez pas vérifié."
           }
         },
         "hi" : {
@@ -10948,7 +10948,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaart een Wallet-betaling ter controle in Veyrandi. Ze is pas bevestigd als je haar controleert."
+            "value" : "Bewaart een Wallet-betaling ter controle in Veyrandi. Hij is pas bevestigd als je hem controleert."
           }
         },
         "pl" : {
@@ -10978,7 +10978,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wallet ödemesini Veyrandi’de inceleme için kaydeder. Siz inceleyene kadar onaylanmaz."
+            "value" : "Cüzdan ödemesini Veyrandi’de inceleme için kaydeder. Siz inceleyene kadar onaylanmaz."
           }
         },
         "uk" : {
@@ -10996,13 +10996,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将一笔Wallet付款保存到Veyrandi待核对。核对之前视为未确认。"
+            "value" : "将一笔钱包付款保存到Veyrandi待核对。核对之前视为未确认。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儲存一筆 Wallet 付款，以便在 Veyrandi 中核對。核對前不算確認。"
+            "value" : "儲存一筆「錢包」付款，以便在 Veyrandi 中核對。核對前不算確認。"
           }
         }
       }
@@ -11942,7 +11942,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "결제 납부일"
+            "value" : "결제일"
           }
         },
         "nl" : {
@@ -12067,7 +12067,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예정된 결제의 납부일을 알려 줘요."
+            "value" : "예정된 결제일을 알려 줘요."
           }
         },
         "nl" : {
@@ -12317,7 +12317,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${payment} 납부일 알려 줘"
+            "value" : "${payment} 결제일 알려 줘"
           }
         },
         "nl" : {
@@ -12406,7 +12406,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada llamado %@ vence en los próximos 14 días."
+            "value" : "Nada con el nombre %@ vence en los próximos 14 días."
           }
         },
         "fr" : {
@@ -12442,7 +12442,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앞으로 14일 동안 ‘%@’ 이름의 납부 예정은 없어요."
+            "value" : "앞으로 14일 동안 ‘%@’ 이름의 결제 예정은 없어요."
           }
         },
         "nl" : {
@@ -12531,7 +12531,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ de %2$@ vence el %3$@."
+            "value" : "%1$@ por %2$@ vence el %3$@."
           }
         },
         "fr" : {
@@ -12567,7 +12567,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %3$@에 %2$@ 납부 예정"
+            "value" : "%1$@: %3$@에 %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -12579,7 +12579,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: kwota %2$@, termin %3$@."
+            "value" : "%1$@: płatność %2$@, termin %3$@."
           }
         },
         "pt-BR" : {
@@ -12692,7 +12692,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ 납부 예정"
+            "value" : "%1$@: %2$@ 결제 예정"
           }
         },
         "nl" : {
@@ -13186,7 +13186,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "終了"
+            "value" : "終了日"
           }
         },
         "ko" : {
@@ -13502,7 +13502,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以 CSV 檔案傳回目前開啟的帳本在某期間的紀錄。"
+            "value" : "以 CSV 檔案傳回目前打開的帳本在某期間的紀錄。"
           }
         }
       }
@@ -13609,7 +13609,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Додати витрату з токеном"
+            "value" : "Додати витрату за токеном"
           }
         },
         "vi" : {
@@ -14323,7 +14323,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leest een betaling uit de tekst van een bankbericht. Je controleert en bewaart haar in Veyrandi."
+            "value" : "Leest een betaling uit de tekst van een bankbericht. Je controleert en bewaart hem in Veyrandi."
           }
         },
         "pl" : {
@@ -14996,7 +14996,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "记录银行消息"
+            "value" : "记录银行短信"
           }
         },
         "zh-Hant" : {
@@ -15109,7 +15109,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Читати записи з токеном"
+            "value" : "Читати записи за токеном"
           }
         },
         "vi" : {
@@ -16010,7 +16010,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以 JSON 格式傳回目前開啟的帳本在某期間的紀錄。需要具備讀取權限的權杖。"
+            "value" : "以 JSON 格式傳回目前打開的帳本在某期間的紀錄。需要具備讀取權限的權杖。"
           }
         }
       }

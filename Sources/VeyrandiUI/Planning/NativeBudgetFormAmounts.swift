@@ -115,7 +115,7 @@ enum NativeBudgetFormAmounts {
         case .notValid: why = localizer("Amount is missing or not a number.")
         case .belowMoves: return text(reason, name: name, locale: locale, hidden: hidden)
         }
-        return name + ": " + why
+        return localizer.labeled(name, why)
     }
 
     static func check(_ input: NativeBudgetInput, texts: Texts, locale: Locale) -> NativeBudgetAmounts? {
