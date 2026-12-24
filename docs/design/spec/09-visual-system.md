@@ -287,6 +287,10 @@ capsule button shape in every palette. A standalone text action is a text label 
 an optional icon, and no chevron, no underline, and no fill of its own. The capsule
 is the neutral `--fill` with the label in `--tint`. Under Increase Contrast the
 system fill gets darker, so the capsule has no fill and a tint outline instead.
+A choice chip has the same capsule. While the chip is on, its fill is `--tint` and
+its label is `--on-tint`. In a list, the separator below a row with a capsule
+starts at the leading edge of the row content, as in the other rows, and not at the
+text of the capsule.
 Under Increase Contrast only the label color sits on a fill. Toolbar and
 navigation-bar buttons, menu items, rows with a
 chevron, buttons in system dialogs, and buttons that already have their own fill

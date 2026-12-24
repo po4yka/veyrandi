@@ -63,15 +63,14 @@ enum ShellTint {
     }
 
     struct ShellChipToggleStyle: ToggleStyle {
-        @Environment(\.nativePalette) private var palette
-
         func makeBody(configuration: Configuration) -> some View {
-            Toggle(isOn: configuration.$isOn) {
+            Button {
+                configuration.isOn.toggle()
+            } label: {
                 configuration.label
-                    .foregroundStyle(
-                        configuration.isOn ? AnyShapeStyle(ShellTint.ink(for: palette)) : AnyShapeStyle(.primary))
             }
-            .toggleStyle(.button)
+            .buttonStyle(ActionCapsuleButtonStyle(selected: configuration.isOn))
+            .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
         }
     }
 

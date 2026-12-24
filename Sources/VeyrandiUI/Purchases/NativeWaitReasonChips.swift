@@ -11,7 +11,6 @@
                     ForEach(NativeWaitReason.allCases, id: \.self) { reason in
                         Toggle(isOn: binding(reason)) { Text.shell(title(reason)) }
                             .toggleStyle(ShellChipToggleStyle())
-                            .buttonBorderShape(.capsule)
                             .accessibilityIdentifier("native.purchases.reason.\(reason.rawValue)")
                     }
                 }

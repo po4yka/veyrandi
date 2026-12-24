@@ -27,14 +27,24 @@
         }
     }
 
+    extension EnvironmentValues {
+        @Entry var lumenCapsule = false
+    }
+
     private struct LumenWorkingModifier: ViewModifier {
         let working: Bool
+        @Environment(\.lumenCapsule) private var capsule
+        @State private var slow = false
 
         func body(content: Content) -> some View {
-            HStack(spacing: 8) {
-                content.frame(maxWidth: .infinity, alignment: .leading)
-                Color.clear.frame(width: 20, height: 20)
-                    .overlay { if working { LumenSpinner().lumenHold() } }
+            if capsule {
+                content.opacity(slow ? 0 : 1).overlay { if slow { LumenSpinner() } }.lumenSlow(working, $slow)
+            } else {
+                HStack(spacing: 8) {
+                    content.frame(maxWidth: .infinity, alignment: .leading)
+                    Color.clear.frame(width: 20, height: 20)
+                        .overlay { if working { LumenSpinner().lumenHold() } }
+                }
             }
         }
     }
