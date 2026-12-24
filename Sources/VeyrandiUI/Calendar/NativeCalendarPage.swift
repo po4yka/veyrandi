@@ -159,7 +159,7 @@
                 Section {
                     NativeCalendarHeader(month: shownMonth, move: move)
                     modeControl
-                    LumenWaitBlock(chart: 320)
+                    LumenWaitBlock(chart: 395)
                 }
             }
         }

@@ -23,7 +23,7 @@
             } else if failed {
                 Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
             } else {
-                Section { LumenWaitBlock(chart: 180) }
+                Section { LumenWaitBlock(chart: 485) }
             }
         }
 

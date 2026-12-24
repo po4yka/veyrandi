@@ -74,7 +74,7 @@
                 Text(verbatim: "Placeholder placeholder").font(Font.allo(.subheadline))
                 if chart > 0 {
                     RoundedRectangle(cornerRadius: Lumen.innerRadius, style: .continuous).fill(.quaternary)
-                        .frame(height: chart)
+                        .frame(height: chart).opacity(0.4)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -105,7 +105,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.report.currencySettings")
             } else if ledger.financialRead != nil {
-                LumenWaitBlock(chart: 120).accessibilityIdentifier("native.analytics.loading")
+                LumenWaitBlock(chart: 250).accessibilityIdentifier("native.analytics.loading")
             }
         }
     }
