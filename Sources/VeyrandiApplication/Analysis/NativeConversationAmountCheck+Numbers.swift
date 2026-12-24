@@ -19,7 +19,7 @@ extension NativeConversationAmountCheck {
         guard !NativeEastAsianText.joinsWords(before.last) || koreanDay, digits.count <= 4,
             digits.allSatisfy(\.isASCII), let count = Int(digits)
         else { return false }
-        let kind = Self.kind(of: unit, count: count)
+        let kind = Self.kind(of: unit, count: count, language: language)
         let year = digits.count == 4 && years.contains(count) && isYear(unit, kind: kind, before: before, after: after)
         let counted = kind.map { count <= limits[$0, default: 0] } ?? false
         let vietnamese = isVietnameseCalendarNumber(count, unit: unit, before: before)
@@ -35,7 +35,9 @@ extension NativeConversationAmountCheck {
         if tail.first == "." {
             let next = tail.dropFirst().drop(while: { $0 == " " })
             let word = next.prefix(while: \.isLetter).caseKey
-            if months.contains(word) || germanMonths.contains(word) { tail = next }
+            if [months, germanMonths, norwegianMonths, finnishMonths].contains(where: { $0.contains(word) }) {
+                tail = next
+            }
         }
         let unit = tail.prefix(while: \.isLetter).caseKey
         let next = tail.dropFirst(unit.count)
@@ -45,12 +47,13 @@ extension NativeConversationAmountCheck {
     }
 
     private func isPart(_ count: Int, unit: String, rest: Substring) -> Bool {
-        guard ["of", "из", "von", "sur", "di", "su", "de", "van"].contains(unit) else { return false }
+        let nordic = language == .danish && unit == "af" || [.swedish, .norwegian].contains(language) && unit == "av"
+        guard nordic || ["of", "из", "von", "sur", "di", "su", "de", "van"].contains(unit) else { return false }
         let tail = rest.drop(while: { $0 == " " })
         let digits = tail.prefix(while: \.isNumber)
         guard let whole = Int(digits), count <= whole else { return false }
         let word = tail.dropFirst(digits.count).drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter)
-        guard let kind = Self.kind(of: word.caseKey, count: whole) else { return false }
+        guard let kind = Self.kind(of: word.caseKey, count: whole, language: language) else { return false }
         if unit == "sur", ![.category, .account, .subscription, .budget, .plan].contains(kind) { return false }
         return whole <= limits[kind, default: 0]
     }
