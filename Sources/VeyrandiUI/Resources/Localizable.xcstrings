@@ -672645,7 +672645,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر لونك"
+            "value" : "اختيار لونك"
           }
         },
         "de" : {
@@ -672801,7 +672801,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi इसे पूरे ऐप में इस्तेमाल करता है। आप इसे बाद में बदल सकते हैं।"
+            "value" : "Veyrandi इसे पूरे ऐप में इस्तेमाल करता है। इसे बाद में बदला जा सकता है।"
           }
         },
         "id" : {
@@ -672831,7 +672831,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi gebruikt deze in de hele app. Je kunt hem later wijzigen."
+            "value" : "Veyrandi gebruikt deze kleur in de hele app. Je kunt de kleur later wijzigen."
           }
         },
         "pl" : {
@@ -672879,7 +672879,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi 会在整个应用中使用它。你可以稍后更改。"
+            "value" : "Veyrandi会在整个应用中使用它。你可以稍后更改。"
           }
         },
         "zh-Hant" : {
@@ -672897,7 +672897,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما العملة التي تستخدمها؟"
+            "value" : "ما عملتك؟"
           }
         },
         "de" : {
@@ -672921,13 +672921,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelle devise utilisez-vous ?"
+            "value" : "Quelle devise utilisez-vous ?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप कौन-सी करेंसी इस्तेमाल करते हैं?"
+            "value" : "आपकी करेंसी कौन-सी है?"
           }
         },
         "id" : {
@@ -673173,7 +673173,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où est votre argent ?"
+            "value" : "Où est votre argent ?"
           }
         },
         "hi" : {
@@ -673227,7 +673227,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Где ваши деньги?"
+            "value" : "Где вы храните деньги?"
           }
         },
         "th" : {
@@ -673245,7 +673245,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Де ваші гроші?"
+            "value" : "Де ви зберігаєте гроші?"
           }
         },
         "vi" : {
@@ -673275,7 +673275,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ابدأ بحساب واحد. يمكنك إضافة حسابات أخرى لاحقًا."
+            "value" : "يمكنك البدء بحساب واحد، ثم إضافة حسابات أخرى لاحقًا."
           }
         },
         "de" : {
@@ -673305,7 +673305,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एक खाते से शुरू करें। बाकी आप बाद में जोड़ सकते हैं।"
+            "value" : "एक खाते से शुरू करें। बाकी खाते बाद में जोड़े जा सकते हैं।"
           }
         },
         "id" : {
@@ -673323,7 +673323,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "まず1つの口座から始めます。後で追加できます。"
+            "value" : "まず1つの口座から始めます。他の口座は後で追加できます。"
           }
         },
         "ko" : {
@@ -673425,7 +673425,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien y a-t-il maintenant ?"
+            "value" : "Combien y a-t-il maintenant ?"
           }
         },
         "hi" : {
@@ -673467,7 +673467,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile jest tam teraz?"
+            "value" : "Ile tam teraz jest?"
           }
         },
         "pt-BR" : {
@@ -673557,7 +673557,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "अनुमानित राशि काफ़ी है। आप इसे बाद में ठीक कर सकते हैं।"
+            "value" : "अनुमानित रकम काफ़ी है। इसे बाद में ठीक किया जा सकता है।"
           }
         },
         "id" : {
@@ -673611,7 +673611,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "จำนวนโดยประมาณก็พอ คุณแก้ไขได้ภายหลัง"
+            "value" : "จำนวนเงินโดยประมาณก็พอ คุณแก้ไขได้ภายหลัง"
           }
         },
         "tr" : {
@@ -673653,7 +673653,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم فتح «%@»"
+            "value" : "تم فتح “%@”"
           }
         },
         "de" : {
@@ -673671,19 +673671,19 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«%@» está abierta"
+            "value" : "La cuenta “%@” está abierta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » est ouvert"
+            "value" : "Le compte « %@ » est ouvert"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” खुल गया"
+            "value" : "“%@” खाता खुल गया"
           }
         },
         "id" : {
@@ -673701,19 +673701,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「%@」を開設しました"
+            "value" : "口座「%@」を追加しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’ 계좌가 열렸어요"
+            "value" : "“%@” 계좌가 열렸어요"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’ is geopend"
+            "value" : "“%@” is geopend"
           }
         },
         "pl" : {
@@ -673725,7 +673725,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” está aberta"
+            "value" : "A conta “%@” está aberta"
           }
         },
         "ru" : {
@@ -673737,13 +673737,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด “%@” แล้ว"
+            "value" : "เปิดบัญชี “%@” แล้ว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” açıldı"
+            "value" : "“%@” hesabı açıldı"
           }
         },
         "uk" : {
@@ -673755,7 +673755,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã mở “%@”"
+            "value" : "Đã mở tài khoản “%@”"
           }
         },
         "zh-Hans" : {
@@ -673803,7 +673803,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est le premier point de votre livre."
+            "value" : "C’est le premier point de votre livre de comptes."
           }
         },
         "hi" : {
@@ -673857,7 +673857,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это первая точка вашей книги."
+            "value" : "Это первая точка в вашей книге."
           }
         },
         "th" : {
@@ -673875,7 +673875,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це перша точка вашої книги."
+            "value" : "Це перша точка у вашій книзі."
           }
         },
         "vi" : {
@@ -673905,7 +673905,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كم تكسب في الساعة الواحدة؟"
+            "value" : "كم دخلك في الساعة الواحدة؟"
           }
         },
         "de" : {
@@ -673929,13 +673929,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien gagnez-vous en une heure ?"
+            "value" : "Combien gagnez-vous en une heure ?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप एक घंटे में कितना कमाते हैं?"
+            "value" : "एक घंटे की आपकी कमाई कितनी है?"
           }
         },
         "id" : {
@@ -673971,7 +673971,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile zarabiasz w godzinę?"
+            "value" : "Ile zarabiasz za godzinę?"
           }
         },
         "pt-BR" : {
@@ -674031,7 +674031,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسحب عبر الخطوط. الخطوط الأربعون كلها أسبوع عمل واحد."
+            "value" : "يُرجى السحب عبر الخطوط. الخطوط كلها، وعددها 40، هي أسبوع عمل واحد."
           }
         },
         "de" : {
@@ -674061,7 +674061,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रेखाओं पर खींचें। सभी 40 रेखाएँ एक कार्य-सप्ताह हैं।"
+            "value" : "रेखाओं पर उँगली खींचें। सभी 40 रेखाएँ एक कामकाजी हफ़्ता हैं।"
           }
         },
         "id" : {
@@ -674073,7 +674073,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trascina sulle linee. Tutte le 40 linee sono una settimana di lavoro."
+            "value" : "Trascina sulle linee. Tutte e 40 le linee sono una settimana di lavoro."
           }
         },
         "ja" : {
@@ -674085,7 +674085,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선 위를 드래그하세요. 선 40개가 한 주 근무예요."
+            "value" : "선 위를 드래그하세요. 선 40개를 모두 합치면 일주일 근무 시간이에요."
           }
         },
         "nl" : {
@@ -674139,7 +674139,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在线条上拖动。全部 40 条线是一个工作周。"
+            "value" : "在线条上拖动。全部40条线是一个工作周。"
           }
         },
         "zh-Hant" : {
@@ -674157,7 +674157,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أين تعيش؟"
+            "value" : "ما بلد إقامتك؟"
           }
         },
         "de" : {
@@ -674181,13 +674181,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où vivez-vous ?"
+            "value" : "Où vivez-vous ?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आप कहाँ रहते हैं?"
+            "value" : "आपका निवास कहाँ है?"
           }
         },
         "id" : {
@@ -674283,7 +674283,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يمكن عرض التكلفة كحصة من زمن العمر المرجَّح تبقّيه."
+            "value" : "يمكن عرض التكلفة كحصة من زمن العمر المتبقي على الأرجح."
           }
         },
         "de" : {
@@ -674313,19 +674313,19 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किसी लागत को संभवतः बचे जीवन-समय के हिस्से के रूप में दिखाया जा सकता है।"
+            "value" : "किसी लागत को संभवतः बाकी जीवन-काल के हिस्से के रूप में दिखाया जा सकता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biaya dapat ditampilkan sebagai porsi dari sisa waktu hidup yang mungkin."
+            "value" : "Biaya dapat ditampilkan sebagai porsi dari waktu hidup yang kemungkinan masih tersisa."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una spesa può essere mostrata come quota del tempo di vita che probabilmente rimane."
+            "value" : "Un costo può essere mostrato come quota del tempo di vita che probabilmente rimane."
           }
         },
         "ja" : {
@@ -674337,7 +674337,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비용을 남아 있을 가능성이 높은 수명에 대한 비율로 표시할 수 있어요."
+            "value" : "비용을 남은 것으로 추정되는 수명 대비 비율로 표시할 수 있어요."
           }
         },
         "nl" : {
@@ -674367,31 +674367,31 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ค่าใช้จ่ายแสดงเป็นสัดส่วนของเวลาชีวิตที่น่าจะเหลืออยู่ได้"
+            "value" : "สามารถแสดงค่าใช้จ่ายเป็นสัดส่วนของเวลาชีวิตที่น่าจะเหลืออยู่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir maliyet, muhtemelen kalan ömür süresinin payı olarak gösterilebilir."
+            "value" : "Bir maliyet, muhtemelen kalan yaşam süresi içindeki pay olarak gösterilebilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрату можна показати як частку часу життя, що ймовірно залишився."
+            "value" : "Витрату можна показати як частку часу життя, що, ймовірно, залишився."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Một chi phí có thể hiển thị dưới dạng phần của quãng đời có lẽ còn lại."
+            "value" : "Chi phí có thể hiển thị dưới dạng phần thời gian sống có lẽ còn lại."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一笔费用可以显示为占可能剩余生命时间的比例。"
+            "value" : "花费可以显示为占预计剩余生命时间的比例。"
           }
         },
         "zh-Hant" : {
@@ -674433,7 +674433,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelle est votre année de naissance ?"
+            "value" : "Quelle est votre année de naissance ?"
           }
         },
         "hi" : {
@@ -674475,7 +674475,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Który jest twój rok urodzenia?"
+            "value" : "Jaki jest twój rok urodzenia?"
           }
         },
         "pt-BR" : {
@@ -674535,7 +674535,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "كل غرزة سنة واحدة. اسحب إلى عمرك."
+            "value" : "كل غرزة سنة واحدة. يُرجى السحب حتى عمرك."
           }
         },
         "de" : {
@@ -674625,7 +674625,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her dikiş bir yıldır. Yaşınıza kadar sürükleyin."
+            "value" : "Her dikiş bir yılı temsil eder. Yaşınıza kadar sürükleyin."
           }
         },
         "uk" : {
@@ -674715,7 +674715,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아마 %@ 정도 남았어요"
+            "value" : "아마 %@ 정도 남았을 거예요"
           }
         },
         "nl" : {
@@ -674727,7 +674727,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prawdopodobnie pozostało %@"
+            "value" : "Prawdopodobnie zostało %@"
           }
         },
         "pt-BR" : {
@@ -674769,13 +674769,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可能还剩%@"
+            "value" : "大概还剩%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可能還剩 %@"
+            "value" : "大概還剩 %@"
           }
         }
       }
@@ -674835,7 +674835,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "推定なし"
+            "value" : "推計なし"
           }
         },
         "ko" : {
@@ -674853,7 +674853,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak szacunku"
+            "value" : "Brak oszacowania"
           }
         },
         "pt-BR" : {
@@ -674937,7 +674937,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre livre est prêt"
+            "value" : "Votre livre de comptes est prêt"
           }
         },
         "hi" : {
@@ -674973,7 +674973,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je boek is klaar"
+            "value" : "Je boek staat klaar"
           }
         },
         "pl" : {
@@ -675039,7 +675039,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أضف أول سجل عندما تنفق أو تكسب."
+            "value" : "يمكنك إضافة أول سجل عند الإنفاق أو الكسب."
           }
         },
         "de" : {
@@ -675057,7 +675057,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agrega el primer registro cuando gastes o ganes."
+            "value" : "Agrega el primer registro cuando gastes o ganes dinero."
           }
         },
         "fr" : {
@@ -675111,7 +675111,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicione o primeiro lançamento quando gastar ou ganhar."
+            "value" : "Adicione o primeiro lançamento quando gastar ou receber dinheiro."
           }
         },
         "ru" : {
@@ -675291,7 +675291,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فتح نظرة عامة"
+            "value" : "فتح النظرة العامة"
           }
         },
         "de" : {
