@@ -366,7 +366,7 @@ System APIs that the proposals use: Core Motion for the attitude (the privacy re
 | Place | Form | Reason |
 | --- | --- | --- |
 | Cash flow detail (pushed page) | The current opens into the Flow chart: each Flow band is a group of threads with the groups of the hero, and the page opens with the zoom from the hero | The Flow chart is the current with more detail; one picture in two sizes |
-| Category page | The one group of the spectrum for this category; the other groups are tracks | Its share of the whole |
+| Category page | The gather mark (since 2026-12-24): the threads of the total leave the bundle on the day of each purchase | When the total grew, and its usual level |
 | Account detail | The hem for the balance of the account | A level in time |
 | Budget and envelope detail | The reserve for one envelope | The same relation at a smaller scope |
 | Record detail | None. The amount figure only | A record is one fact with no relation to show |

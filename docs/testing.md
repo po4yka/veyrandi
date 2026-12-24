@@ -1054,6 +1054,14 @@ fan, a right-to-left layout, or the front of light. Inspect the mark in the DEBU
 to the data set with a hyphen for hidden amounts. The frame rate and the cost of
 the loop need the device.
 
+`LumenGatherMathTests` checks the threads of the gather mark of a category, its
+flat form, and the reach of a touch. `NativeCategoryHistoryTests` checks the
+usual level, also in work time, the same days, the parts, and the envelope. One
+UI test in `NativeAnalyticsRootTests` selects a day on the page. No test covers
+the hold and drag, the adjustable action, hidden amounts on the page, the
+records that a selected day keeps, the page of one payee, the action Retry, a
+right-to-left layout, or the image of the mark.
+
 ## Reserve coverage
 
 `LumenReserveTests` in `VeyrandiMotionTests` is a host suite for

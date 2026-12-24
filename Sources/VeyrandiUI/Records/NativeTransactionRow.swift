@@ -23,6 +23,7 @@
         var markForm = NativeEntityMark.Form.row
         var showsDate = true
         var showsAccount = true
+        var showsCategory = true
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
@@ -32,7 +33,9 @@
 
         var body: some View {
             HStack(alignment: textSize.isAccessibilitySize ? .top : .center, spacing: 12) {
-                if let book = ledger?.book { NativeEntityMark(identity: .record(event, in: book), form: markForm) }
+                if showsCategory, let book = ledger?.book {
+                    NativeEntityMark(identity: .record(event, in: book), form: markForm)
+                }
                 content.frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .combine)
@@ -62,7 +65,8 @@
 
         @ViewBuilder private var rowContent: some View {
             if ledger?.isWaitingToSync(event.id) == true { NativeSyncMarker() }
-            let names = NativeTransactionRowNames(event: event, book: ledger?.book, hidden: hidden)
+            let names = NativeTransactionRowNames(
+                event: event, book: ledger?.book, hidden: hidden, showsCategory: showsCategory)
             if event.components.count == 1, let component = event.components.first {
                 LabeledContent {
                     amount(component)
@@ -170,7 +174,7 @@
         private(set) var account: String?
         private(set) var details: [String] = []
 
-        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool) {
+        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool, showsCategory: Bool = true) {
             guard let book else { return }
             let catalog = book.catalog
             let note = hidden ? nil : event.content.note?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -194,10 +198,15 @@
                     }
                 }
             ).joined(separator: outgoing ? " → " : ", ")
-            let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
+            let place = event.content.annotations.place.flatMap { reference in
+                catalog.places.first { $0.id == reference.id }?.name
+            }
+            let known = showsCategory ? category : ""
+            let shown = [note, payee, showsCategory ? nil : place, showsCategory || !hidden ? category : account]
+                .compactMap(\.self).first { !$0.isEmpty }
             title = shown.map { NativeNameMask.name($0, hidden: hidden) }
             self.account = account.isEmpty ? nil : NativeNameMask.name(account, hidden: hidden)
-            details = [payee ?? "", category, account].filter { !$0.isEmpty && $0 != shown }.map {
+            details = [payee ?? "", known, account].filter { !$0.isEmpty && $0 != shown }.map {
                 NativeNameMask.name($0, hidden: hidden)
             }
         }

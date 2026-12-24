@@ -976,7 +976,7 @@ A pushed Overview page SHALL stay pushed while the Overview recalculates the sam
 
 #### Scenario: Edit behind a drill-down
 
-- **WHEN** a record is edited from the category records page and the user returns to it
+- **WHEN** a record is edited from the category page and the user returns to it
 - **THEN** the page shows the same category with the recalculated records
 
 #### Scenario: Closed trip
@@ -987,7 +987,7 @@ A pushed Overview page SHALL stay pushed while the Overview recalculates the sam
 
 #### Scenario: Subject removed
 
-- **WHEN** a category records page is open and the recalculated month has no such category
+- **WHEN** a category page is open and the recalculated month has no such category
 - **THEN** the page shows a recovery state with the system back control
 
 #### Scenario: Unavailable values resolved
@@ -1416,12 +1416,12 @@ The lead of the Analytics root SHALL show the spectrum below the expense figure 
 
 ### Requirement: Spectrum action
 
-A tap on a group of the spectrum or on its label SHALL open the records of that category in the Analytics stack. A tap on the Uncategorized group SHALL open the records that have no category. A tap on the Other group SHALL open the Categories report, because Other has no records page. The spectrum SHALL keep no selection after the tap. A touch and hold, then a drag, SHALL move a focus from group to group and SHALL open no page. VoiceOver SHALL get one button for each group with the name, the amount, and the shown percent.
+A tap on a group of the spectrum or on its label SHALL open the page of that category in the Analytics stack. A tap on the Uncategorized group SHALL open the records that have no category. A tap on the Other group SHALL open the Categories report, because Other has no records page. The spectrum SHALL keep no selection after the tap. A touch and hold, then a drag, SHALL move a focus from group to group and SHALL open no page. VoiceOver SHALL get one button for each group with the name, the amount, and the shown percent.
 
 #### Scenario: Open a category
 
 - **WHEN** the user taps the label of a category in the spectrum
-- **THEN** the records of that category are shown in the Analytics stack
+- **THEN** the page of that category is shown in the Analytics stack
 
 #### Scenario: Open the Other group
 

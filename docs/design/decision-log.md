@@ -548,3 +548,13 @@ several screens got new drawings at the same time ([section 9](spec/09-visual-sy
 
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
+
+## 2026-12-24
+
+Owner decision (2026-12-24): the owner asked for a richer Categories area that matches the rest of the app and does
+not look like a default screen. One category has its own page in place of a list of records. The page answers how much,
+when, how this compares with the usual level, and what made up the total. Its lead is the gather mark, which a person
+can touch ([section 5](spec/05-cash-flow-and-chart-language.md),
+[requirement](../specs/native-charts.md), [calculation](../specs/calculation-foundation.md)). The owner did not select
+the form. A comparison of two native sketches on the example book selected it, and the owner approves the look before
+the merge.

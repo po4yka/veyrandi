@@ -24,10 +24,10 @@ struct OverviewRouteResolutionTests {
         #expect(selector.categoryID == category.categoryID?.rawValue)
         #expect(selector.isOther == category.isOther)
         #expect(selector.scope == .month)
-        #expect(OverviewRouteResolution.category(selector, in: snapshot) == Set(category.eventIDs))
+        #expect(OverviewRouteResolution.category(selector, in: snapshot) == category)
         if let weekly = snapshot.week.categories.first {
             let weekSelector = OverviewRouteResolution.selector(for: weekly, scope: .week)
-            #expect(OverviewRouteResolution.category(weekSelector, in: snapshot) == Set(weekly.eventIDs))
+            #expect(OverviewRouteResolution.category(weekSelector, in: snapshot) == weekly)
         }
         let unknown = OverviewRoute.CategorySelector(categoryID: UUID(), isOther: false, scope: .month)
         #expect(OverviewRouteResolution.category(unknown, in: snapshot) == nil)
@@ -40,7 +40,7 @@ struct OverviewRouteResolutionTests {
         let other = OverviewRoute.CategorySelector(categoryID: nil, isOther: true, scope: .month)
         let expected = Set(snapshot.categories.dropFirst(4).flatMap(\.eventIDs))
         #expect(!expected.isEmpty)
-        #expect(OverviewRouteResolution.category(other, in: snapshot) == expected)
+        #expect(OverviewRouteResolution.category(other, in: snapshot).map { Set($0.eventIDs) } == expected)
     }
 
     @Test("A month comparison row resolves to its category, and an unknown category does not")

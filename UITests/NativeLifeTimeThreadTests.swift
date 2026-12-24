@@ -48,8 +48,9 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         XCTAssertTrue(part.isSelected)
         lifeRetain("Work days, one category", in: app)
         lifeTap(app.buttons["native.workDays.records"], in: app)
-        XCTAssertTrue(app.navigationBars["Category"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(readout(app, contains: category).exists, "The records must be those of the category.")
+        XCTAssertTrue(
+            app.navigationBars[category].waitForExistence(timeout: shellTimeout),
+            "The page must be that of the category.")
         lifeRetain("Work days, records of a category", in: app)
         lifeBack(in: app)
         XCTAssertTrue(part.waitForExistence(timeout: shellTimeout))
