@@ -57,11 +57,7 @@ final class NativeEmptyMonthTests: XCTestCase {
         XCTAssertTrue(selected.hasPrefix(month.prefix(3)) && selected.hasSuffix(month.suffix(4)), selected)
         XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
 
-        let months = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'native.transactions.month.'"))
-        months.matching(
-            NSPredicate(
-                format: "label BEGINSWITH %@ AND label CONTAINS %@", String(empty.prefix(3)), String(empty.suffix(4)))
-        ).firstMatch.tap()
+        movePeriod("native.transactions.month", .current(label: "Current month"), expecting: empty, in: app)
         XCTAssertTrue(nearest.waitForExistence(timeout: shellTimeout), "The empty month must show its own page again.")
         XCTAssertFalse(app.shellElement("native.transaction.detail").exists, "An empty month has no record to show.")
         XCTAssertEqual(
