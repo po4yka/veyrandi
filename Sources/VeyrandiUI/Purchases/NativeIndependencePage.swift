@@ -90,12 +90,15 @@
 
         private var pinnedLead: some View {
             lead.padding(.vertical, 8)
-                .background(Lumen.page, ignoresSafeAreaEdges: .top)
-                .overlay(alignment: .bottom) {
-                    Lumen.page.frame(height: 12)
-                        .mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }
-                        .offset(y: 12)
-                        .allowsHitTesting(false)
+                .background {
+                    Lumen.page.ignoresSafeArea(edges: .top)
+                        .overlay(alignment: .bottom) {
+                            Lumen.page.frame(height: 12)
+                                .mask { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom) }
+                                .offset(y: 12)
+                                .allowsHitTesting(false)
+                        }
+                        .id(fitsPlot)
                 }
                 .animation(nil, value: fitsPlot)
         }
