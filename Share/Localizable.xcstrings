@@ -9,6 +9,12 @@
             "value" : "تعذّرت قراءة كل العناصر المشتركة. لم يُحفظ شيء."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke alle delte elementer kunne læses. Intet blev gemt."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27,10 +33,22 @@
             "value" : "No se pudieron leer todos los elementos compartidos. No se guardó nada."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikkia jaettuja kohteita ei voitu lukea. Mitään ei tallennettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de lire tous les éléments partagés. Rien n’a été enregistré."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לקרוא את כל הפריטים ששותפו. דבר לא נשמר."
           }
         },
         "hi" : {
@@ -63,6 +81,12 @@
             "value" : "공유한 항목을 모두 읽을 수 없어요. 저장한 내용은 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lese alle de delte elementene. Ingenting ble lagret."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать все материалы. Ничего не сохранено."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att läsa alla delade objekt. Inget sparades."
           }
         },
         "th" : {
@@ -133,6 +163,12 @@
             "value" : "تعذّر حفظ الرسالة."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beskeden kunne ikke gemmes."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,10 +187,22 @@
             "value" : "No se pudo guardar el mensaje."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viestin tallentaminen ei onnistunut."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’enregistrer le message."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור את ההודעה."
           }
         },
         "hi" : {
@@ -187,6 +235,12 @@
             "value" : "메시지를 저장할 수 없어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke lagre meldingen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -209,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить сообщение."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara meddelandet."
           }
         },
         "th" : {
@@ -257,6 +317,12 @@
             "value" : "إعادة المحاولة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igen"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -275,10 +341,22 @@
             "value" : "Reintentar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yritä uudelleen"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réessayer"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ניסיון חוזר"
           }
         },
         "hi" : {
@@ -311,6 +389,12 @@
             "value" : "다시 시도"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igjen"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök igen"
           }
         },
         "th" : {
@@ -381,6 +471,12 @@
             "value" : "إلغاء"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,10 +495,22 @@
             "value" : "Cancelar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumoa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול"
           }
         },
         "hi" : {
@@ -435,6 +543,12 @@
             "value" : "취소"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -457,6 +571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отмена"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
           }
         },
         "th" : {
@@ -506,6 +626,12 @@
             "value" : "تم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færdig"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -524,10 +650,22 @@
             "value" : "Listo"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valmis"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיום"
           }
         },
         "hi" : {
@@ -560,6 +698,12 @@
             "value" : "완료"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferdig"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -582,6 +726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Готово"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar"
           }
         },
         "th" : {
@@ -631,6 +781,12 @@
             "value" : "لم يُحفظ شيء. يمكنك مشاركة نص يتضمن مبلغًا."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet blev gemt. Del en tekst med et beløb."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -649,10 +805,22 @@
             "value" : "No se guardó nada. Comparte un texto con un monto."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitään ei tallennettu. Jaa teksti, jossa on summa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n’a été enregistré. Partagez un texte contenant un montant."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דבר לא נשמר. יש לשתף טקסט עם סכום."
           }
         },
         "hi" : {
@@ -685,6 +853,12 @@
             "value" : "저장한 내용은 없어요. 금액이 있는 텍스트를 공유해 주세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting ble lagret. Del en tekst med et beløp."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -707,6 +881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ничего не сохранено. Поделитесь текстом с суммой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget sparades. Dela text som innehåller ett belopp."
           }
         },
         "th" : {
@@ -756,6 +936,12 @@
             "value" : "كانت نهاية النص المشترك أطول من أن تُقرأ."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutningen af den delte tekst var for lang til at blive læst."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -774,10 +960,22 @@
             "value" : "El final del texto compartido era demasiado largo para leerlo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaetun tekstin loppu oli liian pitkä luettavaksi."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La fin du texte partagé était trop longue pour être lue."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוף הטקסט ששותף היה ארוך מדי לקריאה."
           }
         },
         "hi" : {
@@ -810,6 +1008,12 @@
             "value" : "공유한 텍스트의 끝부분이 너무 길어 읽을 수 없었어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutten av den delte teksten var for lang til å leses."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -832,6 +1036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конец текста не поместился и не был прочитан."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutet av den delade texten var för långt för att läsas."
           }
         },
         "th" : {
@@ -881,6 +1091,12 @@
             "value" : "حُفظ للمراجعة في Veyrandi."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt til gennemsyn i Veyrandi."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -899,10 +1115,22 @@
             "value" : "Guardado para revisión en Veyrandi."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallennettu Veyrandiin tarkistettavaksi."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistré pour vérification dans Veyrandi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשמר לבדיקה ב־Veyrandi."
           }
         },
         "hi" : {
@@ -935,6 +1163,12 @@
             "value" : "Veyrandi에 검토용으로 저장했어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagret til kontroll i Veyrandi."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -957,6 +1191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено для проверки в Veyrandi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparat för granskning i Veyrandi."
           }
         },
         "th" : {
