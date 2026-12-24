@@ -18,6 +18,11 @@ struct SentenceSpans {
     }
     func data(_ string: String) -> Text { Text(verbatim: string).foregroundStyle(Color.primary) }
     func data(_ phrase: Text) -> Text { phrase.foregroundStyle(Color.primary) }
+    func sentence(_ sentence: String, data: String) -> Text {
+        var styled = AttributedString(sentence)
+        if let range = styled.range(of: data) { styled[range].foregroundColor = Color.primary }
+        return Text(styled)
+    }
 }
 
 extension DifferenceSentence {
@@ -45,7 +50,8 @@ extension DifferenceSentence {
     private func stateText(_ spans: SentenceSpans, chip: Text) -> Text {
         switch self {
         case .empty(let period):
-            Text("No records for \(spans.data(period)). Add a transaction or import a statement.", bundle: .module)
+            spans.sentence(
+                spans.text("No records for \(period). Add a transaction or import a statement."), data: period)
         case .future(let month):
             Text("\(spans.data(month)) has no records yet. Planned payments are on Planning.", bundle: .module)
         case .error:

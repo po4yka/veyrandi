@@ -64,7 +64,8 @@ final class ShellToolbarTests: XCTestCase {
                 "The actual row must retain the full localized zero amount, without matching a larger amount suffix.")
             XCTAssertEqual(label.components(separatedBy: expected).count - 1, 1)
         case .transactions:
-            let empty = NSPredicate(format: "label BEGINSWITH %@", language == 0 ? "No records in " : "Нет записей за ")
+            let empty = NSPredicate(
+                format: "label BEGINSWITH %@", language == 0 ? "No records yet" : "Записей пока нет")
             XCTAssertTrue(app.staticTexts.matching(empty).firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0)

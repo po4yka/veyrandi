@@ -119,7 +119,9 @@ public enum NativeAgentGuidance {
             - conflict with the message that the book changed during the write: send the same call again.
             - invalid: correct the value from the source. A corrected call is a new change with a new \
             operationId.
-            - rate: wait the number of seconds that the message gives.
+            - rate: when the message gives a number of seconds, wait that time and send the same call again. \
+            When it says that proposals wait for review, a wait does not help: ask the person to review them in \
+            Veyrandi.
             - forbidden: the grant does not permit the tool. Tell the person; the person changes the grant in \
             Veyrandi.
             - unavailable: the book was not read or saved. Send the same call again one time. When it fails \

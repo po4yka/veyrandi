@@ -266,9 +266,7 @@ final class NativeCapitalRecordsTests: XCTestCase {
     }
 
     private func splitHolding(in app: XCUIApplication) async {
-        let open = app.buttons["native.investment.action.split"]
-        lifeReveal(open, in: app)
-        open.tap()
+        openHoldingAction("Stock split", in: app)
         lifeType("2", into: app.textFields["native.investment.action.numerator"], in: app, inSheet: true)
         let reason = app.shellElement("native.investment.action.reason")
         lifeReveal(reason, in: app, inSheet: true)

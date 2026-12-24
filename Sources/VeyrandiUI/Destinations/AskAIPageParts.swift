@@ -57,25 +57,55 @@
         }
     }
 
-    struct AskAIRunningSection: View {
+    struct AskAIThinking<Orb: View>: View {
         let session: NativeAnalysisSession
+        let arrive: (() -> Void)?
+        @ViewBuilder let orb: Orb
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.locale) private var locale
+
+        private var status: LocalizedStringResource {
+            var status = AskAIRunningLabel.text(session)
+            status.locale = locale
+            return status
+        }
+
+        private var cancel: (() -> Void)? { session.stopRequested ? nil : { session.cancel() } }
 
         var body: some View {
-            Section {
-                VStack(alignment: .leading, spacing: 4) {
-                    if !session.provisional.isEmpty { AskAIProvisionalAnswer(sentences: session.provisional) }
+            VStack(alignment: .leading, spacing: 4) {
+                if session.provisional.isEmpty {
+                    let layout =
+                        textSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                        : AnyLayout(HStackLayout(spacing: 16))
+                    layout {
+                        orb
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(status).font(Font.allo(.body))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("orb.status")
+                            if let cancel {
+                                Button(action: cancel) { Text.shell("Cancel") }
+                                    .buttonStyle(.actionCapsule)
+                                    .accessibilityIdentifier("orb.cancel")
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("native.analysis.progress")
+                } else {
+                    AskAIProvisionalAnswer(sentences: session.provisional).askAIArrival(arrive)
                     ThinkingOrbStatusRow(
-                        state: .weaving, label: AskAIRunningLabel.text(session),
-                        isActive: !session.stopRequested,
-                        onCancel: session.stopRequested ? nil : { session.cancel() }
+                        state: .composing, label: status, isActive: !session.stopRequested,
+                        onCancel: cancel
                     )
                     .accessibilityIdentifier("native.analysis.progress")
-                    if session.attempt > 1 {
-                        Text.shell("Attempt \(session.attempt)").font(Font.allo(.footnote))
-                            .accessibilityIdentifier("native.analysis.attempt")
-                    }
                 }
-                .id("native.analysis.progress")
+                if session.attempt > 1 {
+                    Text.shell("Attempt \(session.attempt)").font(Font.allo(.footnote))
+                        .accessibilityIdentifier("native.analysis.attempt")
+                }
             }
         }
     }

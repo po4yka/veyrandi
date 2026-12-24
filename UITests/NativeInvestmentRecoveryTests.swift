@@ -19,8 +19,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         let app = launchPreparedShell(
             .recoveryHolding, store: store[1], ShellLaunch.english + ["-native-test-review-save-failure"])
         openHolding(in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("Edit asset details", in: app)
         await type("CORR", into: "native.investment.asset.symbol", done: "native.investment.asset.inputDone", in: app)
         guard await tap("native.investment.asset.review", in: app) else { return }
         guard await tap("native.investment.asset.save", in: app) else { return }
@@ -35,14 +34,12 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 
         app.terminate(); app.launchArguments = ShellLaunch.english + store; app.launch()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let unfinished = app.buttons["native.settings.reviews"]
-        reach(unfinished, in: app); unfinished.tap()
-        XCTAssertTrue(app.shellElement("native.reviews").waitForExistence(timeout: shellTimeout))
-        let reviews = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
-        XCTAssertEqual(reviews.count, 0, "A discarded review leaves no unfinished change.")
+        reach(app.buttons["native.settings.data"], in: app)
+        XCTAssertFalse(
+            app.buttons["native.settings.reviews"].exists, "A discarded review leaves no unfinished change.")
         app.terminate(); app.launchArguments = ShellLaunch.english + store; app.launch()
         openHolding(in: app)
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("Edit asset details", in: app)
         XCTAssertNotEqual(
             app.textFields["native.investment.asset.symbol"].value as? String, "CORR", "Nothing was saved.")
     }
@@ -52,8 +49,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         let failure = language + ["-native-test-review-save-failure"]
         let app = launchPreparedShell(.recoveryHolding, store: store[1], failure)
         openHolding(in: app)
-        let edit = app.buttons["native.investment.asset.edit"]
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("Edit asset details", in: app)
         await type("CORR", into: "native.investment.asset.symbol", done: "native.investment.asset.inputDone", in: app)
         guard await tap("native.investment.asset.review", in: app) else { return }
         guard await tap("native.investment.asset.save", in: app) else { return }
@@ -84,7 +80,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentOwnership", includes: "50", in: app)
         assertValue("native.investment.currentCost", includes: "100", in: app)
-        reach(edit, in: app); edit.tap()
+        openHoldingAction("Edit asset details", in: app)
         let name = app.textFields["native.investment.asset.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Editable asset")
@@ -159,11 +155,10 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
 extension NativeInvestmentRecoveryTests {
     private func openRetainedReview(hidden: Bool, in app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        if hidden {
-            let amounts = app.switches["shell.settings.amounts"]
-            XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout)); setShellSwitch(amounts, to: "1")
-            XCTAssertEqual(amounts.value as? String, "1")
-        }
+        let amounts = app.switches["shell.settings.amounts"], expected = hidden ? "1" : "0"
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        if amounts.value as? String != expected { setShellSwitch(amounts, to: expected) }
+        XCTAssertEqual(amounts.value as? String, expected)
         let unfinished = app.buttons["native.settings.reviews"]
         reach(unfinished, in: app); unfinished.tap()
         let reviews = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
