@@ -107,28 +107,14 @@
         }
     }
 
-    private struct NativeLongevityCountryModifier: ViewModifier {
-        @Binding var draft: NativeLongevityDraft
-        @Binding var selecting: Bool
-        let session: NativeLongevitySession
-        @State private var country = ""
-
-        func body(content: Content) -> some View {
-            content
-                .onChange(of: [draft.country, draft.source.rawValue]) { draft.follow(session.model) }
-                .onChange(of: draft.country, initial: true) { country = draft.country }
-                .onChange(of: country) { if country != draft.country { draft.country = country } }
-                .navigationDestination(isPresented: $selecting) {
-                    NativeCountryList(country: $country, isShown: $selecting)
-                }
-        }
-    }
-
     extension View {
         func longevityCountry(
             _ draft: Binding<NativeLongevityDraft>, selecting: Binding<Bool>, session: NativeLongevitySession
         ) -> some View {
-            modifier(NativeLongevityCountryModifier(draft: draft, selecting: selecting, session: session))
+            onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
+                draft.wrappedValue.follow(session.model)
+            }
+            .navigationDestination(isPresented: selecting) { NativeCountryList(country: draft.country) }
         }
     }
 #endif
