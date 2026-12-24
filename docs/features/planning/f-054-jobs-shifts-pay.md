@@ -1,6 +1,6 @@
 # F-054 — Jobs, shifts, and pay estimates
 
-Status: Implemented for jobs, shifts, pay terms, the job order, and the monthly estimate against received pay.
+Status: In the app. Jobs, shifts, pay terms, the job order, and the monthly estimate against received pay work.
 
 ## Purpose
 

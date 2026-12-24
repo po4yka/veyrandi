@@ -1,7 +1,5 @@
 # J-125 — Fund competing plans without assigning cash twice
 
-Status: Planned.
-
 ## Goal and linked features
 
 Fund competing plans without assigning cash twice. Features: F-204, F-040, F-100, F-101, F-102.

@@ -1,6 +1,6 @@
 # F-187 — ChatGPT unavailable states and manual alternatives
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

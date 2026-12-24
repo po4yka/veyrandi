@@ -1,7 +1,5 @@
 # J-128 — Reconcile a purchase and a later refund
 
-Status: Planned.
-
 ## Goal and linked features
 
 Reconcile a purchase and a later refund. Features: F-207, F-001, F-003, F-022, F-059, F-093.

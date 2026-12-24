@@ -1,7 +1,5 @@
 # J-127 — Pause or cancel a plan with outstanding charges
 
-Status: Planned.
-
 ## Goal and linked features
 
 Pause or cancel a plan with outstanding charges. Features: F-206, F-066, F-204, F-207, F-075.

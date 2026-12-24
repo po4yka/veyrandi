@@ -1,6 +1,6 @@
 # F-063 — Service templates, logos, and payment methods
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

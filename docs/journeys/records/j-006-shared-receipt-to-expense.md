@@ -1,7 +1,5 @@
 # J-006 — Shared receipt to expense
 
-Status: Planned.
-
 ## Goal and linked features
 
 Create a checked expense from an image shared by another application. Uses F-018, F-015, F-017, F-076, F-089, F-069, and F-001.

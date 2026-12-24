@@ -1,6 +1,6 @@
 # F-162 — Cross-domain financial conversation
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

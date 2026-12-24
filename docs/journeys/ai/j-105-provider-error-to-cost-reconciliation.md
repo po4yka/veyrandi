@@ -1,7 +1,5 @@
 # J-105 — Provider error to cost reconciliation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Recover from an API failure while preserving scope, recipient authorization, and an honest account of possible charges. Links: [F-195](../../features/ai/f-195-provider-usage-cost-recovery.md), [F-190](../../features/ai/f-190-secure-byok-profiles.md), [F-193](../../features/ai/f-193-openrouter-route-policy.md), and [F-166](../../features/ai/f-166-run-history-control.md).

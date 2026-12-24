@@ -1,6 +1,6 @@
 # F-244 — Normalized bank and payment-service evidence
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

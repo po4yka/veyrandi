@@ -1,6 +1,6 @@
 # F-140 — Comparison profile and basis
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

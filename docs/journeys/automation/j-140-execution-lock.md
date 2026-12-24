@@ -1,7 +1,5 @@
 # J-140 — Handle locked or unsupported action execution
 
-Status: Planned.
-
 ## Goal and linked features
 
 Handle locked or unsupported action execution. Features: F-230, F-224, F-071, F-077, F-089.

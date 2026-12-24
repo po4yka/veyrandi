@@ -1,7 +1,5 @@
 # J-155 — Import exchange trades and transfer evidence
 
-Status: Planned.
-
 ## Goal and linked features
 
 Supported financial effects are counted once with source provenance. Features: F-002, F-041, F-042, F-245, F-247.

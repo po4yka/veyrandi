@@ -1,6 +1,6 @@
 # F-019 — Apple Pay capture setup
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # F-148 — Personal financial fact feed
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

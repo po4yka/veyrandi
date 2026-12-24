@@ -1,7 +1,5 @@
 # J-115 — Reject a fabricated total or statistical claim
 
-Status: Planned.
-
 ## Goal and linked features
 
 Reject a fabricated total or statistical claim. Features: F-007, F-047, F-140–F-153, F-162, F-165, F-182.

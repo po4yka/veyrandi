@@ -1,6 +1,6 @@
 # F-261 — Waiting period and reflection
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

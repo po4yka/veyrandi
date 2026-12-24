@@ -1,6 +1,6 @@
 # F-010 — Tags, payees, and merchant names
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

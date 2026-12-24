@@ -1,6 +1,6 @@
 # F-085 — System entry, queries, and search
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

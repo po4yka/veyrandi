@@ -1,6 +1,6 @@
 # F-151 — Statistical retrieval, updates, and offline use
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

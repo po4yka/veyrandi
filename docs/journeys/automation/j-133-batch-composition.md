@@ -1,7 +1,5 @@
 # J-133 — Compose a batch with visible partial outcomes
 
-Status: Planned.
-
 ## Goal and linked features
 
 Compose a batch with visible partial outcomes. Features: F-223, F-220, F-022, F-024, F-231.
