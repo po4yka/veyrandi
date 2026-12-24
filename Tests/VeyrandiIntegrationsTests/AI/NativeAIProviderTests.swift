@@ -208,12 +208,12 @@ struct NativeAICatalogTests {
         let listed: [[String: Any]] = [
             ["id": "gpt-6.1-terra"], ["id": "gpt-6-astra"], ["id": "gpt-6-audio"],
             ["id": "gpt-4o-2024-05-13"], ["id": "gpt-5.4-pro"], ["id": "gpt-5.5-pro"], ["id": "gpt-6.1-terra-unknown"],
-            ["id": "gpt-5-pro-2025-10-06"], ["id": "gpt-4o-2024-08-06"],
+            ["id": "gpt-5-pro-2025-10-06"], ["id": "gpt-6.3-astra"], ["id": "gpt-4o-2024-08-06"],
             ["id": "gpt-4o", "shutdown_date": "2026-12-01"], ["id": "text-embedding-3"], ["id": "dall-e-3"],
         ]
         let models = try OpenAIResponsesAdapter().parseCatalog(json(["object": "list", "data": listed])).models.map(
             \.id)
-        #expect(models == ["gpt-6.1-terra", "gpt-6-astra", "gpt-5-pro-2025-10-06", "gpt-4o-2024-08-06"])
+        #expect(models == ["gpt-6.1-terra", "gpt-6-astra", "gpt-6.3-astra", "gpt-4o-2024-08-06"])
     }
 
     @Test func anthropicCatalogKeepsStructuredModelsAndMarksRetention() throws {
@@ -269,7 +269,7 @@ struct NativeAICatalogTests {
 
 struct NativeAIReviewFixTests {
     @Test(arguments: [
-        ("gpt-6.1-terra", "low"), ("gpt-5-pro", "high"), ("gpt-5.5", "low"),
+        ("gpt-6.1-terra", "low"), ("gpt-6.3-astra", "low"), ("gpt-5.5", "low"),
         ("gpt-4o", nil as String?),
     ])
     func openAIUsesSupportedReasoningForGenerationAndCounting(model: String, effort: String?) throws {

@@ -3,9 +3,8 @@ import XCTest
 @MainActor
 final class ShellEmptyStateTests: XCTestCase {
     func testEnglishNoMatchingRecordsIsFullyRendered() async throws {
-        let month = Date.now.formatted(.dateTime.year().month(.abbreviated).locale(Locale(identifier: "en_US_POSIX")))
         try await assertRootTitle(
-            .transactions, arguments: ShellLaunch.english, title: "No records in \(month)", language: "en-US")
+            .transactions, arguments: ShellLaunch.english, title: "No records yet", language: "en-US")
     }
 
     func testRussianNoBudgetIsFullyRendered() async throws {
