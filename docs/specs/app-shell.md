@@ -14,7 +14,7 @@ paths:
   - Sources/VeyrandiUI/Overview/NativeOverviewUpcoming.swift
   - Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingProjection.swift
   - Sources/VeyrandiUI/DesignSystem/LumenCalendarTile.swift
-  - Sources/VeyrandiPresentation/LumenCalendarDay.swift
+  - Sources/VeyrandiPresentation/Locale/**
   - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
