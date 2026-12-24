@@ -358,7 +358,7 @@ struct NativeLifeRecordsTests {
                     createdAt: instant)
             ],
             ownedItems: [
-                .init(name: "Kettle", purchase: link, createdAt: instant),
+                .init(name: "Kettle", lastDay: try fixture.day(9, 20), purchase: link, createdAt: instant),
                 .init(name: "Lamp", purchase: lost, createdAt: instant),
             ])
         let restored = try LedgerRestore.rebuild(book, destination: SpaceID())
@@ -368,5 +368,6 @@ struct NativeLifeRecordsTests {
         #expect(moved.jobs[0].receipts == [newLink])
         #expect(moved.habits[0].occurrences.map(\.outcome) == [.consumed(actual: newEvent.id), .consumed(actual: nil)])
         #expect(moved.ownedItems.map(\.purchase) == [newLink, nil])
+        #expect(moved.ownedItems.map(\.lastDay) == [try fixture.day(9, 20), nil])
     }
 }

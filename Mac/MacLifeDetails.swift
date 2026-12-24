@@ -131,6 +131,12 @@ struct MacOwnedDetail: View {
         if let acquired = item.acquired {
             LabeledContent("Purchase date") { MacFinancialDateText(day: acquired) }
         }
+        if let last = item.lastDay {
+            LabeledContent("Last day") { MacFinancialDateText(day: last) }
+        }
+        if NativeOwnedItems.endsBeforePurchase(item, ledger: read.ledger) {
+            Text("The last day is before the purchase date.")
+        }
         Section("Purchase") {
             if let link = item.purchase {
                 MacLinkedRecord(link: link, book: read.ledger)
