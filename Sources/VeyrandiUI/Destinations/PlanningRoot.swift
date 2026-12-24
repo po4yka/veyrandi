@@ -225,14 +225,19 @@
             }
         }
 
+        private var pendingLead: BudgetPlan? {
+            leadPending && lead == nil ? budgets.first { $0.budget.definition.mode == .expenseLimit } : nil
+        }
+
         private var budgetsBlock: some View {
             Section {
                 if let lead, let plan = budgets.first(where: { $0.budget.id == lead.budgetID }) {
                     NativePlanningLeadBlock(lead: lead, plan: plan) { scope = .init(plan: $0) }
-                } else if leadPending, let plan = budgets.first(where: { $0.budget.definition.mode == .expenseLimit }) {
+                } else if let plan = pendingLead {
                     NativeBudgetLeadLoading(name: NativeBudgetLeadName.text(plan, hidden: hidden, locale: locale))
                 }
-                ForEach(budgets.filter { $0.budget.id != lead?.budgetID }, id: \.budget.id) { plan in
+                let leadID = lead?.budgetID ?? pendingLead?.budget.id
+                ForEach(budgets.filter { $0.budget.id != leadID }, id: \.budget.id) { plan in
                     NavigationLink(
                         value: ShellRoute.budget(
                             root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)

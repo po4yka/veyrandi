@@ -9,9 +9,9 @@
         let notices: Set<NativeSyncNotice>
         @Binding var entering: Bool
         @State private var deletingEarlier = false
+        @State private var deletes = false
 
         var body: some View {
-            if care.working { Section { ProgressView() } }
             if let failure = care.failure {
                 Section { Text.shell(NativeSyncSettings.message(failure)) }
                     .accessibilityIdentifier("native.sync.care.failure")
@@ -63,12 +63,11 @@
                 }
                 .accessibilityLabel(Text.shell("Yes, I removed a device or replaced the copy"))
                 .accessibilityIdentifier("native.sync.question.yes")
-                Button {
-                    Task { await care.answerNo() }
+                LumenWorkButton {
+                    await care.answerNo()
                 } label: {
-                    Text.shell("No")
+                    Text.shell("No").accessibilityLabel(Text.shell("No, I did not remove a device"))
                 }
-                .accessibilityLabel(Text.shell("No, I did not remove a device"))
                 .accessibilityIdentifier("native.sync.question.no")
             } header: {
                 Text.shell("Sync is stopped")
@@ -86,15 +85,15 @@
         private func pendingSection(_ pending: NativeSyncPendingRemoval) -> some View {
             Section {
                 Text.shell("A device removal is not complete.")
-                Button {
-                    Task { await care.continueRemoval() }
+                LumenWorkButton {
+                    await care.continueRemoval()
                 } label: {
                     Text.shell("Continue the removal")
                 }
                 .accessibilityIdentifier("native.sync.removal.continue")
                 if !pending.stepSixStarted {
-                    Button(role: .destructive) {
-                        Task { await care.cancelRemoval() }
+                    LumenWorkButton(role: .destructive) {
+                        await care.cancelRemoval()
                     } label: {
                         Text.shell("Cancel the removal")
                     }
@@ -121,12 +120,11 @@
                     }
                     .accessibilityLabel(Text.shell("Yes, a device shows this copy check"))
                     .accessibilityIdentifier("native.sync.otherCopy.yes")
-                    Button {
-                        Task { await care.refuse(copy) }
+                    LumenWorkButton {
+                        await care.refuse(copy)
                     } label: {
-                        Text.shell("No")
+                        Text.shell("No").accessibilityLabel(Text.shell("No device shows this copy check"))
                     }
-                    .accessibilityLabel(Text.shell("No device shows this copy check"))
                     .accessibilityIdentifier("native.sync.otherCopy.no")
                 }
             } header: {
@@ -138,8 +136,8 @@
         private var joiningSection: some View {
             Section {
                 Text.shell(NativeSyncCareText.joining)
-                Button {
-                    Task { await care.startRemoval() }
+                LumenWorkButton {
+                    await care.startRemoval()
                 } label: {
                     Text.shell("Remove device")
                 }
@@ -156,8 +154,8 @@
                         Text.shell(NativeSyncCareText.notice($0)).accessibilityIdentifier("native.sync.notice")
                     }
                     if shown.contains(where: NativeSyncCareText.writable.contains) {
-                        Button {
-                            Task { await care.writeKeyRecords() }
+                        LumenWorkButton {
+                            await care.writeKeyRecords()
                         } label: {
                             Text.shell("Write the key records of this copy")
                         }
@@ -180,7 +178,7 @@
                 Button(role: .destructive) {
                     deletingEarlier = true
                 } label: {
-                    Text.shell("Delete the earlier copies")
+                    Text.shell("Delete the earlier copies").lumenWorking(deletes)
                 }
                 .disabled(care.working)
                 .accessibilityIdentifier("native.sync.deleteEarlier")
@@ -189,7 +187,11 @@
                 Text.shell("Delete \(care.earlierCopies) earlier copies in iCloud?"), isPresented: $deletingEarlier
             ) {
                 Button(role: .destructive) {
-                    Task { await care.deleteEarlierCopies() }
+                    deletes = true
+                    Task {
+                        await care.deleteEarlierCopies()
+                        deletes = false
+                    }
                 } label: {
                     Text.shell("Delete")
                 }
@@ -214,20 +216,25 @@
     struct NativeSyncStartAgain: View {
         let care: NativeSyncCare
         @State private var confirming = false
+        @State private var starts = false
 
         var body: some View {
             Section {
                 Button(role: .destructive) {
                     confirming = true
                 } label: {
-                    Text.shell("Start again on this device")
+                    Text.shell("Start again on this device").lumenWorking(starts)
                 }
                 .disabled(care.working)
                 .accessibilityIdentifier("native.sync.startAgain")
             }
             .confirmationDialog(Text.shell("Start again on this device"), isPresented: $confirming) {
                 Button(role: .destructive) {
-                    Task { await care.startAgain() }
+                    starts = true
+                    Task {
+                        await care.startAgain()
+                        starts = false
+                    }
                 } label: {
                     Text.shell("Start again")
                 }

@@ -62,7 +62,7 @@
                         ThreadRateRow()
                     } else {
                         switch state {
-                        case .loading: ProgressView()
+                        case .loading: LumenWaitRows()
                         case .ready(let time): content(time)
                         case .unavailable: Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
                         }

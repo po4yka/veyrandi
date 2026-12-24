@@ -17,8 +17,9 @@
                         languagePicker(session, value: value)
                         regionPicker(session, value: value)
                         weekStartPicker(session, value: value)
+                    } else if session.isLoading {
+                        LumenWaitRows()
                     }
-                    if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed {
                         Text.shell(
                             session.hasLoaded

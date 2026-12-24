@@ -27,7 +27,7 @@
                     } else if invalid {
                         Text.shell("Category order changed. Close and review the current list.")
                     } else {
-                        ProgressView()
+                        LumenWaitRows()
                     }
                 }
                 .lumenSheetTitle("Category order")

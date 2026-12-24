@@ -24,6 +24,7 @@
         @State private var failed = false
         @State private var planned: NativePlannedCalendarData?
         @State private var plannedFailed = false
+        @State private var slow = false
         @State private var occurrence: NativeOccurrenceRoute?
         @State private var subscriptionPicker = false
         @State private var subscriptionStart: NativeSubscriptionStart?
@@ -39,6 +40,10 @@
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
         private var shownMonth: NativeStoryMonth? { month ?? today.map(NativeStoryMonth.init(containing:)) }
         private var firstWeekday: Int { NativeCalendarWeekStart.firstWeekday(locale) }
+        private var waiting: Bool {
+            let month = mode == .recorded ? model?.month : planned?.month.month
+            return month != nil && month != shownMonth
+        }
 
         private struct RecordedRequest: Hashable {
             let input: NativeMonthReportInput?
@@ -79,6 +84,7 @@
             .toolbarTitleDisplayMode(.inline)
             .task(id: RecordedRequest(input: input, firstWeekday: firstWeekday)) { await load() }
             .task(id: plannedRequest?.key) { await loadPlanned() }
+            .lumenSlow(waiting, $slow)
             .sheet(item: $occurrence) { NativeOccurrenceRouteSheet(route: $0) }
             .sheet(isPresented: $subscriptionPicker, onDismiss: openChosenSubscription) {
                 NativeSubscriptionPicker { subscriptionStart = $0 }
@@ -116,7 +122,7 @@
         }
 
         @ViewBuilder private var recorded: some View {
-            if let model, model.month == shownMonth {
+            if let model {
                 Section {
                     NativeCalendarHeader(month: model.month, move: move)
                     modeControl
@@ -129,11 +135,12 @@
                         )
                         .accessibilityIdentifier("native.calendar.recorded.total")
                     }
+                    .lumenKept(waiting, slow: slow)
                     VStack {
                         NativeCalendarGrid(
                             model: model, selected: selected, firstWeekday: firstWeekday, today: today,
                             now: ledger.now(), select: select)
-                    }.padding(.vertical, 8)
+                    }.padding(.vertical, 8).lumenKept(waiting, slow: slow).lumenSpoken(slow)
                 }
                 if let day = model.days.first(where: { $0.date == selected }) {
                     NativeCalendarDaySection(day: day, book: ledger.book, focus: $focusedDay, leave: leave)
@@ -143,7 +150,17 @@
             } else if input == nil {
                 Text.shell("Choose a reporting currency and a valid report period.").lumenOpenRows()
             } else {
-                ProgressView()
+                firstLoad
+            }
+        }
+
+        @ViewBuilder private var firstLoad: some View {
+            if let shownMonth {
+                Section {
+                    NativeCalendarHeader(month: shownMonth, move: move)
+                    modeControl
+                    LumenWaitBlock(chart: 395)
+                }
             }
         }
 
@@ -151,18 +168,18 @@
 
     extension NativeCalendarPage {
         @ViewBuilder fileprivate var plannedSections: some View {
-            if let planned, planned.month.month == shownMonth {
+            if let planned {
                 let text = NativePlannedText(
                     locale: locale, hidden: hidden, figures: figures, today: planned.today)
                 Section {
                     NativeCalendarHeader(month: planned.month.month, move: move)
                     modeControl
-                    plannedLead(planned, text: text)
+                    NativePlannedLead(data: planned, text: text).lumenKept(waiting, slow: slow)
                     VStack {
                         NativePlannedGrid(
                             month: planned.month, today: planned.today, selected: selected, firstWeekday: firstWeekday,
                             select: select)
-                    }.padding(.vertical, 8)
+                    }.padding(.vertical, 8).lumenKept(waiting, slow: slow).lumenSpoken(slow)
                     if let selected, planned.month.days.first(where: { $0.date == selected })?.items.isEmpty == true {
                         Text.shell("Nothing planned on this day")
                             .accessibilityIdentifier("native.calendar.planned.dayEmpty")
@@ -170,9 +187,9 @@
                             .id(selected)
                     }
                 }
-                if !textSize.isAccessibilitySize { subscriptionCosts(planned) }
+                if !textSize.isAccessibilitySize { subscriptionCosts(planned).lumenKept(waiting, slow: slow) }
                 if planned.groups.isEmpty {
-                    Text.shell("Nothing planned this month")
+                    Text.shell("Nothing planned this month").lumenKept(waiting, slow: slow)
                         .accessibilityIdentifier("native.calendar.planned.empty")
                 } else {
                     Section {
@@ -181,13 +198,15 @@
                                 onlyIncome: planned.groups.allSatisfy { $0.items.allSatisfy(\.isIncome) })
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        .lumenKept(waiting, slow: slow)
                         .listRowBackground(Color.clear)
                     }
                     NativePlannedDaysCard(
                         groups: planned.groups, today: planned.today, showsMonths: false, focus: $focusedDay
                     ) { open($0.source) }
+                    .lumenKept(waiting, slow: slow)
                 }
-                if textSize.isAccessibilitySize { subscriptionCosts(planned) }
+                if textSize.isAccessibilitySize { subscriptionCosts(planned).lumenKept(waiting, slow: slow) }
                 Section {
                     Button {
                         subscriptionStart = nil
@@ -202,41 +221,7 @@
             } else if plannedFailed {
                 Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
             } else {
-                ProgressView()
-            }
-        }
-
-        private func plannedLead(_ data: NativePlannedCalendarData, text: NativePlannedText) -> some View {
-            VStack(alignment: .leading, spacing: 10) {
-                if let total = text.total(data.wholeMonth, sum: .hours(data.hours.month, income: data.hours.income)) {
-                    Text(verbatim: total).font(Font.allo(.body, weight: .medium)).monospacedDigit()
-                        .accessibilityLabel(
-                            Text(
-                                verbatim: text.spokenTotal(
-                                    data.wholeMonth, sum: .hours(data.hours.month, income: data.hours.income)) ?? total)
-                        )
-                        .accessibilityIdentifier("native.calendar.planned.total")
-                }
-                let figures =
-                    textSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                    : AnyLayout(HStackLayout(alignment: .top, spacing: 28))
-                figures {
-                    plannedFigure("Handled", data.handledDay, sum: .hours(data.hours.handled), text: text)
-                    plannedFigure(
-                        "Still to come", data.stillToComeDay,
-                        sum: .hours(data.hours.stillToCome, income: data.hours.income), text: text)
-                }
-            }
-            .accessibilityElement(children: .combine)
-        }
-
-        private func plannedFigure(
-            _ title: LocalizedStringKey, _ day: NativePlannedDay, sum: NativePlannedSum, text: NativePlannedText
-        ) -> some View {
-            VStack(alignment: .leading, spacing: 1) {
-                Text.shell(title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                Text(verbatim: text.figure(day, sum: sum)).font(Font.allo(.subheadline, weight: .medium))
+                firstLoad
             }
         }
 
