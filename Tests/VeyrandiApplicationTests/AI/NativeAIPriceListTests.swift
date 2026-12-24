@@ -12,17 +12,19 @@ struct NativeAIPriceListTests {
         #expect(terra.completionUSDPerToken == decimal("0.000005"))
         #expect(terra.source == .priceTable)
         #expect(terra.listedAt == NativeAIPriceList.openAIListedAt)
-        let snapshot = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5-2025-08-07")
-        #expect(snapshot?.promptUSDPerToken == decimal("0.00000125"))
+        let snapshot = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5.4-2026-03-05")
+        #expect(snapshot?.promptUSDPerToken == decimal("0.0000025"))
         #expect(NativeAIPriceList.pricing(provider: .anthropic, model: "claude-haiku-4-5-20251001") != nil)
-        let mini = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5-mini")
-        #expect(mini?.promptUSDPerToken == decimal("0.00000025"))
+        let mini = NativeAIPriceList.pricing(provider: .openAI, model: "gpt-5.4-mini")
+        #expect(mini?.promptUSDPerToken == decimal("0.00000075"))
         #expect(NativeAIPriceList.pricing(provider: .openAI, model: "gpt-9") == nil)
         #expect(NativeAIPriceList.pricing(provider: .openRouter, model: "openai/gpt-6.1-terra") == nil)
     }
 
     @Test(arguments: [
+        ("gpt-6.3-astra", 8, 40, 16, 60),
         ("gpt-6.2-astra", 8, 40, 16, 60),
+        ("gpt-5.6-sol", 5, 30, 10, 45),
         ("gpt-6.2-sol", 2, 10, 4, 15),
     ])
     func currentOpenAIModelsUseTheCorrectTier(
@@ -103,7 +105,8 @@ struct NativeAIPriceListTests {
     @Test func monthKeyUsesTheCalendar() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
-        #expect(NativeAIUsageMonth(NativeAIPriceList.openAIListedAt, calendar: calendar).key == "2026-11")
+        let instant = Date(timeIntervalSince1970: 1_797_984_000)
+        #expect(NativeAIUsageMonth(instant, calendar: calendar).key == "2026-12")
     }
 }
 
