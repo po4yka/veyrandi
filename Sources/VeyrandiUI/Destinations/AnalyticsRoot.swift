@@ -10,6 +10,13 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.horizontalSizeClass) private var widthClass
+        @State private var width: CGFloat = 0
+
+        private var sectionMargin: CGFloat? {
+            let inset = (width - NativeReadableColumn.pageWidth) / 2
+            return widthClass == .regular && inset > 0 ? inset + 20 : nil
+        }
 
         @ViewBuilder private func singleCategory(_ report: NativeAnalyticsReport) -> some View {
             if report.categories.count == 1, let category = report.categories.first {
@@ -35,7 +42,10 @@
         var body: some View {
             List {
                 NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
-                if let analytics { NativeAnalyticsLead(session: analytics).lumenOpenRows() }
+                if let analytics {
+                    NativeAnalyticsLead(session: analytics).lumenOpenRows()
+                        .listSectionMargins(.horizontal, sectionMargin)
+                }
                 Group {
                     if let analytics {
                         if let report = analytics.report {
@@ -65,6 +75,12 @@
                     }
                 }
                 .lumenListRows()
+                .listSectionMargins(.horizontal, sectionMargin)
+            }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                width = $0
             }
             .accessibilityIdentifier("native.analytics.results")
             .transformPreference(NativeRootPeriodName.self) { name in

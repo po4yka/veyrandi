@@ -794,6 +794,7 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** Overview, Transactions, and Analytics each render one period row
 - **AND** the effective target of the selected period is at least 44 by 44 points and does not cover the large title
 - **AND** ordinary activation of the selected period opens the period menu
+- **AND** in an iPad window each part of the selected period responds to a tap, in portrait and in landscape
 
 #### Scenario: Example roots keep their exit
 

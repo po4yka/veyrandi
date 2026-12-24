@@ -60,7 +60,7 @@
             case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             case .capital:
                 CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
-            case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .analytics: AnalyticsRoot()
             }
         }
     }
