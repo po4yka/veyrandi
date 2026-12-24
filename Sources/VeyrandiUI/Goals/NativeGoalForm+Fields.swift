@@ -40,7 +40,7 @@
         }
 
         var accountPicker: some View {
-            Picker(selection: $input.account) {
+            LumenPicker(selection: $input.account) {
                 Text.shell("None").tag(EntityID<AccountUnit>?.none)
                 ForEach(savingsUnits, id: \.id) { unit in
                     Text(verbatim: accountName(unit)).tag(Optional(unit.id))

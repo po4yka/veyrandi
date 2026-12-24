@@ -246,8 +246,7 @@
         var body: some View {
             NavigationStack {
                 list
-                    .navigationTitle(Text.shell("Mark bought"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("Mark bought")
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {

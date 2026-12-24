@@ -49,14 +49,14 @@
                     label: "Price", value: $amount, identifier: "native.purchases.check.price", doneKey: true
                 )
                 .id("price.\(currency?.code ?? "")")
-                Picker(selection: Binding(get: { currency }, set: chooseCurrency)) {
+                LumenPicker(selection: Binding(get: { currency }, set: chooseCurrency)) {
                     ForEach(currencies, id: \.code) { Text(verbatim: $0.code).tag(Optional($0)) }
                 } label: {
                     Text.shell("Currency")
                 }
                 .accessibilityIdentifier("native.purchases.check.currency")
                 if !hidden {
-                    Picker(selection: $category) {
+                    LumenPicker(selection: $category) {
                         Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
                             Text(verbatim: $0.name).tag(Optional($0.id))
@@ -71,7 +71,7 @@
                 }
                 .textContentType(.URL)
                 .accessibilityIdentifier("native.purchases.check.note")
-                Picker(selection: $repeats) {
+                LumenPicker(selection: $repeats) {
                     Text.shell("Does not repeat").tag(NativeRepeat?.none)
                     Text.shell("Every week").tag(Optional(NativeRepeat.weekly))
                     Text.shell("Every month").tag(Optional(NativeRepeat.monthly))

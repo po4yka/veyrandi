@@ -75,8 +75,7 @@
                         if failed { Text.shell("The change could not be saved. Try again.") }
                     }
                 }
-                .navigationTitle(Text.shell("Expense"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Expense")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

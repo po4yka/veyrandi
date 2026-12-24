@@ -285,7 +285,7 @@
                     }
                     .accessibilityIdentifier("native.life.item.lastDay")
                 }
-                Picker(selection: $job) {
+                LumenPicker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {

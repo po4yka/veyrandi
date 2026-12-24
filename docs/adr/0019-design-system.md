@@ -142,6 +142,16 @@ the decisions here. Each entry names the file that holds the code.
 
 - LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. A caller can set a smaller last step below the accessibility sizes: the country name next to its scene can go down to xSmall. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
 
+### VeyrandiUI: Lumen form controls
+
+- A sheet title that does not fit the navigation bar is a `safeAreaBar` below the bar. The system cuts its own inline title and its own large title to one line. A view in the `largeTitle` toolbar placement wraps, but it has no accessibility element, so VoiceOver does not read it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `lumenSheetTitle` measures the title one time in the `principal` toolbar placement, because the free width depends on the language of the bar buttons. The measuring view then leaves the bar: a hidden copy of the title stays visible to VoiceOver. A new title, window width or text size starts a new measurement. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- The title row does not scroll, so it stops at AX3 to keep room for the form above the keyboard. In a compact height the bar is wide, and a title that fits stays in the bar. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `LumenPicker` is the value picker of a form. At accessibility sizes it is the system picker with a custom value label under its own label. The system wraps the value only when the value is in a stack and the style is an explicit `menu`; the automatic style of a form cuts the value in the middle. The system button does not report the height of the wrapped value, thus a hidden copy of the value gives the row its height. It does not use the navigation link style: a pushed page makes the form disappear and appear again, and a form that loads its fields in `onAppear` then loses the new choice. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- Only the value of `LumenPicker` opens the menu. The form makes the accessibility frame of the picker as large as the row, thus the picker sets its activation point to the value. With the explicit `menu` style, a drag that starts on the value after a rest of 0.1 s does not scroll the form. A drag that starts at once, or in another part of the row, scrolls it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- A sheet sets its accessibility identifier before `lumenSheetTitle`. If the identifier comes after it, the title row takes the identifier of the sheet. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+- `lumenSegmentedPicker()` is only for a form or a list. The inline style that it uses at accessibility sizes is a wheel in other containers. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)
+
 ### VeyrandiUI: Lumen surface
 
 - The Lumen card has no shadow, because a shadow shows through a translucent fill. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)

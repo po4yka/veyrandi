@@ -16,7 +16,7 @@
             Toggle(isOn: $repeats) { Text.shell("Repeats") }
                 .accessibilityIdentifier("native.budget.repeats")
             if repeats {
-                Picker(selection: $unit) {
+                LumenPicker(selection: $unit) {
                     ForEach(BudgetCycleUnit.allCases, id: \.self) { unit in
                         NativeBudgetCycleLabel(cycle: unit.cycle(interval)).tag(unit)
                     }
