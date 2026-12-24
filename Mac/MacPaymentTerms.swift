@@ -74,7 +74,7 @@ struct MacPaymentFields: View {
         }
         if terms.frequency != .once {
             Stepper(value: $terms.interval, in: 1...1000) {
-                LabeledContent("Repeat every", value: terms.interval.formatted())
+                LabeledContent("Repeat every", value: terms.interval.formatted(.number.locale(locale)))
             }
             if let first = MacFinancialDateText.localDay(start) {
                 options(first)
@@ -103,12 +103,12 @@ struct MacPaymentFields: View {
         }
         if terms.frequency == .yearly {
             Stepper(value: Binding(get: { terms.month ?? first.month }, set: { terms.month = $0 }), in: 1...12) {
-                LabeledContent("Month", value: (terms.month ?? first.month).formatted())
+                LabeledContent("Month", value: (terms.month ?? first.month).formatted(.number.locale(locale)))
             }
         }
         if terms.frequency == .monthly || terms.frequency == .yearly {
             Stepper(value: Binding(get: { terms.day ?? first.day }, set: { terms.day = $0 }), in: 1...31) {
-                LabeledContent("Day of month", value: (terms.day ?? first.day).formatted())
+                LabeledContent("Day of month", value: (terms.day ?? first.day).formatted(.number.locale(locale)))
             }
             if (terms.day ?? first.day) > 28 {
                 Picker("Missing day", selection: $terms.missing) {

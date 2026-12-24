@@ -14,14 +14,13 @@ struct NativeCaptureSummaryText {
         guard !summary.entries.isEmpty else {
             let drafts = summary.count
             if drafts == 0 && summary.notUnderstood == 0 { return connective(text("No drafts left.")) }
-            var result = drafts > 0 ? countPhrase(text) + "." : ""
+            var result = drafts > 0 ? text(key: "sentence.ended", "\(countPhrase(text)).") : ""
             if summary.notUnderstood > 0 {
                 if !result.isEmpty { result += " " }
                 result += text("\(summary.notUnderstood) not understood.")
             }
             return connective(result)
         }
-        var result = connective(countPhrase(text) + ": ")
         let figureFont = Font.allo(.body).monospacedDigit()
         let names = summary.entries.map { entry in
             let name = hidden ? String(entry.name.map { $0.isNumber ? "•" : $0 }) : entry.name
@@ -37,25 +36,30 @@ struct NativeCaptureSummaryText {
         }
         var parts = names
         if summary.remaining > 0 { parts.append(connective(text("\(summary.remaining) more"))) }
-        result.append(Self.joined(parts, locale: locale))
-        if !hidden, let category = summary.categoryName {
-            let joiner: String
-            switch summary.count {
-            case 1: joiner = " " + text(key: "capture.summary.in", "in") + " "
-            case 2: joiner = ", " + text(key: "capture.summary.both", "both") + " "
-            default: joiner = ", " + text(key: "capture.summary.all", "all") + " "
-            }
-            result.append(connective(joiner))
-            var chip = AttributedString("\u{2009}" + category + "\u{2009}")
-            chip.foregroundColor = .primary
-            chip.backgroundColor = tint.opacity(0.14)
-            result.append(chip)
-        }
-        result.append(connective("."))
+        var result = sentence(text, list: Self.joined(parts, locale: locale))
         if summary.notUnderstood > 0 {
             result.append(connective(" " + text("\(summary.notUnderstood) not understood.")))
         }
         return result
+    }
+
+    private func sentence(_ text: Localizer, list: AttributedString) -> AttributedString {
+        let count = "\u{E000}0\u{E001}", items = "\u{E000}1\u{E001}", place = "\u{E000}2\u{E001}"
+        var parts = [connective(countPhrase(text)), list]
+        guard !hidden, let category = summary.categoryName else {
+            return Self.filled(text(key: "capture.summary.sentence.plain", "\(count): \(items)."), parts)
+        }
+        var chip = AttributedString("\u{2009}" + category + "\u{2009}")
+        chip.foregroundColor = .primary
+        chip.backgroundColor = tint.opacity(0.14)
+        parts.append(chip)
+        let pattern =
+            switch summary.count {
+            case 1: text(key: "capture.summary.sentence.one", "\(count): \(items) in \(place).")
+            case 2: text(key: "capture.summary.sentence.two", "\(count): \(items), both \(place).")
+            default: text(key: "capture.summary.sentence.all", "\(count): \(items), all \(place).")
+            }
+        return Self.filled(pattern, parts)
     }
 
     private func countPhrase(_ text: Localizer) -> String {
@@ -88,18 +92,26 @@ struct NativeCaptureSummaryText {
         guard let pattern = formatter.string(from: tokens) else {
             return parts.reduce(into: AttributedString()) { $0.append($1) }
         }
+        return filled(pattern, parts)
+    }
+
+    static func filled(_ pattern: String, _ parts: [AttributedString]) -> AttributedString {
         var result = AttributedString()
         var rest = Substring(pattern)
-        for (index, token) in tokens.enumerated() {
-            guard let range = rest.range(of: token) else { continue }
-            if range.lowerBound > rest.startIndex {
-                var glue = AttributedString(String(rest[rest.startIndex..<range.lowerBound]))
-                glue.foregroundColor = Color("ShellSecondaryLabel", bundle: .presentation)
-                result.append(glue)
-            }
+        while let start = rest.firstIndex(of: "\u{E000}"), let end = rest[start...].firstIndex(of: "\u{E001}"),
+            let index = Int(rest[rest.index(after: start)..<end]), parts.indices.contains(index)
+        {
+            result.append(glue(rest[..<start]))
             result.append(parts[index])
-            rest = rest[range.upperBound...]
+            rest = rest[rest.index(after: end)...]
         }
+        result.append(glue(rest))
         return result
+    }
+
+    private static func glue(_ value: Substring) -> AttributedString {
+        var span = AttributedString(String(value))
+        span.foregroundColor = Color("ShellSecondaryLabel", bundle: .presentation)
+        return span
     }
 }

@@ -133,15 +133,14 @@
             let value = NativeHoldingText.money(source?.value, locale: locale)
             if paid != nil || value != nil {
                 let text = Localizer(locale: locale)
-                let arrow = direction == .rightToLeft ? " ← " : " → "
                 let after = { (amount: String) in item == .sold ? text("Received \(amount)") : text("Now \(amount)") }
                 let spoken = [
                     NativeHoldingText.spoken(source?.paid, locale: locale).map { text("Paid \($0)") },
                     NativeHoldingText.spoken(source?.value, locale: locale).map(after),
-                ].compactMap(\.self).joined(separator: ", ")
+                ].compactMap(\.self).listed(in: locale)
                 Text(
                     verbatim: paid == nil
-                        ? value.map(after) ?? "" : [paid, value].compactMap(\.self).joined(separator: arrow)
+                        ? value.map(after) ?? "" : direction.flow([paid, value].compactMap(\.self))
                 )
                 .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))
