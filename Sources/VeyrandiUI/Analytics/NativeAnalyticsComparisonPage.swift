@@ -36,14 +36,7 @@
                         Text.shell("No complete comparison is available in this scope.")
                             .accessibilityIdentifier("native.analytics.comparison.none")
                     }
-                    if let comparison, showsWeek {
-                        week(comparison)
-                    } else if let month {
-                        content(.init(month), sentence: words(month)) {
-                            ledger.spaceID.overviewRoute(
-                                in: routeRoot, .monthChangeRecords(categoryID: $0?.rawValue))
-                        }
-                    }
+                    if let shown { content(shown) }
                 }
             }
             .accessibilityIdentifier("native.analytics.comparison")
@@ -88,22 +81,32 @@
             )
         }
 
-        private func week(_ comparison: NativeAnalyticsWeekComparison) -> some View {
-            content(
-                .init(comparison, hours: hours),
-                sentence: NativeAnalyticsText.sentence(comparison, change: hours?.change, locale: locale)
-            ) {
-                ShellRoute.analytics(.comparisonCategory(categoryID: $0?.rawValue))
+        private struct Shown {
+            let change: NativePeriodChange
+            let sentence: NativePeriodChange.Words
+            let route: (EntityID<VeyrandiCore.Category>?) -> ShellRoute
+        }
+
+        private var shown: Shown? {
+            if showsWeek, let comparison {
+                return .init(
+                    change: .init(comparison, hours: hours),
+                    sentence: NativeAnalyticsText.sentence(comparison, change: hours?.change, locale: locale)
+                ) { .analytics(.comparisonCategory(categoryID: $0?.rawValue)) }
+            }
+            return month.map { month in
+                .init(change: .init(month), sentence: words(month)) {
+                    ledger.spaceID.overviewRoute(in: routeRoot, .monthChangeRecords(categoryID: $0?.rawValue))
+                }
             }
         }
 
-        @ViewBuilder private func content(
-            _ change: NativePeriodChange, sentence: NativePeriodChange.Words,
-            route: @escaping (EntityID<VeyrandiCore.Category>?) -> ShellRoute
-        ) -> some View {
+        @ViewBuilder private func content(_ shown: Shown) -> some View {
+            let change = shown.change
             Section {
                 NativePeriodChangeLead(
-                    sentence: sentence, change: change, figure: change.figure(in: ledger.book), old: before, turn: turn)
+                    sentence: shown.sentence, change: change, figure: change.figure(in: ledger.book), old: before,
+                    turn: turn)
                 if showsWeek, comparison?.holdsImported == true { NativeImportedHistoryLine() }
                 if showsWeek, let comparison, let input = analytics?.input {
                     NativeAskAboutButton(scope: .init(weeks: comparison, input: input), subject: "Week over week")
@@ -119,7 +122,7 @@
                 let scale = OverviewSignedScale(change.rows.map(\.size))
                 Section {
                     ForEach(change.rows, id: \.categoryID) { row in
-                        NavigationLink(value: route(row.categoryID)) {
+                        NavigationLink(value: shown.route(row.categoryID)) {
                             NativePeriodChangeRow(
                                 row: row, category: NativePeriodChange.category(row.categoryID, in: ledger.book),
                                 scale: scale)
@@ -129,8 +132,7 @@
                                 + (row.categoryID?.rawValue.uuidString ?? "none"))
                     }
                 } header: {
-                    Text.shell(showsWeek ? "Category contributions to change" : "Change by category")
-                        .foregroundStyle(Lumen.secondaryInk)
+                    Text.shell("Change by category").foregroundStyle(Lumen.secondaryInk)
                 }
             }
         }

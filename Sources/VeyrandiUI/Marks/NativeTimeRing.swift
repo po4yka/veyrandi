@@ -12,6 +12,7 @@
                     .id(reduceMotion ? passed : nil).transition(.opacity)
             }
             .animation(Motion.settle(reduceMotion ? Motion.reduced : Motion.long), value: passed)
+            .geometryGroup()
             .accessibilityHidden(true)
         }
     }
