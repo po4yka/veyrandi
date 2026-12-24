@@ -67,7 +67,8 @@ The category glyphs and the tab symbols are in
 
 | Files | Source | Local changes |
 | --- | --- | --- |
-| `house`, `shopping-basket`, `utensils`, `bus`, `refresh-cw`, `heart-pulse`, `receipt-text`, `plane`, `circle-question-mark`, `wallet`, `arrow-left-right`, `tag` | Lucide `icons/<name>.svg` at `500620a2e8123f8d1db191538886dc0c223f69a9` | Drawn as a glass thread by `tools/lucide_symbol.py --thread`: filled outlines with a line width of 2.2 units in place of 2, and a strip of light as a second layer |
+| `house`, `shopping-basket`, `utensils`, `bus`, `refresh-cw`, `heart-pulse`, `receipt-text`, `plane`, `circle-question-mark`, `wallet`, `arrow-left-right`, `tag`, `shirt`, `graduation-cap`, `coffee`, `scissors`, `hammer`, `umbrella` | Lucide `icons/<name>.svg` at `500620a2e8123f8d1db191538886dc0c223f69a9` | Drawn as a glass thread by `tools/lucide_symbol.py --thread`: filled outlines with a line width of 2.2 units in place of 2, and a strip of light as a second layer |
+| `briefcase`, `car`, `clapperboard`, `dumbbell`, `gift`, `lightbulb`, `paw-print`, `smartphone`, `stroller` | Veyrandi drawings in [`docs/design/category-symbols`](design/category-symbols) | Drawn as a glass thread by `tools/lucide_symbol.py --thread` |
 | `tab-overview`, `tab-transactions`, `tab-planning`, `tab-capital`, `tab-analytics` | Veyrandi drawings in [`docs/design/tab-symbols`](design/tab-symbols) | Filled outlines by `tools/lucide_symbol.py` |
 | `settings-*` | Veyrandi drawings in [`docs/design/settings-symbols`](design/settings-symbols) | Drawn as a glass thread by `tools/lucide_symbol.py --thread` |
 
@@ -77,7 +78,8 @@ Ultralight, Regular, and Black variants. To add a category glyph, fetch the SVG 
 `name.symbolset`, and check it with `xcrun actool`. For a tab symbol, edit its drawing and run the tool without
 `--thread` and with the name `"Veyrandi tab-<destination>"`; a test compares the symbol with the drawing. For a
 Settings symbol, edit its drawing and run the tool with `--thread` and the name `"Veyrandi settings-<row>"`; a test
-compares these symbols too. The eye of Hide amounts is a SwiftUI shape, because its lid moves with the state. It has no
+compares these symbols too. A Veyrandi category drawing follows the same steps with the name `"Veyrandi <name>"`.
+Use it where the Lucide icon has details that merge at 20 points. The eye of Hide amounts is a SwiftUI shape, because its lid moves with the state. It has no
 strip of light: the strip would need a new outline for each position of the lid.
 
 ### Glass thread
@@ -85,7 +87,8 @@ strip of light: the strip would need a new outline for each position of the lid.
 The line of a category glyph is a glass rod. The light comes from the upper left. The body of the rod is the
 primary layer. The strip of light is the secondary layer: it is on the side of the line away from the light, it
 stops before the rim, and it goes out where another line is near. A straight line almost parallel to the light
-also keeps its strip: the tool turns the light to 10 degrees off that line. `symbolRenderingMode(.hierarchical)` shows the
+also keeps its strip: the tool turns the light to 10 degrees off that line. A line shorter than 3 units, such as a
+dot, has no strip, because the strip looks like dust there. `symbolRenderingMode(.hierarchical)` shows the
 glass, in one drawing for light and dark appearance. Monochrome rendering shows a plain line. Use the glass only in
 `NativeEntityMark` and `SettingsGlyph`, at 20 to 28 points; at a smaller size the strip is thinner than a pixel.
 

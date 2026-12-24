@@ -22,6 +22,7 @@ elsewhere in the repository.
 | `light-optics-research.md` | Research of 2026-11-28 for the light optics direction of the Lumen foundation. It is a dated record, not a rule. Read it before a shader, Metal, or device motion change of the light or the veil. |
 | `app-icon/` | The app icon documentation. `app-icon/README.md` maps its files by task. Read it before a change to an `App/*.icon` document, to the icon choice, or to an icon drawing. The contract `docs/specs/application-icon.md` owns the required behavior. |
 | `tab-symbols/` | The drawings of the five tab symbols. `docs/iconography.md` owns the steps from a drawing to a symbol. |
+| `category-symbols/` | The drawings of nine category symbols; the other category symbols are Lucide icons. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `settings-symbols/` | The drawings of the row symbols of the Settings root. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `color-tokens.json` | The color token source. Edit values here only; never edit a generated color set by hand. |
 | `README.md` | Map of this directory and the steps to design a screen. |
