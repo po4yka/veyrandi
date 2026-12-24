@@ -45,13 +45,15 @@ public enum NativePurchaseRefund {
     }
 
     public static func remaining(
-        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook
+        of expense: LedgerEvent, earlier: [EntityID<LedgerEvent>] = [], in book: LedgerBook,
+        through last: FinancialDate? = nil
     ) throws -> Money? {
         guard let component = expense.components.first(where: { $0.purpose == .expense }) else { return nil }
         var left = component.amount
         let manuallyLinked = Set(earlier)
         let related = book.refunds(of: expense.id, component: component.id, earlier: earlier)
         for event in related where event.metadata.state.hasFinancialEffect {
+            if let last, event.dates.financialDate > last { continue }
             let allocations = event.content.annotations.refundLinks
             for link in allocations where link.purchase?.id == component.id && link.metadata.state.hasFinancialEffect {
                 if let covered = link.allocation.coverageBasis { left = try left.subtracting(covered.purchaseMoney) }

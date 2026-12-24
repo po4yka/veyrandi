@@ -128,6 +128,16 @@
             #expect(NativeOwnedAge.start(of: item, in: ledger) == (try day(19, month: 7)))
             item.acquired = try day(1, month: 8)
             #expect(NativeOwnedAge.start(of: item, in: ledger) == (try day(1, month: 8)))
+            let today = try day(23)
+            let whole = NativeOwnedAge(since: item.acquired, today: today)
+            #expect(NativeOwnedAge(of: item, in: ledger, today: today) == whole)
+            item.lastDay = try day(5, month: 9)
+            #expect(NativeOwnedAge(of: item, in: ledger, today: today)?.months == 1)
+            #expect(NativeOwnedAge(of: item, in: ledger, today: today)?.days == 35)
+            item.lastDay = try day(24)
+            #expect(NativeOwnedAge(of: item, in: ledger, today: today) == whole)
+            item.lastDay = try day(31, month: 7)
+            #expect(NativeOwnedAge(of: item, in: ledger, today: today) == nil)
         }
 
         @Test func onlyANewOrAChangedToolHasAnEarlierState() {

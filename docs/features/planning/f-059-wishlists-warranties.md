@@ -1,6 +1,6 @@
 # F-059 — Wishlists and warranty records
 
-Status: Partly built. An owned item holds proof of purchase, warranty dates, reminders, a photo and PDF documents (10 MB each) in the attachment store; they stay on the device, enter the backup, and do not sync. This file does not track the rest of the scope.
+Status: Partly built. An owned item holds proof of purchase, warranty dates, reminders, a photo and PDF documents (10 MB each) in the attachment store; they stay on the device, enter the backup, and do not sync. An owned item can have a last day, and an item with a linked purchase shows its [work time a day](../../specs/life-time-threads.md). This file does not track the rest of the scope.
 
 ## Purpose
 

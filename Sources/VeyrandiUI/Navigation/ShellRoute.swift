@@ -8,6 +8,7 @@ public enum AnalyticsRoute: Hashable, Codable, Sendable {
     case overview(spaceID: UUID, OverviewRoute)
     case cashFlow
     case categories
+    case workDays
     case weekOverWeek
     case comparisonCategory(categoryID: UUID?)
     case categoryRecords(categoryID: UUID?, filtered: Bool)
@@ -43,6 +44,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
     case goal(root: RootDestination, spaceID: UUID, goalID: UUID)
     case subscription(root: RootDestination, spaceID: UUID, ownerID: UUID)
     case subscriptionCosts(root: RootDestination, spaceID: UUID)
+    case promisedTime(root: RootDestination, spaceID: UUID)
     case purchaseDecisions(root: RootDestination, spaceID: UUID)
     case purchaseFocus(root: RootDestination, spaceID: UUID, focus: PurchaseFocus)
     case subscriptionReview(root: RootDestination, spaceID: UUID)
@@ -79,6 +81,7 @@ public enum ShellRoute: Hashable, Codable, Sendable {
         case let .goal(root, _, _): root
         case let .subscription(root, _, _): root
         case let .subscriptionCosts(root, _): root
+        case let .promisedTime(root, _): root
         case let .purchaseDecisions(root, _): root
         case let .purchaseFocus(root, _, _): root
         case let .subscriptionReview(root, _): root
