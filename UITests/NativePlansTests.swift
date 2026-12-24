@@ -488,7 +488,7 @@ extension NativePlansTests {
         XCTAssertFalse(more.exists, "A book with no plan has no template to open.")
         createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
         lifeTap(more, in: app)
-        lifeTap(app.buttons["native.plans.templates"], in: app)
+        lifeTap(app.buttons["Templates"].firstMatch, in: app)
         XCTAssertTrue(app.shellElement("native.plans.templates.none").waitForExistence(timeout: shellTimeout))
         lifeRetain("Templates with no templates", in: app)
         lifeTap(app.buttons["native.plans.templates.source.Road bike"], in: app)
