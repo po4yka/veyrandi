@@ -60,6 +60,7 @@ final class NativePurchaseRateTests: XCTestCase {
             XCTAssertFalse(category.exists)
             XCTAssertFalse(app.buttons[groceries(language)].firstMatch.exists)
         } else {
+            revealInSheet(category, in: app)
             category.tap()
             app.buttons[groceries(language)].firstMatch.tap()
         }
@@ -123,9 +124,11 @@ final class NativePurchaseRateTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Headphones")
         let picker = app.shellElement("\(form).currency")
+        revealInSheet(picker, in: app)
         picker.tap()
         app.buttons[currency].firstMatch.tap()
         let price = app.textFields["\(form).price"]
+        revealInSheet(price, in: app, upward: true)
         price.tap(); price.typeText("90")
     }
 
