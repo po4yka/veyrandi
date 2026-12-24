@@ -62,6 +62,7 @@
                 Section {
                     NativeSubscriptionWhatIfResult(result: result, today: data.today)
                     NativeSubscriptionWhatIfToggles(rows: plan.rows, today: data.today, excluded: $excluded)
+                    if result.isActive { NativeSubscriptionWhatIfSaving(result: result, today: data.today) }
                 } header: {
                     Text.shell("What if").foregroundStyle(OverviewColors.secondaryLabel)
                 } footer: {

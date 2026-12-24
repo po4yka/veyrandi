@@ -474,13 +474,14 @@ as two bars, the what-if bar outlined, with the saving in 12 months and a month.
 The plan chart, its readout, and the renewal calendar SHALL show the plan without
 the switched-off subscriptions on the scale of the full plan, and the readout and
 the calendar title SHALL say What if. The 12-month total and the rows SHALL keep
-the current plan. The what-if SHALL write nothing and SHALL reset when the page
-closes.
+the current plan. The saving SHALL show as the last line under the switches, so a
+switch stays in its place when the person turns it. The what-if SHALL write nothing
+and SHALL reset when the page closes.
 
 #### Scenario: What-if
 
 - **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
-- **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+- **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the line under the switches says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
 - **AND** the plan chart and the calendar reshape together from the old to the new values, and the discs of that subscription shrink to nothing
 
 #### Scenario: Every subscription is switched off
@@ -542,7 +543,7 @@ the plot below legibility.
 
 ### Requirement: Chart motion
 
-A chart SHALL appear without motion on its first view, on a tab return, and after amounts are shown again. A period step, a range change, or a what-if change SHALL reshape the marks from the old to the new values on the settle curve without overshoot and without passing through zero. A selection SHALL update the readout at once. A mode change inside one chart frame SHALL crossfade without a grow from zero. With Reduce Motion every change SHALL be immediate or a short fade. No chart SHALL loop.
+A chart SHALL appear without motion on its first view, on a tab return, and after amounts are shown again. A period step, a range change, or a what-if change SHALL reshape the marks from the old to the new values on the settle curve without overshoot and without passing through zero. A selection SHALL update the readout at once. A mode change inside one chart frame SHALL crossfade without a grow from zero, and the chart SHALL keep its height in each frame, so the content above and below it stays in place. With Reduce Motion every change SHALL be immediate or a short fade. No chart SHALL loop.
 
 #### Scenario: Range change
 

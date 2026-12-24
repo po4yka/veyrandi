@@ -188,7 +188,8 @@
                             }
                         }
                     }
-                    NativeSubscriptionCostViews(data: data, excluded: $excluded)
+                    NativeSubscriptionCostViews(
+                        data: data, excluded: $excluded.animation(reduceMotion ? nil : Motion.settle()))
                     rowsSection
                     NativeSubscriptionTypeSection(plan: plan)
                     if !plan.otherCurrency.isEmpty {

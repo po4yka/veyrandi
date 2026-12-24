@@ -18,10 +18,6 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                if result.isActive {
-                    Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
                 NativeWhatIfBar(
                     title: Text.shell("Current plan"), money: result.current,
                     fraction: result.current.isPositive ? 1 : 0, outlined: false, today: today
@@ -43,6 +39,22 @@
 
         private var fraction: Double {
             result.remainingShare.flatMap { OverviewChartGeometry.value(ExactQuantity(value: $0, unit: .scalar)) } ?? 0
+        }
+    }
+
+    struct NativeSubscriptionWhatIfSaving: View {
+        let result: NativeSubscriptionWhatIf
+        let today: FinancialDate?
+        @Environment(\.locale) private var locale
+        @Figures private var figures
+
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: today)
+        }
+
+        var body: some View {
+            Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
+                .accessibilityLabel(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
         }
     }
 

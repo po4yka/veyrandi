@@ -41,9 +41,9 @@
 
         var body: some View {
             Group {
-                if width > 0, Self.targetsFit(items.count, width: width), !textSize.isAccessibilitySize {
+                if !textSize.isAccessibilitySize, width == 0 || Self.targetsFit(items.count, width: width) {
                     chart
-                } else if width > 0 {
+                } else {
                     VStack(alignment: .leading) {
                         ForEach(items) { item in
                             Button {
@@ -58,8 +58,6 @@
                             .accessibilityAddTraits(selection == item.id ? .isSelected : [])
                         }
                     }
-                } else {
-                    Color.clear.frame(height: 0)
                 }
             }
             .frame(maxWidth: 372)
