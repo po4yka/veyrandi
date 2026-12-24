@@ -23,6 +23,7 @@ Define native navigation and input behavior inside app flows, such as record ent
 
 ### Requirement: Hidden record type menu has a usable row hit area
 A person SHALL be able to open the hidden Record type menu with a center tap inside its visible row. The label SHALL have a rectangular hit area at least 44 points high, without revealing the saved direction.
+
 #### Scenario: Choose transfer in a hidden draft
 - **WHEN** a person taps the visible center of Record type
 - **THEN** the native menu exposes Expense, Income and Transfer
@@ -61,6 +62,7 @@ Each category chip of the entry form SHALL show the icon of the category in the 
 
 ### Requirement: Record Note uses native form focus
 The record Note field SHALL participate in the form focus state so keyboard Done dismisses the keyboard while keeping the exact entered note and amount.
+
 #### Scenario: Done after entering a note
 - **WHEN** the person enters an amount and a note, then taps keyboard Done
 - **THEN** the Note keyboard closes and both original values remain available for reviewed save
@@ -88,8 +90,8 @@ The color token tool SHALL generate and check ShellSecondaryLabel from system.la
 - **THEN** the colorset check fails and names ShellSecondaryLabel
 
 ### Requirement: The account page names the account once
-The account page SHALL show the name of the account only in its title. The balance row SHALL have the label Balance and the balance; the currency shows once, in the title. The opening balance SHALL be one row with its label, its date, and its amount.
+The account page SHALL show the name of the account only in its title. The balance SHALL be the hero figure of the page below the caption Balance with the date; the currency code shows once, in the title. The opening balance SHALL be one row with its label, its amount, and its date.
 
 #### Scenario: Open an account
 - **WHEN** the person opens the account Everyday from Capital
-- **THEN** the name Everyday shows once, the balance row reads Balance, and the opening balance is one row
+- **THEN** the name Everyday shows once, the figure below the caption Balance is the hero of the page, and the opening balance is one row

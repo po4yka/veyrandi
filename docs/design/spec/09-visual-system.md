@@ -503,6 +503,7 @@ values of the palette subsection above.
 In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+[Threads and scenes](#threads-and-scenes) says when a screen can have one.
 
 **Owner decision (2026-12-22):** a country scene uses local color. The land and the
 walls keep the cover colors of the palette. Roofs, plants, a landmark accent, and a
@@ -516,6 +517,11 @@ layout; the other rows keep the label at the leading edge and the value at the
 trailing edge. The scene is 220 x 132 pt, and 1.4 times that size in a regular width.
 In dark appearance the dark parts are lighter, and the ground line uses the middle
 cover color, so that both stay visible on the card.
+**Owner decision (2026-12-23):** each country with a life table has its own scene: one
+landmark or landscape that people connect with the country, and one object that moves.
+A scene has no flag, no text, no emblem, and no scene of war or poverty. A scene shows
+no border and makes no statement about the status of a territory. Another entry of the
+country list uses the neutral scene.
 
 **Owner direction (2026-10-16):** the selected Norn companion, design 04,
 has a narrow exception to the flat illustration rule. Keep the selected face,
@@ -582,6 +588,33 @@ Use original, context-relevant artwork. Category identity combines icon, name,
 and color. Income/expense direction, due/paid status, warnings, and errors retain
 text or symbol equivalents. Artwork and palette never determine access or the
 calculation result.
+
+#### Threads and scenes
+
+**Owner decision (2026-12-23):** a custom drawing on a screen is a thread mark or a
+scene, and its subject selects the kind. A thread mark shows money, time, a state, or a
+process. A scene shows only a real place or a real thing. The two kinds have one line,
+one set of colors, and one motion curve, and only an event starts their motion.
+
+**Design defaults (2026-12-23):**
+
+| Part | Thread mark | Scene |
+| --- | --- | --- |
+| Form | Lines with round caps; no picture of an object | Flat shapes, as the illustration rule above states; the ground is a thread |
+| Line | 1.4 pt, scaled with the text; `LumenThreadPaint` owns the line, its lit weight, its Increase Contrast weight, and its dash | The same line for the ground and for each part that is a line |
+| Color | `LumenThreadPaint`: the label ink and one lit part in the palette tint. A category or status color only where the mark shows that category or status | `NativeCountryInk`; the colors give no financial meaning |
+| Motion | [Section 10](10-motion-and-feedback.md) | [Section 10](10-motion-and-feedback.md) |
+
+- A drawing adds no line width and no system color of its own.
+- When the two kinds are possible, use a thread mark. An empty screen is not a reason
+  for a scene.
+- A metaphor is not a scene. A wait is time, so it is a thread mark and not a fruit
+  that becomes ripe.
+- A screen has one scene at most. A card has a scene or a thread mark, not the two.
+- A chart keeps the widths of `NativeChartStyle`. A mark that the
+  [Lumen foundation](../overview-visual-foundation.md) names keeps its values there. A
+  category icon, a tab symbol, a trip cover, the sentence chip, and the Thinking Orb
+  keep their own rules.
 
 ## Checks
 

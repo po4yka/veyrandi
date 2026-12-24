@@ -6,6 +6,9 @@ paths:
   - Sources/VeyrandiIntegrations/AI
   - Sources/VeyrandiPersistence/Analysis
   - Sources/VeyrandiUI/Analysis
+  - Sources/VeyrandiUI/AI/NativeAISettings.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteMap.swift
+  - Sources/VeyrandiUI/AI/NativeAIRouteThreads.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisProposals.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift
   - Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift
@@ -45,6 +48,42 @@ infer consent or silently use another model route.
 #### Scenario: Russian or unavailable model
 - **WHEN** the selected language is unsupported or the model is unavailable
 - **THEN** preparation or dispatch identifies that exact state without generation, translation, remote fallback or a fabricated successful response
+
+### Requirement: The settings page draws the data route
+
+The analysis settings page SHALL draw the selected route: the data stays on
+the device, or it leaves for a named recipient. For a cloud route, the page
+SHALL name the payer. For OpenRouter, it SHALL show OpenRouter as a stop
+before the model provider, and SHALL NOT name that provider: a request does not
+select it, and the prefix of a model identifier names only the author. Each route row SHALL give its recipient and its
+payer, also to VoiceOver and at the accessibility text sizes. The page SHALL
+state that the app never changes the route itself. The drawing SHALL show the
+stored preference and SHALL NOT start a request. It SHALL move only after a
+change of the route or of the review, not when the page opens.
+
+#### Scenario: Select another route
+- **WHEN** the person selects a provider with a stored key and a model
+- **THEN** the drawing shows the data leaving the device for that recipient and names the payer
+
+#### Scenario: Analysis is off
+- **WHEN** the person turns analysis off
+- **THEN** no data leaves the device in the drawing, and the page states that Ask AI and cloud analysis are off
+
+#### Scenario: The on-device model is unavailable
+- **WHEN** the on-device route is selected and the device cannot run the model
+- **THEN** the drawing has no point of analysis, the text below it states the reason, and the route does not change
+
+#### Scenario: A provider is connected but the device is the route
+- **WHEN** the on-device route is selected and a provider that serves AI-assisted entry has a stored key and a model
+- **THEN** the page states that analysis on this device sends nothing, and that AI-assisted entry still offers a cloud provider
+
+#### Scenario: The review is off
+- **WHEN** the person turns off the review of the data
+- **THEN** the page states that AI-assisted entry sends cloud requests without a review, and that Ask AI shows the data the first time after the app opens and then after a change of the route, the model, the key, the data scope, the prices or the analysis language, and the drawing opens the edge of the device if a cloud route is selected
+
+#### Scenario: Reduced motion
+- **WHEN** Reduce Motion or Low Power Mode is on and the route changes
+- **THEN** the old drawing fades to the new one and no light moves along the threads
 
 ### Requirement: Model output selects facts without financial authority
 
@@ -121,14 +160,33 @@ Before dispatch and delivery, Application SHALL recheck current repository autho
 
 ### Requirement: Native account analysis review and history
 
-Ask AI SHALL remain a pushed Analytics page. It SHALL show actual on-device
-readiness, the selected model language, and an explicit on-device recipient
-explanation. It SHALL list excluded notes, attachments, locations, other spaces
-and non-account domains.
+Ask AI SHALL remain a pushed Analytics page. Before the first question, the page
+SHALL show example questions from the records and the scope, and an explicit
+statement of where the question and the data go. It SHALL show the model, the
+model language, the readiness and the rule that answers change no records on
+demand from that statement. An example question SHALL use the model language, both
+on the page and in the request. A route that is not ready SHALL claim no
+recipient, except that a state of the on-device model names this device. Ask AI
+SHALL list excluded notes, attachments, locations, other spaces and non-account
+domains.
 
 #### Scenario: Unavailable native model still explains its route
 - **WHEN** the chosen device or language cannot run the on-device model
-- **THEN** the native page states the actual readiness reason and offers a recheck without dispatch, remote fallback or fabricated answer
+- **THEN** the native page states the actual readiness reason and offers the action that can change it, without dispatch, remote fallback or fabricated answer
+- **AND** the example questions stay on the page and cannot start a request
+
+#### Scenario: The model does not support the language
+- **WHEN** the on-device model does not support the model language
+- **THEN** the page says so, and offers English and the choice of another route
+- **AND** after the choice of English the example questions change to English
+
+#### Scenario: The book has no records
+- **WHEN** the open space has no record or no account
+- **THEN** the page states that there are no records and offers to add one, with no example question
+
+#### Scenario: A question is in progress
+- **WHEN** a request runs
+- **THEN** the page shows the asked question, the processing state and a Cancel action until the run ends
 
 #### Scenario: Protected and interrupted native result
 - **WHEN** amounts are hidden, the page leaves the foreground, the person cancels, or current source authority changes
@@ -175,7 +233,7 @@ Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL 
 
 ### Requirement: Counts and periods in digits
 
-A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day), as a count that the request context bounds, or as a year or a day beside its month. Application SHALL refuse a number word or a currency word of any interface language, in words or in Chinese, Japanese or Korean numerals, and each other number, as `unverifiedAmount`; the reply language does not limit the word lists, because a model can answer in another language. Application SHALL ignore a listed word only when it is an ordinary word of the reply language, such as `due` in English or `sei` in German; `once` is a number word in every reply language except English. The forms of `one`, `один` and the like, and a single 一, are also pronouns or articles and are not number words here. Chinese, Japanese and Korean dates and count words count as dates and counts.
+A reply SHALL write a count or a period in digits, never in words (owner decision 2026-11-18). Application SHALL accept a number in the text only as a date in the form of the input (year-month-day), as a count that the request context bounds, or as a year or a day beside its month. Application SHALL refuse a number word or a currency word of any interface language, in words or in Chinese, Japanese or Korean numerals, and each other number, as `unverifiedAmount`; the reply language does not limit the word lists, because a model can answer in another language. Application SHALL ignore a listed word only when it is an ordinary word of the reply language, such as `due` in English or `sei` in German; `once` is a number word in every reply language except English. The forms of `one`, `один` and the like, and a single 一, are also pronouns or articles and are not number words here. A Thai number word is refused only beside a scale or counting word, so that an ordinary word with the same letters, such as สัมพันธ์ or บทบาท, passes; a Thai date MAY have a Buddhist year. Chinese, Japanese and Korean dates and count words count as dates and counts. A Vietnamese word is one syllable, so a syllable with an ordinary meaning, such as hai, năm or đồng, SHALL count as a number or a currency word only in a phrase with another number, scale or currency syllable; a number after ngày, tháng or năm is a day, a month or a year. Application SHALL read these Vietnamese phrases and calendar numbers only when the reply language is Vietnamese.
 
 #### Scenario: Count and period in digits
 - **WHEN** a reply writes "Spending rose over 3 days in 2 categories since 2026-10-01." and the context holds two categories and a period of more than three days
@@ -240,7 +298,7 @@ A model reply SHALL only propose a change. A proposed change SHALL apply only af
 
 ### Requirement: Count bounded by the request context
 
-A count SHALL be a whole number of at most four digits before the word that it counts, in the form that agrees with the number; a Russian number MAY carry its ending and a Korean word MAY carry its particle. A Korean count word SHALL join its digits, and a Chinese or Japanese count word MAY follow its digits with no space between the words. Application SHALL refuse a count above the bound of its word: for a record, a payment or a charge, the records, subscriptions and planned payments of the context; for a category, an account, a subscription, a budget or a plan, those items of the context; for a period, the span of the context dates.
+A count SHALL be a whole number of at most four digits before the word that it counts, in the form that agrees with the number; a Russian number MAY carry its ending and a Korean word MAY carry its particle. A Korean count word SHALL join its digits, and a Chinese, Japanese or Thai count word MAY follow its digits with no space between the words. Application SHALL refuse a count above the bound of its word: for a record, a payment or a charge, the records, subscriptions and planned payments of the context; for a category, an account, a subscription, a budget or a plan, those items of the context; for a period, the span of the context dates.
 
 #### Scenario: Amount before a count word
 - **WHEN** a reply writes "There were 1200 charges." or "It took 900 days." and the context holds two records and a period of two months

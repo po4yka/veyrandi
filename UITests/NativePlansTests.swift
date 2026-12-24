@@ -6,6 +6,11 @@ final class NativePlansTests: XCTestCase {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         XCTAssertTrue(app.shellElement("native.plans.empty").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.plans.checkEmpty"].exists, "The empty page offers the purchase check.")
+        XCTAssertFalse(app.segmentedControls["native.plans.view"].exists, "No plan has no view to select.")
+        XCTAssertFalse(app.buttons["native.plans.filters"].exists, "No plan has nothing to filter.")
+        XCTAssertFalse(app.searchFields.firstMatch.exists, "No plan has nothing to search.")
+        lifeRetain("Plans with no plans", in: app)
 
         createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
         createPlan("Moving day", estimate: "300", button: "native.plans.new.expense", in: app)
@@ -182,7 +187,6 @@ final class NativePlansTests: XCTestCase {
         XCTAssertFalse(app.shellElement("native.plans.summary").exists)
         XCTAssertTrue(app.buttons["native.plans.new.purchase"].exists)
         XCTAssertTrue(app.buttons["native.plans.new.expense"].exists)
-        XCTAssertFalse(app.buttons["native.plans.showAll"].exists)
         lifeTap(app.buttons["native.plans.filters"], in: app)
         lifeChoose(
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Archive visibility")).firstMatch,
@@ -201,7 +205,9 @@ final class NativePlansTests: XCTestCase {
             height: app.tabBars.firstMatch.frame.minY - window.frame.minY - 8)
         revealInForm(restore, in: window, attempts: 16) { visible }
         planTap(restore, in: app)
-        XCTAssertTrue(app.buttons["native.plan.archive"].waitForExistence(timeout: shellTimeout))
+        let archive = app.buttons["native.plan.archive"]
+        lifeReveal(archive, in: app)
+        XCTAssertTrue(archive.waitForExistence(timeout: shellTimeout), "Restore offers Archive again.")
         XCTAssertTrue(archived.waitForNonExistence(timeout: shellTimeout), "Restore clears the archive state.")
         let reopen = app.buttons["native.plan.status.reopen"]
         revealInForm(reopen, in: window, upward: true, attempts: 16) { visible.insetBy(dx: 0, dy: 44) }
@@ -429,7 +435,9 @@ final class NativePlansTests: XCTestCase {
             save.waitForNonExistence(timeout: shellTimeout),
             "The editor must save. Error: \(app.shellElement("native.plan.editor.failed").label)")
     }
+}
 
+extension NativePlansTests {
     private func createPlan(_ name: String, estimate: String, button: String, in app: XCUIApplication) {
         lifeTap(app.buttons[button], in: app)
         lifeType(name, into: app.textFields["native.plans.form.name"], in: app)
@@ -441,9 +449,57 @@ final class NativePlansTests: XCTestCase {
             "The plan form must save. Error: \(app.shellElement("native.plans.form.failed").label)")
         XCTAssertTrue(lifeRow("native.plans.row.", containing: name, in: app).waitForExistence(timeout: shellTimeout))
     }
-}
 
-extension NativePlansTests {
+    func testAViewerSeesNoWayToStartAPlan() {
+        let store = UUID().uuidString
+        launchPreparedShell(.sharedSource, store: store, ShellLaunch.english).terminate()
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", store, "-native-test-shared-viewer"])
+        XCTAssertTrue(app.shellElement("native.access.banner").waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        XCTAssertTrue(app.shellElement("native.plans.empty").waitForExistence(timeout: shellTimeout))
+        for control in ["native.plans.new.purchase", "native.plans.new.expense", "native.plans.checkEmpty"] {
+            XCTAssertFalse(app.buttons[control].exists, "\(control) shows for a Viewer.")
+        }
+        lifeRetain("Plans of a Viewer", in: app)
+    }
+
+    func testASavedPlanShowsWhenASearchHidesEachPlan() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        let search = app.searchFields.firstMatch
+        if !search.exists { app.swipeDown() }
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "Plans must offer Search.")
+        search.tap()
+        search.typeText("zzz\n")
+        let empty = app.shellElement("native.plans.empty.filtered")
+        XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "No plan matches the search.")
+        createPlan("Desk lamp", estimate: "40", button: "native.plans.new.purchase", in: app)
+        XCTAssertFalse(empty.exists, "The saved plan replaces the empty result.")
+        XCTAssertTrue(
+            lifeRow("native.plans.row.", containing: "Road bike", in: app).waitForExistence(timeout: shellTimeout),
+            "The search ends, so that the saved plan is in the list.")
+    }
+
+    func testTheFirstTemplateComesFromAPlan() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        let more = app.navigationBars.buttons["OverflowBarButtonItem"]
+        XCTAssertFalse(more.exists, "A book with no plan has no template to open.")
+        createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        lifeTap(more, in: app)
+        lifeTap(app.buttons["Templates"].firstMatch, in: app)
+        XCTAssertTrue(app.shellElement("native.plans.templates.none").waitForExistence(timeout: shellTimeout))
+        lifeRetain("Templates with no templates", in: app)
+        lifeTap(app.buttons["native.plans.templates.source.Road bike"], in: app)
+        lifeTap(app.buttons["native.plan.editor.save"], in: app, inSheet: true)
+        XCTAssertTrue(
+            app.shellElement("native.plans.template.Road bike").waitForExistence(timeout: shellTimeout),
+            "The sheet lists the new template.")
+        XCTAssertFalse(app.shellElement("native.plans.templates.none").exists)
+        lifeRetain("The first template", in: app)
+    }
+
     func testPlanCancelAsksOnlyAfterAnEditAndPreservesTheDraft() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)

@@ -112,7 +112,7 @@
             let amount = time?.label(mark.step) ?? localizer.money(mark.step.amount)
             let shown = mark.step.isPlanned ? localizer("Planned \(amount)") : amount
             let day =
-                NativeFinancialDay.display(mark.step.start)?.formatted(.dateTime.day().month().locale(locale)) ?? ""
+                NativeFinancialDay.display(mark.step.start)?.formatted(.dateTime.day().month().shown(in: locale)) ?? ""
             if mark.fitsOneLine {
                 Text(verbatim: shown + " · " + day)
             } else {
@@ -130,7 +130,7 @@
         }
 
         private func fullDay(_ day: FinancialDate) -> String {
-            NativeFinancialDay.display(day)?.formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+            NativeFinancialDay.display(day)?.formatted(.dateTime.day().month(.wide).year().shown(in: locale)) ?? ""
         }
     }
 
@@ -228,7 +228,7 @@
             ) { offset in
                 let day = first?.addingDaysIfInRange(Int(offset.rounded(.down)))
                 return day.flatMap { steps.step(onOrBefore: $0) }.flatMap { NativeFinancialDay.display($0.start) }?
-                    .formatted(.dateTime.day().month().year().locale(locale)) ?? ""
+                    .formatted(.dateTime.day().month().year().shown(in: locale)) ?? ""
             }
             let yAxis = AXNumericDataAxisDescriptor(
                 title: localizer("Value"), range: (values.min() ?? 0)...(values.max() ?? 0), gridlinePositions: []
@@ -254,11 +254,11 @@
                 let amount = spoken(step)
                 let day =
                     NativeFinancialDay.display(step.start)?
-                    .formatted(.dateTime.day().month(.wide).year().locale(locale)) ?? ""
+                    .formatted(.dateTime.day().month(.wide).year().shown(in: locale)) ?? ""
                 let shown = step.isPlanned ? localizer("Planned \(amount)") : amount
                 return localizer("\(shown) from \(day)")
             }
-            .joined(separator: ". ")
+            .joined(separator: ". ").withSinglePeriods
         }
     }
 #endif

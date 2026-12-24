@@ -111,6 +111,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativeRecordUndoBannerHeight) private var bannerHeight
+        @ScaledMetric(relativeTo: .footnote) private var pinInset: CGFloat = 14
         @State private var position = MapCameraPosition.automatic
         @State private var cardHeight: CGFloat = 134
         @State private var mapHeight: CGFloat = 0
@@ -126,16 +127,17 @@
                 }
                 if access.showsPosition { UserAnnotation() }
             }
+            .safeAreaPadding(.top, pinInset)
             .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
             .mapControls {
                 if access.showsPosition { MapUserLocationButton() }
             }
+            .safeAreaInset(edge: .bottom) { cardArea }
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.height
             } action: {
                 mapHeight = $0
             }
-            .safeAreaInset(edge: .bottom) { cardArea }
             .background {
                 Button {
                     session.selection = nil
@@ -151,7 +153,7 @@
         }
 
         private var height: CGFloat {
-            mapHeight > 0 ? min(cardHeight, mapHeight / 3) : cardHeight
+            mapHeight > 0 ? min(cardHeight, mapHeight / 2) : cardHeight
         }
 
         private var cardArea: some View {
@@ -235,7 +237,7 @@
 
         static func day(_ date: FinancialDate, locale: Locale) -> String {
             NativeFinancialDay.display(date)?.formatted(
-                Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+                Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: locale.calendar))
                 ?? Localizer(locale: locale)("Unavailable")
         }
     }

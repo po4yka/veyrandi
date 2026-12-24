@@ -50,11 +50,10 @@ check confirms them.
 - Records: Transactions shows a list and a detail pane in regular width,
   and the detail pane opens on the newest record, not empty. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
-  Transactions only. **Owner decision (2026-10-15):** at a window width of about
-  1100 pt and wider, the account page shows its records on the left. A trailing
-  balance-history column on the right sits under the hero. A narrower window keeps
-  one column and omits the balance history. The history chart takes its width from
-  its column, like every other chart.
+  Transactions only. The account page is one column in each width: the balance with its
+  level line, then the records. **Design default (2026-12-23):** this replaces the
+  trailing balance-history column of the owner decision of 2026-10-15, because the
+  line is now part of the hero.
 - Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
   640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
@@ -123,9 +122,13 @@ the first release; a new language enters with its translation.
 
 - Direction: use leading and trailing, never left and right. A symbol that points
   along the reading direction uses its `forward` or `backward` name, such as
-  `chevron.forward`. Custom geometry does not mirror by itself: a `Path`, a
-  `Canvas`, an `.offset(x:)`, or the position of a chart mark reads
-  `layoutDirection`, as `NativeOverviewRunway` does. The digits of an amount, the
+  `chevron.forward`. SwiftUI mirrors layout, `.offset(x:)`, `.position`, a `Path`,
+  a `Shape`, and a Swift Charts plot by itself. It does not mirror a `Canvas`, a
+  `ChartProxy` position, or the coordinates of a gesture: those read
+  `layoutDirection`, as `NativeOverviewRunway` does, or the drawing uses
+  `flipsForRightToLeftLayoutDirection`. A layer that places views at physical
+  points, such as a chart overlay with proxy positions or a crop frame on an
+  image, sets `layoutDirection` to left to right. The digits of an amount, the
   light and its shaders, and a diagonal trend arrow such as `arrow.up.right` stay
   left to right.
 - Mixed direction: a name, an amount, or a code goes into its sentence by
@@ -139,6 +142,10 @@ the first release; a new language enters with its translation.
     joined letters of Arabic and adds space between CJK characters.
   - Decide the digits of the Allo figures. Allo has no glyphs for Arabic-Indic or
     other native digits, and the system can format numbers with them.
+    **Design default (2026-12-23):** figures keep the digits that the locale of
+    the person gives, such as Arabic-Indic digits in `ar_SA` and `ar_EG`. The
+    system font draws the glyphs that Allo does not have. The app does not force
+    the digits 0-9.
   - Each part that reads the language gets that language or a stated fallback: the
     capture parser, Vision text recognition, Speech, the language of AI answers,
     and the App Shortcuts phrases.

@@ -92,6 +92,7 @@ private struct SummarySentenceText: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.lumenLight) private var light
     @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .title2) private var leadScale: CGFloat = 1
     @ScaledMetric(relativeTo: .title3) private var cardScale: CGFloat = 1
 
@@ -116,7 +117,7 @@ private struct SummarySentenceText: View {
     private var style: VeyrandiTypography.Style { size == .lead ? .summary : .summaryCard }
     private var font: Font { VeyrandiTypography.font(style) }
     private var scale: CGFloat { size == .lead ? leadScale : cardScale }
-    private var tracking: CGFloat { VeyrandiTypography.tracking(style, scale: scale) }
+    private var tracking: CGFloat { VeyrandiTypography.tracking(style, scale: scale, locale: locale) }
     private var unit: CGFloat { (VeyrandiTypography.specification(of: style).size ?? 22) * scale }
 
     private var form: LumenChipPaint.Form {

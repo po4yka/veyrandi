@@ -4,11 +4,11 @@ import XCTest
 final class NativePlacesTests: XCTestCase {
     private let denyTitles = ["Don\u{2019}t Allow", "Don't Allow"]
 
-    private func launchPlaces(store: String = UUID().uuidString) -> XCUIApplication {
+    private func launchPlaces(store: String = UUID().uuidString, textSize: [String] = []) -> XCUIApplication {
         XCUIApplication().resetAuthorizationStatus(for: .location)
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", store, "-native-test-demo"])
+        let app = launchShell(ShellLaunch.english + textSize + ["-native-test-store", store, "-native-test-demo"])
         selectShellRoot(.analytics, in: app)
-        XCTAssertTrue(app.segmentedControls["native.analytics.range"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analytics.range").waitForExistence(timeout: shellTimeout))
         return app
     }
 
@@ -55,8 +55,23 @@ final class NativePlacesTests: XCTestCase {
 
         app.staticTexts["Central Market"].tap()
         XCTAssertTrue(app.shellElement("native.places.card.total").waitForExistence(timeout: shellTimeout))
-        app.shellElement("native.places.card.records").tap()
+        let records = app.shellElement("native.places.card.records")
+        XCTAssertEqual(
+            pollUntil { records.isHittable }, .completed, "The card must show its action with no scroll.")
+        records.tap()
         XCTAssertTrue(app.staticTexts["Groceries"].firstMatch.waitForExistence(timeout: shellTimeout))
+    }
+
+    func testEachPinIsBetweenTheNavigationBarAndTheCard() {
+        for textSize in [[], ShellLaunch.largestText] {
+            let app = launchPlaces(textSize: textSize)
+            openReport(in: app)
+            XCTAssertTrue(waitForClearPins(in: app), "A bar or the card covers a pin when the report opens.")
+
+            pins(in: app).firstMatch.tap()
+            XCTAssertTrue(app.shellElement("native.places.card.name").waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(waitForClearPins(in: app), "A bar or the card covers a pin when a place is selected.")
+        }
     }
 
     func testMapAndListPassTheAudit() throws {
@@ -161,6 +176,24 @@ final class NativePlacesTests: XCTestCase {
         let saved = app.buttons["native.transaction.location"]
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForLabel(of: saved, containing: "Pier Bakery"), saved.label)
+    }
+
+    private func pins(in app: XCUIApplication) -> XCUIElementQuery {
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.places.pin."))
+    }
+
+    private func waitForClearPins(in app: XCUIApplication) -> Bool {
+        let clear = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                let top = app.navigationBars.firstMatch.frame.maxY
+                let bottom = app.scrollViews["native.places"].frame.minY
+                let frames = self.pins(in: app).allElementsBoundByIndex.map(\.frame)
+                return frames.count == 2 && frames.allSatisfy { $0.minY >= top && $0.maxY <= bottom }
+            }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: clear, object: nil)
+        return XCTWaiter().wait(for: [expectation], timeout: shellTimeout) == .completed
     }
 
     private func openFirstRecord(_ app: XCUIApplication) {

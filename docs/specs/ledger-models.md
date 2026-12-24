@@ -156,7 +156,7 @@ A draft SHALL be complete only when its purpose, account unit, dates and a posit
 - **THEN** construction fails with an invalid value error
 
 ### Requirement: Valid import mapping
-An import mapping SHALL name a supported date format, a decimal separator, and columns for typed fields that include date and amount. Column names SHALL be non-blank after trimming and unique across fields. The supported date formats SHALL be year-month-day with hyphens, day.month.year, day/month/year, month/day/year and year/month/day with slashes, year.month.day, either year-first form with a time, and 年月日.
+An import mapping SHALL name a supported date format, a decimal separator, and columns for typed fields that include date and amount. Column names SHALL be non-blank after trimming and unique across fields. The supported date formats SHALL be year-month-day with hyphens, day.month.year, day/month/year, month/day/year and year/month/day with slashes, year.month.day, either year-first form with a time, day/month/year with slashes and a time, and 年月日.
 
 #### Scenario: Mapping without an amount column
 - **WHEN** a mapping lists only a date column, a blank column name, two fields on one column, or the date format "yyyy-MM-dd HH:mm"
@@ -971,7 +971,7 @@ Ask AI and AI-assisted entry SHALL use the chosen provider and model, with the p
 
 ### Requirement: Provider failures stay visible
 
-Truncated, refused, or error answers SHALL NOT become a complete result. A rate limit with a short hint SHALL retry once; key, credit, and spend failures SHALL NOT retry.
+Truncated, refused, or error answers, and answers that the provider reports as outside the requested schema, SHALL NOT become a complete result. A rate limit with a short hint SHALL retry once; key, credit, and spend failures SHALL NOT retry.
 
 #### Scenario: Credit used up
 
@@ -1103,7 +1103,7 @@ A record row SHALL show "Waiting to sync" only while a sync transport has marked
 - **THEN** its row shows no marker
 
 ### Requirement: Native bank-file readers
-The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, a text file that is not a table, and an unknown type SHALL each fail with their own reason. A text table with no header line SHALL keep its first row and get numbered column names. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark or the zero bytes of its ASCII characters on one side of its units, as UTF-8 when its bytes are valid UTF-8, and otherwise as Shift_JIS when it holds Japanese header words or kana, or in the most likely of Windows-1250, Windows-1251, Windows-1252, Windows-1253 and Windows-1257; the map step SHALL offer each other page that can read the bytes, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept. Each workbook part SHALL inflate as a stream into its reader and SHALL NOT be held as a whole. A sheet that the sheet list of a workbook names again SHALL be read once. A workbook with more than 64 sheets SHALL be unreadable. The rows of all sheets of one workbook, each counted at the width of the widest row of its sheet, SHALL NOT pass 4,000,000 cells: a sheet that does not fit SHALL give no sheet, and the sheets that fit SHALL be read. An XLS workbook stream with more than 4,000,000 records SHALL be unreadable. A text file that is not UTF-8 and holds a common Chinese column word SHALL be read as GB18030. A delimited file or a workbook sheet with a `收/支` column SHALL take the direction of each amount from that column, SHALL leave a row with neither 支出 nor 收入 without an amount, and SHALL state CNY when the file names no currency. A Japanese or Korean amount column that names only withdrawals or card charges SHALL suggest that positive amounts are expenses, unless most of its amounts are negative.
+The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF files into text tables with stable row identities. A protected workbook, a statement without transactions, a history without records, an empty file, a text file that is not a table, and an unknown type SHALL each fail with their own reason. A text table with no header line SHALL keep its first row and get numbered column names. An OFX account number SHALL NOT be read. A text file that states no character set SHALL be read as UTF-16 when it has a byte order mark or the zero bytes of its ASCII characters on one side of its units, as UTF-8 when its bytes are valid UTF-8, and otherwise as Shift_JIS when it holds Japanese header words or kana, or in the most likely of ISO-8859-2, Windows-1250, Windows-1251, Windows-1252, Windows-1253 and Windows-1257; the map step SHALL offer each other page that can read the bytes, and another choice SHALL NOT change the row identities. Date cells that fit day first and month first SHALL carry a mark, and the map step SHALL name the other pattern. A workbook sheet SHALL be read up to 100,000 rows and 256 columns: the read SHALL stop at the row limit and give no sheet, and a cell past the column limit SHALL NOT be kept. Each workbook part SHALL inflate as a stream into its reader and SHALL NOT be held as a whole. A sheet that the sheet list of a workbook names again SHALL be read once. A workbook with more than 64 sheets SHALL be unreadable. The rows of all sheets of one workbook, each counted at the width of the widest row of its sheet, SHALL NOT pass 4,000,000 cells: a sheet that does not fit SHALL give no sheet, and the sheets that fit SHALL be read. An XLS workbook stream with more than 4,000,000 records SHALL be unreadable. A text file that is not UTF-8 and holds a common Chinese column word SHALL be read as GB18030. A text file that is not UTF-8 and holds a common Thai column word SHALL be read as Windows-874, and only such a file SHALL offer that page. A text file that is not UTF-8 and holds a common Arabic column word SHALL be read as Windows-1256 or ISO-8859-6; the map step SHALL also offer these two pages for another file that they can read. A delimited file or a workbook sheet with a `收/支` column SHALL take the direction of each amount from that column, SHALL leave a row with neither 支出 nor 收入 without an amount, and SHALL state CNY when the file names no currency. ISO-8859-2 SHALL be offered when the bytes hold the Polish letter ą or ś of that page after a letter and no byte of the range 0x80 to 0x9F. A `#` before a column name SHALL NOT change its meaning. An amount cell that ends with `zł` or `PLN`, in any case, SHALL be read only for an account in PLN. When a table has one column for withdrawals, one for deposits and no other amount column, the read SHALL add one column that joins their two names with ` / `, with a minus sign before each withdrawal, and the map step SHALL propose it as the amount. An amount MAY have Indian digit grouping (1,50,000) and a ₹, Rs or INR mark; a ₹ mark SHALL fit only an INR account. An amount column that names only withdrawals or card charges SHALL suggest that positive amounts are expenses, unless most of its amounts are negative.
 
 #### Scenario: Text that is not a table
 - **WHEN** the person chooses a text file that holds a letter
@@ -1146,6 +1146,17 @@ The application SHALL read CSV, TSV, TAB, TXT, XLSX, XLS, OFX, QFX, and QIF file
 #### Scenario: Central European text file
 - **WHEN** a CSV file holds `zapłata kartą` in Windows-1250 bytes
 - **THEN** the table shows `zapłata kartą`, because `ł` before a letter is a sign in Windows-1252
+
+#### Scenario: A bank file with a withdrawal and a deposit column
+- **WHEN** a person imports a file with the columns `Obciążenia` and `Uznania`
+- **THEN** the map step proposes the column `Obciążenia / Uznania`, where each withdrawal is negative and each deposit is positive
+- **AND** a row with an amount in both columns has no joined amount, so the review shows it as a row with an error
+- Test: `NativeImportLanguageTests.separateColumnsBecomeOneSignedAmount`
+
+#### Scenario: Polish text file in ISO-8859-2
+- **WHEN** a CSV file holds `Opłata za mięso i masło, gęś` in ISO-8859-2 bytes
+- **THEN** the first reading is ISO-8859-2
+- Test: `NativeImportPolishTests.polishTextEncodingsAreSuggestedFirst`
 
 #### Scenario: Page that the bytes cannot tell apart
 - **WHEN** a CSV file holds `Kavinė Žalia` in Windows-1257 bytes
@@ -1348,7 +1359,7 @@ An account name with more than one open match SHALL require an explicit mapping 
 - **THEN** the row stays unavailable for commit until the person chooses its destination
 
 ### Requirement: Bank import amount grouping
-A bank import SHALL reject an amount with invalid digit grouping.
+A bank import SHALL reject an amount with invalid digit grouping. Groups of three digits and Indian grouping with a comma (1,50,000) are valid.
 
 #### Scenario: Two trailing digits after a group mark
 - **WHEN** the amount is `-12 50` and the decimal mark is a full stop
