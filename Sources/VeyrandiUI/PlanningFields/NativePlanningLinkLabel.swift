@@ -3,7 +3,7 @@
     import VeyrandiPresentation
 
     struct NativePlanningLinkLabel<Detail: View>: View {
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let symbol: String
         var count: Int?
         @ViewBuilder let detail: Detail
@@ -17,7 +17,7 @@
                         .frame(width: 40).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text.shell(title)
+                    LumenWords(title)
                     detail.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
