@@ -193,6 +193,9 @@ extension XCTestCase {
             }
             let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + panDistance)
             guard window.contains(endPoint) else { break }
+            if let keyboard = app.accessibilityTree?.all(.keyboard).first, keyboard.frame.minY < viewport.maxY - 1 {
+                continue
+            }
             let origin = app.coordinate(withNormalizedOffset: .zero)
             let start = origin.withOffset(CGVector(dx: startTarget.midX, dy: startTarget.midY))
             let end = start.withOffset(CGVector(dx: 0, dy: panDistance))
