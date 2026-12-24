@@ -382,6 +382,19 @@ extension XCTestCase {
                 + "screen: \(screen.exists ? String(describing: screen.frame) : "absent")")
     }
 
+    func waitForFirstScreen(of app: XCUIApplication) {
+        let result = pollUntil {
+            guard let screen = try? app.snapshot().allDescendants,
+                !screen.contains(where: { $0.identifier == "shell.loading" })
+            else { return false }
+            let avatars = screen.filter { $0.identifier == "shell.toolbar.avatar" }
+            let shell = avatars.isEmpty ? screen.filter { $0.identifier.hasPrefix("shell.tab.") } : avatars
+            let controls = shell.isEmpty ? screen.filter { $0.elementType == .button } : shell
+            return controls.contains { !$0.frame.isEmpty }
+        }
+        if result != .completed { print("VEYRANDI_FIRST_SCREEN no layout after \(Int(shellTimeout)) s") }
+    }
+
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
         ShellMenuControls.origin = nil
@@ -395,6 +408,7 @@ extension XCTestCase {
         app.launch()
         addTeardownBlock { app.terminate() }
         waitForFullScreenWindow(of: app)
+        waitForFirstScreen(of: app)
         let header = String(app.debugDescription.prefix { $0 != "\n" })
         guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
             let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
