@@ -48,8 +48,7 @@
                         } action: { _ in
                             if focused == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
-                        .navigationTitle(Text.shell(route.title))
-                        .toolbarTitleDisplayMode(.inline)
+                        .lumenSheetTitle(route.title)
                         .toolbar { controls }
                 }
             }
@@ -183,7 +182,7 @@
         private var categoryFields: some View {
             Group {
                 NativeCategoryIdentityPickers(icon: $input.icon, color: $input.color)
-                Picker(selection: $input.applicability) {
+                LumenPicker(selection: $input.applicability) {
                     Text.shell("Expense").tag(CategoryApplicability.expense)
                     Text.shell("Income").tag(CategoryApplicability.income)
                     Text.shell("Income and expense").tag(CategoryApplicability.both)
@@ -191,7 +190,7 @@
                     Text.shell("Applies to")
                 }
                 .accessibilityIdentifier("native.catalog.applicability")
-                Picker(selection: $input.parent) {
+                LumenPicker(selection: $input.parent) {
                     Text.shell("No parent").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                     ForEach(
                         source?.ledger.catalog.categories.filter {

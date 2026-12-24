@@ -106,7 +106,7 @@
         }
 
         private var modePicker: some View {
-            Picker(selection: $mode) {
+            LumenPicker(selection: $mode) {
                 Text.shell("Planned").tag(NativeCalendarMode.planned)
                 Text.shell("Recorded").tag(NativeCalendarMode.recorded)
             } label: {

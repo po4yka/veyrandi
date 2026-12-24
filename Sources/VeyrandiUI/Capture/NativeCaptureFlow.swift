@@ -190,7 +190,7 @@
 
         var body: some View {
             if let cloud = session.cloud {
-                Picker(selection: $session.route) {
+                LumenPicker(selection: $session.route) {
                     Text.shell("On this device").tag(NativeCaptureRouteKind.onDevice)
                     Text(verbatim: cloud.recipient.name).tag(NativeCaptureRouteKind.cloud)
                 } label: {

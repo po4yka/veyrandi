@@ -117,8 +117,7 @@
                     editor
                 }
             }
-            .navigationTitle(Text.shell("Move money set aside"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Move money set aside")
             .toolbar {
                 if !saved {
                     NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -198,7 +197,7 @@
 
     extension NativeCashBudgetMoveForm {
         var destinationPicker: some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { input.destinationBudget?.plan.budget.id },
                     set: { id in
@@ -220,7 +219,7 @@
         }
 
         var periodPicker: some View {
-            Picker(selection: $input.destinationPeriod) {
+            LumenPicker(selection: $input.destinationPeriod) {
                 Text.shell("Choose period").tag(Optional<BudgetPeriod>.none)
                 ForEach(destinationPeriods, id: \.id) { period in
                     Text(verbatim: periodTitle(period.definition.dates)).tag(Optional(period))

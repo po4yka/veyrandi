@@ -68,8 +68,7 @@
                 Group {
                     if saved { completion } else { editor }
                 }
-                .navigationTitle(isTrade ? Text.shell("Reverse trade") : Text.shell("Reverse action"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(isTrade ? "Reverse trade" : "Reverse action")
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {

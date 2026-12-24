@@ -199,7 +199,7 @@
                     }
                 }
                 .searchable(text: $search)
-                .navigationTitle(Text.shell("Add account currency")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Add account currency")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

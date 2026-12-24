@@ -96,8 +96,7 @@
                         editor
                     }
                 }
-                .navigationTitle(title)
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     if !saved {
                         ToolbarItem(placement: .cancellationAction) {
@@ -121,10 +120,10 @@
             }
         }
 
-        private var title: Text {
-            if input.corrects != nil { return Text.shell("Correct valuation") }
-            if input.source != nil { return Text.shell("Edit") }
-            return Text.shell("New asset")
+        private var title: String.LocalizationValue {
+            if input.corrects != nil { return "Correct valuation" }
+            if input.source != nil { return "Edit" }
+            return "New asset"
         }
 
         private var editor: some View {
@@ -162,7 +161,7 @@
                 labeled("Freshness, days", text: $freshnessText, id: "native.noncash.freshness", integer: true)
                 Toggle(isOn: $input.included) { Text.shell("Include in net worth") }
                     .accessibilityIdentifier("native.noncash.included")
-                Picker(selection: $input.economicIdentity) {
+                LumenPicker(selection: $input.economicIdentity) {
                     Text.shell("None").tag(Optional<String>.none)
                     ForEach(economicChoices, id: \.id) { choice in
                         Text(verbatim: NativeNameMask.name(choice.name, hidden: hidden))
