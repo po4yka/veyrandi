@@ -56373,6 +56373,12 @@
             "value" : "لا يوجد مستفيدون أو قواعد مطابقة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen matchende modtagere eller regler"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56391,10 +56397,22 @@
             "value" : "No hay beneficiarios ni reglas que coincidan"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vastaavia saajia tai sääntöjä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun bénéficiaire ni aucune règle ne correspond"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין מוטבים או כללים תואמים"
           }
         },
         "hi" : {
@@ -56427,6 +56445,12 @@
             "value" : "일치하는 받는 곳 또는 규칙 없음"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen mottakere eller regler samsvarer"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56449,6 +56473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет подходящих получателей и правил"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga matchande mottagare eller regler"
           }
         },
         "th" : {
