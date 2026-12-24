@@ -9,6 +9,7 @@
         let delay: NativeCheckLine<NativeIndependenceDelay>?
         let missing: String.LocalizationValue?
         let currency: Currency?
+        let drawsPlot: Bool
         @State private var scene: NativeIndependenceScene?
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -66,7 +67,11 @@
                 VStack(alignment: .leading, spacing: 4) {
                     facts.padding(.horizontal, Lumen.pageMargin)
                     noteLine.padding(.horizontal, Lumen.pageMargin)
-                    if let scene { plot(scene) }
+                    if !drawsPlot {
+                        if let target { NativeIndependenceTarget(value: target).padding(.horizontal, Lumen.pageMargin) }
+                    } else if let scene {
+                        plot(scene)
+                    }
                 }
                 .animation(reduceMotion ? nil : Motion.settle(), value: delay == nil && missing == nil)
                 .onChange(of: preview, initial: true) {

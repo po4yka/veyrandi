@@ -44,8 +44,9 @@ style or a weight only when a screen needs it, and record the reason.
 - All three styles are set in Allo and scale with Dynamic Type (section 11). Do not use a fixed size.
 - Exceptions that stay: the Allo display styles above, the native large title and
   other navigation typography, the compact tile figure (semibold, owner decision
-  2026-10-12), chart axis labels in Caption (section 5), and the example questions of
-  Ask AI in the summary style (section 7).
+  2026-10-12), chart axis labels in Caption (section 5), the example questions of
+  Ask AI in the summary style (section 7), and the app name on the welcome in Large
+  Title, Medium, because that screen has no navigation title (section 12).
 - **Owner decision (2026-11-22, Lumen wins):** a Lumen card title and a Lumen scope
   line use the styles of the
   [Lumen foundation](../overview-visual-foundation.md#typography). They are
@@ -187,8 +188,9 @@ category and context identity, including expense categories and trips. Keep one 
 family within category and context collections. These content icons do not replace
 the symbols of native controls.
 
-**Owner decision (2026-10-05):** a category uses a Lucide icon; Veyrandi offers no emoji
-category icons. A category color comes from the category identity set of section 9,
+**Owner decision (2026-10-05, 2026-12-24):** a category uses a Lucide icon, or a
+Veyrandi drawing in the same style where the Lucide details merge at 20 pt. Veyrandi
+offers 24 category icons on their own page of the category editor, and no emoji. A category color comes from the category identity set of section 9,
 and the name always shows with it.
 
 **Owner decision (2026-12-23, glass thread):** a category icon is one line of glass:
