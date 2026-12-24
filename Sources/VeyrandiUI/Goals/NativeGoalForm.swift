@@ -199,7 +199,7 @@
                         set: { value in
                             guard !hidden || focused == "native.goal.amount" else { return }
                             typedAmount = true; amountText = value
-                        }), prompt: Text(verbatim: "0")
+                        }), prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)
                 ) { Text.shell("Target amount").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .accessibilityLabel(Text.shell("Target amount"))
