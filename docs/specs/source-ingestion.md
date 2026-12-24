@@ -167,6 +167,28 @@ Capture from text, voice, receipts and documents SHALL read Japanese amounts wit
 - **WHEN** a person enters "りんご3つ500円"
 - **THEN** the draft holds 500 JPY
 
+### Requirement: Finnish input
+
+Capture SHALL read Finnish dates with month names (`joulukuuta`, `joulukuussa`, `joulukuun 3.`), the days tänään, eilen, toissapäivänä, huomenna and ylihuomenna, amounts with a space between thousands and a decimal comma, euro and other currency words with case endings, the multipliers tuhatta, milj. and mrd., and Finnish repeat, income, total and invoice words. The bank file reader SHALL map Finnish column headings, account types and repeat words. The analysis amount check SHALL refuse a Finnish number word in its case forms and SHALL keep a Finnish word that only contains a number word, such as satama.
+
+#### Scenario: A Finnish sentence
+
+- **WHEN** a person enters "kahvi 12,50 € toissapäivänä" in a Finnish locale
+- **THEN** the draft has the amount 12.50 EUR, the date two days before today and the name kahvi
+- Test: `NativeCaptureFinnishTests.finnishDatesAndAmounts`
+
+#### Scenario: A Finnish bank file
+
+- **WHEN** a file has the headings Kirjauspäivä, Määrä EUROA, Saaja/Maksaja and Selitys
+- **THEN** the columns map to the date, the amount, the payee and the note
+- Test: `NativeImportFinnishTests.finnishHeadingsMapToColumns`
+
+#### Scenario: A Finnish number word in an answer
+
+- **WHEN** an analysis answer in Finnish holds "kaksikymmentäviisi"
+- **THEN** the answer is refused as an unverified amount
+- Test: `NativeConversationAmountTests.eachLanguageRefusesItsAmountWordsAndKeepsACount`
+
 ### Requirement: Polish capture text
 Capture from text, voice, receipts and documents SHALL read Polish dates with a month name in the genitive or short form and with a `r.` or `roku` year mark, the days dzisiaj, dziś, wczoraj, przedwczoraj, jutro and pojutrze, amounts with `tys.`, `mln` and `mld`, the currency words of the złoty, and grosze as hundredths of a złoty. In a Polish locale `gr` SHALL mean grosze. A scaled number that goes on in words SHALL give no amount.
 

@@ -176,5 +176,6 @@ extension NativeCaptureParser {
         if ["frank", "franki", "franka", "franków"].contains(word), language != "pl" { return nil }
         return currencyWords.first { $0.value.contains(word) }?.key
             ?? ukrainianCurrencyWords.first { $0.value.contains(word) }?.key
+            ?? finnishCurrencyWords.first { $0.value.contains(word) }?.key
     }
 }
