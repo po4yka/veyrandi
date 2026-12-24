@@ -11,6 +11,12 @@
             "value" : "Veyrandi"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +137,12 @@
       "comment" : "Bundle name",
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VeyrandiWidgets"
+          }
+        },
+        "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VeyrandiWidgets"

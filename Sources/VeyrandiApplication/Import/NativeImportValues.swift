@@ -48,7 +48,7 @@ public enum NativeImportValues {
     private static let anyRupeeMark = #"(?i)(?<![a-z])Rs(?![a-z])\.?"#
 
     static func plainAmount(_ text: String) -> String {
-        indonesianAmount(NativeEastAsianText.halfwidth(text))
+        indonesianAmount(danishAmount(NativeEastAsianText.halfwidth(text)))
             .replacing("\u{FF0B}", with: "+")
             .replacing("\u{FF0C}", with: ",")
             .replacing("\u{FF08}", with: "(")
@@ -73,6 +73,9 @@ public enum NativeImportValues {
         if text.range(of: indianRupeeMark, options: .regularExpression) != nil { return currency.code == "INR" }
         if text.range(of: anyRupeeMark, options: .regularExpression) != nil {
             return NativeCaptureParser.rupeeHomes.contains(currency.code)
+        }
+        if text.range(of: kroneMark, options: .regularExpression) != nil {
+            return ["DKK", "NOK", "SEK", "ISK"].contains(currency.code)
         }
         if text.contains("円") { return currency.code == "JPY" }
         if ["zł", "pln"].contains(where: text.lowercased().contains) { return currency.code == "PLN" }
@@ -100,7 +103,8 @@ public enum NativeImportValues {
             NativeEastAsianText.halfwidth(text).trimmingCharacters(in: .whitespacesAndNewlines))
         guard !value.isEmpty else { return nil }
         return parsed(value, formatter: formatter)
-            ?? (westernDate(value) ?? indonesianDate(value)).flatMap { parsed($0, formatter: formatter) }
+            ?? (westernDate(value) ?? indonesianDate(value) ?? danishDate(value))
+            .flatMap { parsed($0, formatter: formatter) }
     }
 
     private static func parsed(_ value: String, formatter: DateFormatter) -> FinancialDate? {

@@ -38,7 +38,7 @@ extension NativeCaptureParser {
             + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
-            + ukrainianTotals
+            + ukrainianTotals + "|" + danishTotalWords
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
         let before =
@@ -63,7 +63,8 @@ extension NativeCaptureParser {
             let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
         let base = multiplied(plain, in: text)
-        let local = reading.language == "pl" ? base : dutchScaled(base, in: text)
+        let nordic = danishScaled(base, in: text, reading: reading)
+        let local = reading.language == "pl" ? base : dutchScaled(nordic, in: text)
         let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
         guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
         guard !isWeight(after: end, in: text) else { return nil }

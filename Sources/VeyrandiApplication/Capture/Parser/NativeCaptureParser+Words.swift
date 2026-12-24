@@ -55,7 +55,7 @@ extension NativeCaptureParser {
     ]
 
     static func withoutRepeat(_ quote: String) -> (text: String, rule: NativeCaptureRepeat?) {
-        for (words, unspaced, rule) in repeatWords + polishRepeatWords {
+        for (words, unspaced, rule) in repeatWords + polishRepeatWords + danishRepeatWords {
             let slash = rule == .monthly ? #"|/\s*(?:month|maand|mese|mês|mes)(?!\p{L})"# : ""
             let pattern = [
                 #"(?<!\p{L})(?:"#,
@@ -80,7 +80,7 @@ extension NativeCaptureParser {
             "it": #"|e|ed|poi"#, "pt": #"|e(?!\s+\d)"#, "es": "|y", "fr": "|et", "tr": "|ve",
             "pl": #"|i(?!\s+\d{1,2}\s?(?:gr|grosz))|oraz|potem"#,
             "nl": #"|en(?!\s+\d)|daarna|daarnaast|vervolgens"#, "id": "|dan|lalu|terus|kemudian",
-            "vi": "|và|rồi|sau đó",
+            "vi": "|và|rồi|sau đó", "da": danishJoiners,
         ]
         .merging(ukrainianJoiners) { first, _ in first }
         let inDate = #"(?!(?<=\p{L}\.?\s{1,2}\d{1,2},)\s+(?:19|20)\d{2}(?!\d))"#
@@ -121,7 +121,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(total|grand total|amount due|balance due|to pay|sum|итого?|к оплате|всего|сумма|"#,
                 "totaal|totaalbedrag|eindtotaal|te betalen|",
                 "summe|gesamt|gesamtbetrag|gesamtsumme|endbetrag|rechnungsbetrag|zu zahlen|",
-                polishTotalWords + "|",
+                polishTotalWords + "|" + danishTotalWords + "|",
                 "à payer|montant dû|montant ttc|totale|da pagare|a pagar|soma|valor total|valor pago|",
                 "importe|monto|suma|toplam|tutar|ödenecek|jumlah|harus dibayar|tổng|tổng cộng|tổng tiền|",
                 "tổng thanh toán|thành tiền|",
@@ -140,7 +140,7 @@ extension NativeCaptureParser {
                 #"(?<!\p{L})(invoice|bill|due date|amount due|pay by|сч[её]т|оплатить до|к оплате|"#,
                 "factuur|vervaldatum|vervaldag|betaaltermijn|",
                 "rechnung|fällig|zahlbar bis|zu zahlen|facture|échéance|à régler|à payer avant|",
-                polishInvoiceWords + "|",
+                polishInvoiceWords + "|" + danishInvoiceWords + "|",
                 "fattura|bolletta|scadenza|pagare entro|da pagare|fatura|boleto|vencimento|pagar até|",
                 "fecha de vencimiento|fecha límite de pago|pagar antes del|son ödeme|ödenecek|",
                 "tagihan|faktur|jatuh tempo|hạn thanh toán|han thanh toan|ngày đến hạn|cần thanh toán|",
@@ -156,7 +156,7 @@ extension NativeCaptureParser {
     static func balanceStart(in text: String) -> String.Index? {
         let pattern =
             #"(?<!\p{L})(balance|available|остаток|баланс|доступно|kontostand|saldo|beschikbaar|verfügbar|solde|"#
-            + polishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
+            + polishBalanceWords + "|" + danishBalanceWords + "|disponible|disponibile|disponível|bak[iİı]ye|"
             + "kullan[iİı]lab[iİı]l[iİı]r|số dư|so du|khả dụng|"
             + #"(?:잔액|잔고|누적|사용 ?가능)(?:은|는|이|가)?|الرصيد|رصيدك|رصيدي|رصيد الحساب|المتاح)(?!\p{L})"#
             + "|余额(?!支付|宝|付款)|可用额度|餘額|残高"
@@ -177,6 +177,7 @@ extension NativeCaptureParser {
             "fr": "(?<!amazon )(?<!video )primes?(?! (?:rib|video|member))|", "tr": "pr[iİı]m|",
             "nl": "salaris|loon|inkomsten|ontvangen|teruggave|terugbetaling|uitkering|vakantiegeld|",
             "id": #"gaji\p{L}*|pemasukan|pendapatan|terima|diterima|menerima|thr|cashback|pengembalian dana|"#,
+            "da": danishIncomeWords,
         ]
         return matches(
             [
@@ -243,7 +244,7 @@ extension NativeCaptureParser {
             "es": "|por|en", "pt": "|por|em|no|na", "it": "|per|ho", "fr": "|pour|chez", "pl": polishFillerWords,
             "nl": "|voor|bij|op|aan|ik|heb|kost|kostte|kocht|betaalde",
             "id": "|di|ke|untuk|buat|bayar|beli|seharga|sekitar|habis|tanggal|tgl",
-            "vi": "|đã chi|chi|tiêu|hết|mất|khoảng|tầm|giá|vào|lúc",
+            "vi": "|đã chi|chi|tiêu|hết|mất|khoảng|tầm|giá|vào|lúc", "da": danishFillerWords,
         ]
         .merging(ukrainianShortWords) { first, _ in first }
         let filler =

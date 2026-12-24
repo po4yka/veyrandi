@@ -58,7 +58,11 @@ private let amountSamples: [AppLanguage: AmountSample] = [
         refused: ["Het was twintig.", "Betaald in dollars.", "Het waren er vijfentwintig.", "Ongeveer tweehonderd."],
         counted: "De uitgaven stegen in 3 dagen."),
     .swedish: .init(refused: ["Det var tjugo.", "Betalat i kronor."], counted: "Utgifterna ökade på 3 dagar."),
-    .danish: .init(refused: ["Det var tyve.", "Betalt i kroner."], counted: "Udgifterne steg på 3 dage."),
+    .danish: .init(
+        refused: [
+            "Det var tyve.", "Betalt i kroner.", "Det var femogtyve.", "Omkring tohundrede.", "Der gik halvtreds.",
+            "Cirka 2 tusind.", "Du brugte 50 på mad.",
+        ], counted: "Udgifterne steg på 3 dage fra den 3. maj."),
     .norwegian: .init(refused: ["Det var tjue.", "Betalt i kroner."], counted: "Utgiftene økte på 3 dager."),
     .finnish: .init(refused: ["Se oli kaksikymmentä.", "Maksettu 50 euroa."], counted: "Menot kasvoivat 3 päivässä."),
     .hebrew: .init(refused: ["זה היה עשרים.", "שולם בדולרים."], counted: "ההוצאות עלו תוך 3 ימים."),

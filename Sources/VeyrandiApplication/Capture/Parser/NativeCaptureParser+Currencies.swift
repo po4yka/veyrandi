@@ -82,6 +82,7 @@ extension NativeCaptureParser {
         }
         guard cursor > text.startIndex else { return nil }
         if let named = namedCurrency(before: cursor, in: text) { return named }
+        if let krone = danishCurrencyBefore(cursor, in: text, home: home) { return krone }
         let symbolIndex = text.index(before: cursor)
         if let code = symbolCode(text[symbolIndex], home: home) { return (symbolIndex, code) }
         let word = text[..<cursor].reversed().prefix { NativeEastAsianText.joinsWords($0) }
@@ -169,6 +170,7 @@ extension NativeCaptureParser {
             return home.flatMap { pesoCodes.contains($0) ? $0 : nil } ?? unknownCurrencyCode
         }
         if word == "lira", home == "TRY" { return "TRY" }
+        if let code = danishCurrency(word, home: home) { return code }
         let rupeeHome = home.flatMap { rupeeHomes.contains($0) ? $0 : nil }
         if rupeeWords.contains(word) { return rupeeHome ?? "INR" }
         if word == "rupee" || word == "rupees", let rupeeHome { return rupeeHome }

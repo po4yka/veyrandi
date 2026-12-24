@@ -32,7 +32,7 @@ extension NativeConversationAmountCheck {
     static let countedWords = allWords.reduce(into: [String: Counted]()) { $0.merge($1.counted) { first, _ in first } }
 
     static let ordinaryWords: [AppLanguage: Set<String>] = [
-        .english: ["bin", "due", "once", "pond", "seize", "sept"],
+        .english: ["bin", "due", "fire", "once", "pond", "seize", "sept"],
         .french: ["dois", "due", "nul", "sol"],
         .german: ["bin", "sei"],
         .italian: ["alti", "conto", "mio", "peso", "sto"],

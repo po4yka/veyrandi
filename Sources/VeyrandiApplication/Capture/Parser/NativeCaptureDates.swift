@@ -36,6 +36,7 @@ extension NativeCaptureParser {
         addArabicDates(add)
         addEastAsianDates(add, reading: reading)
         addPolishDates(add)
+        addDanishDates(add, reading: reading)
         addVietnameseDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)
@@ -265,7 +266,7 @@ extension NativeCaptureParser {
         if ["май", "мая", "мае"].contains(lowered) { return 5 }
         if ["jän", "jänner", "mrz", "mrt"].contains(lowered) { return lowered.hasPrefix("m") ? 3 : 1 }
         if ["agt", "ags"].contains(lowered) { return 8 }
-        for names in monthNames + ukrainianMonthNames {
+        for names in monthNames + ukrainianMonthNames + [danishMonthNames] {
             if let index = names.firstIndex(where: { $0.hasPrefix(lowered) }) { return index + 1 }
         }
         let folded = lowered.folding(options: .diacriticInsensitive, locale: Locale(identifier: "fr_FR"))

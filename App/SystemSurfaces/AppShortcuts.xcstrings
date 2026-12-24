@@ -10,6 +10,12 @@
             "value" : "${applicationName} المتبقي في الميزانية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hvor meget er der tilbage i budgettet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} فحص عملية شراء"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tjek et køb"
           }
         },
         "de" : {
@@ -260,6 +272,12 @@
             "value" : "${applicationName} البحث عن عناصر"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} find poster"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} مصروف جديد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny udgift"
           }
         },
         "de" : {
@@ -510,6 +534,12 @@
             "value" : "${applicationName} دخل جديد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny indtægt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} تحويل جديد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny overførsel"
           }
         },
         "de" : {
@@ -760,6 +796,12 @@
             "value" : "${applicationName} قائمة التسوق"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} indkøbsliste"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} الإنفاق على ${category}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} forbrug på ${category}"
           }
         },
         "de" : {
@@ -1010,6 +1058,12 @@
             "value" : "${applicationName} عدد الاشتراكات"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} antal abonnementer"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إنفاق الفئة في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbrug i kategori i ${applicationName}"
           }
         },
         "de" : {
@@ -1260,6 +1320,12 @@
             "value" : "فحص عملية شراء في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek et køb i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +1449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "البحث عن عناصر مالية في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find økonomiposter i ${applicationName}"
           }
         },
         "de" : {
@@ -1510,6 +1582,12 @@
             "value" : "كم اشتراكًا لدي في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mange abonnementer har jeg i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1633,6 +1711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "كم المتبقي من الميزانية في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget er der tilbage i budgettet i ${applicationName}"
           }
         },
         "de" : {
@@ -1760,6 +1844,12 @@
             "value" : "كم أنفقت على ${category} هذا الشهر في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget har jeg brugt på ${category} i denne måned i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,6 +1973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فتح قائمة التسوق في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn indkøbsliste i ${applicationName}"
           }
         },
         "de" : {
@@ -2010,6 +2106,12 @@
             "value" : "تسجيل تحويل في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en overførsel i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +2235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسجيل مصروف في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en udgift i ${applicationName}"
           }
         },
         "de" : {
@@ -2260,6 +2368,12 @@
             "value" : "تسجيل دخل في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en indtægt i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +2497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "كم المتبقي من ميزانيتي في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad har jeg tilbage i budgettet i ${applicationName}"
           }
         },
         "de" : {
@@ -2510,6 +2630,12 @@
             "value" : "متى تُستحق دفعة ${payment} في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvornår forfalder ${payment} i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2633,6 +2759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} متى تُستحق دفعة ${payment}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hvornår forfalder ${payment}"
           }
         },
         "de" : {

@@ -9,6 +9,12 @@
             "value" : "تعذّرت قراءة كل العناصر المشتركة. لم يُحفظ شيء."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke alle delte elementer kunne læses. Intet blev gemt."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -131,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تعذّر حفظ الرسالة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beskeden kunne ikke gemmes."
           }
         },
         "de" : {
@@ -257,6 +269,12 @@
             "value" : "إعادة المحاولة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prøv igen"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -379,6 +397,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إلغاء"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuller"
           }
         },
         "de" : {
@@ -506,6 +530,12 @@
             "value" : "تم"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Færdig"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم يُحفظ شيء. يمكنك مشاركة نص يتضمن مبلغًا."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet blev gemt. Del en tekst med et beløb."
           }
         },
         "de" : {
@@ -756,6 +792,12 @@
             "value" : "كانت نهاية النص المشترك أطول من أن تُقرأ."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutningen af den delte tekst var for lang til at blive læst."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حُفظ للمراجعة في Veyrandi."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemt til gennemsyn i Veyrandi."
           }
         },
         "de" : {

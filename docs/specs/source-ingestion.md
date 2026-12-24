@@ -118,6 +118,25 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 - **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
 - **THEN** the row is an expense of 12.50
 
+### Requirement: Danish input
+
+The capture rules SHALL read Danish relative days, month names, dates such as 24.12.2026 and 24/12-2026, amounts with "kr.", "kroner" and ",-", the multipliers tusind, t.kr., mio. and mia., and Danish repeat, income, total and invoice words. "kr" alone SHALL take the currency of the region when that region uses a krone or krona, and no known currency otherwise. The bank file import SHALL read Danish column, account type and repeat words, and SHALL join the columns "Hævet" and "Indsat" into one signed amount. An amount with "kr" or "DKK" SHALL NOT fit an account with a currency that is not a krone or krona.
+
+#### Scenario: A Danish sentence
+- **WHEN** a person enters "kaffe 12,50 kr. i går" in a Danish locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in DKK, and the date of the day before
+- Test: `NativeCaptureDanishTests.danishDatesAndAmounts`
+
+#### Scenario: The sign kr in another region
+- **WHEN** a person enters "kaffe 30 kr." in a German locale
+- **THEN** the draft holds 30 with no known currency
+- Test: `NativeCaptureDanishTests.theSharedKroneSignFollowsTheHomeCurrency`
+
+#### Scenario: A file with the columns "Hævet" and "Indsat"
+- **WHEN** a person imports a file with the value "12,50 kr." in the column "Hævet"
+- **THEN** the row is an expense of 12.50
+- Test: `NativeImportDanishTests.theWithdrawnAndDepositedColumnsBecomeOneSignedAmount`
+
 ### Requirement: Thai input
 
 The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
@@ -203,7 +222,7 @@ Capture SHALL read Ukrainian dates with month names, the words for today, yester
 - **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it. The Danish joining, filler and income words SHALL apply only in a Danish locale, the Danish relative days also in typed text with no language, and the Danish multipliers only in a Danish locale or with the home currency DKK.
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
