@@ -100,8 +100,8 @@
                         if !session.results.isEmpty { NativeDataRestoreHistory(results: session.results) }
                     }
                 }
-                if let preparation = session.preparation {
-                    LumenWaitStatus(label: "Preparing restore") { preparation.cancel() }
+                if session.isPreparing {
+                    LumenWaitStatus(label: "Preparing restore") { session.cancelPreparation() }
                 } else if session.isBusy || selection.request != nil {
                     LumenSpinner().lumenHold().lumenOpenRows()
                 }
@@ -199,8 +199,7 @@
                     .accessibilityIdentifier("native.data.restore.code")
                 Button {
                     editingCode = false
-                    session.preparation = Task {
-                        defer { session.preparation = nil }
+                    session.startPreparation {
                         guard selection.canReview else { return }
                         if let pendingID = selection.pendingID {
                             await session.resume(operationID: pendingID, recoveryText: selection.code)

@@ -64,13 +64,37 @@
         }
     }
 
+    struct LumenRunStatus: View {
+        let label: LocalizedStringResource
+        let sweeps: Bool
+        let onCancel: (() -> Void)?
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            var localized = label
+            localized.locale = locale
+            return OrbStatusLayout(accessibilitySize: false) {
+                Text(localized).font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("orb.status")
+                if let onCancel {
+                    Button(action: onCancel) {
+                        Text("Cancel", bundle: Bundle.veyrandiUI)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                    .accessibilityIdentifier("orb.cancel")
+                }
+            }
+            .scanSweep(active: sweeps)
+        }
+    }
+
     struct LumenWaitStatus: View {
         let label: String.LocalizationValue
         var sweeps = false
         var onCancel: (() -> Void)?
 
         var body: some View {
-            NativeDocumentRunStatus(
+            LumenRunStatus(
                 label: LocalizedStringResource(label, bundle: .atURL(Bundle.veyrandiUI.bundleURL)), sweeps: sweeps,
                 onCancel: onCancel
             )
