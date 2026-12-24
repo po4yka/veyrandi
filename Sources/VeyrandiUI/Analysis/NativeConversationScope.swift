@@ -271,7 +271,7 @@
                     Text.shell("\(forecast.subscriptions) subscriptions")
                     if forecast.excluded > 0 {
                         LabeledContent {
-                            Text(verbatim: String(forecast.excluded)).monospacedDigit()
+                            Text(forecast.excluded, format: .number).monospacedDigit()
                         } label: {
                             Text.shell("In another currency")
                         }
@@ -293,13 +293,13 @@
                         let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) {
                             $0.formUnion($1.kinds)
                         }
-                        Text(verbatim: String(prepared.conversationValues.count { !domainKinds.contains($0.kind) }))
+                        Text(prepared.conversationValues.count { !domainKinds.contains($0.kind) }, format: .number)
                             .monospacedDigit()
                     } label: {
                         Text.shell("Account balances and spending by category")
                     }
                     LabeledContent {
-                        Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
+                        Text(prepared.conversation.records.count, format: .number).monospacedDigit().foregroundStyle(
                             Lumen.secondaryInk)
                     } label: {
                         Text.shell("Records: date, amount, category, tags, account and payee or payer")
@@ -316,11 +316,12 @@
                         "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit().foregroundStyle(
+                    Text(prepared.conversation.thread.count, format: .number).monospacedDigit().foregroundStyle(
                         Lumen.secondaryInk)
                 } label: {
                     Text.shell("Earlier turns of this thread")
                 }
+                .accessibilityIdentifier("native.analysis.review.thread")
             } header: {
                 Text.shell("Sent")
             }
