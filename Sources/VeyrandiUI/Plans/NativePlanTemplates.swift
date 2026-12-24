@@ -57,6 +57,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.amountsHidden) private var hidden
         @ScaledMetric(relativeTo: .body) private var markWidth = NativePlanThreadFigure.row
         @State private var deleting: NativePlanTemplate?
         @State private var naming: NativePlan?
@@ -125,7 +126,7 @@
                     NativePlanThread(route: .init(kind), origin: 12, end: 12, width: markWidth, lit: 0, stencil: true)
                         .frame(width: markWidth, height: 24)
                 }
-                Text(verbatim: name)
+                Text(verbatim: NativeNameMask.name(name, hidden: hidden))
             }
         }
 
@@ -142,7 +143,7 @@
                 facts(template)
                 actions(template)
             }
-            .navigationTitle(Text(verbatim: template.name))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(template.name, hidden: hidden)))
         }
 
         private func facts(_ template: NativePlanTemplate) -> some View {
@@ -161,7 +162,8 @@
                             Text.shell("Price not set")
                         }
                     } label: {
-                        Text(verbatim: cost.quantity > 1 ? "\(cost.name) × \(cost.quantity)" : cost.name)
+                        let name = NativeNameMask.name(cost.name, hidden: hidden)
+                        Text(verbatim: cost.quantity > 1 ? "\(name) × \(cost.quantity)" : name)
                     }
                 }
                 if let estimate = template.estimate {

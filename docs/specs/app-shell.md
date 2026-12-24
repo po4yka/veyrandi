@@ -519,6 +519,19 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 - **WHEN** amounts are hidden in one test store and the app is launched with a new test store
 - **THEN** amounts are shown in the new store
 
+### Requirement: Names inside sentences when amounts are hidden
+When amounts are hidden, a sentence, a button, a field label, a spoken label, or a Siri answer that contains a name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to a record, an account, a category, a tag, a payee, a budget, a plan and its parts, a template, a subscription in a question, and a space. The stored name, the match of a Siri request, and a copied name SHALL stay exact. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A limit reason names a category with digits
+- **GIVEN** the category "Rent 1200" is in a budget
+- **WHEN** amounts are hidden and its envelope limit is below its confirmed moves
+- **THEN** the reason and its accessibility hint name "Rent ••••"
+
+#### Scenario: A filter token names an account with digits
+- **GIVEN** Transactions has a filter for the account "Card 4417"
+- **WHEN** amounts are hidden
+- **THEN** the token and its Remove filter label name "Card ••••"
+
 ### Requirement: Privacy cover trigger
 
 The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on. From the connection of a scene to its first activation, hidden amounts and Hide in the app switcher SHALL NOT show the cover while no book is open, because the launch surface shows no amount. When the book opens before the first activation, the cover SHALL show. The app lock SHALL still show it.

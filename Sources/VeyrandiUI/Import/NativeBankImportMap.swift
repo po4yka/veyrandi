@@ -230,12 +230,14 @@
 
     struct NativeBankImportTarget: View {
         @Bindable var session: NativeBankImportSession
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             LumenPicker(selection: $session.settings.target) {
                 Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                 ForEach(session.units, id: \.unit.id) { item in
-                    Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
+                    let name = NativeNameMask.name(item.name, hidden: hidden)
+                    Text(verbatim: "\(name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
                 }
             } label: {
                 Text.shell(
