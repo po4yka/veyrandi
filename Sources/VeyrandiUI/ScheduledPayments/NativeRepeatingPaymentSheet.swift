@@ -57,8 +57,7 @@
                 }
             }
             .accessibilityIdentifier("native.repeating.sheet")
-            .navigationTitle(Text.shell(title))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(title)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
@@ -218,7 +217,7 @@
     }
 
     extension NativeRepeatingPaymentSheet {
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             let once = row?.isOnce == true
             if row?.isIncome == true { return once ? "Planned income" : "Repeating income" }
             return once ? "Planned payment" : "Repeating payment"
@@ -284,8 +283,7 @@
                 }
             }
             .interactiveDismissDisabled(submission.pending != nil)
-            .navigationTitle(Text.shell(level == .pause ? "Pause plan" : "End plan"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(level == .pause ? "Pause plan" : "End plan")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {

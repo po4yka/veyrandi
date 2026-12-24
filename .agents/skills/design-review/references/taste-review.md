@@ -26,7 +26,7 @@ Ventures Private Limited. No text is copied.
 
 ## Before you build
 
-1. **Design read.** Write one line in the review notes or the `evidence.md` of the change:
+1. **Design read.** Write one line in the review notes:
    `Design read: <screen or flow> for <the person's task>; mode <New | Preserve | Overhaul |
    Audit>; main question <the question the screen answers>; refuses <the category parts from
    the Category test>.`
@@ -194,7 +194,7 @@ Run these on each changed screen after sections A to C. Record each result in on
 | --- | --- | --- |
 | Gradients, grain, noise, ambient blobs, mesh, tinted shadows | DESIGN.md sections 1 and 9 | A screen draws no gradient, and color is neutral first. The one light is the aurora of the Lumen foundation, which only the design system draws. |
 | Lucide is discouraged or banned; use Phosphor, Tabler, or Radix | DESIGN.md section 2, icon roles | SF Symbols are for commands. Lucide is for categories and contexts. |
-| Display or serif headings; one brand font everywhere | DESIGN.md section 2, typography | Geist is for hero figures and summary sentences only. All other text uses the system font. |
+| Display or serif headings; one brand font everywhere | DESIGN.md section 2, typography | Allo is the one typeface for all app text (owner decision 2026-12-21). A serif or a second typeface is a finding. |
 | Do not compare values with filled tracks | DESIGN.md section 5 | Neutral tracks and the even-pace marker on budget bars are decided. |
 | One accent color for all content | DESIGN.md section 9 | The tint marks controls. Category, income, error, and warning colors mark content. |
 | Hover lift, press scale, magnetic buttons, nested double-bezel cards, scroll reveals | DESIGN.md section 10 and native controls | App screens use native control feedback and the motion rules. |

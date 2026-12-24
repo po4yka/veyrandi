@@ -1,7 +1,5 @@
 # J-077 — Inspect a published purchasing-power comparison
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Explain a price-index comparison from compatible published inputs and inspect its statistical meaning.

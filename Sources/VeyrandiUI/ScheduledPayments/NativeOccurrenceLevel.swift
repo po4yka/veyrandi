@@ -56,8 +56,7 @@
                         }
                     }
                 }
-                .navigationTitle(Text.shell(title))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
@@ -84,7 +83,7 @@
             .task { load() }
         }
 
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             switch level {
             case .postpone: "Postpone"
             case .record: occurrence.isDue ? (occurrence.isIncome ? "Record income" : "Record payment") : "Record early"

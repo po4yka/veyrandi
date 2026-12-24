@@ -21,19 +21,18 @@ Veyrandi by **po4yka** has two native SwiftUI app targets. The first release is 
 | `Veyrandi` | iPhone and iPad, iOS/iPadOS 27 or later | `dev.po4yka.veyrandi` |
 | `VeyrandiMac` | My Mac, macOS 26 or later | `dev.po4yka.veyrandi.mac` |
 
-The repository contains a native SwiftUI application shell, portable SwiftPM
-modules, tests, local validation tools, and shared agent skills. The planned
-scope covers personal finances, expenses, investments, service
-subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
+The repository contains the two apps, portable SwiftPM modules, tests, local
+validation tools, and shared agent skills. The scope covers personal finances,
+expenses, investments, service subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
 The [product decision baseline](docs/product-decisions.md) records the full target
 scope and the first local stage. The [domain model](docs/domain-model.md) and
 [data model](docs/data-model.md) define business objects and integrity rules.
-[Business models in code](docs/business-models.md) now provide the full Core model
-surface, exact calculation foundation and [financial engines](docs/financial-engines.md).
-Core executes accounting value commands, calendars, forecasts and funding rules.
-[Currency rate integrations](docs/currency-rate-integrations.md) provide twelve direct
-source routes, exact conversion and a shared query service for future UI use.
-The iPhone and Mac apps write records to a local command journal. Personal books support opt-in encrypted iCloud sync.
+[Business models in code](docs/business-models.md) and the
+[financial engines](docs/financial-engines.md) describe the Core rules for accounting,
+calendars, forecasts and funding.
+[Currency rate integrations](docs/currency-rate-integrations.md) describe the eleven
+source routes, exact conversion and the shared query service.
+The iPhone, iPad, and Mac apps write records to a local command journal. Personal books support opt-in encrypted iCloud sync.
 
 ## Run on Mac
 
@@ -178,10 +177,10 @@ Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
 
 | Layer | Framework | Current coverage |
 | --- | --- | --- |
-| Unit | Bundled Swift Testing | App identity, all Core model families, exact values and local invariant checks |
-| UI | XCTest + XCUIAutomation | Installed app shell on a phone: five roots, toolbar, menus, sheets, Search, Ask AI page, Hide amounts, Russian strings, system accessibility audit (semantic types) |
-| E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch of the shell with its in-memory state |
-| Screenshot | Point-Free SnapshotTesting 1.19.7, test-only | Seven hosted shell renders (phone, tablet, and the privacy cover visual) and seventeen Difference card renders |
+| Unit | Bundled Swift Testing | Core rules and exact values, application services, integrations, storage, fonts, the shell model, and widget views |
+| UI | XCTest + XCUIAutomation | The installed app on a phone and on an iPad: setup, entry, the five roots, Settings, Hide amounts, Russian strings, and system accessibility audits |
+| E2E | XCTest + XCUIAutomation | First account, background, resume, and relaunch with the saved account |
+| Screenshot | Point-Free SnapshotTesting 1.19.7, test-only | Hosted renders of the shell title, the privacy cover, the Difference card, and the hero marks |
 
 `swift run veyrandi` exercises the ledger and the capture parser from the terminal in a
 local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyrandi-cli/SKILL.md).
@@ -196,11 +195,10 @@ run logs on a volume with enough free space. See [testing commands and baseline 
 [framework research](docs/testing-research.md).
 
 The [real on-device analysis capability lane](docs/testing.md#real-on-device-analysis-capability-lane)
-uses `VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1` on a capable host. Normal CI retains the
-mandatory service boundary tests; an omitted capability test proves no generation.
+uses the compiler condition `VEYRANDI_RUN_ON_DEVICE_ANALYSIS` on a capable host. Normal CI
+retains the mandatory service boundary tests; an omitted capability test proves no generation.
 
-Unit tests cover business models; UI, e2e and screenshot tests cover the current
-shell. Financial workflows, storage and external services need their own observed
+Tests use synthetic data and test doubles. Live iCloud, provider, and device behavior needs its own observed
 acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch support is planned.
 
 ## Project guide
@@ -221,6 +219,8 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Complete financial calculation runtime](docs/remaining-financial-calculations.md)
 - [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
+- [Feature registry](docs/features/README.md) and [journey registry](docs/journeys/README.md)
+- [Backlog](docs/backlog.md)
 
 - [Development workflow](docs/development-workflow.md)
 - [Swift lint and static analysis](docs/code-quality.md)
@@ -231,9 +231,9 @@ acceptance. The `VeyrandiMac` scheme runs its own desktop UI tests. Watch suppor
 - [Agent workflow, hooks, and permissions](docs/agent-workflow.md)
 - [Swift LSP for Claude Code and Codex](docs/swift-lsp.md)
 - [Installed skills and provenance](docs/skills.md)
+- [Rules and their checks](docs/rules.md)
 - [Continuous integration](docs/ci.md)
 - [Dependency updates and security checks](docs/dependency-security.md)
-- [Validation evidence](docs/setup-validation.md)
 
 Skills are tracked in `.agents/skills`; `.claude/skills` points to the same tree.
 Read `AGENTS.md` for repository rules. `CLAUDE.md` imports these rules for Claude Code.
@@ -244,16 +244,3 @@ only, and each copy must keep the license terms and the `Required Notice` line.
 The license gives no right to use the Veyrandi name or the app icon as a brand.
 Vendored skills, plugins, fonts, and icons retain their own licenses.
 The project does not accept pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and questions.
-
-## Native processing indicators
-
-`VeyrandiUI` provides `ThinkingOrb` and `ThinkingOrbStatusRow`. The caller supplies
-a pattern, a localized status, active state, and an optional cancellation action.
-The component performs no work and reports no progress percentage. Existing
-Home and Difference card loading behavior is unchanged.
-
-In a Debug build, launch with `-show-thinking-orbs` to inspect the native gallery.
-It contains synthetic examples only and is absent from Release. The public
-indicator supports separately tuned 20-point inline and 64-point regular sizes,
-Reduce Motion, and scene/scroll lifecycle suspension. Covered workflows must
-set `isActive` to false.

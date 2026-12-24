@@ -100,7 +100,7 @@
                 LumenForm {
                     tokenForm
                 }
-                .navigationTitle(Text.shell("New token")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("New token")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         if issued == nil {
@@ -183,13 +183,13 @@
                 Section {
                     TextField(text: $name) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                         .accessibilityIdentifier("native.api.name")
-                    Picker(selection: $scope) {
+                    LumenPicker(selection: $scope) {
                         Text.shell("Read").tag(NativePersonalAPIScope.read)
                         Text.shell("Read and add").tag(NativePersonalAPIScope.readAndAdd)
                     } label: {
                         Text.shell("Rights")
                     }
-                    Picker(selection: $days) {
+                    LumenPicker(selection: $days) {
                         Text.shell("30 days").tag(30)
                         Text.shell("90 days").tag(90)
                         Text.shell("1 year").tag(365)

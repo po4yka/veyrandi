@@ -1,7 +1,5 @@
 # J-032 — Finish shopping and confirm checkout
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Use a shopping estimate during the trip, then record the real checkout amount once.

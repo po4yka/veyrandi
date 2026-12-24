@@ -41,8 +41,7 @@
         var body: some View {
             NavigationStack {
                 Group { if saved { completion } else { editor } }
-                    .navigationTitle(Text.shell("New investment holding"))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle("New investment holding")
                     .toolbar {
                         if !saved {
                             ToolbarItem(placement: .cancellationAction) {
@@ -96,7 +95,7 @@
 
         var openingSection: some View {
             Section {
-                Picker(selection: currency) {
+                LumenPicker(selection: currency) {
                     Text.shell("Choose currency").tag(Optional<String>.none)
                     NativeCurrencyOptions(identifier: "native.investment.currency")
                 } label: {
@@ -168,7 +167,7 @@
                     $focused, equals: .name
                 )
                 .accessibilityIdentifier("native.investment.name").id(Field.name)
-                Picker(selection: $input.kind) {
+                LumenPicker(selection: $input.kind) {
                     Text.shell("Shares").tag(AssetKind.share)
                     Text.shell("Fund").tag(AssetKind.fund)
                     Text.shell("Bond").tag(AssetKind.bond)
@@ -243,7 +242,7 @@
                 TextField(text: binding) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad).autocorrectionDisabled().focused($focused, equals: field)
+                .fieldKeyboard(.decimalPad).autocorrectionDisabled().focused($focused, equals: field)
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             }.id(field)

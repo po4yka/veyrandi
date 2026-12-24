@@ -19,16 +19,18 @@
         var spent: [LumenHeroPart] = []
         var pressed = false
         var wave = true
+        var still = false
         let refill: Refill
         @State private var shown = false
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             KeyframeAnimator(initialValue: 1.0, trigger: refill) { progress in
-                let drawn = reduceMotion ? 1 : (shown ? progress : 0)
+                let drawn = reduceMotion || still ? 1 : (shown ? progress : 0)
                 ZStack {
                     LumenHeroCurrentGlow(
-                        lit: Double(lit), progress: drawn, press: pressed ? 1 : 0, time: reduceMotion ? 0 : nil,
+                        lit: Double(lit), progress: drawn, press: pressed ? 1 : 0,
+                        time: reduceMotion || still ? 0 : nil,
                         mood: mood, wave: wave)
                     LumenHeroCurrentBody(
                         lit: Double(lit), progress: drawn, pace: pace, mood: mood, spent: spent, wave: wave)

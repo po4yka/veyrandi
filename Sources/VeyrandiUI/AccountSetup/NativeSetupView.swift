@@ -169,7 +169,7 @@
                             .accessibilityIdentifier("native.setup.account")
                     }
                     .lumenRowID(SetupField.account)
-                    Picker(selection: $accountType) {
+                    LumenPicker(selection: $accountType) {
                         ForEach(AccountType.allCases, id: \.self) { type in
                             Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
                         }
@@ -179,11 +179,13 @@
                     DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
                     VStack(alignment: .leading, spacing: 8) {
                         balanceLabel.font(Font.allo(.subheadline)).accessibilityHidden(true)
-                        TextField(text: $opening, prompt: Text(verbatim: "0")) { balanceLabel }
-                            .keyboardType(.numbersAndPunctuation)
-                            .focused($focus, equals: .opening)
-                            .accessibilityLabel(balanceLabel)
-                            .accessibilityIdentifier("native.setup.opening")
+                        TextField(text: $opening, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) {
+                            balanceLabel
+                        }
+                        .fieldKeyboard(.numbersAndPunctuation)
+                        .focused($focus, equals: .opening)
+                        .accessibilityLabel(balanceLabel)
+                        .accessibilityIdentifier("native.setup.opening")
                     }
                     .lumenRowID(SetupField.opening)
                 }

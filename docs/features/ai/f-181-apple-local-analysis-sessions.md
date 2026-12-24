@@ -1,6 +1,6 @@
 # F-181 — Apple local analysis sessions
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

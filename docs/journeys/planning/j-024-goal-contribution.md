@@ -1,7 +1,5 @@
 # J-024 — Contribute to and withdraw from a goal
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Move money for a savings goal and keep goal progress, cash, and net worth consistent.

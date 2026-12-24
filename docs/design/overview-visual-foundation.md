@@ -204,7 +204,8 @@ decision 2026-11-22, Lumen wins). Section 10 names them and links here.
   threads draw again, the outer thread first, one selection haptic. A change of the
   difference in the same month lifts or lowers the threads one after the
   other. Reduce Motion shows the final current at once. The outgoing month stays on screen for
-  at most 300 ms (`LumenHeroMotion.hold`), so the hero changes in place and
+  at most 300 ms (`LumenHeroMotion.hold`, the hold of
+  [section 13](spec/13-state-and-recovery-design.md#waits)), so the hero changes in place and
   the blocks stay mounted; a slower calculation shows the loading state.
 - Measure the part of the hero above the local viewport. The offset and
   scale follow the full distance. The fade starts at 12 % and the blur at

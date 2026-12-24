@@ -7,7 +7,7 @@
   "ai-sparkle-symbol": {},
   "approx-space": {
     "App": 1,
-    "Sources/VeyrandiUI": 5
+    "Sources/VeyrandiUI": 4
   },
   "audio-file-write": {},
   "color-picker": {},
@@ -24,7 +24,7 @@
   },
   "corner-radius-literal": {
     "App": 1,
-    "Sources/VeyrandiUI": 16,
+    "Sources/VeyrandiUI": 15,
     "Widgets": 2
   },
   "data-migration": {},
@@ -87,6 +87,7 @@
   "orb-playback-timer": {},
   "overview-install-owner": {},
   "pasteboard-local-only": {},
+  "placeholder-ink": {},
   "quantized-public-init": {},
   "real-clock": {},
   "runtime-type-name": {},
@@ -96,7 +97,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 150,
+    "Sources/VeyrandiUI": 144,
     "Widgets": 17
   },
   "static-shared": {

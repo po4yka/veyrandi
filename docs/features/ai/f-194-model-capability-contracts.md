@@ -1,6 +1,6 @@
 # F-194 — Model discovery and capability contracts
 
-Status: Implemented without live-key checks (change `add-byok-cloud-ai`, in Git history).
+Status: In the app. No check used a live key.
 
 ## Purpose
 

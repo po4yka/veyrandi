@@ -1,7 +1,5 @@
 # J-056 — Future browser review through session expiry and sign-out
 
-Status: Planned.
-
 ## Goal and linked features
 
 Plan a larger-screen review path that respects the same data scope and remote access controls as mobile. Linked features: [F-069](../../features/experience/f-069-private-spaces.md), [F-073](../../features/experience/f-073-sync-status-recovery.md), [F-082](../../features/experience/f-082-accessible-adaptive-ui.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md), [F-117](../../features/experience-additions/f-117-future-browser-access.md).

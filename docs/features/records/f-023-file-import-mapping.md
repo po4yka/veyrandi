@@ -1,6 +1,6 @@
 # F-023 — File import mapping and validation
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

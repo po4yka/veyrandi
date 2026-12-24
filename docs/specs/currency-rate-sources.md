@@ -20,7 +20,7 @@ The system SHALL expose every source in the research report with its rate kind, 
 
 #### Scenario: All sources available to composition
 - **WHEN** application composition reads the source registry
-- **THEN** all twelve source routes have a concrete adapter and declared capabilities.
+- **THEN** all eleven source routes have a concrete adapter and declared capabilities.
 
 #### Scenario: Unsupported history
 - **WHEN** historical data is requested from an open latest-only route or TBC commercial route

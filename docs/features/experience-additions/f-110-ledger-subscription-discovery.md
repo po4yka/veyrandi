@@ -1,6 +1,6 @@
 # F-110 — Subscription discovery from ledger feeds
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

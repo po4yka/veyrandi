@@ -1,7 +1,5 @@
 # J-061 — Pause an autopayment and recover a failed execution
 
-Status: Planned.
-
 ## Goal and linked features
 
 Control an external mandate and reconcile each execution. Features: F-036–F-039, F-066, F-090–F-092, F-130, F-131.

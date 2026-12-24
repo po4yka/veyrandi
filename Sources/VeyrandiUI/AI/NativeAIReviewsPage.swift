@@ -21,7 +21,7 @@
                                 NativeAIReviewDetail(session: session, id: review.id)
                             } label: {
                                 LabeledContent {
-                                    Text.shell(review.paused ? "Paused" : NativeAIReviewText.cadence(review.cadence))
+                                    LumenWords(review.paused ? "Paused" : NativeAIReviewText.cadence(review.cadence))
                                         .foregroundStyle(Lumen.secondaryInk)
                                 } label: {
                                     Text(verbatim: review.name)
@@ -39,7 +39,11 @@
                     }
                     .accessibilityIdentifier("native.ai.review.new")
                 } footer: {
-                    Text.shell("A review runs only when you tap Generate. A cloud route shows the data to send first.")
+                    Text.shell(
+                        """
+                        A review runs only when you tap Generate. \
+                        Cloud requests follow the “Review the data to send” setting.
+                        """)
                 }
             }
             .navigationTitle(Text.shell("Periodic reviews"))
@@ -48,7 +52,7 @@
     }
 
     enum NativeAIReviewText {
-        static func cadence(_ cadence: NativeAIReviewCadence) -> LocalizedStringKey {
+        static func cadence(_ cadence: NativeAIReviewCadence) -> String.LocalizationValue {
             switch cadence {
             case .weekly: "Weekly"
             case .monthly: "Monthly"
@@ -75,12 +79,12 @@
                     .accessibilityIdentifier("native.ai.review.name")
                 Picker(selection: $cadence) {
                     ForEach(NativeAIReviewCadence.allCases, id: \.self) { value in
-                        Text.shell(NativeAIReviewText.cadence(value)).tag(value)
+                        LumenWords(NativeAIReviewText.cadence(value)).tag(value)
                     }
                 } label: {
                     Text.shell("Cadence")
                 }
-                .pickerStyle(.segmented)
+                .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.ai.review.cadence")
             }
             .navigationTitle(Text.shell(review == nil ? "New periodic review" : "Edit review"))
@@ -157,7 +161,7 @@
                         Button {
                             Task { await session.saveReview(review.paused(!review.paused)) }
                         } label: {
-                            Text.shell(review.paused ? "Resume reviews" : "Pause reviews")
+                            LumenWords(review.paused ? "Resume reviews" : "Pause reviews")
                         }
                         .accessibilityIdentifier("native.ai.review.pause")
                         Button(role: .destructive) {
@@ -191,7 +195,7 @@
         private func facts(_ review: NativeAIReviewPolicy, period: NativeAIReviewPeriod) -> some View {
             Section {
                 LabeledContent {
-                    Text.shell(NativeAIReviewText.cadence(review.cadence)).foregroundStyle(Lumen.secondaryInk)
+                    LumenWords(NativeAIReviewText.cadence(review.cadence)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Cadence")
                 }

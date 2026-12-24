@@ -1,7 +1,5 @@
 # J-090 — Check Apple local analysis readiness
 
-Status: Planned.
-
 ## Goal and linked features
 
 Start a local explanation only when Apple on-device generation is ready. Use F-180, F-160, F-076, F-083, and F-051.

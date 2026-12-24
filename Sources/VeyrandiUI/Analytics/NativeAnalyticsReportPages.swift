@@ -14,6 +14,7 @@
                 switch route {
                 case .cashFlow: NativeAnalyticsCashFlowPage(session: analytics)
                 case .categories: NativeAnalyticsCategoriesPage(session: analytics)
+                case .workDays: NativeWorkDaysPage(session: analytics)
                 case .weekOverWeek: NativeAnalyticsComparisonPage(comparison: analytics.report?.comparison)
                 case let .comparisonCategory(id):
                     records(
@@ -115,7 +116,7 @@
                 } else if session.failed {
                     Text.shell("The report could not be calculated. Check its source and period.").lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .accessibilityIdentifier("native.analytics.cashFlow")

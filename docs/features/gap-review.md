@@ -12,7 +12,8 @@ Updated 2026-10-11. The prior catalog had 86 planned features. The review added
 27 owning features and 63 user journeys, bringing that catalog stage to 113
 features. The later [personal fact family](../insights/README.md) extends it;
 the [registry](README.md) gives the current total.
-Every entry is **Planned**, not runtime evidence. Existing IDs remain stable.
+An entry is a scope record, not runtime evidence; the status line of each feature
+gives its state. Existing IDs remain stable.
 
 The review compared the referenced functional scope with the prior catalog and
 checked important additions against primary sources. Source comparisons,

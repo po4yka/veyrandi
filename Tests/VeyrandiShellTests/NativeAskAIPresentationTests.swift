@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 import VeyrandiApplication
@@ -55,6 +56,37 @@ struct NativeAskAIPresentationTests {
                 == "What do my subscriptions cost in the next 30 days?")
         #expect(NativeAskAISuggestionText.sent(rose, say: english) == "Why did Groceries rise?")
         #expect(!NativeAskAISuggestionText.sent(subscriptions, say: english).contains("9.99"))
+    }
+
+    @Test("A question uses the analysis language and keeps the interface region when the language is the same")
+    func questionLanguage() throws {
+        let georgia = Locale(identifier: "ru_GE")
+        #expect(NativeAskAISuggestionText.localizer(.russian, interface: georgia).locale == georgia)
+        let english = NativeAskAISuggestionText.localizer(.english, interface: georgia)
+        #expect(NativeAskAISuggestionText.sent(.spending, say: english) == "What did I spend in this period?")
+    }
+
+    @Test("The sleeping mark lies flat, the awake mark is the whole orb")
+    func restingMark() {
+        let whole = OrbGeometry.frame(state: .weaving, size: .regular, time: 0)
+        #expect(AskAIOrbShape.frame(rise: 1, time: 0) == whole)
+        let asleep = AskAIOrbShape.frame(rise: 0, time: 0)
+        #expect(asleep.dots.count == whole.dots.count)
+        #expect(asleep.dots.allSatisfy { abs($0.point.vertical - AskAIOrbShape.floor) < 0.000_1 })
+    }
+
+    @Test("The arrival starts empty, reaches each line of the text, and ends with the whole text")
+    func arrival() {
+        let size = CGSize(width: 320, height: 240)
+        let landings = AskAIOrbShape.landings(in: size, line: 24, orb: 64)
+        #expect(Set(landings.map(\.end.y)).count == 10)
+        #expect(landings.allSatisfy { (0...size.width).contains($0.end.x) && $0.opacity(at: 1) == 0 })
+        for place in [0, 0.5, 1] {
+            #expect(AskAIOrbShape.ink(at: place, progress: 0) == 0)
+            #expect(AskAIOrbShape.ink(at: place, progress: 1) == 1)
+        }
+        #expect(AskAIOrbShape.ink(at: 0, progress: 0.4) > AskAIOrbShape.ink(at: 1, progress: 0.4))
+        #expect(AskAIOrbShape.landings(in: .zero, line: 24, orb: 64).isEmpty)
     }
 
     @Test("The provenance footer names the record count and the route; Russian has its own words")

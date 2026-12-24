@@ -1,7 +1,8 @@
 # Candidate finance action contracts
 
-Status: Planned. Names below describe proposed app actions, not installed actions
-or Apple system action names. Select one bounded subset before implementation.
+Status: target contract. A name below can be a proposed action. The installed actions
+are in `App/SystemSurfaces/Intents`, and the [living specs](../development-workflow.md)
+own their behavior.
 
 ## Required contract for every action
 

@@ -1,7 +1,5 @@
 # J-050 — Cancellation request through confirmation and follow-up
 
-Status: Planned.
-
 ## Goal and linked features
 
 Follow an external cancellation request to a supported result without confusing it with a local tracking edit. Linked features: [F-060](../../features/experience/f-060-subscription-records.md), [F-062](../../features/experience/f-062-service-history.md), [F-111](../../features/experience-additions/f-111-recurring-charge-review.md), [F-112](../../features/experience-additions/f-112-external-cancellation-assistance.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md).

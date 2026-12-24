@@ -359,7 +359,7 @@ final class NativeCapitalTests: XCTestCase {
         action: XCUIElement, field: XCUIElement, bar: XCUIElement, window: CGRect, keyboard: CGRect,
         obstructions: [CGRect]
     ) -> Bool {
-        let done = action.frame, input = field.frame, navigation = bar.frame
+        let done = action.frame, input = field.frame.insetBy(dx: 0.01, dy: 0.01), navigation = bar.frame
         let cancel = bar.buttons.matching(NSPredicate(format: "label == %@", "Cancel"))
         XCTAssertEqual(cancel.count, 1)
         guard cancel.count == 1 else { return false }

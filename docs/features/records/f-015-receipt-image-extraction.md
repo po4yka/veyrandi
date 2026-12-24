@@ -1,6 +1,6 @@
 # F-015 — Receipt image extraction
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

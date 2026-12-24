@@ -67,14 +67,11 @@
                         NativeBudgetCompletion(
                             budgetID: input.budgetID, operationID: input.operationID, inputLocale: inputLocale
                         ) { dismiss() }
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(input.original == nil ? "New budget" : "Edit budget"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(input.original == nil ? "New budget" : "Edit budget")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy || removeLocked) { dismiss() }
@@ -187,7 +184,7 @@
         }
 
         @ViewBuilder var rolloverFields: some View {
-            Picker(selection: $input.rollover) {
+            LumenPicker(selection: $input.rollover) {
                 Text.shell("No rollover").tag(RolloverMode.none)
                 Text.shell("Positive rollover").tag(RolloverMode.positiveOnly)
                 Text.shell("Signed rollover").tag(RolloverMode.signed)
@@ -289,7 +286,7 @@
                 TextField(text: nameText) { Text.shell("Name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                     .id("native.budget.name")
-                Picker(
+                LumenPicker(
                     selection: Binding<String?>(
                         get: { input.currency?.code },
                         set: chooseCurrency)
@@ -311,7 +308,7 @@
 
         var prepared: NativeBudgetPrepared? { submission?.pending }
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
         func clearPrivateInputPermission() {
             typedFields.removeAll()

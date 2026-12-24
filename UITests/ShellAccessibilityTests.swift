@@ -48,6 +48,17 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditPresentedSurface(in: app)
     }
 
+    func testAskAIAndItsDetailsPassTheAudit() throws {
+        let app = launchPreparedShell(
+            .entrySource.capturedExample, ShellLaunch.english + ["-native-test-analysis", "ready"])
+        selectShellRoot(.analytics, in: app)
+        app.shellElement("shell.toolbar.askAI").tap()
+        XCTAssertTrue(app.buttons["native.analysis.suggestion.0"].waitForExistence(timeout: shellTimeout))
+        try auditPresentedSurface(in: app)
+        openAnalysisDetails(app)
+        try auditPresentedSurface(in: app)
+    }
+
     func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
@@ -110,6 +121,7 @@ final class ShellAccessibilityTests: XCTestCase {
         XCTAssertTrue(returned, "Closing the chooser must restore the avatar of the root.")
         avatar.tap()
         XCTAssertTrue(app.shellElement("native.settings.form").waitForExistence(timeout: shellTimeout))
+        try auditPresentedSurface(in: app)
         closeShellSheet(in: app)
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["shell.toolbar.add"].isHittable)
@@ -252,7 +264,7 @@ final class ShellAccessibilityTests: XCTestCase {
             XCTAssertTrue(ready.waitForExistence(timeout: shellTimeout))
             try auditCorePage(app, checkpoint: "\(page) editor")
             app.buttons["Cancel"].firstMatch.tap()
-            app.buttons["Discard changes"].firstMatch.tap()
+            if page == "payees" { app.buttons["Discard changes"].firstMatch.tap() }
             XCTAssertTrue(ready.waitForNonExistence(timeout: shellTimeout))
             returnToSettingsRoot(in: app)
         }

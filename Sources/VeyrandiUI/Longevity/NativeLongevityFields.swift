@@ -57,7 +57,7 @@
         var body: some View {
             NativeCountryCard(country: draft.country, birthYear: $draft.birthYear, selecting: $selecting)
             if sources.count > 1 {
-                Picker(selection: $draft.source) {
+                LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
                         Text(verbatim: Localizer(locale: locale).tableSource(source)).tag(source)
                     }
@@ -67,7 +67,7 @@
                 .accessibilityIdentifier("native.longevity.source")
             }
             if choices.count > 1 {
-                Picker(selection: $draft.choice) {
+                LumenPicker(selection: $draft.choice) {
                     ForEach(choices, id: \.self) { choice in
                         Text(verbatim: Localizer(locale: locale).tableChoice(choice)).tag(choice)
                     }
@@ -77,7 +77,7 @@
                 .accessibilityIdentifier("native.longevity.choice")
             }
             if bases.count > 1 {
-                Picker(selection: $draft.basis) {
+                LumenPicker(selection: $draft.basis) {
                     ForEach(bases, id: \.self) { basis in
                         Text(verbatim: Localizer(locale: locale).tableBasis(basis)).tag(basis)
                     }

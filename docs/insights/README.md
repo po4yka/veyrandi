@@ -1,9 +1,10 @@
 # Personal financial facts
 
-Status: Planned. This family adds 15 features and 14 user journeys to the
-[feature registry](../features/README.md). It covers personal comparisons and
-cost context, including open-statistics retrieval. No connector or calculation
-is implemented by these documents.
+Status: mostly in the app. This family has 15 features in the
+[feature registry](../features/README.md), which gives the status of each one. It
+covers personal comparisons and cost context, including open-statistics retrieval.
+The income comparison, the three statistical sources, the time equivalents, and the
+saved facts are in the app.
 
 ## Fact types
 

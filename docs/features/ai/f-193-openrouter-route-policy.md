@@ -1,6 +1,6 @@
 # F-193 — OpenRouter recipients and route policy
 
-Status: Implemented without live-key checks (change `add-byok-cloud-ai`, in Git history).
+Status: In the app. No check used a live key.
 
 ## Purpose
 

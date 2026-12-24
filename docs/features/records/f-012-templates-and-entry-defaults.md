@@ -1,6 +1,6 @@
 # F-012 — Templates and entry defaults
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

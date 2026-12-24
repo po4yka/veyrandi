@@ -1,7 +1,5 @@
 # J-152 — Connect with a restricted personal API key
 
-Status: Planned.
-
 ## Goal and linked features
 
 The app has only its declared read operations, with key permission verification status visible. Features: F-242, F-245, F-250.
