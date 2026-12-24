@@ -114,9 +114,7 @@
         }
 
         var body: some View {
-            SettingsRow {
-                if let icon = kind.icon { SettingsGlyph(icon: icon) } else { ThinkingOrbMark() }
-            } content: {
+            SettingsRow(kind.icon) {
                 NavigationLink {
                     NativeSettingsPage(kind: kind)
                 } label: {

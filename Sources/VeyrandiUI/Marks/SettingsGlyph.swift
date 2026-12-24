@@ -17,6 +17,7 @@
         case cloud = "settings-cloud"
         case spaces = "settings-spaces"
         case connections = "settings-connections"
+        case analysis = "settings-analysis"
         case shield = "settings-shield"
         case access = "settings-access"
         case appearance = "settings-appearance"
