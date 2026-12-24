@@ -221,7 +221,6 @@
                 LumenForm {
                     nameSection
                 }
-                .scrollEdgeEffectStyle(pinned ? .automatic : .hard, for: .top)
                 .lumenSheetTitle(title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
