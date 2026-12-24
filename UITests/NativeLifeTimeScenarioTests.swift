@@ -59,7 +59,7 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(delay.label, "With this cost: 37 days later")
         attach("Financial independence, delay of 2,000", app)
-        app.switches["native.independence.yearly"].switches.firstMatch.tap()
+        setShellSwitch(app.switches["native.independence.yearly"], to: "1")
         let raised = "With this cost: 5.6 years later, target €650,000"
         XCTAssertTrue(delay.wait(for: \.label, toEqual: raised, timeout: shellTimeout), delay.label)
         attach("Financial independence, yearly cost of 2,000", app)
