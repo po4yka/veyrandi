@@ -171,7 +171,7 @@
                 switch value {
                 case .weekly(_, let days):
                     LabeledContent {
-                        Text(verbatim: days.sorted().map { weekday($0) }.joined(separator: ", ")).foregroundStyle(
+                        Text(verbatim: days.sorted().map { weekday($0) }.listed(in: locale)).foregroundStyle(
                             Color.primary)
                     } label: {
                         Text.shell("Weekdays")

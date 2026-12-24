@@ -1,5 +1,6 @@
 #if os(iOS)
     import Foundation
+    import SwiftUI
     import Testing
     import VeyrandiApplication
     import VeyrandiCore
@@ -45,6 +46,9 @@
             #expect(names.account == "Checking → Savings")
             let hidden = NativeTransactionRowNames(event: event, book: book, hidden: true)
             #expect(hidden.account == NativeNameMask.name("Checking → Savings", hidden: true))
+            let mirrored = NativeTransactionRowNames(
+                event: event, book: book, hidden: false, direction: .rightToLeft)
+            #expect(mirrored.account == "\u{200F}Checking \u{200F}←\u{200F} Savings")
         }
     }
 #endif

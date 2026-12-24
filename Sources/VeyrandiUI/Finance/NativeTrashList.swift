@@ -125,7 +125,7 @@
             let title = entry.priorEvents.first.flatMap {
                 NativeTransactionRowNames(event: $0, book: book, hidden: hidden).title
             }
-            return [Localizer(locale: locale)("Restore"), title].compactMap(\.self).joined(separator: ", ")
+            return [Localizer(locale: locale)("Restore"), title].compactMap(\.self).listed(in: locale)
         }
 
         private func open(_ group: UUID) {
