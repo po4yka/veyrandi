@@ -8,6 +8,7 @@
     }
 
     struct NativeConnectionsPage: View {
+        @Environment(\.locale) private var locale
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativePersonalAPIStore) private var personalAPI
         @Environment(NativeLedgerSession.self) private var ledger
@@ -52,7 +53,7 @@
                     }
                     .accessibilityIdentifier("native.connections.sheets")
                 } header: {
-                    Text.shell("Delivery")
+                    Text(verbatim: Localizer(locale: locale)(key: "connections.delivery", "Delivery"))
                 }
             }
             .accessibilityIdentifier("native.connections")

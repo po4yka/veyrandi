@@ -29,7 +29,7 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     let format = Localizer(locale: inputLocale)
-                    Text(verbatim: format.money(before) + " → " + format.money(after)).monospacedDigit()
+                    Text(verbatim: layoutDirection.flow([format.money(before), format.money(after)])).monospacedDigit()
                 }
             } label: {
                 Text.shell(title)

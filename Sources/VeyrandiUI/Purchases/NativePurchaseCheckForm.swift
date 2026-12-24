@@ -262,11 +262,10 @@
         }
 
         private var names: NativeInstallmentNames {
-            let (bundle, locale) = (Bundle.veyrandiUI, locale)
+            let localizer = Localizer(locale: locale)
             return .init(
-                fees: String(localized: "Fees", bundle: bundle, locale: locale),
-                interest: String(localized: "Interest", bundle: bundle, locale: locale),
-                payment: { String(localized: "Payment \($0) of \($1)", bundle: bundle, locale: locale) })
+                fees: localizer("Fees"), interest: localizer("Interest"),
+                payment: { localizer("Payment \($0) of \($1)") })
         }
     }
 #endif

@@ -64,7 +64,7 @@
                         id: offset, name: monthName, caption: caption(month, result: result),
                         selectedCaption: Self.year(month.year, in: locale),
                         spokenLabel: [title(month), result]
-                            .compactMap { $0 }.joined(separator: ", "))
+                            .compactMap { $0 }.listed(in: locale))
                 },
                 selection: index,
                 select: { select(months[$0]) },
