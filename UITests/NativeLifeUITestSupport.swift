@@ -108,6 +108,17 @@ extension XCTestCase {
         }
     }
 
+    private func lifeKeyboardLimit(in app: XCUIApplication) -> CGFloat {
+        let keyboard = app.keyboards.firstMatch
+        return keyboard.exists ? keyboard.frame.minY - 88 : .infinity
+    }
+
+    private func lifeTabBarLimit(in app: XCUIApplication) -> CGFloat {
+        let tabs = app.tabBars.firstMatch
+        guard tabs.exists, tabs.frame.minY > app.windows.firstMatch.frame.midY else { return .infinity }
+        return tabs.frame.minY - 8
+    }
+
     func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false, reach: Int = 16) {
         var barDrag = inSheet
         for step in 0..<(2 * reach) {
@@ -124,10 +135,9 @@ extension XCTestCase {
                 continue
             }
             if element.exists, element.isHittable {
-                guard inSheet else { return }
-                let keyboard = app.keyboards.firstMatch
-                let limit = keyboard.exists ? keyboard.frame.minY - 88 : .infinity
-                if element.frame.maxY <= limit { return }
+                let limit = inSheet ? lifeKeyboardLimit(in: app) : lifeTabBarLimit(in: app)
+                let before = element.frame.maxY
+                if before <= limit { return }
                 let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                     CGVector(dx: window.frame.midX, dy: max(limit - 140, window.frame.minY + 200)))
                 let travel = min(element.frame.maxY - limit + 16, max(limit - 140 - window.frame.minY - 120, 0))
@@ -135,6 +145,7 @@ extension XCTestCase {
                 start.press(
                     forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -travel)),
                     withVelocity: .slow, thenHoldForDuration: 0.1)
+                if !inSheet, element.frame.maxY >= before { return }
                 continue
             }
             if inSheet && step >= reach { return }
