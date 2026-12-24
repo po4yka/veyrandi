@@ -7,9 +7,9 @@
     struct NativeDecidedSection: View {
         let session: NativePurchaseSession
         let shown: [NativePurchaseWait]
+        let still: Bool
         let present: (NativePurchaseSheet) -> Void
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @PurchaseText private var text
 
         var body: some View {
@@ -42,7 +42,7 @@
                 Text.shell(title).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 Text(verbatim: (before ?? value).shown)
                     .font(Font.allo(.title2, weight: .medium)).monospacedDigit()
-                    .contentTransition(reduceMotion ? .opacity : .numericText())
+                    .contentTransition(still ? .opacity : .numericText())
                     .accessibilityLabel(Text(verbatim: value.spoken))
             }
             .frame(maxWidth: .infinity, alignment: .leading)

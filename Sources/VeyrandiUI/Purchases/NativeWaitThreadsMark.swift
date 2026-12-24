@@ -31,7 +31,7 @@
 
         var body: some View {
             NativeWaitInk { [thread] context, size, paint in
-                let course = NativeWaitCourse(mark: size)
+                let course = NativeWaitCourse(mark: size, inset: paint.headSide)
                 context.waitGate(at: course.gate, from: size.height * 0.2, to: size.height * 0.6, paint)
                 context.waitThread(course, passed: thread.passed, way: Double(thread.way.rawValue), paint)
             }
@@ -92,8 +92,8 @@
             whole = false
         }
 
-        init(mark size: CGSize) {
-            start = 1
+        init(mark size: CGSize, inset: CGFloat) {
+            start = inset
             gate = size.width * 0.72
             end = size.width - 1
             level = size.height * 0.4

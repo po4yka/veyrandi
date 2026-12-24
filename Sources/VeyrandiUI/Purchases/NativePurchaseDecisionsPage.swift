@@ -26,7 +26,7 @@
                     NativeWaitingListSection(session: purchases, weave: weave, still: still) { sheet = $0 }
                     NativeWalletReviewSection(session: purchases) { sheet = $0 }
                     NativePurchaseReviewSection(session: purchases) { sheet = $0 }
-                    NativeDecidedSection(session: purchases, shown: weave.waits) { sheet = $0 }
+                    NativeDecidedSection(session: purchases, shown: weave.waits, still: still) { sheet = $0 }
                     NativeCommitmentsSection(session: purchases) { sheet = $0 }
                     NativeChallengesSection(session: purchases) { sheet = $0 }
                     Section {
@@ -107,7 +107,8 @@
             guard !cue.covered, (try? await Task.sleep(for: Motion.long)) != nil else { return }
             let next = NativeWaitThreads(waits: waits, now: ledger.now(), after: shown)
             guard next != shown else { return }
-            withAnimation(next.waits == shown.waits ? nil : still ? Motion.settle(Motion.reduced) : Motion.lumen) {
+            let quiet = next.waits == shown.waits || still && next.threads.isEmpty
+            withAnimation(quiet ? nil : still ? Motion.settle(Motion.reduced) : Motion.lumen) {
                 weave = next
             }
         }

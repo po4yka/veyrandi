@@ -41,7 +41,7 @@ The waiting list SHALL show each open wait one time, with the wait that ends fir
 
 ### Requirement: Threads of the waiting list
 
-Above the rows, a thread mark SHALL show the time of the waits, as the "Threads and scenes" rule of `docs/design/spec/09-visual-system.md` states. Each open wait SHALL be one thread that goes to the vertical line of the decision, for the 7 waits that end first. The lit part SHALL show the share of the wait that passed, and dashes SHALL show the share that is left. Only an ended wait SHALL reach the line. A purchase that was bought SHALL continue after the line. A purchase that was skipped SHALL turn at the line and go back. The mark SHALL keep the 7 latest decisions of the last 30 days. The row of each purchase SHALL show its own thread in the same form. In a right-to-left language the mark SHALL be mirrored. The mark SHALL show no amount and take no touch, and it SHALL be hidden from VoiceOver, because the rows give the same facts and actions. With no open wait and no recent decision, and at an accessibility text size, the page SHALL show no mark.
+Above the rows, a thread mark SHALL show the time of the waits, as the "Threads and scenes" rule of `docs/design/spec/09-visual-system.md` states. Each open wait SHALL be one thread that goes to the vertical line of the decision, for the 7 waits that end first. The lit part SHALL show the share of the wait that passed, and dashes SHALL show the share that is left. Only an ended wait SHALL reach the line. A purchase that was bought SHALL continue after the line. A purchase that was skipped SHALL turn at the line and go back. The mark SHALL keep the 7 latest decisions of the last 30 days. The row of each purchase SHALL show its own thread in the same form. In a right-to-left language the mark SHALL be mirrored. The mark SHALL show no amount and take no touch, and it SHALL be hidden from VoiceOver, because the rows give the same facts and actions. With no open wait and no recent decision, the page SHALL show no mark. At an accessibility text size, the page and its rows SHALL show no mark.
 
 #### Scenario: Half of a wait
 
@@ -55,7 +55,7 @@ Above the rows, a thread mark SHALL show the time of the waits, as the "Threads 
 
 ### Requirement: Motion of the threads
 
-The mark SHALL move only for a change of the waits, and each change SHALL play one time, in the Lumen duration. When only the time changed, the mark SHALL show the new state with no motion after a sheet of the page closes or after the app becomes active again. While a sheet of the page is open, the mark SHALL keep its last state; it SHALL play the change after the sheet closes. A first view SHALL show the still mark. A decided thread SHALL go to the line and then continue or turn back. A new wait SHALL come in from the leading edge. A longer wait SHALL make the lit part shorter. A reopened wait SHALL return by the same path, to its last lane or to the nearest free one. The other open threads SHALL keep their lanes. The motion SHALL NOT delay a save, a row, or a spoken value.
+The mark SHALL move only for a change of the waits, and each change SHALL play one time, in the Lumen duration. When only the time changed, the mark SHALL show the new state with no motion after a sheet of the page closes or after the app becomes active again. While a sheet of the page is open, the mark SHALL keep its last state; it SHALL play the change after the sheet closes. A first view SHALL show the still mark. A decided thread SHALL go to the line and then continue or turn back. A new wait, also the first one, SHALL come in from the leading edge. A longer wait SHALL make the lit part shorter. A reopened wait SHALL return by the same path, to its last lane or to the nearest free one. The other open threads SHALL keep their lanes. The motion SHALL NOT delay a save, a row, or a spoken value.
 
 #### Scenario: Skip a purchase
 
@@ -72,6 +72,7 @@ The mark SHALL move only for a change of the waits, and each change SHALL play o
 
 - **WHEN** Reduce Motion or Low Power Mode is on and the state of a wait changes
 - **THEN** the old thread fades out and the new thread fades in, with no movement
+- **AND** the "Not spent" figure changes with no roll of its digits
 
 ### Requirement: Decided purchases
 

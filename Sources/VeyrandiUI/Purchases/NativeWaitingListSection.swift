@@ -14,8 +14,9 @@
 
         var body: some View {
             let waits = NativeWaitDecisions.open(session.book.waits)
+            let next = NativeWaitThreads(waits: session.book.waits, now: ledger.now())
             Section {
-                if !textSize.isAccessibilitySize, !weave.threads.isEmpty {
+                if !textSize.isAccessibilitySize, !weave.threads.isEmpty || !next.threads.isEmpty {
                     NativeWaitThreadsMark(threads: weave.threads, still: still)
                         .listRowInsets(EdgeInsets())
                         .listRowSeparator(.hidden)
@@ -45,6 +46,7 @@
         let wait: NativePurchaseWait
         let now: Date
         let present: (NativePurchaseSheet) -> Void
+        @Environment(\.dynamicTypeSize) private var textSize
         @PurchaseText private var text
 
         var body: some View {
@@ -56,7 +58,9 @@
                     Text(verbatim: price.shown).monospacedDigit().accessibilityLabel(Text(verbatim: price.spoken))
                 } label: {
                     HStack(spacing: 12) {
-                        if let thread = NativeWaitThread(wait, now: now) { NativeWaitThreadMark(thread: thread) }
+                        if !textSize.isAccessibilitySize, let thread = NativeWaitThread(wait, now: now) {
+                            NativeWaitThreadMark(thread: thread)
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: wait.name)
                             status
