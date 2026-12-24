@@ -13,19 +13,14 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativeWindowWidth) private var windowWidth
         @State private var sheet: NativeAccountPageSheet?
         @State private var add: EntrySource?
         @State private var balanceHistory: NativeBalanceHistoryLoad?
-
-        private var isWideEnoughForHistory: Bool { windowWidth >= NativeBalanceHistorySection.minimumWindowWidth }
 
         private struct HistoryKey: Equatable {
             let basis: CalculationReadBasis?
             let unit: UUID
             let today: FinancialDate?
-            let locale: Locale
-            let isWide: Bool
         }
 
         private var resolved: (LedgerBook, AccountUnit)? {
@@ -100,28 +95,23 @@
         }
 
         private func detail(book: LedgerBook, unit: AccountUnit) -> some View {
-            let cutoff = ledger.financialDay(referenceDate)
-            let historyKey = HistoryKey(
-                basis: ledger.financialRead?.basis, unit: unitID, today: cutoff, locale: locale,
-                isWide: isWideEnoughForHistory)
+            let today = ledger.financialDay(referenceDate)
+            let historyKey = HistoryKey(basis: ledger.financialRead?.basis, unit: unitID, today: today)
+            let balance = today.flatMap {
+                book.anchoredBalanceIfAvailable(for: .init(spaceID: book.spaceID, id: unit.id), asOf: $0)
+            }
+            let account = book.accounts.first { $0.id == unit.account.id }
             return List {
                 Group {
                     NativeTitleChip(chip: .init(kind: .account, name: accountName(book: book, unit: unit)))
-                    Section {
-                        NativeAccountRow(book: book, unit: unit, cutoff: cutoff, showsName: false)
-                            .accessibilityIdentifier("native.account.detail.balance")
-                    } footer: {
-                        NativeBalanceDate(cutoff: cutoff)
-                    }
-                    if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
-                        openingSection(opening, unit: unit)
-                    }
-                    if book.accounts.first(where: { $0.id == unit.account.id })?.metadata.state.isActive == true {
+                    NativeBalanceHistorySection(
+                        balance: balance, currency: unit.currency, today: today,
+                        opening: book.openings.first { $0.accountUnit.id == unit.id },
+                        states: states(account), load: balanceHistory)
+                    if account?.metadata.state.isActive == true {
                         NativeAccountRecordsSection(
-                            book: book, unit: unit, deficit: deficit(book: book, unit: unit), add: $add)
-                    }
-                    if isWideEnoughForHistory, let balanceHistory {
-                        NativeBalanceHistorySection(load: balanceHistory)
+                            book: book, unit: unit,
+                            deficit: balance.flatMap { $0.isNegative && !hidden ? $0.negated() : nil }, add: $add)
                     }
                 }
                 .lumenListRows()
@@ -131,13 +121,12 @@
             }
         }
 
-        private func deficit(book: LedgerBook, unit: AccountUnit) -> Money? {
-            guard let today = ledger.financialDay(referenceDate),
-                let value = book.anchoredBalanceIfAvailable(
-                    for: .init(spaceID: book.spaceID, id: unit.id), asOf: today),
-                value.isNegative
-            else { return nil }
-            return value.negated()
+        private func states(_ account: Account?) -> [String] {
+            let text = Localizer(locale: locale)
+            var states: [String] = []
+            if account?.metadata.state == .archived { states.append(text("Archived")) }
+            if account?.inclusion.inTotals == false { states.append(text("Not in totals")) }
+            return states
         }
 
         private func statement(book: LedgerBook, unit: AccountUnit) -> NativePDFDocument? {
@@ -149,26 +138,6 @@
             else { return nil }
             return .statement(
                 unit.id, request: request, through: today, locale: locale)
-        }
-
-        private func openingSection(_ opening: AccountOpening, unit: AccountUnit) -> some View {
-            Section {
-                LabeledContent {
-                    if hidden {
-                        Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
-                            .accessibilityLabel(Text.shell("Amounts are hidden"))
-                    } else {
-                        NativeFigureAmount(money: opening.amount, day: opening.date, meaning: .level)
-                    }
-                } label: {
-                    Text.shell("Opening balance")
-                    if let date = displayDate(opening.date) {
-                        Text(date, format: .dateTime.year().month().day())
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("native.account.detail.opening")
-            }
         }
 
         private func accountName(book: LedgerBook, unit: AccountUnit) -> String {
@@ -186,25 +155,19 @@
                 ?? Localizer(locale: locale)("Unavailable")
         }
 
-        private func displayDate(_ day: FinancialDate) -> Date? {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = .current
-            return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
-        }
-
         private func loadBalanceHistory(_ key: HistoryKey) async {
-            guard key.isWide, let today = key.today, let (book, unit) = resolved else {
+            guard let today = key.today, let (book, unit) = resolved else {
                 balanceHistory = nil
                 return
             }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
-            let locale = key.locale
+            let checks = book.reconciliations.count { $0.accountUnit.id == unit.id }
             let result = await offMainActor { () -> NativeBalanceHistoryLoad in
                 guard let history = NativeBalanceHistory.makeIfAvailable(book: book, unit: reference, today: today)
                 else {
                     return .unavailable
                 }
-                return .loaded(history, NativeBalanceHistoryPlot.make(history, locale: locale))
+                return .loaded(history, checks: checks)
             }
             guard !Task.isCancelled, ledger.financialRead?.basis == key.basis else { return }
             balanceHistory = result

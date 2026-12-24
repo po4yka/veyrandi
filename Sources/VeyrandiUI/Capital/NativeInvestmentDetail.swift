@@ -22,10 +22,17 @@
         @State var actionRoute: NativeInvestmentActionRoute?
         @AccessibilityFocusState var focusedTrade: EntityID<Trade>?
         @State var lastReversed: EntityID<Trade>?
+        @State private var shown: NativeHoldingResult?
+        @State private var part: NativeHoldingPart?
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         struct TradeRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentTradeInput
             let spaceName: String?
+        }
+        private struct ShownResult: Equatable {
+            let result: NativeHoldingResult?
+            let covered: Bool
         }
         struct PriceRoute: Identifiable {
             let id = UUID()
@@ -48,46 +55,37 @@
         }
         var body: some View {
             let evaluated = calculation
+            let result = NativeHoldingResult.value(evaluated)
             return LumenList {
                 if let source, let asset {
-                    ownerSection(source, asset: asset, evaluation: evaluated)
-                    if source.position.metadata.state.isActive {
-                        NativeOwnerImageSection(owner: .holding(source.position.id), image: source.position.image)
-                    }
-                    Section {
-                        Button {
-                            openOpening(source, asset: asset)
-                        } label: {
-                            Text.shell("Edit opening")
-                        }
-                        .disabled(!source.position.metadata.state.isActive || !asset.asset.metadata.state.isActive)
-                        .accessibilityIdentifier("native.investment.opening.edit").nativeWriteControl()
-                        if openingUnavailable { Text.shell("Opening changes are unavailable.") }
-                    }
-                    Section {
-                        Button {
-                            openMetadata(asset)
-                        } label: {
-                            Text.shell("Edit asset details")
-                        }
-                        .disabled(!asset.asset.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
-                        .accessibilityIdentifier("native.investment.asset.edit").nativeWriteControl()
-                        if metadataUnavailable { Text.shell("Asset details are unavailable.") }
-                    }
-                    tradeSection(source)
+                    leadSection(source, asset: asset, result: result)
+                    actionSection(source, asset: asset, hasValue: (shown ?? result)?.value != nil)
+                    if let selected { Section { priceFacts(selected, asset: asset) } }
+                    ownerSection(
+                        source, asset: asset, evaluation: evaluated,
+                        costAbove: ownsWhole(source) && (shown ?? result)?.isHeldOnly == true)
+                    NativePriceHistory(asset: asset)
                     NativeInvestmentTradeHistory(source: source, focused: $focusedTrade) { trade in
                         reversalRoute = .init(position: source.position.id, target: .trade(trade.id))
                     }
                     NativeInvestmentActionHistory(source: source, asset: asset, locale: locale) { action in
                         reversalRoute = .init(position: source.position.id, target: .action(action.id))
                     }
-                    priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
-                    NativePriceHistory(asset: asset)
+                    if source.position.metadata.state.isActive {
+                        NativeOwnerImageSection(owner: .holding(source.position.id), image: source.position.image)
+                    }
                 } else {
                     Text.shell("Unavailable").foregroundStyle(Color.primary).lumenOpenRows()
                 }
             }
+            .listSectionSpacing(.custom(12)).contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if let source, let asset {
+                    ToolbarItem(placement: .primaryAction) { more(source, asset: asset) }
+                }
+            }
+            .task(id: ShownResult(result: result, covered: covered)) { await show(result) }
             .sheet(item: $metadataRoute) { route in
                 NativeInvestmentMetadataForm(route: route, locale: locale)
             }
@@ -107,14 +105,57 @@
             )
             .onChange(of: reversalRoute?.trade) { _, trade in if let trade { lastReversed = trade } }
         }
-        func ownerSection(
-            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, evaluation: InvestmentEvaluation?
+
+        private var covered: Bool {
+            metadataRoute != nil || openingRoute != nil || priceRoute != nil || actionRoute != nil
+                || tradeRoute != nil || reversalRoute != nil
+        }
+
+        private func show(_ result: NativeHoldingResult?) async {
+            guard !covered, shown != result else { return }
+            if shown == nil || hidden {
+                shown = result
+                return
+            }
+            do { try await Task.sleep(for: Motion.medium) } catch { return }
+            withAnimation(reduceMotion ? nil : Motion.settle(Motion.long)) { shown = result }
+        }
+
+        @ViewBuilder private func leadSection(
+            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, result: NativeHoldingResult?
+        ) -> some View {
+            let displayed = shown ?? result
+            Section {
+                NativeHoldingLead(
+                    name: asset.asset.definition.name, currency: source.costCurrency, result: displayed,
+                    current: result,
+                    missing: selected == nil || result?.value != nil
+                        ? "No selected price" : "A current price is needed for valuation.",
+                    part: $part
+                ) { newPrice(asset) }
+                .lumenOpenRows()
+                if openingUnavailable { Text.shell("Opening changes are unavailable.").lumenOpenRows() }
+                if metadataUnavailable { Text.shell("Asset details are unavailable.").lumenOpenRows() }
+            }
+            if let displayed {
+                NativeHoldingParts(result: displayed, ownsWhole: ownsWhole(source), part: $part)
+            }
+        }
+
+        private func ownsWhole(_ source: InvestmentHoldingPlan) -> Bool { source.position.basis.ownership == .one }
+
+        private func ownerSection(
+            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, evaluation: InvestmentEvaluation?,
+            costAbove: Bool
         ) -> some View {
             Section {
-                identityFacts(source, asset: asset)
                 number(
                     "Quantity", evaluation?.holding.value?.quantity,
                     id: "native.investment.currentQuantity")
+                if !hidden {
+                    fact(
+                        "Quantity unit", asset.asset.definition.unitName, id: "native.investment.quantityUnit")
+                }
                 LabeledContent {
                     if hidden {
                         HiddenCapitalValue()
@@ -128,16 +169,17 @@
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(
                     "native.investment.currentOwnership")
-                capitalAmount(
-                    "Paid for the whole holding", evaluation?.holding.value?.currentBasis,
-                    id: "native.investment.currentCost",
-                    missing: evaluation?.holding.value == nil ? "Unavailable" : "Purchase cost unknown")
-                money(
-                    "Value of your share", evaluation?.valuation?.value?.originalValue,
-                    id: "native.investment.currentValue")
-                if let gain = NativeInvestmentCalculation.gain(evaluation) {
-                    NativeDebtAmountRow("Gain or loss", exact: gain, id: "native.investment.gain")
+                if !costAbove {
+                    capitalAmount(
+                        "Paid for the whole holding", evaluation?.holding.value?.currentBasis,
+                        id: "native.investment.currentCost",
+                        missing: evaluation?.holding.value == nil ? "Unavailable" : "Purchase cost unknown")
                 }
+                if !ownsWhole(source) {
+                    Text.shell("The value counts your share. The purchase cost is for the whole holding.")
+                        .font(Font.allo(.footnote)).foregroundStyle(Color.primary)
+                }
+                fact("Currency", source.costCurrency.code, id: "native.investment.costCurrency")
                 if let date = NativeFinancialDay.display(source.position.basis.asOf) {
                     LabeledContent {
                         Text(date, style: .date).foregroundStyle(Color.primary)
@@ -150,56 +192,25 @@
             }
         }
 
-        func identityFacts(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) -> some View {
-            Group {
-                Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : asset.asset.definition.name
-                )
-                if !hidden {
-                    LabeledContent {
-                        Text(verbatim: asset.asset.definition.unitName).foregroundStyle(Color.primary)
-                    } label: {
-                        Text.shell("Quantity unit")
-                    }
-                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.quantityUnit")
-                }
-                LabeledContent {
-                    Text(verbatim: source.costCurrency.code).foregroundStyle(Color.primary)
-                } label: {
-                    Text.shell("Currency")
-                }
-                .accessibilityElement(children: .combine).accessibilityIdentifier("native.investment.costCurrency")
+        func newPrice(_ asset: InvestmentAsset) -> some View {
+            Button {
+                openPrice(asset, editing: nil)
+            } label: {
+                Text.shell("Add unit price")
             }
+            .buttonStyle(.actionCapsule)
+            .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier("native.investment.price.new")
         }
-        func priceSection(_ asset: InvestmentAsset, needsPrice: Bool) -> some View {
-            Section {
-                if let selected {
-                    priceFacts(selected, asset: asset)
-                } else {
-                    Text.shell("No selected price")
-                }
-                if needsPrice {
-                    Text.shell("A current price is needed for valuation.").font(Font.allo(.footnote)).foregroundStyle(
-                        Color.primary)
-                }
-                Button {
-                    openPrice(asset, editing: nil)
-                } label: {
-                    Text.shell("Add unit price")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
-                    "native.investment.price.new")
-                Text.shell("The value counts your share. The purchase cost is for the whole holding.").font(
-                    Font.allo(.footnote)
-                )
-                .foregroundStyle(Color.primary)
-            }
-        }
-
     }
     extension NativeInvestmentDetail {
+        func fact(_ title: LocalizedStringKey, _ value: String, id: String) -> some View {
+            LabeledContent {
+                Text(verbatim: value).foregroundStyle(Color.primary)
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
         func capitalAmount(
             _ title: LocalizedStringKey, _ quantity: ExactQuantity?, id: String,
             missing: LocalizedStringKey = "Unavailable"

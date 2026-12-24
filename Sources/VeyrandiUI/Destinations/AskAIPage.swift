@@ -14,7 +14,7 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var locale
-        @State private var chosenLanguage: AppLanguage?
+        @State var chosenLanguage: AppLanguage?
         @State var draft = ""
         @State var sentQuestion = ""
         @State var period = NativeSpendingPeriodChoice.month
@@ -28,9 +28,15 @@
         @State private var evidence: NativeConversationEvidenceItem?
         @State private var previewRun: EntityID<AnalysisRun>?
         @State var routeSettings = false
+        @State var routeDetails = false
+        @State var asked: AskAIAsked?
+        @State var askedCard: Int?
         @State private var voiceSheet = false
         @State var runsOpen = false
+        @State var known = false
+        @State var said: AppLanguage?
         @Environment(\.nativeCaptureServices) private var capture
+        @Environment(\.dynamicTypeSize) var textSize
         @FocusState var composing: Bool
         @Environment(\.nativeRecordUndoBannerHeight) private var undoHeight
 
@@ -56,7 +62,7 @@
             }
         }
 
-        private var activeUnits: Set<EntityID<AccountUnit>> {
+        var activeUnits: Set<EntityID<AccountUnit>> {
             guard let read = ledger.financialRead else { return [] }
             return Set(NativeAnalysisAccountDisclosure.eligibleUnits(in: read, includingArchived: false).map(\.id))
         }
@@ -73,7 +79,7 @@
             return chosenStart ?? Calendar.current.date(byAdding: .day, value: -13, to: now) ?? now
         }
         private var startBinding: Binding<Date> { Binding(get: { periodStart }, set: { chosenStart = $0 }) }
-        private var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
+        var needsReveal: Bool { disclosure?.requiresReveal(units) ?? true }
 
         var canSend: Bool {
             ready && !busy && (!units.isEmpty || cardScope?.spending.period.requiresAccounts == false) && !needsReveal
@@ -86,29 +92,14 @@
                     .onChange(of: session?.turns.count) {
                         if let last = session?.turns.last { proxy.scrollTo(last.prepared.request.run.id, anchor: .top) }
                     }
-                    .onChange(of: session?.isRunning) {
-                        if session?.isRunning == true { proxy.scrollTo("native.analysis.progress", anchor: .bottom) }
+                    .onChange(of: pending?.run) {
+                        guard pending != nil else { return }
+                        proxy.scrollTo(records.isEmpty ? Self.openingID : Self.progressID, anchor: .bottom)
                     }
             }
             .navigationTitle(Text.shell("Ask AI"))
             .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                if session?.thread != nil {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            session?.startNewThread()
-                        } label: {
-                            Label {
-                                Text.shell("New thread")
-                            } icon: {
-                                Image(systemName: "square.and.pencil")
-                            }
-                        }
-                        .disabled(busy)
-                        .accessibilityIdentifier("native.analysis.newThread")
-                    }
-                }
-            }
+            .toolbar { actions }
             .safeAreaInset(edge: .bottom) { if session?.readiness != .unavailable(.analysisOff) { composer } }
             .task {
                 await session?.load(spaceID: ledger.spaceID, language: language)
@@ -129,6 +120,9 @@
                 }
             }
             .sheet(isPresented: $routeSettings, onDismiss: reload) { NativeAIRouteSheet() }
+            .sheet(isPresented: $routeDetails) {
+                if let session { AskAIRouteSheet(session: session, language: languageChoice, reload: reload) }
+            }
             .sheet(isPresented: $scopeSheet) {
                 NativeConversationScopeSheet(
                     units: unitsBinding, period: $period, start: startBinding,
@@ -153,16 +147,13 @@
         private var content: some View {
             LumenList {
                 if let session {
-                    if cardScope != nil { scopeSection }
-                    NativeAnalysisReadinessSection(
-                        session: session, language: languageChoice, recover: recover, openRuns: { runsOpen = true })
-                    if cardScope == nil { scopeSection }
+                    opening(session)
                     if session.threadRestarted {
                         Text.shell("New thread. The records, scope or route changed.")
                             .font(Font.allo(.footnote)).accessibilityIdentifier("native.analysis.threadRestarted")
                     }
                     turns(session)
-                    if session.isRunning { AskAIRunningSection(session: session) }
+                    if let pending, !records.isEmpty { followUp(pending, session: session) }
                     if case .withheld = session.delivery, let delivery = session.delivery {
                         NativeAnalysisDeliverySection(delivery: delivery)
                     }
@@ -170,55 +161,18 @@
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
                     }
                     if session.failure != nil || invalid { failure }
-                    if cardScope == nil, session.turns.isEmpty, ready, !busy, session.failure == nil {
-                        AskAISuggestionsSection(
-                            units: units, period: period.period(start: periodStart),
-                            enabled: !units.isEmpty && !needsReveal
-                        ) { suggestion, question in
-                            if let domain = suggestion.domain { domains.insert(domain) }
-                            draft = question
-                            send()
-                        }
-                    }
                 } else {
                     Text.shell("Analysis could not be opened.").lumenOpenRows()
                 }
             }
+            .onChange(of: session?.readiness != nil, initial: true) { known = $1 }
+            .onChange(of: session?.readiness) { said = session?.language }
+            .onChange(of: session?.isLoading) { if $1 != true { said = session?.language } }
         }
 
     }
 
     extension AskAIPage {
-        private var scopeSection: some View {
-            Section {
-                scopeCapsule
-                if needsReveal, !units.isEmpty { revealAccounts }
-            }
-        }
-
-        private var scopeCapsule: some View {
-            Button {
-                scopeSheet = true
-            } label: {
-                HStack(spacing: 6) {
-                    if let cardScope {
-                        NativeCardScopeLabel(
-                            period: cardScope.spending.period, current: cardScope.current, previous: cardScope.previous,
-                            accounts: units.count)
-                    } else {
-                        Text.shell(period.title)
-                        Text(verbatim: "·").accessibilityHidden(true)
-                        Text.shell("Accounts: \(units.count)")
-                    }
-                    Image(systemName: "chevron.forward").font(Font.allo(.footnote, weight: .medium))
-                        .foregroundStyle(Lumen.secondaryInk).accessibilityHidden(true)
-                }
-                .frame(minHeight: 44)
-            }
-            .disabled(busy)
-            .accessibilityIdentifier("native.analysis.scope")
-        }
-
         @ViewBuilder private var reviewContent: some View {
             if let session, let prepared = session.prepared {
                 NativeConversationRequestReview(
@@ -247,14 +201,15 @@
 
     extension AskAIPage {
         private func turns(_ session: NativeAnalysisSession) -> some View {
-            ForEach(session.turns, id: \.prepared.request.run.id) { record in
+            ForEach(records, id: \.prepared.request.run.id) { record in
                 Section {
                     let last = record.prepared.request.run.id == session.turns.last?.prepared.request.run.id
                     NativeConversationTurn(
                         record: record, openEvidence: { evidence = $0 },
                         openPreview: { previewRun = record.prepared.request.run.id }, scope: turnScope,
-                        askAgain: last && !busy ? { shell.askAbout(.init(restoring: record.prepared)) } : nil)
-                    if record.prepared.request.run.id == session.turns.last?.prepared.request.run.id,
+                        askAgain: last && !busy ? { shell.askAbout(.init(restoring: record.prepared)) } : nil,
+                        arrive: arrival(of: record.prepared.request.run.id))
+                    if last,
                         let recovery = session.recovery, let failure = record.failure
                     {
                         NativeAnalysisRecoveryButton(recovery: recovery, failure: failure, action: recover)
@@ -271,19 +226,16 @@
             }
         }
 
-        private var revealAccounts: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
-                Button {
-                    shell.setAmountsHidden(false)
-                } label: {
-                    Text.shell("Show account details")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
-            }
-        }
         private var composer: some View {
+            VStack(alignment: .leading, spacing: 0) {
+                if !textSize.isAccessibilitySize { pathLine.padding(.horizontal, 16) }
+                question
+            }
+            .padding(.vertical, 4).lumenFloating(.block)
+            .padding(.horizontal, 16).padding(.bottom, 8 + undoHeight)
+        }
+
+        private var question: some View {
             HStack(alignment: .bottom, spacing: 8) {
                 TextField(text: $draft, axis: .vertical) {
                     Text.shell("Ask about your money").foregroundStyle(Lumen.secondaryInk)
@@ -310,9 +262,7 @@
                 .accessibilityLabel(Text.shell("Send"))
                 .accessibilityIdentifier("native.analysis.send")
             }
-            .padding(.trailing, 4).padding(.vertical, 4).lumenFloating(.block)
-            .padding(.horizontal, 16).padding(.bottom, 8 + undoHeight)
+            .padding(.trailing, 4)
         }
-
     }
 #endif

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiCore
 
 @testable import VeyrandiUI
 
@@ -54,5 +55,55 @@ struct NativeInterfaceLanguageStringsTests {
         #expect(!NativeTimeZoneName.matches("Asia/Tbilisi", name: "Georgia Standard Time", query: "Berlin"))
         #expect(NativeTimeZoneName.matches("Asia/Tbilisi", name: "Georgia Standard Time", query: " "))
         #expect(NativeTimeZoneName.identifiers.contains("UTC"))
+    }
+
+    @Test("A date before the final period does not double it", arguments: AppLanguage.allCases)
+    func aDateDoesNotDoubleThePeriod(language: AppLanguage) throws {
+        let locale = language.locale
+        let date = try #require(
+            NativeFinancialDay.display(FinancialDate(year: 2026, month: 10, day: 7)))
+        let localizer = Localizer(locale: locale)
+        for style: Date.FormatStyle in [
+            .dateTime.day().month().year(), .dateTime.day().month(), .dateTime.month().year(),
+        ] {
+            let day = date.formatted(style.shown(in: locale))
+            for sentence in [
+                localizer("The plan renews on \(day)."),
+                localizer("The plan renews for \("23,91 €") on \(day)."),
+                localizer("The price changes on \(day)."),
+                localizer("\(2) records could match: \(day)."),
+                localizer("Prices from the model list of \(day)."),
+                localizer("Prices from the provider's price page of \(day)."),
+                localizer("The plan pays \("23,91 €") in \(3) months, from \(day) to \(day)."),
+                localizer("No records for \(day). Add a transaction or import a statement."),
+            ] {
+                #expect(sentence.contains(day))
+                #expect(!sentence.contains(".."))
+            }
+        }
+    }
+
+    @Test func aRussianRenewalEndsWithOnePeriod() {
+        let localizer = Localizer(locale: russianLocale)
+        #expect(
+            localizer("The plan renews for \("23,91 €") on \("7 окт. 2026 г.").")
+                == "Подписка продлевается за 23,91 € 7 окт. 2026 г.")
+    }
+
+    @Test(
+        "A sentence keeps one period after an abbreviation",
+        arguments: [
+            ("Подписка продлевается 7 окт. 2026 г..", "Подписка продлевается 7 окт. 2026 г."),
+            (
+                "Keine Einträge für 1.–24. Sept.. Füge eine Buchung hinzu.",
+                "Keine Einträge für 1.–24. Sept. Füge eine Buchung hinzu."
+            ),
+            ("أنفقت 100 د.إ.\u{200F}.", "أنفقت 100 د.إ.\u{200F}"),
+            ("Loading...", "Loading..."),
+            ("../ledger..backup", "../ledger..backup"),
+            ("The plan renews on Oct 7, 2026.", "The plan renews on Oct 7, 2026."),
+        ])
+    func singlePeriods(text: String, expected: String) {
+        #expect(text.withSinglePeriods == expected)
     }
 }

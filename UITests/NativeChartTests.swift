@@ -48,22 +48,43 @@ final class NativeChartTests: XCTestCase {
         attach(app, "Net worth snapshots list", hierarchy: false)
     }
 
-    func testAccountPageOmitsTheBalanceHistoryOnThePhone() async {
-        let app = await openStore(opening: "500")
+    func testAccountPageShowsALevelBalanceUntilAReconciliationBendsIt() async {
+        let app = launchPreparedShell(
+            NativeTestBook(currency: "EUR").account("Chart source", opening: "500", openedDaysAgo: 20),
+            ShellLaunch.english)
         app.shellRootControl(.capital).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         let account = rows.firstMatch
         guard positionNativeRootControl(account, root: .capital, in: app, towardEndWhenAbsent: true) else { return }
         rows.firstMatch.tap()
-        XCTAssertTrue(app.buttons["native.account.edit"].waitForExistence(timeout: shellTimeout))
-        for _ in 0..<3 { app.swipeUp() }
-        for part in ["plot", "empty", "unavailable", "opening", "lowest", "latest"] {
-            let id = "native.chart.balanceHistory." + part
-            XCTAssertFalse(app.shellElement(id).exists, "\(id) shows only in a window 1100 pt wide or wider.")
-        }
-        XCTAssertFalse(app.staticTexts["Balance history"].exists)
-        attach(app, "Account page on the phone without the balance history", hierarchy: true)
+        let balance = app.shellElement("native.account.detail.balance")
+        let opening = app.shellElement("native.account.detail.opening")
+        let level = app.shellElement("native.chart.balanceHistory.plot")
+        XCTAssertTrue(level.waitForExistence(timeout: shellTimeout))
+        let hasPeriod = becomes { (level.value as? String)?.contains("EUR") == true }
+        XCTAssertTrue(hasPeriod, "The line speaks its period. Value: \(String(describing: level.value))")
+        XCTAssertTrue(balance.label.contains("500.00"), balance.label)
+        XCTAssertTrue(opening.label.contains("500.00"), opening.label)
+        attach(app, "Account page without records", hierarchy: true)
+
+        app.buttons["native.account.more"].tap()
+        app.buttons["Reconcile"].firstMatch.tap()
+        let statement = app.textFields["native.account.reconcile.statement"]
+        XCTAssertTrue(statement.waitForExistence(timeout: shellTimeout))
+        statement.tap()
+        statement.typeText("380")
+        app.buttons["native.account.reconcile.save"].tap()
+        XCTAssertTrue(statement.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(becomes { balance.label.contains("380.00") }, balance.label)
+        XCTAssertTrue(becomes { opening.label.contains("500.00") }, opening.label)
+        XCTAssertFalse(
+            app.shellElement("native.chart.balanceHistory.lowest").exists, "The balance today is the lowest.")
+        level.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).tap()
+        XCTAssertTrue(becomes { balance.label.contains("500.00") }, "The first day shows its balance: \(balance.label)")
+        level.coordinate(withNormalizedOffset: .init(dx: 0, dy: 0.5)).tap()
+        XCTAssertTrue(becomes { balance.label.contains("380.00") }, "A second tap shows today: \(balance.label)")
+        attach(app, "Account page after a reconciliation", hierarchy: true)
     }
 
     func testWorkInsightDetailShowsTheHoursBar() async {

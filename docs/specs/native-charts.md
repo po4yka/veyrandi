@@ -14,6 +14,8 @@ paths:
   - Sources/VeyrandiUI/OverviewTiles/NativeCapitalBalanceBar.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift
+  - Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift
+  - Sources/VeyrandiUI/Finance/NativeBalanceLevelView.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
   - Sources/VeyrandiPresentation/Charts/NativeChartStyle.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartValue.swift
@@ -173,35 +175,83 @@ Net worth SHALL carry the values.
 
 ### Requirement: Account balance history
 
-In a window about 1100 pt wide or wider (DESIGN.md section 11, owner decision
-2026-10-15), the account detail SHALL show the balance of the unit on each day
-from its opening date to today as a trend line in the currency of the unit, with
-even amount gridlines, the first and the last date, and the rows Opening
-balance, Lowest balance, and Latest balance with their dates. A narrower window
-SHALL omit the balance history.
+The account page SHALL open with one block in each window width: the caption
+Balance with the date, the balance as a hero figure of the Capital tab, and the
+balance level. The balance level is a step line from the opening date to today in
+the currency of the unit. It has one slot of equal width for each day. The line
+SHALL change only on a day with a record or a reconciliation difference, in the
+middle of the slot of that day, and SHALL stay level between those days. In the
+life-time unit the line shows the stored time at the rate of each day, so a new
+rate also changes the line. An account without records SHALL show one level line:
+at half height, or below the zero line when the balance is negative. The scale of the
+line SHALL be at least 10 percent of the largest balance, so that a small record
+makes a small bend. The line has no amount axis, because the figure, the rows
+below it, and the scrub show the exact amounts.
 
-#### Scenario: Narrow window
+#### Scenario: An account without records
 
-- **WHEN** the account detail opens in a window narrower than about 1100 pt, such as an iPhone or an iPad in portrait
-- **THEN** the page has no balance history section
+- **WHEN** a savings account opened on 1 April 2026 with EUR 8700.00, it has no records, and today is 24 September 2026
+- **THEN** the figure shows EUR 8700.00, the line is level from the first day to the last day, and the Opening balance row shows EUR 8700.00 and 1 April 2026
 
-### Requirement: Account balance history rows and states
+#### Scenario: The first record
 
-The Opening row SHALL be the opening amount on the opening date, before any
-movement of that day. The current month SHALL be the tinted current period. With
-fewer than two days of balance the section SHALL say that there is no balance
-history yet. Hidden amounts SHALL keep the gridlines and dates and hide the
-line, the rows' amounts, and the spoken amounts.
-
-#### Scenario: One month of balances
-
-- **WHEN** an account opened on 1 September with EUR 2000.00 and recorded an expense of EUR 50.00 on 10 September, and today is 24 September
-- **THEN** the line has 24 daily points, the Opening row shows EUR 2000.00 on 1 September, the Lowest row shows EUR 1950.00 on 10 September, and the Latest row shows EUR 1950.00 on 24 September
+- **WHEN** the person then records an expense of EUR 1200.00 on 20 September 2026
+- **THEN** the line steps down in the slot of 20 September, the figure shows EUR 7500.00, and the Opening balance row shows EUR 8700.00
 
 #### Scenario: Opened today
 
-- **WHEN** the unit opened today
-- **THEN** the section says that there is no balance history yet and draws no chart
+- **WHEN** the account opened today with a record on the same day
+- **THEN** the line has one day slot and steps in its middle
+
+### Requirement: Account balance history rows and states
+
+The Opening balance row SHALL be the opening amount on the opening date, before a
+movement of that day. The Lowest balance row SHALL show only when the lowest
+balance is less than the opening balance and less than the balance today. The
+comparison uses money, also when the page shows time. The earlier months SHALL be neutral and the current month SHALL be the tinted current
+period with the end dot. A balance below zero SHALL show the zero line. A balance
+that the app cannot calculate SHALL show the word Unavailable and no line. The
+reason SHALL show only before the opening date. The line below the figure SHALL
+name the Deficit and the state of the account today. It SHALL keep its place and
+hide its text while the figure shows another day.
+Hidden amounts SHALL keep a flat track and the opening date, and hide the line,
+the amounts, the Deficit state, the Lowest balance row, and Cover with a transfer.
+
+#### Scenario: One month of balances
+
+- **WHEN** an account opened on 1 September with EUR 2000.00, an expense of EUR 150.00 is on 10 September, an income of EUR 100.00 is on 20 September, and today is 24 September
+- **THEN** the line has 24 day slots, the Opening balance row shows EUR 2000.00 on 1 September, the Lowest balance row shows EUR 1850.00 on 10 September, and the figure shows EUR 1950.00
+
+#### Scenario: Hidden amounts
+
+- **WHEN** amounts are hidden
+- **THEN** the figure shows the hidden mark, the line is a flat track, and VoiceOver says that amounts are hidden
+
+### Requirement: Account balance history motion and selection
+
+After a saved record, correction, or reconciliation changes the balance and no
+sheet covers the page, the line SHALL bend once from the old line to the new line
+over the long duration. The bend starts at the first changed day and moves to both
+ends, and the changed digits of the figure roll at the same time. A reconciliation
+with no difference SHALL draw one ring from the end dot. The first display of the
+page, a new day, a new rate, another unit, and another language SHALL have no motion. With Reduce Motion the old line SHALL fade to the new
+line in the reduced duration, and the new figure SHALL show at once, with no ring.
+
+A tap on the line SHALL show the balance and the date of that day, and a second
+tap SHALL return the figure and the date to today. A touch hold SHALL show the day
+below the finger as it moves, and a release SHALL return to today. A vertical
+swipe that starts on the line SHALL scroll the page. The date SHALL always be the
+day of the balance that the figure shows.
+
+#### Scenario: Save a record from the account page
+
+- **WHEN** the person saves an expense in the sheet of the account page
+- **THEN** the sheet closes, and then the line bends from the day of the record while the digits roll
+
+#### Scenario: VoiceOver steps through the changes
+
+- **WHEN** VoiceOver has focus on the balance history and the person swipes down
+- **THEN** VoiceOver speaks the date and the balance of the previous day with a change
 
 ### Requirement: Budget pace chart
 
