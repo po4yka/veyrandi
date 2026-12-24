@@ -12,27 +12,27 @@
 
         var body: some View {
             Section {
-                Picker(selection: $fields.kind) {
+                LumenPicker(selection: $fields.kind) {
                     ForEach(SubscriptionKind.allCases, id: \.self) { Text.shell($0.label).tag($0) }
                 } label: {
                     Text.shell("Subscription type")
                 }
                 .accessibilityIdentifier("native.subscription.kind")
-                Picker(selection: $fields.category) {
+                LumenPicker(selection: $fields.category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(categories, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
                     Text.shell("Category")
                 }
                 .accessibilityIdentifier("native.subscription.category")
-                Picker(selection: $fields.paymentAccount) {
+                LumenPicker(selection: $fields.paymentAccount) {
                     Text.shell("None").tag(EntityID<Account>?.none)
                     ForEach(accounts, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
                     Text.shell("Paid from")
                 }
                 .accessibilityIdentifier("native.subscription.account")
-                Picker(selection: $fields.reminder) {
+                LumenPicker(selection: $fields.reminder) {
                     Text.shell("Standard (1 day before)").tag(SubscriptionReminder.standard)
                     Text.shell("Off").tag(SubscriptionReminder.off)
                     ForEach(Self.reminderDays, id: \.self) { days in

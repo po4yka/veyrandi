@@ -42,7 +42,7 @@
                     if saved { completion } else if pending != nil { review } else { fields }
                     if invalid || failure != nil { recovery }
                 }
-                .navigationTitle(Text.shell(showsPayer ? "Payer and note" : "Payee and note"))
+                .lumenSheetTitle(showsPayer ? "Payer and note" : "Payee and note")
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(!saved)
@@ -74,7 +74,7 @@
                                 Lumen.secondaryInk)
                         }
                         .focused($focused, equals: "payee").accessibilityIdentifier("native.recordMetadata.payee")
-                        Picker(selection: Binding(get: { role }, set: { chosenRole = $0 })) {
+                        LumenPicker(selection: Binding(get: { role }, set: { chosenRole = $0 })) {
                             ForEach(CounterpartyRole.allCases, id: \.self) { value in
                                 Text.shell(LocalizedStringKey(value.rawValue.capitalized)).tag(value)
                             }
@@ -107,7 +107,7 @@
         }
 
         private var componentPicker: some View {
-            Picker(selection: $input.component) {
+            LumenPicker(selection: $input.component) {
                 ForEach(input.original.components, id: \.id) { part in
                     HStack {
                         Text.shell(LocalizedStringKey(hidden ? "Record" : part.purpose.nativeTitle))
@@ -123,7 +123,7 @@
         }
 
         private var payeePicker: some View {
-            Picker(selection: $payeeChoice) {
+            LumenPicker(selection: $payeeChoice) {
                 Text.shell(showsPayer ? "Keep current payer" : "Keep current payee").tag("keep")
                 Text.shell(showsPayer ? "No payer" : "No payee").tag("none")
                 Text.shell(showsPayer ? "New payer" : "New payee").tag("new")

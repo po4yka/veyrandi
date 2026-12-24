@@ -93,7 +93,7 @@
         var body: some View {
             LumenList {
                 ForEach(records, id: \.id) { event in
-                    Picker(selection: binding(event.id.rawValue)) {
+                    LumenPicker(selection: binding(event.id.rawValue)) {
                         ForEach(Array((trip?.extras.sharing.members ?? []).enumerated()), id: \.offset) { index, name in
                             Text(verbatim: name).tag(index)
                         }

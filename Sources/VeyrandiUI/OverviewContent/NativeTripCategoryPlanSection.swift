@@ -145,8 +145,7 @@
                         Text.shell("Enter a valid amount.")
                     }
                 }
-                .navigationTitle(Text.shell("Budget by category"))
-                .navigationBarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Budget by category")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

@@ -38,7 +38,7 @@
                 LumenForm {
                     content
                 }
-                .navigationTitle(Text.shell("Reconcile")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Reconcile")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

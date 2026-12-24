@@ -16,7 +16,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let saved: LocalizedStringKey
         let identifier: String
         let canReview: Bool
@@ -40,7 +40,7 @@
                 Group {
                     if done { completion } else { editor }
                 }
-                .navigationTitle(Text.shell(title)).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(title)
                 .toolbar {
                     if !done {
                         ToolbarItem(placement: .cancellationAction) {
