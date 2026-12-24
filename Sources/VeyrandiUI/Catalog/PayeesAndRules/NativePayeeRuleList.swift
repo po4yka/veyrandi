@@ -160,7 +160,6 @@
         let categories: [VeyrandiCore.Category]
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
-
         @Environment(\.dynamicTypeSize) private var textSize
 
         private static let shownCategories = 3
