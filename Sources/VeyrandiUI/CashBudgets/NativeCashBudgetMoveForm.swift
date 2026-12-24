@@ -111,8 +111,6 @@
                             .accessibilityIdentifier("native.budget.cash.move.done")
                         }
                     }
-                } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                    ProgressView()
                 } else {
                     editor
                 }

@@ -89,7 +89,6 @@
                     }
                 }
                 actions
-                if session.busy { ProgressView() }
                 if session.failed {
                     Text.shell("The file was not written. Your records on this device did not change.")
                 }
@@ -116,7 +115,7 @@
                 Button(role: .destructive) {
                     Task { await session.upload(replacing: true) }
                 } label: {
-                    Text.shell("Replace the file with this device’s data")
+                    Text.shell("Replace the file with this device’s data").lumenWorking(session.uploading)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.replace")
@@ -125,7 +124,7 @@
                 Button {
                     Task { await session.upload() }
                 } label: {
-                    Text.shell("Upload now")
+                    Text.shell("Upload now").lumenWorking(session.uploading)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.upload")

@@ -75,6 +75,7 @@
         @State private var importing = false
         @State private var importRequest: UUID?
         @State private var askDiscard = false
+        @State private var preparation: Task<Void, Never>?
         @FocusState private var editingCode: Bool
         private var failureMessage: Text {
             if session.accepted != nil {
@@ -101,7 +102,7 @@
                     }
                 }
                 if session.isBusy || selection.request != nil {
-                    ProgressView().accessibilityLabel(Text.shell("Preparing restore"))
+                    LumenWaitStatus(label: "Preparing restore", onCancel: preparation.map { task in { task.cancel() } })
                 }
                 if session.failed || selection.failed {
                     failureMessage.fixedSize(horizontal: false, vertical: true)
@@ -197,7 +198,8 @@
                     .accessibilityIdentifier("native.data.restore.code")
                 Button {
                     editingCode = false
-                    Task {
+                    preparation = Task {
+                        defer { preparation = nil }
                         guard selection.canReview else { return }
                         if let pendingID = selection.pendingID {
                             await session.resume(operationID: pendingID, recoveryText: selection.code)

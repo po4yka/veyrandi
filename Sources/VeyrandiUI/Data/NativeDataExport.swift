@@ -59,7 +59,10 @@
                     creation
                     if !session.pending.isEmpty { pendingOriginals }
                 }
-                if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing file")) }
+                if session.isBusy {
+                    LumenWaitStatus(
+                        label: "Preparing file", onCancel: session.isPreparing ? { session.cancelPreparation() } : nil)
+                }
                 if session.failed {
                     Text.shell(LocalizedStringKey(session.failureExplanationKey))
                 }

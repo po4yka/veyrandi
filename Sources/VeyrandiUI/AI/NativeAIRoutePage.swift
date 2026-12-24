@@ -47,7 +47,6 @@
         @ViewBuilder var keySection: some View {
             Section {
                 if let credential, !replacing { storedKey(credential) } else { keyEntry }
-                if session.busy == provider { ProgressView() }
             } header: {
                 Text.shell("Your key")
             } footer: {
@@ -109,10 +108,8 @@
             Text.shell("This key will be sent to \(provider.apiHost) for verification.")
                 .font(Font.allo(.footnote))
                 .accessibilityIdentifier("native.ai.key.destination")
-            Button {
-                Task {
-                    if await session.connect(key: key, provider: provider) { key = ""; replacing = false }
-                }
+            LumenWorkButton {
+                if await session.connect(key: key, provider: provider) { key = ""; replacing = false }
             } label: {
                 Text.shell("Check and save the key")
             }
@@ -130,8 +127,8 @@
         }
 
         var signIn: some View {
-            Button {
-                Task { await signInWithOpenRouter() }
+            LumenWorkButton {
+                await signInWithOpenRouter()
             } label: {
                 Label {
                     Text.shell("Sign in with OpenRouter")

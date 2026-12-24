@@ -36,7 +36,7 @@
                             }
                             .buttonStyle(.actionCapsule)
                         } else {
-                            ProgressView().task { await load() }
+                            LumenWaitRows().onAppear { Task { if session == nil { await load() } } }
                         }
                     }
                 }

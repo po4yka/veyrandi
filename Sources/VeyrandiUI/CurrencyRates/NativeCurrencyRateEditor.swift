@@ -120,7 +120,6 @@
                         }
                     }
                 }
-                if session.isSaving { ProgressView() }
             }
         }
 

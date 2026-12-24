@@ -23,7 +23,7 @@
             } else if failed {
                 Section { Text.shell("Unavailable").accessibilityIdentifier("native.capital.lead.unavailable") }
             } else {
-                Section { ProgressView().frame(maxWidth: .infinity) }
+                Section { LumenWaitBlock(chart: 180) }
             }
         }
 

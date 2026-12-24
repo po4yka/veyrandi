@@ -2,6 +2,9 @@
 paths:
   - Sources/VeyrandiUI/Motion
   - Sources/VeyrandiUI/DesignSystem/LumenHeroMotion.swift
+  - Sources/VeyrandiUI/DesignSystem/LumenWait.swift
+  - Sources/VeyrandiUI/Calendar/NativeCalendarPage.swift
+  - Sources/VeyrandiUI/Planning/NativeBudgetPaceSection.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSurface.swift
   - Sources/VeyrandiUI/DesignSystem/LumenReserveMark.swift
   - Sources/VeyrandiUI/DesignSystem/LumenSpectrum.swift
@@ -131,6 +134,39 @@ A custom scroll effect SHALL use the current position in its own viewport. A cha
 - **AND** in each fan label the amount and percentage fit on the same line without truncation
 - **AND** the ranked list replaces labels and amounts together without sliding rows over one another
 - **AND** on failure the error replaces the placeholder
+
+### Requirement: Waits keep the layout
+
+Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../design/spec/13-state-and-recovery-design.md#waits) of the design. A wait SHALL show nothing before the 300 ms hold ends. A wait SHALL NOT add a row or a section for an action, and SHALL NOT replace content that is already on the screen with an indicator. VoiceOver SHALL read a state for each wait that is longer than the hold.
+
+#### Scenario: Calendar month changes
+
+- **WHEN** the person opens another month in the calendar
+- **THEN** the title, the mode control, the total, and the grid stay on the page until the new month is ready, and they change together
+- **AND** the old month accepts no action and VoiceOver does not read it
+- **AND** after the hold, placeholders replace the text of the old month
+
+#### Scenario: Budget period changes
+
+- **WHEN** the person selects another period of the cumulative spending chart
+- **THEN** the last chart stays in its frame and accepts no action until the new chart is ready
+
+#### Scenario: Planning form opens
+
+- **WHEN** the person opens a goal, budget, or cash budget form
+- **THEN** the form shows its fields at once
+- **AND** the fields accept no input while the draft is saved
+
+#### Scenario: Action runs in a button
+
+- **WHEN** an action of a settings, backup, sync, or AI service button takes longer than the hold
+- **THEN** the button shows a spinner in its reserved space and keeps its size
+- **AND** no other row of the page moves
+
+#### Scenario: Restore preparation is canceled
+
+- **WHEN** the person cancels the preparation of a restore
+- **THEN** the page returns to its fields with no failure text and no accepted restore
 
 ### Requirement: Category branch to its page
 

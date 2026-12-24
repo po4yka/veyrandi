@@ -97,7 +97,7 @@ public final class NativeDataRestoreSession {
         } catch { fail(error) }
     }
     private func fail(_ error: any Error) {
-        failed = true
+        failed = !Task.isCancelled
         switch error {
         case NativeBackupProtectionError.invalidRecoveryCode, NativeBackupProtectionError.failedAuthentication:
             codeFailed = true

@@ -39,8 +39,9 @@
                             NativeConverterSheet(target: value.reportingCurrency)
                         }
                         links(value)
+                    } else if session.isLoading {
+                        LumenWaitRows()
                     }
-                    if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed { failure(session) }
                 } header: {
                     Text.shell("Currency and rates").foregroundStyle(Color.primary)

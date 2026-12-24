@@ -27,7 +27,7 @@
                 case .loaded(let data):
                     NativeSubscriptionCostsContent(
                         data: data, scope: .init(root: root, spaceID: ledger.spaceID.rawValue), ask: ask(data))
-                case .loading: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                case .loading: List { LumenWaitRows().lumenListRows() }
                 case .unavailable:
                     List {
                         Group { Text.shell("Unavailable") }

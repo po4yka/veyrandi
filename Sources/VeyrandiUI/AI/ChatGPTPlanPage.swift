@@ -88,38 +88,39 @@
                     }
                 }
                 if session.planAccount?.permitsUsage != true {
-                    Button {
-                        connect(switchAccount: false)
+                    LumenWorkButton {
+                        await connect(switchAccount: false)
                     } label: {
                         Text.shell("Continue with ChatGPT")
                     }
                 }
                 if session.planAccount != nil {
-                    Button {
-                        connect(switchAccount: true)
+                    LumenWorkButton {
+                        await connect(switchAccount: true)
                     } label: {
                         Text.shell("Switch ChatGPT account")
                     }
-                    Button(role: .destructive) {
-                        Task { await session.disconnectPlan() }
+                    LumenWorkButton(role: .destructive) {
+                        await session.disconnectPlan()
                     } label: {
                         Text.shell("Disconnect ChatGPT")
                     }
                 }
-                if session.busy == .chatGPTPlan { ProgressView() }
             } footer: {
                 Text.shell("Ask AI uses your ChatGPT plan or the credits you allow in ChatGPT.")
             }
         }
 
-        private func connect(switchAccount: Bool) {
-            authorization = Task {
+        private func connect(switchAccount: Bool) async {
+            let task = Task {
                 await session.connectPlan(switchAccount: switchAccount) { url in
                     if !Task.isCancelled { browser = Browser(url: url) }
                 }
                 authorization = nil
                 browser = nil
             }
+            authorization = task
+            await task.value
         }
     }
 

@@ -28,7 +28,7 @@ public final class NativeFileSyncSession {
     public private(set) var state: NativeFileSyncState?
     public var busy: Bool { selecting || uploading }
     private var selecting = false
-    private var uploading = false
+    private(set) var uploading = false
     public private(set) var failed = false
     public private(set) var folderFailed = false
     private var folderVersion = 0

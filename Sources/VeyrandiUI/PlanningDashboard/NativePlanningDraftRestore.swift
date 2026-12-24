@@ -16,17 +16,13 @@
         var body: some View {
             Group {
                 if let recovery {
-                    if recovery.saved {
-                        reviewPage(recovery)
-                    } else if recovery.review != nil || recovery.failure != nil {
-                        reviewPage(recovery)
-                    } else if let actual = recovery.draft, !recovery.busy {
+                    if let actual = recovery.draft, recovery.review == nil, recovery.failure == nil, !recovery.saved {
                         ownerForm(actual)
                     } else {
-                        ProgressView()
+                        reviewPage(recovery)
                     }
                 } else {
-                    ProgressView()
+                    LumenForm { LumenWaitRows() }
                 }
             }
             .task { await checkStatus() }
@@ -142,9 +138,9 @@
 
         private func checkStatus() async {
             let model = NativePlanningDraftSession(ledger: ledger)
-            recovery = model
             await model.resume(draft)
             if model.saved { await model.finishAccepted() }
+            recovery = model
         }
     }
 #endif

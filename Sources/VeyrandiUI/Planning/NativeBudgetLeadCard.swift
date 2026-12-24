@@ -245,7 +245,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 NativeBudgetLeadHeader(name: name) { EmptyView() }
-                ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+                LumenWaitBlock(chart: 40)
                     .accessibilityIdentifier("native.planning.lead.loading")
             }
             .padding(.vertical, 4)

@@ -59,7 +59,7 @@
                             Text.shell("The report could not be calculated. Check its source and period.")
                         }
                     } else {
-                        ProgressView()
+                        ProgressView().lumenHold()
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

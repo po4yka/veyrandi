@@ -97,7 +97,7 @@
                 Button {
                     Task { await session.enable() }
                 } label: {
-                    Text.shell("Turn on iCloud sync")
+                    Text.shell("Turn on iCloud sync").lumenWorking(session.busy)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.enable")
@@ -147,11 +147,10 @@
                 Button {
                     Task { await session.sync() }
                 } label: {
-                    Text.shell("Sync now")
+                    Text.shell("Sync now").lumenWorking(session.busy)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.sync.now")
-                if session.busy { ProgressView() }
             }
             if !session.status.conflicts.isEmpty { conflicts }
             NativeSyncWaitingRecords(events: session.status.waitingEvents)

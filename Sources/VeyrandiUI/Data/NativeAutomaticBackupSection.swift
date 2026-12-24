@@ -36,11 +36,10 @@
                 Button {
                     Task { await session.backUpNow() }
                 } label: {
-                    Text.shell("Back up now")
+                    Text.shell("Back up now").lumenWorking(session.busy)
                 }
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.backup.now")
-                if session.busy { ProgressView() }
                 NativeDataRestoreLink()
                 deleteLink
                 if let fileSync {

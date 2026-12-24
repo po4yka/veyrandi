@@ -270,7 +270,7 @@
                     } else if damaged {
                         Text.shell("This attachment could not be read.")
                     } else {
-                        ProgressView()
+                        ProgressView().lumenHold()
                     }
                 }
                 .navigationTitle(Text.shell(item.isImage ? "Photo" : "PDF document"))

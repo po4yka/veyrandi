@@ -81,7 +81,6 @@
                 .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
                 .accessibilityIdentifier("native.settings.haptics")
                 .nativeResultHaptic(.success, when: session.value.haptics)
-            if session.isSaving { ProgressView() }
             if session.failed {
                 Text.shell(
                     session.hasLoaded

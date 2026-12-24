@@ -56,8 +56,6 @@
                                 .accessibilityIdentifier("native.budget.cash.proposal.done")
                             }
                         }
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
