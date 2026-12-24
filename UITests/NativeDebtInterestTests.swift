@@ -133,7 +133,8 @@ final class NativeDebtInterestTests: XCTestCase {
 
     private func repayThenReverse(in app: XCUIApplication) async {
         let repay = app.buttons["native.debt.repay"]
-        reveal(repay, in: app); repay.tap()
+        lifeReveal(repay, in: app)
+        XCTAssertTrue(repay.waitForExistence(timeout: shellTimeout)); repay.tap()
         app.shellElement("native.debt.payment.account").tap()
         app.buttons["Debt source · EUR"].firstMatch.tap()
         enter("70", in: app.textFields["native.debt.payment.principal"], app: app)
