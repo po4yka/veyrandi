@@ -33,7 +33,7 @@
                             .strokeBorder(.tint, lineWidth: 2).opacity(selected ? 1 : 0)
                     }
             }
-            .buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+            .buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : []).geometryGroup()
         }
     }
 

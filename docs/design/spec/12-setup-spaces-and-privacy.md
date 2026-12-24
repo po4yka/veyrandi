@@ -30,7 +30,8 @@ page. The [setup specification](../../specs/first-setup.md) owns the order, the 
   ([section 9](09-visual-system.md), [section 10](10-motion-and-feedback.md)).
 - Each page has a large title, one sentence that says why the app asks, and one docked primary button with the reason
   above it when it is off. Back, a progress line, and Skip are in the navigation bar. At an accessibility text size
-  the drawing is small and the button follows the content in the page.
+  the drawing is small and the button follows the content in the page. In landscape on iPhone the question
+  and the answers are in one column, and the drawing with the button is in the other, so the button covers no answer.
 
 Validate input. Keep the currency visible with the balance. Show the date once in the date control next to the field.
 **Design default:** start in a personal space. Shared-space creation and joining are accessible after setup. The

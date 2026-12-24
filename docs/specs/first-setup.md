@@ -29,6 +29,12 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **THEN** the second tap does nothing on the new page
 - **AND** it saves no account with a zero balance and skips no question that the person did not see
 
+#### Scenario: The page changes
+
+- **WHEN** the setup goes to another page
+- **THEN** the title, the answers, the drawing, the progress line, and the spoken step change together
+- **AND** no part of the screen stays on the earlier page
+
 #### Scenario: Go back
 
 - **WHEN** a person goes back before the account is saved, or between the questions after it

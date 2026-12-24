@@ -73,7 +73,7 @@
             follows = false
             problem = nil
             isSettled = false
-            withAnimation(Motion.fade) { page = next }
+            page = next
         }
     }
 
@@ -131,6 +131,7 @@
         @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
 
         private var turn: AnyTransition {
             .asymmetric(
@@ -138,17 +139,28 @@
                 removal: .opacity.animation(Motion.settle(Motion.fast)))
         }
 
+        private var isBeside: Bool { height == .compact && !textSize.isAccessibilitySize }
+
+        private var isDocked: Bool { !textSize.isAccessibilitySize && !isBeside }
+
         private var locked: Bool { flow.isWorking || ledger.isSaving || ledger.failure == .unknownOutcome }
 
         var body: some View {
             NavigationStack {
-                page
-                    .background(Lumen.page)
-                    .safeAreaBar(edge: .bottom) {
-                        if !textSize.isAccessibilitySize { dock.padding(.horizontal) }
+                let sides = isBeside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
+                sides {
+                    page.safeAreaBar(edge: .bottom) { if isDocked { dock.padding(.horizontal) } }
+                    if isBeside {
+                        VStack(spacing: 8) {
+                            SetupStage().clipped()
+                            dock
+                        }
                     }
-                    .toolbarTitleDisplayMode(.inline)
-                    .toolbar { bar }
+                }
+                .background(Lumen.page)
+                .animation(Motion.fade, value: flow.page)
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar { bar }
             }
         }
 
@@ -156,9 +168,11 @@
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 0) {
-                        let least = textSize.isAccessibilitySize ? 140.0 : typing == nil ? 96 : 24
-                        SetupStage().frame(height: max(geometry.size.height - contentHeight, least))
-                            .clipped()
+                        if !isBeside {
+                            let least = textSize.isAccessibilitySize ? 140.0 : typing == nil ? 96 : 24
+                            SetupStage().frame(height: max(geometry.size.height - contentHeight, least))
+                                .clipped()
+                        }
                         VStack(alignment: .leading, spacing: 20) {
                             SetupWords(page: flow.page, titled: $titled)
                             SetupAnswer(page: flow.page, typing: $typing).disabled(locked)
@@ -180,7 +194,7 @@
                     }
                 }
                 .scrollPosition($position)
-                .defaultScrollAnchor(typing == nil || textSize.isAccessibilitySize ? nil : .bottom, for: .sizeChanges)
+                .defaultScrollAnchor(typing == nil || !isDocked ? nil : .bottom, for: .sizeChanges)
                 .onChange(of: flow.page) {
                     position.scrollTo(edge: .top)
                     titled = flow.page

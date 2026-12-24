@@ -550,13 +550,49 @@ extension NativeLongevityTests {
         try await auditSetup(ShellLaunch.largestText, name: "Setup at the largest text")
     }
 
+    func testInLandscapeTheButtonOfTheSetupCoversNoAnswer() {
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        let app = launchShell(
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"])
+        let title = app.staticTexts["native.setup.title"]
+        let next = app.buttons["native.setup.continue"]
+        XCTAssertTrue(next.waitForExistence(timeout: shellTimeout))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: true), "The window must turn to landscape.")
+        func expect(_ page: String, step: Int, _ button: XCUIElement) {
+            XCTAssertEqual(pollUntil { title.label == page }, .completed, "\(page): \(title.label)")
+            waitForSetupPage(in: app)
+            attach("Setup in landscape: \(page)", app: app)
+            XCTAssertEqual(app.shellElement("native.setup.progress").label, "\(step) of 11", page)
+            let answers = app.scrollViews["native.setup.page"].frame
+            XCTAssertFalse(button.frame.intersects(answers), "\(page): \(button.frame) covers \(answers)")
+            XCTAssertTrue(button.isHittable, page)
+        }
+        expect("Choose your color", step: 1, next)
+        next.tap()
+        expect("Which currency do you use?", step: 2, next)
+        app.buttons["EUR"].firstMatch.tap()
+        next.tap()
+        expect("Where is your money?", step: 3, next)
+        app.buttons["native.setup.type.bank"].tap()
+        next.tap()
+        let save = app.buttons["native.setup.save"]
+        guard typeInSetup("100", into: app.textFields["native.setup.opening"], in: app) else { return }
+        expect("How much is there now?", step: 4, save)
+        save.tap()
+        expect("Bank is open", step: 5, next)
+    }
+
     private func auditSetup(_ size: [String], name: String) async throws {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-life-offer"] + size)
         let title = app.staticTexts["native.setup.title"]
         let next = app.buttons["native.setup.continue"]
+        var step = 0
         func audit(_ page: String) throws {
             XCTAssertEqual(pollUntil { title.label == page }, .completed, "\(page): \(title.label)")
+            step += 1
+            XCTAssertEqual(app.shellElement("native.setup.progress").label, "\(step) of 11", page)
             waitForSetupPage(in: app)
             attach("\(name): \(page)", app: app)
             try app.performAccessibilityAudit(for: ShellAccessibilityTests.enforced)
