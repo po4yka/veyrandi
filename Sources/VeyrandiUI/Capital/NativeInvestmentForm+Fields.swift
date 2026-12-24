@@ -62,9 +62,7 @@
         func acceptedSummary(_ pending: NativeInvestmentPrepared) -> some View {
             Group {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding")
-                        : pending.asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(pending.asset.asset.definition.name, hidden: hidden))
                 LabeledContent {
                     Text(verbatim: pending.holding.costCurrency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {

@@ -4,7 +4,7 @@ import VeyrandiCore
 extension NativeCaptureParser {
     private static let symbols: [Character: String] = [
         "€": "EUR", "$": "USD", "₽": "RUB", "£": "GBP", "₾": "GEL", "₺": "TRY", "₴": "UAH", "₩": "KRW", "￦": "KRW",
-        "₫": "VND", "฿": "THB", "₹": "INR",
+        "₫": "VND", "฿": "THB", "₹": "INR", "₪": "ILS",
     ]
     private static let isoCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier))
     private static let wordCodes: Set<String> = ["ALL", "TOP", "CUP", "PEN", "MOP", "COP", "BAM", "MAD", "SOS", "BOB"]
@@ -68,7 +68,7 @@ extension NativeCaptureParser {
         "PAB": ["balboa", "balboas"],
         "BRL": ["brl", "reais", "reales"],
         unknownCurrencyCode: [
-            "kr", "fr", "franc", "francs", "lei", "lira", "yen", "yuan", "rupee", "rupees", "korona", "korony",
+            "fr", "franc", "francs", "lei", "lira", "yen", "yuan", "rupee", "rupees", "korona", "korony",
             "koron",
         ],
     ]
@@ -82,6 +82,7 @@ extension NativeCaptureParser {
         }
         guard cursor > text.startIndex else { return nil }
         if let named = namedCurrency(before: cursor, in: text) { return named }
+        if let krone = norwegianCurrencyBefore(cursor, in: text, home: home) { return krone }
         let symbolIndex = text.index(before: cursor)
         if let code = symbolCode(text[symbolIndex], home: home) { return (symbolIndex, code) }
         let word = text[..<cursor].reversed().prefix { NativeEastAsianText.joinsWords($0) }
@@ -102,9 +103,13 @@ extension NativeCaptureParser {
         }
         guard cursor < text.endIndex else { return nil }
         if let code = symbolCode(text[cursor], home: home) { return (text.index(after: cursor), code) }
-        if let named = unspacedCurrency(cursor, in: text, home: home) { return named }
+        let named =
+            unspacedCurrency(cursor, in: text, home: home) ?? norwegianCurrencyAfter(cursor, in: text, home: home)
+        if let named { return named }
         let arabic = NativeArabicText.currency(at: text[cursor...], home: home, unknown: unknownCurrencyCode)
-        if let arabic { return arabic }
+        if let script = arabic ?? NativeHebrewText.currency(at: text[cursor...], unknown: unknownCurrencyCode) {
+            return script
+        }
         let word = text[cursor...].prefix { NativeEastAsianText.joinsWords($0) }
         guard !word.isEmpty else { return nil }
         let code: String
@@ -130,7 +135,7 @@ extension NativeCaptureParser {
         before cursor: String.Index, in text: String
     ) -> (start: String.Index, code: String)? {
         let head = text[..<cursor]
-        let known = marks + chineseCurrencies + NativeArabicText.marks
+        let known = marks + chineseCurrencies + NativeArabicText.marks + NativeHebrewText.marks
         guard let named = known.first(where: { head.hasSuffix($0.word) }) else { return nil }
         let start = text.index(cursor, offsetBy: -named.word.count)
         let bounded = named.word.first?.isASCII == true || named.code == "INR"
@@ -169,6 +174,7 @@ extension NativeCaptureParser {
             return home.flatMap { pesoCodes.contains($0) ? $0 : nil } ?? unknownCurrencyCode
         }
         if word == "lira", home == "TRY" { return "TRY" }
+        if let code = swedishCurrency(word, home: home) { return code }
         let rupeeHome = home.flatMap { rupeeHomes.contains($0) ? $0 : nil }
         if rupeeWords.contains(word) { return rupeeHome ?? "INR" }
         if word == "rupee" || word == "rupees", let rupeeHome { return rupeeHome }
@@ -176,5 +182,6 @@ extension NativeCaptureParser {
         if ["frank", "franki", "franka", "franków"].contains(word), language != "pl" { return nil }
         return currencyWords.first { $0.value.contains(word) }?.key
             ?? ukrainianCurrencyWords.first { $0.value.contains(word) }?.key
+            ?? finnishCurrencyWords.first { $0.value.contains(word) }?.key
     }
 }
