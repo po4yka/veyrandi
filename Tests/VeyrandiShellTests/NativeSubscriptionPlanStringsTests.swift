@@ -72,9 +72,8 @@ struct NativeSubscriptionPlanStringsTests {
 
     @Test func theEndOfThePlanDoesNotDoubleThePeriodOfARussianDate() {
         let english = Localizer(locale: englishLocale)("The plan ends on \("24 September 2027").")
-        #expect(Localizer.endingOnce(english) == "The plan ends on 24 September 2027.")
+        #expect(english == "The plan ends on 24 September 2027.")
         let russian = Localizer(locale: russianLocale)("The plan ends on \("24 сентября 2027 г.").")
-        #expect(russian == "План заканчивается 24 сентября 2027 г..")
-        #expect(Localizer.endingOnce(russian) == "План заканчивается 24 сентября 2027 г.")
+        #expect(russian == "План заканчивается 24 сентября 2027 г.")
     }
 }

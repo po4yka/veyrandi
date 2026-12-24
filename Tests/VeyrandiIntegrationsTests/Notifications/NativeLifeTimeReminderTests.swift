@@ -65,6 +65,7 @@ struct NativeLifeTimeReminderTests {
         #expect(russian[0].content.title == "Время жизни")
         #expect(russian[0].content.body.hasPrefix("Осталось дней: \u{2248}9\u{00A0}995."))
         #expect(russian[0].content.body.contains("12,5 ч"))
+        #expect(!russian[0].content.body.contains(".."))
         let noTotal = try SystemSurfaceLifeTime(
             days: 10_000, counted: FinancialDate(year: 2026, month: 12, day: 2), total: nil)
         #expect(requests(noTotal)[0].content.body == "Days left: \u{2248}9,995.")
