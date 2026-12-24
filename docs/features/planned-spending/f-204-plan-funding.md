@@ -1,6 +1,6 @@
 # F-204 — Plan funding and shared reservations
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

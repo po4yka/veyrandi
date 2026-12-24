@@ -1,6 +1,6 @@
 # F-062 — Service cancellation, archives, and price history
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

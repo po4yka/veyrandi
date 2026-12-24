@@ -31,7 +31,7 @@ The hero figure SHALL show one value on one line.
 
 - **WHEN** the Difference is +2031.78 EUR and the locale is English (United Kingdom)
 - **THEN** the hero shows "+€2,031.78"
-- Test: `SummaryCardTests/positiveValueInEnglish`
+- Test: `SummaryCardTests.positiveValueInEnglish`
 ```
 
 - `paths:` lists the folders and files whose behavior the spec owns. A path is a prefix of whole path parts. A new capability gets a new spec with its paths; do not make a second name for the same contract.

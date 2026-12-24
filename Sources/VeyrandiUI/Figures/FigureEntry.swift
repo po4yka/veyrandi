@@ -59,3 +59,4 @@ protocol FigureModel {}
 extension NativeLifeTimeFlow: FigureModel {}
 extension NativeBudgetTime: FigureModel {}
 extension NativeCapTime: FigureModel {}
+extension NativeOwnedItemTime: FigureModel {}

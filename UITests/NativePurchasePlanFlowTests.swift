@@ -14,7 +14,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         await fillCheck(name: "Desk", price: "30", in: app)
         lifeRetain("Check a purchase from Add", in: app)
         let buy = app.buttons["Buy now"]
-        nudge(to: buy, in: app)
+        revealInSheet(buy, in: app)
         lifeTap(buy, in: app, inSheet: true)
 
         XCTAssertTrue(app.navigationBars["Decide"].waitForExistence(timeout: shellTimeout))
@@ -22,15 +22,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout), "Add new opens the Expense form.")
         XCTAssertTrue((amount.value as? String)?.contains("30") == true, "The form takes the last price.")
-        let save = app.buttons["native.entry.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
-
-        XCTAssertTrue(
-            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
-            "Saving the new record decides the wait as bought.")
+        await saveRecordAndLeaveDecide(in: app)
         let close = app.buttons["shell.sheet.close"]
         if close.waitForExistence(timeout: 2) { close.tap() }
 
@@ -66,7 +58,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeTap(check, in: app, inSheet: true)
         await fillCheck(name: "Desk", price: "30", in: app)
         let buy = app.buttons["Buy now"]
-        nudge(to: buy, in: app)
+        revealInSheet(buy, in: app)
         lifeTap(buy, in: app, inSheet: true)
         let decide = app.navigationBars["Decide"]
         XCTAssertTrue(decide.waitForExistence(timeout: shellTimeout))
@@ -87,15 +79,11 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeTap(add, in: app)
         XCTAssertTrue(app.navigationBars["Decide"].waitForExistence(timeout: shellTimeout))
         lifeTap(app.buttons["native.purchases.decide.addNew"], in: app, inSheet: true)
-        let save = app.buttons["native.entry.save"]
-        let ready = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(ready)
-        save.tap()
-        lifeTap(app.buttons["native.entry.done"], in: app, inSheet: true)
-        XCTAssertTrue(
-            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
-            "Saving the record links it to the purchase.")
-        XCTAssertFalse(add.waitForExistence(timeout: 2), "A linked purchase asks for no record.")
+        await saveRecordAndLeaveDecide(in: app)
+        let variance = app.shellElement("native.plan.decision.variance")
+        lifeReveal(variance, in: app)
+        XCTAssertTrue(variance.waitForExistence(timeout: shellTimeout), "The plan compares the linked record.")
+        XCTAssertFalse(add.exists, "A linked purchase asks for no record.")
     }
 
     func testAWaitingPurchaseIsADraftThatThePlansTotalNamesButDoesNotCount() async {
@@ -109,7 +97,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeTap(check, in: app, inSheet: true)
         await fillCheck(name: "Laptop", price: "1200", in: app)
         let wait = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Wait ")).firstMatch
-        nudge(to: wait, in: app)
+        revealInSheet(wait, in: app)
         lifeTap(wait, in: app, inSheet: true)
         let close = app.buttons["shell.sheet.close"]
         if close.waitForExistence(timeout: 2) { close.tap() }
@@ -128,7 +116,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
     func testSavedPartsBecomePlanPaymentsAndRecordPaymentOpensTheFirst() async {
         let app = await enterParts(price: "600", fees: "24")
         let saveParts = app.buttons["native.purchases.check.saveParts"]
-        nudge(to: saveParts, in: app)
+        revealInSheet(saveParts, in: app)
         lifeRetain("Pay in parts ready to save", in: app)
         saveParts.tap()
 
@@ -156,7 +144,7 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         let issue = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", message, message)
         ).firstMatch
-        nudge(to: issue, in: app)
+        revealInSheet(issue, in: app)
         XCTAssertTrue(issue.exists)
         XCTAssertFalse(app.buttons["native.purchases.check.saveParts"].exists)
         lifeRetain("No zero principal payments", in: app)
@@ -171,26 +159,27 @@ final class NativePurchasePlanFlowTests: XCTestCase {
         lifeTap(app.buttons["native.plans.checkEmpty"], in: app)
         await fillCheck(name: "Bike", price: price, in: app)
         let parts = app.switches["Pay in parts"]
-        nudge(to: parts, in: app)
+        revealInSheet(parts, in: app)
         setShellSwitch(parts, to: "1")
         XCTAssertFalse(
             app.buttons["native.purchases.check.saveParts"].exists, "Saving waits for the stated fees and interest.")
         for (field, text) in [("fees", fees), ("interest", "0")] {
             let input = app.textFields["native.purchases.check.\(field)"]
-            nudge(to: input, in: app)
+            revealInSheet(input, in: app)
             input.tap(); input.typeText(text)
         }
         return app
     }
 
-    private func nudge(to element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<12 {
-            if element.exists, element.isHittable { return }
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.38))
-            start.press(forDuration: 0.05, thenDragTo: end)
-        }
-        XCTAssertTrue(element.isHittable, "\(element) must come into view.")
+    private func saveRecordAndLeaveDecide(in app: XCUIApplication) async {
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout), "Save closes the form with no Done.")
+        XCTAssertTrue(
+            app.navigationBars["Decide"].waitForNonExistence(timeout: shellTimeout),
+            "The saved record decides the purchase as bought.")
     }
 
     private func fillCheck(name: String, price: String, in app: XCUIApplication) async {

@@ -43,7 +43,7 @@ Use the rubric lines relevant to the changed boundary. Select environments throu
 | 1 | Main question | The screen answers the main question of the design read at a glance; the squint test lands on the answer | The answer is one block among many |
 | 2 | Not the category average | Cover the name, and it is not the average finance app; it is better for that. Structure that DESIGN.md decides is not scored down | Category-average parts that DESIGN.md does not decide, used by habit |
 | 3 | Hierarchy | One focal point per screen; the eye moves in the order of the task | Two or more elements compete, or nothing leads |
-| 4 | Typography | Geist for hero figures and summary sentences only; system text styles with real contrast in size and weight; tabular figures; lines break where a person pauses; the larger text size still reads | Sizes one step apart, loose large type, broken lines |
+| 4 | Typography | Allo for all app text; text styles with real contrast in size and weight; tabular figures; lines break where a person pauses; the larger text size still reads | Sizes one step apart, loose large type, broken lines |
 | 5 | Color roles | The tint marks controls; category and status colors have text or symbol equivalents; both appearances are designed | Tint on content, confetti colors, a dark mode that is an inversion |
 | 6 | Rhythm and space | Small gaps inside groups, larger gaps between groups, a few shared verticals | Equal gaps everywhere, or crowding and dead space |
 | 7 | Craft | Concentric corners, aligned edges, one symbol per command, no placeholder, no element that a stranger cannot read | Misalignment, mixed symbol weights, ornaments with no meaning |

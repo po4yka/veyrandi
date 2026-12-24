@@ -85,7 +85,7 @@
                     }
                     .focused($typing)
                     .font(Font.allo(.body))
-                    .keyboardType(.numberPad)
+                    .fieldKeyboard(.numberPad)
                     .monospacedDigit()
                     .accessibilityLabel(Text.shell("Birth year"))
                     .accessibilityIdentifier("native.longevity.birthYear")

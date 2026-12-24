@@ -1,6 +1,6 @@
 # F-200 — Dedicated planned spending screen
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

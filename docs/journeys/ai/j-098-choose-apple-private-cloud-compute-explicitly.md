@@ -1,7 +1,5 @@
 # J-098 — Choose Apple Private Cloud Compute explicitly
 
-Status: Planned.
-
 ## Goal and linked features
 
 Use the optional Apple cloud path with an explicit recipient and bounded financial context. Use F-188, F-160, F-161, F-076, F-165, and F-166.

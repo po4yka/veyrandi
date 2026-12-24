@@ -206,7 +206,7 @@
                 TextField(text: input, prompt: Text(verbatim: masked ? "" : "—")) {
                     Text.shell(title).foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(keyboard(for: keyPath))
+                .fieldKeyboard(keyboard(for: keyPath))
                 .multilineTextAlignment(stacked || widthClass == .regular ? .leading : .trailing)
                 .foregroundStyle(display == nil ? Color.primary : Color.clear)
                 .accessibilityLabel(Text.shell(title))

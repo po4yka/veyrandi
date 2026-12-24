@@ -1,6 +1,6 @@
 # F-094 — Personal data API and access tokens
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

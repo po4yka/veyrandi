@@ -37,7 +37,10 @@ final class NativeSettingsGapsTests: XCTestCase {
         app.buttons["native.space.save"].tap()
         await setUpNewSpace(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        XCTAssertTrue(app.staticTexts["Synthetic home"].waitForExistence(timeout: shellTimeout))
+        let created = app.buttons["Synthetic home"]
+        XCTAssertTrue(created.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(created.isSelected, "The head marks the open space.")
+        XCTAssertFalse(app.buttons["Personal"].isSelected)
         let rename = app.buttons["native.settings.space.rename"]
         showCoreControl(rename, in: app)
         rename.tap()
@@ -49,7 +52,13 @@ final class NativeSettingsGapsTests: XCTestCase {
         app.buttons["native.space.save"].tap()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout * 2))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        XCTAssertTrue(app.staticTexts["Synthetic flat"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Synthetic flat"].waitForExistence(timeout: shellTimeout))
+        app.buttons["Personal"].tap()
+        XCTAssertTrue(app.shellElement("native.settings.form").waitForNonExistence(timeout: shellTimeout * 2))
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout * 2))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        XCTAssertTrue(app.buttons["Personal"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["Personal"].isSelected, "A tap on a mark opens its space.")
     }
 
     func testHelpAndConnectionsShowTheirPages() async {

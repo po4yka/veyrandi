@@ -1,6 +1,6 @@
 # F-009 — Categories, subcategories, and groups
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -42,7 +42,7 @@
                 TextField(text: text, prompt: Text(verbatim: prompt(shown)).foregroundStyle(Lumen.secondaryInk)) {
                     Text.shell(title)
                 }
-                .keyboardType(.decimalPad).focused(focus, equals: field)
+                .fieldKeyboard(.decimalPad).focused(focus, equals: field)
                 .font(Font.allo(.body)).monospacedDigit()
                 .frame(minHeight: 44)
                 .accessibilityLabel(Text.shell(title))

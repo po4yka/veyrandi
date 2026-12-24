@@ -1,6 +1,6 @@
 # F-208 — Plan option comparison and financial context
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

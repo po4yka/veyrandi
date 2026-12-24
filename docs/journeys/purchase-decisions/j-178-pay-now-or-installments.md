@@ -1,7 +1,5 @@
 # J-178 — Compare paying now with four installments
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare the cost and the forecast effect of paying now with four installments.

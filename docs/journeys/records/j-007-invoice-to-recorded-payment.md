@@ -1,7 +1,5 @@
 # J-007 — Invoice to recorded payment
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep an unpaid invoice separate from an actual payment and link evidence when payment arrives. Uses F-016, F-004, F-022, F-017, and F-076.

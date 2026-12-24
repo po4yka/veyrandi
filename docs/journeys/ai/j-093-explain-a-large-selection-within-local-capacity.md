@@ -1,7 +1,5 @@
 # J-093 — Explain a large selection within local capacity
 
-Status: Planned.
-
 ## Goal and linked features
 
 Explain a large financial selection without claiming that omitted records were analyzed. Use F-183, F-164, F-165, and F-166.
