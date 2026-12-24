@@ -12,11 +12,12 @@
         var cause: AnyHashable?
         var clear: (() -> Void)?
         var adjust: ((AccessibilityAdjustmentDirection) -> Void)?
+        @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var clearance = 32.0
 
         private var words: [FigureWords] { details + [warning].compactMap(\.self) }
-        private var spoken: String { ([figure.spoken] + words.map(\.spoken)).joined(separator: ", ") }
+        private var spoken: String { ([figure.spoken] + words.map(\.spoken)).listed(in: locale) }
 
         var body: some View {
             let corner = Alignment(horizontal: .trailing, vertical: .firstTextBaseline)
@@ -100,6 +101,7 @@
         var selected = false
         var opens = false
         let action: () -> Void
+        @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
 
         private var layout: AnyLayout {
@@ -128,7 +130,7 @@
             }
             .buttonStyle(.plain)
             .accessibilityLabel(
-                Text(verbatim: [name, note, value.spoken, summary].compactMap(\.self).joined(separator: ", "))
+                Text(verbatim: [name, note, value.spoken, summary].compactMap(\.self).listed(in: locale))
             )
             .accessibilityInputLabels([Text(verbatim: name)])
             .accessibilityAddTraits(selected ? .isSelected : [])

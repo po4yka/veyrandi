@@ -6,6 +6,7 @@
     import VeyrandiPresentation
 
     struct NativeCashBudgetMoveForm: View {
+        @Environment(\.layoutDirection) var layoutDirection
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss

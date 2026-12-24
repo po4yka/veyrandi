@@ -68,6 +68,7 @@ struct MacBudgetRule {
 }
 
 struct MacCashRuleFields: View {
+    @Environment(\.locale) private var locale
     let read: FinancialEngineRead
     @Binding var rule: MacBudgetRule
 
@@ -95,7 +96,9 @@ struct MacCashRuleFields: View {
             }
             if rule.value.kind == .recurring {
                 Stepper(value: $rule.value.everyCycles, in: 1...999) {
-                    LabeledContent("Repeat every (periods)", value: rule.value.everyCycles.formatted())
+                    LabeledContent(
+                        "Repeat every (periods)", value: rule.value.everyCycles.formatted(.number.locale(locale))
+                    )
                 }
             }
             if rule.value.kind == .byDate {
@@ -103,7 +106,7 @@ struct MacCashRuleFields: View {
             }
             TextField("Keep at least", text: $rule.value.minimumText)
             Stepper(value: $rule.value.priority, in: 0...1000) {
-                LabeledContent("Priority", value: rule.value.priority.formatted())
+                LabeledContent("Priority", value: rule.value.priority.formatted(.number.locale(locale)))
             }
             Toggle("Protect money set aside", isOn: $rule.value.protected)
         }

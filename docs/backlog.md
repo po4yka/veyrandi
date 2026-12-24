@@ -1073,7 +1073,6 @@ File sync to a folder that the person picks is in the app ([local-data-services]
 
 - First-launch setup is three full-screen steps, each with a docked Button and its reason.
 - Common currencies EUR, GEL, RUB, and USD, with nothing selected. Create turns off at the first tap. A failed save keeps the entries.
-- Open question in the audit: confirm that the first run starts in example data with "Start with my data".
 
 #### SE-28 Space menu with every space
 

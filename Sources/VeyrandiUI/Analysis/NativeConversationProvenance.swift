@@ -196,7 +196,7 @@ enum NativeAskAISuggestionText {
                         Text(
                             verbatim: detail.accounts.map {
                                 NativeAnalysisAccountPresentation.name($0, hidden: hidden, locale: locale)
-                            }.joined(separator: ", ")
+                            }.listed(in: locale)
                         ).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Accounts")

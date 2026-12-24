@@ -90,6 +90,7 @@ struct MacDisplayStyle: ViewModifier {
             .environment(\.calendar, locale.calendar)
             .environment(\.macPalette, display.appearance?.value.palette ?? .slate)
             .toggleStyle(MacToggleStyle())
+            .environment(\.layoutDirection, LayoutDirection(of: locale))
             .tint(display.tint)
             .preferredColorScheme(display.scheme)
     }

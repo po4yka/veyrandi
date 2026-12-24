@@ -169,7 +169,7 @@
 
         @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {
             LabeledContent {
-                Text(verbatim: tags.map(\.name).joined(separator: ", ")).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: tags.map(\.name).listed(in: locale)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Add tags")
             }

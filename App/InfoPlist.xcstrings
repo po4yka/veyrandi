@@ -282,13 +282,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+            "value" : "La saisie de reçu prend en photo un reçu ou une facture. La photo est lue sur cet appareil. Vous pouvez choisir de la conserver avec l’opération. La configuration de la synchronisation lit le code QR d’un kit de récupération. Le texte lu sur un reçu n’est envoyé à un fournisseur d’IA que si vous choisissez une solution cloud."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रसीद एंट्री में रसीद या बिल की फ़ोटो ली जाती है। फ़ोटो इसी डिवाइस पर पढ़ी जाती है। चाहें तो इसे रिकॉर्ड के साथ रखा जा सकता है। सिंक सेटअप में रिकवरी किट का QR कोड पढ़ा जाता है। रसीद से पढ़ा गया टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
+            "value" : "रसीद एंट्री में रसीद या बिल की फ़ोटो ली जाती है। फ़ोटो इसी डिवाइस पर पढ़ी जाती है। चाहें तो इसे रिकॉर्ड के साथ रखा जा सकता है। सिंक सेटअप में रिकवरी किट का QR कोड पढ़ा जाता है। रसीद से पढ़ा गया टेक्स्ट AI प्रोवाइडर को सिर्फ़ आपके चुने हुए क्लाउड रूट से जाता है।"
           }
         },
         "id" : {
@@ -348,7 +348,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+            "value" : "Fiş girişi, bir fişin veya faturanın fotoğrafını çeker. Fotoğraf bu aygıtta okunur. Fotoğrafı kayıtla birlikte saklamayı seçebilirsiniz. Eşzamanlama kurulumu, kurtarma kitinin QR kodunu okur. Fişten okunan metin, yalnızca sizin seçtiğiniz bir bulut yöntemiyle bir yapay zekâ sağlayıcısına gider."
           }
         },
         "uk" : {
@@ -366,7 +366,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "收据录入需要拍摄收据或账单。照片在此设备上识别。你可以选择将其与记录一起保存。同步设置会读取恢复套件的二维码。仅当你选择云端路由时，从收据读取的文字才会发送给AI服务商。"
+            "value" : "收据录入需要拍摄收据或账单。照片在此设备上识别。你可以选择将其与记录一起保存。同步设置会读取恢复套件的二维码。仅当你选择云端分析方式时，从收据读取的文字才会发送给AI服务商。"
           }
         },
         "zh-Hant" : {
@@ -574,7 +574,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi zapisuje miejsce i jego pozycję na mapie razem z transakcją. Apple Maps otrzymuje twoje położenie, aby podać nazwę bieżącego miejsca. Mapa miejsc może pokazywać, gdzie jesteś."
+            "value" : "Veyrandi zapisuje miejsce i jego pozycję na mapie razem z transakcją. Mapy Apple otrzymują twoje położenie, aby podać nazwę bieżącego miejsca. Mapa miejsc może pokazywać, gdzie jesteś."
           }
         },
         "pt-BR" : {
@@ -604,7 +604,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veyrandi зберігає разом із записом місце та його позицію на карті. Apple Maps отримує ваше місцеперебування, щоб назвати поточне місце. Карта місць може показувати, де ви."
+            "value" : "Veyrandi зберігає разом із записом місце та його позицію на карті. Карти Apple отримують ваше місцеперебування, щоб назвати поточне місце. Карта місць може показувати, де ви."
           }
         },
         "vi" : {
@@ -651,19 +651,19 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La entrada por voz escucha mientras grabas. El audio permanece en este dispositivo y no se almacena. El texto de lo que dices solo se envía a un proveedor de IA si eliges una ruta en la nube."
+            "value" : "La captura por voz escucha mientras grabas. El audio permanece en este dispositivo y no se almacena. El texto de lo que dices solo se envía a un proveedor de IA si eliges una ruta en la nube."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que sur une voie cloud que vous choisissez."
+            "value" : "La saisie vocale écoute pendant que vous enregistrez. Le son reste sur cet appareil et n’est pas conservé. Le texte de vos paroles n’est envoyé à un fournisseur d’IA que si vous choisissez une solution cloud."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "रिकॉर्ड करते समय वॉइस एंट्री सुनती है। ऑडियो इसी डिवाइस पर रहता है और सेव नहीं होता। आपकी आवाज़ का टेक्स्ट AI प्रदाता को सिर्फ़ आपके चुने हुए क्लाउड रास्ते से जाता है।"
+            "value" : "रिकॉर्ड करते समय वॉइस एंट्री सुनती है। ऑडियो इसी डिवाइस पर रहता है और सेव नहीं होता। आपकी आवाज़ का टेक्स्ट AI प्रोवाइडर को सिर्फ़ आपके चुने हुए क्लाउड रूट से जाता है।"
           }
         },
         "id" : {
@@ -723,7 +723,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yolunda bir yapay zekâ sağlayıcısına gider."
+            "value" : "Sesle giriş, siz kayıt yaparken dinler. Ses bu aygıtta kalır ve saklanmaz. Konuşmanızın metni, yalnızca sizin seçtiğiniz bir bulut yöntemiyle bir yapay zekâ sağlayıcısına gider."
           }
         },
         "uk" : {
@@ -741,7 +741,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语音录入在录音时聆听。音频留在此设备上，不会存储。仅当你选择云端路由时，语音的文字内容才会发送给AI服务商。"
+            "value" : "语音录入在录音时聆听。音频留在此设备上，不会存储。仅当你选择云端分析方式时，语音的文字内容才会发送给AI服务商。"
           }
         },
         "zh-Hant" : {
@@ -776,7 +776,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La entrada por voz convierte lo que dices en texto en este dispositivo."
+            "value" : "La captura por voz convierte lo que dices en texto en este dispositivo."
           }
         },
         "fr" : {
