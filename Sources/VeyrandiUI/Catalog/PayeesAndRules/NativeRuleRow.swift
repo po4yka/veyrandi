@@ -12,6 +12,7 @@
         let toggle: () -> Void
         let edit: () -> Void
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.locale) private var locale
         @State private var passes = 0
@@ -29,6 +30,7 @@
                         }
                     }
                 }
+                .transaction(value: open) { if reduceMotion { $0.animation = nil } }
                 .contentShape(.rect)
             }
             .buttonStyle(.lumenRowPress)
@@ -36,7 +38,7 @@
             .accessibilityAddTraits(open ? .isSelected : [])
             .accessibilityIdentifier("native.rules.item.\(rule.id.rawValue.uuidString)")
             .padding(.vertical, 4)
-            .frame(maxHeight: .infinity, alignment: .top)
+            .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             .listRowSeparator(open ? .hidden : .automatic, edges: .bottom)
             .onChange(of: plays, initial: true) {
                 guard plays else { return }
