@@ -269,6 +269,39 @@ final class ShellDemoHeaderTests: XCTestCase {
         addTeardownBlock { restoreShellPortrait() }
         await assertNativeDemoHeaderSearch(arguments: ShellLaunch.russian + ShellLaunch.largestText, russian: true)
     }
+
+    func testArabicTitleNoticeAndPeriodStartOnOneEdge() {
+        let app = launchShell(ShellLaunch.arabic + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        for root in [ShellRoot.overview, .analytics, .transactions] {
+            selectShellRoot(root, in: app)
+            assertHeaderStartsOnTitleEdge(root, in: app)
+        }
+        let month = "native.transactions.month"
+        for index in [1, 3, 4] {
+            guard movePeriod(month, .earlier(fromIndex: index), in: app) else { return }
+        }
+        XCTAssertFalse(app.buttons["\(month).6"].exists, "April must be the oldest month of the example.")
+        assertHeaderStartsOnTitleEdge(.transactions, in: app)
+    }
+
+    private func assertHeaderStartsOnTitleEdge(_ root: ShellRoot, in app: XCUIApplication) {
+        let identifier = root.periodIdentifier ?? ""
+        let title = app.navigationBars.staticTexts[root.titles[2]].firstMatch
+        let notice = app.staticTexts["native.overview.demo.label"].firstMatch
+        let period = app.buttons[identifier].staticTexts.firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier).")).firstMatch
+                .waitForExistence(timeout: shellTimeout), "The row of \(root) must show the other periods.")
+        let aligned = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                period.exists && abs(period.frame.maxX - title.frame.maxX) <= 1
+                    && abs(notice.frame.maxX - title.frame.maxX) <= 1
+            }, object: nil)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
+            "\(root): title \(title.frame), notice \(notice.frame), period \(period.frame).")
+    }
 }
 
 @MainActor
