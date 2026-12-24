@@ -193,7 +193,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
             guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
-            XCTAssertGreaterThan(result.label.count, emptyTitle.count, "The empty month must state its name.")
+            XCTAssertEqual(result.label, emptyTitle, "A new book must say that it has no record.")
             captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app)
         }
