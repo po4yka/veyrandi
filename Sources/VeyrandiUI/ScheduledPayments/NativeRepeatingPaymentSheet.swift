@@ -16,6 +16,7 @@
         @State private var notPrepared = false
         @State private var isEditing = false
         @State private var level: Level?
+        @State private var held = false
 
         enum Level: Hashable, Identifiable {
             case pause, end
@@ -72,8 +73,9 @@
             .navigationDestination(for: FinancialDate.self) { slot in
                 NativeOccurrenceSheet(plan: id, slot: slot)
             }
-            .sheet(isPresented: $isEditing) { NativeRepeatingPaymentForm(original: id) }
-            .sheet(item: $level) { level in
+            .onChange(of: isEditing || level != nil) { if $1 { held = true } }
+            .sheet(isPresented: $isEditing, onDismiss: release) { NativeRepeatingPaymentForm(original: id) }
+            .sheet(item: $level, onDismiss: release) { level in
                 if let submission {
                     NativeRepeatingPaymentDateSheet(
                         level: level, submission: submission, earliest: earliest, now: ledger.now()
@@ -85,9 +87,11 @@
 
         }
 
+        private func release() { held = false }
+
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
-                NativeRepeatingPaymentLead(row: row, text: text, today: today, held: isEditing || level != nil)
+                NativeRepeatingPaymentLead(row: row, text: text, today: today, held: held)
             }
             Section {
                 if let next = row.next { cell(row.isIncome ? "Next income" : "Next payment", text.date(next.dueDate)) }

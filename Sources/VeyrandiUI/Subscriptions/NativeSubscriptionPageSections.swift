@@ -61,7 +61,7 @@
     struct NativeSubscriptionPageSections: View {
         let plan: SubscriptionPlan
         let today: FinancialDate
-        let held: Bool
+        @Binding var held: Bool
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.nativeCurrencySession) private var currency
@@ -89,11 +89,14 @@
                     }
                     .accessibilityElement(children: .combine)
                     if let course, !(course.past + course.planned).isEmpty {
-                        NativeChargeCourseView(course: course, income: false, held: held || paying != nil)
+                        NativeChargeCourseView(course: course, income: false, held: held)
                     }
                 }
                 .padding(.vertical, 4)
-                .sheet(item: $paying) { route in NativeSubscriptionPaidSheet(route: route, today: today) }
+                .onChange(of: paying != nil) { if $1 { held = true } }
+                .sheet(item: $paying, onDismiss: release) { route in
+                    NativeSubscriptionPaidSheet(route: route, today: today)
+                }
             }
             due
             let items = NativeSubscriptionStatus.comingUpIfAvailable(plan, on: today) ?? []
@@ -128,6 +131,8 @@
                 }
             }
         }
+
+        private func release() { held = false }
 
         private var course: NativeChargeCourse? {
             NativeChargeCourse.value(plan, book: ledger.book, on: today)
