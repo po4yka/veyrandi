@@ -44,8 +44,7 @@
                 }
             }
             .environment(\.nativeLifeToolsPlaying, visible && creating == nil)
-            .onAppear { visible = true }
-            .onDisappear { visible = false }
+            .background { NativeLifePagePresence { visible = $0 }.accessibilityHidden(true) }
             .onChange(of: life?.book, initial: true) { _, book in
                 if let book { memory.open(book.toolIDs) }
             }
@@ -177,7 +176,7 @@
                 Button {
                     creating = kind
                 } label: {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 12) {
                         Label {
                             Text.shell(title)
                         } icon: {
@@ -191,7 +190,11 @@
                 .disabled(life?.isSaving ?? true)
                 .accessibilityIdentifier("native.life.new.\(kind.rawValue)")
             } else if let invitation {
-                NativeLifeToolMark(invitation: invitation)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text.shell("None").foregroundStyle(Lumen.secondaryInk)
+                    NativeLifeToolMark(invitation: invitation)
+                }
+                .padding(.vertical, 4)
             }
         }
     }

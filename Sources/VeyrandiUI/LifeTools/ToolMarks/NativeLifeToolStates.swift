@@ -50,7 +50,7 @@
                     let start = day == 0 ? Self.clock(details.startedAt, calendar) : 0
                     let end = day == days ? Self.clock(details.endedAt, calendar) : 1
                     guard first + day < Self.rows, end > start else { return nil }
-                    return Stretch(id: shift.id.rawValue, row: first + day, start: start, end: end)
+                    return Stretch(id: shift.id.rawValue, part: day, row: first + day, start: start, end: end)
                 }
             }
             self.init(stretches: stretches.sorted { ($0.row, $0.start) < ($1.row, $1.start) })
@@ -94,6 +94,10 @@
             days = acquired.days(to: today)
             months = whole - (day < 0 ? 1 : 0)
             rest = min(Double(day < 0 ? day + 30 : day) / 31, 0.99)
+        }
+
+        static func start(of item: NativeOwnedItem, in ledger: LedgerBook) -> FinancialDate? {
+            item.acquired ?? NativeOwnedItems.purchase(item, ledger: ledger)?.day
         }
     }
 

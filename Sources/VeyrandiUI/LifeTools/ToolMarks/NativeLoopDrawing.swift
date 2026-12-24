@@ -33,18 +33,23 @@
             ) { first, _ in first }
             let slide = Motion.phase(time, in: 0...0.5)
             let changed = shown.filter { before[$0.day]?.state != $0.state }
+            let push =
+                shown.enumerated().lazy.compactMap { index, slot in before[slot.day].map { $0.offset - index } }
+                .first ?? 0
             var track = Path()
             for index in shown.count..<max(room, shown.count) { Self.loop(from: Self.start(Double(index)), in: &track) }
             context.stroke(track, with: .color(ink.dim), style: ink.style())
             for (index, slot) in shown.enumerated() {
                 let beat = changed.firstIndex(of: slot).map { Self.beat($0, of: changed.count, at: time) } ?? 1
-                let origin = before[slot.day].map { Double($0.offset) } ?? Double(index)
+                let origin = before[slot.day].map { Double($0.offset) } ?? Double(index + push)
                 let left = Self.start(Self.mix(origin, Double(index), slide))
+                if beat < 1 { Self.leave(before[slot.day]?.state, at: left, beat, ink, &context) }
                 var path = Path()
-                let color = index == shown.count - 1 ? ink.lit : ink.full
+                let color = slot.state == .open ? ink.dim : index == shown.count - 1 ? ink.lit : ink.full
                 Self.line(slot.state, at: left, beat, in: &path)
                 context.stroke(
-                    path, with: .color(color), style: slot.state == .open ? ink.dashed : ink.style(lit: true))
+                    path, with: .color(slot.state == .open ? color.opacity(beat) : color),
+                    style: slot.state == .open ? ink.dashed : ink.style(lit: true))
             }
         }
 
@@ -52,6 +57,16 @@
     }
 
     extension NativeLoopDrawing {
+        private static func leave(
+            _ state: State?, at left: Double, _ beat: Double, _ ink: NativeLifeToolInk, _ context: inout GraphicsContext
+        ) {
+            var path = Path()
+            line(state ?? .kept, at: left, 1, in: &path)
+            context.stroke(
+                path, with: .color((state == nil || state == .open ? ink.dim : ink.full).opacity(1 - beat)),
+                style: state == .open ? ink.dashed : ink.style(lit: state != nil))
+        }
+
         private static func line(_ state: State, at left: Double, _ beat: Double, in path: inout Path) {
             guard state != .kept else {
                 var whole = Path()

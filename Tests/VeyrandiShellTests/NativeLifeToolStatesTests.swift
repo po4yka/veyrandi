@@ -76,8 +76,8 @@
             let drawing = NativeRosterDrawing(job, today: try day(23), calendar: calendar)
             #expect(
                 drawing.stretches == [
-                    .init(id: night.id.rawValue, row: 5, start: 0.75, end: 1),
-                    .init(id: night.id.rawValue, row: 6, start: 0, end: 0.25),
+                    .init(id: night.id.rawValue, part: 0, row: 5, start: 0.75, end: 1),
+                    .init(id: night.id.rawValue, part: 1, row: 6, start: 0, end: 0.25),
                 ])
         }
 
@@ -108,6 +108,28 @@
             #expect(NativeRingsDrawing(old) == .init(rings: 8, year: 1))
         }
 
+        @Test func theAgeStartsAtTheAcquiredDateAndWithoutItAtTheLinkedPurchase() throws {
+            let space = SpaceID()
+            let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
+            let account = try Account(metadata: metadata, name: "Checking", type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
+            let component = try EventComponent(metadata: metadata, purpose: .expense, amount: euro(60))
+            let movement = try AccountMovement(
+                metadata: metadata, component: .init(spaceID: space, id: component.id), unit: unit,
+                amount: euro(60).negated())
+            let event = try LedgerEvent(
+                metadata: metadata, dates: .init(financialDate: try day(19, month: 7), recordedAt: instant),
+                content: .init(components: [component], movements: [movement]))
+            let ledger = try LedgerBook(spaceID: space, accounts: [account], units: [unit], events: [event])
+            var item = NativeOwnedItem(name: "Kettle", createdAt: instant)
+            #expect(NativeOwnedAge.start(of: item, in: ledger) == nil)
+            item.purchase = .init(event: event.id, component: component.id)
+            #expect(NativeOwnedAge.start(of: item, in: ledger) == (try day(19, month: 7)))
+            item.acquired = try day(1, month: 8)
+            #expect(NativeOwnedAge.start(of: item, in: ledger) == (try day(1, month: 8)))
+        }
+
         @Test func onlyANewOrAChangedToolHasAnEarlierState() {
             let known = UUID()
             let added = UUID()
@@ -121,6 +143,16 @@
             memory.open([])
             #expect(memory.last(added, now: NativeSheafDrawing.blank) == sheaf)
             #expect(memory.last(known, now: sheaf) == sheaf)
+        }
+
+        @Test func aStateChangedWithoutMotionIsNotPlayedLater() {
+            let id = UUID()
+            let memory = NativeLifeToolMemory()
+            memory.open([])
+            memory.keep(id, NativeSheafDrawing.blank)
+            memory.settle(id)
+            let sheaf = NativeSheafDrawing(items: [.init(id: id, taken: true)])
+            #expect(memory.last(id, now: sheaf) == sheaf)
         }
     }
 #endif

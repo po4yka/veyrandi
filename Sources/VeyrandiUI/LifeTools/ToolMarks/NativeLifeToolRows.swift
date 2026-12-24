@@ -10,9 +10,18 @@
         let archived: Bool
         let state: FigureWords?
         let drawing: Drawing?
-        let memory: NativeLifeToolMemory?
+        let memory: NativeLifeToolMemory
+        var moves = true
+        @State private var onScreen = false
         @Environment(\.locale) private var locale
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.lumenCover) private var cover
+        @Environment(\.applicationLockSession) private var lock
         @Environment(\.nativeLifeToolsPlaying) private var playing
+
+        private var seen: Bool {
+            playing && onScreen && scenePhase == .active && cover?.isCovered != true && lock?.shouldCover != true
+        }
 
         private var words: FigureWords? {
             guard archived else { return state }
@@ -23,7 +32,7 @@
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(verbatim: name).lineLimit(1)
@@ -35,8 +44,11 @@
                         note
                     }
                 }
-                NativeLifeToolMark(id: id, drawing: drawing, memory: memory, playing: playing, moves: !archived)
-                    .opacity(archived ? 0.5 : 1)
+                NativeLifeToolMark(
+                    id: id, drawing: drawing, memory: memory, playing: seen, moves: moves && !archived
+                )
+                .opacity(archived ? 0.5 : 1)
+                .onScrollVisibilityChange(threshold: 0.6) { onScreen = $0 }
             }
             .padding(.vertical, 4)
         }
@@ -87,8 +99,9 @@
         var body: some View {
             let spending = hidden ? nil : read()
             NativeLifeToolRow(
-                id: window.id, name: window.name, archived: window.archived, state: state(spending),
-                drawing: drawing(spending), memory: hidden ? nil : memory)
+                id: window.id, name: NativeNameMask.name(window.name, hidden: hidden), archived: window.archived,
+                state: state(spending),
+                drawing: drawing(spending), memory: memory, moves: !hidden)
         }
 
         private func read() -> NativeWeekendSpending? {
@@ -106,12 +119,12 @@
         }
 
         private func state(_ spending: NativeWeekendSpending?) -> FigureWords? {
+            let text = Localizer(locale: locale)
             if hidden {
                 let dates = NativeLifeFormat.range(window.dates)
-                return FigureWords(shown: dates, spoken: dates)
+                return FigureWords(shown: dates, spoken: dates + ", " + text("Amounts are hidden"))
             }
             guard ledger.financialRead != nil else { return nil }
-            let text = Localizer(locale: locale)
             guard let spending else {
                 return FigureWords(shown: text("Incomplete"), spoken: text("Incomplete"))
             }
@@ -205,13 +218,20 @@
         let item: NativeOwnedItem
         let today: FinancialDate?
         let memory: NativeLifeToolMemory
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
 
         var body: some View {
-            let age = today.flatMap { NativeOwnedAge(since: item.acquired, today: $0) }
             NativeLifeToolRow(
                 id: item.id.rawValue, name: item.name, archived: item.archived, state: age.map(state),
-                drawing: today.map { _ in age.map { NativeRingsDrawing($0) } ?? .blank }, memory: memory)
+                drawing: known ? age.map { NativeRingsDrawing($0) } ?? .blank : nil, memory: memory)
+        }
+
+        private var known: Bool { today != nil && ledger.book != nil }
+
+        private var age: NativeOwnedAge? {
+            guard let today, let book = ledger.book else { return nil }
+            return NativeOwnedAge(since: NativeOwnedAge.start(of: item, in: book), today: today)
         }
 
         private func state(_ age: NativeOwnedAge) -> FigureWords {
@@ -222,8 +242,9 @@
             if years > 0 { parts.append(text("\(years) years")) }
             if months > 0 { parts.append(text("\(months) months")) }
             if parts.isEmpty { parts.append(text("\(age.days) days")) }
-            let words = parts.joined(separator: " ")
-            return FigureWords(shown: words, spoken: words)
+            let title = text("Acquired")
+            let time = parts.joined(separator: " ")
+            return FigureWords(shown: title + " \u{00B7} " + time, spoken: title + ", " + time)
         }
     }
 #endif

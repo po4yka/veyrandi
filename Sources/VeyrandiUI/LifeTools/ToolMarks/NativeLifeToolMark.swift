@@ -51,6 +51,11 @@
             return opened?.contains(id) ?? true ? now : .blank
         }
 
+        func settle(_ id: UUID) {
+            shown[id] = nil
+            opened?.insert(id)
+        }
+
         func keep(_ id: UUID, _ drawing: some NativeLifeToolDrawing) { shown[id] = AnyHashable(drawing) }
     }
 
@@ -103,7 +108,7 @@
         private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
 
         var body: some View {
-            let kept = memory != nil && drawing != nil
+            let kept = memory != nil && drawing != nil && moves
             let shown = kept ? new : drawing ?? .blank
             NativeLifeToolCanvas(
                 old: kept ? old : shown, new: shown, start: start, travel: travel, still: still,
@@ -119,13 +124,15 @@
         private func play() async {
             guard playing, let memory, let drawing else { return }
             let last = moves ? memory.last(id, now: drawing) : drawing
-            if last != drawing {
-                do { try await Task.sleep(for: moving ? Motion.lumenDuration : Motion.long) } catch { return }
+            guard last != drawing else {
+                if moves { memory.keep(id, drawing) } else { memory.settle(id) }
+                if new != drawing { (old, new) = (drawing, drawing) }
+                return
             }
+            do { try await Task.sleep(for: moving ? Motion.lumenDuration : Motion.long) } catch { return }
             memory.keep(id, drawing)
             old = last
             new = drawing
-            guard last != drawing else { return }
             start = travel
             moving = true
             withAnimation(Motion.settle(still ? Motion.reduced : Motion.lumenDuration)) {
