@@ -7,7 +7,7 @@ The local full Simulator gate is `./tools/test-ios.sh --full all` on a
 dedicated supported Simulator: all thirteen test targets with snapshot comparison.
 The nightly and manual CI runs compile the same complete target inventory and run the
 complete unit and snapshot lanes. The XCUITest lanes (the eight class-atomic UI
-batches, e2e and the sixteen-case iPad lane) run only on the owner's Mac, because a
+batches, e2e and the seventeen-case iPad lane) run only on the owner's Mac, because a
 3-core hosted runner is about four times slower there and loses cases on waits. The hosted final gate requires the exact passed leaves of
 each hosted lane; a local final verification still requires all twelve lanes and the
 exact UI union. See
@@ -93,7 +93,7 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, Persistence, App, and Widget test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, the shell model and catalog, the system surface publisher in the app (`VeyrandiAppTests`, hosted by the app), and the rendered widget views (`VeyrandiWidgetTests`, which compiles the widget sources) through Swift Testing |
 | `ui` | `VeyrandiUITests` without the `large-text` cases | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
 | `large-text` | Selected `VeyrandiUITests` cases | Each UI test whose own body launches the largest text size (`ShellLaunch.largestText`, `largestText: true`, or `largest: true`). The owner decision of 2026-11-28 gives these tests a lower priority: run this lane on the owner's request or for release validation, and run a single test of it by name when a change affects it |
-| `ipad` | Selected `VeyrandiUITests` cases | Sixteen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
+| `ipad` | Selected `VeyrandiUITests` cases | Seventeen installed-app cases on a dedicated iPad: three adaptive scenarios, four workspace scenarios (record panes, Trash in the pane, readable columns, Overview block columns), four native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, one canonical Portrait-cleanup check after all four supported iPad poses, and one check that opens the country list from the life-time form |
 | `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
 | `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted shell renders (the root title and the privacy cover), the Vision title check and two reading-order tests, and image comparisons of the Difference card (19), the processing indicator (11), the spectrum (14), the goal mark (11), the hem (6), the day line (5), the budget reserve (5), and the record origin row (5); these do not render the installed account or transaction roots |
 | `all` | All thirteen targets | The full Simulator gate across the four layers; it needs `--full` |
@@ -163,7 +163,7 @@ after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts still hidden. The UI target also contains native financial, recovery and analysis journey fixtures.
 A recorded result proves its named cases, not the whole native inventory. Live financial
 providers, configured cloud services and eligible on-device models need their own
-positive evidence. The `ipad` lane drives a dedicated iPad. Its sixteen cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
+positive evidence. The `ipad` lane drives a dedicated iPad. Its seventeen cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
 Screenshot tests render the earlier shell-reference component in a SwiftUI hosting
 controller and the PrivacyCover visual. That empty-state reference is not the current
@@ -465,7 +465,7 @@ or module. For one module, run
 each filter must name a target and a class of that lane. A complete lane needs `--full <lane>`,
 where the lane is `all`, `unit`, `ui`, `large-text`, `ipad`, `e2e`, or `snapshot`; `--full` takes
 no filters. Give `--full` only when the owner asks or for release validation. The `ipad` lane
-rejects a phone before it builds. It runs the sixteen adaptive, workspace, rendered-text/ink, and
+rejects a phone before it builds. It runs the seventeen adaptive, workspace, country-list, rendered-text/ink, and
 Portrait-cleanup cases in the existing UI target. A missing lane, a lane without filters or
 `--full`, and an unknown lane fail before a build or device action. A focused pass proves its tested boundary. Release
 acceptance requires the full Simulator gate; the nightly CI run verifies its complete compiled
