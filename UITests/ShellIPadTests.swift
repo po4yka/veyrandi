@@ -174,7 +174,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(hiddenPeriod, "The period row hides during Search.")
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let originalQuery = field.value as? String
-            let emptyTitle = addLabel == "Add" ? "No records in " : "Нет записей за "
+            let emptyTitle = addLabel == "Add" ? "No records yet" : "Записей пока нет"
             let result = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", emptyTitle)).firstMatch
             XCTAssertTrue(field.exists, "Native Search must retain its original field before Close.")
             XCTAssertEqual(field.value as? String, originalQuery)
@@ -193,7 +193,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
             guard positionNativeRootControl(result, root: root, in: app, towardEndWhenAbsent: true) else { return }
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
-            XCTAssertGreaterThan(result.label.count, emptyTitle.count, "The empty month must state its name.")
+            XCTAssertEqual(result.label, emptyTitle, "A new book must say that it has no record.")
             captureNativeHeader(result, root: root, in: app, name: "Original empty Transactions after native Close")
             _ = assertNativeAvatarOpensSettings(root, russian: addLabel != "Add", in: app)
         }

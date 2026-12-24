@@ -94,6 +94,7 @@ final class ShellNavigationTests: XCTestCase {
             askAI.tap()
         }
 
+        openAnalysisDetails(app)
         let language = app.shellElement("native.analysis.language")
         XCTAssertTrue(language.waitForExistence(timeout: shellTimeout))
         showAnalysisCommand(language, in: app)
@@ -113,6 +114,8 @@ final class ShellNavigationTests: XCTestCase {
         let selectionReady = await waitForNativeAction(language, in: app)
         XCTAssertTrue(selectionReady)
         XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("English"))
+        app.buttons["native.analysis.route.done"].tap()
+        XCTAssertTrue(language.waitForNonExistence(timeout: shellTimeout))
         let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(back.isHittable)
         back.tap()
@@ -173,9 +176,9 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertTrue(askAI.waitForExistence(timeout: shellTimeout), "Ask AI must exist on Analytics.")
         askAI.tap()
         XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The Ask AI page must open.")
-        let readiness = app.staticTexts.matching(
+        let readiness = app.descendants(matching: .any).matching(
             NSPredicate(
-                format: "identifier IN %@", ["native.analysis.readiness", "native.analysis.modelRuntime"] as NSArray)
+                format: "identifier IN %@", ["native.analysis.readiness", "native.analysis.deviceOnly"] as NSArray)
         ).firstMatch
         XCTAssertTrue(readiness.waitForExistence(timeout: shellTimeout), "The actual model readiness must be shown.")
     }
