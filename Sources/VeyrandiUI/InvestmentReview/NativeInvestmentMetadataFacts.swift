@@ -15,7 +15,7 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : spaceName ?? "")
+                    Text(verbatim: NativeNameMask.name(spaceName ?? "", hidden: hidden))
                         .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Space")

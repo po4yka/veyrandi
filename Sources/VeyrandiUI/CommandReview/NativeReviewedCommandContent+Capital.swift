@@ -11,7 +11,7 @@
                 case .success(let prepared):
                     if let prepared {
                         Text.shell("Investment holding")
-                        Text(verbatim: NativeNameMask.name(prepared.original.asset.definition.name, hidden: hidden))
+                        name(prepared.original.asset.definition.name)
                         NativeInvestmentPriceComparison(prepared: prepared, locale: locale)
                     } else {
                         assetQuoteFacts(value)
@@ -23,8 +23,8 @@
             }
         }
 
-        @ViewBuilder func name(_ value: String) -> some View {
-            if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: value) }
+        func name(_ value: String) -> some View {
+            Text(verbatim: NativeNameMask.name(value, hidden: hidden))
         }
         @ViewBuilder func capitalMoney(_ value: Money) -> some View {
             if hidden {
