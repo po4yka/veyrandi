@@ -7,6 +7,7 @@
 
     struct NativeCatalogEditor: View {
         let route: NativeCatalogEditorRoute
+        let onSave: () -> Void
         @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -22,8 +23,9 @@
         @State private var initial: NativeCatalogEditorValues?
         @FocusState private var focused: NativeCatalogInputField?
 
-        init(route: NativeCatalogEditorRoute) {
+        init(route: NativeCatalogEditorRoute, onSave: @escaping () -> Void = {}) {
             self.route = route
+            self.onSave = onSave
             _input = State(initialValue: .init(route: route))
         }
 
@@ -51,6 +53,7 @@
                 }
             }
             .interactiveDismissDisabled(submission?.saved != true && (edited || submission?.canClose == false))
+            .onChange(of: submission?.saved == true) { _, saved in if saved { onSave() } }
             .onDisappear { Task { await submission?.close() } }
             .alert(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
