@@ -27,6 +27,12 @@
             "value" : "No se pudieron leer todos los elementos compartidos. No se guardó nada."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaikkia jaettuja kohteita ei voitu lukea. Mitään ei tallennettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar el mensaje."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viestin tallentaminen ei onnistunut."
           }
         },
         "fr" : {
@@ -275,6 +287,12 @@
             "value" : "Reintentar"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yritä uudelleen"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -397,6 +415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancelar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumoa"
           }
         },
         "fr" : {
@@ -524,6 +548,12 @@
             "value" : "Listo"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valmis"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -647,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se guardó nada. Comparte un texto con un monto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitään ei tallennettu. Jaa teksti, jossa on summa."
           }
         },
         "fr" : {
@@ -774,6 +810,12 @@
             "value" : "El final del texto compartido era demasiado largo para leerlo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaetun tekstin loppu oli liian pitkä luettavaksi."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -897,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado para revisión en Veyrandi."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallennettu Veyrandiin tarkistettavaksi."
           }
         },
         "fr" : {

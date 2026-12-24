@@ -36,6 +36,7 @@ extension NativeCaptureParser {
         addArabicDates(add)
         addEastAsianDates(add, reading: reading)
         addPolishDates(add)
+        addFinnishDates(add)
         addVietnameseDates(add, reading: reading)
         addNumericDates(add, reading: reading)
         addKoreanDates(add)

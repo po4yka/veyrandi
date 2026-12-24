@@ -29,6 +29,12 @@
             "value" : "Veyrandi"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +155,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi"
@@ -279,6 +291,12 @@
             "value" : "Para registrar un recibo, la app toma una foto de un recibo o una factura. La foto se lee en este dispositivo. Puedes guardarla con el registro. La configuración de la sincronización lee el código QR de un kit de recuperación. El texto leído de un recibo solo se envía a un proveedor de IA si eliges una ruta en la nube."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuitin kirjaamisessa otetaan kuva kuitista tai laskusta. Kuva luetaan tällä laitteella. Voit säilyttää sen tapahtuman kanssa. Synkronoinnin käyttöönotossa luetaan palautuspaketin QR-koodi. Kuitista luettu teksti lähetetään tekoälypalvelulle vain, jos valitset pilvireitin."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -402,6 +420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquea tus datos protegidos de Veyrandi."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa suojattujen Veyrandi-tietojesi lukitus."
           }
         },
         "fr" : {
@@ -529,6 +553,12 @@
             "value" : "Veyrandi guarda el lugar y su posición en el mapa con el registro. Mapas de Apple recibe tu ubicación para nombrar el lugar actual. El mapa de Lugares puede mostrar dónde estás."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi tallentaa paikan ja sen karttasijainnin tapahtuman kanssa. Apple Kartat saa sijaintisi, jotta nykyinen paikka voidaan nimetä. Paikat-kartta voi näyttää, missä olet."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -652,6 +682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La captura por voz escucha mientras grabas. El audio permanece en este dispositivo y no se almacena. El texto de lo que dices solo se envía a un proveedor de IA si eliges una ruta en la nube."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puhekirjaaminen kuuntelee, kun äänität. Ääni pysyy tällä laitteella, eikä sitä tallenneta. Puheesi teksti lähetetään tekoälypalvelulle vain, jos valitset pilvireitin."
           }
         },
         "fr" : {
@@ -779,6 +815,12 @@
             "value" : "La captura por voz convierte lo que dices en texto en este dispositivo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puhekirjaaminen muuttaa puheesi tekstiksi tällä laitteella."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -902,6 +944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veyrandi lee tu sueño para calcular la parte de un costo en tus horas de vigilia. Solo mantiene un promedio en la memoria y no almacena ni envía datos de Salud."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veyrandi lukee unitietosi laskeakseen menon osuuden valveillaoloajastasi. Se pitää muistissa vain keskiarvon eikä tallenna tai lähetä Terveys-tietoja."
           }
         },
         "fr" : {

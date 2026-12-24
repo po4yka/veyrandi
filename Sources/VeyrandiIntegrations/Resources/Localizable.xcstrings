@@ -29,6 +29,12 @@
             "value" : "Sobre %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuori %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,6 +161,12 @@
             "value" : "%1$@ de %2$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tililtä %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,6 +288,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
@@ -474,6 +492,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ vence en %2$lld días"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ erääntyy %2$lld päivän kuluttua"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ erääntyy %2$lld päivän kuluttua"
                 }
               }
             }
@@ -791,6 +827,12 @@
             "value" : "%@ vence mañana"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ erääntyy huomenna"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -912,6 +954,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
@@ -1043,6 +1091,12 @@
             "value" : "%@ d. lab."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tpv"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,6 +1217,12 @@
           }
         },
         "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "fi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1293,6 +1353,12 @@
             "value" : "Una compra está lista para “¿Valió la pena?”."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostos odottaa kysymystä ”Kannattiko se?”."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1416,6 +1482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una compra está lista para decidir."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostos odottaa päätöstä."
           }
         },
         "fr" : {
@@ -1543,6 +1615,12 @@
             "value" : "Un plazo de devolución termina en 2 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palautusaika päättyy 2 päivän kuluttua."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1666,6 +1744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una garantía termina hoy."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takuu päättyy tänään."
           }
         },
         "fr" : {
@@ -1793,6 +1877,12 @@
             "value" : "Los montos están ocultos."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summat on piilotettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1916,6 +2006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un sobre superó su límite."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuori on ylittänyt rajansa."
           }
         },
         "fr" : {
@@ -2044,6 +2140,12 @@
             "value" : "Presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2168,6 +2270,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordatorio diario"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivittäinen kirjausmuistutus"
           }
         },
         "fr" : {
@@ -2296,6 +2404,12 @@
             "value" : "Días restantes: ≈%@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: ≈%@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2422,6 +2536,12 @@
             "value" : "Días restantes: ≈%1$@. Gastos de %2$@: %3$@ de tu vida, al %4$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: ≈%1$@. Menot, %2$@: %3$@ elämästäsi, tilanne %4$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +2665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días para que termine una garantía: %lld."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä takuun päättymiseen: %lld."
           }
         },
         "fr" : {
@@ -2740,6 +2866,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Vence en %lld días."
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erääntyy %lld päivän kuluttua."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erääntyy %lld päivän kuluttua."
                 }
               }
             }
@@ -3057,6 +3201,12 @@
             "value" : "Vence mañana."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erääntyy huomenna."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3181,6 +3331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde %@. Los montos están ocultos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tililtä %@. Summat on piilotettu."
           }
         },
         "fr" : {
@@ -3309,6 +3465,12 @@
             "value" : "El mes pasado está listo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viime kuukausi on valmis."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3433,6 +3595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo de vida"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elinaika"
           }
         },
         "fr" : {
@@ -3561,6 +3729,12 @@
             "value" : "Revisión mensual"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuukausikatsaus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3684,6 +3858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Veyrandi para revisar los registros de hoy."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Veyrandi ja tarkista tämän päivän tapahtumat."
           }
         },
         "fr" : {
@@ -3812,6 +3992,12 @@
             "value" : "Excedido por %@ en este periodo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylitys tällä jaksolla: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3936,6 +4122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pago planificado"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suunniteltu maksu"
           }
         },
         "fr" : {
@@ -4064,6 +4256,12 @@
             "value" : "Revisión de compra"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostoksen tarkistus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4188,6 +4386,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plazo de devolución"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palautusaika"
           }
         },
         "fr" : {
@@ -4316,6 +4520,12 @@
             "value" : "Terminó la espera"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odotus päättyi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4440,6 +4650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garantía"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takuu"
           }
         },
         "fr" : {

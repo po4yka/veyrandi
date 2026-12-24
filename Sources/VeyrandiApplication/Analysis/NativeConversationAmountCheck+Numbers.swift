@@ -35,7 +35,7 @@ extension NativeConversationAmountCheck {
         if tail.first == "." {
             let next = tail.dropFirst().drop(while: { $0 == " " })
             let word = next.prefix(while: \.isLetter).caseKey
-            if months.contains(word) || germanMonths.contains(word) { tail = next }
+            if months.contains(word) || germanMonths.contains(word) || finnishMonths.contains(word) { tail = next }
         }
         let unit = tail.prefix(while: \.isLetter).caseKey
         let next = tail.dropFirst(unit.count)
