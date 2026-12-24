@@ -293,7 +293,7 @@ records and indicate missing or stale valuation/rate inputs.
 - Spending over the limit shows in the reserve as threads below the baseline in the negative color, on the same scale as the bundle, with one thread at least. The reserve has room below the baseline only while such a thread shows. When a save or a Cover flips the budget from within to over its limit, that part plays the ink bleed of section 10 once; the envelope rows update at once.
 - A tap on a day of the reserve, or a press and a drag, selects that day: the main figure shows the amount that remained after the day with its date, one line shows the spending of the day, and the part after the day is dim. With hidden amounts the reserve shows its tracks only. The reserve is one accessibility element with the adjustable action; its value states the spending, the limit, and the date, or the selected day.
 - The budget detail keeps the pace chart with cumulative actual spending, an Even pace line, the limit as a rule, and a today marker. The series is a daily step line. With the forecast on, only known planned items after today show, as dashed steps; the chart does not extrapolate. The chart rules above give the even-pace basis.
-- An envelope bar uses its category color, or the ink for a total budget, on a
+- An envelope bar uses its category color, or the mark for a total budget, on a
   neutral track. It has the even-pace marker of the chart rules above. An over
   envelope uses the negative color with its symbol and Over.
 - **Owner decision (2026-10-05):** a custom month start applies only to budget

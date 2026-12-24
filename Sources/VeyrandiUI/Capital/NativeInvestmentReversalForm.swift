@@ -153,8 +153,7 @@
                     .font(Font.allo(.body, weight: .medium)).shellTintInk(overspend: retained)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .lumenPrimaryAction()
-            .tint(retained ? Lumen.overspend : nil)
+            .lumenPrimaryAction(overspend: retained)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(
                 retained ? "native.investment.reversal.confirm" : "native.investment.reversal.review"

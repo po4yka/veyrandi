@@ -127,6 +127,7 @@
         var role: ButtonRole?
         let identifier: String
         let action: () -> Void
+        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             Button(role: role, action: action) {
@@ -134,7 +135,7 @@
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
-            .tint(role == .destructive ? Lumen.overspend : nil)
+            .tint(role == .destructive ? Lumen.overspend : ShellTint.color(for: palette))
             .accessibilityIdentifier(identifier)
         }
     }

@@ -494,7 +494,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
 | `lumenFloating(_:)` with `LumenFloatingForm` | The form of a custom glass element: `.line` is a capsule, and `.block` is a rounded rectangle with the row radius |
 | `LumenFloatingGroup` | One glass container for floating elements that are adjacent |
-| `lumenPrimaryAction()` | The system glass button style of the one primary action, docked at the bottom of a sheet or a page |
+| `lumenPrimaryAction()` | The system glass button style of the one primary action, docked at the bottom of a sheet or a page. While the action is disabled, the fill is a system gray, because the system dims the label ink to a middle gray on which no label reads well |
 | `Lumen.tile(_:in:)`, `LumenTile` | The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at the tile mix |
 | `Lumen.track(_:in:)`, `LumenTrack` | The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in at the track opacity |
 | `lumenEntrance()` | The scroll entrance of a card |

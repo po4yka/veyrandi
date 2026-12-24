@@ -46,9 +46,9 @@ stable. The roles are:
 | Tertiary label | `--label3` | Disabled controls and decorative text only |
 | Tint | `--tint` | Interactive controls (list below) |
 | On-tint | `--on-tint` | Text and symbols on a tint fill |
-| Mark | `--mark` | The one lit part of a thread mark or a chart: the current period, the spent share, the selected day |
+| Mark | `--mark` | The one lit part of a thread mark or a chart: the current period, the spent share, the selected day. The fill of a bar that shows one share of a whole and has no category: a total budget, a goal, a share of assets. On a cover this bar keeps the label ink |
 | Solid | `--solid` | A fill below the white that the system draws: the track of a switch and a swipe action |
-| Ink | `--ink` | Chart marks without a category, a total budget bar, and progress rings |
+| Ink | `--ink` | Chart marks without a category that are not the lit part, and progress rings |
 | Neutral | `--neutral` | Earlier periods of a trend line and other quiet chart marks |
 | Track | `--track` | The empty track of a bar, a ring, or a strip |
 | Cover | `--cv-deep`, `--cv-mid`, `--cv-pale` | Context covers and artwork |
