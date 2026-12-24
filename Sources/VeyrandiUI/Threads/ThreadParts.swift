@@ -9,18 +9,43 @@
         var warning: FigureWords?
         var tint: Color?
         var lines = 2
+        var cause: AnyHashable?
+        var clear: (() -> Void)?
         var adjust: ((AccessibilityAdjustmentDirection) -> Void)?
+        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .body) private var clearance = 32.0
 
         private var words: [FigureWords] { details + [warning].compactMap(\.self) }
         private var spoken: String { ([figure.spoken] + words.map(\.spoken)).joined(separator: ", ") }
 
         var body: some View {
+            let corner = Alignment(horizontal: .trailing, vertical: .firstTextBaseline)
+            spokenContent.accessibilityIdentifier("native.threads.readout").overlay(alignment: corner) {
+                if let clear {
+                    Button(action: clear) {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Lumen.secondaryInk)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .trailing).contentShape(.rect)
+                    }
+                    .buttonStyle(.plain).accessibilityLabel(Text.shell("Clear selection"))
+                    .accessibilityIdentifier("native.threads.clear")
+                }
+            }
+        }
+
+        func selecting(_ choice: AnyHashable?, clear: (() -> Void)?) -> Self {
+            var readout = self
+            readout.cause = choice
+            readout.clear = clear
+            return readout
+        }
+
+        @ViewBuilder private var spokenContent: some View {
             if let adjust {
                 content.accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: label))
                     .accessibilityValue(Text(verbatim: spoken)).accessibilityAdjustableAction(adjust)
             } else {
-                content.accessibilityElement(children: .combine).onChange(of: "\(label), \(spoken)") {
-                    AccessibilityNotification.Announcement($1).post()
+                content.accessibilityElement(children: .combine).onChange(of: cause) {
+                    AccessibilityNotification.Announcement("\(label), \(spoken)").post()
                 }
             }
         }
@@ -32,8 +57,11 @@
                     Text(verbatim: label).font(Font.allo(.subheadline, weight: .medium))
                         .foregroundStyle(Lumen.secondaryInk)
                 }
+                .padding(.trailing, clear == nil ? 0 : clearance)
                 ZStack(alignment: .leading) {
-                    LumenMoneyText(money: nil, size: .hero, time: ("0", "0")).opacity(0).accessibilityHidden(true)
+                    if !textSize.isAccessibilitySize {
+                        LumenMoneyText(money: nil, size: .hero, time: ("0", "0")).opacity(0).accessibilityHidden(true)
+                    }
                     LumenMoneyText(money: nil, size: .hero, time: figure)
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -61,6 +89,8 @@
     }
 
     struct ThreadRow: View {
+        static let inset: CGFloat = 16
+
         let name: String
         var note: String?
         let value: (shown: String, spoken: String)
@@ -68,15 +98,31 @@
         var tint: Color?
         var dim = false
         var selected = false
+        var opens = false
         let action: () -> Void
         @Environment(\.dynamicTypeSize) private var textSize
 
+        private var layout: AnyLayout {
+            textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        }
+
         var body: some View {
             Button(action: action) {
-                VStack(alignment: .leading, spacing: 4) {
-                    line
-                    if textSize.isAccessibilitySize { figure }
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    layout {
+                        names.frame(maxWidth: .infinity, alignment: .leading)
+                        figure
+                    }
+                    if opens {
+                        Image(systemName: "chevron.forward").font(Font.allo(.footnote))
+                            .foregroundStyle(Lumen.secondaryInk)
+                    }
                 }
+                .font(Font.allo(.body, weight: selected ? .medium : .regular))
+                .padding(.leading, tint == nil ? 0 : Self.inset)
+                .overlay(alignment: .leading) { if let tint { Capsule().fill(tint).frame(width: 4) } }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
@@ -88,28 +134,19 @@
             .accessibilityAddTraits(selected ? .isSelected : [])
         }
 
-        private var line: some View {
-            HStack(spacing: 12) {
-                if let tint { Capsule().fill(tint).frame(width: 4, height: 20) }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) { names }.fixedSize()
-                    VStack(alignment: .leading, spacing: 4) { names }
-                }
-                if !textSize.isAccessibilitySize {
-                    Spacer(minLength: 12)
-                    figure
-                }
-            }
-            .font(Font.allo(.body, weight: selected ? .medium : .regular))
-        }
-
         private var figure: some View {
-            Text(verbatim: value.shown).strikethrough(dim)
-                .font(Font.allo(.body, weight: selected ? .medium : .regular)).monospacedDigit()
+            Text(verbatim: value.shown).strikethrough(dim).monospacedDigit()
                 .foregroundStyle(selected ? .primary : Lumen.secondaryInk)
         }
 
-        @ViewBuilder private var names: some View {
+        private var names: some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) { nameAndNote }.fixedSize()
+                VStack(alignment: .leading, spacing: 4) { nameAndNote }
+            }
+        }
+
+        @ViewBuilder private var nameAndNote: some View {
             Text(verbatim: name).foregroundStyle(dim ? AnyShapeStyle(Lumen.secondaryInk) : AnyShapeStyle(.primary))
             if let note { Text(verbatim: note).font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk) }
         }
@@ -181,6 +218,8 @@
     }
 
     struct ThreadCheck: View {
+        static let width: CGFloat = 44
+
         let label: String
         @Binding var isOn: Bool
 
@@ -189,8 +228,8 @@
                 isOn.toggle()
             } label: {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle").imageScale(.large)
-                    .foregroundStyle(Lumen.secondaryInk)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(.rect)
+                    .foregroundStyle(isOn ? Color.accentColor : Lumen.secondaryInk)
+                    .frame(minWidth: Self.width, minHeight: 44, alignment: .leading).contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityRepresentation { Toggle(isOn: $isOn) { Text(verbatim: label) } }
@@ -203,7 +242,7 @@
         var body: some View {
             if let purchases {
                 NavigationLink {
-                    ThreadRatePage(session: purchases)
+                    NativeRateSetting(session: purchases)
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text.shell("Set an hourly rate")
@@ -216,12 +255,5 @@
                 Text.shell("Not available: Set an hourly rate").foregroundStyle(Lumen.secondaryInk)
             }
         }
-    }
-
-    private struct ThreadRatePage: View {
-        let session: NativePurchaseSession
-        @Environment(\.dismiss) private var dismiss
-
-        var body: some View { NativeEarningBasisPage(session: session) { dismiss() } }
     }
 #endif

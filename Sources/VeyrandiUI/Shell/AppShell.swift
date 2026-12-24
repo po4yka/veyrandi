@@ -8,7 +8,8 @@
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
-        private let ledger: NativeLedgerSession
+        private let ledger: NativeLedgerSession?
+        private let opensSetup: Bool
         @State private var addPresentationActive = false
         @State private var settingsPresentationActive = false
         @State private var budgetNotice = NativeBudgetUndoNotice()
@@ -18,19 +19,24 @@
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.nativeBookWritable) private var writable
 
-        public init(state: ShellState, ledger: NativeLedgerSession) {
+        public init(state: ShellState, ledger: NativeLedgerSession?, opensSetup: Bool = false) {
             self.state = state
             self.ledger = ledger
+            self.opensSetup = opensSetup
         }
 
         public var body: some View {
             Group {
-                if ledger.book == nil {
-                    startup
-                } else if ledger.book?.accounts.isEmpty == true {
+                if let ledger, ledger.book == nil, ledger.failure != nil {
+                    openFailure(ledger)
+                } else if let ledger, ledger.book?.accounts.isEmpty == true {
                     NativeSetupView(purpose: .firstAccount, now: ledger.instant(nil), onAccepted: {})
+                } else if opensSetup, !isOpen {
+                    loadingElement.lumenPage()
                 } else {
                     tabs
+                        .allowsHitTesting(isOpen)
+                        .overlay { if !isOpen { loadingElement } }
                 }
             }
             .nativePurchaseCheckRequests()
@@ -38,7 +44,7 @@
             .environment(ledger)
             .environment(budgetNotice)
             .environment(recordNotice)
-            .onChange(of: ledger.spaceID) { _, _ in
+            .onChange(of: ledger?.spaceID) { _, _ in
                 recordNotice.clear(); budgetNotice.clear()
             }
             .overlay { NativeUnitRing(state: state) }
@@ -48,19 +54,25 @@
             #if DEBUG
                 .preferredColorScheme(LumenLaunchArgument.string("overview-probe-scheme") == "dark" ? .dark : nil)
             #endif
-            .task { if ledger.book == nil { await ledger.load() } }
+            .task(id: ledger?.spaceID) { if let ledger, ledger.book == nil { await ledger.load() } }
+        }
+
+        private var isOpen: Bool { ledger?.book != nil }
+
+        private var loadingElement: some View {
+            Color.clear.accessibilityRepresentation { ProgressView().accessibilityIdentifier("shell.loading") }
         }
 
         private var addRequested: Binding<Bool> {
             Binding(
-                get: { state.sheet == .add && writable && !settingsPresentationActive },
+                get: { state.sheet == .add && isOpen && writable && !settingsPresentationActive },
                 set: { if !$0 { state.dismiss(.add) } }
             )
         }
 
         private var settingsRequested: Binding<Bool> {
             Binding(
-                get: { state.sheet == .settings && !addPresentationActive },
+                get: { state.sheet == .settings && isOpen && !addPresentationActive },
                 set: { if !$0 { state.dismiss(.settings) } }
             )
         }
@@ -70,26 +82,20 @@
             state.sheetDidDismiss()
         }
 
-        private var startup: some View {
-            Group {
-                if ledger.failure != nil {
-                    ContentUnavailableView {
-                        Label {
-                            Text.shell("Your records could not be opened.")
-                        } icon: {
-                            Image(systemName: "exclamationmark.circle")
-                        }
-                    } actions: {
-                        Button {
-                            Task { await ledger.load() }
-                        } label: {
-                            Text.shell("Retry")
-                        }
-                        .buttonStyle(.actionCapsule)
-                    }
-                } else {
-                    ProgressView()
+        private func openFailure(_ ledger: NativeLedgerSession) -> some View {
+            ContentUnavailableView {
+                Label {
+                    Text.shell("Your records could not be opened.")
+                } icon: {
+                    Image(systemName: "exclamationmark.circle")
                 }
+            } actions: {
+                Button {
+                    Task { await ledger.load() }
+                } label: {
+                    Text.shell("Retry")
+                }
+                .buttonStyle(.actionCapsule)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .lumenPage()
@@ -101,6 +107,7 @@
                 ForEach(RootDestination.allCases, id: \.self) { destination in
                     Tab(value: destination) {
                         DestinationStack(destination: destination)
+                            .background { ShellAccessibilityGate(isHidden: !isOpen) }
                     } label: {
                         Label {
                             Text.shell(LocalizedStringKey(destination.titleKey))
@@ -117,7 +124,7 @@
                 ShellCommandContext(
                     state: state,
                     recordPanes: TransactionsRecordPane.shown(widthClass: horizontalSizeClass, textSize: textSize),
-                    locked: lock?.shouldCover == true, writable: writable)
+                    locked: lock?.shouldCover == true || !isOpen, writable: writable)
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
@@ -179,7 +186,7 @@
 
     private struct ShellClockModifier: ViewModifier {
         let state: ShellState
-        let ledger: NativeLedgerSession
+        let ledger: NativeLedgerSession?
         @Environment(\.scenePhase) private var scenePhase
         private static let timeChange = NotificationCenter.default.publisher(
             for: UIApplication.significantTimeChangeNotification)
@@ -187,9 +194,9 @@
         func body(content: Content) -> some View {
             content
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { state.setClock(ledger.instant(nil)) }
+                    if phase == .active, let ledger { state.setClock(ledger.instant(nil)) }
                 }
-                .onReceive(Self.timeChange) { _ in state.setClock(ledger.instant(nil)) }
+                .onReceive(Self.timeChange) { _ in if let ledger { state.setClock(ledger.instant(nil)) } }
         }
     }
 #endif

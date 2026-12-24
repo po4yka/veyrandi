@@ -737,6 +737,20 @@ The iOS app SHALL open a valid local ledger when AI preferences are unavailable.
 - **WHEN** the app receives a background refresh before the person starts a personal book
 - **THEN** the next launch still opens the example and the personal ledger and registry remain absent
 
+### Requirement: Background change of related data
+
+A background sync that changes the ledger or the life book of a personal book SHALL make the open app read both again. A read that finishes late SHALL NOT replace a newer life book. When the life book cannot open, the sync of the ledger SHALL continue.
+
+#### Scenario: A warranty from another device
+
+- **WHEN** a background sync brings a warranty and no ledger change
+- **THEN** the open app reads the life book again and schedules its reminder
+
+#### Scenario: A late read
+
+- **WHEN** a read of the life book finishes after a save of the same book
+- **THEN** the app keeps the saved book
+
 ### Requirement: CSV delivery for a book
 Both CSV delivery paths SHALL check the export permission of the selected book before releasing its records. Monthly files SHALL have distinct paths for distinct books.
 

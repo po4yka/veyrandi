@@ -264,7 +264,7 @@
                 draft: draftValues, prepare: fill,
                 title: "Result", session: session, error: error, identifier: "native.life.outcome.save", save: save
             ) {
-                Text(verbatim: NativeLifeFormat.day(slot))
+                Text(verbatim: NativePlanText.day(slot, locale: locale))
                 Picker(selection: $choice) {
                     ForEach(Choice.allCases) { LumenWords($0.title).tag($0) }
                 } label: {

@@ -14,9 +14,9 @@ public final class NativeSyncSession {
     public private(set) var failure: NativeSyncError?
     public private(set) var revealedKit: NativeSyncRecoveryKit?
     public var spaceID: SpaceID { engine.spaceID }
-    private var syncing = false
+    private(set) var syncing = false
     private var running = false
-    private var turningOff = false
+    private(set) var turningOff = false
     @ObservationIgnored private var turnOffs = 0
     public var canTurnOff: Bool { !turningOff && (!running || syncing) }
     private let engine: NativeSyncEngine

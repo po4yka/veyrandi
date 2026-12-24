@@ -25,17 +25,12 @@
                 .accessibilityIdentifier("native.record.location.off")
             } else {
                 Button(action: action) {
-                    HStack {
-                        Label {
-                            Text.shell("Use current place")
-                        } icon: {
-                            Image(systemName: "location")
-                        }
-                        if locating {
-                            Spacer(minLength: 8)
-                            ProgressView()
-                        }
+                    Label {
+                        Text.shell("Use current place")
+                    } icon: {
+                        Image(systemName: "location")
                     }
+                    .lumenWorking(locating)
                 }
                 .disabled(disabled || locating)
                 .accessibilityIdentifier("native.record.location.current")

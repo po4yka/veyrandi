@@ -53,7 +53,7 @@
                     } else if submission != nil {
                         NativeCatalogSourceRecovery(source: $source)
                     } else {
-                        ProgressView()
+                        LumenWaitRows()
                     }
                     if invalid || submission?.failure != nil {
                         failureMessage

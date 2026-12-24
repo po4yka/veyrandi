@@ -80,7 +80,10 @@ struct NativeSubscriptionExpansion {
                 gaps.append(.init(subscriptionID: id, name: name, date: date))
                 continue
             }
-            charges.append(.init(subscriptionID: id, name: name, date: date, amount: amount))
+            charges.append(
+                .init(
+                    subscriptionID: id, name: name, date: date, amount: amount,
+                    isEstimate: slot.amountOverride == nil && term.charge.isRange))
         }
         return (charges.sorted { $0.date < $1.date }, gaps.sorted { $0.date < $1.date })
     }

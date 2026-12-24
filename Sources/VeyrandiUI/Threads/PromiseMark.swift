@@ -13,30 +13,21 @@
 
         func draw(in frame: ThreadFrame, _ context: inout GraphicsContext, _ size: CGSize) {
             let inset = frame.weight * 2
-            let width = size.width - inset * 2
-            let step = width / CGFloat(max(thread.months.count, 1))
+            let step = (size.width - inset * 2) / CGFloat(max(thread.months.count, 1))
             let top = Self.edge * scale
-            var knotted = 0
-            for index in 0..<thread.threads {
-                let level = top + CGFloat(index) * Self.pitch * scale
-                for run in thread.runs(ofThread: index) {
-                    let near = inset + CGFloat(run.months.lowerBound) * step
-                    var far = inset + CGFloat(run.months.upperBound) * step
-                    if let end = thread.end, end <= Double(run.months.upperBound), end > Double(run.months.lowerBound) {
-                        far = inset + CGFloat(end) * step
-                        knotted = index
-                    } else if run.months.upperBound < thread.months.count,
-                        thread.months[run.months.upperBound] <= Double(index)
-                    {
-                        far -= frame.weight * 2.5
-                    }
-                    let dim = frame.paint.dim
-                    let strength = released ? dim : dim + (frame.paint.spent - dim) * run.strength
+            let strength = released ? frame.paint.dim : frame.paint.spent
+            let threads = (0..<thread.threads).map(thread.runs)
+            for (index, runs) in threads.enumerated() {
+                for run in runs {
+                    let near = inset + CGFloat(run.lowerBound) * step
+                    let far = max(inset + CGFloat(run.upperBound) * step, near + 1)
                     frame.stroke(
-                        line(near...max(far, near + 1), at: level), frame.ink.opacity(strength), in: &context)
+                        line(near...far, at: top + CGFloat(index) * Self.pitch * scale),
+                        frame.ink.opacity(strength), in: &context)
                 }
             }
             if let end = thread.end {
+                let knotted = threads.lastIndex { $0.last?.upperBound == end } ?? 0
                 let side = frame.weight * 4
                 let knot = CGRect(
                     x: inset + CGFloat(end) * step - side / 2, y: top - side / 2, width: side,

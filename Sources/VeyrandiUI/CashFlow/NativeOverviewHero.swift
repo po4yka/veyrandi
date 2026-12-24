@@ -6,7 +6,7 @@
 
     struct NativeOverviewHero: View {
         let summary: DifferenceSummary
-        let snapshot: NativeOverviewSnapshot
+        let snapshot: NativeOverviewSnapshot?
         let surface: DifferenceCardSurface
         let simple: Bool
         let onIntent: (DifferenceCardIntent) -> Void
@@ -89,7 +89,7 @@
                     }
                     if !simple && !hidden && (flow != nil || content.state == .loading) {
                         NativeOverviewHeroFlow(
-                            flow: content.state == .loading ? nil : flow, query: snapshot.query,
+                            flow: content.state == .loading ? nil : flow, period: snapshot?.query.period,
                             mood: content.lumenMood,
                             amounts: showsFlowValues(content) || showsAmounts(content),
                             onOpen: { onIntent(.openDetail) }
@@ -122,7 +122,8 @@
                 }
                 if !simple, content.state == .loading || flow != nil {
                     NativeOverviewHeroFlow(
-                        flow: content.state == .loading ? nil : flow, query: snapshot.query, mood: content.lumenMood,
+                        flow: content.state == .loading ? nil : flow, period: snapshot?.query.period,
+                        mood: content.lumenMood,
                         amounts: textSize.isAccessibilitySize || surface == .page || showsAmounts(content),
                         onOpen: { onIntent(.openDetail) }
                     )
@@ -190,10 +191,10 @@
         }
 
         private var dayCount: String? {
-            let period = snapshot.query.period
-            let days = period.start.days(to: period.end) + 1
-            guard period.contains(snapshot.query.today), days > 1 else { return nil }
-            let day = period.start.days(to: snapshot.query.today) + 1
+            guard let query = snapshot?.query else { return nil }
+            let days = query.period.start.days(to: query.period.end) + 1
+            guard query.period.contains(query.today), days > 1 else { return nil }
+            let day = query.period.start.days(to: query.today) + 1
             return Localizer(locale: locale)("Day \(day) of \(days)")
         }
 
@@ -218,9 +219,9 @@
                 .id(content.motionIdentity)
                 .transition(.opacity)
                 .frostOnShow(hidden: hidden)
-                .transaction(value: snapshot.query.period) { $0.animation = nil }
+                .transaction(value: snapshot?.query.period) { $0.animation = nil }
                 .animation(reduceMotion ? nil : Motion.settle(), value: content.hero)
-                .lumenHeroFigureRoll(trigger: snapshot.query.period)
+                .lumenHeroFigureRoll(trigger: snapshot?.query.period)
         }
 
         @ViewBuilder private func text(_ content: DifferenceCardContent) -> some View {
@@ -289,7 +290,7 @@
         }
 
         private var flow: NativeOverviewHeroTotals? {
-            guard case let .loaded(totals) = summary.phase else { return nil }
+            guard let snapshot, case let .loaded(totals) = summary.phase else { return nil }
             return Self.flow(of: snapshot, hidden: hidden, life: totals.life)
         }
 

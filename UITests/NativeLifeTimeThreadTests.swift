@@ -57,6 +57,10 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         XCTAssertTrue(readout(app, contains: "Earned: ").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(part.isSelected)
         XCTAssertFalse(app.buttons["native.workDays.records"].exists)
+        part.tap()
+        lifeTap(app.buttons["native.threads.clear"], in: app)
+        XCTAssertTrue(readout(app, contains: "Earned: ").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(part.isSelected || app.buttons["native.threads.clear"].exists)
     }
 
     func testThePagesAskForARateWhenThereIsNone() {
@@ -117,7 +121,7 @@ final class NativeLifeTimeThreadTests: XCTestCase {
         let source = app.buttons.matching(identifier: "native.life.source.row").element(boundBy: 3)
         lifeTap(source, in: app, inSheet: true)
         XCTAssertTrue(thread.waitForExistence(timeout: shellTimeout))
-        let value = app.shellElement("native.life.item.thread.value")
+        let value = app.shellElement("native.threads.readout")
         XCTAssertTrue((value.value as? String)?.contains("with you") == true, "\(value.value ?? "")")
         lifeRetain("Thing", in: app)
 

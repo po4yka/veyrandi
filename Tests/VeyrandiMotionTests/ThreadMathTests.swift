@@ -40,6 +40,12 @@ struct ThreadMathTests {
         #expect(week.span(at: 0.9, height: 0.1) == 2)
     }
 
+    @Test("A touch between two passes selects the nearest drawn pass")
+    func nearestPass() {
+        let days = WorkThread(earned: 3, parts: [1, 1])
+        #expect([0.2, 0.3, 0.7, 0.8].map { days.span(at: $0) } == [0, 1, 1, 2])
+    }
+
     @Test("A cost of zero days takes no touch")
     func emptyCost() {
         let month = WorkThread(earned: nil, parts: [2, 0, 1])
@@ -82,14 +88,17 @@ struct ThreadMathTests {
 
     @Test("Each thread of a promise runs through the months that hold it")
     func promises() {
-        let loan = PromiseThread(months: [1.5, 1.5, 1.5, 0], end: 3)
+        let loan = PromiseThread(months: [1.5, 1.5, 1.5, 0], ends: true)
         #expect(loan.threads == 2)
-        #expect(loan.runs(ofThread: 0) == [.init(months: 0..<3, strength: 1)])
-        #expect(loan.runs(ofThread: 1) == [.init(months: 0..<3, strength: 0.5)])
-        let quarter = PromiseThread(months: [0, 2, 0, 0, 2], end: nil)
-        #expect(
-            quarter.runs(ofThread: 1) == [.init(months: 1..<2, strength: 1), .init(months: 4..<5, strength: 1)])
-        #expect(PromiseThread(months: [0.2], end: nil).threads == 1)
+        #expect(loan.runs(ofThread: 0) == [0...3])
+        #expect(loan.runs(ofThread: 1) == [0...0.5, 1...1.5, 2...2.5])
+        #expect(loan.end == 3)
+        #expect(PromiseThread(months: [1, 1, 0.25, 0], ends: true).end == 2.25)
+        #expect(PromiseThread(months: [1, 1, 0.25, 0], ends: false).end == nil)
+        let quarter = PromiseThread(months: [0, 2, 0, 0, 2], ends: false)
+        #expect(quarter.runs(ofThread: 1) == [1...2, 4...5])
+        #expect(PromiseThread(months: [0.25], ends: false).runs(ofThread: 0) == [0...0.25])
+        #expect(PromiseThread(months: [0, 0], ends: false).runs(ofThread: 0).isEmpty)
     }
 
     @Test("A large promise draws one thread for more than one work day", arguments: [(24.0, 1.0), (25, 5), (121, 10)])
@@ -101,7 +110,7 @@ struct ThreadMathTests {
     func thing() {
         let coat = ThingThread(minutes: 1440, days: 732, ended: false)
         #expect(coat.minutes(on: 30) == 48)
-        #expect(coat.today.rounded() == 2)
+        #expect(coat.minutes(on: 732).rounded() == 2)
         #expect(coat.end == 1440)
         #expect(ThingThread(minutes: 5400, days: 111, ended: false).end == 222)
         #expect(ThingThread(minutes: 480, days: 1, ended: false).end == 30)
@@ -128,7 +137,17 @@ struct ThreadMathTests {
         #expect(days == days.sorted(by: >) && Set(days).count == days.count)
         #expect(coat.selection(after: coat.selection(after: nil, later: true), later: false) == nil)
         #expect(coat.selection(at: coat.place(of: 40)) == nil)
+        #expect(coat.selection(at: coat.place(of: 40) + 1.0 / 60) == nil)
+        #expect(coat.selection(at: coat.place(of: 40) + 3.0 / 60) != nil)
         #expect(coat.selection(at: 0) == 0)
+    }
+
+    @Test("A touch never selects the current day as another day", arguments: [1, 3, 40], [false, true])
+    func currentDay(days: Int, ended: Bool) {
+        let thing = ThingThread(minutes: 5400, days: days, ended: ended)
+        let chosen = stride(from: 0.0, through: 1, by: 0.01).compactMap { thing.selection(at: $0) }
+        #expect(chosen.allSatisfy { thing.day(at: ThingThread.place(of: $0)) != days })
+        #expect(chosen.isEmpty == (ended && days == 1))
     }
 
     @Test(

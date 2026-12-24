@@ -53,13 +53,19 @@
                         result(delivery)
                         NativeDataExportContents(delivery: delivery)
                     }
-                } else if session.retentionPending {
+                } else if session.retentionPending, !session.isPreparing {
                     retentionRecovery
                 } else {
                     creation
                     if !session.pending.isEmpty { pendingOriginals }
                 }
-                if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing file")) }
+                if session.isPreparing {
+                    LumenWaitStatus(
+                        label: "Preparing file",
+                        onCancel: session.retentionPending ? nil : { session.cancelPreparation() })
+                } else if session.isBusy {
+                    LumenSpinner().lumenHold().lumenOpenRows()
+                }
                 if session.failed {
                     Text.shell(LocalizedStringKey(session.failureExplanationKey))
                 }
