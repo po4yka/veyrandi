@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
 
         init(filters: Binding<NativePlanDiscovery.Filters>) {
             _filters = filters
@@ -67,7 +68,7 @@
                 LumenPicker(selection: $draft.category) {
                     Text.shell("Any value").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                     }
                 } label: {
                     Text.shell("Category")

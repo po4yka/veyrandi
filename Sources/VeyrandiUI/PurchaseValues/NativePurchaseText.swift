@@ -107,5 +107,12 @@
             }
             return payee ?? event.content.annotations.note ?? ""
         }
+
+        static func hiddenTitle(of event: EntityID<LedgerEvent>, in book: LedgerBook?, locale: Locale) -> String {
+            guard let book, let event = book.events.first(where: { $0.id == event }),
+                let payee = NativeSourceRecords.payee(of: event, in: book)
+            else { return Localizer(locale: locale)("Purchase record") }
+            return NativeNameMask.masked(payee)
+        }
     }
 #endif

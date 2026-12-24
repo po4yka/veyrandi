@@ -201,11 +201,14 @@
                         ) {
                             Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                             ForEach(units, id: \.unit.id) { item in
-                                Text(verbatim: ambiguityLabel(item.unit, name: item.name, in: book))
-                                    .tag(Optional(item.unit.id))
+                                Text(
+                                    verbatim: ambiguityLabel(
+                                        item.unit, name: NativeNameMask.name(item.name, hidden: hidden), in: book)
+                                )
+                                .tag(Optional(item.unit.id))
                             }
                         } label: {
-                            Text(verbatim: group.name)
+                            Text(verbatim: NativeNameMask.name(group.name, hidden: hidden))
                         }
                         .accessibilityIdentifier("native.import.ambiguousAccount.\(group.id)")
                     }

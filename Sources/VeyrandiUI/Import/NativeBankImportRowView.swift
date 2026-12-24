@@ -29,7 +29,9 @@
                     Spacer(minLength: 8)
                     amount
                 }
-                if !accountName.isEmpty { Text(verbatim: accountName).font(Font.allo(.footnote)) }
+                if !accountName.isEmpty {
+                    Text(verbatim: NativeNameMask.name(accountName, hidden: hidden)).font(Font.allo(.footnote))
+                }
                 if !row.note.isEmpty { Text(verbatim: row.note).font(Font.allo(.footnote)).lineLimit(2) }
                 state.font(Font.allo(.footnote))
                 if row.repeatNotRecognized { Text.shell("Repeat not recognised").font(Font.allo(.footnote)) }

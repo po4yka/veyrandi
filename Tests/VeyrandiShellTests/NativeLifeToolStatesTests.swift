@@ -1,8 +1,11 @@
 #if os(iOS)
     import Foundation
+    import SwiftUI
     import Testing
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     @testable import VeyrandiUI
 
@@ -153,6 +156,23 @@
             memory.open([])
             #expect(memory.last(added, now: NativeSheafDrawing.blank) == sheaf)
             #expect(memory.last(known, now: sheaf) == sheaf)
+        }
+
+        private func row(_ name: String, id: UUID, hidden: Bool) throws -> Data {
+            let list = NativeShoppingList(id: id, name: name, currency: .eur, createdAt: instant)
+            let renderer = ImageRenderer(
+                content: NativeShoppingToolRow(list: list, memory: NativeLifeToolMemory())
+                    .frame(width: 360)
+                    .environment(\.locale, Locale(identifier: "en_US"))
+                    .environment(\.amountsHidden, hidden))
+            return try #require(renderer.uiImage?.pngData())
+        }
+
+        @Test("A tool row shows each digit of its name as a dot while amounts are hidden")
+        func aHiddenRowMasksTheDigitsOfItsName() throws {
+            let id = UUID()
+            #expect(try row("Groceries 2024", id: id, hidden: true) == row("Groceries ••••", id: id, hidden: true))
+            #expect(try row("Groceries 2024", id: id, hidden: false) != row("Groceries ••••", id: id, hidden: false))
         }
 
         @Test func aStateChangedWithoutMotionIsNotPlayedLater() {

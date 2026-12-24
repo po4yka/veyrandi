@@ -499,6 +499,17 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 - **THEN** amounts are still hidden
 - **AND** setting the state to shown then shows amounts
 
+### Requirement: Names in rows, titles, and choices when amounts are hidden
+
+When amounts are hidden, a row, a page title, a sheet title, a value, and a menu choice that show a saved name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to the name of a record, an account, a category, a category group, a tag, a payee, a place, a template, a trip, a goal, a plan and its parts, a waiting purchase, a challenge, a shopping list and its items, a habit, a job, an owned item, a weekend budget, an AI review, an API token, and a space. It SHALL apply also to the name of an account, a category, or a category group from an import file. A note is not a name: a title that uses the note of a record SHALL show a neutral text or no text in its place. In the list of delivered notifications the full title SHALL follow this rule, because the name is a part of its text. The saved name, the accessibility identifier, and the text that the person types SHALL stay exact. The name of a member, a device, a provider, or a model SHALL NOT change. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A row names a shopping list with digits
+
+- **GIVEN** the person has the shopping list "Groceries 2024"
+- **WHEN** amounts are hidden
+- **THEN** its row in Planning names "Groceries ••••"
+- **AND** the row names "Groceries 2024" again when amounts are shown
+
 ### Requirement: Shell state stays in memory
 
 While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.

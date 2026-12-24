@@ -63,7 +63,8 @@
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: entry.title).font(Font.allo(.subheadline, weight: .medium))
+                        Text(verbatim: NativeNameMask.name(entry.title, hidden: hidden))
+                            .font(Font.allo(.subheadline, weight: .medium))
                         Spacer(minLength: 8)
                         Text(entry.date, format: .relative(presentation: .named)).font(Font.allo(.footnote))
                             .foregroundStyle(Lumen.secondaryInk)

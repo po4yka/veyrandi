@@ -25,7 +25,7 @@
                                 Text(verbatim: text.money(purchase.amount)).monospacedDigit().foregroundStyle(
                                     Lumen.secondaryInk)
                             } label: {
-                                Text(verbatim: purchase.title)
+                                Text(verbatim: title(purchase))
                                 Text(verbatim: text.day(purchase.day))
                             }
                         }
@@ -47,7 +47,7 @@
                     LabeledContent {
                         remindLine(reminder)
                     } label: {
-                        Text(verbatim: NativePurchaseCatalog.title(of: reminder.event, in: ledger.book))
+                        Text(verbatim: title(reminder))
                         Text.shell("Return by \(text.day(reminder.returnBy))")
                     }
                 }
@@ -60,6 +60,18 @@
             }
         }
 
+        private func title(_ purchase: NativeReviewablePurchase) -> String {
+            hidden
+                ? NativePurchaseCatalog.hiddenTitle(of: purchase.event, in: ledger.book, locale: locale)
+                : purchase.title
+        }
+
+        private func title(_ reminder: NativeReturnReminder) -> String {
+            hidden
+                ? NativePurchaseCatalog.hiddenTitle(of: reminder.event, in: ledger.book, locale: locale)
+                : NativePurchaseCatalog.title(of: reminder.event, in: ledger.book)
+        }
+
         private func upcomingRow(_ purchase: NativeReviewablePurchase) -> some View {
             LabeledContent {
                 Button {
@@ -69,7 +81,7 @@
                 }
                 .buttonStyle(.bordered)
             } label: {
-                Text(verbatim: purchase.title)
+                Text(verbatim: title(purchase))
                 Text.shell("Review on \(text.day(purchase.reviewOn))")
             }
             .accessibilityIdentifier("native.purchases.review.upcoming")
@@ -134,6 +146,12 @@
         @State private var chosenReturnBy: Date?
         @State private var failure: LocalizedStringKey?
 
+        private var title: String {
+            hidden
+                ? NativePurchaseCatalog.hiddenTitle(of: purchase.event, in: ledger.book, locale: locale)
+                : purchase.title
+        }
+
         var body: some View {
             NavigationStack {
                 LumenForm {
@@ -156,7 +174,7 @@
                     if let failure { Text.shell(failure) }
                     refunds
                 }
-                .lumenSheetTitle(verbatim: purchase.title)
+                .lumenSheetTitle(verbatim: title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

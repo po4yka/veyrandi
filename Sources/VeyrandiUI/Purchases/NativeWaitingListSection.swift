@@ -66,7 +66,7 @@
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
-                        Text(verbatim: wait.name)
+                        Text(verbatim: NativeNameMask.name(wait.name, hidden: hidden))
                         Spacer()
                         amount(wait.price)
                     }

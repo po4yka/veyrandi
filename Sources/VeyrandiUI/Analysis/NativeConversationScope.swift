@@ -188,10 +188,17 @@
     struct NativeConversationRequestReview: View {
         @Environment(\.locale) private var locale
         @Environment(\.nativeAISettingsSession) private var settings
+        @Environment(\.amountsHidden) private var hidden
         let prepared: NativeAnalysisPrepared
         let pricing: NativeAIPricing?
         let send: () -> Void
         let cancel: () -> Void
+
+        private var accountNames: [String] {
+            prepared.conversation.accounts.map {
+                NativeAnalysisAccountPresentation.name($0.name, hidden: hidden, locale: locale)
+            }
+        }
 
         var body: some View {
             NavigationStack {
@@ -305,7 +312,7 @@
                         Text.shell("Records: date, amount, category, tags, account and payee or payer")
                     }
                     names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
-                    names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
+                    names("Account names", accountNames, id: "accounts")
                     names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
                     names(
                         "Budgets: limit and spending", prepared.conversation.budgets.map(\.name), id: "budgets")
@@ -330,7 +337,7 @@
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title)
-                    Text(verbatim: names.listed(in: locale))
+                    Text(verbatim: names.map { NativeNameMask.name($0, hidden: hidden) }.listed(in: locale))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)

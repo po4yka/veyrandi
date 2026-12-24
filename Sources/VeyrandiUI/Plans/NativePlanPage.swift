@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.amountsHidden) private var hidden
         @State private var form: NativePlanFormRoute?
         @State private var undo: NativePlanUndo?
         @State private var structureSheet: NativePlanSheet?
@@ -91,7 +92,7 @@
                     fact("Target date", value: Text(verbatim: NativePlanText.day(target, locale: locale)))
                 }
                 if let name = NativePurchaseCatalog.categoryName(plan.category, in: ledger.book) {
-                    fact("Category", value: Text(verbatim: name))
+                    fact("Category", value: Text(verbatim: NativeNameMask.name(name, hidden: hidden)))
                 }
                 if let note = plan.note { Text(verbatim: note) }
                 if plan.archived { Text.shell("Archived").accessibilityIdentifier("native.plan.archived") }
@@ -241,6 +242,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
         @State private var retry: NativeLifeRetry?
 
         var body: some View {
@@ -278,7 +280,9 @@
                                     NativePlanAmount(value: candidate.amount)
                                 } label: {
                                     let day = NativePlanText.day(candidate.day, locale: locale)
-                                    Text(verbatim: candidate.payee ?? day)
+                                    Text(
+                                        verbatim: candidate.payee.map { NativeNameMask.name($0, hidden: hidden) } ?? day
+                                    )
                                     Text(verbatim: day)
                                 }
                                 .frame(minHeight: 44)

@@ -120,9 +120,9 @@
 
         private func label(_ key: NativePatternKey) -> Text {
             switch key {
-            case .category(let name?): Text(verbatim: name)
+            case .category(let name?): Text(verbatim: NativeNameMask.name(name, hidden: hidden))
             case .category(nil): Text.shell("No category")
-            case .payee(let name?): Text(verbatim: name)
+            case .payee(let name?): Text(verbatim: NativeNameMask.name(name, hidden: hidden))
             case .payee(nil): Text.shell("No payee")
             case .weekday(let index):
                 Text(verbatim: weekdaySymbols[(index + 1) % 7])
