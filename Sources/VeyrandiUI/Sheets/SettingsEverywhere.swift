@@ -107,6 +107,7 @@
     struct SettingsPageLink: View {
         let kind: NativeSettingsPage.Kind
         let value: Text?
+        @Environment(\.locale) private var locale
 
         init(_ kind: NativeSettingsPage.Kind, value: Text? = nil) {
             self.kind = kind
@@ -122,10 +123,10 @@
                         LabeledContent {
                             value
                         } label: {
-                            Text.shell(kind.title)
+                            Text(verbatim: Localizer(locale: locale)(kind.title))
                         }
                     } else {
-                        Text.shell(kind.title)
+                        Text(verbatim: Localizer(locale: locale)(kind.title))
                     }
                 }
                 .accessibilityIdentifier("native.settings.\(kind.rawValue)")

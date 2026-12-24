@@ -31,9 +31,9 @@ struct MacTransaction: Identifiable {
         let payee = book.catalog.counterparties.first { $0.id == component?.counterparty?.id }?.name
         title = payee ?? event.content.note ?? kind
         let categories = event.content.classifications.compactMap { $0.category.flatMap { names.categories[$0.id] } }
-        category = Set(categories).sorted().joined(separator: ", ")
+        category = Set(categories).sorted().formatted(.list(type: .and, width: .narrow).locale(locale))
         let accounts = event.movements.compactMap { names.accounts[$0.accountUnit.id] }
-        account = Set(accounts).sorted().joined(separator: ", ")
+        account = Set(accounts).sorted().formatted(.list(type: .and, width: .narrow).locale(locale))
         mark = .record(event, in: book)
         amounts =
             JournalAmounts.expenses(in: event.components)

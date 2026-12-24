@@ -91,26 +91,26 @@
                     return FigureBlock(entries: blocks.flatMap(\.entries), states: blocks.flatMap(\.states))
                 })
             else { return nil }
-            let locale = figures.locale
+            let format = Localizer(locale: figures.locale)
             return Dictionary(
                 uniqueKeysWithValues: rows.enumerated().map { index, row in
                     let (spent, limit) = (times[index * 2].text, times[index * 2 + 1].text)
                     return (
                         row.category,
                         (
-                            String(localized: "\(spent.shown) spent of \(limit.shown) planned", locale: locale),
-                            String(localized: "\(spent.spoken) spent of \(limit.spoken) planned", locale: locale)
+                            format("\(spent.shown) spent of \(limit.shown) planned"),
+                            format("\(spent.spoken) spent of \(limit.spoken) planned")
                         )
                     )
                 })
         }
 
         private func text(spent: Money?, planned: Money) -> String {
-            guard !hidden else { return String(localized: "Amounts are hidden", locale: locale) }
             let format = Localizer(locale: locale)
+            guard !hidden else { return format("Amounts are hidden") }
             guard let spent else { return format.money(planned) }
             let shownSpent = format.money(spent), shownPlanned = format.money(planned)
-            return String(localized: "\(shownSpent) spent of \(shownPlanned) planned", locale: locale)
+            return format("\(shownSpent) spent of \(shownPlanned) planned")
         }
     }
 

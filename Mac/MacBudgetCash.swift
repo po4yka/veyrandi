@@ -93,7 +93,7 @@ struct MacBudgetCash: View {
             run.gaps.compactMap { gap -> String? in
                 if case .conversion(let pair) = gap { pair.source.code } else { nil }
             }
-        ).sorted().formatted(.list(type: .and).locale(locale))
+        ).sorted().formatted(.list(type: .and, width: .narrow).locale(locale))
         if !currencies.isEmpty {
             return """
                 You can’t set aside, use or move money while you have money or set-aside amounts in \
