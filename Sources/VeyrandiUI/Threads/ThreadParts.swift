@@ -228,7 +228,7 @@
                 isOn.toggle()
             } label: {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle").imageScale(.large)
-                    .foregroundStyle(isOn ? Color.accentColor : Lumen.secondaryInk)
+                    .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
                     .frame(minWidth: Self.width, minHeight: 44, alignment: .leading).contentShape(.rect)
             }
             .buttonStyle(.plain)

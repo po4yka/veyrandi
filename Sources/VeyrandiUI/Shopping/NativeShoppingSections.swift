@@ -52,7 +52,7 @@
             Button(action: toggle) {
                 HStack(spacing: 12) {
                     Image(systemName: item.inBasket ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(item.inBasket ? Color.accentColor : Lumen.secondaryInk)
+                        .foregroundStyle(item.inBasket ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         LumenWords(verbatim: item.name).foregroundStyle(Color.primary)

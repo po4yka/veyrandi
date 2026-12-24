@@ -111,7 +111,9 @@
                             Text.shell("Keep the image with the record")
                             Spacer()
                             Image(systemName: session.keepsImage ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(session.keepsImage ? Color.accentColor : Lumen.secondaryInk)
+                                .foregroundStyle(
+                                    session.keepsImage ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk)
+                                )
                                 .accessibilityHidden(true)
                         }
                         .contentShape(Rectangle())
