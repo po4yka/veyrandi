@@ -187150,13 +187150,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ارتفع الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "ارتفع الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gestiegen, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ höher als vom %2$@."
           }
         },
         "en" : {
@@ -187168,13 +187168,13 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos subieron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos subieron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont augmenté de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont augmenté de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "hi" : {
@@ -187186,7 +187186,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran naik %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ naik %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
@@ -187204,13 +187204,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 늘었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 늘었어요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven stegen met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ hoger dan die voor %2$@."
           }
         },
         "pl" : {
@@ -187222,7 +187222,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os gastos subiram %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos subiram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
@@ -187234,7 +187234,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การใช้จ่ายเพิ่มขึ้น %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ เพิ่มขึ้น %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
@@ -187246,25 +187246,25 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зросли на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ більші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu tăng %1$@, từ %2$@ lên %3$@."
+            "value" : "Chi tiêu %3$@ tăng %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支增加%1$@：从%2$@增至%3$@。"
+            "value" : "%3$@的开支比%2$@增加了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出增加 %1$@，從 %2$@ 增至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 增加了 %1$@。"
           }
         }
       }
@@ -214766,31 +214766,31 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يتغير الإنفاق من %1$@ إلى %2$@."
+            "value" : "لم يتغير الإنفاق في الفترة %2$@ مقارنةً بالفترة %1$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben unverändert, von %1$@ auf %2$@."
+            "value" : "Die Ausgaben vom %2$@ sind so hoch wie vom %1$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense did not change from %1$@ to %2$@."
+            "value" : "Spending did not change from %1$@ to %2$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos no cambiaron: de %1$@ a %2$@."
+            "value" : "Los gastos no cambiaron en el periodo %2$@ respecto al periodo %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses n’ont pas changé : de %1$@ à %2$@."
+            "value" : "Les dépenses n’ont pas changé sur la période %2$@ par rapport à la période %1$@."
           }
         },
         "hi" : {
@@ -214802,7 +214802,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran tidak berubah dari %1$@ ke %2$@."
+            "value" : "Pengeluaran %2$@ tidak berubah dibandingkan dengan %1$@."
           }
         },
         "it" : {
@@ -214820,7 +214820,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출은 %1$@에서 %2$@까지 변하지 않았어요."
+            "value" : "%2$@ 지출은 %1$@에 비해 변하지 않았어요."
           }
         },
         "nl" : {
@@ -214838,7 +214838,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa não mudou de %1$@ para %2$@."
+            "value" : "Os gastos não mudaram no período %2$@ em relação ao período %1$@."
           }
         },
         "ru" : {
@@ -214850,7 +214850,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายไม่เปลี่ยนแปลง จาก %@ เป็น %@"
+            "value" : "การใช้จ่ายช่วง %2$@ ไม่เปลี่ยนแปลงเมื่อเทียบกับช่วง %1$@"
           }
         },
         "tr" : {
@@ -214862,7 +214862,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати не змінилися: з %@ до %@."
+            "value" : "Витрати за %2$@ такі самі, як за %1$@."
           }
         },
         "vi" : {
@@ -214874,13 +214874,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从%1$@到%2$@，开支没有变化。"
+            "value" : "%2$@的开支与%1$@相比没有变化。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出從 %1$@ 到 %2$@ 沒有變化。"
+            "value" : "%2$@ 的支出與 %1$@ 相比沒有變化。"
           }
         }
       }
@@ -214892,31 +214892,31 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انخفض الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "انخفض الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gesunken, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ niedriger als vom %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense fell %1$@ from %2$@ to %3$@."
+            "value" : "Spending fell %1$@ from %2$@ to %3$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos bajaron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos bajaron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont diminué de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont diminué de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "hi" : {
@@ -214928,7 +214928,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran turun %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ turun %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
@@ -214946,13 +214946,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 줄었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 줄었어요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven daalden met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ lager dan die voor %2$@."
           }
         },
         "pl" : {
@@ -214964,7 +214964,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa caiu %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos caíram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
@@ -214976,7 +214976,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายลดลง %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ ลดลง %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
@@ -214988,25 +214988,25 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зменшилися на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ менші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu giảm %1$@, từ %2$@ xuống %3$@."
+            "value" : "Chi tiêu %3$@ giảm %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支减少%1$@：从%2$@降至%3$@。"
+            "value" : "%3$@的开支比%2$@减少了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出減少 %1$@，從 %2$@ 降至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 減少了 %1$@。"
           }
         }
       }
