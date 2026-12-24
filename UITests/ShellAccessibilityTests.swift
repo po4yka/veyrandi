@@ -48,6 +48,17 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditPresentedSurface(in: app)
     }
 
+    func testAskAIAndItsDetailsPassTheAudit() throws {
+        let app = launchPreparedShell(
+            .entrySource.capturedExample, ShellLaunch.english + ["-native-test-analysis", "ready"])
+        selectShellRoot(.analytics, in: app)
+        app.shellElement("shell.toolbar.askAI").tap()
+        XCTAssertTrue(app.buttons["native.analysis.suggestion.0"].waitForExistence(timeout: shellTimeout))
+        try auditPresentedSurface(in: app)
+        openAnalysisDetails(app)
+        try auditPresentedSurface(in: app)
+    }
+
     func testPopulatedLargeAddShowsAllRecentRowsAndPassesTheAudit() async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }

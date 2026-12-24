@@ -26,7 +26,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Localization
 
 - String(localized:locale:bundle:) does not select the translation by its locale argument. Each lookup in Localizer goes through a LocalizedStringResource with its locale set. (`Sources/VeyrandiUI/DesignSystem/Localizer.swift`)
-- A period label can end with an abbreviation dot, such as in Russian "сент.". Localizer.endingOnce removes the second dot. (`Sources/VeyrandiUI/DesignSystem/Localizer.swift`)
+- A period label can end with an abbreviation dot, such as in Russian "сент.". Localizer removes the second dot from each sentence, so a sentence with a date goes through Localizer and not through Text.shell. (`Sources/VeyrandiUI/DesignSystem/Localizer.swift`)
 
 ### VeyrandiUI: Money rounding
 

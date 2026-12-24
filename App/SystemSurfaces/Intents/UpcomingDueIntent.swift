@@ -77,7 +77,7 @@ struct UpcomingDueIntent: AppIntent {
                     LocalizedStringResource(
                         "Nothing named \(payment.id) is due in the next 14 days.", table: "AppIntents"))
             }
-            let date = SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier).dayMonth(item.date)
+            let date = SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier).spokenDayMonth(item.date)
             if !snapshot.amountsHidden, let amount = item.amount {
                 let value = SystemSurfaceIntentAnswer.money(amount, in: snapshot)
                 return IntentDialog(

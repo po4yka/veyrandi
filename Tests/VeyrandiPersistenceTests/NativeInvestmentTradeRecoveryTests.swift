@@ -107,7 +107,7 @@ struct NativeInvestmentTradeRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, clock: Date.init)
         _ = try await repository.commit(
             fixture.setup(), expectedBasis: repository.read(spaceID: fixture.space).basis, at: fixture.instant)
-        let source = try InvestmentTradeFixture.read(fixture, knownCost: knownCost)
+        let source = try InvestmentTradeFixture.read(fixture, cost: knownCost ? "100" : nil)
         _ = try await repository.commit(
             fixture.command(
                 "owner",
