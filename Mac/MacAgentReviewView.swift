@@ -5,6 +5,7 @@ import VeyrandiPresentation
 
 struct MacAgentReviewView: View {
     @Environment(\.locale) private var locale
+    @Environment(\.layoutDirection) private var direction
     let ledger: MacLedger
     @State private var failed = false
     @State private var acting = false
@@ -165,9 +166,10 @@ struct MacAgentReviewView: View {
     }
 
     private func lines(_ fields: [NativeAgentReviewField]) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
+        let arrow = direction == .rightToLeft ? "←" : "→"
+        return VStack(alignment: .trailing, spacing: 2) {
             ForEach(fields, id: \.path) { field in
-                Text(verbatim: "\(field.path): \(field.before ?? "—") → \(field.after ?? "—")")
+                Text(verbatim: "\(field.path): \(field.before ?? "—") \(arrow) \(field.after ?? "—")")
                     .font(Font.allo(.subheadline).monospacedDigit())
             }
         }

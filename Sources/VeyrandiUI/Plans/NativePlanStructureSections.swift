@@ -134,10 +134,8 @@
         }
 
         private func stageDetails(_ stage: NativePlanStage, figures: NativePlanFigures?) -> String {
-            let bundle = Bundle.veyrandiUI
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
+            let localizer = Localizer(locale: locale)
+            func text(_ key: String) -> String { localizer(String.LocalizationValue(key)) }
             var parts = [text(NativePlanText.stageKind(stage.kind))]
             if let due = stage.dueDate { parts.append(NativePlanText.day(due, locale: locale)) }
             if stage.refundable { parts.append(text("Refundable")) }

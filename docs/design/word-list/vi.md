@@ -78,6 +78,14 @@ This file is the one source of the Vietnamese words for the money ideas of [the 
 | Backup; Restore | Bản sao lưu, Sao lưu; Khôi phục |
 | Interest; No interest; With interest | Lãi; Không lãi; Có lãi |
 | Start date; Repeat until; Repeat every | Ngày bắt đầu; Lặp đến; Lặp mỗi |
+| Tag | Nhãn (never “thẻ”, which means card) |
+| Limit; Rollover cap | Hạn mức; Hạn mức chuyển kỳ |
+| Payment stage | Giai đoạn thanh toán |
+| Snapshot | Bản chốt |
+| Recovery kit | Bộ khôi phục |
+| Reverse; Reversed | Đảo ngược; Đã đảo ngược |
+| Example book | Sổ mẫu |
+| Pay terms; Net pay | Điều khoản lương; Lương thực nhận |
 
 ## System names
 

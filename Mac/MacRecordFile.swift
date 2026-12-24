@@ -50,14 +50,14 @@ private struct MacRecordPDF {
     }
 
     func records(_ records: [LedgerEvent]) throws -> Data {
-        pages.heading(String(localized: "Transactions", locale: locale))
+        pages.heading(word("Transactions"))
         for event in records {
             try Task.checkCancellation()
             describe(event, movements: event.movements, parts: event.content.classifications)
             let tags = event.content.tagLinks.compactMap { link in
                 book.catalog.tags.first { $0.id == link.tag.id }?.name
             }
-            if !tags.isEmpty { pages.line(tags.joined(separator: ", ")) }
+            if !tags.isEmpty { pages.line(tags.formatted(.list(type: .and, width: .narrow).locale(locale))) }
         }
         return try pages.render()
     }
@@ -66,13 +66,13 @@ private struct MacRecordPDF {
         guard let account = names.accounts[statement.unit.id] else { throw DomainValidationError.conflict }
         pages.heading(account + " · " + statement.unit.currency.code)
         pages.line(day(statement.openingDate) + " – " + day(cutoff))
-        pages.line(String(localized: "Opening balance", locale: locale) + "   " + amount(statement.opening))
+        pages.line(word("Opening balance") + "   " + amount(statement.opening))
         for line in statement.lines {
             try Task.checkCancellation()
             describe(line.event, movements: line.movements, parts: line.classifications)
-            pages.line(String(localized: "Balance", locale: locale) + "   " + amount(line.balance))
+            pages.line(word("Balance") + "   " + amount(line.balance))
         }
-        pages.section(String(localized: "Closing balance", locale: locale) + "   " + amount(statement.closing))
+        pages.section(word("Closing balance") + "   " + amount(statement.closing))
         return try pages.render()
     }
 
@@ -83,20 +83,26 @@ private struct MacRecordPDF {
         pages.section([day(event.dates.financialDate), payee].compactMap { $0 }.joined(separator: " · "))
         for movement in movements {
             let purpose = event.components.first { $0.id == movement.component.id }?.purpose
-            let account = names.accounts[movement.accountUnit.id] ?? String(localized: "Account", locale: locale)
+            let account = names.accounts[movement.accountUnit.id] ?? word("Account")
             pages.line(account + " · " + MacTransaction.name(purpose, locale: locale) + "   " + amount(movement.amount))
         }
         for original in NativeRecordListing.originalAmounts(in: event, for: movements) {
-            pages.line(String(localized: "Original amount", locale: locale) + "   " + amount(original.amount))
+            pages.line(word("Original amount") + "   " + amount(original.amount))
         }
         for part in parts {
             let category =
                 part.category.flatMap { names.categories[$0.id] }
-                ?? String(localized: "No category", locale: locale)
+                ?? word("No category")
             let name = [category, part.note].compactMap { $0 }.joined(separator: " · ")
-            pages.line(String(localized: "Category", locale: locale) + " · " + name + "   " + amount(part.amount))
+            pages.line(word("Category") + " · " + name + "   " + amount(part.amount))
         }
         if let note = event.content.note, !note.isEmpty { pages.line(note) }
+    }
+
+    private func word(_ key: LocalizedStringResource) -> String {
+        var resource = key
+        resource.locale = locale
+        return String(localized: resource)
     }
 
     private func day(_ value: FinancialDate) -> String {
