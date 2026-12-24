@@ -87,6 +87,31 @@ final class NativePurchaseSheetTests: XCTestCase {
         assertDecisionsStack(in: app)
     }
 
+    func testCategoryBesideTheKeyboardDoneButtonOpensItsMenu() async {
+        let app = await purchases(extra: ShellLaunch.largestText, attempts: 60)
+        tap(app.buttons["native.purchases.check"], in: app)
+        let price = app.textFields["native.purchases.check.price"]
+        XCTAssertTrue(price.waitForExistence(timeout: shellTimeout))
+        price.tap(); price.typeText("90")
+        let done = app.buttons["native.purchases.check.price.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
+        let category = app.shellElement("native.purchases.check.category")
+        XCTAssertTrue(category.waitForExistence(timeout: shellTimeout))
+        align(category, with: done, in: app)
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard must stay open during the scroll.")
+        let (row, button) = (category.frame, done.frame)
+        XCTAssertTrue((button.minY...button.maxY).contains(row.midY), "\(row) must be level with Done, \(button).")
+        XCTAssertLessThan(row.midX, button.minX, "The tap must be beside Done.")
+        retain("Category beside Done", in: app)
+
+        let groceries = app.buttons["Groceries"].firstMatch
+        XCTAssertFalse(groceries.exists)
+        category.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(groceries.waitForExistence(timeout: shellTimeout), "A tap beside Done must open the menu.")
+        groceries.tap()
+        XCTAssertEqual(price.value as? String, "90")
+    }
+
     func testReviewStaysOpen() async {
         let app = await purchases()
         tap(app.buttons["native.purchases.patterns"], in: app)
@@ -238,18 +263,28 @@ final class NativePurchaseSheetTests: XCTestCase {
         }
     }
 
-    private func purchases(extra: [String] = []) async -> XCUIApplication {
+    private func purchases(extra: [String] = [], attempts: Int = 24) async -> XCUIApplication {
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"] + extra)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         selectShellRoot(.planning, in: app)
-        tap(app.buttons["native.purchases.open"], in: app)
+        tap(app.buttons["native.purchases.open"], in: app, attempts: attempts)
         XCTAssertTrue(app.buttons["native.purchases.check"].waitForExistence(timeout: shellTimeout))
         return app
     }
 
-    private func tap(_ element: XCUIElement, in app: XCUIApplication) {
-        revealFromMargin(element, in: app)
+    private func align(_ element: XCUIElement, with target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 {
+            let distance = target.frame.midY - element.frame.midY
+            guard abs(distance) > 8 else { return }
+            let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4))
+            let end = start.withOffset(CGVector(dx: 0, dy: min(max(distance, -140), 140)))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+    }
+
+    private func tap(_ element: XCUIElement, in app: XCUIApplication, attempts: Int = 24) {
+        revealFromMargin(element, in: app, attempts: attempts)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout), element.description)
         element.tap()
     }
