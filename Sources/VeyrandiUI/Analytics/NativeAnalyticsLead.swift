@@ -268,7 +268,7 @@
                     items: items,
                     selection: selection,
                     select: { session.select(anchor: scopes[$0].period.start) },
-                    label: Text.shell("Period"), value: names[selection], subtitle: names[selection], inset: 0,
+                    label: Text.shell("Period"), value: names[selection], subtitle: names[selection],
                     choices: {
                         Button {
                             session.select(anchor: today)

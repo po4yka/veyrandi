@@ -2,6 +2,7 @@
 paths:
   - Sources/VeyrandiUI/Shell
   - Sources/VeyrandiUI/Chrome
+  - Sources/VeyrandiUI/Welcome
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
@@ -71,9 +72,14 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 - **AND** Customize Overview and the blocks show together with the first figures
 - **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
 
+#### Scenario: No choice yet
+
+- **WHEN** a fresh installation launches, or the person did not select a way in on the welcome
+- **THEN** the welcome shows after the launch screen, on the same page color, with no shell, placeholder, or spinner before it
+
 #### Scenario: Prepare the example
 
-- **WHEN** the app launches with the example for the first time
+- **WHEN** the person selects the example on the welcome
 - **THEN** the notice of the example shows at its final place in the Overview content while the app prepares the example
 - **AND** the month is the month of the example
 
@@ -786,7 +792,7 @@ The Reports list SHALL open a story of the last complete month and of the curren
 
 ### Requirement: Root header ownership preserves app content
 
-Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode the Overview root SHALL show one example notice with the start-own-data command as the first item of its scroll content, and Settings SHALL show the same notice as its first row. No other root and no bottom accessory of the tab container SHALL show the notice. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
+Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode each root SHALL show one example notice with the start-own-data command as the first row of its scroll content, above the period row, and Settings SHALL show the same notice below its head. Search on Transactions SHALL hide the notice with the period row. No bottom accessory of the tab container SHALL show the notice. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
 
 #### Scenario: Personal roots without an example banner
 
@@ -799,17 +805,16 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 #### Scenario: Example roots keep their exit
 
 - **WHEN** the isolated example is open on each accepted root
-- **THEN** the Overview root shows one example notice at the top of its content
-- **AND** each other root shows no example notice
+- **THEN** each root shows one example notice at the top of its content
+- **AND** the notice scrolls with the content and covers nothing
 - **AND** the notice retains the start-own-data command
 - **AND** Settings shows the same notice and command
 
 #### Scenario: Transactions Search in the example
 
 - **WHEN** Search is presented on Transactions in the isolated example
-- **THEN** the period row is absent
-- **AND** no example notice covers the results
-- **AND** closing Search restores exactly one period row
+- **THEN** the period row and the example notice are absent
+- **AND** closing Search restores exactly one period row and one example notice
 
 #### Scenario: Native List host keeps the visible space context
 
@@ -828,12 +833,12 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 
 - **WHEN** the isolated example Search submits its unique amount query 30.80 in English or 30,80 in Russian
 - **THEN** pre-submission Search exposes its keyboard and sole native Close while hiding the period row, and native Return dismisses the keyboard while retaining exact query, exactly one real matching event ending 000000000084 and selected Transactions
-- **AND** when the name and the command do not fit in the line, the one enabled hittable notice control shows the actual exit command after one activation and removes it after one dismissal, retaining query, real record and root throughout
 - **AND** actual collapsed/expanded content visibility is checked without relying on framework-private or English image identifiers
-- **AND** the lazy result is reached within eight native movements, with the existing 44-point positive drag floor and unchanged gesture timings, and the notice needs no movement; bounded uptime and geometry observations preserve the original synchronization
-- **AND** after result/exit checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
-- **AND** Close restores the unique period row and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
-- **AND** a second activation of the notice, actual exit activation and setup persistence after relaunch remain required, without requiring keyboard focus to survive the notice interaction
+- **AND** the lazy result is reached within eight native movements, with the existing 44-point positive drag floor and unchanged gesture timings; bounded uptime and geometry observations preserve the original synchronization
+- **AND** after the result checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
+- **AND** Close restores the unique period row and the example notice, and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
+- **AND** after Search closes, when the name and the command do not fit in the line, the one enabled hittable notice control shows the actual exit command after one activation and removes it after one dismissal
+- **AND** a second activation of the notice, actual exit activation and setup persistence after relaunch remain required
 
 #### Scenario: Complete example poses use a fixed lifecycle boundary
 
@@ -1210,7 +1215,7 @@ While the device has more than one space, the avatar SHALL be a menu. The menu S
 
 ### Requirement: Root period row
 
-Overview, Transactions, and Analytics SHALL show one period row directly below the system large title. The row SHALL list the periods inside the data bounds of DESIGN.md section 5 from the newest to the oldest. The selected period SHALL be the first word, on the leading edge of the title, in a heavier weight. On Analytics the periods SHALL follow the range of the lead. The row SHALL contain text and one menu indicator only.
+Overview, Transactions, and Analytics SHALL show one period row directly below the system large title, or below the example notice in example mode. The row SHALL list the periods inside the data bounds of DESIGN.md section 5 from the newest to the oldest. The selected period SHALL be the first word, on the leading edge of the title, in a heavier weight. On Analytics the periods SHALL follow the range of the lead. The row SHALL contain text and one menu indicator only.
 
 #### Scenario: Month names and years
 
@@ -1233,8 +1238,8 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 #### Scenario: Same place on each root
 
-- **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book
-- **THEN** the period row is directly below the large title
+- **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book of a test, with its fixed date
+- **THEN** the period row is directly below the example notice, which is directly below the large title
 - **AND** on Overview and Transactions its first word is "September" with the caption "2026", and "August" follows it
 
 #### Scenario: Capital and Planning
@@ -1358,7 +1363,7 @@ The caption of the month of today SHALL show the result to date and the words "i
 
 ### Requirement: Collapsed period subtitle
 
-While the period row is completely out of the visible content of Overview, Transactions, or Analytics, the collapsed navigation bar SHALL show the selected period as a plain subtitle. While any part of the row is visible, the navigation bar SHALL show no period subtitle. Active Transactions Search SHALL hide the period row and the subtitle; an example-data banner and its action SHALL stay available.
+While the period row is completely out of the visible content of Overview, Transactions, or Analytics, the collapsed navigation bar SHALL show the selected period as a plain subtitle. While any part of the row is visible, the navigation bar SHALL show no period subtitle. Active Transactions Search SHALL hide the period row and the subtitle.
 
 #### Scenario: Scroll past the row
 
