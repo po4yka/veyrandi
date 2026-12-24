@@ -105,7 +105,7 @@
                 Section {
                     LabeledContent {
                         TextField(text: $input.rank) { Text.shell("Priority").foregroundStyle(Lumen.secondaryInk) }
-                            .keyboardType(.numbersAndPunctuation).focused($focused)
+                            .fieldKeyboard(.numbersAndPunctuation).focused($focused)
                             .accessibilityIdentifier("native.rules.rank")
                     } label: {
                         Text.shell("Priority")

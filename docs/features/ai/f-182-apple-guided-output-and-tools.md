@@ -1,6 +1,6 @@
 # F-182 — Apple guided output and read-only tools
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

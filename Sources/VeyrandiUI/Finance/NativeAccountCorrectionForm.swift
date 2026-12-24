@@ -119,7 +119,7 @@
                 ) {
                     Text.shell("Opening balance").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
+                .fieldKeyboard(.numbersAndPunctuation).focused($focused, equals: "amount")
                 .accessibilityLabel(Text.shell("Opening balance"))
                 .accessibilityIdentifier("native.accountCorrection.opening")
                 .id("amount")

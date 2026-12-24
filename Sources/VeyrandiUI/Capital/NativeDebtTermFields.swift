@@ -170,7 +170,7 @@
                             }
                         })
                 ) { Text.shell(hidden ? "Amounts are hidden" : prompt).foregroundStyle(Lumen.secondaryInk) }
-                .keyboardType(.decimalPad).multilineTextAlignment(stacked ? .leading : .trailing).foregroundStyle(
+                .fieldKeyboard(.decimalPad).multilineTextAlignment(stacked ? .leading : .trailing).foregroundStyle(
                     Color.primary
                 )
                 .accessibilityLabel(Text.shell(title))

@@ -135,7 +135,7 @@
                         rate = $0; typedWhileFocused = true
                     })
             ) { Text.shell("Rate").foregroundStyle(Lumen.secondaryInk) }
-            .keyboardType(.decimalPad)
+            .fieldKeyboard(.decimalPad)
             .focused($focused)
             .disabled(session.isSaving)
             .accessibilityIdentifier("native.settings.manualRate.value")

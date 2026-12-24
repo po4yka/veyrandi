@@ -66,8 +66,8 @@
         let today: FinancialDate
         let edit: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
             if !hidden, let ledger = ledger.book {
@@ -76,10 +76,7 @@
                         Text.shell("The last day is before the purchase date.").foregroundStyle(Lumen.secondaryInk)
                         Button(action: edit) { Text.shell("Edit item").frame(minHeight: 44) }.nativeWriteControl()
                     }
-                } else if let lifeTime,
-                    let time = NativeOwnedItemTime.makeIfAvailable(
-                        item, ledger: ledger, today: today, lifeTime: lifeTime)
-                {
+                } else if let time = figures.measureLife({ $0.owned(item, ledger: ledger, today: today) }) {
                     Section {
                         if time.hours == nil {
                             Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
@@ -96,11 +93,11 @@
         let item: NativeOwnedItem
         let today: FinancialDate
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeLifeTime) private var lifeTime
         @Environment(\.amountsHidden) private var hidden
+        @Figures private var figures
 
         var body: some View {
-            if !hidden, lifeTime == nil, let ledger = ledger.book,
+            if !hidden, !figures.hasBasis, let ledger = ledger.book,
                 NativeOwnedItemTime.makeIfAvailable(item, ledger: ledger, today: today, lifeTime: nil) != nil
             {
                 Section { ThreadRateRow() }

@@ -147,12 +147,11 @@
             let time = figures.block { basis in
                 guard let life = spending.life, life.expenseComplete, let today else { return nil }
                 let spent = basis.flow(life.parts).expense.map { $0.isNegative ? ExactRational.zero : $0 }
-                var hours = spent
-                if let budget = window.budget {
-                    let limit = basis.hours(budget, on: min(today, window.dates.end))
-                    let over = spending.remaining?.amount.isNegative == true
-                    hours = NativeLifeTime.difference(over ? spent : limit, over ? limit : spent)
-                }
+                let limit = window.budget.flatMap { basis.hours($0, on: min(today, window.dates.end)) }
+                let over = spending.remaining?.amount.isNegative == true
+                let hours =
+                    window.budget == nil
+                    ? spent : NativeLifeTime.difference(over ? spent : limit, over ? limit : spent)
                 guard hours?.isNegative == false else { return nil }
                 return FigureBlock(entries: [
                     FigureEntry(hours: hours, money: ExactRational(money.amount), as: .cost, estimated: false)
@@ -160,32 +159,6 @@
             }
             return time?.first.map { FigureWords(shown: $0.shown, spoken: $0.spoken) }
                 ?? FigureWords(shown: text.money(money), spoken: text.spokenMoney(money))
-        }
-    }
-
-    struct NativeJobToolRow: View {
-        let job: NativeJob
-        let today: FinancialDate?
-        let memory: NativeLifeToolMemory
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.locale) private var locale
-        @Environment(\.calendar) private var calendar
-
-        var body: some View {
-            NativeLifeToolRow(
-                id: job.id.rawValue, name: job.name, archived: job.archived, state: state,
-                drawing: today.map { NativeRosterDrawing(job, today: $0, calendar: calendar) }, memory: memory)
-        }
-
-        private var state: FigureWords? {
-            guard let today, let read = ledger.financialRead,
-                let hours = NativeRosterDrawing.hours(job, read: read, today: today)
-            else { return nil }
-            let text = Localizer(locale: locale)
-            let period = text("Last 7 days")
-            let number = NativeLifeFormat.hours(hours, locale: locale)
-            return FigureWords(
-                shown: period + " \u{00B7} " + text("\(number) h"), spoken: period + ", " + text("\(number) hours"))
         }
     }
 
@@ -219,8 +192,6 @@
         let today: FinancialDate?
         let memory: NativeLifeToolMemory
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeLifeTime) private var lifeTime
-        @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
 
@@ -239,8 +210,8 @@
         }
 
         private var workTime: FigureWords? {
-            guard !hidden, let today, let lifeTime, let book = ledger.book,
-                let time = NativeOwnedItemTime.makeIfAvailable(item, ledger: book, today: today, lifeTime: lifeTime),
+            guard let today, let book = ledger.book,
+                let time = figures.measureLife({ $0.owned(item, ledger: book, today: today) }),
                 let day = figures.workTime(ofDay: time.days, time)
             else { return nil }
             let text = Localizer(locale: locale)

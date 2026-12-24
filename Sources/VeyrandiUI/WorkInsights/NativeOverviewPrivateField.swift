@@ -43,7 +43,7 @@
                     ? Text(verbatim: "0") : Text.shell(style == .row ? "Amounts are hidden" : title))
                     .foregroundStyle(Lumen.secondaryInk)
             }
-            .keyboardType(decimal ? .decimalPad : .default)
+            .fieldKeyboard(decimal ? .decimalPad : .default)
             .focused(focus, equals: identifier)
             .submitLabel(.done)
             .onSubmit { focus.wrappedValue = nil }

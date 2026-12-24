@@ -1,6 +1,6 @@
 # F-004 — Exact dates and planned records
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

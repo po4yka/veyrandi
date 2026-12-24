@@ -54,8 +54,8 @@ actions. Prefer system gesture behavior before custom thresholds or physics.
 
 ## Content and state
 
-Use Geist text styles for hero figures and summary sentences, and system text
-styles for other product content, both with semantic scaling (DESIGN.md section 2).
+Use the Allo styles of `VeyrandiTypography` for all product content, with semantic
+scaling (DESIGN.md section 2).
 Keep system-owned controls and navigation typography native. Verify actual font
 weights and script fallback; a font declaration does not prove the rendered face.
 Use the [accessibility matrix](../../ios-accessibility/SKILL.md#validation-matrix)

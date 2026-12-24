@@ -1,7 +1,5 @@
 # J-113 — Review an AI finding and accept a separate proposal
 
-Status: Planned.
-
 ## Goal and linked features
 
 Review an AI finding and accept a separate proposal. Features: F-022, F-050, F-104, F-163, F-165, F-166.

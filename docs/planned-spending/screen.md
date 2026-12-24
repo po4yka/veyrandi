@@ -1,8 +1,7 @@
 # Planned spending screen contract
 
-Status: Planned. F-200 owns this screen. It is a full navigation destination,
-reachable from primary navigation; its final tab or menu position is a later
-layout decision.
+Status: in the app (`NativePlansPage`). F-200 owns this screen. It opens from the
+Plans row of Planning.
 
 ## Overview
 

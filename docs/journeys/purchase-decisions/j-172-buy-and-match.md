@@ -1,7 +1,5 @@
 # J-172 — Finish a wait, buy, and confirm the matched actual with variance
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Decide to buy after a wait, confirm the matching expense, and inspect the variance.

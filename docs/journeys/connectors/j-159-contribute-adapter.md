@@ -1,7 +1,5 @@
 # J-159 — Add a new connector in the repository
 
-Status: Planned.
-
 ## Goal and linked features
 
 A second independent financial source uses the same host without changing core ledger rules. Features: F-241, F-244, F-250, F-251.

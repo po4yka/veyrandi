@@ -1,6 +1,6 @@
 # F-013 — Ledger search and navigation
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

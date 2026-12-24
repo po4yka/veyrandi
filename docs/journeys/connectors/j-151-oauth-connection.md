@@ -1,7 +1,5 @@
 # J-151 — Authorize a source through a browser flow
 
-Status: Planned.
-
 ## Goal and linked features
 
 Approved read access is separate from account selection and import. Features: F-090, F-242, F-250.

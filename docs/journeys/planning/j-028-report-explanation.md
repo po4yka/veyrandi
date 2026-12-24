@@ -1,7 +1,5 @@
 # J-028 — Explain and correct a reported amount
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Follow a report total to its source records, optionally explain it, and correct a mistaken record.

@@ -64,7 +64,7 @@
             difference = figures.workTime(
                 isDeficit ? NativeLifeTime.difference(.zero, gap) : gap, estimated: report.estimate.difference,
                 inWorkDays: inWorkDays)
-            differenceAmount = NativeLifeTime.follows(gap, report.difference?.value) == nil ? nil : report.difference
+            differenceAmount = FigureRenderer.amount(report.difference, beside: gap)
             let parts = Self.parts(report, hours, figures)
             self.parts = parts
             isSplit = !parts.isEmpty && parts.allSatisfy { $0.days >= 0 }
@@ -90,8 +90,8 @@
                 guard let time = group.hours(in: hours.categories, among: groups), let days = days(time),
                     let text = figures.workTime(time, estimated: group.isEstimated, inWorkDays: inWorkDays)?.text
                 else { return nil }
-                let follows = NativeLifeTime.follows(time, group.amount.value) != nil
-                return Part(category: group, time: text, amount: follows ? group.amount : nil, days: days)
+                return Part(
+                    category: group, time: text, amount: FigureRenderer.amount(group.amount, beside: time), days: days)
             }
             return parts.count == groups.count ? parts : []
         }

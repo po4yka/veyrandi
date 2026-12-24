@@ -1,7 +1,5 @@
 # J-015 — Pending payment to settlement
 
-Status: Planned.
-
 ## Goal and linked features
 
 Reconcile a manual capture with changing bank evidence and preserve user corrections. Uses F-092, F-022, F-001, F-011, F-091, and F-007.

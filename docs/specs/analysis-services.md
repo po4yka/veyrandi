@@ -200,23 +200,30 @@ domains.
 
 The page SHALL show the data scope that the next question reads: its period and
 accounts, editable before Send. Send on the device route SHALL be the affirmative
-action, because no data leaves the device. A cloud route SHALL open the review of
-the exact payload first, and only Send in that review SHALL dispatch. A scope,
-route or model-language change SHALL invalidate an old review. Text that is typed
-but not sent SHALL NOT start a request.
+action, because no data leaves the device. While the switch "Review the data to
+send" is on, a cloud route SHALL open the review of the exact payload before each
+request. While it is off, a cloud route SHALL open that review when no approval in
+memory covers the request. An approval SHALL cover only the same model, key, space,
+accounts, period, currency, data domains, language and price date. When the review
+opens, only Send in it SHALL dispatch. A scope, route or model-language change SHALL
+invalidate an old review. Text that is typed but not sent SHALL NOT start a request.
 
 #### Scenario: Native reviewed question and durable history
-- **WHEN** the person sends a question with the visible scope, on the device route or after the cloud review
+- **WHEN** the person sends a question with the visible scope, on the device route, after the cloud review, or on a cloud route with an approval that covers the request
 - **THEN** the page replaces progress with the checked answer, states saved or unsaved history accurately, and the completed turn can be opened after relaunch
 
 ### Requirement: Free conversation prose and amount validation
 
-Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept.
+Native Ask AI SHALL accept a free question. The model MAY write prose and SHALL write each amount as a token that names a value that Application calculated from the ledger. Application SHALL check the complete reply against the run context, and read the ledger again, before the answer shows as checked or is stored. Application SHALL show the amount of the value, never model text. The model SHALL be told to answer in the language of the question (owner decision 2026-12-23). A reply with an unknown token, a currency symbol, a currency code, an amount word, or a number that the count rule does not accept SHALL be refused with no sentence of it kept. Application SHALL drop evidence that names another item of the request, such as a category or a budget, and SHALL refuse a reply whose evidence names an item that the request does not hold (owner decision 2026-12-23).
 
 #### Scenario: Reply with a checked amount
 - **WHEN** a reply writes a token for a value of the run and names its evidence
 - **THEN** the answer shows the exact amount of that value and its evidence chip
 - **AND** hidden mode masks that amount
+
+#### Scenario: Evidence that names a category
+- **WHEN** the evidence of a sentence holds a value of the run and a category of the request
+- **THEN** the answer shows with the evidence chip of the value only
 
 #### Scenario: Reply with an unvalidated amount
 - **WHEN** a reply writes an amount in its text, or a token that the run does not hold

@@ -1,7 +1,5 @@
 # J-117 — Enable and pause a periodic AI review
 
-Status: Planned.
-
 ## Goal and linked features
 
 Enable and pause a periodic AI review. Features: F-066, F-076, F-160–F-167, F-195.

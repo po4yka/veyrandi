@@ -1,6 +1,6 @@
 # F-005 — Accounts and account types
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

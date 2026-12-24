@@ -1,6 +1,6 @@
 # F-225 — Message and email finance capture
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

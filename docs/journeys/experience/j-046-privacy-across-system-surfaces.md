@@ -1,7 +1,5 @@
 # J-046 — Display privacy across application and system surfaces
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep a user's financial display choice consistent when the application moves between foreground and system surfaces. Linked features: [F-066](../../features/experience/f-066-reminder-controls.md), [F-077](../../features/experience/f-077-private-display-lock.md), [F-084](../../features/experience/f-084-home-lock-widgets.md), [F-085](../../features/experience/f-085-system-entry-search.md).

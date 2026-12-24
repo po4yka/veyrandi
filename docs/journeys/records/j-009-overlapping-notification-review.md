@@ -1,7 +1,5 @@
 # J-009 — Overlapping notification review
 
-Status: Planned.
-
 ## Goal and linked features
 
 Distinguish duplicate messages from two separate purchases and from a planned bill. Uses F-020, F-022, F-004, F-037, F-068, and F-089.

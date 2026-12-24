@@ -1,6 +1,6 @@
 # F-065 — Upcoming events and calendar
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

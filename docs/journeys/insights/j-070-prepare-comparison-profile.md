@@ -1,7 +1,5 @@
 # J-070 — Prepare a comparison profile
 
-Status: Planned.
-
 ## Goal and linked features
 
 Prepare a personal value with a clear statistical basis before requesting a rank. Uses F-140, F-043, F-047, F-150, and F-152.
