@@ -48,11 +48,7 @@ public struct NativePatternBoard: Equatable, Sendable {
         return dimension.isRanked ? rows.sorted { $0.id < $1.id } : rows
     }
 
-    public func leading(_ groups: [NativePatternGroup]) -> NativePatternGroup? {
-        Self.leading(groups.filter { NativePatternDimension($0.key) == dimension })
-    }
-
-    private static func leading(_ groups: [NativePatternGroup]) -> NativePatternGroup? {
+    public static func leading(_ groups: [NativePatternGroup]) -> NativePatternGroup? {
         groups.filter { ($0.percent ?? 0) > 0 }.max { rank($0) < rank($1) }
     }
 

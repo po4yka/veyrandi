@@ -87,16 +87,20 @@
                 pen.lineWidth = min(pen.lineWidth, step * 0.22)
                 var lit = paint.style(lit: true)
                 lit.lineWidth = min(lit.lineWidth, step * 0.22)
-                let open = StrokeStyle(lineWidth: pen.lineWidth, lineCap: .round, dash: LumenThreadPaint.dash)
-                for index in 0..<Int(places.rounded(.up)) {
+                let spots = (0..<Int(places.rounded(.up))).map { index in
+                    NativeAnswerLoop.place(center: 1 + (Double(index) + 0.5) * step, base: size.height - 3)
+                }
+                var open = Path()
+                for (index, place) in spots.enumerated() where Double(index) < least && answered < Double(index + 1) {
+                    open.addPath(loop.line, transform: place)
+                }
+                context.stroke(
+                    open, with: .color(paint.ink.opacity(paint.dim)),
+                    style: StrokeStyle(lineWidth: pen.lineWidth, lineCap: .round, dash: LumenThreadPaint.dash))
+                for (index, place) in spots.enumerated() {
                     let wound = min(max(answered - Double(index), 0), 1)
                     let filled = min(max(marked - Double(index), 0), 1) * Motion.phase(wound, in: 0.6...1)
-                    let place = NativeAnswerLoop.place(
-                        center: 1 + (Double(index) + 0.5) * step, base: size.height - 3)
                     let line = loop.line.applying(place)
-                    if wound < 1, Double(index) < least {
-                        context.stroke(line, with: .color(paint.ink.opacity(paint.dim)), style: open)
-                    }
                     context.stroke(line.trimmedPath(from: 0, to: wound), with: .color(paint.ink), style: pen)
                     if filled > 0 {
                         let shade = GraphicsContext.Shading.color(paint.tint.opacity(filled))
@@ -150,10 +154,12 @@
             let paint = LumenThreadPaint(
                 tint: Lumen.tint(palette), dark: colorScheme == .dark, plain: contrast == .increased, line: line)
             Canvas { [paint] context, size in
-                let loop = NativeAnswerLoop(step: size.width - 2, width: size.width * 0.6, height: size.height - 2)
-                let place = NativeAnswerLoop.place(center: size.width / 2, base: size.height - 1)
+                let pen = paint.style(lit: true)
+                let loop = NativeAnswerLoop(
+                    step: size.width - pen.lineWidth, width: size.width * 0.6, height: size.height - pen.lineWidth)
+                let place = NativeAnswerLoop.place(center: size.width / 2, base: size.height - pen.lineWidth / 2)
                 context.fill(loop.eye.applying(place), with: .color(paint.tint))
-                context.stroke(loop.line.applying(place), with: .color(paint.tint), style: paint.style(lit: true))
+                context.stroke(loop.line.applying(place), with: .color(paint.tint), style: pen)
             }
             .frame(width: side, height: side)
             .scaleEffect(x: direction == .rightToLeft ? -1 : 1)

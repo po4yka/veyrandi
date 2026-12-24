@@ -483,6 +483,9 @@ become thinner with the step.
 A group with fewer than five answers SHALL show its count of five and no percent.
 With no answers, the page SHALL show one thread with five dashed loops. The first
 answer SHALL draw its loop in this thread.
+From the first rate above zero, the page SHALL name the group with the highest rate
+of all groups above the threads. This line SHALL open the records of its group, and
+it SHALL NOT change when the person selects other groups.
 
 The person SHALL select the groups: category, payee, weekday, time of day, or days
 after income. The page SHALL open on the groups that contain the highest rate, or
@@ -492,12 +495,22 @@ natural order. A new answer SHALL NOT change the order of categories or payees
 until the person selects groups again or opens the page again. When a record with
 an answer is deleted, its loop SHALL leave the thread on the same curve. The purchases that
 wait for an answer SHALL be on the same page below the threads. While no group has a
-rate, the page SHALL also show the categories whose purchases get a question.
+rate, the page SHALL also show the categories whose purchases get a question. When
+the page opens with no such category and no purchase to review, these switches SHALL
+stay above the purchases until the page closes, so that a purchase that appears does
+not move the switches. While the threads change after an answer, the page SHALL NOT
+accept a touch on the purchases below them. With hidden amounts, the page SHALL show
+"Amounts are hidden" in place of the threads, the purchases, and the switches.
 
 #### Scenario: No answers
 
 - **WHEN** the person opens the page and no purchase has an answer
 - **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the category switches
+
+#### Scenario: First category to review
+
+- **WHEN** no category is selected, no purchase waits for review, and the person turns a category on
+- **THEN** its purchases appear below the switches, and each switch keeps its place
 
 #### Scenario: First answer
 

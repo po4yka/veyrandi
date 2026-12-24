@@ -54,12 +54,12 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 
 ## Patterns (F-264)
 
-- **Lead:** the group with the highest rate of the selected groups, with "{n} of {m} purchases were marked not worth it". It shows only when a group has a rate above zero.
+- **Lead:** the group with the highest rate of all groups, with "{n} of {m} purchases were marked not worth it". It shows only when a group has a rate above zero.
 - **Groups:** category, payee, weekday, time of day, or days after income. Categories and payees show the first five and "Show all".
 - **Threads:** one row for each group, with its name, "{n} of {m}", the percent, and a thread with one loop for each answer. A filled loop is an answer "Not worth it". Each row links to its records. The [chart spec](../specs/native-charts.md) owns the thread.
 - **Not enough data:** "Answers: {n} of 5" with no rate. The thread shows a dashed loop for each missing answer.
 - **No answers:** one thread with five dashed loops and "Answers: 0 of 5".
-- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. While no group has a rate, the switches of the categories to review follow it, also in the Analytics report.
+- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. While no group has a rate, the switches of the categories to review follow it, also in the Analytics report. When the page opens with no category selected and no purchase to review, the switches are above the list.
 
 ## Commitments settings (F-265)
 

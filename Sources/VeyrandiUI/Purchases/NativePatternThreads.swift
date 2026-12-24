@@ -20,14 +20,17 @@
         var body: some View {
             if !groups.isEmpty {
                 Section {
-                    if let lead = board.leading(groups) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            lead.key.label(locale: locale).font(Font.allo(.title2, weight: .medium))
-                            Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
-                                .foregroundStyle(Lumen.secondaryInk)
+                    if let lead = NativePatternBoard.leading(groups) {
+                        NavigationLink {
+                            NativeOverviewSourceRecords(eventIDs: Set(lead.records), title: "Answered purchases")
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                lead.key.label(locale: locale).font(Font.allo(.title2, weight: .medium))
+                                Text.shell("\(lead.notWorthIt) of \(lead.answered) purchases were marked not worth it")
+                                    .foregroundStyle(Lumen.secondaryInk)
+                            }
+                            .contentTransition(.opacity)
                         }
-                        .contentTransition(.opacity)
-                        .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("native.purchases.patterns.insight")
                         .lumenOpenRows()
                     }
@@ -73,6 +76,7 @@
                 HStack(spacing: 8) {
                     ForEach(NativePatternDimension.allCases, id: \.self) { dimension in
                         Toggle(isOn: chosen(dimension)) { Text.shell(dimension.title) }
+                            .frame(minHeight: 44)
                             .accessibilityIdentifier("native.purchases.patterns.by.\(dimension)")
                     }
                 }
@@ -114,7 +118,9 @@
                     AccessibilityCustomContentKey(Text.shell("Not worth it"), id: "marked"), marked, importance: .high)
             }
             .navigationLinkIndicatorVisibility(group == nil ? .hidden : .automatic)
-            .disabled(group == nil)
+            .allowsHitTesting(group != nil)
+            .accessibilityRespondsToUserInteraction(group != nil)
+            .accessibilityRemoveTraits(group == nil ? .isButton : [])
         }
 
         private var name: Text? { group?.key.label(locale: locale) }

@@ -21,14 +21,14 @@ import VeyrandiCore
             board.rows(groups).map(\.group?.key) == [
                 .category("Clothes"), .category("Food"), .category("Trips"), .category("Books"),
             ])
-        #expect(board.leading(groups)?.key == .category("Clothes"))
+        #expect(NativePatternBoard.leading(groups)?.key == .category("Clothes"))
     }
 
     @Test("Two groups with one rate: the group with more answers leads and has the first place")
     func moreAnswersLeadAtOneRate() {
         let groups = [group(.category("Food"), 3, of: 5), group(.category("Clothes"), 6, of: 10)]
         let board = NativePatternBoard(groups)
-        #expect(board.leading(groups)?.key == .category("Clothes"))
+        #expect(NativePatternBoard.leading(groups)?.key == .category("Clothes"))
         #expect(board.rows(groups).map(\.group?.key) == [.category("Clothes"), .category("Food")])
     }
 
@@ -37,7 +37,7 @@ import VeyrandiCore
         let groups = [group(.category("Books"), 4, of: 4), group(.weekday(1), 4, of: 4)]
         let board = NativePatternBoard(groups)
         #expect(board.dimension == .category)
-        #expect(board.leading(groups) == nil)
+        #expect(NativePatternBoard.leading(groups) == nil)
     }
 
     @Test("A new answer keeps the place and the identity of each category until the next turn")
@@ -65,6 +65,5 @@ import VeyrandiCore
         #expect(board.rows(first).map(\.id) == [0])
         board.turn(to: .weekday, in: first)
         #expect(board.rows(first).map(\.group?.key) == [.weekday(1), .weekday(4)])
-        #expect(board.leading(first)?.key == .weekday(4))
     }
 }

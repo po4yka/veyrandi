@@ -19,11 +19,14 @@
         @State private var pay = ""
         @State private var invalid: String?
         @State private var loaded = false
+        @State private var choosing = false
+        @State private var settling = false
         @State private var review: NativeReviewablePurchase?
         @State private var held: [NativePatternGroup]?
 
         var body: some View {
             let groups = held ?? groups
+            let asks = !report || groups.allSatisfy { $0.percent == nil }
             return LumenList {
                 if !hidden { NativePatternThreads(groups: groups) }
                 if session.failed {
@@ -31,14 +34,16 @@
                         .accessibilityIdentifier("native.purchases.patterns.failed")
                 }
                 if !hidden {
+                    if asks && choosing { categoriesSection }
                     NativePurchaseReviewSection(session: session) { sheet in
                         guard case .review(let purchase) = sheet else { return }
                         held = groups
                         review = purchase
                     }
-                    if !report || groups.allSatisfy({ $0.percent == nil }) { categoriesSection }
+                    .allowsHitTesting(!settling)
+                    if asks && !choosing { categoriesSection }
                 }
-                if report && hidden { Text.shell("Amounts are hidden") }
+                if hidden { Text.shell("Amounts are hidden") }
                 if !report {
                     smallSection
                     settingsSection
@@ -46,6 +51,11 @@
                 }
             }
             .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: groups)
+            .onChange(of: groups) { settling = true }
+            .task(id: groups) {
+                try? await Task.sleep(for: Motion.long)
+                if !Task.isCancelled { settling = false }
+            }
             .nativeChangeHaptic(.success, on: session.book.reviews.compactMap(\.answer))
             .sheet(item: $review) { purchase in
                 NativePurchaseReviewSheet(session: session, purchase: purchase)
@@ -57,6 +67,7 @@
                 guard !loaded else { return }
                 loaded = true
                 let settings = session.book.settings
+                choosing = settings.reviewCategories.isEmpty && !isReviewDue
                 threshold = settings.smallPurchaseThreshold.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
                 pay = settings.payPerHour.map { LocalizedMoneyInput.text($0, locale: locale) } ?? ""
             }
@@ -78,6 +89,14 @@
         }
 
         private var text: NativePurchaseText { .init(locale: locale, hidden: hidden) }
+
+        private var isReviewDue: Bool {
+            guard let book = ledger.book, let today = ledger.financialDay(referenceDate) else { return false }
+            let currency = currencySession?.value
+            return NativePurchaseReviews.dueIfAvailable(
+                ledger: book, book: session.book, reportingCurrency: currency?.reportingCurrency,
+                rates: currency?.activeRates ?? [], today: today)?.isEmpty == false
+        }
 
         private var groups: [NativePatternGroup] {
             guard let book = ledger.book else { return [] }
