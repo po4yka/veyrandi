@@ -16,12 +16,12 @@
                 case .about: "About Veyrandi"
                 }
             }
-            var icon: SettingsIcon? {
+            var icon: SettingsIcon {
                 switch self {
                 case .appearance: .appearance
                 case .entryMode: .keypad
                 case .currency: .currency
-                case .aiAnalysis: nil
+                case .aiAnalysis: .analysis
                 case .privacy: .shield
                 case .interface: .language
                 case .notifications: .bell

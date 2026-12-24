@@ -3,7 +3,7 @@
 
     struct WorkDaysMark: ThreadDrawing {
         static let height: CGFloat = 132
-        static let widestPass: CGFloat = 30
+        static let widestPass: CGFloat = 22
 
         let thread: WorkThread
         let colors: [Color?]
@@ -20,7 +20,7 @@
                 let own = index == thread.parts.count
                 let color = own ? frame.positive : colors[index]
                 let chosen = selected == index
-                let rest = own ? 1 : frame.paint.spent
+                let rest = own ? frame.paint.spent : 1
                 let strength = selected == nil ? rest : chosen ? 1 : frame.paint.dim
                 let ink = own ? frame.positive : chosen ? color ?? frame.ink : frame.ink
                 let start = span.lowerBound
@@ -61,40 +61,37 @@
             let inset: CGFloat
 
             private var pitch: CGFloat { passes > 1 ? (size.width - inset * 2) / CGFloat(passes - 1) : 0 }
-            private var turn: CGFloat { min(pitch / 2, size.height / 4) }
-            private var top: CGFloat { inset + turn }
-            private var bottom: CGFloat { size.height - inset - turn }
+            private var turn: CGFloat { min(pitch / 2, 8) }
+            private var rise: CGFloat { size.height - inset * 2 }
 
-            func point(at day: Double) -> CGPoint {
-                let place = day / pass
+            func point(at day: Double) -> CGPoint { point(atPass: day / pass) }
+
+            private func point(atPass place: Double) -> CGPoint {
                 let index = min(Int(place), passes - 1)
-                return point(index, CGFloat(place) - CGFloat(index))
+                let climb = CGFloat(place - Double(index)) * rise
+                let entry = index > 0 ? bend(climb) : 0
+                let exit = index < passes - 1 ? bend(rise - climb) : 0
+                return CGPoint(
+                    x: inset + (CGFloat(index) + (exit - entry) / 2) * pitch,
+                    y: inset + (index.isMultiple(of: 2) ? rise - climb : climb))
             }
 
-            private func point(_ index: Int, _ part: CGFloat) -> CGPoint {
-                let rise = (bottom - top) * part
-                let rises = index.isMultiple(of: 2)
-                return CGPoint(x: inset + CGFloat(index) * pitch, y: rises ? bottom - rise : top + rise)
+            private func bend(_ distance: CGFloat) -> CGFloat {
+                guard distance < turn else { return 0 }
+                let depth = 1 - distance / turn
+                return 1 - (1 - depth * depth).squareRoot()
             }
 
             func path(from start: Double, to end: Double) -> Path {
-                var path = Path()
                 let first = start / pass
                 let last = end / pass
-                var index = max(Int(first.rounded(.up)) - 1, 0)
-                path.move(to: point(index, CGFloat(first - Double(index))))
-                while Double(index) < last {
-                    path.addLine(to: point(index, CGFloat(min(last - Double(index), 1))))
-                    if Double(index + 1) < last {
-                        let rises = index.isMultiple(of: 2)
-                        let center = CGPoint(x: inset + (CGFloat(index) + 0.5) * pitch, y: rises ? top : bottom)
-                        path.addRelativeArc(
-                            center: .zero, radius: 1, startAngle: .degrees(180), delta: .degrees(rises ? 180 : -180),
-                            transform: CGAffineTransform(translationX: center.x, y: center.y)
-                                .scaledBy(x: pitch / 2, y: turn))
-                    }
-                    index += 1
+                let bends = (0...6).map { (1 - cos(Double($0) * .pi / 12)) * Double(turn / rise) }
+                let stops = (Int(first)...max(Int(last), Int(first))).flatMap { index in
+                    (bends + bends.reversed().map { 1 - $0 }).map { Double(index) + $0 }
                 }
+                var path = Path()
+                path.addLines(
+                    ([first] + stops.filter { $0 > first && $0 < last } + [last]).map(point(atPass:)))
                 return path
             }
         }

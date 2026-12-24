@@ -217,7 +217,7 @@
         }
     }
 
-    private struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
+    struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var titleWidth = 110
 

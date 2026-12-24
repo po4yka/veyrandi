@@ -121,7 +121,7 @@
         private func state(_ spending: NativeWeekendSpending?) -> FigureWords? {
             let text = Localizer(locale: locale)
             if hidden {
-                let dates = NativeLifeFormat.range(window.dates)
+                let dates = NativeLifeFormat.range(window.dates, locale: locale)
                 return FigureWords(shown: dates, spoken: dates + ", " + text("Amounts are hidden"))
             }
             guard ledger.financialRead != nil else { return nil }
@@ -199,10 +199,11 @@
             let age = age
             NativeLifeToolRow(
                 id: item.id.rawValue, name: item.name, archived: item.archived, state: state(age),
-                drawing: known ? age.map { NativeRingsDrawing($0) } ?? .blank : nil, memory: memory)
+                drawing: known ? age.map { NativeRingsDrawing($0, ended: ended) } ?? .blank : nil, memory: memory)
         }
 
         private var known: Bool { today != nil && ledger.book != nil }
+        private var ended: Bool { item.lastDay.flatMap { last in today.map { last <= $0 } } ?? false }
 
         private var age: NativeOwnedAge? {
             guard let today, let book = ledger.book else { return nil }
@@ -215,7 +216,7 @@
                 let day = figures.workTime(ofDay: time.days, time)
             else { return nil }
             let text = Localizer(locale: locale)
-            return FigureWords(shown: text("\(day.shown) a day"), spoken: text("\(day.spoken) a day"))
+            return FigureWords(shown: text("\(day.shown) of work a day"), spoken: text("\(day.spoken) of work a day"))
         }
 
         private func state(_ age: NativeOwnedAge?) -> FigureWords? {
@@ -228,7 +229,7 @@
 
         private func ownership(_ age: NativeOwnedAge) -> FigureWords {
             let text = Localizer(locale: locale)
-            if let today, let last = item.lastDay, last <= today {
+            if ended {
                 let whole = text("It was with you for \(age.days + 1) days")
                 return FigureWords(shown: whole, spoken: whole)
             }
@@ -237,7 +238,7 @@
             var parts: [String] = []
             if years > 0 { parts.append(text("\(years) years")) }
             if months > 0 { parts.append(text("\(months) months")) }
-            if parts.isEmpty { parts.append(text("\(age.days) days")) }
+            if parts.isEmpty { parts.append(text("\(age.days + 1) days")) }
             let title = text("Acquired")
             let time = parts.joined(separator: " ")
             return FigureWords(shown: title + " \u{00B7} " + time, spoken: title + ", " + time)

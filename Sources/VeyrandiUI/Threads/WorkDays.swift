@@ -30,13 +30,12 @@
             return (thread.parts.isEmpty ? [] : costs) + (thread.left > 0 ? [.difference] : [])
         }
 
-        func part(_ key: NativeOverviewCategoryKey?) -> Part? { parts.first { $0.category.selectionKey == key } }
-
-        static func spent(_ report: NativeAnalyticsReport, _ figures: FigureRenderer) -> WorkTime? {
-            NativeAnalyticsHours.of(report, figures).flatMap { spent($0, report, figures) }
+        func part(_ choice: Choice?) -> Part? {
+            guard case .cost(let key?) = choice else { return nil }
+            return parts.first { $0.category.selectionKey == key }
         }
 
-        private static func spent(
+        static func spent(
             _ hours: NativeAnalyticsHours, _ report: NativeAnalyticsReport, _ figures: FigureRenderer
         ) -> WorkTime? {
             guard let expense = hours.expense, !expense.isNegative else { return nil }
@@ -91,7 +90,8 @@
                     let text = figures.workTime(time, estimated: group.isEstimated, inWorkDays: inWorkDays)?.text
                 else { return nil }
                 return Part(
-                    category: group, time: text, amount: FigureRenderer.amount(group.amount, beside: time), days: days)
+                    category: group, time: text,
+                    amount: group.complete ? FigureRenderer.amount(group.amount, beside: time) : nil, days: days)
             }
             return parts.count == groups.count ? parts : []
         }

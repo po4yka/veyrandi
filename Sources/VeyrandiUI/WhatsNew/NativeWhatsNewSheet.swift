@@ -52,14 +52,17 @@
     }
 
     extension View {
-        public func nativeWhatsNew(shell: ShellState, lock: AppLockSession, namespace: UUID?) -> some View {
-            modifier(NativeWhatsNewModifier(shell: shell, lock: lock, namespace: namespace))
+        public func nativeWhatsNew(
+            shell: ShellState, lock: AppLockSession, isOpen: Bool, namespace: UUID?
+        ) -> some View {
+            modifier(NativeWhatsNewModifier(shell: shell, lock: lock, isOpen: isOpen, namespace: namespace))
         }
     }
 
     private struct NativeWhatsNewModifier: ViewModifier {
         let shell: ShellState
         let lock: AppLockSession
+        let isOpen: Bool
         let namespace: UUID?
         @State private var version: String?
         @Environment(\.nativeDevicePreferences) private var preferences
@@ -73,13 +76,13 @@
                         NativeWhatsNewSheet(version: version, lastSeen: store.lastSeenVersion, done: finish)
                     }
                 }
-                .task { evaluate() }
+                .onChange(of: isOpen, initial: true) { _, _ in evaluate() }
                 .onChange(of: shell.sheet) { _, _ in evaluate() }
                 .onChange(of: lock.shouldCover) { _, _ in evaluate() }
         }
 
         private func evaluate() {
-            guard version == nil, let current = NativeReleaseNotes.currentVersion else { return }
+            guard isOpen, version == nil, let current = NativeReleaseNotes.currentVersion else { return }
             let decision = NativeWhatsNewPolicy.decide(
                 currentVersion: current, lastSeenVersion: store.lastSeenVersion,
                 hasNotes: !NativeReleaseNotes.notes(after: store.lastSeenVersion, through: current).isEmpty,

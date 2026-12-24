@@ -17,6 +17,8 @@
         private weak var scene: UIWindowScene?
         private var coverWindow: UIWindow?
         private var phase: ScenePhase = .active
+        private var isConnecting = false
+        private var isBookOpen = true
         private var presentation = NativePrivacyPresentation()
         private var initialReconciliation: Task<Void, Never>?
         private var initialLockRequired = false
@@ -35,10 +37,11 @@
         }
 
         func update(
-            state: ShellState, amountsHidden: Bool, lockSession: AppLockSession?,
+            state: ShellState, amountsHidden: Bool, isBookOpen: Bool, lockSession: AppLockSession?,
             presentation: NativePrivacyPresentation
         ) {
             self.state = state
+            self.isBookOpen = isBookOpen
             self.lockSession = lockSession
             self.presentation = presentation
             reconcile(amountsHidden: amountsHidden)
@@ -59,6 +62,7 @@
             case .background: phase = .background
             default: phase = .inactive
             }
+            isConnecting = phase == .inactive
 
             let initialPhase = phase
             initialLockRequired =
@@ -113,6 +117,7 @@
                     MainActor.assumeIsolated {
                         guard let self else { return }
                         self.phase = phase
+                        if name != UIScene.willEnterForegroundNotification { self.isConnecting = false }
                         self.updateLock(phase: phase)
                         self.reconcile(amountsHidden: self.state.amountsHidden)
                     }
@@ -131,7 +136,8 @@
                         self.coverWindow === coverWindow,
                         !PrivacyCoverPolicy.isCovered(
                             phase: self.phase, amountsHidden: self.state.amountsHidden,
-                            hidesInAppSwitcher: self.lockSession?.hidesInAppSwitcher == true),
+                            hidesInAppSwitcher: self.lockSession?.hidesInAppSwitcher == true,
+                            isConnecting: self.isConnecting, isBookOpen: self.isBookOpen),
                         self.lockSession?.shouldCover != true, !self.initialLockRequired,
                         !(self.phase != .active && self.lockSession?.preference.isEnabled == true)
                     else { return }
@@ -148,7 +154,8 @@
             let covered =
                 PrivacyCoverPolicy.isCovered(
                     phase: phase, amountsHidden: amountsHidden,
-                    hidesInAppSwitcher: lockSession?.hidesInAppSwitcher == true)
+                    hidesInAppSwitcher: lockSession?.hidesInAppSwitcher == true, isConnecting: isConnecting,
+                    isBookOpen: isBookOpen)
                 || lockSession?.shouldCover == true
                 || initialLockRequired
                 || (phase != .active && lockSession?.preference.isEnabled == true)
@@ -212,11 +219,6 @@
                 window.accessibilityElementsHidden = true
             }
         }
-
-        private func restoreAccessibility() {
-            for entry in hiddenWindows { entry.window?.accessibilityElementsHidden = entry.previousValue }
-            hiddenWindows.removeAll()
-        }
     }
 
     extension PrivacyWindowCoordinator {
@@ -259,6 +261,11 @@
                 })
         }
 
+        private func restoreAccessibility() {
+            for entry in hiddenWindows { entry.window?.accessibilityElementsHidden = entry.previousValue }
+            hiddenWindows.removeAll()
+        }
+
         func updateLock(phase: ScenePhase) {
             switch phase {
             case .active: lockSession?.sceneDidActivate()
@@ -292,6 +299,7 @@
     struct PrivacyWindowAnchor: UIViewRepresentable {
         let state: ShellState
         let amountsHidden: Bool
+        let isBookOpen: Bool
         let lockSession: AppLockSession?
         let lockCovered: Bool
         let presentation: NativePrivacyPresentation
@@ -308,7 +316,7 @@
 
         func updateUIView(_ view: PrivacyWindowAnchorView, context: UIViewRepresentableContext<Self>) {
             context.coordinator.update(
-                state: state, amountsHidden: amountsHidden, lockSession: lockSession,
+                state: state, amountsHidden: amountsHidden, isBookOpen: isBookOpen, lockSession: lockSession,
                 presentation: presentation)
             context.coordinator.attach(to: view.window)
         }

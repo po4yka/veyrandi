@@ -99,7 +99,7 @@
                     .accessibilityIdentifier("native.sync.conflict.retry")
                 }
             } else {
-                ProgressView()
+                LumenWaitRows()
             }
         }
 

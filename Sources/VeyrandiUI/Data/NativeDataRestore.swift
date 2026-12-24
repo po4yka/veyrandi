@@ -100,8 +100,10 @@
                         if !session.results.isEmpty { NativeDataRestoreHistory(results: session.results) }
                     }
                 }
-                if session.isBusy || selection.request != nil {
-                    ProgressView().accessibilityLabel(Text.shell("Preparing restore"))
+                if session.isPreparing {
+                    LumenWaitStatus(label: "Preparing restore") { session.cancelPreparation() }
+                } else if session.isBusy || selection.request != nil {
+                    LumenSpinner().lumenHold().lumenOpenRows()
                 }
                 if session.failed || selection.failed {
                     failureMessage.fixedSize(horizontal: false, vertical: true)
@@ -197,7 +199,7 @@
                     .accessibilityIdentifier("native.data.restore.code")
                 Button {
                     editingCode = false
-                    Task {
+                    session.startPreparation {
                         guard selection.canReview else { return }
                         if let pendingID = selection.pendingID {
                             await session.resume(operationID: pendingID, recoveryText: selection.code)

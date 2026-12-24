@@ -2,7 +2,7 @@
 
 Status: a dated design record, not a rule. [life-time-threads](../specs/life-time-threads.md) owns the behavior. The three marks started as DEBUG prototypes in the Lumen lab (commit `5914aa516`). The owner then asked to finish all three ideas. They are in the app on real data, and the prototypes are removed.
 
-One rule joins the three marks: a thread is a line with a stated unit. In a month, one pass of the line is one work day. In a promise, one thread is one work day in a month, and it ends where the promise ends. In a thing, the unit is the figure above the mark: the bundle narrows as the work time for each day falls, and the count of its strands is not a quantity. The page writes the unit below the mark ("One line: 1 work day").
+One rule joins the three marks: a thread is a line with a stated unit. In a month, one pass of the line is one work day. In a promise, one thread is one work day in a month, and it ends where the promise ends. In a thing, the unit is the figure above the mark: the bundle narrows as the work time for each day falls, and the count of its strands is not a quantity. The page writes the unit below the mark ("One line: 1 work day", or "One line: 1 work day a month" for promises).
 
 All work time comes from [life-time-display](../specs/life-time-display.md): one work day is 8 hours, a record uses the earning basis of its date, and a planned amount uses the basis of the calculation date. The marks add no new conversion.
 
@@ -57,8 +57,8 @@ Built: `lanes`.
 
 Calculation:
 
-- Each promise adds its payments of the 12 calendar months after the current month, ÷ 8 hours. A promise with no end is a solid line to the edge. A knot shows a real end only: a last day, or a cancelled subscription. A subscription whose plan only stops early says "Planned until" and has no knot. A single payment shows in its month only.
-- A lane has one thread for each work day of a month. A part of a day is a lighter thread. Above 24 work days in a month, one thread is one or more work weeks for all lanes.
+- Each promise adds its payments of the 12 calendar months after the current month, ÷ 8 hours. A promise with no end has threads to the last month. A knot shows a real end only: a last day, or a cancelled subscription. It is at the end of the line in the last month with a payment, because the mark has months and no days. A subscription whose plan only stops early says "Planned until" and has no knot. A single payment shows in its month only.
+- A lane has one thread for each work day of a month. A part of a day is a shorter thread. Above 24 work days in a month, one thread is one or more work weeks for all lanes.
 - A checkmark excludes a row from the total and changes no record. More than one row can be excluded. A tap on the row opens its record.
 - An amount that is an estimate, or that has another currency than the hourly rate, has "≈", and so has the total.
 
@@ -94,7 +94,8 @@ Calculation:
 | One line: 1 work day | Одна линия: 1 рабочий день |
 | Promised time | Обещанное время |
 | Not counted: Car loan | Не учитывается: Автокредит |
-| Work time a day | Время работы за день с вещью |
+| Work time for a day with it | Рабочее время за день с вещью |
+| Not to scale | Масштаб условный |
 | I no longer have it | Больше не у меня |
 
 The first form said "From day 13 you work for yourself". In Russian and in English the sentence also means to be self-employed, and a day number of a month reads as a date.
@@ -104,3 +105,7 @@ A sentence with a name or an amount has a colon form in place of a case ending, 
 ## Review of 2026-12-23
 
 A review of the first version changed these points. The line had a gap at each category, so a category near a turn looked like two costs. The unit of a pass changed from a day to a week with no text. A list had hours and work days next to each other. An excluded promise had no visible control. The current rules are above.
+
+## Audit of 2026-12-24
+
+The owner asked for a visual audit and a code review of the released marks, and then for all fixes. The line of a period was not proportional to the time in its turns, and the part that was not spent was stronger than the costs; both are corrected. A part of a promise was a lighter thread, which looked like an excluded promise, so it is now a shorter thread. The thing keeps its logarithmic thickness and its square-root axis, and the page now says "Not to scale". A selection now has a visible control that clears it.
