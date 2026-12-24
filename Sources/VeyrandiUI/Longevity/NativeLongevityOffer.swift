@@ -10,6 +10,7 @@
         @State private var invalid: NativeLongevityInvalid?
         @State private var selecting = false
         @Environment(\.nativePalette) private var palette
+        @Environment(\.locale) private var locale
 
         public init(session: NativeLongevitySession, done: @escaping () -> Void) {
             self.session = session
@@ -18,7 +19,7 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: nil) },
+                get: { draft ?? NativeLongevityDraft(profile: nil, locale: locale) },
                 set: {
                     if $0 != draft { invalid = nil }
                     draft = $0
@@ -68,7 +69,8 @@
                         ToolbarItem(placement: .confirmationAction) {
                             Button {
                                 Task {
-                                    invalid = await fields.wrappedValue.save(in: session, now: session.instant(nil))
+                                    invalid = await fields.wrappedValue.save(
+                                        in: session, now: session.instant(nil), locale: locale)
                                 }
                             } label: {
                                 Text.shell("Save")
