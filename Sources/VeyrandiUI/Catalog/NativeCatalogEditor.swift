@@ -18,6 +18,7 @@
         @State private var submission: NativeCorrectionSubmission?
         @State private var operationID = UUID()
         @State private var invalid = false
+        @State private var saving = false
         @State private var discard = false
         @State private var previousFocus: NativeCatalogInputField?
         @State private var initial: NativeCatalogEditorValues?
@@ -89,7 +90,7 @@
                 } label: {
                     Text.shell("Show amounts")
                 }
-            } else if let review = submission?.pending {
+            } else if !saving, let review = submission?.pending {
                 NativeReviewedCommandContent(review: review)
                 NativeCatalogReviewActions(
                     submission: submission,
@@ -98,7 +99,7 @@
                         operationID = UUID(); source = ledger.financialRead
                     })
             } else {
-                fields
+                fields.disabled(saving)
                 if source == nil { NativeCatalogSourceRecovery(source: $source) }
             }
             if invalid || submission?.failure != nil {
@@ -138,7 +139,7 @@
         private var editingTemplateInput: Bool { route.kind == .template && focused != nil }
 
         @ViewBuilder private var reviewFooter: some View {
-            if !hidden, !editingTemplateInput, submission?.saved != true, submission?.pending == nil {
+            if !hidden, !editingTemplateInput, saving || (submission?.saved != true && submission?.pending == nil) {
                 VStack(alignment: .leading) {
                     if let hint = templateHint {
                         Text.shell(hint).font(Font.allo(.footnote)).foregroundStyle(Color.primary)
@@ -174,7 +175,7 @@
             .lumenPrimaryAction()
             .disabled(
                 input.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || source == nil
-                    || templateHint != nil || submission?.isSubmitting == true
+                    || templateHint != nil || saving
             )
             .accessibilityIdentifier("native.catalog.save")
         }
@@ -210,7 +211,7 @@
 
     extension NativeCatalogEditor {
         @ToolbarContentBuilder private var controls: some ToolbarContent {
-            if submission?.saved != true {
+            if saving || submission?.saved != true {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
                         if edited {
@@ -224,7 +225,7 @@
                         Text.shell("Cancel")
                     }
                     .accessibilityIdentifier("native.catalog.cancel")
-                    .disabled(submission?.canClose == false)
+                    .disabled(saving || submission?.canClose == false)
                 }
             }
             if focused != nil {
@@ -243,7 +244,9 @@
 
         private func save() async {
             focused = nil
-            guard let source, let submission else { return }
+            guard !saving, let source, let submission else { return }
+            saving = true
+            defer { saving = submission.saved }
             do {
                 let instant = ledger.now()
                 let command = try input.command(

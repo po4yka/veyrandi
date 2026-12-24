@@ -12,6 +12,25 @@ final class NativeCatalogLifecycleTests: XCTestCase {
             archivedLabel: "В архиве", darkLabel: "Тёмная")
     }
 
+    func testFailedTagSaveShowsTheReviewAndKeepsTheInput() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-review-save-failure"])
+        openCatalog(app)
+        let field = enter("Kept tag", kind: "tag", in: app)
+        await finishCoreInput(in: app)
+        let save = app.buttons["native.catalog.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout), "A failed save must show the review.")
+        XCTAssertTrue(app.staticTexts["native.catalog.failure"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(field.exists)
+        keep.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(field.value as? String, "Kept tag")
+        XCTAssertTrue(field.isEnabled && save.isEnabled)
+    }
+
     private func catalogJourney(
         arguments: [String], capture: String, archivedLabel: String, darkLabel: String? = nil
     ) async {
@@ -77,12 +96,18 @@ final class NativeCatalogLifecycleTests: XCTestCase {
     }
 
     private func create(_ name: String, kind: String, in app: XCUIApplication) async {
+        enter(name, kind: kind, in: app)
+        await saveEditor(app)
+    }
+
+    @discardableResult
+    private func enter(_ name: String, kind: String, in app: XCUIApplication) -> XCUIElement {
         let button = app.buttons["native.catalog.\(kind).new"]
         reveal(button, in: app); button.tap()
         let field = app.textFields["native.catalog.name"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap(); field.typeText(name)
-        await saveEditor(app)
+        return field
     }
 
     private func saveEditor(_ app: XCUIApplication) async {
