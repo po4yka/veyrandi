@@ -132,12 +132,12 @@
             .mapControls {
                 if access.showsPosition { MapUserLocationButton() }
             }
+            .safeAreaInset(edge: .bottom) { cardArea }
             .onGeometryChange(for: CGFloat.self) {
                 $0.size.height
             } action: {
                 mapHeight = $0
             }
-            .safeAreaInset(edge: .bottom) { cardArea }
             .background {
                 Button {
                     session.selection = nil
@@ -153,7 +153,7 @@
         }
 
         private var height: CGFloat {
-            mapHeight > 0 ? min(cardHeight, mapHeight / 3) : cardHeight
+            mapHeight > 0 ? min(cardHeight, mapHeight / 2) : cardHeight
         }
 
         private var cardArea: some View {
