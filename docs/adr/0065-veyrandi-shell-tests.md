@@ -31,7 +31,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### Example book clock
 
-- Reviewed quick saves use the instant of the book, not the device clock. The example book runs on a fixed day, 24 September 2026. (`Tests/VeyrandiShellTests/NativeSubscriptionQuickSaveClockTests.swift`)
+- Reviewed quick saves use the instant of the book, not the device clock. The example book of a test runs on a fixed day, 24 September 2026. (`Tests/VeyrandiShellTests/NativeSubscriptionQuickSaveClockTests.swift`)
 
 ### Hidden mode
 

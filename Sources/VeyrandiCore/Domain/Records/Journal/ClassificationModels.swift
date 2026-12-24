@@ -16,8 +16,10 @@ public enum CategoryApplicability: String, Hashable, Sendable {
 }
 
 public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
-    case tag, house, shoppingBasket = "shopping-basket", utensils, bus, refreshCw = "refresh-cw"
-    case heartPulse = "heart-pulse", receiptText = "receipt-text", plane
+    case tag, house, lightbulb, hammer, shoppingBasket = "shopping-basket", utensils, coffee, bus, car, plane
+    case refreshCw = "refresh-cw", smartphone, clapperboard, shirt, scissors, heartPulse = "heart-pulse", dumbbell
+    case graduationCap = "graduation-cap", stroller, pawPrint = "paw-print", gift, receiptText = "receipt-text"
+    case briefcase, umbrella
 }
 
 public enum CategoryColor: String, Hashable, Sendable, CaseIterable {
