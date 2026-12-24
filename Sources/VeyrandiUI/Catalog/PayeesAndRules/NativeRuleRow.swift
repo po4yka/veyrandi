@@ -40,7 +40,7 @@
             .padding(.vertical, 4)
             .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             .listRowSeparator(open ? .hidden : .automatic, edges: .bottom)
-            .onChange(of: plays, initial: true) {
+            .task(id: plays) {
                 guard plays else { return }
                 passes += 1
                 played()
