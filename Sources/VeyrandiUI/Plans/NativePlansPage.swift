@@ -27,8 +27,9 @@
         @State private var chosen: NativePlan?
         @State var held: NativePlanVacancy?
         @State var first: NativePlanFirst?
+        @State var known: Set<UUID> = []
         @AccessibilityFocusState private var filtersFocused: Bool
-        @AccessibilityFocusState var focusedPlan: String?
+        @AccessibilityFocusState var focusedPlan: UUID?
 
         var body: some View {
             LumenList {
@@ -58,13 +59,14 @@
             }
             .toolbar { if hasPlans || !templateList.isEmpty { tools } }
             .sheet(isPresented: $filtering, onDismiss: focusFilters) { NativePlanFilterSheet(filters: $filters) }
-            .sheet(item: $form, onDismiss: land) { route in
+            .sheet(item: $form, onDismiss: landSaved) { route in
                 NativePlanForm(route: withUndo(route), locale: locale)
             }
             .sheet(isPresented: $templates, onDismiss: openChosen) { NativePlanTemplatesSheet { chosen = $0 } }
-            .sheet(isPresented: $checking, onDismiss: land) {
+            .sheet(isPresented: $checking, onDismiss: landChecked) {
                 if let purchases { NativePurchaseCheckForm(session: purchases) }
             }
+            .onChange(of: life?.book?.plans.isEmpty) { _, empty in if empty == true { clear() } }
             .onChange(of: ledger.spaceID) { _, _ in
                 clear()
                 undo = nil
@@ -97,7 +99,7 @@
                         } label: {
                             Text.shell("Check a purchase")
                         }
-                        .accessibilityIdentifier("native.plans.check")
+                        .accessibilityIdentifier("native.plans.check").nativeWriteControl()
                     }
                 }
             }
@@ -128,7 +130,7 @@
                 let open = waits
                 ForEach(slots) { slot in
                     path(slot.plan, open: open, cash: slot.plan.flatMap { figures?[$0.id]?.cost.cash })
-                        .accessibilityFocused($focusedPlan, equals: slot.id)
+                        .accessibilityFocused($focusedPlan, equals: slot.plan?.id)
                 }
             }
             if !results.isEmpty || hasFilters {
@@ -291,11 +293,9 @@
                         }
                     }
                     Group {
-                        if view == .waiting, let wait = waits[plan.id] {
-                            NativeWaitStatusText(wait: wait, now: ledger.now())
-                        } else {
-                            details(plan)
-                        }
+                        let wait = waits[plan.id]
+                        if view != .waiting || wait == nil { details(plan) }
+                        if let wait { NativeWaitStatusText(wait: wait, now: ledger.now()) }
                     }
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
@@ -307,7 +307,7 @@
         private func openChosen() {
             guard let plan = chosen else { return }
             chosen = nil
-            if matches.isEmpty { held = vacancy }
+            hold()
             form = .init(original: nil, purchase: plan.kind == .purchase, copy: plan)
         }
 

@@ -96,7 +96,7 @@
                     if let vacancy {
                         Text.shell(vacancy.title)
                             .accessibilityIdentifier(vacancy.id)
-                            .padding(.leading, 20)
+                            .padding(.leading, offered.isEmpty ? 0 : 20)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .planPlace(.title)
                             .transition(departure)

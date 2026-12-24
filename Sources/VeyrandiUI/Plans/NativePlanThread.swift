@@ -7,7 +7,7 @@
     enum NativePlanRoute: String, CaseIterable, Sendable {
         case purchase, expense, check, back
 
-        var creates: Bool { self == .purchase || self == .expense }
+        var creates: Bool { self != .back }
     }
 
     struct NativePlanMark: Equatable, Sendable {
@@ -20,11 +20,11 @@
             route = waiting ? .check : NativePlanRoute(plan.kind)
             filled =
                 switch (plan.status, plan.wishlist) {
-                case (.completed, _), (_, .bought), (_, .boughtWithoutRecord): true
+                case (.completed, _), (.active, .bought), (.active, .boughtWithoutRecord): true
                 default: false
                 }
-            stencil = plan.status == .draft && !filled
-            lit = plan.status == .active || filled ? 1 : 0
+            stencil = plan.status == .draft
+            lit = plan.status == .active || plan.status == .completed ? 1 : 0
         }
     }
 
@@ -134,14 +134,15 @@
             guard let ring = figure.target else { return }
             let color = kit.tint.mix(with: kit.ink, by: settled)
             let shown = ring.trimmedPath(from: 0, to: (reach - Self.arrival) / (1 - Self.arrival))
-            context.stroke(shown, with: .color(color), style: style(figure, dashed: stencil))
+            context.stroke(shown, with: .color(color), style: style(figure, dashed: false))
             if filled { context.fill(shown, with: .color(color)) }
         }
 
         private func line(_ figure: NativePlanThreadFigure, travel: Double, in context: inout GraphicsContext) {
             let split = figure.tail == nil ? 1 : Self.pause
             let line = figure.line.trimmedPath(from: 0, to: min(travel / split, 1))
-            context.stroke(line, with: .color(kit.ink), style: style(figure, dashed: stencil))
+            let dashed = stencil && figure.tail == nil
+            context.stroke(line, with: .color(kit.ink), style: style(figure, dashed: dashed))
             let front = line.currentPoint ?? .zero
             for bead in figure.beads where travel >= 1 || front.x >= bead {
                 context.fill(circle(CGPoint(x: bead, y: figure.end), figure.bead), with: .color(kit.ink))

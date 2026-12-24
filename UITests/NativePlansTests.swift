@@ -450,6 +450,37 @@ extension NativePlansTests {
         XCTAssertTrue(lifeRow("native.plans.row.", containing: name, in: app).waitForExistence(timeout: shellTimeout))
     }
 
+    func testAViewerSeesNoWayToStartAPlan() {
+        let store = UUID().uuidString
+        launchPreparedShell(.sharedSource, store: store, ShellLaunch.english).terminate()
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", store, "-native-test-shared-viewer"])
+        XCTAssertTrue(app.shellElement("native.access.banner").waitForExistence(timeout: shellTimeout))
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        XCTAssertTrue(app.shellElement("native.plans.empty").waitForExistence(timeout: shellTimeout))
+        for control in ["native.plans.new.purchase", "native.plans.new.expense", "native.plans.checkEmpty"] {
+            XCTAssertFalse(app.buttons[control].exists, "\(control) shows for a Viewer.")
+        }
+        lifeRetain("Plans of a Viewer", in: app)
+    }
+
+    func testASavedPlanShowsWhenASearchHidesEachPlan() {
+        let app = launchLifeExample()
+        openPlanningLink("native.plans.open", page: "native.plans", in: app)
+        createPlan("Road bike", estimate: "900", button: "native.plans.new.purchase", in: app)
+        let search = app.searchFields.firstMatch
+        if !search.exists { app.swipeDown() }
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "Plans must offer Search.")
+        search.tap()
+        search.typeText("zzz\n")
+        let empty = app.shellElement("native.plans.empty.filtered")
+        XCTAssertTrue(empty.waitForExistence(timeout: shellTimeout), "No plan matches the search.")
+        createPlan("Desk lamp", estimate: "40", button: "native.plans.new.purchase", in: app)
+        XCTAssertFalse(empty.exists, "The saved plan replaces the empty result.")
+        XCTAssertTrue(
+            lifeRow("native.plans.row.", containing: "Road bike", in: app).waitForExistence(timeout: shellTimeout),
+            "The search ends, so that the saved plan is in the list.")
+    }
+
     func testTheFirstTemplateComesFromAPlan() {
         let app = launchLifeExample()
         openPlanningLink("native.plans.open", page: "native.plans", in: app)

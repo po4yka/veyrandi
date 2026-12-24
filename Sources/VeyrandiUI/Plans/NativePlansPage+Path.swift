@@ -39,7 +39,7 @@
 
         func slots(_ results: [NativePlan]) -> [NativePlanSlot] {
             guard !results.isEmpty else {
-                let saved = held == nil ? nil : matches.first { $0.id == first?.plan }
+                let saved = held == nil ? nil : life?.book?.plans.first { $0.id == first?.plan }
                 return [.init(id: NativePlanSlot.start, plan: saved)]
             }
             return results.map {
@@ -64,7 +64,7 @@
         }
 
         func choose(_ route: NativePlanRoute) {
-            if matches.isEmpty, route != .back { held = vacancy }
+            if route != .back { hold() }
             switch route {
             case .purchase, .expense: form = .init(original: nil, purchase: route == .purchase)
             case .check: checking = true
@@ -72,9 +72,22 @@
             }
         }
 
-        func land() {
+        func hold() {
+            guard matches.isEmpty else { return }
+            held = vacancy
+            first = nil
+            known = Set((life?.book?.plans ?? []).map(\.id))
+        }
+
+        func landSaved() { land(showing: true) }
+
+        func landChecked() { land(showing: false) }
+
+        private func land(showing: Bool) {
             guard let routes = held?.routes else { return }
-            guard let plan = matches.first?.id else {
+            let added = (life?.book?.plans ?? []).filter { !known.contains($0.id) }.max { $0.createdAt < $1.createdAt }
+            let listed = matches.first { $0.id == added?.id } ?? matches.first
+            guard let plan = (showing ? added ?? listed : listed)?.id else {
                 held = nil
                 return
             }
@@ -85,8 +98,11 @@
 
         func settle() {
             guard held != nil else { return }
-            withAnimation(reduceMotion ? nil : Motion.settle()) { held = nil }
-            focusedPlan = NativePlanSlot.start
+            withAnimation(reduceMotion ? nil : Motion.settle()) {
+                if !matches.contains(where: { $0.id == first?.plan }) { clear() }
+                held = nil
+            }
+            focusedPlan = first?.plan
         }
     }
 
