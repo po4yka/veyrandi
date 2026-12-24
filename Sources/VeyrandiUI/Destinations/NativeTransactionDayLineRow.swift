@@ -143,7 +143,7 @@
                     ? localizer("\(count) weeks with records") : localizer("\(count) days with records")
             }
             var parts = [name(dates), localizer("\(data.line.slots[slot].records) records")]
-            guard !quiet else { return parts.joined(separator: ", ") }
+            guard !quiet else { return parts.listed(in: locale) }
             if let totals = data.totals(of: slot) {
                 let expense = OverviewPresentation.spoken(
                     totals.expense, estimated: totals.expenseEstimated, locale: locale)
@@ -153,7 +153,7 @@
             } else {
                 parts.append(localizer("Incomplete"))
             }
-            return parts.joined(separator: ", ")
+            return parts.listed(in: locale)
         }
 
         private func choose(_ slot: Int, toggles: Bool) {

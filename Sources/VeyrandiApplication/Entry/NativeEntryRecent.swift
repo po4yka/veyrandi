@@ -29,11 +29,14 @@ public struct NativeEntryRecentOperation: Hashable, Sendable {
         fee = event.components.first { $0.purpose == .fee }?.amount
     }
 
-    public static func recent(in book: LedgerBook, asOf date: FinancialDate) throws -> [Self] {
+    public static func recent(
+        in book: LedgerBook, asOf date: FinancialDate, kinds: [NativeEntryKind] = NativeEntryKind.allCases
+    ) throws -> [Self] {
         var seen = Set<SemanticKey>(), selected: [Self] = []
         for event in book.recentEvents(asOf: date) {
             do {
                 let operation = try Self(event: event, book: book)
+                guard kinds.contains(operation.kind) else { continue }
                 if seen.insert(SemanticKey(operation)).inserted { selected.append(operation) }
                 if selected.count == 3 { break }
             } catch DomainValidationError.invalidState(let reason) {

@@ -105,7 +105,7 @@
                 parts.append(payment.status(.planned, income: item.isIncome))
             }
             if !hidden || item.amount == nil { parts.append(amountPair(item).spoken) }
-            return parts.joined(separator: ", ")
+            return parts.listed(in: locale)
         }
 
         func total(_ day: NativePlannedDay, sum: NativePlannedSum = .dated) -> String? {
@@ -217,7 +217,7 @@
                 parts.append(localizer("\(day.items.count) planned items"))
                 if let total = totalPair(day, sum: .dated)?.spoken { parts.append(total) }
             }
-            return parts.joined(separator: ", ")
+            return parts.listed(in: locale)
         }
 
         func figure(_ day: NativePlannedDay, sum: NativePlannedSum = .dated) -> String {

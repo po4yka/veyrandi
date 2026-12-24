@@ -19,6 +19,7 @@
     }
 
     struct NativeTransactionRow: View {
+        @Environment(\.layoutDirection) private var layoutDirection
         let event: LedgerEvent
         var markForm = NativeEntityMark.Form.row
         var showsDate = true
@@ -62,7 +63,9 @@
 
         @ViewBuilder private var rowContent: some View {
             if ledger?.isWaitingToSync(event.id) == true { NativeSyncMarker() }
-            let names = NativeTransactionRowNames(event: event, book: ledger?.book, hidden: hidden)
+            let names = NativeTransactionRowNames(
+                event: event, book: ledger?.book, hidden: hidden, direction: layoutDirection,
+                locale: locale)
             if event.components.count == 1, let component = event.components.first {
                 LabeledContent {
                     amount(component)
@@ -170,7 +173,10 @@
         private(set) var account: String?
         private(set) var details: [String] = []
 
-        init(event: LedgerEvent, book: LedgerBook?, hidden: Bool) {
+        init(
+            event: LedgerEvent, book: LedgerBook?, hidden: Bool, direction: LayoutDirection = .leftToRight,
+            locale: Locale = .current
+        ) {
             guard let book else { return }
             let catalog = book.catalog
             let note = hidden ? nil : event.content.note?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -187,13 +193,14 @@
                 && event.movements.contains { !$0.amount.isNegative && !$0.amount.isZero }
             let ordered =
                 outgoing ? event.movements.sorted { $0.amount.isNegative && !$1.amount.isNegative } : event.movements
-            let account = Self.distinct(
+            let accounts = Self.distinct(
                 ordered.compactMap { movement in
                     book.units.first { $0.id == movement.accountUnit.id }.flatMap { unit in
                         book.accounts.first { $0.id == unit.account.id }?.name
                     }
                 }
-            ).joined(separator: outgoing ? " → " : ", ")
+            )
+            let account = outgoing ? direction.flow(accounts) : accounts.listed(in: locale)
             let shown = [note, payee, category].compactMap { $0 }.first { !$0.isEmpty }
             title = shown.map { NativeNameMask.name($0, hidden: hidden) }
             self.account = account.isEmpty ? nil : NativeNameMask.name(account, hidden: hidden)
@@ -217,7 +224,7 @@
         }
     }
 
-    private struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
+    struct NativeTransactionLabeledContentStyle: LabeledContentStyle {
         @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var titleWidth = 110
 

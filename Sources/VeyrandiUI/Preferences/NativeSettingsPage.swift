@@ -4,7 +4,7 @@
     struct NativeSettingsPage: View {
         enum Kind: String {
             case appearance, entryMode, currency, aiAnalysis, privacy, interface, notifications, about
-            var title: LocalizedStringKey {
+            var title: String.LocalizationValue {
                 switch self {
                 case .appearance: "Appearance"
                 case .entryMode: "Entry mode"
@@ -16,12 +16,12 @@
                 case .about: "About Veyrandi"
                 }
             }
-            var icon: SettingsIcon? {
+            var icon: SettingsIcon {
                 switch self {
                 case .appearance: .appearance
                 case .entryMode: .keypad
                 case .currency: .currency
-                case .aiAnalysis: nil
+                case .aiAnalysis: .analysis
                 case .privacy: .shield
                 case .interface: .language
                 case .notifications: .bell
@@ -57,7 +57,7 @@
                     if kind == .interface { proxy.scrollTo("native.settings.language", anchor: .center) }
                 }
             }
-            .navigationTitle(Text.shell(kind.title)).toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(kind.title)
             .settingsSheetClose()
             .sheet(item: $rateEditor) { selection in
                 if let currency {

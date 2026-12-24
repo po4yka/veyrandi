@@ -59,6 +59,7 @@ struct MacDisplayStyle: ViewModifier {
         content
             .environment(\.locale, locale)
             .environment(\.calendar, locale.calendar)
+            .environment(\.layoutDirection, LayoutDirection(of: locale))
             .tint(display.tint)
             .preferredColorScheme(display.scheme)
     }
