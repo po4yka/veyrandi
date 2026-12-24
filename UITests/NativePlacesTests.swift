@@ -55,7 +55,10 @@ final class NativePlacesTests: XCTestCase {
 
         app.staticTexts["Central Market"].tap()
         XCTAssertTrue(app.shellElement("native.places.card.total").waitForExistence(timeout: shellTimeout))
-        app.shellElement("native.places.card.records").tap()
+        let records = app.shellElement("native.places.card.records")
+        XCTAssertEqual(
+            pollUntil { records.isHittable }, .completed, "The card must show its action with no scroll.")
+        records.tap()
         XCTAssertTrue(app.staticTexts["Groceries"].firstMatch.waitForExistence(timeout: shellTimeout))
     }
 

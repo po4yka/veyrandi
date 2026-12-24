@@ -1,125 +1,236 @@
 #if os(iOS)
-    import Foundation
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     enum NativeBalanceHistoryLoad {
-        case loaded(NativeBalanceHistory, NativeBalanceHistoryPlot)
+        case loaded(NativeBalanceHistory, checks: Int)
         case unavailable
     }
 
     struct NativeBalanceHistorySection: View {
-        nonisolated static let minimumWindowWidth: CGFloat = 1100
+        let balance: Money?
+        let currency: Currency
+        let today: FinancialDate?
+        let opening: AccountOpening?
+        var states: [String] = []
+        let load: NativeBalanceHistoryLoad?
+        @State private var drawn: NativeBalanceHistoryPlot?
+        @State private var old: NativeBalanceLevel?
+        @State private var turn = 0
+        @State private var motion: Animation?
+        @State private var seenChecks: Int?
+        @State private var confirmed = 0
+        @State private var selection: Int?
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.lumenCover) private var cover
+        @Figures private var figures
 
-        let load: NativeBalanceHistoryLoad
+        private struct Change: Equatable {
+            let history: NativeBalanceHistory?
+            let figures: FigureRenderer
+            let checks: Int
+            let covered: Bool
+        }
+
+        private var history: NativeBalanceHistory? {
+            if case .loaded(let history, _)? = load { history } else { nil }
+        }
+
+        private var checks: Int {
+            if case .loaded(_, let checks)? = load { checks } else { 0 }
+        }
+
+        private var selected: NativeBalanceHistoryPoint? {
+            guard !hidden, let selection, let points = drawn?.history.points, points.indices.contains(selection)
+            else { return nil }
+            return points[selection]
+        }
+
+        private var latest: NativeBalanceHistoryPoint? {
+            balance == nil ? nil : drawn?.history.points.last
+        }
+
+        private var shown: NativeBalanceHistoryPoint? {
+            balance == nil ? nil : selected ?? latest
+        }
+
+        private var notes: [String] {
+            let isDeficit = !hidden && (latest?.balance ?? balance)?.isNegative == true
+            return (isDeficit ? [Localizer(locale: locale)("Deficit")] : []) + states
+        }
 
         var body: some View {
             Section {
-                switch load {
-                case .unavailable:
-                    Text.shell("Unavailable").foregroundStyle(OverviewColors.secondaryLabel)
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        caption
+                        figure.animation(motion, value: turn).geometryGroup()
+                        if !notes.isEmpty {
+                            note(notes.joined(separator: " · ")).opacity(selected == nil ? 1 : 0)
+                        }
+                    }
+                    if balance == nil {
+                        if !hidden, let today, let opening, opening.date > today {
+                            note(Localizer(locale: locale)("Balance is unavailable before the opening date."))
+                        }
+                    } else if case .unavailable? = load {
+                        note(
+                            Localizer(locale: locale)("Balance history") + " · "
+                                + Localizer(locale: locale)("Unavailable")
+                        )
                         .accessibilityIdentifier("native.chart.balanceHistory.unavailable")
-                case .loaded(let history, let plot):
-                    if history.state == .history {
-                        NativeBalanceHistoryChart(history: history, plot: plot)
-                        rows(history)
                     } else {
-                        Text.shell("No balance history yet").foregroundStyle(OverviewColors.secondaryLabel)
-                            .accessibilityIdentifier("native.chart.balanceHistory.empty")
+                        NativeBalanceLevelView(
+                            plot: drawn, old: old, turn: turn, confirmed: confirmed, selection: $selection
+                        )
+                        .animation(motion, value: turn)
+                        .geometryGroup()
+                    }
+                    NativeBalanceMilestones(opening: opening, history: balance == nil ? nil : drawn?.history)
+                }
+                .padding(.vertical, 4)
+            }
+            .task(
+                id: Change(
+                    history: history, figures: figures, checks: checks, covered: cover?.isCovered == true)
+            ) { await play() }
+        }
+
+        private var caption: some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    Text.shell("Balance").fontWeight(.medium)
+                    if let date {
+                        Text(verbatim: "·").accessibilityHidden(true)
+                        date
                     }
                 }
-            } header: {
-                Text.shell("Balance history").foregroundStyle(OverviewColors.secondaryLabel)
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("Balance").fontWeight(.medium)
+                    date
+                }
+            }
+            .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
+            .accessibilityElement(children: .combine)
+        }
+
+        private var date: Text? {
+            (shown?.day ?? today).map {
+                Text.shell("As of \(NativeNetWorthHistoryText.date($0, locale: locale))")
             }
         }
 
-        @ViewBuilder private func rows(_ history: NativeBalanceHistory) -> some View {
-            if let opening = history.opening {
-                NativeBalanceHistoryRow(
-                    title: "Opening balance", row: opening, identifier: "native.chart.balanceHistory.opening")
+        private var figure: some View {
+            LumenMoneyText(
+                money: shown?.balance ?? balance, currency: currency, size: .hero,
+                time: stored(shown?.balance ?? balance, on: shown?.day ?? today)
+            )
+            .accessibilityRepresentation {
+                LumenMoneyText(
+                    money: selected?.balance ?? balance, currency: currency, size: .hero,
+                    time: stored(selected?.balance ?? balance, on: selected?.day ?? today))
             }
-            if let lowest = history.lowest {
-                NativeBalanceHistoryRow(
-                    title: "Lowest balance", row: lowest, identifier: "native.chart.balanceHistory.lowest")
+            .accessibilityIdentifier("native.account.detail.balance")
+        }
+
+        private func stored(_ money: Money?, on day: FinancialDate?) -> (shown: String, spoken: String)? {
+            guard let money, let time = figures.text(money, on: day, as: .level, estimated: false) else { return nil }
+            let text = Localizer(locale: locale)
+            return (text("\(time.shown) stored"), text("\(time.spoken) stored"))
+        }
+
+        private func note(_ text: String) -> some View {
+            Text(verbatim: text).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        }
+
+        private func play() async {
+            guard let history else {
+                drawn = nil
+                return
             }
-            if let latest = history.latest {
-                NativeBalanceHistoryRow(
-                    title: "Latest balance", row: latest, identifier: "native.chart.balanceHistory.latest")
+            let figures = figures
+            let plot = await offMainActor { NativeBalanceHistoryPlot(history, figures: figures) }
+            guard !Task.isCancelled else { return }
+            let isChecked = checks > seenChecks ?? checks
+            guard let drawn, let plot, !hidden, drawn.showsTime == plot.showsTime,
+                drawn.points.last?.day == plot.points.last?.day, drawn.history != plot.history || isChecked
+            else {
+                show(plot)
+                return
             }
+            guard cover?.isCovered != true else { return }
+            guard !reduceMotion else {
+                show(plot, motion: Motion.settle(Motion.reduced))
+                return
+            }
+            do { try await Task.sleep(for: Motion.long) } catch { return }
+            if plot == drawn { confirmed += 1 }
+            show(plot, motion: Motion.settle(Motion.long))
+        }
+
+        private func show(_ plot: NativeBalanceHistoryPlot?, motion: Animation? = nil) {
+            seenChecks = checks
+            guard plot != drawn else { return }
+            self.motion = motion
+            old = drawn?.level
+            drawn = plot
+            turn += 1
         }
     }
 
-    struct NativeBalanceHistoryChart: View {
-        let history: NativeBalanceHistory
-        let plot: NativeBalanceHistoryPlot
-        @Environment(\.locale) private var locale
+    private struct NativeBalanceMilestones: View {
+        let opening: AccountOpening?
+        let history: NativeBalanceHistory?
         @Environment(\.amountsHidden) private var hidden
-        @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 150
-        @Figures private var figures
-        @State private var timePlot: NativeBalanceHistoryPlot?
 
-        private var shown: NativeBalanceHistoryPlot { timePlot ?? plot }
-
-        private var axisText: ((Double) -> String)? {
-            if let axis = shown.timeAxis { return { [locale] in axis.label($0, locale: locale) } }
-            return plot.currency.map {
-                let labels = NativeAmountAxisLabels(
-                    ticks: plot.axisTicks, currency: $0, locale: locale, notation: .wholeUnits)
-                return { labels($0) }
-            }
+        private var lowest: NativeBalanceHistory.Row? {
+            guard !hidden, let history, let row = history.lowest, let latest = history.latest,
+                let opening = history.opening, row.balance.amount < latest.balance.amount,
+                row.balance.amount < opening.balance.amount
+            else { return nil }
+            return row
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(
-                    verbatim: NativeBalanceHistoryText.caption(
-                        history, hidden: hidden || timePlot != nil, locale: locale)
-                )
-                .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                NativeTrendLineChart(
-                    points: shown.points, title: Localizer(locale: locale)("Balance history"),
-                    axisDays: [history.points.first?.day, history.points.last?.day].compactMap { $0 },
-                    axisText: axisText, includeZero: shown.includeZero
-                )
-                .frame(height: max(100, plotHeight))
-                .accessibilityIdentifier("native.chart.balanceHistory.plot")
-            }
-            .task(id: TimeInput(history: history, figures: figures)) {
-                timePlot = NativeBalanceHistoryPlot.time(history, figures: figures)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 24) { milestones }.fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 12) { milestones }
             }
         }
 
-        private struct TimeInput: Hashable {
-            let history: NativeBalanceHistory
-            let figures: FigureRenderer
+        @ViewBuilder private var milestones: some View {
+            if let opening {
+                NativeBalanceMilestone(
+                    title: "Opening balance", money: opening.amount, day: opening.date,
+                    identifier: "native.account.detail.opening")
+            }
+            if let lowest {
+                NativeBalanceMilestone(
+                    title: "Lowest balance", money: lowest.balance, day: lowest.day,
+                    identifier: "native.chart.balanceHistory.lowest")
+            }
         }
     }
 
-    struct NativeBalanceHistoryRow: View {
+    private struct NativeBalanceMilestone: View {
         let title: LocalizedStringKey
-        let row: NativeBalanceHistory.Row
+        let money: Money
+        let day: FinancialDate
         let identifier: String
         @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
         @Figures private var figures
 
-        private var layout: AnyLayout {
-            textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        }
-
         var body: some View {
-            layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell(title)
-                    Text(verbatim: NativeNetWorthHistoryText.date(row.day, locale: locale))
-                        .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                }
-                if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
-                OverviewAmount(
-                    money: row.balance, time: figures.text(row.balance, on: row.day, as: .level, estimated: false))
+            VStack(alignment: .leading, spacing: 4) {
+                Text.shell(title).font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
+                OverviewAmount(money: money, time: figures.text(money, on: day, as: .level, estimated: false))
+                Text(verbatim: NativeNetWorthHistoryText.date(day, locale: locale))
+                    .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(identifier)

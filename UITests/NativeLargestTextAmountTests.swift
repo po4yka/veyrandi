@@ -34,6 +34,10 @@ final class NativeLargestTextAmountTests: XCTestCase {
         let balance = app.shellElement("native.account.detail.balance")
         XCTAssertTrue(balance.waitForExistence(timeout: shellTimeout))
         try assertWholeAmount(in: balance, currency: "$")
+        let level = app.shellElement("native.chart.balanceHistory.plot")
+        let start = level.frame.minY
+        level.swipeUp()
+        XCTAssertLessThan(level.frame.minY, start, "A swipe that starts on the line scrolls the page.")
     }
 
     private func assertRecordAmounts(_ arguments: [String]) throws {
