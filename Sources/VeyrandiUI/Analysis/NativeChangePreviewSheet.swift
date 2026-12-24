@@ -66,16 +66,18 @@
                     } label: {
                         actionLabel(Text.shell("Done"))
                     }
+                    .lumenPrimaryAction()
                     .accessibilityIdentifier("native.analysis.preview.done")
                 } else {
                     Button(action: apply) {
                         actionLabel(Text.shell("Apply \(included) changes"))
                     }
+                    .lumenPrimaryAction()
                     .disabled(applying || included == 0)
                     .accessibilityIdentifier("native.analysis.preview.apply")
                 }
             }
-            .lumenPrimaryAction().padding()
+            .padding()
         }
 
         private func actionLabel(_ text: Text) -> some View {
