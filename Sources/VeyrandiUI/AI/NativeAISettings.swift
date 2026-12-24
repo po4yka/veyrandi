@@ -2,6 +2,7 @@
     import AuthenticationServices
     public import SwiftUI
     public import VeyrandiApplication
+    import VeyrandiCore
     import VeyrandiPresentation
 
     extension EnvironmentValues {
@@ -16,19 +17,183 @@
 
     struct NativeAISettings: View {
         @Environment(\.nativeAISettingsSession) var session
+        @Environment(\.nativeAnalysisSession) private var analysis
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
+        @Environment(\.locale) private var locale
+        @State private var loaded = false
 
         var body: some View {
             if let session {
-                content(session).task { await session.load() }
+                content(session)
             } else {
                 Text.shell("AI settings could not be opened.").lumenOpenRows()
             }
         }
 
-        @ViewBuilder func content(_ session: NativeAISettingsSession) -> some View {
+        @ViewBuilder private func content(_ session: NativeAISettingsSession) -> some View {
+            let failure = deviceFailure(session)
             Section {
-                routeRow(session, .off, title: "Off", detail: "Ask AI and cloud analysis are off.")
-                routeRow(session, .onDevice, title: "On this device", detail: "Nothing leaves this device.")
+                NativeAIRouteMap(
+                    target: NativeAIDataRoute(session.preferences, deviceReady: failure == nil), failure: failure,
+                    ready: loaded)
+                NativeAIReviewSwitch(session: session)
+                if session.storeUnavailable {
+                    Text.shell("AI settings could not be saved. Try again.").foregroundStyle(Lumen.secondaryInk)
+                }
+            }
+            .task {
+                await session.load()
+                await checkDevice(session)
+                loaded = true
+            }
+            .onChange(of: session.preferences.route) { Task { await checkDevice(session) } }
+            Section {
+                NativeAILocalRouteRow(session: session, route: .off, title: "Off")
+                NativeAILocalRouteRow(session: session, route: .onDevice, title: "On this device")
+            } header: {
+                Text.shell("Analysis route")
+            }
+            NativeAIRecipientRows(session: session)
+            NativeAIPlanSection(session: session)
+        }
+
+        private func deviceFailure(_ session: NativeAISettingsSession) -> NativeAnalysisFailure? {
+            guard session.preferences.route == .onDevice, case .unavailable(let reason) = analysis?.readiness,
+                reason.isDeviceState
+            else { return nil }
+            return reason
+        }
+
+        private func checkDevice(_ session: NativeAISettingsSession) async {
+            guard session.preferences.route == .onDevice, let analysis, let ledger else { return }
+            await analysis.load(
+                spaceID: ledger.spaceID, language: analysis.language ?? AppLanguage(matching: locale))
+        }
+    }
+
+    private struct NativeAIReviewCause: Identifiable {
+        let title: LocalizedStringKey
+        let symbol: String
+
+        var id: String { symbol }
+
+        static var all: [Self] {
+            [
+                Self(title: "Route", symbol: "point.topleft.down.to.point.bottomright.curvepath"),
+                Self(title: "Model", symbol: "cpu"),
+                Self(title: "Key", symbol: "key"),
+                Self(title: "Data scope", symbol: "doc.text"),
+                Self(title: "Prices", symbol: "tag"),
+                Self(title: "Analysis language", symbol: "globe"),
+            ]
+        }
+    }
+
+    private struct NativeAIReviewSwitch: View {
+        let session: NativeAISettingsSession
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .footnote) private var column: CGFloat = 132
+        @ScaledMetric(relativeTo: .footnote) private var icon: CGFloat = 16
+
+        private static let each: LocalizedStringKey = "Before each cloud request from Ask AI and AI-assisted entry."
+        private static let changed: LocalizedStringKey =
+            """
+            AI-assisted entry sends cloud requests without a review. \
+            Ask AI shows the data the first time after the app opens, then after a change of:
+            """
+
+        private var reviews: Bool { session.preferences.reviewsBeforeSending }
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                if textSize.isAccessibilitySize {
+                    title.accessibilityHidden(true)
+                    toggle.labelsHidden()
+                    detail.accessibilityHidden(true)
+                } else {
+                    toggle
+                }
+                if !reviews {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: column), alignment: .leading)], alignment: .leading,
+                        spacing: 8
+                    ) {
+                        ForEach(NativeAIReviewCause.all) { row($0) }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.ai.review.causes")
+                    .transition(.opacity)
+                }
+            }
+            .animation(reduceMotion ? nil : Motion.settle(), value: reviews)
+        }
+
+        private var title: Text { Text.shell("Review the data to send") }
+
+        private var detail: some View {
+            Text.shell(reviews ? Self.each : Self.changed)
+                .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+        }
+
+        private var toggle: some View {
+            Toggle(
+                isOn: Binding(
+                    get: { reviews }, set: { value in Task { await session.setReviewsBeforeSending(value) } })
+            ) {
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    detail
+                }
+            }
+            .accessibilityIdentifier("native.ai.review")
+        }
+
+        private func row(_ cause: NativeAIReviewCause) -> some View {
+            HStack(spacing: 8) {
+                Image(systemName: cause.symbol).foregroundStyle(Lumen.secondaryInk).frame(width: icon)
+                    .accessibilityHidden(true)
+                Text.shell(cause.title)
+            }
+            .font(Font.allo(.footnote))
+        }
+    }
+
+    private struct NativeAILocalRouteRow: View {
+        let session: NativeAISettingsSession
+        let route: NativeAIRoute
+        let title: LocalizedStringKey
+
+        private var active: Bool { session.preferences.route == route }
+
+        var body: some View {
+            Button {
+                Task { await session.use(route) }
+            } label: {
+                HStack {
+                    if route == .onDevice { ThinkingOrbMark() }
+                    Text.shell(title).foregroundStyle(Color.primary)
+                    Spacer()
+                    if active { NativeAIActiveMark() }
+                }
+            }
+            .accessibilityAddTraits(active ? .isSelected : [])
+            .accessibilityIdentifier(route == .off ? "native.ai.route.off" : "native.ai.route.device")
+        }
+    }
+
+    private struct NativeAIActiveMark: View {
+        var body: some View {
+            Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
+        }
+    }
+
+    private struct NativeAIRecipientRows: View {
+        let session: NativeAISettingsSession
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            Section {
                 ForEach(NativeAIProvider.allCases, id: \.self) { provider in
                     NavigationLink {
                         if provider == .chatGPTPlan {
@@ -41,63 +206,60 @@
                     }
                     .accessibilityIdentifier("native.ai.route.\(provider.rawValue)")
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text.shell("Apple Private Cloud Compute")
+                    Text.shell("Apple has not enabled this service for Veyrandi.").font(Font.allo(.footnote))
+                }
+                .foregroundStyle(Lumen.secondaryInk)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.ai.unavailable.pcc")
             } header: {
-                Text.shell("Analysis route")
+                if textSize.isAccessibilitySize {
+                    Text.shell("Data recipient")
+                } else {
+                    HStack {
+                        Text.shell("Data recipient")
+                        Spacer()
+                        Text.shell("Paid by")
+                    }
+                }
             } footer: {
                 Text.shell("Veyrandi never switches routes by itself. A change applies to the next request.")
             }
-            NativeAIUnavailableRoutes()
-            NativeAIPlanSection(session: session)
-            Section {
-                Toggle(
-                    isOn: Binding(
-                        get: { session.preferences.reviewsBeforeSending },
-                        set: { value in Task { await session.setReviewsBeforeSending(value) } })
-                ) {
-                    Text.shell("Review the data to send")
-                }
-                .accessibilityIdentifier("native.ai.review")
-            } header: {
-                Text.shell("Before each request")
-            } footer: {
-                Text.shell(
-                    """
-                    Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. \
-                    When it is off, Ask AI shows it again only after the route, key, scope or prices change.
-                    """)
-            }
-            Section {
-                NavigationLink(destination: NativeAnalysisRunsPage()) { Text.shell("Analysis runs") }
-                    .accessibilityIdentifier("native.ai.runs")
-            } header: {
-                Text.shell("History")
-            }
-            if session.storeUnavailable {
-                Text.shell("AI settings could not be saved. Try again.").foregroundStyle(Lumen.secondaryInk)
-            }
         }
+    }
 
-        func routeRow(
-            _ session: NativeAISettingsSession, _ route: NativeAIRoute, title: LocalizedStringKey,
-            detail: LocalizedStringKey
-        ) -> some View {
-            Button {
-                Task { await session.use(route) }
-            } label: {
-                HStack {
-                    if route == .onDevice { ThinkingOrbMark() }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text.shell(title).foregroundStyle(Color.primary)
-                        Text.shell(detail).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    }
-                    Spacer()
-                    if session.preferences.route == route {
-                        Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
+    struct NativeAIRouteLabel: View {
+        let provider: NativeAIProvider
+        let active: Bool
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        var body: some View {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: provider.name)
+                    if let next = provider.nextStop { NativeAINextStop(name: next) }
+                    if textSize.isAccessibilitySize {
+                        Group {
+                            Text.shell("Paid by")
+                            Text.shell(provider.payer)
+                        }
+                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        if active { NativeAIActiveMark() }
                     }
                 }
+                Spacer()
+                if !textSize.isAccessibilitySize {
+                    Text.shell(provider.payer).foregroundStyle(Lumen.secondaryInk).multilineTextAlignment(.trailing)
+                    if active { NativeAIActiveMark() }
+                }
             }
-            .accessibilityAddTraits(session.preferences.route == route ? .isSelected : [])
-            .accessibilityIdentifier(route == .off ? "native.ai.route.off" : "native.ai.route.device")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel { _ in
+                Text(verbatim: provider.name)
+                NativeAIRouteFacts(provider: provider)
+            }
+            .accessibilityAddTraits(active ? .isSelected : [])
         }
     }
 
@@ -128,57 +290,9 @@
                     }
                 }
                 .accessibilityIdentifier("native.ai.limit")
+                NavigationLink(destination: NativeAnalysisRunsPage()) { Text.shell("Analysis runs") }
+                    .accessibilityIdentifier("native.ai.runs")
             }
         }
     }
-
-    struct NativeAIUnavailableRoutes: View {
-        var body: some View {
-            Section {
-                DisclosureGroup {
-                    row("Apple Private Cloud Compute", "Apple has not enabled this service for Veyrandi.", id: "pcc")
-                } label: {
-                    Text.shell("Not available yet")
-                }
-            }
-        }
-
-        func row(_ title: LocalizedStringKey, _ reason: LocalizedStringKey, id: String) -> some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text.shell(title).foregroundStyle(Lumen.secondaryInk)
-                Text.shell(reason).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(Text.shell("Not available"))
-            .accessibilityIdentifier("native.ai.unavailable.\(id)")
-        }
-    }
-
-    struct NativeAIRouteLabel: View {
-        let provider: NativeAIProvider
-        let active: Bool
-
-        var body: some View {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: provider.name)
-                    Text.shell(facts).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                }
-                Spacer()
-                if active { Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true) }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(active ? .isSelected : [])
-        }
-
-        var facts: LocalizedStringKey {
-            switch provider {
-            case .chatGPTPlan: "Recipient: OpenAI · Paid by: your ChatGPT plan"
-            case .openAI: "Recipient: OpenAI · Paid by: your API account"
-            case .anthropic: "Recipient: Anthropic · Paid by: your API account"
-            case .openRouter: "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
-            }
-        }
-    }
-
 #endif
