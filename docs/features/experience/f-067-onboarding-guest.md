@@ -1,6 +1,6 @@
 # F-067 — Onboarding, guest use, and account linking
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

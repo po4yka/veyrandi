@@ -1,16 +1,20 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiPresentation
 
     struct DestinationStack: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.dynamicTypeSize) private var textSize
         @Namespace private var tripZoom
         @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
-            if destination == .analytics {
+            if destination != .overview, !isOpen {
+                Color.clear.lumenPage()
+            } else if destination == .analytics {
                 NativeAnalyticsStackScope { stack }
             } else if destination == .transactions, showsRecordPanes {
                 TransactionsPanesView()
@@ -18,6 +22,8 @@
                 stack
             }
         }
+
+        private var isOpen: Bool { ledger?.book != nil }
 
         private var showsRecordPanes: Bool { TransactionsRecordPane.shown(widthClass: widthClass, textSize: textSize) }
 
@@ -42,8 +48,8 @@
 
         private var path: Binding<[ShellRoute]> {
             Binding(
-                get: { state.path(for: destination) },
-                set: { state.setPath($0, for: destination) }
+                get: { isOpen ? state.path(for: destination) : [] },
+                set: { if isOpen { state.setPath($0, for: destination) } }
             )
         }
 

@@ -69,7 +69,7 @@ repository does not use the dependency review action.
 
 `Security` runs daily at 05:07 Asia/Tbilisi, before the Apple CI nightly, and on
 manual dispatch. Its Linux jobs also cover ready fork and dependency-bot PRs.
-Ready same-repository changes use the portable source checks.
+Same-repository pull requests, draft or ready, use the portable source checks.
 
 npm audit checks the whole lock without installation or package scripts.
 Each High or Critical advisory, and an audit that cannot complete, fails the job.
@@ -123,8 +123,8 @@ optional native RE2 package is absent; verify extraction before bot activation.
 Files must reach `main` before scheduled scans and version updates run.
 Publishing follows normal Git authorization. Dependabot alerts and CodeQL
 default setup are on. Enable Dependabot security updates in repository Settings.
-These features remain available after the
-repository becomes private. [SECURITY.md](../.github/SECURITY.md) directs reports
+The repository is public. If it becomes private, CodeQL needs GitHub Code Security.
+[SECURITY.md](../.github/SECURITY.md) directs reports
 to a private maintainer channel.
 
 Check whether the [Renovate App](https://github.com/apps/renovate) already has

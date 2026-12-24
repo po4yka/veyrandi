@@ -1,7 +1,7 @@
 # Accounting, obligations, forecasts and funding
 
-This stage implements deterministic Core workflows over explicit immutable reads.
-An application adapter must persist accepted batches, enforce access and capture
+These engines are deterministic Core workflows over explicit immutable reads.
+The application layer persists accepted batches, enforces access and captures
 one current read. The workflows do not execute payments or supply financial UI.
 
 ## Accounting

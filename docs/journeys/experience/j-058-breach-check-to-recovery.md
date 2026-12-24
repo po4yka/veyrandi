@@ -1,7 +1,5 @@
 # J-058 — Identity breach check through account recovery guidance
 
-Status: Planned.
-
 ## Goal and linked features
 
 Review a source-supported contact-identifier breach result without confusing it with financial fraud. Linked features: [F-089](../../features/experience/f-089-permissions-service-status.md), [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md), [F-119](../../features/experience-additions/f-119-identity-breach-alerts.md).

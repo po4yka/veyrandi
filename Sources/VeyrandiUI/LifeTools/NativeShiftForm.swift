@@ -49,28 +49,28 @@
                 TextField(text: $breakMinutes) {
                     Text.shell("Unpaid break, minutes").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.decimalPad)
+                .fieldKeyboard(.decimalPad)
                 .accessibilityIdentifier("native.life.shift.break")
                 switch basis {
                 case .hourly, nil:
                     TextField(text: $overtimeHours) {
                         Text.shell("Overtime, hours").foregroundStyle(Lumen.secondaryInk)
                     }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.shift.overtime")
                 case .fixed:
                     TextField(text: $quantity) { Text.shell("Pay periods").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.periods")
                 case .piece:
                     TextField(text: $quantity) { Text.shell("Pieces made").foregroundStyle(Lumen.secondaryInk) }
-                        .keyboardType(.decimalPad)
+                        .fieldKeyboard(.decimalPad)
                         .accessibilityIdentifier("native.life.shift.pieces")
                 }
                 if let earlier = existing?.corrections, !earlier.isEmpty {
                     Section {
                         ForEach(earlier.reversed(), id: \.self) { correction in
-                            Text(verbatim: NativeWorkText.span(correction.previous))
+                            Text(verbatim: NativeWorkText.span(correction.previous, locale: locale))
                                 .accessibilityIdentifier("native.life.shift.earlier")
                         }
                     } header: {

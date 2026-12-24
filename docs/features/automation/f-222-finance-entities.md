@@ -1,6 +1,6 @@
 # F-222 — Finance entity identity and system context
 
-Status: Partly implemented (change `complete-native-ui-inventory`, in Git history): book, account, category, and result entities exist with stable identifiers; actual Siri and Shortcuts execution is not verified.
+Status: In the app. Book, account, category, and result entities have stable identifiers. Execution by Siri and Shortcuts on a device is not verified.
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # F-046 — Deposit interest estimates
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

@@ -1,7 +1,5 @@
 # J-021 — Reconcile a split paycheck
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Compare expected income with partial actual receipts and their destination accounts.

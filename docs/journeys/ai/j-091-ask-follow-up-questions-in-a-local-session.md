@@ -1,7 +1,5 @@
 # J-091 — Ask follow-up questions in a local session
 
-Status: Planned.
-
 ## Goal and linked features
 
 Understand a selected financial report through local follow-up questions. Use F-181, F-161, F-162, F-165, F-166, and F-051.

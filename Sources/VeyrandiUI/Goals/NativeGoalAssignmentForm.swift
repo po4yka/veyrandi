@@ -25,7 +25,7 @@
         private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
         private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         private var prepared: NativeGoalAssignmentPrepared? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.goal.target.definition.target?.currency }
@@ -46,8 +46,6 @@
                 Group {
                     if saved {
                         completion
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
@@ -166,9 +164,10 @@
                 ) { Text(verbatim: currency?.code ?? "").foregroundStyle(Lumen.secondaryInk) }
                 .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused).accessibilityIdentifier("native.goal.assignment.amount")
-                .task {
+                .task(id: busy) {
+                    guard !busy, restoring == nil, amountText.isEmpty else { return }
                     try? await Task.sleep(for: .milliseconds(500))
-                    if restoring == nil, amountText.isEmpty { focused = true }
+                    if !Task.isCancelled { focused = true }
                 }
             } label: {
                 Text.shell("Amount")

@@ -1,6 +1,6 @@
 # F-003 — Transaction changes and batch actions
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

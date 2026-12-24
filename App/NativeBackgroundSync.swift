@@ -99,14 +99,29 @@ enum NativeBackgroundSync {
                 access: NativeSpaceAccessDisk(root: base.rootURL),
                 attachmentsURL: book.storeURL(.attachments, in: base.rootURL), syncRoot: base.rootURL, clock: Date.init)
             let before = try await repository.read(spaceID: spaceID).basis
+            let life = await lifeBook(of: book, ledger: repository, root: base.rootURL)
             let engine = try NativeSyncComposition.engine(
                 spaceID: spaceID, repository: repository, configuration: configuration)
             var failed = false
             do { _ = try await engine.sync() } catch { failed = true }
             let after = try await repository.read(spaceID: spaceID).basis
-            return (before != after, failed)
+            let changed = await life != lifeBook(of: book, ledger: repository, root: base.rootURL)
+            return (before != after || changed, failed)
         } catch {
             return (false, true)
+        }
+    }
+
+    private static func lifeBook(
+        of book: NativeLocalBook, ledger: SwiftDataLedgerRepository, root: URL
+    ) async -> NativeLifeBook? {
+        do {
+            return try await SwiftDataLifeBookStore(
+                storeURL: book.storeURL(.life, in: root), spaceID: book.spaceID, ledger: ledger
+            ).read()
+        } catch {
+            NativeFailureLog.record("background sync life", error)
+            return nil
         }
     }
 
@@ -135,11 +150,11 @@ extension View {
             Task {
                 await ledger?.load()
                 await sync?.load()
+                await life?.load()
             }
         }
         .onChange(of: sync?.status.lastSync) {
-            guard let life, !life.isSaving else { return }
-            Task { await life.load() }
+            Task { await life?.load() }
         }
     }
 }

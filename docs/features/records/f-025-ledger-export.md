@@ -1,6 +1,6 @@
 # F-025 — Ledger export and portable copies
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

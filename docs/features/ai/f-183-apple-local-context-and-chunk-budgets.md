@@ -1,6 +1,6 @@
 # F-183 — Apple local context and chunk budgets
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

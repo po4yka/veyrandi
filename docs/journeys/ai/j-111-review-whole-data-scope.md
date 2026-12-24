@@ -1,7 +1,5 @@
 # J-111 — Review a whole-data analysis scope
 
-Status: Planned.
-
 ## Goal and linked features
 
 Review a whole-data analysis scope. Features: F-043, F-047, F-069–F-076, F-140–F-153, F-161, F-164.

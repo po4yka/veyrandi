@@ -1,7 +1,5 @@
 # J-057 — Dashboard personalization through accessible navigation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep financial meaning and navigation clear while the user changes the dashboard. Linked features: [F-079](../../features/experience/f-079-dashboard-blocks.md), [F-080](../../features/experience/f-080-appearance-options.md), [F-081](../../features/experience/f-081-navigation-quick-actions.md), [F-082](../../features/experience/f-082-accessible-adaptive-ui.md).

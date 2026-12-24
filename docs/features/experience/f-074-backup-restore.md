@@ -1,6 +1,6 @@
 # F-074 — Backups and scoped restore
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

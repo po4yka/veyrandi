@@ -1,6 +1,6 @@
 # F-016 — Invoice and statement document extraction
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

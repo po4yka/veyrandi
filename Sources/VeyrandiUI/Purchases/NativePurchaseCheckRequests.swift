@@ -29,7 +29,7 @@
     private struct NativePurchaseCheckRequestSheet: ViewModifier {
         @Bindable private var requests = NativePurchaseCheckRequests.shared
         @Environment(\.nativePurchases) private var purchases
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currency
@@ -37,13 +37,14 @@
         @State private var owner = UUID()
 
         func body(content: Content) -> some View {
-            content.sheet(item: purchases == nil ? .constant(nil) : $requests.pending) { request in
+            content.sheet(item: purchases == nil || ledger == nil ? .constant(nil) : $requests.pending) { request in
                 if let purchases { NativePurchaseCheckForm(session: purchases, prefill: request) }
             }
             .onAppear(perform: register)
             .onChange(of: hidden) { register() }
             .onChange(of: referenceDate) { register() }
             .onChange(of: purchases.map(ObjectIdentifier.init)) { register() }
+            .onChange(of: ledger.map(ObjectIdentifier.init)) { register() }
             .onChange(of: currency.map(ObjectIdentifier.init)) { register() }
             .onDisappear {
                 guard requests.previewOwner == owner else { return }
@@ -58,8 +59,8 @@
         }
 
         private var preview: ((NativePurchaseCheckPrefill) -> NativePurchaseSnippet)? {
-            guard let purchases else { return nil }
-            let (ledger, currency, hidden, referenceDate, lock) = (ledger, currency, hidden, referenceDate, lock)
+            guard let purchases, let ledger else { return nil }
+            let (currency, hidden, referenceDate, lock) = (currency, hidden, referenceDate, lock)
             return { request in
                 guard lock?.preference.isEnabled != true, let price = request.price, let read = ledger.financialRead,
                     let today = ledger.financialDay(referenceDate)
@@ -72,7 +73,7 @@
                     input,
                     context: .init(
                         read: read, rates: currency?.value?.activeRates, book: purchases.book, today: today,
-                        now: ledger.now()))
+                        now: ledger.instant(nil)))
                 return .init(check, amountsHidden: hidden)
             }
         }

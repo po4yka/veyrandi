@@ -1,6 +1,6 @@
 # F-034 — Forecast and daily allowance
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

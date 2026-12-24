@@ -1,7 +1,5 @@
 # J-001 — First local expense
 
-Status: Planned.
-
 ## Goal and linked features
 
 Record a first expense and verify the local account balance. Uses F-067, F-005, F-006, F-007, F-001, F-072, and F-083.

@@ -46,7 +46,7 @@
                     }
                     .lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Plans"))

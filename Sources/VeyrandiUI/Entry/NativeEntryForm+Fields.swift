@@ -203,10 +203,12 @@
                 verticalSizeClass != .compact
                 && (large || textSize.isAccessibilitySize || widthClass == .regular || wideValue)
             let field = ZStack(alignment: .leading) {
-                TextField(text: input, prompt: Text(verbatim: masked ? "" : "—")) {
+                TextField(
+                    text: input, prompt: Text(verbatim: masked ? "" : "—").foregroundStyle(Lumen.secondaryInk)
+                ) {
                     Text.shell(title).foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(keyboard(for: keyPath))
+                .fieldKeyboard(keyboard(for: keyPath))
                 .multilineTextAlignment(stacked || widthClass == .regular ? .leading : .trailing)
                 .foregroundStyle(display == nil ? Color.primary : Color.clear)
                 .accessibilityLabel(Text.shell(title))

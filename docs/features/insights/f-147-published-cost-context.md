@@ -1,6 +1,6 @@
 # F-147 — Published cost and purchasing-power context
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: Planned.
 
 ## Purpose
 

@@ -72,6 +72,8 @@ struct FigureRenderer: Hashable, Sendable {
         basis.flatMap { build(FigureBasis($0)) }
     }
 
+    func converts(_ money: Money, on day: FinancialDate) -> Bool { available?.converts(money, on: day) ?? false }
+
     func measureLife<Model: FigureModel>(_ build: (FigureBasis) -> Model?) -> Model? {
         available.flatMap { build(FigureBasis($0)) }
     }

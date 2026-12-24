@@ -1,7 +1,5 @@
 # J-040 — Service setup through payment and cancellation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep one service understandable from its initial trial through observed payment and later cancellation. Linked features: [F-060](../../features/experience/f-060-subscription-records.md), [F-061](../../features/experience/f-061-service-lifecycle.md), [F-062](../../features/experience/f-062-service-history.md), [F-063](../../features/experience/f-063-service-templates.md), [F-064](../../features/experience/f-064-service-cost-views.md), [F-065](../../features/experience/f-065-upcoming-events.md), [F-066](../../features/experience/f-066-reminder-controls.md).

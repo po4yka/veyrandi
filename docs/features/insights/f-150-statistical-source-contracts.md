@@ -1,6 +1,6 @@
 # F-150 — Statistical source catalog and metric contracts
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

@@ -64,7 +64,8 @@ struct LocalizerLifeTimeTextTests {
         arguments: [
             ("0.0167", false, "1\u{00A0}минута"), ("0.0334", false, "2\u{00A0}минуты"),
             ("0.75", false, "45\u{00A0}минут"), ("1", false, "1\u{00A0}час"), ("3", false, "3\u{00A0}часа"),
-            ("5", false, "5\u{00A0}часов"), ("176", false, "22 рабочих дня"), ("120", false, "15 рабочих дней"),
+            ("5", false, "5\u{00A0}часов"), ("176", false, "22\u{00A0}рабочих дня"),
+            ("120", false, "15\u{00A0}рабочих дней"),
             ("1.5", false, "1,5\u{00A0}часа"), ("60", false, "7,5\u{00A0}рабочего дня"),
             ("-60", true, "\u{2212}7,5\u{00A0}рабочего дня"), ("60", true, "+7,5\u{00A0}рабочего дня"),
         ])
@@ -123,7 +124,7 @@ struct LocalizerLifeTimeTextTests {
                 "-60", NativeFigure.Meaning.change, "\u{2212}7,5\u{00A0}раб.\u{00A0}дн.",
                 "\u{2212}7,5\u{00A0}рабочего дня"
             ),
-            ("72", NativeFigure.Meaning.level, "9\u{00A0}раб.\u{00A0}дн.", "9 рабочих дней"),
+            ("72", NativeFigure.Meaning.level, "9\u{00A0}раб.\u{00A0}дн.", "9\u{00A0}рабочих дней"),
         ])
     func figureRussian(hours: String, meaning: NativeFigure.Meaning, shown: String, spoken: String) throws {
         let figure = try time(hours, meaning, in: russian)
