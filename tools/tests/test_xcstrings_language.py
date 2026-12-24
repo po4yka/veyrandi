@@ -44,6 +44,7 @@ class CatalogLanguageTests(unittest.TestCase):
         self.assertEqual(tool.required_plurals("ar"), {"zero", "one", "two", "few", "many", "other"})
         self.assertEqual(tool.required_plurals("pl"), {"one", "few", "many", "other"})
         self.assertEqual(tool.required_plurals("th"), {"other"})
+        self.assertEqual(tool.required_plurals("he"), {"one", "two", "other"})
 
 
 if __name__ == "__main__":

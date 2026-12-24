@@ -13,6 +13,7 @@
         @Environment(\.nativeRootTitleEdge) private var titleEdge
         @Environment(\.nativeRootNotice) private var rootNotice
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.layoutDirection) private var direction
         @State private var leadingEdge: CGFloat?
 
         var body: some View {
@@ -44,6 +45,13 @@
                 }
                 if let lead { measured(lead) }
             }
+            .padding(.leading, placement == .list && period != nil ? min(shift, 0) : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { [direction] proxy in
+                proxy.leadingEdge(in: direction)
+            } action: { edge in
+                leadingEdge = edge
+            }
         }
 
         private var lead: AnyView? {
@@ -71,13 +79,7 @@
         private func measured(_ period: AnyView) -> some View {
             period
                 .environment(\.nativeRootPeriodInset, rowInset)
-                .padding(.leading, placement == .list ? min(shift, 0) : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.frame(in: .global).minX
-                } action: { edge in
-                    leadingEdge = edge
-                }
                 .background {
                     GeometryReader { proxy in
                         Color.clear.preference(
@@ -114,7 +116,7 @@
 
         func body(content: Content) -> some View {
             content
-                .modifier(RootTopGeometry(isRegularWidth: horizontalSizeClass == .regular, isPastTitle: $isPastTitle))
+                .modifier(RootTopGeometry(isPastTitle: $isPastTitle))
                 .modifier(LumenRootBackdrop(mood: lifeTimeUnit ? .life : mood, optics: destination == .overview))
                 .transformAnchorPreference(key: NativeRootHeaderGeometry.self, value: .bounds) { value, anchor in
                     value.viewport = anchor
@@ -135,7 +137,7 @@
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .background { inlineTitleMeasure }
-                .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                .onGeometryChange(for: CGFloat.self, of: \.size.width.withoutLayoutNoise) { width in
                     barWidth = width
                 }
                 .onChange(of: textSize) { _, _ in measureAddAgain() }
@@ -224,17 +226,17 @@
     }
 
     private struct RootTopGeometry: ViewModifier {
-        let isRegularWidth: Bool
         @Binding var isPastTitle: Bool
         @Environment(\.nativeReadableInset) private var readableInset
+        @Environment(\.layoutDirection) private var direction
         @State private var titleEdge: CGFloat?
 
         func body(content: Content) -> some View {
             content
                 .environment(\.nativeRootTitleEdge, titleEdge)
-                .onGeometryChange(for: CGFloat.self) { [readableInset, isRegularWidth] proxy in
-                    let margin: CGFloat = isRegularWidth || proxy.size.width >= 414 ? 20 : 16
-                    return proxy.frame(in: .global).minX - readableInset + margin
+                .onGeometryChange(for: CGFloat.self) { [readableInset, direction] proxy in
+                    let margin: CGFloat = proxy.size.width >= 414 ? 20 : 16
+                    return (proxy.leadingEdge(in: direction) - readableInset + margin).withoutLayoutNoise
                 } action: { edge in
                     titleEdge = edge
                 }
@@ -244,6 +246,17 @@
                     isPastTitle = past
                 }
         }
+    }
+
+    extension GeometryProxy {
+        nonisolated fileprivate func leadingEdge(in direction: LayoutDirection) -> CGFloat {
+            let frame = frame(in: .global)
+            return (direction == .rightToLeft ? -frame.maxX : frame.minX).withoutLayoutNoise
+        }
+    }
+
+    nonisolated extension CGFloat {
+        fileprivate var withoutLayoutNoise: CGFloat { (self * 1000).rounded() / 1000 }
     }
 
     nonisolated private struct NativeRootHeaderGeometry: PreferenceKey {

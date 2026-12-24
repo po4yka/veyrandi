@@ -1217,6 +1217,7 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 - **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book of a test, with its fixed date
 - **THEN** the period row is directly below the example notice, which is directly below the large title
+- **AND** in a content area that is not wider than 1100 points, the title, the example notice, and the selected period start on one edge, also in the list column of Transactions on an iPad
 - **AND** on Overview and Transactions its first word is "September" with the caption "2026", and "August" follows it
 
 #### Scenario: Capital and Planning
@@ -1235,6 +1236,15 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 - **WHEN** the row is moved to its end
 - **THEN** the last period is the period that contains the earliest record
+- **AND** it rests on the leading edge of the title and is not cut off, also when its name is short
+
+#### Scenario: Right-to-left period row
+
+- **WHEN** Overview, Transactions, or Analytics opens in Arabic
+- **THEN** the selected period starts on the right edge of the title, and the earlier periods follow it to the left
+- **AND** the row stays on that edge when the other periods load after the selected one
+- **AND** the text fades out at the left edge
+- **AND** the accessibility frame of each period is where the period is drawn
 
 #### Scenario: Largest text size
 

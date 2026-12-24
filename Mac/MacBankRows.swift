@@ -53,7 +53,7 @@ struct MacBankRows: View {
     }
 
     @ViewBuilder private var totals: some View {
-        LabeledContent("Ready", value: preview.readyRows.count, format: .number)
+        LabeledContent("Ready rows", value: preview.readyRows.count, format: .number)
         LabeledContent("Errors", value: preview.failedCount, format: .number)
         LabeledContent("Duplicates", value: preview.duplicateCount, format: .number)
         LabeledContent("Possible duplicates", value: preview.possibleDuplicateCount, format: .number)
@@ -67,7 +67,7 @@ struct MacBankRows: View {
                 isOn: Binding(
                     get: { !session.settings.excluded.contains(row.id) },
                     set: { session.settings.excluded[includes: row.id] = !$0 }))
-        case .duplicate: Text("Duplicate")
+        case .duplicate: Text("Duplicate row")
         case .possibleDuplicate:
             Button("Keep possible duplicate") { session.settings.keptDuplicates.insert(row.id) }
         case .skipped: Text("Skipped")

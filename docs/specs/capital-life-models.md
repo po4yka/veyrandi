@@ -1627,7 +1627,7 @@ repayment SHALL close the form with no question.
 - **THEN** the form captures the full current basis, asset revision and original owner, explains that the asset is shared by its holdings, and requires a separate Save asset details action
 - **AND** accepted correction and relaunch retain quantity, ownership, full cost, prices and cash without creating another asset
 - **AND** incompatible precision preserves input with an explanation; save failure and unknown acknowledgement retain the exact original command, and confirmed discard first abandons its retained review
-- **AND** hidden mode masks retained names and symbols; only actively typed replacement text appears in its focused field
+- **AND** hidden mode shows the retained names with no digit and hides the retained symbols; only actively typed replacement text appears in its focused field
 
 ### Requirement: Prepared personal debt repayment cancellation and relaunch
 
@@ -1739,6 +1739,14 @@ Holding detail SHALL show the gain or loss of the units that the person still ho
 - **WHEN** a holding has a price and no purchase cost
 - **THEN** the detail shows its value and no gain or loss
 
+### Requirement: Hidden asset names
+With hidden amounts, the list of holdings, the holding detail, the price form and each review of a holding SHALL show and speak the name of the asset. Each digit of the name, each separator inside a number and each adjacent sign SHALL show as "•" (owner decision 2026-12-24). The name field of the asset details form SHALL stay empty until the person types a replacement.
+
+#### Scenario: Name of an asset with a number
+- **GIVEN** a holding of the asset "Index fund 500"
+- **WHEN** amounts are hidden
+- **THEN** the list, the detail and the reviews show "Index fund •••"
+
 ### Requirement: Holding result comes first
 Holding detail SHALL start with the name of the asset, the value of the share of the person, the date of the price in that value, and the total result with its label, its sign and its percent. The label SHALL say that the result is a total, because the ledger does not know the period of a purchase cost. Each amount of the result SHALL count the share of the person:
 
@@ -1753,7 +1761,7 @@ The total and the percent SHALL be absent when one existing part is unknown or h
 
 A mark below the result SHALL show how the paid money became the current value, the proceeds and the income. An unknown price or cost SHALL be an open part of the mark and SHALL NOT be a zero. When the other side is zero, the mark SHALL have only open threads. The mark SHALL be hidden from assistive technology, because the figure and the rows give the same facts. When only the held part exists, one row SHALL give the paid amount. When more parts exist, each part SHALL have a row: the held and the sold parts give the gain, the paid amount and the current or received amount, and the income part gives the income. When the share is less than 100 percent, the facts SHALL also give the cost for the whole holding and say that the value counts the share.
 
-Add unit price, Record purchase and Record sale SHALL be directly below the result. Record distribution, Stock split, Correct quantity, Edit opening and Edit asset details SHALL be in the More menu. The price facts, the facts of the holding, the histories and the picture SHALL follow the result. When the value is unknown, the reason and Add unit price SHALL be next to the value, and Add unit price SHALL NOT be below the result again. With hidden amounts, the name SHALL be absent, as in the list of holdings, and a tap on a part SHALL do nothing.
+Add unit price, Record purchase and Record sale SHALL be directly below the result. Record distribution, Stock split, Correct quantity, Edit opening and Edit asset details SHALL be in the More menu. The price facts, the facts of the holding, the histories and the picture SHALL follow the result. When the value is unknown, the reason and Add unit price SHALL be next to the value, and Add unit price SHALL NOT be below the result again. With hidden amounts, a tap on a part SHALL do nothing.
 
 #### Scenario: Held, sold and income parts
 - **GIVEN** a holding of 10 units with a share of 50 percent, a purchase cost of 100 EUR and a price of 15 EUR

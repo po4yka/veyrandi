@@ -49,6 +49,8 @@ def required_plurals(language):
         return {"other"}
     if language == "ar":
         return PLURALS
+    if language == "he":
+        return {"one", "two", "other"}
     return {"one", "few", "many", "other"} if language in {"ru", "pl", "uk"} else {"one", "other"}
 
 
