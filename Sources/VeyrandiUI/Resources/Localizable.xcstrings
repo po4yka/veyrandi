@@ -2144,6 +2144,131 @@
         }
       }
     },
+    "AI-assisted entry sends cloud requests without a review. Ask AI shows the data the first time after the app opens, then after a change of:" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل الإدخال بمساعدة الذكاء الاصطناعي الطلبات السحابية دون مراجعة. يعرض “سؤال الذكاء الاصطناعي” البيانات في المرة الأولى بعد فتح التطبيق، ثم بعد تغيّر أي مما يلي:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die KI-gestützte Erfassung sendet Cloud-Anfragen ohne Prüfung. „KI fragen“ zeigt die Daten beim ersten Mal nach dem Öffnen der App und danach nach einer Änderung an:"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-assisted entry sends cloud requests without a review. Ask AI shows the data the first time after the app opens, then after a change of:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La captura con IA envía solicitudes a la nube sin revisión. “Preguntar a la IA” muestra los datos la primera vez después de abrir la app y luego cuando cambia algo de esto:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La saisie assistée par IA envoie les requêtes cloud sans vérification. Demander à l’IA affiche les données la première fois après l’ouverture de l’app, puis si l’un de ces éléments change :"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI की मदद वाली एंट्री क्लाउड अनुरोध बिना जाँच के भेजती है। “AI से पूछें” ऐप खुलने के बाद डेटा पहली बार दिखाता है, फिर इनमें से कुछ बदलने पर:"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entri berbantuan AI mengirim permintaan cloud tanpa tinjauan. Tanya AI menampilkan data pada kali pertama setelah app dibuka, lalu setelah salah satu dari ini berubah:"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inserimento con IA invia le richieste al cloud senza controllo. Chiedi all’IA mostra i dati la prima volta dopo l’apertura dell’app e poi se cambia uno di questi elementi:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI入力は確認なしでクラウドにリクエストを送信します。「AIに質問」は、アプリを開いてから初回と、次のいずれかが変わったときにデータを表示します："
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 보조 입력은 클라우드 요청을 검토 없이 보내요. AI에게 묻기는 앱을 연 뒤 처음 한 번, 그다음에는 다음 중 하나가 바뀔 때 데이터를 보여 줘요:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoer met AI verstuurt cloudverzoeken zonder controle. Vraag AI toont de gegevens de eerste keer nadat de app is geopend en daarna als een van deze wijzigt:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadzanie z pomocą AI wysyła zapytania do chmury bez sprawdzania. „Zapytaj AI” pokazuje dane za pierwszym razem po otwarciu aplikacji, a potem, gdy zmieni się:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A entrada assistida por IA envia solicitações na nuvem sem revisão. O “Perguntar à IA” mostra os dados na primeira vez após a abertura do app e depois se um destes itens mudar:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввод с ИИ отправляет облачные запросы без проверки. «Спросить ИИ» показывает данные в первый раз после запуска приложения, а потом — если изменится:"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การกรอกด้วย AI จะส่งคำขอคลาวด์โดยไม่มีการตรวจสอบ “ถาม AI” จะแสดงข้อมูลในครั้งแรกหลังเปิดแอป และเมื่อสิ่งใดต่อไปนี้เปลี่ยน:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ destekli giriş, bulut isteklerini inceleme olmadan gönderir. Yapay zekâya sor, verileri uygulama açıldıktan sonra ilk seferde ve sonra şunlardan biri değişince gösterir:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введення за допомогою ШІ надсилає хмарні запити без перевірки. «Запитати ШІ» показує дані вперше після запуску застосунку, а потім — якщо зміниться:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập liệu có AI hỗ trợ gửi yêu cầu đám mây mà không cần xem lại. Hỏi AI hiển thị dữ liệu ở lần đầu sau khi mở ứng dụng, sau đó khi một trong các mục này thay đổi:"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI辅助记录会直接发送云端请求，不经核对。“询问AI”会在打开App后首次以及以下任一项变化后显示数据："
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 輔助輸入會直接傳送雲端要求，不經核對。「詢問 AI」會在打開 App 後首次以及以下任一項變更後顯示資料："
+          }
+        }
+      }
+    },
     "Access to this book changed. Check again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -53681,131 +53806,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送時檢查"
-          }
-        }
-      }
-    },
-    "Recipient: OpenAI · Paid by: your ChatGPT plan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلم: OpenAI · الدفع من: خطة ChatGPT لديك"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenAI · Bezahlt über: dein ChatGPT-Abo"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenAI · Paid by: your ChatGPT plan"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Lo paga: tu plan de ChatGPT"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenAI · Payé par : votre abonnement ChatGPT"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पाने वाला: OpenAI · भुगतान: आपका ChatGPT प्लान"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenAI · Dibayar oleh: paket ChatGPT Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: il tuo piano ChatGPT"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenAI · 支払い元：ご利用のChatGPTプラン"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "받는 곳: OpenAI · 결제: 내 ChatGPT 요금제"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenAI · Betaald via: je ChatGPT-abonnement"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenAI · Opłaca: twój plan ChatGPT"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenAI · Pago por: seu plano do ChatGPT"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenAI · Оплата: ваша подписка ChatGPT"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenAI · ชำระโดย: แพ็กเกจ ChatGPT ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alıcı: OpenAI · Ödeyen: ChatGPT planınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отримувач: OpenAI · Оплата: ваш план ChatGPT"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Người nhận: OpenAI · Trả bởi: gói ChatGPT của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 费用由你的ChatGPT套餐支付"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付費方：你的 ChatGPT 方案"
           }
         }
       }
@@ -129089,131 +129089,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "之前"
-          }
-        }
-      }
-    },
-    "Before each request" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قبل كل طلب"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vor jeder Anfrage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Before each request"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antes de cada solicitud"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avant chaque requête"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हर अनुरोध से पहले"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sebelum tiap permintaan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prima di ogni richiesta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リクエストのたび"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "요청 전마다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vóór elk verzoek"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przed każdym żądaniem"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Antes de cada solicitação"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед каждым запросом"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ก่อนแต่ละคำขอ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her istekten önce"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перед кожним запитом"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trước mỗi yêu cầu"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次请求前"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次要求前"
           }
         }
       }
@@ -295858,131 +295733,6 @@
         }
       }
     },
-    "Not available yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "غير متاح بعد"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch nicht verfügbar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not available yet"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no disponible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore disponible"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अभी उपलब्ध नहीं"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum tersedia"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non ancora disponibile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "まだ利用できません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 사용할 수 없음"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog niet beschikbaar"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeszcze niedostępne"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda não disponível"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Пока недоступно"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังใช้ไม่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henüz mevcut değil"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поки недоступно"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chưa khả dụng"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "暂不可用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚無法使用"
-          }
-        }
-      }
-    },
     "Not available: Choose a category" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -351528,381 +351278,6 @@
         }
       }
     },
-    "Recipient: Anthropic · Paid by: your API account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: Anthropic · الدفع: حسابك في API"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: Anthropic · Bezahlt von: deinem API-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: Anthropic · Paid by: your API account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: Anthropic · Paga: tu cuenta de API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : Anthropic · Payé par : votre compte API"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: Anthropic · भुगतान: आपके API खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: Anthropic · Dibayar oleh: akun API Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: Anthropic · Paga: il tuo account API"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：Anthropic・支払い：自分のAPIアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: Anthropic · 비용 부담: 내 API 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: Anthropic · Betaald door: je API-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: Anthropic · Płaci: twoje konto API"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: Anthropic · Pago por: sua conta de API"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: Anthropic · Оплата: ваш API-аккаунт"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: Anthropic · ผู้จ่าย: บัญชี API ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: Anthropic · Ödeyen: API hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: Anthropic · Оплата: ваш обліковий запис API"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: Anthropic · Trả phí: tài khoản API của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：Anthropic · 付费方：你的API账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：Anthropic · 付費方：你的 API 帳號"
-          }
-        }
-      }
-    },
-    "Recipient: OpenAI · Paid by: your API account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: OpenAI · الدفع: حسابك في API"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenAI · Bezahlt von: deinem API-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenAI · Paid by: your API account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: tu cuenta de API"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenAI · Payé par : votre compte API"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: OpenAI · भुगतान: आपके API खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenAI · Dibayar oleh: akun API Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenAI · Paga: il tuo account API"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenAI・支払い：自分のAPIアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: OpenAI · 비용 부담: 내 API 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenAI · Betaald door: je API-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenAI · Płaci: twoje konto API"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenAI · Pago por: sua conta de API"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenAI · Оплата: ваш API-аккаунт"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenAI · ผู้จ่าย: บัญชี API ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: OpenAI · Ödeyen: API hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: OpenAI · Оплата: ваш обліковий запис API"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: OpenAI · Trả phí: tài khoản API của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付费方：你的API账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenAI · 付費方：你的 API 帳號"
-          }
-        }
-      }
-    },
-    "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المستلِم: OpenRouter ومزوّد النموذج · الدفع: حسابك في OpenRouter"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfänger: OpenRouter und der Modellanbieter · Bezahlt von: deinem OpenRouter-Konto"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recipient: OpenRouter and the model provider · Paid by: your OpenRouter account"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenRouter y el proveedor del modelo · Paga: tu cuenta de OpenRouter"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinataire : OpenRouter et le fournisseur du modèle · Payé par : votre compte OpenRouter"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "प्राप्तकर्ता: OpenRouter और मॉडल प्रोवाइडर · भुगतान: आपके OpenRouter खाते से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penerima: OpenRouter dan penyedia model · Dibayar oleh: akun OpenRouter Anda"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatario: OpenRouter e il fornitore del modello · Paga: il tuo account OpenRouter"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送信先：OpenRouterとモデル提供元・支払い：自分のOpenRouterアカウント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "수신: OpenRouter 및 모델 제공업체 · 비용 부담: 내 OpenRouter 계정"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontvanger: OpenRouter en de modelprovider · Betaald door: je OpenRouter-account"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odbiorca: OpenRouter i dostawca modelu · Płaci: twoje konto OpenRouter"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Destinatário: OpenRouter e o provedor do modelo · Pago por: sua conta OpenRouter"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Получатель: OpenRouter и провайдер модели · Оплата: ваш аккаунт OpenRouter"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ผู้รับ: OpenRouter และผู้ให้บริการโมเดล · ผู้จ่าย: บัญชี OpenRouter ของคุณ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alan: OpenRouter ve model sağlayıcı · Ödeyen: OpenRouter hesabınız"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одержувач: OpenRouter і постачальник моделі · Оплата: ваш обліковий запис OpenRouter"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bên nhận: OpenRouter và nhà cung cấp mô hình · Trả phí: tài khoản OpenRouter của bạn"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenRouter和模型服务商 · 付费方：你的OpenRouter账户"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "接收方：OpenRouter 與模型供應商 · 付費方：你的 OpenRouter 帳號"
-          }
-        }
-      }
-    },
     "Recognized text (%lld characters, %lld pages)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -404086,127 +403461,752 @@
         }
       }
     },
-    "Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. When it is off, Ask AI shows it again only after the route, key, scope or prices change." : {
+    "Before each cloud request from Ask AI and AI-assisted entry." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض ما يُرسَل إلى المزوّد قبل كل طلب سحابي من “سؤال الذكاء الاصطناعي” والإدخال بمساعدة الذكاء الاصطناعي. عند إيقافه، لا يعرضه “سؤال الذكاء الاصطناعي” مرة أخرى إلا بعد تغيّر المسار أو المفتاح أو النطاق أو الأسعار."
+            "value" : "قبل كل طلب سحابي من “سؤال الذكاء الاصطناعي” والإدخال بمساعدة الذكاء الاصطناعي."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeigt vor jeder Cloud-Anfrage aus „KI fragen“ und der KI-gestützten Erfassung, was an den Anbieter geht. Wenn die Option aus ist, zeigt „KI fragen“ dies erst wieder, nachdem sich Route, Schlüssel, Datenumfang oder Preise geändert haben."
+            "value" : "Vor jeder Cloud-Anfrage aus „KI fragen“ und der KI-gestützten Erfassung."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows what goes to the provider before each cloud request from Ask AI and AI-assisted entry. When it is off, Ask AI shows it again only after the route, key, scope or prices change."
+            "value" : "Before each cloud request from Ask AI and AI-assisted entry."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra lo que se envía al proveedor antes de cada solicitud a la nube desde “Preguntar a la IA” y la captura con IA. Si está desactivado, “Preguntar a la IA” solo vuelve a mostrarlo cuando cambian la ruta, la clave, el alcance o los precios."
+            "value" : "Antes de cada solicitud a la nube desde “Preguntar a la IA” y la captura con IA."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche ce qui sera envoyé au fournisseur avant chaque requête cloud de Demander à l’IA et de la saisie assistée par IA. Si l’option est désactivée, Demander à l’IA ne l’affiche à nouveau qu’après un changement de voie, de clé, de portée ou de prix."
+            "value" : "Avant chaque requête cloud de Demander à l’IA et de la saisie assistée par IA."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask AI और AI की मदद वाली एंट्री के हर क्लाउड अनुरोध से पहले दिखाता है कि प्रोवाइडर को क्या जाएगा। बंद होने पर Ask AI इसे सिर्फ़ रूट, कुंजी, दायरा या कीमत बदलने पर दोबारा दिखाता है।"
+            "value" : "“AI से पूछें” और AI की मदद वाली एंट्री के हर क्लाउड अनुरोध से पहले।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menampilkan data yang dikirim ke penyedia sebelum setiap permintaan cloud dari Tanya AI dan entri berbantuan AI. Jika nonaktif, Tanya AI menampilkannya lagi hanya setelah rute, kunci, cakupan, atau harga berubah."
+            "value" : "Sebelum setiap permintaan cloud dari Tanya AI dan entri berbantuan AI."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra cosa viene inviato al fornitore prima di ogni richiesta al cloud da Chiedi all’IA e dall’inserimento con IA. Se è disattivato, Chiedi all’IA lo mostra di nuovo solo se cambiano il percorso, la chiave, l’ambito o i prezzi."
+            "value" : "Prima di ogni richiesta al cloud da Chiedi all’IA e dall’inserimento con IA."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「AIに質問」とAI入力で、クラウドにリクエストするたびに、送信前にプロバイダへ送る内容を表示します。オフの場合、「AIに質問」ではルート、キー、対象範囲、価格が変わったときだけ再び表示します。"
+            "value" : "「AIに質問」とAI入力がクラウドにリクエストするたびに、送信前に表示します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI에게 묻기와 AI 보조 입력의 클라우드 요청 전에 제공업체로 보낼 내용을 매번 보여 줘요. 끄면 AI에게 묻기는 경로, 키, 범위 또는 가격이 바뀐 뒤에만 다시 보여 줘요."
+            "value" : "AI에게 묻기와 AI 보조 입력의 클라우드 요청 전마다 보여 줘요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toont wat er naar de provider gaat vóór elk cloudverzoek van Vraag AI en invoer met AI. Als dit uit staat, toont Vraag AI het pas weer nadat de route, sleutel, het bereik of de prijzen zijn gewijzigd."
+            "value" : "Vóór elk cloudverzoek van Vraag AI en invoer met AI."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokazuje, co trafi do dostawcy, przed każdym zapytaniem do chmury z „Zapytaj AI” i z wprowadzania z pomocą AI. Gdy ta opcja jest wyłączona, „Zapytaj AI” pokaże to ponownie dopiero po zmianie trybu, klucza, zakresu danych lub cen."
+            "value" : "Przed każdym zapytaniem do chmury z „Zapytaj AI” i z wprowadzania z pomocą AI."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra o que vai para o provedor antes de cada solicitação na nuvem do “Perguntar à IA” e da entrada assistida por IA. Quando desativado, o “Perguntar à IA” mostra novamente somente depois que a rota, a chave, o escopo ou os preços mudarem."
+            "value" : "Antes de cada solicitação na nuvem do “Perguntar à IA” e da entrada assistida por IA."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает, что уйдёт провайдеру, перед каждым облачным запросом из «Спросить ИИ» и ввода с ИИ. Если выключено, «Спросить ИИ» покажет это снова только после смены маршрута, ключа, данных запроса или цен."
+            "value" : "Перед каждым облачным запросом из «Спросить ИИ» и ввода с ИИ."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แสดงข้อมูลที่จะส่งไปยังผู้ให้บริการก่อนคำขอคลาวด์แต่ละครั้งจาก “ถาม AI” และการกรอกด้วย AI เมื่อปิดไว้ “ถาม AI” จะแสดงอีกครั้งเฉพาะเมื่อเส้นทาง คีย์ ขอบเขต หรือราคาเปลี่ยน"
+            "value" : "ก่อนคำขอคลาวด์แต่ละครั้งจาก “ถาม AI” และการกรอกด้วย AI"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yapay zekâya sor ve yapay zekâ destekli girişteki her bulut isteğinden önce sağlayıcıya neyin gideceğini gösterir. Kapalıyken Yapay zekâya sor bunu yalnızca yol, anahtar, kapsam veya fiyatlar değişince yeniden gösterir."
+            "value" : "Yapay zekâya sor ve yapay zekâ destekli girişteki her bulut isteğinden önce."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує, що надсилається постачальнику, перед кожним хмарним запитом із «Запитати ШІ» та введення за допомогою ШІ. Коли вимкнено, «Запитати ШІ» показує це знову лише після зміни маршруту, ключа, обсягу даних або цін."
+            "value" : "Перед кожним хмарним запитом із «Запитати ШІ» та введення за допомогою ШІ."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiển thị nội dung sẽ gửi đến nhà cung cấp trước mỗi yêu cầu đám mây từ Hỏi AI và nhập liệu có AI hỗ trợ. Khi tắt, Hỏi AI chỉ hiển thị lại sau khi phương án, khóa, phạm vi hoặc giá thay đổi."
+            "value" : "Trước mỗi yêu cầu đám mây từ Hỏi AI và nhập liệu có AI hỗ trợ."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“询问AI”和AI辅助记录发出每次云端请求之前，显示将发给服务商的内容。关闭后，仅当路由、密钥、范围或价格变化时，“询问AI”才会再次显示。"
+            "value" : "在“询问AI”和AI辅助记录每次发出云端请求之前。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「詢問 AI」和 AI 輔助輸入的每次雲端要求前，顯示將傳送給供應商的內容。關閉時，「詢問 AI」僅在處理方式、金鑰、資料範圍或價格變更後才會再次顯示。"
+            "value" : "在「詢問 AI」和 AI 輔助輸入每次發出雲端要求之前。"
+          }
+        }
+      }
+    },
+    "You can still choose a cloud provider in AI-assisted entry." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يزال بإمكانك اختيار مزوّد سحابي في الإدخال بمساعدة الذكاء الاصطناعي."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der KI-gestützten Erfassung kannst du weiterhin einen Cloud-Anbieter wählen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still choose a cloud provider in AI-assisted entry."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la captura con IA todavía puedes elegir un proveedor en la nube."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la saisie assistée par IA, vous pouvez toujours choisir un fournisseur cloud."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI की मदद वाली एंट्री में आप अब भी क्लाउड प्रोवाइडर चुन सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda tetap dapat memilih penyedia cloud di entri berbantuan AI."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell’inserimento con IA puoi comunque scegliere un fornitore cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI入力では、引き続きクラウドのプロバイダを選べます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 보조 입력에서는 여전히 클라우드 제공업체를 선택할 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij invoer met AI kun je nog steeds een cloudprovider kiezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We wprowadzaniu z pomocą AI nadal możesz wybrać dostawcę w chmurze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na entrada assistida por IA, você ainda pode escolher um provedor na nuvem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Во вводе с ИИ всё ещё можно выбрать облачного провайдера."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณยังเลือกผู้ให้บริการคลาวด์ได้ในการกรอกด้วย AI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapay zekâ destekli girişte yine de bir bulut sağlayıcısı seçebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У введенні за допомогою ШІ ви й далі можете вибрати хмарного постачальника."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn vẫn có thể chọn nhà cung cấp đám mây khi nhập liệu có AI hỗ trợ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在AI辅助记录中，你仍可选择云端服务商。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 AI 輔助輸入中，你仍可選擇雲端供應商。"
+          }
+        }
+      }
+    },
+    "Data recipient" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستلِم البيانات"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenempfänger"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data recipient"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatario de los datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinataire des données"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा प्राप्तकर्ता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penerima data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatario dei dati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データの送信先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터를 받는 곳"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvanger van gegevens"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbiorca danych"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinatário dos dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получатель данных"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้รับข้อมูล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri alıcısı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одержувач даних"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bên nhận dữ liệu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据接收方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料接收方"
+          }
+        }
+      }
+    },
+    "Route" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المسار"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voie"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रूट"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ルート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rota"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เส้นทาง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yol"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршрут"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phương án"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "路由"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "處理方式"
+          }
+        }
+      }
+    },
+    "Key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفتاح"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleutel"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คีย์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khóa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鑰"
+          }
+        }
+      }
+    },
+    "Prices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسعار"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preise"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precios"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prix"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीमतें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harga"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prezzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가격"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prijzen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preços"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ราคา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyatlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціни"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价格"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "價格"
           }
         }
       }
