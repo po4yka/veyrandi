@@ -53,7 +53,7 @@
                     }
                 }
             }
-            .navigationTitle(Text.shell("Trips and events"))
+            .navigationTitle(Text.shell("Trips and events")).toolbarTitleDisplayMode(.inline)
             .onChange(of: content?.value?.trips, initial: true) { if !creating { show() } }
             .sheet(isPresented: $creating, onDismiss: show) {
                 NativeOverviewTripEditor(original: nil, now: ledger.now())

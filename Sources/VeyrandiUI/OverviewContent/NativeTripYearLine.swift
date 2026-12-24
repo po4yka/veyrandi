@@ -23,7 +23,7 @@
                     ZStack(alignment: .topLeading) {
                         thread(geometry.size.width, paint: paint)
                         ForEach(year.spans) { span in
-                            arc(span, width: geometry.size.width, paint: paint).transition(NativeThreadDraw())
+                            arc(span, width: geometry.size.width, paint: paint)
                         }
                         head(geometry.size.width, paint: paint)
                     }
@@ -75,7 +75,7 @@
                 plan.mask(alignment: .trailing) { Rectangle().frame(width: frame.width - passed + edge) }
                 line.mask(alignment: .leading) { Rectangle().frame(width: passed > 0 ? passed + edge : 0) }
             }
-            .offset(x: frame.minX - edge, y: frame.minY + 4 - edge)
+            .transition(NativeThreadDraw(place: CGSize(width: frame.minX - edge, height: frame.minY + 4 - edge)))
         }
 
         private func head(_ width: CGFloat, paint: LumenThreadPaint) -> some View {
@@ -102,10 +102,13 @@
     }
 
     private struct NativeThreadDraw: Transition {
+        let place: CGSize
+
         func body(content: Content, phase: TransitionPhase) -> some View {
             content.mask(alignment: .leading) {
                 Rectangle().scaleEffect(x: phase.isIdentity ? 1 : 0, anchor: .leading)
             }
+            .offset(place)
         }
     }
 
