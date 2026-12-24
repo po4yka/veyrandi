@@ -48,8 +48,13 @@
             guard let session, let disclosure else { return }
             let sent = sentQuestion
             if draft.trimmingCharacters(in: .whitespacesAndNewlines) == sent { draft = "" }
+            asked = session.prepared.map { .init(run: $0.request.run.id, question: sent, card: askedCard) }
             Task {
                 await session.performReviewed(disclosure: disclosure)
+                let answered = session.turns.contains {
+                    $0.prepared.request.run.id == asked?.run && $0.answer != nil
+                }
+                if asked?.landed == true || !answered { asked = nil }
                 if case .request = session.failure, !hidden, draft.isEmpty { draft = sent }
             }
         }
@@ -107,8 +112,9 @@
             }
         }
 
-        func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil) {
+        func submit(_ text: String, retrying: Bool, review: NativeAIReviewMark? = nil, card: Int? = nil) {
             guard let session, let disclosure else { return }
+            askedCard = card
             Task {
                 var reviewScope = false
                 let reviewed = await session.ask(disclosure: disclosure, retrying: retrying) { thread in

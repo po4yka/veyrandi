@@ -4,120 +4,6 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
-    struct NativeAnalysisReadinessSection: View {
-        let session: NativeAnalysisSession
-        @Binding var language: AppLanguage
-        let recover: (NativeAnalysisRecovery) -> Void
-        var openRuns: (() -> Void)?
-
-        private var languagePicker: some View {
-            Picker(selection: $language) {
-                ForEach(AppLanguage.available(in: Bundle.veyrandiUI.localizations), id: \.self) { language in
-                    Text(verbatim: language.nativeName).tag(language)
-                }
-            } label: {
-                Text.shell("Analysis language")
-            }
-            .accessibilityIdentifier("native.analysis.language")
-            .disabled(session.isLoading || session.isRunning)
-        }
-
-        var body: some View {
-            Section {
-                route
-                if session.runCount > 0, let openRuns {
-                    Button(action: openRuns) {
-                        Text.shell("Analysis runs · \(session.runCount)")
-                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                            .frame(minHeight: 44, alignment: .leading)
-                    }
-                    .accessibilityIdentifier("native.analysis.runs")
-                }
-                languagePicker
-                if let readiness = session.readiness {
-                    switch readiness {
-                    case .available(let info):
-                        if info.provider == nil {
-                            Text.shell("The on-device model is ready.").foregroundStyle(Color.primary)
-                                .accessibilityIdentifier("native.analysis.modelRuntime")
-                        }
-                    case .unavailable(let reason):
-                        Text.shell(LocalizedStringKey(reason.readinessKey))
-                            .accessibilityIdentifier("native.analysis.readiness")
-                        if reason == .unsupportedLanguage, language != .english {
-                            Button {
-                                language = .english
-                            } label: {
-                                Text.shell("Try English")
-                            }
-                            .disabled(session.isLoading || session.isRunning)
-                            .accessibilityIdentifier("native.analysis.tryEnglish")
-                        }
-                        if reason.statesRoutePromise, session.recovery == nil {
-                            Text.shell("Veyrandi did not switch routes.").foregroundStyle(Lumen.secondaryInk)
-                        }
-                        if let recovery = reason.recovery(attempt: 1) {
-                            NativeAnalysisRecoveryButton(recovery: recovery, failure: reason, action: recover)
-                                .disabled(session.isLoading || session.isRunning)
-                        }
-                    }
-                } else {
-                    ProgressView()
-                }
-            } footer: {
-                Text.shell("Answers change no records. A proposed change applies only after you review it.")
-                    .foregroundStyle(Color.primary)
-                    .accessibilityIdentifier("native.analysis.authorityCaption")
-            }
-        }
-
-        @ViewBuilder private var route: some View {
-            switch session.readiness {
-            case .available(let info):
-                if let provider = info.provider {
-                    Button {
-                        recover(.chooseRoute)
-                    } label: {
-                        Text(verbatim: provider.name + " · " + info.modelID).foregroundStyle(Color.primary)
-                    }
-                    .disabled(session.isLoading || session.isRunning)
-                    .accessibilityIdentifier("native.analysis.cloudRoute")
-                    Label {
-                        if provider == .chatGPTPlan {
-                            Text.shell("Veyrandi sends the selected data to OpenAI using your ChatGPT plan.")
-                        } else {
-                            Text.shell(
-                                """
-                                Your question and the data scope go to \(provider.name). \
-                                You pay with your own account.
-                                """
-                            )
-                        }
-                    } icon: {
-                        Image(systemName: NativeDataPath.cloud.symbol)
-                    }
-                    .foregroundStyle(Color.primary)
-                    .accessibilityIdentifier("native.analysis.path.cloud")
-                } else {
-                    deviceRoute
-                }
-            case .unavailable(let reason) where reason.isDeviceState: deviceRoute
-            case .unavailable, nil: EmptyView()
-            }
-        }
-
-        @ViewBuilder private var deviceRoute: some View {
-            Text.shell("Apple on-device model")
-            Label {
-                Text.shell("This device only")
-            } icon: {
-                Image(systemName: NativeDataPath.device.symbol)
-            }
-            .foregroundStyle(Color.primary)
-            .accessibilityIdentifier("native.analysis.deviceOnly")
-        }
-    }
-
     struct NativeAnalysisRecoveryButton: View {
         let recovery: NativeAnalysisRecovery
         let failure: NativeAnalysisFailure
@@ -127,13 +13,13 @@
             Button {
                 action(recovery)
             } label: {
-                Text.shell(title)
+                LumenWords(title)
             }
             .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.analysis.recovery.\(identifier)")
         }
 
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             switch recovery {
             case .tryAgain: "Retry"
             case .reviewAgain: "Review and try again"

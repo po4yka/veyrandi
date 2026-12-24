@@ -56,7 +56,6 @@
             .accessibilityIdentifier("native.access.page")
             .navigationTitle(Text.shell("Purchases and access"))
             .toolbarTitleDisplayMode(.inline)
-            .settingsSheetClose()
             .task { await session.reload() }
             .refreshable { await session.reload() }
             .manageSubscriptionsSheet(isPresented: $managesSubscriptions)

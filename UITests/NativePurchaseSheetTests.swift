@@ -22,7 +22,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
         discard.tap()
         XCTAssertTrue(challenge.waitForNonExistence(timeout: shellTimeout))
-        tap(app.buttons["native.purchases.commitment.add"], in: app)
+        tap(app.buttons["native.purchases.commitment.add.cap"], in: app)
         stays(app.buttons["native.purchases.commitment.save"])
     }
 
@@ -204,11 +204,7 @@ final class NativePurchaseSheetTests: XCTestCase {
 
     func testHiddenCommitmentRowsMaskTheirAmounts() async {
         let app = await purchases()
-        let add = app.buttons["native.purchases.commitment.add"]
-        tap(add, in: app)
-        lifeChoose(
-            app.shellElement("native.purchases.commitment.kind"),
-            option: NSPredicate(format: "label == %@", "Wait before buying"), in: app)
+        tap(app.buttons["native.purchases.commitment.add.wait"], in: app)
         lifeType("200", into: app.textFields["native.purchases.commitment.amount"], in: app)
         app.buttons["native.purchases.commitment.save"].tap()
         let wait = NSPredicate(format: "label BEGINSWITH %@", "Wait 14 days at")
@@ -217,7 +213,7 @@ final class NativePurchaseSheetTests: XCTestCase {
         revealFromMargin(shown, in: app)
         XCTAssertTrue(shown.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(shown.label.contains("200"), shown.label)
-        tap(add, in: app)
+        tap(app.buttons["native.purchases.commitment.add"], in: app)
         lifeType("100", into: app.textFields["native.purchases.commitment.amount"], in: app)
         lifeChoose(
             app.shellElement("native.purchases.commitment.category"),

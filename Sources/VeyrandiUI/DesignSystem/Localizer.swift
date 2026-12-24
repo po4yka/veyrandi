@@ -8,16 +8,18 @@ struct Localizer {
 
     func callAsFunction(_ value: String.LocalizationValue) -> String {
         String(localized: LocalizedStringResource(value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+            .withSinglePeriods
     }
 
     func callAsFunction(key: StaticString, _ value: String.LocalizationValue) -> String {
         String(
             localized: LocalizedStringResource(
-                key, defaultValue: value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+                key, defaultValue: value, locale: locale, bundle: .atURL(Bundle.module.bundleURL))
+        ).withSinglePeriods
     }
 
     static func endingOnce(_ head: String) -> String {
-        head.hasSuffix("..") ? String(head.dropLast()) : head
+        head.withSinglePeriods
     }
 
     func ownershipPercent(_ value: ExactDecimal) -> String {

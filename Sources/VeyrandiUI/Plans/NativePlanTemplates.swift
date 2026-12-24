@@ -55,7 +55,11 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeBookWritable) private var writable
+        @ScaledMetric(relativeTo: .body) private var markWidth = NativePlanThreadFigure.row
         @State private var deleting: NativePlanTemplate?
+        @State private var naming: NativePlan?
         @State private var retry: NativeLifeRetry?
 
         var body: some View {
@@ -63,12 +67,14 @@
                 LumenList {
                     if templates.isEmpty {
                         Text.shell("No templates yet").accessibilityIdentifier("native.plans.templates.none")
+                            .lumenOpenRows()
+                        if writable, !plans.isEmpty { sources }
                     }
                     ForEach(templates) { template in
                         NavigationLink {
                             summary(template)
                         } label: {
-                            Text(verbatim: template.name)
+                            stencil(template.name, kind: template.kind)
                         }
                         .accessibilityIdentifier("native.plans.template.\(template.name)")
                     }
@@ -94,8 +100,37 @@
                     }
                 }
                 .nativeLifeWriteFailure($retry, session: life)
+                .sheet(item: $naming) { NativePlanTemplateNameSheet(plan: $0) }
             }
         }
+
+        private var sources: some View {
+            Section {
+                ForEach(plans) { plan in
+                    Button {
+                        naming = plan
+                    } label: {
+                        stencil(plan.name, kind: plan.kind)
+                    }
+                    .disabled(life?.isSaving != false)
+                    .accessibilityIdentifier("native.plans.templates.source.\(plan.name)")
+                }
+            } header: {
+                Text.shell("Save as template")
+            }
+        }
+
+        private func stencil(_ name: String, kind: PlanKind) -> some View {
+            HStack(spacing: 12) {
+                if !textSize.isAccessibilitySize {
+                    NativePlanThread(route: .init(kind), origin: 12, end: 12, width: markWidth, lit: 0, stencil: true)
+                        .frame(width: markWidth, height: 24)
+                }
+                Text(verbatim: name)
+            }
+        }
+
+        private var plans: [NativePlan] { (life?.book?.plans ?? []).filter { !$0.archived } }
 
         private var templates: [NativePlanTemplate] { life?.book?.planTemplates ?? [] }
 
