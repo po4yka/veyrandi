@@ -54,7 +54,7 @@
                         Text.shell("Retry")
                     }
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .accessibilityIdentifier("native.purchases")

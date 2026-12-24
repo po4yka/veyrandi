@@ -24,7 +24,7 @@
         let restoring: NativePlanningDraft?
         let inputLocale: Locale
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeCashBudgetReviewSubmission.Pending? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
         var currency: Currency { input.budget.plan.budget.definition.currency }
@@ -111,14 +111,11 @@
                             .accessibilityIdentifier("native.budget.cash.move.done")
                         }
                     }
-                } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                    ProgressView()
                 } else {
                     editor
                 }
             }
-            .navigationTitle(Text.shell("Move money set aside"))
-            .toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle("Move money set aside")
             .toolbar {
                 if !saved {
                     NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -198,7 +195,7 @@
 
     extension NativeCashBudgetMoveForm {
         var destinationPicker: some View {
-            Picker(
+            LumenPicker(
                 selection: Binding(
                     get: { input.destinationBudget?.plan.budget.id },
                     set: { id in
@@ -220,7 +217,7 @@
         }
 
         var periodPicker: some View {
-            Picker(selection: $input.destinationPeriod) {
+            LumenPicker(selection: $input.destinationPeriod) {
                 Text.shell("Choose period").tag(Optional<BudgetPeriod>.none)
                 ForEach(destinationPeriods, id: \.id) { period in
                     Text(verbatim: periodTitle(period.definition.dates)).tag(Optional(period))

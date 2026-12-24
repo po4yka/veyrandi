@@ -1,7 +1,5 @@
 # J-131 — Query an exact scoped finance summary
 
-Status: Planned.
-
 ## Goal and linked features
 
 Query an exact scoped finance summary. Features: F-221, F-222, F-230, F-236.

@@ -1,7 +1,5 @@
 # J-064 — Review an AI budget allocation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Turn an optional suggestion into a reviewed spending plan. Features: F-030–F-034, F-050, F-076, F-100–F-102.

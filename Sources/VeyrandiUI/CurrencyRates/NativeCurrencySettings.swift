@@ -39,8 +39,9 @@
                             NativeConverterSheet(target: value.reportingCurrency)
                         }
                         links(value)
+                    } else if session.isLoading {
+                        LumenWaitRows()
                     }
-                    if session.isLoading || session.isSaving { ProgressView() }
                     if session.failed { failure(session) }
                 } header: {
                     Text.shell("Currency and rates").foregroundStyle(Color.primary)
@@ -93,7 +94,7 @@
         }
 
         private func reportingPicker(_ session: NativeCurrencySession, value: NativeCurrencyPreferences) -> some View {
-            Picker(
+            LumenPicker(
                 selection: Binding<String?>(
                     get: { session.value?.reportingCurrency?.code },
                     set: { code in

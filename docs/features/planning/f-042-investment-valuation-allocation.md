@@ -1,6 +1,6 @@
 # F-042 — Investment valuation and allocation
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

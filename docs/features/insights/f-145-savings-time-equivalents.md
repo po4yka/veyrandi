@@ -1,6 +1,6 @@
 # F-145 — Savings and disposable-income time equivalents
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

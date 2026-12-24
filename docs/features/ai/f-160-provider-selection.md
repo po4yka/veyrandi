@@ -1,6 +1,6 @@
 # F-160 — AI provider selection and routing policy
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Choose an eligible processing route for each financial task with visible identit
 
 ## Scope
 
-- Separate on-device processing, approved platform cloud, ChatGPT plan usage, each user-key provider profile and eligible app-funded direct profiles. Preserve payer independently from model and recipient.
+- Separate on-device processing, approved platform cloud, ChatGPT plan usage, and each user-key provider profile. Preserve payer independently from model and recipient.
 - Show active account/workspace, model capability, language, context limits, network need, data policy, and funding source where applicable.
 - Offer local-only and selected-recipient policies. A missing capability or limit cannot silently switch model, recipient, account, or payment route.
 - Require renewed review when a route expands data disclosure or charges. Preserve a manual report alternative.
@@ -20,6 +20,6 @@ Choose an eligible processing route for each financial task with visible identit
 
 ## Dependencies and decisions
 
-The [product decisions](../../product-decisions.md) require both user-funded and app-funded options without an operator backend. [Provider contracts](../../ai/byok-providers.md) define availability gates; unsupported app-funded authentication or spending enforcement cannot be replaced by an embedded publisher key.
+The [product decisions](../../product-decisions.md) select user-funded routes only (2026-12-21), without an operator backend. [Provider contracts](../../ai/byok-providers.md) define availability gates.
 
 Uses F-076, F-089, F-180–F-188, and F-190–F-195. Default fallback is disabled; an explicitly selected alternative needs a renewed scope, recipient and funding check. Capability discovery, freshness and model access require current provider evidence. Model listing is not proof of entitlement. No provider or dependency is enabled by this plan.

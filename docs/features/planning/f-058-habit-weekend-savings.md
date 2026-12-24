@@ -1,6 +1,6 @@
 # F-058 — Habit savings and weekend plans
 
-Status: Built. The habit targets, results, streak, and pauses, the weekend budget, and its Live Activity work in the app.
+Status: In the app. The habit targets, results, streak, and pauses, the weekend budget, and its Live Activity work.
 
 ## Purpose
 

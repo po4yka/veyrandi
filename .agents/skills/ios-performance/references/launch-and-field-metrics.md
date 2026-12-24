@@ -10,7 +10,7 @@ start can then report a misleading duration. Use the tools below instead of
 custom timestamps.
 
 The person sees the launch as complete when Overview can be used. Veyrandi work on
-that path includes Geist registration (`VeyrandiTypography.register`, which calls
+that path includes Allo registration (`VeyrandiTypography.register`, which calls
 `CTFontManagerRegisterFontsForURL`), store opening and projection loading after
 persistence exists, and the first Overview render. A relaunch starts on Overview
 with amounts shown (`docs/architecture/application-structure.md`). The privacy

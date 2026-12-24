@@ -27,7 +27,7 @@
         let inputLocale: Locale
         let isRelease: Bool
         var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        var busy: Bool { submission?.isSubmitting == true || recovery?.busy != false }
         var prepared: NativeCashBudgetUsePrepared? { submission?.pending }
         var failure: NativeLedgerSession.Failure? { submission?.failure }
         var currency: Currency? { input.budget.plan.budget.definition.currency }
@@ -46,14 +46,11 @@
                 Group {
                     if saved {
                         completion
-                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
-                        ProgressView()
                     } else {
                         editor
                     }
                 }
-                .navigationTitle(Text.shell(isRelease ? "Free up money set aside" : "Use money set aside"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle(isRelease ? "Free up money set aside" : "Use money set aside")
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
@@ -202,7 +199,7 @@
             .accessibilityIdentifier("native.budget.cash.use.confirmProtected")
         }
         var actualPicker: some View {
-            Picker(selection: $actualKey) {
+            LumenPicker(selection: $actualKey) {
                 Text.shell("Choose actual record").tag(Optional<String>.none)
                 ForEach(Array(eligibleActuals.enumerated()), id: \.element.component.id) { index, actual in
                     Text(verbatim: actualLabel(actual))

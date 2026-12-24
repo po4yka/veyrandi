@@ -39,7 +39,7 @@ struct FigureRendererTests {
             shown: "\u{2212}60 wd", spoken: "\u{2212}60 work days"),
         .init(
             amount: "-9600", meaning: .level, locale: Fixture.russian,
-            shown: "\u{2212}60\u{00A0}раб.\u{00A0}дн.", spoken: "\u{2212}60 рабочих дней"),
+            shown: "\u{2212}60\u{00A0}раб.\u{00A0}дн.", spoken: "\u{2212}60\u{00A0}рабочих дней"),
         .init(amount: "0", meaning: .level, locale: Fixture.english, shown: "0 h", spoken: "0 hours"),
         .init(amount: "958", meaning: .level, locale: Fixture.english, shown: "47.9 h", spoken: "47.9 hours"),
         .init(amount: "960", meaning: .level, locale: Fixture.english, shown: "6 wd", spoken: "6 work days"),

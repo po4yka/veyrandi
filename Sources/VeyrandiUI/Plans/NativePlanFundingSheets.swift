@@ -121,15 +121,15 @@
         private var fundingAction: some View {
             Section {
                 Picker(selection: $releasing) {
-                    Text.shell("Set aside").tag(false)
-                    Text.shell("Free up").tag(true)
+                    LumenWords("Set aside").tag(false)
+                    LumenWords("Free up").tag(true)
                 } label: {
                     Text.shell("Action")
                 }
-                .pickerStyle(.segmented)
+                .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.plan.funding.mode")
                 if releasing, balances.count > 1 {
-                    Picker(selection: $releaseCurrency) {
+                    LumenPicker(selection: $releaseCurrency) {
                         ForEach(balances, id: \.currency.code) { held in
                             Text(verbatim: held.currency.code).tag(Optional(held.currency))
                         }

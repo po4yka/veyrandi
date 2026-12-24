@@ -6,6 +6,7 @@ struct FigureEntry {
     let money: ExactRational?
     let estimated: Bool
     let phrase: Bool
+    var inWorkDays = false
 
     init(_ figure: NativeFigure, money: ExactRational?, estimated: Bool, phrase: Bool = false) {
         self.figure = figure
@@ -58,3 +59,4 @@ protocol FigureModel {}
 extension NativeLifeTimeFlow: FigureModel {}
 extension NativeBudgetTime: FigureModel {}
 extension NativeCapTime: FigureModel {}
+extension NativeOwnedItemTime: FigureModel {}

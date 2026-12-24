@@ -1,7 +1,5 @@
 # J-049 — Unexpected charge through evidence review
 
-Status: Planned.
-
 ## Goal and linked features
 
 Help the user decide what an unexpected service charge means before taking an external action. Linked features: [F-062](../../features/experience/f-062-service-history.md), [F-111](../../features/experience-additions/f-111-recurring-charge-review.md), [F-112](../../features/experience-additions/f-112-external-cancellation-assistance.md).

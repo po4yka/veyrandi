@@ -1,6 +1,6 @@
 # F-143 — Population reach and cohorts
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

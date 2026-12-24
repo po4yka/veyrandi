@@ -1,6 +1,6 @@
 # F-084 — Home Screen and Lock Screen widgets
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

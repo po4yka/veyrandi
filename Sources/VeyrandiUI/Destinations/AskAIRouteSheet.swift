@@ -97,8 +97,7 @@
                             .accessibilityIdentifier("native.analysis.authorityCaption")
                     }
                 }
-                .navigationTitle(Text.shell("Details"))
-                .toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Details")
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button {
@@ -136,7 +135,7 @@
         }
 
         private var languagePicker: some View {
-            Picker(selection: $language) {
+            LumenPicker(selection: $language) {
                 ForEach(AppLanguage.available(in: Bundle.veyrandiUI.localizations), id: \.self) {
                     Text(verbatim: $0.nativeName).tag($0)
                 }

@@ -1,7 +1,5 @@
 # J-176 — Check a purchase from an "App is opened" automation
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Run the purchase check when a shopping app opens, and start a wait only after confirmation.

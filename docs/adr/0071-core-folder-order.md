@@ -33,17 +33,17 @@ The folders of the old circle have this order, from the lowest layer:
 These moves put each type in the folder of its concept. No type, behavior,
 stored format or wire format changes:
 
-- `Life/CalculationSnapshots.swift` to `Calculation`: `CalculationDefinition`,
+- `Sources/VeyrandiCore/Domain/Calculation/CalculationSnapshots.swift` to `Calculation`: `CalculationDefinition`,
   `CalculationInputValue`, `CalculationInputRevision`, `CalculationSnapshot` and
   their values are calculation records.
-- `Life/Contexts.swift` to `Ledger`: `Context`, `ContextLink` and `Place` are
+- `Sources/VeyrandiCore/Domain/Records/Journal/Contexts.swift` to `Ledger`: `Context`, `ContextLink` and `Place` are
   record dimensions of the ledger catalog, as `Tag` and `Category` are.
-- `Calculation/FinancialEngineRead.swift` and `Reporting/FinancialLedgerRead.swift`
+- `Sources/VeyrandiCore/Domain/Ledger/FinancialEngineRead.swift` and `Sources/VeyrandiCore/Domain/Ledger/FinancialLedgerRead.swift`
   to `Ledger`: both are a validated read of `LedgerBook`.
-- `Calculation/FinancialPlanningRead.swift` to `Planning`: it reads and validates
+- `Sources/VeyrandiCore/Domain/Ledger/FinancialPlanningRead.swift` to `Planning`: it reads and validates
   the planning records.
-- `RecoveryRestore/ImportedLedgerReceipt.swift` and
-  `RecoveryRestore/LedgerRestoreReferenceKind.swift` to `Ledger`: a
+- `Sources/VeyrandiCore/Domain/Ledger/ImportedLedgerReceipt.swift` and
+  `Sources/VeyrandiCore/Domain/Ledger/LedgerRestoreReferenceKind.swift` to `Ledger`: a
   `LedgerCommandOperation` holds the receipt, and the receipt compares the kind
   of each `LedgerEntityReference`.
 - `PlanningValidation` is split. The general checks (`unique`, `name`,

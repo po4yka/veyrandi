@@ -1,7 +1,5 @@
 # J-150 — Discover an eligible financial source
 
-Status: Planned.
-
 ## Goal and linked features
 
 Only a declared eligible source can proceed to authorization. Features: F-090, F-240, F-252.
