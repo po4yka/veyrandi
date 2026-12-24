@@ -137,7 +137,7 @@
         {
             LabeledContent {
                 HStack(spacing: 8) {
-                    TextField(text: text) { Text(verbatim: "0") }
+                    TextField(text: text) { Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk) }
                         .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
                         .accessibilityLabel(Text.shell(label))
                     Text(verbatim: currency.code)

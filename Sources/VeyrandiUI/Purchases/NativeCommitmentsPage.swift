@@ -18,7 +18,7 @@
                 } else if purchases?.failed == true {
                     Text.shell("Purchase decisions are unavailable.")
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Spending rules"))

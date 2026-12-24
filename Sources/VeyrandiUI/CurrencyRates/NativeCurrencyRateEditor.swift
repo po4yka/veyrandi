@@ -119,7 +119,6 @@
                         }
                     }
                 }
-                if session.isSaving { ProgressView() }
             }
         }
 

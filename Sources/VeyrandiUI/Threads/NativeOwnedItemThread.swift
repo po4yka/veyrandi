@@ -15,7 +15,7 @@
         var body: some View {
             if let thread = ThingThread(time), let today = figures.workTime(ofDay: time.days, time) {
                 VStack(alignment: .leading, spacing: 20) {
-                    readout(thread, today).accessibilityIdentifier("native.life.item.thread.value")
+                    readout(thread, today)
                     VStack(spacing: 8) {
                         ThreadMark(
                             drawing: ThingMark(thread: thread, place: step.map(ThingThread.place)),
@@ -23,6 +23,7 @@
                         )
                         .threadScrub($step) { thread.selection(at: $0.x) }
                         ThreadAxis(labels: labels(thread))
+                        ThreadLegend(text: text("Not to scale")).frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .padding(.vertical, 8)
@@ -38,8 +39,10 @@
             let whole = time.ended ? text("It was with you for \(time.days) days") : text("\(time.days) days with you")
             let detail = day.map { text("Day \($0)") } ?? whole
             return ThreadReadout(
-                label: text("Work time a day"), figure: day.flatMap { figures.workTime(ofDay: $0, time) } ?? today,
-                details: [.init(shown: detail, spoken: detail)], lines: 1
+                label: text("Work time for a day with it"),
+                figure: day.flatMap { figures.workTime(ofDay: $0, time) } ?? today,
+                details: [.init(shown: detail, spoken: detail)], lines: 1,
+                clear: step == nil ? nil : { step = nil }
             ) { direction in
                 step = thread.selection(after: step, later: direction == .increment)
             }
@@ -70,37 +73,25 @@
         @Figures private var figures
 
         var body: some View {
-            if !hidden, let ledger = ledger.book {
+            if let ledger = ledger.book {
                 if NativeOwnedItems.endsBeforePurchase(item, ledger: ledger) {
                     Section {
                         Text.shell("The last day is before the purchase date.").foregroundStyle(Lumen.secondaryInk)
-                        Button(action: edit) { Text.shell("Edit item").frame(minHeight: 44) }.nativeWriteControl()
+                        Button(action: edit) { Text.shell("Edit owned item").frame(minHeight: 44) }.nativeWriteControl()
+                    }
+                } else if !hidden, !figures.hasBasis {
+                    if NativeOwnedItemTime.makeIfAvailable(item, ledger: ledger, today: today, lifeTime: nil) != nil {
+                        Section { ThreadRateRow() }
                     }
                 } else if let time = figures.measureLife({ $0.owned(item, ledger: ledger, today: today) }) {
                     Section {
                         if time.hours == nil {
                             Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
                         } else {
-                            NativeOwnedItemThread(time: time)
+                            NativeOwnedItemThread(time: time).id(time)
                         }
                     }
                 }
-            }
-        }
-    }
-
-    struct NativeOwnedItemRateSection: View {
-        let item: NativeOwnedItem
-        let today: FinancialDate
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
-        @Figures private var figures
-
-        var body: some View {
-            if !hidden, !figures.hasBasis, let ledger = ledger.book,
-                NativeOwnedItemTime.makeIfAvailable(item, ledger: ledger, today: today, lifeTime: nil) != nil
-            {
-                Section { ThreadRateRow() }
             }
         }
     }

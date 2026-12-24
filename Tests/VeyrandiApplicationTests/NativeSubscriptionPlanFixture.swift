@@ -8,6 +8,7 @@ struct NativeSubscriptionPlanFixture {
         let first: FinancialDate
         let last: FinancialDate
         let amount: String?
+        var most: String?
         var currency: Currency = .eur
     }
 
@@ -61,10 +62,12 @@ struct NativeSubscriptionPlanFixture {
         let subscription = try Subscription(
             metadata: owner, name: name, recurrence: .init(spaceID: space, id: rule.id))
         let priced = try prices.map { price in
-            try SubscriptionTerms(
+            let amount = try price.amount.map { try Money($0, currency: price.currency) }
+            let most = try price.most.map { try Money($0, currency: price.currency) }
+            return try SubscriptionTerms(
                 metadata: metadata, subscription: .init(spaceID: space, id: subscription.id),
                 effective: FinancialDateRange(start: price.first, end: price.last), currency: price.currency,
-                charge: EstimateRange(target: price.amount.map { try Money($0, currency: price.currency) }))
+                charge: EstimateRange(low: most == nil ? nil : amount, target: amount, high: most))
         }
         return try SubscriptionPlan(
             subscription: subscription, rule: rule, recurrences: [.init(terms: terms, anchor: anchor)],

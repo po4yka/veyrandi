@@ -207,7 +207,7 @@
     struct NativeDocumentRunStatus: View {
         let label: LocalizedStringResource
         let sweeps: Bool
-        let onCancel: () -> Void
+        let onCancel: (() -> Void)?
         @Environment(\.locale) private var locale
 
         var body: some View {
@@ -216,11 +216,13 @@
             return OrbStatusLayout(accessibilitySize: false) {
                 Text(localized).font(Font.allo(.body)).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("orb.status")
-                Button(action: onCancel) {
-                    Text("Cancel", bundle: Bundle.veyrandiUI)
+                if let onCancel {
+                    Button(action: onCancel) {
+                        Text("Cancel", bundle: Bundle.veyrandiUI)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large)
+                    .accessibilityIdentifier("orb.cancel")
                 }
-                .buttonStyle(.bordered).controlSize(.large)
-                .accessibilityIdentifier("orb.cancel")
             }
             .scanSweep(active: sweeps)
         }

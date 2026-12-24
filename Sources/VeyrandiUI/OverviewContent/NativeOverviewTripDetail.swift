@@ -117,7 +117,13 @@
                 if !hidden {
                     planned(trip.definition.budget, time: plannedTime)
                     if loading {
-                        ProgressView()
+                        LabeledContent {
+                            Text(verbatim: "000 000")
+                        } label: {
+                            Text.shell("Spent")
+                        }
+                        .lumenPlaceholder()
+                        .lumenHold()
                     } else if let spent = projection?.spent {
                         spentRows(trip, projection: projection, spent: spent, time: spentTime)
                     } else {
