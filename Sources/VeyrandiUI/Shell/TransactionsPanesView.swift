@@ -10,13 +10,17 @@
         @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
-            let alone = emptyMonthFillsWindow
+            let empty = isAtEmptyMonth
+            let alone = empty && shell.transactions.firstRecord == nil
             NavigationSplitView(columnVisibility: .constant(.all), preferredCompactColumn: .constant(.sidebar)) {
-                TransactionsRoot(besideRecordPane: !alone, emptyMonthWidth: NativeReadableColumn.pageWidth - 40)
-                    .contentMargins(.horizontal, alone ? 20 : nil, for: .scrollContent)
-                    .environment(\.horizontalSizeClass, .regular)
-                    .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
-                    .toolbar(removing: .sidebarToggle)
+                TransactionsRoot(
+                    besideRecordPane: true, selectsRecord: !empty,
+                    emptyMonthWidth: NativeReadableColumn.pageWidth - 40
+                )
+                .contentMargins(.horizontal, alone ? 20 : nil, for: .scrollContent)
+                .environment(\.horizontalSizeClass, .regular)
+                .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
+                .toolbar(removing: .sidebarToggle)
             } detail: {
                 NavigationStack(path: panePath) {
                     pane
@@ -43,10 +47,10 @@
             }
         }
 
-        private var emptyMonthFillsWindow: Bool {
+        private var isAtEmptyMonth: Bool {
             guard let book = ledger.book else { return false }
             let month = OverviewPresentation.month(containing: shell.month(reference: referenceDate))
-            return shell.emptyMonthFillsWindow(month, events: book.events)
+            return shell.isAtEmptyMonth(month, events: book.events)
         }
 
         private var panePath: Binding<[ShellRoute]> {

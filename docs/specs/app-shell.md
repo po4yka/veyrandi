@@ -1637,6 +1637,7 @@ In a window that shows the record panes, the empty month SHALL be one page with 
 
 - **WHEN** the person goes from a month with records to a month without records
 - **THEN** the page of the empty month shows, and no record opens in its place
+- **AND** the list and the record pane stay until the month is loaded, and then the empty month takes the window in one step
 
 #### Scenario: First record in an iPad window
 

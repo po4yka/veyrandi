@@ -17,6 +17,7 @@
         @Environment(\.verticalSizeClass) var verticalSizeClass
         @Figures private var figures
         var besideRecordPane = false
+        var selectsRecord = true
         var emptyMonthWidth: CGFloat = .infinity
         @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
@@ -61,6 +62,8 @@
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
         var selecting: Bool { shell.transactions.selecting }
         var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
+
+        var shownRecordID: UUID? { selectsRecord ? shell.shownRecordID : nil }
 
         private var records: some View {
             @Bindable var shell = shell
@@ -264,7 +267,7 @@
     extension TransactionsRoot {
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
             Binding(
-                get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },
+                get: { selecting ? nil : shownRecordID.map { .init($0) } },
                 set: { id in
                     guard !selecting, let id else { return }
                     shell.openRecord(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)

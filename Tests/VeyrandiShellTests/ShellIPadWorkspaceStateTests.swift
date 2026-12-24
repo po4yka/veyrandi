@@ -58,7 +58,7 @@ struct ShellIPadWorkspaceStateTests {
         #expect(state.recordPane(spaceID: space) == .noRecord)
     }
 
-    @Test("A month without records fills the window until it has a record, a filter, a search or an open page")
+    @Test("The empty month shows until it has a record, a filter, a search or an open page")
     func emptyMonthAlone() throws {
         let fixture = try TransactionQueryFixture()
         let events = [fixture.expense, fixture.income]
@@ -67,21 +67,21 @@ struct ShellIPadWorkspaceStateTests {
         let own = try FinancialDateRange(
             start: FinancialDate(year: 2026, month: 9, day: 1), end: FinancialDate(year: 2026, month: 9, day: 30))
         let state = state()
-        #expect(state.emptyMonthFillsWindow(empty, events: events))
-        #expect(state.emptyMonthFillsWindow(empty, events: []))
-        #expect(!state.emptyMonthFillsWindow(own, events: events))
-        #expect(!state.emptyMonthFillsWindow(nil, events: events))
+        #expect(state.isAtEmptyMonth(empty, events: events))
+        #expect(state.isAtEmptyMonth(empty, events: []))
+        #expect(!state.isAtEmptyMonth(own, events: events))
+        #expect(!state.isAtEmptyMonth(nil, events: events))
         state.setAmountsHidden(true)
-        #expect(state.emptyMonthFillsWindow(empty, events: events))
+        #expect(state.isAtEmptyMonth(empty, events: events))
         state.setAmountsHidden(false)
         state.transactions.query.day = empty.start
-        #expect(!state.emptyMonthFillsWindow(empty, events: events))
+        #expect(!state.isAtEmptyMonth(empty, events: events))
         state.transactions.query.day = nil
         state.transactions.isSearchPresented = true
-        #expect(!state.emptyMonthFillsWindow(empty, events: events))
+        #expect(!state.isAtEmptyMonth(empty, events: events))
         state.transactions.isSearchPresented = false
         state.setPath([calendar], for: .transactions)
-        #expect(!state.emptyMonthFillsWindow(empty, events: events))
+        #expect(!state.isAtEmptyMonth(empty, events: events))
     }
 
     @Test("The panes need a regular width and a text size below the accessibility sizes")

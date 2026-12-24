@@ -34,7 +34,7 @@ extension ShellState {
         return .record(spaceID: spaceID, eventID: eventID)
     }
 
-    func emptyMonthFillsWindow(_ month: FinancialDateRange?, events: [LedgerEvent]) -> Bool {
+    func isAtEmptyMonth(_ month: FinancialDateRange?, events: [LedgerEvent]) -> Bool {
         guard let month, path(for: .transactions).isEmpty,
             transactions.showsWholeMonth(month, amountsHidden: amountsHidden)
         else { return false }
