@@ -22,9 +22,10 @@ extension NativeCaptureParser {
     static func scaled(
         _ value: ExactDecimal, at range: Range<String.Index>, in text: String, home: String?
     ) -> (value: ExactDecimal, end: String.Index)? {
-        guard !followsUnit(text[..<range.lowerBound]) else { return nil }
+        let head = text[..<range.lowerBound]
+        guard !followsUnit(head), !NativeHebrewText.continuesAmount(head) else { return nil }
         let units = text[range.upperBound...].prefix { unitFactors[$0] != nil }
-        switch NativeArabicText.spokenUnit(after: text[range.upperBound...]) {
+        switch spokenUnit(after: text[range.upperBound...]) {
         case .scaled(let factor, let end):
             return ExactDecimal(exactly: "\(value.decimalValue * factor)").map { ($0, end) }
         case .unreadable: return nil
@@ -53,6 +54,12 @@ extension NativeCaptureParser {
         if refusedBeforeYen, text[end...].drop(while: { $0 == " " }).hasPrefix("円") { return nil }
         guard !isUnfinished(text[end...]) else { return nil }
         return ExactDecimal(exactly: "\(total)").map { ($0, end) }
+    }
+
+    private static func spokenUnit(after text: Substring) -> NativeArabicText.Spoken {
+        let arabic = NativeArabicText.spokenUnit(after: text)
+        if case .none = arabic { return NativeHebrewText.spokenUnit(after: text) }
+        return arabic
     }
 
     private static func followsUnit(_ head: Substring) -> Bool {

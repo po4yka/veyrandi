@@ -4,7 +4,7 @@
 The token source (docs/design/color-tokens.json) stores every value. This tool only distributes it:
   --write --target colorsets   write the shell tint color sets of every palette (ShellTint/ShellTintInk for the
                                default, Shell<Name>Tint/Ink for the others), plus the canonical ShellSecondaryLabel
-                               system role and the Overview category and status sets (OVERVIEW_COLORSET_SOURCES)
+                               system role and the Overview category, status, and scene sets (OVERVIEW_COLORSET_SOURCES)
   --check                      report each drifted color set
   --gate                       check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
@@ -24,7 +24,7 @@ COLORSETS = ROOT / 'Sources/VeyrandiPresentation/Resources/Colors.xcassets'
 MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}
-REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
+REQUIRED = ('modes', 'defaultPalette', 'palettes', 'scene', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'chipLight', 'veilAlpha', 'surfaces', 'floors')
 COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
 COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
@@ -34,6 +34,7 @@ OVERVIEW_COLORSET_SOURCES = {
     'OverviewPositive': ('status', 'pos'),
     'OverviewNegative': ('status', 'neg'),
     'OverviewWarning': ('status', 'warn'),
+    **{'Scene' + role.title(): ('scene', role) for role in ('roof', 'leaf', 'accent')},
     # The Lumen foundation of docs/design/overview-visual-foundation.md.
     **{'Lumen' + role[0].upper() + role[1:]: ('lumen', role) for role in (
         'page', 'card', 'surplusA', 'surplusB', 'surplusC', 'neutralC', 'lifeA', 'lifeB', 'lifeC',
@@ -265,6 +266,10 @@ def gate(d):
                 dist = math.dist(oklab(c), oklab(pal['tint'][m]))
                 if dist < floors['tintSeparation']:
                     fails.append(f'--c-{k} [{m}] is {dist:.3f} from the {p} tint < {floors["tintSeparation"]:g} (OKLab)')
+        for (k, v), (s, status) in itertools.product(d['scene'].items(), d['status'].items()):
+            dist = math.dist(oklab(v[m]), oklab(status[m]))
+            if dist < floors['statusSeparation']:
+                fails.append(f'scene {k} [{m}] is {dist:.3f} from --{s} < {floors["statusSeparation"]:g} (OKLab)')
         for (a, ca), (b, cb) in itertools.combinations(hued.items(), 2):
             gap = hue_gap(ca, cb)
             if gap < floors['categoryHueGap']:

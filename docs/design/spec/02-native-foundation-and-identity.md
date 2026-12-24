@@ -188,8 +188,9 @@ category and context identity, including expense categories and trips. Keep one 
 family within category and context collections. These content icons do not replace
 the symbols of native controls.
 
-**Owner decision (2026-10-05):** a category uses a Lucide icon; Veyrandi offers no emoji
-category icons. A category color comes from the category identity set of section 9,
+**Owner decision (2026-10-05, 2026-12-24):** a category uses a Lucide icon, or a
+Veyrandi drawing in the same style where the Lucide details merge at 20 pt. Veyrandi
+offers 24 category icons on their own page of the category editor, and no emoji. A category color comes from the category identity set of section 9,
 and the name always shows with it.
 
 **Owner decision (2026-12-23, glass thread):** a category icon is one line of glass:

@@ -566,3 +566,9 @@ Owner decision (2026-12-24): the example takes its day from the time when it is 
 is over. It keeps that day. Before, its day was always 24 September 2026, so the example became older each day. The
 owner compared this rule with the exact day on which the example is made, which shows almost no spending at the start
 of a month, and with no change ([requirement](../specs/service-models.md)).
+
+The owner selected 15 more category icons, 24 in total: entertainment, clothes, education, children, pets, sport,
+gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six are Lucide icons. Nine are Veyrandi
+drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
+category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
