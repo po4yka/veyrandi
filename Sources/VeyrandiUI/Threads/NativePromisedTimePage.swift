@@ -62,7 +62,7 @@
                         ThreadRateRow()
                     } else {
                         switch state {
-                        case .loading: ProgressView()
+                        case .loading: LumenWaitRows()
                         case .ready(let time): content(time)
                         case .unavailable: Text.shell("Unavailable").foregroundStyle(Lumen.secondaryInk)
                         }
@@ -101,16 +101,17 @@
             if time.promises.isEmpty {
                 Text.shell("No planned costs in the next 12 months.").foregroundStyle(Lumen.secondaryInk)
             } else {
-                let inWorkDays = NativeLifeTime.countsInWorkDays([time.hours()])
+                let inWorkDays = NativeLifeTime.countsInWorkDays([time.pricedHours])
                 let unit = PromiseThread.unit(most: time.promises.flatMap(days).max() ?? 0)
                 readout(time, inWorkDays).padding(.vertical, 8).listRowSeparator(.hidden)
                 VStack(alignment: .leading, spacing: 8) {
-                    if let line = figures.line(of: unit) { ThreadLegend(text: line) }
-                    ThreadAxis(labels: labels(time.months))
+                    if let line = figures.line(of: unit, aMonth: true) { ThreadLegend(text: line) }
+                    ThreadAxis(labels: labels(time.months)).padding(.leading, column)
                 }
                 .listRowSeparator(.hidden)
                 ForEach(time.promises) { promise in
                     lane(promise, months: time.months, unit: unit, inWorkDays).listRowSeparator(.hidden)
+                        .listRowInsets(.vertical, 8)
                 }
             }
         }
@@ -137,7 +138,7 @@
             }
             return ThreadReadout(
                 label: text("Next 12 months, planned"), figure: shown(total, estimated: estimated, inWorkDays),
-                details: details)
+                details: details, cause: released)
         }
 
         private func shown(
@@ -165,7 +166,7 @@
         ) -> some View {
             let isReleased = released.contains(promise.id)
             let mark = PromiseMark(
-                thread: .init(months: days(promise).map { $0 / unit }, end: end(promise, months: months)),
+                thread: .init(months: days(promise).map { $0 / unit }, ends: promise.isLast),
                 released: isReleased, scale: scale)
             let counted = Binding {
                 !isReleased
@@ -173,19 +174,21 @@
                 if $0 { released.remove(promise.id) } else { released.insert(promise.id) }
             }
             return VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .top, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
                     ThreadCheck(label: text("Count \(promise.name) in the total"), isOn: counted)
                         .accessibilityIdentifier("native.promisedTime.count.\(promise.id.uuid.uuidString)")
                     ThreadRow(
                         name: promise.name, note: note(promise),
                         value: shown(promise.hours, estimated: promise.isEstimate, inWorkDays),
-                        summary: summary(promise, months, inWorkDays), dim: isReleased
+                        summary: summary(promise, months, inWorkDays), dim: isReleased, opens: true
                     ) {
                         open(promise)
                     }
                     .accessibilityIdentifier("native.promisedTime.promise.\(promise.id.uuid.uuidString)")
                 }
-                if promise.months != nil { ThreadMark(drawing: mark, height: mark.height) }
+                if promise.months != nil {
+                    ThreadMark(drawing: mark, height: mark.height).padding(.leading, column)
+                }
             }
         }
 
@@ -219,18 +222,17 @@
             (promise.months ?? []).map { (OverviewChartGeometry.number($0) ?? 0) / 8 }
         }
 
-        private func end(_ promise: NativePromise, months: [FinancialDate]) -> Double? {
-            guard case .last(let last) = promise.end, let index = months.lastIndex(where: { $0 <= last }),
-                let paid = promise.months?.lastIndex(where: { !$0.isZero })
-            else { return nil }
-            return min(Double(index) + Double(last.day) / Double(months[index].daysInMonth), Double(paid + 1))
+        private var column: CGFloat { textSize.isAccessibilitySize ? 0 : ThreadCheck.width }
+
+        private func day(_ day: FinancialDate) -> String {
+            NativePlanText.day(day, locale: locale).replacing(" ", with: "\u{00A0}")
         }
 
         private func note(_ promise: NativePromise) -> String? {
-            if let only = promise.onlyDate { return NativePlanText.day(only, locale: locale) }
+            if let only = promise.onlyDate { return day(only) }
             return switch promise.end {
-            case .last(let last): text("Until \(NativePlanText.day(last, locale: locale))")
-            case .planned(let last): text("Planned until \(NativePlanText.day(last, locale: locale))")
+            case .last(let last): text("Until \(day(last))")
+            case .planned(let last): text("Planned until \(day(last))")
             case nil: nil
             }
         }

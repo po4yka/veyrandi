@@ -39,10 +39,10 @@ struct NativeOwnedItemTimeTests {
 
     @Test func theTimeOfThePriceIsDividedByTheDaysOfTheItem() throws {
         let first = try #require(try time(item, after: 0))
-        #expect(first.hours == (try hours("60")) && first.days == 1 && first.today == first.hours)
+        #expect(first.hours == (try hours("60")) && first.days == 1 && first.hours(onDay: 1) == first.hours)
         let later = try #require(try time(item, after: 29))
         #expect(later.days == 30 && !later.ended)
-        #expect(later.today == (try hours("2")))
+        #expect(later.hours(onDay: later.days) == (try hours("2")))
         #expect(later.hours(onDay: 60) == (try hours("1")))
     }
 
@@ -55,13 +55,12 @@ struct NativeOwnedItemTimeTests {
         #expect(try time(item, after: 15)?.ended == false)
         let ended = try #require(try time(item, after: 400))
         #expect(ended.days == 10 && ended.ended)
-        #expect(ended.today == (try hours("6")))
+        #expect(ended.hours(onDay: ended.days) == (try hours("6")))
     }
 
     @Test func aRefundLowersTheTimeAndAFullRefundRemovesIt() throws {
         let part = try #require(try time(item, after: 0, in: refunded("200")))
         #expect(part.hours == (try hours("40")))
-        #expect(part.amount == (try fixture.eur("400")))
         #expect(try time(item, after: 0, in: refunded("600")) == nil)
     }
 
@@ -90,7 +89,7 @@ struct NativeOwnedItemTimeTests {
         let none = try NativeOwnedItemTime.make(
             item, ledger: fixture.book([purchase]), today: fixture.day.adding(days: 3), lifeTime: nil)
         #expect(none?.days == 4)
-        #expect(none?.hours == nil && none?.today == nil)
+        #expect(none?.hours == nil && none?.hours(onDay: 4) == nil)
         let dollars = try NativeOwnedItemTime.make(
             item, ledger: fixture.book([purchase]), today: fixture.day.adding(days: 3),
             lifeTime: NativeLifeTime(

@@ -11,11 +11,11 @@ The [financial model](financial-model.md) owns money and record meaning.
 [Local storage](../features/experience/f-072-local-record-storage.md),
 [sync recovery](../features/experience/f-073-sync-status-recovery.md), and
 [backup and restore](../features/experience/f-074-backup-restore.md) define the
-planned user outcomes. A selected framework must prove those outcomes.
+user outcomes.
 
-## Initial local candidate
+## Local store
 
-Use the local-only SwiftData ledger adapter behind `LedgerRepository`. Its
+The local-only SwiftData ledger adapter is behind `LedgerRepository`. Its
 observed acceptance, replay, rollback and two-instance serialization checks are
 recorded in the change `complete-native-ui-inventory` (Git history).
 Each commit saves changed ledger rows, the command receipt and the book header in
@@ -43,8 +43,8 @@ perform trash maintenance for the selected book and its related stores.
 The CLI creates its own book identity under the same file coordination rules.
 Domain values, commands, and read projections must not
 depend on `ModelContext` or persistence model objects. The adapter owns mapping,
-context lifetime, save policy, and error translation. This proposal does not
-approve a generic repository layer, cloud entitlement, or persistence extension.
+context lifetime, save policy, and error translation. Do not add a generic
+repository layer.
 
 The interface exposes bounded operations required by the product: read a scoped
 snapshot, commit a reviewed command with an operation identity and expected
@@ -137,10 +137,9 @@ and visible opt-in account, container, status, pending work, and local-only alte
 upload acknowledgement and from another device receiving the change. Sync must
 not overwrite a reviewed correction or label an unresolved conflict as current.
 
-Evaluate local persistence and cloud transport separately. Do not enable automatic
-SwiftData cloud sync for plaintext financial models. An application-encrypted
-envelope transport is the candidate for the required trust boundary; automatic
-sync is not a selected ledger transport.
+Local persistence and cloud transport are separate. Do not enable automatic
+SwiftData cloud sync for plaintext financial models. The app encrypts each envelope
+before transport; automatic sync is not a ledger transport.
 Apple documents that CloudKit cannot enforce unique constraints, requires optional
 relationships, and does not guarantee atomic relationship changes. Automatic
 sync therefore does not provide domain uniqueness or complete financial-event
@@ -191,20 +190,16 @@ book key therefore cannot send one command that brings the order of a book to it
 limit (2^62) and stops later commits. A device uploads its waiting commands in the
 fixed order.
 
-A sync runs in this sequence: check the key, download and merge, then upload.
-Before each sync, a device of the owner compares its key with the key record in
-iCloud. When the iCloud copy was deleted and another device turned sync on again,
-the zone has a new key. The device then uploads nothing, keeps its waiting
-commands, and reports that the person must turn sync off and join again with the
-new recovery kit (`NativeSyncError.keyReplaced`). The join uploads the waiting
-commands under the new key. A member of a shared book is not checked this way: a
-member has no recovery kit for the key record, and iCloud ends the access of a member
-when the zone goes. The download comes before the upload, so a removed device reads
-its removal before it sends a command. A fetch that fails stops the sync before
-the upload, and the commands wait. The accepted device removal design replaces
-the key check with a stop and a notice, and the removal record with a new copy;
-its implementation is in progress
-([Device removal](security-and-recovery.md#device-removal)).
+A sync runs in this sequence: check the copy, download and merge, then upload.
+Before each sync, a device of the owner reads the account key record, the zone of
+its own copy, and the zone list. A key record that the device does not know, or a
+missing zone, stores a stop. The device then uploads and downloads nothing and keeps
+its waiting commands until the person answers. To enter a new copy, the person gives
+the proof of the new recovery kit; the device then uploads the waiting commands under
+the new key. [Device removal](security-and-recovery.md#device-removal) owns these rules.
+A member of a shared book is not checked this way: a member has no recovery kit for
+the key record, and iCloud ends the access of a member when the zone goes. A fetch
+that fails stops the sync before the upload, and the commands wait.
 
 A record of a key epoch that the device has no key for stays counted as
 unreadable. It holds the change token for three syncs of that epoch

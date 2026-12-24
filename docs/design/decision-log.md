@@ -510,6 +510,8 @@ The owner selected a new primary app icon: "Сделай 3Г основной". 
 
 Owner decision (2026-12-23): the planned payments of Planning are one card with the dates at the leading edge, in place of one card per day. It replaces the rows of the timetable view that the owner selected on 2026-12-17; the week, the lead, and the collapse stay ([section 5](spec/05-cash-flow-and-chart-language.md)).
 
+Owner decision (2026-12-23): at each text size, a sheet title that does not fit between the bar buttons takes its own row below them. Before, only the accessibility sizes had this row ([section 11](spec/11-iphone-ipad-accessibility-and-localization.md)).
+
 The owner selected the glass thread for the category icons: one line of glass in the label color, 20 pt in a list row, with no tile and no category color. This replaces the tinted category tile of the rows. The owner also selected five flat Veyrandi symbols for the root destinations in place of SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles)). [Iconography](../iconography.md) owns the drawings and their pipeline.
 
 The owner selected local color for the country scenes, after a comparison with the colors of the palette in a
@@ -532,8 +534,17 @@ Owner decision (2026-12-23): each supported country has its own scene, in the st
 country is a country with a life table ([section 9](spec/09-visual-system.md#hierarchy-shape-and-artwork),
 [requirement](../specs/life-time-estimate.md)).
 
+Owner decision (2026-12-23): after a visual audit of the iPhone screens, the owner asked for a new root of Settings.
+The space is the head of the page and has its own mark, the rows have drawn icons and current values, and the groups
+are shorter and clearer. The names This space, Only you, All spaces, App, and Help are design defaults
+([section 12](spec/12-setup-spaces-and-privacy.md), [section 10](spec/10-motion-and-feedback.md),
+[requirement](../specs/app-shell.md)).
+
 Owner decision (2026-12-23): one rule for the drawings of all screens. A thread mark shows money, time, a state, or a
 process, and a flat scene shows a real place or thing. The two kinds have one line, one set of colors, and one motion
 curve, and only an event starts the motion. The owner made the choice after an analysis of the country card, while
 several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
 [section 10](spec/10-motion-and-feedback.md)).
+
+Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
+The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).

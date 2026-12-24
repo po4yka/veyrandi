@@ -1,7 +1,5 @@
 # J-160 — Handle a disabled or changed source adapter
 
-Status: Planned.
-
 ## Goal and linked features
 
 A broken source stops without deleting accepted finance records or hiding the gap. Features: F-089, F-248, F-249, F-252.

@@ -1,7 +1,5 @@
 # J-044 — AI permission through consent and cancellation
 
-Status: Planned.
-
 ## Goal and linked features
 
 Make optional AI processing controllable while preserving the manual path and unchanged ledger. Linked features: [F-076](../../features/experience/f-076-ai-consent-usage.md), [F-078](../../features/experience/f-078-optional-diagnostics.md), [F-089](../../features/experience/f-089-permissions-service-status.md).

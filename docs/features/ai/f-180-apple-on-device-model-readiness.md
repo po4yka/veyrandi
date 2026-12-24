@@ -1,6 +1,6 @@
 # F-180 — Apple on-device model readiness
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

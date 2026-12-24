@@ -1,6 +1,6 @@
 # F-047 — Reports, filters, and drill-down
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

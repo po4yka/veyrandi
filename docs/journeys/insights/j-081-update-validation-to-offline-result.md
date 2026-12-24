@@ -1,7 +1,5 @@
 # J-081 — Statistical update through offline recovery
 
-Status: Planned.
-
 ## Goal and linked features
 
 Update a permitted statistical snapshot without exposing partial revisions as valid facts. Linked features: [F-148](../../features/insights/f-148-personal-fact-feed.md), [F-150](../../features/insights/f-150-statistical-source-contracts.md), [F-151](../../features/insights/f-151-statistical-data-retrieval.md), [F-153](../../features/insights/f-153-statistical-provenance-and-availability.md).

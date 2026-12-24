@@ -1,6 +1,6 @@
 # F-265 — Spending commitments
 
-Status: Planned. This document defines future scope, not implemented behavior.
+Status: In the app.
 
 ## Purpose
 

@@ -1,6 +1,6 @@
 # F-232 — Action review and interactive results
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

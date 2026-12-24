@@ -7,7 +7,7 @@ review_by: 2027-06-22
 
 # Typography
 
-> **Veyrandi override.** DESIGN.md section 2 and `docs/typography.md` own the font roles: Geist for hero figures and summary sentences, the system font elsewhere.
+> **Veyrandi override.** DESIGN.md section 2 and `docs/typography.md` own the font roles: Allo for all app text.
 > Do not select SF Rounded, New York, or a width variant without an owner decision.
 > Size checks follow the validation matrix of `../ios-accessibility/SKILL.md`: the normal size and one larger size by default. Do not test all 12 sizes.
 

@@ -27,7 +27,6 @@
                     NativeOwnedItemTimeSection(item: item, today: today) { sheet = .edit }
                     detailsSection(item)
                     purchaseSection(item, today: today)
-                    NativeOwnedItemRateSection(item: item, today: today)
                     warrantySection(item, today: today)
                     NativeTransactionAttachments(owner: .ownedItem(itemID), now: ledger.now) { removal = $0 }
                     actionsSection(item)
@@ -63,7 +62,7 @@
                 .accessibilityElement(children: .combine)
                 if let acquired = item.acquired {
                     LabeledContent {
-                        Text(verbatim: NativeLifeFormat.day(acquired)).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: NativePlanText.day(acquired, locale: locale)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Acquired")
                     }
@@ -71,7 +70,7 @@
                 }
                 if let last = item.lastDay {
                     LabeledContent {
-                        Text(verbatim: NativeLifeFormat.day(last)).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: NativePlanText.day(last, locale: locale)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Last day")
                     }
@@ -89,7 +88,10 @@
                     NativeLifeMoneyRow(
                         title: "Purchase", value: amount, missing: "The linked record is no longer active.",
                         identifier: "native.life.item.purchase",
-                        time: purchase.flatMap { figures.text($0.amount, on: $0.day, as: .cost, estimated: false) })
+                        time: purchase.flatMap {
+                            figures.text(
+                                $0.amount, on: $0.day, as: .cost, estimated: figures.converts($0.amount, on: $0.day))
+                        })
                     if amount != nil {
                         NavigationLink(
                             value: ShellRoute.transactionEvent(
@@ -153,14 +155,14 @@
         @ViewBuilder
         private func warrantyDetails(_ warranty: NativeWarranty, reminds: Bool) -> some View {
             LabeledContent {
-                Text(verbatim: NativeLifeFormat.day(warranty.starts)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: NativePlanText.day(warranty.starts, locale: locale)).foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Starts")
             }
             .accessibilityElement(children: .combine)
             if let expires = warranty.expires {
                 LabeledContent {
-                    Text(verbatim: NativeLifeFormat.day(expires)).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativePlanText.day(expires, locale: locale)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Last covered day")
                 }
@@ -178,7 +180,7 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit item").frame(minHeight: 44)
+                    Text.shell("Edit owned item").frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("native.life.item.edit").nativeWriteControl()
                 Button {
@@ -255,6 +257,8 @@
             _last = State(initialValue: now)
         }
 
+        private var first: Date { hasAcquired ? min(acquired, now) : .distantPast }
+
         private func draftValues() -> [AnyHashable] {
             [name, quantity, hasAcquired, acquired, hasEnded, last, job as AnyHashable]
         }
@@ -262,15 +266,15 @@
         var body: some View {
             NativeLifeFormFrame(
                 draft: draftValues, prepare: fill,
-                title: existing == nil ? "New owned item" : "Edit item", session: session, error: error,
+                title: existing == nil ? "New owned item" : "Edit owned item", session: session, error: error,
                 identifier: "native.life.item.save", save: save
             ) {
                 TextField(text: $name) { Text.shell("Item name").foregroundStyle(Lumen.secondaryInk) }
                     .accessibilityIdentifier("native.life.item.name")
                 TextField(text: $quantity) { Text.shell("Quantity").foregroundStyle(Lumen.secondaryInk) }
-                    .keyboardType(.decimalPad)
+                    .fieldKeyboard(.decimalPad)
                     .accessibilityIdentifier("native.life.item.quantity")
-                Toggle(isOn: $hasAcquired) { Text.shell("Has a purchase date") }
+                Toggle(isOn: $hasAcquired) { Text.shell("Has an acquisition date") }
                 if hasAcquired {
                     DatePicker(selection: $acquired, displayedComponents: .date) { Text.shell("Acquired") }
                 }
@@ -279,13 +283,17 @@
                         .accessibilityIdentifier("native.life.item.ended")
                 }
                 if hasEnded {
-                    let first = hasAcquired ? min(acquired, now) : .distantPast
-                    DatePicker(selection: $last, in: first...now, displayedComponents: .date) {
+                    let ending = Binding {
+                        max(last, first)
+                    } set: {
+                        last = $0
+                    }
+                    DatePicker(selection: ending, in: first...now, displayedComponents: .date) {
                         Text.shell("Last day")
                     }
                     .accessibilityIdentifier("native.life.item.lastDay")
                 }
-                Picker(selection: $job) {
+                LumenPicker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
                     ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
                 } label: {
@@ -317,7 +325,7 @@
                 return
             }
             let day = hasAcquired ? NativeFinancialDay.from(acquired) : nil
-            let end = hasEnded ? NativeFinancialDay.from(last) : nil
+            let end = hasEnded ? NativeFinancialDay.from(max(last, first)) : nil
             if let day, let end, end < day {
                 error = "The last day is before the purchase date."
                 return

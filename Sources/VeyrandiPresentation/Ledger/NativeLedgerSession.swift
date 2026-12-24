@@ -74,7 +74,7 @@ public final class NativeLedgerSession {
         self.deviceID = deviceID
     }
 
-    public func load() async {
+    public func load(_ opened: FinancialEngineRead? = nil) async {
         guard !isLoading, !isSaving else { return }
         lastChange = .reload; lastChangeAt = now()
         isLoading = true
@@ -85,7 +85,8 @@ public final class NativeLedgerSession {
             for waiter in waiters { waiter.resume() }
         }
         do {
-            let accepted = try await repository.read(spaceID: spaceID)
+            let accepted: FinancialEngineRead
+            if let opened { accepted = opened } else { accepted = try await repository.read(spaceID: spaceID) }
             try Task.checkCancellation()
             await install(accepted)
             failure = nil

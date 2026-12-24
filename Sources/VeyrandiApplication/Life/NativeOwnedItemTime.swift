@@ -3,11 +3,8 @@ public import VeyrandiCore
 public struct NativeOwnedItemTime: Hashable, Sendable {
     public let hours: ExactRational?
     public let isEstimate: Bool
-    public let amount: Money
     public let days: Int
     public let ended: Bool
-
-    public var today: ExactRational? { hours(onDay: days) }
 
     public func hours(onDay day: Int) -> ExactRational? { NativeLifeTime.share(hours, of: max(day, 1)) }
 
@@ -23,9 +20,8 @@ public struct NativeOwnedItemTime: Hashable, Sendable {
         guard start <= end else { return nil }
         return .init(
             hours: lifeTime?.hours(ExactRational(amount.amount), in: amount.currency, on: purchase.day),
-            isEstimate: lifeTime?.rate(on: purchase.day)?.currency != amount.currency, amount: amount,
-            days: start.days(to: end) + 1,
-            ended: item.lastDay.map { $0 <= today } ?? false)
+            isEstimate: lifeTime?.converts(amount, on: purchase.day) ?? true,
+            days: start.days(to: end) + 1, ended: item.lastDay.map { $0 <= today } ?? false)
     }
 
     private static func kept(

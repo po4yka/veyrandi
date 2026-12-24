@@ -1,6 +1,6 @@
 # F-002 — Account transfers and fees
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

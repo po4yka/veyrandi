@@ -46,7 +46,7 @@
                     }
                     .lumenOpenRows()
                 } else {
-                    ProgressView()
+                    LumenWaitRows()
                 }
             }
             .navigationTitle(Text.shell("Plans"))
@@ -144,14 +144,14 @@
         private func header(results: [NativePlan]) -> some View {
             Section {
                 Picker(selection: $view) {
-                    Text.shell("All plans").tag(NativePlanDiscovery.View.all)
-                    Text.shell("Purchases").tag(NativePlanDiscovery.View.purchases)
-                    Text.shell("Expenses").tag(NativePlanDiscovery.View.expenses)
-                    Text.shell("Waiting").tag(NativePlanDiscovery.View.waiting)
+                    LumenWords("All plans").tag(NativePlanDiscovery.View.all)
+                    LumenWords("Purchases").tag(NativePlanDiscovery.View.purchases)
+                    LumenWords("Expenses").tag(NativePlanDiscovery.View.expenses)
+                    LumenWords("Waiting").tag(NativePlanDiscovery.View.waiting)
                 } label: {
                     Text.shell("Plans")
                 }
-                .pickerStyle(.segmented)
+                .lumenSegmentedPicker()
                 .accessibilityIdentifier("native.plans.view")
                 if view == .purchases {
                     Toggle(isOn: $wishlistOnly) { Text.shell("Wishlist") }

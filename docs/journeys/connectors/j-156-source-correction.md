@@ -1,7 +1,5 @@
 # J-156 — Review a source correction and duplicate candidate
 
-Status: Planned.
-
 ## Goal and linked features
 
 Source correction changes no unrelated record or user edit without review. Features: F-003, F-022, F-092, F-244, F-247.

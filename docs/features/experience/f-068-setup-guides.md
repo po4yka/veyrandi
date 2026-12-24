@@ -1,6 +1,6 @@
 # F-068 — Setup guides and troubleshooting
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

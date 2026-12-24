@@ -77,18 +77,17 @@ extension ShellAccessibilityTests {
         let scopeCells = form.cells.containing(.staticText, identifier: "native.settings.scope.space")
         let footers = footerCells.firstMatch.staticTexts.matching(identifier: SettingsVoiceOverBaseline.labels[0])
         let scopes = scopeCells.firstMatch.staticTexts.matching(identifier: "native.settings.scope.space")
-        let personal = scopeCells.firstMatch.staticTexts.matching(identifier: SettingsVoiceOverBaseline.labels[2])
         let toggles = form.switches.matching(identifier: "shell.settings.amounts")
         let application = String(app.debugDescription.prefix { $0 != "\n" })
         guard forms.count == 1, bars.count == 1, titles.count == 1, closes.count == 1, windows.count == 1,
             footerCells.count == 1, scopeCells.count == 1, footers.count == 1, scopes.count == 1,
-            personal.count == 1, scopeCells.firstMatch.staticTexts.count == 2, toggles.count == 1,
+            scopeCells.firstMatch.staticTexts.count == 1, toggles.count == 1,
             let amounts = toggles.firstMatch.value as? String,
             let marker = application.range(of: "pid: "),
             let pid = Int32(application[marker.upperBound...].prefix(while: { $0.isNumber })), pid > 0,
             !app.keyboards.firstMatch.exists
         else { throw settingsVoiceOverFailure("The baseline needs unique native owners and text leaves.", in: app) }
-        let leaves = [footers.firstMatch, scopes.firstMatch, personal.firstMatch]
+        let leaves = [footers.firstMatch, scopes.firstMatch]
         let title = titles.firstMatch
         let hosts = [windows.firstMatch.frame, form.frame, bars.firstMatch.frame, closes.firstMatch.frame]
         let cells = [footerCells.firstMatch.frame, scopeCells.firstMatch.frame]
@@ -104,7 +103,7 @@ extension ShellAccessibilityTests {
             title.label == "Settings", title.isHittable, hosts[2].contains(title.frame),
             !title.frame.intersects(hosts[3]),
             cells.allSatisfy({ clear.contains($0) }), cells[0].contains(leaves[0].frame),
-            cells[1].contains(leaves[1].frame), cells[1].contains(leaves[2].frame),
+            cells[1].contains(leaves[1].frame),
             leaves.enumerated().allSatisfy({ index, leaf in
                 leaf.isHittable && leaf.label == SettingsVoiceOverBaseline.labels[index] && clear.contains(leaf.frame)
             })
@@ -190,7 +189,7 @@ extension ShellAccessibilityTests {
 @MainActor
 private struct SettingsVoiceOverBaseline {
     static let labels = [
-        "Hides amounts and the digits in names. The setting stays after the app restarts.", "This space", "Personal",
+        "Hides amounts and the digits in names. The setting stays after the app restarts.", "This space",
     ]
     let pid: Int32
     let frames: [CGRect]
@@ -201,7 +200,7 @@ private struct SettingsVoiceOverBaseline {
     var description: String {
         let names = [
             "window", "Form", "bar", "Close", "Settings title", "Footer cell", "Scope cell", "Footer", "This space",
-            "Personal", "clear",
+            "clear",
         ]
         let geometry = zip(names, frames).map { "\($0): \($1)" }.joined(separator: "\n")
         return "diagnostic_only: true; native_acceptance: false; public AUT PID: \(pid); amounts value: \(amounts)\n"

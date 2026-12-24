@@ -1,8 +1,9 @@
 # AI analysis and provider plan
 
-Status: Planned. Sources reviewed on 2026-10-03. This catalog records future
-behavior and integration decisions. No provider connection, credential setup,
-inference, purchase, or entitlement request was performed.
+Status: partly in the app. Ask AI works with the Apple on-device model, the ChatGPT
+plan, and an own key for OpenAI, Anthropic, or OpenRouter. No check used a live
+account or a live key. Apple Private Cloud Compute is planned. Sources were reviewed
+on 2026-10-03.
 
 ## Analysis of all authorized data
 
@@ -31,11 +32,11 @@ prices, classify fraud as proved, or compute a population rank without the
 
 ## Processing routes
 
-| Route | Planned use | Conditions before implementation |
+| Route | Use | Conditions |
 | --- | --- | --- |
-| Apple on-device Foundation Models | Local summaries, classification, structured explanations, and scoped conversation | Eligible device, ready model, supported language, bounded context, and model-version checks; iOS 26 remains the deployment floor |
+| Apple on-device Foundation Models | Local summaries, classification, structured explanations, and scoped conversation | Eligible device, ready model, supported language, bounded context, and model-version checks |
 | Apple Private Cloud Compute | Optional Apple cloud analysis | Separate recipient consent, iOS 27 availability, developer approval and managed entitlement, runtime readiness and quota |
-| ChatGPT plan through Sign in with ChatGPT | Eligible plan-funded Responses requests | Separate inference permission, application eligibility, and confirmed native iOS authorization support; the published plan-use callback does not establish this support |
+| ChatGPT plan through Sign in with ChatGPT | Eligible plan-funded Responses requests | Separate inference permission and application eligibility; [ChatGPT plan access](chatgpt-plan.md) owns the conditions |
 | OpenAI direct BYOK | Requests charged to the user's API account | Secure credential architecture, account/model permission, data policy, and spending limits |
 | Anthropic direct BYOK | Requests charged to the user's API workspace | Secure credential architecture, current API contract, applicable retention policy, and spending limits |
 | OpenRouter BYOK | Requests routed through the user's OpenRouter account | Disclose router and upstream recipients; restrict endpoints, fallback, storage policy, and funding source |

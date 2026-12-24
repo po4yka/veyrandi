@@ -1,6 +1,6 @@
 # F-142 — Net wealth distribution position
 
-Status: Planned.
+Status: Rules only.
 
 ## Purpose
 

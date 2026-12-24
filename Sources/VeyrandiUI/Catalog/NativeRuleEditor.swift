@@ -53,14 +53,14 @@
                     } else if submission != nil {
                         NativeCatalogSourceRecovery(source: $source)
                     } else {
-                        ProgressView()
+                        LumenWaitRows()
                     }
                     if invalid || submission?.failure != nil {
                         failureMessage
                     }
                 }
                 .safeAreaBar(edge: .bottom) { reviewFooter }
-                .navigationTitle(Text.shell("Rule")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Rule")
                 .toolbar { controls }
             }
             .interactiveDismissDisabled(submission?.saved != true)
@@ -105,7 +105,7 @@
                 Section {
                     LabeledContent {
                         TextField(text: $input.rank) { Text.shell("Priority").foregroundStyle(Lumen.secondaryInk) }
-                            .keyboardType(.numbersAndPunctuation).focused($focused)
+                            .fieldKeyboard(.numbersAndPunctuation).focused($focused)
                             .accessibilityIdentifier("native.rules.rank")
                     } label: {
                         Text.shell("Priority")

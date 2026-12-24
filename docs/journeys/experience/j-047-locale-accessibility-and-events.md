@@ -1,7 +1,5 @@
 # J-047 — Locale and accessibility through entry and reminders
 
-Status: Planned.
-
 ## Goal and linked features
 
 Keep one event's financial meaning clear after presentation, calendar, and accessibility changes. Linked features: [F-060](../../features/experience/f-060-subscription-records.md), [F-064](../../features/experience/f-064-service-cost-views.md), [F-065](../../features/experience/f-065-upcoming-events.md), [F-066](../../features/experience/f-066-reminder-controls.md), [F-082](../../features/experience/f-082-accessible-adaptive-ui.md), [F-083](../../features/experience/f-083-locale-calendar-currency.md), [F-084](../../features/experience/f-084-home-lock-widgets.md).

@@ -110,7 +110,7 @@
                     }
                 }
                 .environment(\.editMode, .constant(.active))
-                .navigationTitle(Text.shell("Reorder accounts")).toolbarTitleDisplayMode(.inline)
+                .lumenSheetTitle("Reorder accounts")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {

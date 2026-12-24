@@ -9,7 +9,7 @@
         var fields: some View {
             Section {
                 identity
-                Picker(selection: currency) {
+                LumenPicker(selection: currency) {
                     NativeCurrencyOptions(identifier: "native.investment.opening.currency")
                 } label: {
                     Text.shell("Currency")
@@ -25,7 +25,7 @@
                 DatePicker(selection: openingDate, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.investment.opening.date")
                 Text.shell("Trades must be after this date.").font(Font.allo(.footnote))
-                Picker(selection: $input.costPolicy) {
+                LumenPicker(selection: $input.costPolicy) {
                     Text.shell("FIFO").tag(CostBasisPolicy.fifo)
                     Text.shell("Average cost").tag(CostBasisPolicy.average)
                     Text.shell("Selected lots").tag(CostBasisPolicy.selectedLots)
@@ -33,7 +33,7 @@
                     Text.shell("Cost policy")
                 }
                 .accessibilityIdentifier("native.investment.opening.policy")
-                Picker(selection: account) {
+                LumenPicker(selection: account) {
                     Text.shell("Not linked to an account").tag(Optional<String>.none)
                     ForEach(accounts, id: \.id) { account in
                         Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
@@ -102,7 +102,7 @@
                 TextField(text: binding) {
                     Text.shell(hidden ? "Amounts are hidden" : "Value").foregroundStyle(Lumen.secondaryInk)
                 }
-                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
+                .fieldKeyboard(.numbersAndPunctuation).autocorrectionDisabled().focused($focused, equals: id)
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(Text.shell(title))
             }.id(id)

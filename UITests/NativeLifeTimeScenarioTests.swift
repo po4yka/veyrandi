@@ -50,11 +50,73 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         XCTAssertFalse(target.label.contains("600,000.00"), target.label)
         XCTAssertTrue(element("native.independence.time", in: app).label.contains("25.0 years"))
         XCTAssertEqual(app.textFields["native.independence.withdrawal"].value as? String, "4")
-        lifeType("2000", into: app.textFields["native.independence.cost"], in: app)
+        let cost = app.textFields["native.independence.cost"]
+        lifeReveal(cost, in: app, inSheet: true)
+        lifeType("2000", into: cost, in: app)
+        XCTAssertLessThanOrEqual(
+            cost.frame.maxY, app.keyboards.firstMatch.frame.minY, "The field in use must stay above the keyboard.")
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(delay.label.contains("37 days later"), delay.label)
+        XCTAssertEqual(delay.label, "With this cost: 37 days later")
         attach("Financial independence, delay of 2,000", app)
+        setShellSwitch(app.switches["native.independence.yearly"], to: "1")
+        let raised = "With this cost: 5.6 years later, target €650,000"
+        XCTAssertTrue(delay.wait(for: \.label, toEqual: raised, timeout: shellTimeout), delay.label)
+        attach("Financial independence, yearly cost of 2,000", app)
+    }
+
+    func testTheResultFollowsTheInputsBeforeASave() {
+        let app = launch([])
+        openPersonalFacts("native.personalFacts.independence", page: "native.independence", in: app)
+        let time = element("native.independence.time", in: app)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.label.contains("Not set"), time.label)
+        let rate = app.buttons["native.independence.rate.4"]
+        lifeReveal(rate, in: app, inSheet: true)
+        XCTAssertTrue(rate.label.contains("Bengen 1994"), rate.label)
+        XCTAssertFalse(rate.isSelected)
+        let save = app.buttons["native.independence.save"]
+        XCTAssertFalse(save.exists)
+        attach("Financial independence, not set", app)
+        rate.tap()
+        XCTAssertTrue(rate.isSelected)
+        XCTAssertEqual(app.textFields["native.independence.withdrawal"].value as? String, "4")
+        let missing = element("native.independence.missing", in: app)
+        XCTAssertTrue(missing.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(missing.label, "Missing: Yearly spending")
+        lifeType("24000", into: app.textFields["native.independence.spending"], in: app)
+        let target = element("native.independence.target", in: app)
+        XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(target.label.contains("€600,000"), target.label)
+        XCTAssertTrue(time.label.contains("Not set"), time.label)
+        lifeType("20000", into: app.textFields["native.independence.saving"], in: app)
+        lifeType("100000", into: app.textFields["native.independence.savings"], in: app)
+        lifeType("0", into: app.textFields["native.independence.return"], in: app)
+        XCTAssertTrue(time.label.contains("25.0 years"), time.label)
+        XCTAssertTrue(missing.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(element("native.independence.left", in: app).label.contains("€500,000"))
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        attach("Financial independence, before a save", app)
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.label.contains("25.0 years"), time.label)
+    }
+
+    func testAReachedAndAnUnreachableTargetSayTheirState() {
+        var app = launch(["-native-test-independence", "24000", "20000", "650000", "4", "0", "EUR"])
+        openPersonalFacts("native.personalFacts.independence", page: "native.independence", in: app)
+        let time = element("native.independence.time", in: app)
+        XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(time.label.contains("Reached"), time.label)
+        XCTAssertFalse(element("native.independence.left", in: app).exists)
+        attach("Financial independence, reached", app)
+        app = launch(["-native-test-independence", "8", "20", "0", "4", "-10", "EUR"])
+        openPersonalFacts("native.personalFacts.independence", page: "native.independence", in: app)
+        let gap = element("native.independence.unavailable", in: app)
+        XCTAssertTrue(gap.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(gap.label.contains("Savings never reach the target"), gap.label)
+        XCTAssertTrue(element("native.independence.target", in: app).label.contains("€200"))
+        attach("Financial independence, out of reach", app)
     }
 
     func testTheScenarioSpeaksRussian() {
@@ -63,7 +125,9 @@ final class NativeLifeTimeScenarioTests: XCTestCase {
         let time = element("native.independence.time", in: app)
         XCTAssertTrue(time.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(time.label.contains("25,0 года"), time.label)
-        lifeType("2000", into: app.textFields["native.independence.cost"], in: app)
+        let cost = app.textFields["native.independence.cost"]
+        lifeReveal(cost, in: app, inSheet: true)
+        lifeType("2000", into: cost, in: app)
         let delay = element("native.independence.delay", in: app)
         XCTAssertTrue(delay.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(delay.label.contains("на 37 дней позже"), delay.label)

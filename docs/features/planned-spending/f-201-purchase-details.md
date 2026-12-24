@@ -1,6 +1,6 @@
 # F-201 — Planned purchase details
 
-Status: Planned.
+Status: In the app.
 
 ## Purpose
 

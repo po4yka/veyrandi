@@ -1,5 +1,7 @@
 # F-087 — Native Mac ledger
 
+Status: In the app.
+
 The native Mac development app uses the same book session and financial
 calculations as the iPhone app. The full feature list is still in development.
 

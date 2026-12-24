@@ -864,7 +864,7 @@ A recorded month before the first accepted record of the book SHALL be unavailab
 
 ## Close the open first-release native gaps
 
-An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15 and AN-16 are done and are not listed.
+An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15, AN-16, SE-14, SE-15, SE-29 and SY-35 are done and are not listed.
 
 ### Open tasks
 - Implement or defer each row of the first group: OV-8, OV-18, OV-34 (ways of entry in the Add form, export entry points, goal tile foot and Reached state).
@@ -873,10 +873,10 @@ An audit of the native app against the retired HTML mockups left 64 open gap row
 - Implement or defer AN-17, AN-22, AN-29 (system surfaces and notifications).
 - Implement or defer AN-18, AN-20, AN-21, AN-23, AN-24, AN-25, AN-27, AN-28 (effects, waits, patterns, commitments).
 - Implement or defer AN-30, AN-32 (month story and equivalents).
-- Implement or defer SE-10 to SE-16 and SE-38 (sync, backup, restore, storage full).
+- Implement or defer SE-10 to SE-13, SE-16 and SE-38 (sync, restore, storage full).
 - Implement or defer SE-7, SE-19, SE-20, SE-21, SE-23 (automation and connections).
-- Implement or defer SE-27 to SE-32, SE-36, SE-37 (setup, spaces, menus, Help, appearance, rows, author).
-- Implement or defer SY-6, SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-35, SY-36 (glyphs, tracks, bars, motion, proposals).
+- Implement or defer SE-27, SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
+- Implement or defer SY-6, SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
 - Implement or defer SY-15, SY-30 (iPad sheets and sidebar).
 - Implement or defer SY-17 to SY-23, SY-33, SY-34 (notifications, Siri, trip cover, Live Activity, hidden snapshot).
 - Implement each row in its own bounded change with its spec text and tests, or record an owner deferral with its date next to the row key.
@@ -1039,21 +1039,15 @@ Each line is one feature of the Shortcuts and Siri hub.
 - When sync is offline or has a conflict, each root shows one status line at the top of the lead with one button to the sync page: "1 change needs review" with "Review", or "Offline · 1 change waits on this iPhone" (count form for more), or "Offline · Changes sync when the connection returns", with "Details".
 - The line has no amounts, so hidden mode needs no change. The setup and lock covers hide it. A queue counts the changes of its own space.
 
-#### SE-14 Background sync
-
-- Sync runs from a push or subscription trigger in the background, and defers in background or Low Power Mode (F-073).
-
-#### SE-15 Automatic backup
-
-- A "Backup" group: "Encrypted backup" with the last backup date ("Backed up just now" after a run), and "Automatic backup", off by default, with "Off · would run every night at 03:00" or "Every night at 03:00".
-
 #### SE-16 Replace-current restore
 
 - F-074: a backup holds the selected authorized books, all current record families, drafts, settings, and attachments, with explicit runtime exclusions. A local snapshot and external delivery are separate.
 - Restore to a new private book is the default. Replace is owner-only, behind an ask, and keeps the current data in a recovery copy.
 - Format, shape, key, coverage, and attachment errors fail before any change. An interrupted commit rolls back. An unknown committed restore resolves its original operation.
 
-#### SE-19 User-owned file sync (F-115, Planned)
+#### SE-19 User-owned file sync (F-115)
+
+File sync to a folder that the person picks is in the app ([local-data-services](specs/local-data-services.md)). Check the lines below against it.
 
 - A named storage account and file; the contents, recipient, and key consequences; separate device authorization; upload and a deduplicated, validated device receipt.
 - A missing, damaged, or conflicting file, key loss, expired or revoked access, and disconnect keep the local data. A conflict selects a reviewed current file or restores the remote snapshot into a separate private book. No routine retry deletes a remote file.
@@ -1063,7 +1057,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 - Connections > Personal data API: a scoped named grant with rights, expiry, limit, and a foreground request. The grant handle shows once.
 - Read records uses current-book pagination and opaque versions. Expense, Income, Transfer, and Refund creation, simple updates, paired transfer correction, and reviewed deletion use the existing commands.
 - Replay returns the accepted result. A reused identity with different values, a stale version, expiry, revocation, role loss, or a limit changes no record.
-- Needs a local interface decision before work starts.
+- State on 2026-12-24: tokens with rights, expiry, and revocation, and the Shortcuts actions that read records and open an expense for review, are in the app. There is no network endpoint. The other write actions are open.
 
 #### SE-21 Spreadsheet destinations
 
@@ -1087,10 +1081,6 @@ Each line is one feature of the Shortcuts and Siri hub.
 - New space: a sheet with Cancel and Create. Create turns off at the first tap. An empty name shows an error.
 - Join: a link field with a preview. A link that is empty, not a Veyrandi link, expired, revoked, or already joined shows an alert above the field and changes nothing.
 
-#### SE-29 Rename space
-
-- The audit found no separate mockup row. The requirement is: a space can be renamed.
-
 #### SE-30 More menu commands per root
 
 - Every root: Hide amounts or Show amounts first. Outside Personal, More also holds Members and Space settings.
@@ -1102,7 +1092,7 @@ Each line is one feature of the Shortcuts and Siri hub.
 
 #### SE-31 About, Diagnostics, Setup guides, Help
 
-- Help group, in this order: What's new (exists), Setup guides, Diagnostics (value On or Off), About Veyrandi. - Setup guides: Home Screen widgets, Shortcuts and Siri, Apple Pay capture, Shared spaces. - Diagnostics: "Share diagnostics", off by default. Footer: "Off by default. A report has no amounts, names, or notes, and you see it before it is sent." - About: Version, Privacy policy, and the licenses (Geist © Vercel, OFL 1.1; Lucide icons, ISC), and "Exchange rates from the selected public sources."
+- Help group, in this order: What's new (exists), Setup guides, Diagnostics (value On or Off), About Veyrandi. - Setup guides: Home Screen widgets, Shortcuts and Siri, Apple Pay capture, Shared spaces. - Diagnostics: "Share diagnostics", off by default. Footer: "Off by default. A report has no amounts, names, or notes, and you see it before it is sent." - About: Version, Privacy policy, and the licenses (Allo, OFL 1.1; Lucide icons, ISC), and "Exchange rates from the selected public sources."
 - The privacy policy and the font license matter for the App Store.
 
 #### SE-32 Appearance: Haptics and App icon
@@ -1110,14 +1100,14 @@ Each line is one feature of the Shortcuts and Siri hub.
 - A "Feedback" group with a "Haptics" switch. Footer: "Native control feedback follows the iPhone setting."
 - An "App icon" group: a choice between the primary icon "Coin behind glass" and the alternate icon "Spindle", each with a preview; the current icon has a mark (owner decisions 2026-12-05 and 2026-12-23). Footer: "Text size, bold text, contrast, and motion follow the iPhone settings."
 
-#### SE-36 Settings rows under This space and You here
+#### SE-36 Settings rows under This space and Only you
 
 - This space: Members and sharing; Categories and tags; Payees and rules; Spending rules; Templates; Trash; Import and export.
-- You in this space: Customize Overview (only when the space has records); Default account.
+- Only you: Customize Overview (only when the space has records); Default account.
 
 #### SE-37 Author of a shared record
 
-- In a shared space a row ends its line with the author ("Groceries · Family account · Anna"; "You" for the person). The record page has "Added by" (RU «Автор») in the Source and dates group. A private space shows no author.
+- In a shared space a row ends its line with the author ("Groceries · Family account · Anna"; "You" for the person). The record page already shows "Added by" for a record of another member. A private space shows no author.
 
 #### SE-38 Local storage full
 
@@ -1207,12 +1197,6 @@ Each line is one feature of the Shortcuts and Siri hub.
 #### SY-34 Hide updates the snapshot first
 
 - Source stays: spec/12 (Design default). No mockup-only content.
-
-#### SY-35 Overview Upcoming runway (proposal)
-
-- Fourteen non-interactive day tiles under weekday initials, starting today, with 2 pt gaps (26 x 52 pt at a 400 pt content width, 22 pt wide at 375 pt), 9 pt corners, a disc at 72% of the tile width with the glyph at 62%, `+N` under the disc in 9 pt, and the day number at the bottom in 10 pt.
-- One accessibility label: "Next 14 days, 24 Sep to 7 Oct", then each day with an item, its count, and its total. The rows below stay the equivalent.
-- Not in `DESIGN.md`.
 
 #### SY-36 Request status row
 
@@ -1335,21 +1319,15 @@ AI-assisted entry and the own-key providers SHALL count as verified only after d
 
 ## Build the owner decisions of 2026-12-16
 
-On 2026-12-16 the owner made nine decisions, and later on that date two decisions about the Mac app, after a UX audit of the iPhone, iPad, and Mac apps ([decision log](design/decision-log.md#2026-12-16)). The design documents hold the rules. The code and the living specs still have the old behavior. Each requirement below replaces an existing requirement of its target spec, or a part of it.
+On 2026-12-16 the owner made nine decisions, and later on that date two decisions about the Mac app, after a UX audit of the iPhone, iPad, and Mac apps ([decision log](design/decision-log.md#2026-12-16)). The design documents hold the rules. Add that opens the amount, the default account, the save with Undo, the work day of 8 hours, and the reflection question are in the app and in the living specs. The requirements below are open. Each one replaces an existing requirement of its target spec, or a part of it.
 
 Each change of a screen also applies the [word list](design/word-list.md) to the strings of that screen, in English and in Russian.
 
-### Requirement: Add opens the amount
+### Requirement: Each way of entry is in the form
 
 Target spec: app-shell
 
-Add SHALL open the entry form with the focus in the amount field. The form SHALL hold each other available way of entry. The app SHALL have no input-method chooser and no Entry mode setting. This also changes the entry preferences in service-models.
-
-#### Scenario: Add a first expense
-
-- **WHEN** the person selects Add on a root
-- **THEN** the entry form opens and the amount field has the focus
-- **AND** no step asks for an input method
+Add opens the amount, but the other ways of entry are on a separate chooser page. The form SHALL hold each other available way of entry. The app SHALL have no input-method chooser and no Entry mode setting. This also changes the entry preferences in service-models.
 
 #### Scenario: Use a receipt
 
@@ -1357,44 +1335,16 @@ Add SHALL open the entry form with the focus in the amount field. The form SHALL
 - **THEN** the values of the receipt fill the same form for review
 - **AND** nothing saves before Save
 
-### Requirement: Default account of entry
+#### Scenario: Look for the setting
 
-Target spec: service-models
-
-With no account from the screen and no account set in Settings, entry SHALL select the only active account of the space, or the account of the last record that the person saved in that space. The form SHALL show the account before Save.
-
-#### Scenario: One account
-
-- **WHEN** the space has one active account and the person opens Add
-- **THEN** the form shows that account and its currency as selected
-
-#### Scenario: Two accounts
-
-- **WHEN** the space has two active accounts and the last saved record used the second one
-- **THEN** the form shows the second account as selected
-
-### Requirement: A saved record shows in its place
-
-Target spec: app-shell
-
-After a successful save the entry form SHALL close with no "Saved" screen. The record SHALL show at its place in the list, with an Undo action. Undo of a new record SHALL move that record to Trash.
-
-#### Scenario: Save and undo a new expense
-
-- **WHEN** the person saves a new expense from Transactions
-- **THEN** the form closes and the expense is in the list on its day
-- **AND** Undo moves the expense to Trash and restores the totals
-
-#### Scenario: The save fails
-
-- **WHEN** the store refuses the write
-- **THEN** the form stays open with the typed input and the reason
+- **WHEN** the person opens Settings
+- **THEN** no row and no page selects an entry mode
 
 ### Requirement: Left needs a budget
 
 Target spec: app-shell
 
-A place that shows the amount Left of a budget SHALL offer "Set a budget" when the space has no budget. The app SHALL NOT calculate an amount Left from an account balance.
+A place that shows the amount Left of a budget SHALL offer "Set a budget" when the space has no budget. The app SHALL NOT calculate an amount Left from an account balance. The Overview month answers have this state; check the other places, then move this requirement to the spec.
 
 #### Scenario: A space with no budget
 
@@ -1416,38 +1366,6 @@ Planning SHALL show an overspent budget first, then the next planned payment. Wi
 
 - **WHEN** no budget is over its limit and a payment is due tomorrow
 - **THEN** Planning shows the payment first
-
-### Requirement: A day of life is a work day
-
-Target spec: life-time-display
-
-One day of life SHALL be 8 hours of work time, and the interface SHALL name it a work day. This also changes each day count of life-time-outputs, life-time-reports, and life-time-scenarios that converts work time of a cost. The remaining life-time estimate SHALL keep calendar days.
-
-#### Scenario: Costs of a month
-
-- **WHEN** the display unit is life time, the costs of a month are 4,800, and the earning basis is 20 for each eligible hour
-- **THEN** the period summary shows 30 work days
-
-#### Scenario: A cost with a part of a day
-
-- **WHEN** a cost has 170.5 hours of work time
-- **THEN** the cost shows 21.3 work days
-
-### Requirement: The reflection question starts above one work day
-
-Target spec: life-time-display
-
-The detail of a cost SHALL show the reflection question when the cost is more than 8 hours of work time. With hidden amounts, the detail SHALL give no hint that a cost is above this limit. This changes the limit of 24 hours in the requirement "Reflection question".
-
-#### Scenario: A cost above one work day
-
-- **WHEN** a cost is 180 and the earning basis is 20 for each eligible hour
-- **THEN** the cost detail shows 9 hours of work time and the question
-
-#### Scenario: A cost of one work day
-
-- **WHEN** a cost is 160 and the earning basis is 20 for each eligible hour
-- **THEN** the cost detail shows its work time and no question
 
 ### Requirement: One Planning page in the Mac app
 
@@ -1483,5 +1401,5 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 - **THEN** the result shows the name with no amount and opens the goal
 
 ### Open tasks
-- Select in a SwiftUI prototype what shows the new record after Save on a page that does not list it, or when a filter hides it.
 - Do a privacy review of the system search index before the switch ships.
+- Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.

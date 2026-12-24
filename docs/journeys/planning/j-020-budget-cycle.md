@@ -1,7 +1,5 @@
 # J-020 — Complete a budget cycle
 
-Status: Planned. This is a future user journey, not verified runtime behavior.
-
 ## Goal and linked features
 
 Create a period plan, record spending, and review its carry-forward effects.

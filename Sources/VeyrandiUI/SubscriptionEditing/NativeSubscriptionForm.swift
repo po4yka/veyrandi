@@ -35,7 +35,7 @@
             inputLocale = locale
         }
 
-        private var title: LocalizedStringKey {
+        private var title: String.LocalizationValue {
             if fields.reactivating { return "Reactivate subscription" }
             return fields.original == nil ? "New subscription" : "Edit subscription"
         }
@@ -46,8 +46,7 @@
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
                     .accessibilityIdentifier("native.subscription.form")
                     .safeAreaBar(edge: .bottom) { footer }
-                    .navigationTitle(Text.shell(title))
-                    .toolbarTitleDisplayMode(.inline)
+                    .lumenSheetTitle(title)
                     .toolbar {
                         if focus != nil {
                             ToolbarItem(placement: .confirmationAction) {
@@ -114,7 +113,7 @@
                                 calculation: prepared.calculation)
                             NativeSubscriptionReviewClock(review: prepared.review)
                         }
-                        .navigationTitle(Text.shell("All details")).toolbarTitleDisplayMode(.inline)
+                        .lumenSheetTitle("All details")
                     } label: {
                         Text.shell("All details")
                     }
