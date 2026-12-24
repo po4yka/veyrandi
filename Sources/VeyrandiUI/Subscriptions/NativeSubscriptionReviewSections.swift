@@ -120,7 +120,7 @@
                     ? Text.shell("A record on \(day) is \(cost) less than planned.")
                     : Text.shell("A record on \(day) is \(cost) more than planned.")
             case .multiple(let found):
-                let days = found.map { text.day($0.date) }.formatted(.list(type: .and))
+                let days = found.map { text.day($0.date) }.formatted(.list(type: .and).locale(locale))
                 return text.sentence("\(found.count) records could match: \(days).")
             case .waiting: return Text.shell("Waiting for the charge.")
             case .notFound: return Text.shell("No matching record.")

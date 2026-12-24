@@ -24,7 +24,7 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %@"
+            "value" : "Aprox. %@"
           }
         },
         "fr" : {
@@ -184,7 +184,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액 숨김"
+            "value" : "금액 가려짐"
           }
         },
         "nl" : {
@@ -339,7 +339,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีข้อมูล"
+            "value" : "ไม่พร้อมใช้งาน"
           }
         },
         "tr" : {

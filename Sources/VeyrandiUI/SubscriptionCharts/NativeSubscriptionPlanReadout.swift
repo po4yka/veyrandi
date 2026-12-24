@@ -77,13 +77,15 @@
 
         func summary(_ plan: NativeSubscriptionPlan, mode: NativeSubscriptionPlanMode) -> String {
             guard let total = plan.total else { return "" }
-            var parts = [localizer("Next 12 months") + ": " + spokenAmount(total), caption(plan)]
+            var parts = [localizer.labeled(localizer("Next 12 months"), spokenAmount(total)), caption(plan)]
             switch mode {
             case .month:
                 if let peak = plan.peak { parts.append(self.peak(peak, spoken: true)) }
             case .subscription:
                 if let row = plan.largestRow, let share = shareOfTotal(row) {
-                    parts.append(localizer("Largest") + ": " + row.name + ", " + share)
+                    parts.append(
+                        localizer.labeled(
+                            localizer("Largest"), [row.name, share].listed(in: localizer.locale)))
                 }
             }
             return parts.joined(separator: ". ").withSinglePeriods

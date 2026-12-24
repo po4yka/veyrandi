@@ -105,11 +105,11 @@ struct MacTransactions: View {
                     totals(query.day == nil ? results.totals : days.first?.totals ?? results.totals)
                     let count = days.reduce(0) { $0 + $1.records.count }
                     if compact {
-                        Label(count.formatted(), systemImage: "list.bullet")
+                        Label(count.formatted(.number.locale(locale)), systemImage: "list.bullet")
                             .foregroundStyle(.secondary).accessibilityLabel("Records").accessibilityValue(
                                 Text(count, format: .number))
                     } else {
-                        LabeledContent("Records", value: count.formatted()).fixedSize()
+                        LabeledContent("Records", value: count.formatted(.number.locale(locale))).fixedSize()
                     }
                 }
                 if !hidden, query.start == nil, let month,

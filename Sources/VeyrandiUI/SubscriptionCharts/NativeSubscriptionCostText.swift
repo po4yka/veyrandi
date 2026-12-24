@@ -41,7 +41,7 @@
         }
 
         func tileLabel(_ tile: NativeSubscriptionCalendarTile, focus: NativeSubscriptionPlanRow? = nil) -> String {
-            [focus?.name, plan.monthLabel(tile.month)].compactMap(\.self).joined(separator: ", ")
+            [focus?.name, plan.monthLabel(tile.month)].compactMap(\.self).listed(in: locale)
         }
 
         func tileValue(_ tile: NativeSubscriptionCalendarTile, focus: NativeSubscriptionPlanRow? = nil) -> String {
