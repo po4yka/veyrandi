@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativePalette) private var palette
         @State private var includeArchived = false
         @State private var creating: NativeLifeCreation?
         @State private var retry: NativeLifeRetry?
@@ -136,7 +137,7 @@
             } label: {
                 Text.shell(title)
             }
-            .tint(Lumen.secondaryInk)
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier(identifier)
         }
 

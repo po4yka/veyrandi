@@ -47,6 +47,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             Button(action: toggle) {
@@ -76,7 +77,7 @@
             .accessibilityAction(named: Text.shell("Remove item"), remove)
             .swipeActions {
                 Button(role: .destructive, action: remove) { Text.shell("Remove item") }
-                Button(action: edit) { Text.shell("Edit item") }
+                Button(action: edit) { Text.shell("Edit item") }.tint(ShellTint.solid(for: palette))
             }
             .contextMenu {
                 Button(action: edit) { Text.shell("Edit item") }

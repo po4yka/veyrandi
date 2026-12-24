@@ -9,6 +9,7 @@
         let accounts: [Account]
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var lifecycle: SubscriptionLifecycleRoute?
@@ -126,6 +127,7 @@
                 } label: {
                     Text.shell("Pause")
                 }
+                .tint(ShellTint.solid(for: palette))
                 .accessibilityIdentifier("native.subscription.couldSave.pause")
                 Button(role: .destructive) {
                     lifecycle = .init(original: plan, choice: .cancel, day: day)

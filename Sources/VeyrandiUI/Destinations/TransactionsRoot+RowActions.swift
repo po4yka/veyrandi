@@ -33,6 +33,7 @@
                     Image(systemName: "doc.on.doc")
                 }
             }
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier("native.transaction.row.duplicate")
         }
 
@@ -47,6 +48,7 @@
                     Image(systemName: "checkmark.circle")
                 }
             }
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier("native.transaction.row.select")
         }
 
