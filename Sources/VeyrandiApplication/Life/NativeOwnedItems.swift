@@ -25,6 +25,7 @@ public struct NativeOwnedItem: Hashable, Sendable, Identifiable {
     public var name: String
     public var quantity: ExactDecimal
     public var acquired: FinancialDate?
+    public var lastDay: FinancialDate?
     public var purchase: NativeLifeRecordLink?
     public var hoursJob: EntityID<Job>?
     public var warranty: NativeWarranty?
@@ -33,13 +34,14 @@ public struct NativeOwnedItem: Hashable, Sendable, Identifiable {
 
     public init(
         id: EntityID<OwnedItem> = .init(), name: String, quantity: ExactDecimal = .one, acquired: FinancialDate? = nil,
-        purchase: NativeLifeRecordLink? = nil, hoursJob: EntityID<Job>? = nil, warranty: NativeWarranty? = nil,
-        archived: Bool = false, createdAt: Date
+        lastDay: FinancialDate? = nil, purchase: NativeLifeRecordLink? = nil, hoursJob: EntityID<Job>? = nil,
+        warranty: NativeWarranty? = nil, archived: Bool = false, createdAt: Date
     ) {
         self.id = id
         self.name = name
         self.quantity = quantity
         self.acquired = acquired
+        self.lastDay = lastDay
         self.purchase = purchase
         self.hoursJob = hoursJob
         self.warranty = warranty
@@ -84,10 +86,17 @@ public enum NativeOwnedItems {
         _ item: NativeOwnedItem, ledger: LedgerBook
     ) -> (amount: Money, day: FinancialDate)? {
         guard let link = item.purchase,
-            let event = ledger.events.first(where: { $0.id == link.event && $0.metadata.state.isActive }),
+            let event = ledger.event(id: link.event), event.metadata.state.isActive,
             let component = event.components.first(where: { $0.id == link.component && $0.metadata.state.isActive })
         else { return nil }
         return (component.amount, event.dates.financialDate)
+    }
+
+    public static func endsBeforePurchase(_ item: NativeOwnedItem, ledger: LedgerBook) -> Bool {
+        guard item.acquired == nil, let last = item.lastDay, let purchase = purchase(item, ledger: ledger) else {
+            return false
+        }
+        return last < purchase.day
     }
 
     public static func purchaseSources(
@@ -111,7 +120,7 @@ public enum NativeOwnedItems {
                 let expires = warranty.expires
             else { return nil }
             let day = try expires.adding(days: -days)
-            guard day >= today else { return nil }
+            guard day >= today, item.lastDay.map({ day <= $0 }) ?? true else { return nil }
             return .init(
                 id: "warranty.\(warranty.id.rawValue.uuidString.lowercased())", day: day, daysLeft: days)
         }
@@ -123,6 +132,9 @@ extension NativeLifeRules {
     static func validate(_ item: NativeOwnedItem) throws {
         try NativeRecordChecks.name(item.name)
         guard item.quantity.isPositive else { throw DomainValidationError.invalidValue("owned item quantity") }
+        if let first = item.acquired, let last = item.lastDay, last < first {
+            throw DomainValidationError.invalidValue("owned item last day")
+        }
         guard let warranty = item.warranty else { return }
         guard warranty.expires.map({ $0 >= warranty.starts }) ?? true,
             DomainText.label(warranty.conditions, maximumLength: 1000) != nil,
