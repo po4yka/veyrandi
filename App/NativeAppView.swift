@@ -13,19 +13,23 @@ struct NativeAppView: View {
     let configurationOverride: NativeStoreConfiguration?
     let demoAction: (() async throws -> Void)?
     let resetExample: (() async -> Void)?
+    private let openingPreference: NativeOpeningPreference
     init(
         configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil,
         resetExample: (() async -> Void)? = nil
     ) {
         configurationOverride = configuration; self.demoAction = demoAction; self.resetExample = resetExample
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
+        openingPreference = NativeOpeningPreference.stored(namespace: configuration?.isolatedNamespace)
+        let locale = openingPreference.interface?.displayLocale(overriding: .current) ?? .current
         _shell = State(
             initialValue: ShellState(
-                space: .personal(locale: .current), now: Date(),
+                space: .personal(locale: locale), now: Date(),
                 amountsHidden: NativeAmountsHiddenPreference.stored(namespace: configuration?.isolatedNamespace)))
     }
 
     @State var shell: ShellState
+    @State var shellMount = 0
     @State var ledger: NativeLedgerSession?
     @State var appearance: NativeAppearanceSession?
     @State var interface: NativeInterfaceSession?
@@ -70,25 +74,23 @@ struct NativeAppView: View {
         }
     }
 
-    private var usesExampleReference: Bool {
-        configurationOverride.map { ledger?.spaceID == $0.spaceID } ?? false
-    }
-
     var body: some View {
         Group {
-            if let dataDeletion, dataDeletion.unknown || dataDeletion.hasUnacknowledgedResult {
+            if let dataDeletion, showsDeletionResult {
                 NativeDataDeletionResult(session: dataDeletion)
-            } else if let ledger {
-                AppShell(state: shell, ledger: ledger).id(ledger.spaceID)
-            } else if emptyLocalRegistry, let localBooks {
+            } else if ledger == nil, emptyLocalRegistry, let localBooks {
                 NativeEmptyLocalBooks(session: localBooks)
-            } else if failed {
+            } else if ledger == nil, failed {
                 NativeOpenFailure(
                     isExample: demoAction != nil, reset: resetExample.map { _ in requestExampleReset },
                     retry: { Task { await open() } }, opening: opening, leavingExample: leavingExample,
                     restore: demoAction == nil ? dataRestore : nil)
             } else {
-                ProgressView()
+                AppShell(
+                    state: shell, ledger: ledger,
+                    opensSetup: demoAction == nil && shellMount == 0 && !openingPreference.hasAccounts
+                )
+                .id(shellMount)
             }
         }
         .disabled(leavingExample)
@@ -97,7 +99,7 @@ struct NativeAppView: View {
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootNotice, demoAction.map { _ in AnyView(exampleNotice) })
         .safeAreaInset(edge: .top, spacing: 0) {
-            if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
+            if demoAction != nil, !showsRoots { exampleBanner }
         }
         .alert(
             Text("The change could not be saved. Try again.", bundle: Bundle.veyrandiUI),
@@ -109,11 +111,15 @@ struct NativeAppView: View {
                 Text("Cancel", bundle: Bundle.veyrandiUI)
             }
         }
-        .privacyCover(state: shell)
-        .nativeWhatsNew(shell: shell, lock: lock, namespace: configurationOverride?.isolatedNamespace)
+        .privacyCover(state: shell, isBookOpen: ledger?.book != nil)
+        .nativeWhatsNew(
+            shell: shell, lock: lock, isOpen: ledger?.book != nil, namespace: configurationOverride?.isolatedNamespace
+        )
         .applicationLock(lock)
-        .nativeAppearance(appearance)
-        .nativeInterface(interface)
+        .nativeOpening(
+            openingPreference, next: nextOpening, appearance: appearance, interface: interface,
+            namespace: configurationOverride?.isolatedNamespace
+        )
         .nativeCurrency(currencySettings).nativeStatistics(statistics)
         .nativeSync(sync, generation: ledger?.book?.generation.rawValue)
         .nativeBackgroundSyncReload(ledger: ledger, sync: sync, life: life)
@@ -201,10 +207,34 @@ struct NativeAppView: View {
         #endif
         .task(id: mountedNotificationSession) { await followDeviceTimeZone() }
         .task {
-            if ledger == nil, dataDeletion?.unknown != true, dataDeletion?.hasUnacknowledgedResult != true {
+            if ledger == nil, !showsDeletionResult {
                 await open()
             }
         }
     }
 
+}
+
+extension NativeAppView {
+    private var usesExampleReference: Bool {
+        configurationOverride.map { (ledger?.spaceID ?? $0.spaceID) == $0.spaceID } ?? false
+    }
+
+    private var nextOpening: NativeOpeningPreference? {
+        guard let appearance, let interface, ledger?.book != nil || emptyLocalRegistry else { return nil }
+        return .init(
+            appearance: appearance.value, interface: interface.value,
+            hasAccounts: ledger?.book?.accounts.isEmpty == false,
+            cashFlowLeads: overview?.value.map { $0.blocks.first { !$0.hidden }?.kind == .cashFlow } ?? true)
+    }
+
+    private var showsDeletionResult: Bool {
+        dataDeletion?.unknown == true || dataDeletion?.hasUnacknowledgedResult == true
+    }
+
+    private var showsRoots: Bool {
+        guard !showsDeletionResult else { return false }
+        guard let ledger else { return !failed && !emptyLocalRegistry }
+        return ledger.book?.accounts.isEmpty == false
+    }
 }

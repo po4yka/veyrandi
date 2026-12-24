@@ -21,7 +21,7 @@
     }
 
     struct NativeOverviewScreen: View {
-        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeRootNotice) private var notice
@@ -45,7 +45,7 @@
         @Environment(\.nativeLongevity) private var longevity
 
         private var input: NativeOverviewInput? {
-            guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
+            guard let read = ledger?.financialRead, let currency = currency?.value?.reportingCurrency,
                 let period = OverviewPresentation.month(containing: shell.month(reference: referenceDate)),
                 let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let query = NativeOverviewQuery.value(
@@ -67,6 +67,10 @@
             return snapshot
         }
 
+        private var isLoading: Bool {
+            ledger?.book == nil || (input != nil && current == nil && !failed)
+        }
+
         var blocks: [DashboardBlock] {
             NativeLongevityOverview.shown(
                 content?.value?.blocks ?? NativeOverviewState.defaultBlocks, available: longevity?.model.count != nil)
@@ -79,7 +83,7 @@
                         notice.accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
                     }
                     leadSheet
-                    page
+                    if !isLoading { page }
                 }
             }
             #if DEBUG
@@ -87,17 +91,25 @@
             #endif
             .accessibilityIdentifier("native.accounts")
             .rootChrome(for: .overview, mood: mood)
+            .environment(\.lumenLightIsReady, snapshot != nil || !isLoading)
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+                if let ledger {
+                    NativeSetupView(
+                        purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+                }
             }
             .sheet(isPresented: $addingGoal) {
-                NativeGoalForm(input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
+                if let ledger {
+                    NativeGoalForm(
+                        input: .init(spaceID: ledger.spaceID), locale: locale, draft: nil, now: ledger.now())
+                }
             }
             .task(id: input) { await reload() }
             .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
-            .task {
+            .task(id: ledger?.spaceID) {
+                guard ledger != nil else { return }
                 if let referenceDate, appliedReference != referenceDate {
                     appliedReference = referenceDate
                     shell.followCurrentMonth()
@@ -113,7 +125,7 @@
             if let snapshot = current {
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
-                if snapshot.hasMissingValues {
+                if snapshot.hasMissingValues, let ledger {
                     NavigationLink(value: ledger.spaceID.overviewRoute(.unavailableValues)) {
                         Label {
                             Text.shell("Review unavailable values")
@@ -131,7 +143,7 @@
                     Text.shell("Retry")
                 }
                 .buttonStyle(.actionCapsule)
-            } else if input == nil {
+            } else {
                 Text.shell("Choose a reporting currency to see Overview.")
                 Button {
                     shell.present(.settings, from: "native.overview.currencySettings")
@@ -141,8 +153,6 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.currencySettings")
                 .returnSheetFocus(destination: .overview, origin: "native.overview.currencySettings")
-            } else {
-                ProgressView().frame(maxWidth: .infinity)
             }
         }
 
@@ -206,6 +216,9 @@
                 if let snapshot = current, let lead = leadBlock {
                     blockCell(lead.kind, snapshot: snapshot, lead: true)
                         .environment(\.nativeOverviewReferenceDate, referenceDate ?? shell.now)
+                } else if isLoading {
+                    NativeOverviewHeroPlaceholder(
+                        month: shell.month(reference: referenceDate), lead: content?.value == nil ? nil : leadBlock)
                 }
             }
             .padding(.horizontal, Lumen.pageMargin).padding(.bottom, 8)
@@ -339,9 +352,9 @@
             if let today = NativeFinancialDay.from(referenceDate ?? shell.now),
                 let day = NativeFinancialDay.from(shell.month(reference: referenceDate))
             {
-                let recorded = ledger.book?.eventDates
+                let recorded = ledger?.book?.eventDates
                 let earliest = min(
-                    recorded?.lowerBound ?? today, ledger.book?.openings.map(\.date).min() ?? today)
+                    recorded?.lowerBound ?? today, ledger?.book?.openings.map(\.date).min() ?? today)
                 let latest = max(recorded?.upperBound ?? today, today)
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
@@ -355,11 +368,5 @@
                 }
             }
         }
-    }
-
-    public extension EnvironmentValues {
-        @Entry internal var overviewCustomizePresentation: Binding<Bool>?
-        @Entry var nativeOverviewReferenceDate: Date?
-        @Entry var nativeOverviewValuationInstant: Date?
     }
 #endif
