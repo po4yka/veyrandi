@@ -90,7 +90,8 @@
                     if !textSize.isAccessibilitySize { Spacer(minLength: 0) }
                     if let last = course.planned.last {
                         Text("Debt-free in \(month(last.date))", bundle: Bundle.veyrandiUI)
-                            .multilineTextAlignment(.trailing).accessibilityIdentifier("native.debt.end")
+                            .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+                            .accessibilityIdentifier("native.debt.end")
                     }
                 }
             }
