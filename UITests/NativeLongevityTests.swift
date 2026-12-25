@@ -559,7 +559,7 @@ extension NativeLongevityTests {
             "A tap in the free part of the card must open the country list.")
         search.tap(); search.typeText("Georgia")
         let georgia = app.buttons["native.longevity.country.GE"].firstMatch
-        XCTAssertTrue(georgia.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, georgia]))
         georgia.tap()
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout), "A selection must return to the question.")
         XCTAssertTrue(row.label.contains("Georgia"))
@@ -672,7 +672,9 @@ extension NativeLongevityTests {
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Georgia")
-        app.buttons["native.longevity.country.GE"].firstMatch.tap()
+        let georgia = app.buttons["native.longevity.country.GE"].firstMatch
+        XCTAssertTrue(waitForSettled([app.keyboards.firstMatch, georgia]))
+        georgia.tap()
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
         advance()
         try audit("When were you born?")
