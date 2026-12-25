@@ -128,7 +128,7 @@
                 Text.shell(showsPayer ? "No payer" : "No payee").tag("none")
                 Text.shell(showsPayer ? "New payer" : "New payee").tag("new")
                 ForEach(source.ledger.catalog.counterparties.filter { $0.metadata.state.isActive }, id: \.id) { value in
-                    Text(verbatim: value.name).tag(value.id.rawValue.uuidString)
+                    Text(verbatim: NativeNameMask.name(value.name, hidden: hidden)).tag(value.id.rawValue.uuidString)
                 }
             } label: {
                 Text.shell(showsPayer ? "Payer" : "Payee")

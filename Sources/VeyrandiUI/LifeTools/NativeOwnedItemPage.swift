@@ -12,6 +12,7 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
@@ -34,7 +35,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: item?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(item?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.item")
             .sheet(item: $sheet) { kind in
                 if let life, let item {
@@ -245,6 +246,7 @@
         private let now: Date
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var name = ""
         @State private var quantity = ""
         @State private var hasAcquired = false
@@ -300,7 +302,9 @@
                 }
                 LumenPicker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
-                    ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    ForEach(session.book?.jobs ?? []) {
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                    }
                 } label: {
                     Text.shell("Job for work time")
                 }

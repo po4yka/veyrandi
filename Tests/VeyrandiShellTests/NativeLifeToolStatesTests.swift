@@ -1,9 +1,12 @@
 #if os(iOS)
     import Foundation
+    import SwiftUI
     import Testing
-    import VeyrandiApplication
+    import UIKit
     import VeyrandiCore
+    import VeyrandiPresentation
 
+    @testable import VeyrandiApplication
     @testable import VeyrandiUI
 
     @MainActor
@@ -153,6 +156,44 @@
             memory.open([])
             #expect(memory.last(added, now: NativeSheafDrawing.blank) == sheaf)
             #expect(memory.last(known, now: sheaf) == sheaf)
+        }
+
+        private func row(_ name: String, id: UUID, hidden: Bool) throws -> Data {
+            let list = NativeShoppingList(id: id, name: name, currency: .eur, createdAt: instant)
+            let renderer = ImageRenderer(
+                content: NativeShoppingToolRow(list: list, memory: NativeLifeToolMemory())
+                    .frame(width: 360)
+                    .environment(\.locale, Locale(identifier: "en_US"))
+                    .environment(\.amountsHidden, hidden))
+            return try #require(renderer.uiImage?.pngData())
+        }
+
+        @Test("A tool row shows each digit of its name as a dot while amounts are hidden")
+        func aHiddenRowMasksTheDigitsOfItsName() throws {
+            let id = UUID()
+            #expect(try row("Groceries 2024", id: id, hidden: true) == row("Groceries ••••", id: id, hidden: true))
+            #expect(try row("Groceries 2024", id: id, hidden: false) != row("Groceries ••••", id: id, hidden: false))
+        }
+
+        private func importedRow(note: String, hidden: Bool) throws -> Data {
+            let row = NativeImportRow(
+                id: "1", state: .ready, date: nil, amount: nil, isIncome: false, purpose: .expense, account: nil,
+                transfer: nil, category: nil, counterparty: nil, note: note, repeatNotRecognized: false)
+            let locale = Locale(identifier: "en_US")
+            let renderer = ImageRenderer(
+                content: NativeBankImportRowView(
+                    row: row, accountName: "Everyday", hidden: hidden, locale: locale, included: nil
+                )
+                .frame(width: 360)
+                .environment(\.locale, locale))
+            return try #require(renderer.uiImage?.pngData())
+        }
+
+        @Test("An imported row shows no note while amounts are hidden")
+        func aHiddenImportedRowShowsNoNote() throws {
+            let note = "Call the dentist"
+            #expect(try importedRow(note: note, hidden: true) == importedRow(note: "", hidden: true))
+            #expect(try importedRow(note: note, hidden: false) != importedRow(note: "", hidden: false))
         }
 
         @Test func aStateChangedWithoutMotionIsNotPlayedLater() {

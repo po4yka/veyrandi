@@ -98,7 +98,7 @@
         let side: CGFloat
         @Environment(\.nativePalette) private var palette
 
-        private static let hairline: CGFloat = 0.75
+        static let hairline: CGFloat = 0.75
         private static let haloWidth: CGFloat = 1.5
         private static let selectedHaloWidth: CGFloat = 2.5
 

@@ -8,6 +8,7 @@
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
         let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
 
         var body: some View {
@@ -25,7 +26,7 @@
                         LabeledContent {
                             Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            LumenWords(verbatim: item.name)
+                            LumenWords(verbatim: NativeNameMask.name(item.name, hidden: hidden))
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -56,7 +57,8 @@
                         .foregroundStyle(item.inBasket ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        LumenWords(verbatim: item.name).foregroundStyle(Color.primary)
+                        LumenWords(verbatim: NativeNameMask.name(item.name, hidden: hidden)).foregroundStyle(
+                            Color.primary)
                         LumenWords(
                             verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit
                         )

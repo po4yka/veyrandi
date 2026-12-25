@@ -117,6 +117,7 @@
     struct NativeJoinSheet: View {
         let session: NativeSharingSession
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var text = ""
 
         var body: some View {
@@ -163,7 +164,8 @@
         ) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: link.bookName).font(Font.allo(.body, weight: .medium))
+                    Text(verbatim: NativeNameMask.name(link.bookName, hidden: hidden)).font(
+                        Font.allo(.body, weight: .medium))
                     if let owner = preview.ownerName { Text.shell("Invited by \(owner)") }
                     Text.shell(NativeSharingText.role(preview.role))
                     Text.shell(NativeSharingText.rights(preview.role)).font(Font.allo(.footnote)).foregroundStyle(

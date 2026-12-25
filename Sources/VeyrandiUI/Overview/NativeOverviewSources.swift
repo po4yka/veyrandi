@@ -114,7 +114,7 @@
 
         private func groupHeader(_ type: AccountType) -> some View {
             HStack(spacing: 10) {
-                Text.shell(LocalizedStringKey(type.rawValue.capitalized))
+                Text.shell(LocalizedStringKey(type.titleKey))
                     .font(Font.allo(.footnote, weight: .medium))
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityAddTraits(.isHeader)

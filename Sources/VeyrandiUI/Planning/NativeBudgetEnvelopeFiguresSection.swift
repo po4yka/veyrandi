@@ -123,7 +123,7 @@
 
         private func status(_ row: NativeBudgetEnvelopeFigures, time: FigureTime?) -> some View {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: row.name).foregroundStyle(Color.primary)
+                Text(verbatim: NativeNameMask.name(row.name, hidden: hidden)).foregroundStyle(Color.primary)
                 Group {
                     if hidden {
                         Text.shell("Amounts are hidden")

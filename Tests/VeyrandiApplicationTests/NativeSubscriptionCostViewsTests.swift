@@ -35,57 +35,41 @@ struct NativeSubscriptionCostViewsTests {
         return try fixture.project([music])
     }
 
-    @Test func octoberIsBoldAndShowsThreeDotsOfWhichOneIsLarge() throws {
+    @Test func octoberIsAboveTheAverageAndHoldsItsThreeCharges() throws {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: sampleMix(fixture)))
         #expect(calendar.tiles.count == 12)
-        #expect(calendar.largestCharge == (try fixture.money("23.91")))
         let october = calendar.tiles[0]
         #expect(october.id == "2026-10")
         #expect(october.wholeAmount == (try fixture.money("37")))
         #expect(october.month.total == (try fixture.money("36.89")))
-        #expect(october.isBold)
+        #expect(october.isAboveAverage)
         #expect(
-            october.dots.map(\.charge.amount) == [
+            october.month.charges.map(\.amount) == [
                 try fixture.money("2.99"), try fixture.money("23.91"), try fixture.money("9.99"),
             ])
-        #expect(october.dots.map(\.isLarge) == [false, true, false])
     }
 
-    @Test func theOtherMonthsAreNotBoldAndRoundTheirTotalToThirteen() throws {
+    @Test func theOtherMonthsAreNotAboveTheAverageAndRoundTheirTotalToThirteen() throws {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: sampleMix(fixture)))
         for tile in calendar.tiles[1...] {
-            #expect(!tile.isBold)
+            #expect(!tile.isAboveAverage)
             #expect(tile.wholeAmount == (try fixture.money("13")))
-            #expect(tile.dots.count == 2)
-            #expect(tile.dots.allSatisfy { !$0.isLarge })
+            #expect(tile.month.charges.count == 2)
         }
         #expect(calendar.tiles.map(\.id).last == "2027-09")
     }
 
-    @Test func equalMonthsAreNeverBold() throws {
+    @Test func equalMonthsAreNeverAboveTheAverage() throws {
         let fixture = try PlanFixture()
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: threeMonthly(fixture)))
         let thirtySeven = try fixture.money("37")
-        #expect(calendar.tiles.allSatisfy { !$0.isBold })
+        #expect(calendar.tiles.allSatisfy { !$0.isAboveAverage })
         #expect(calendar.tiles.allSatisfy { $0.wholeAmount == thirtySeven })
-        #expect(calendar.tiles[3].dots.map(\.isLarge) == [false, true, false])
     }
 
-    @Test func aChargeAtExactlySixtyPercentOfTheLargestIsLarge() throws {
-        let fixture = try PlanFixture()
-        let end = try fixture.day(2027, 9, 30)
-        let plan = try fixture.project([
-            fixture.steady("Large", .monthly(every: 1, day: 5), "10.00", through: end),
-            fixture.steady("Edge", .monthly(every: 1, day: 10), "6.00", through: end),
-            fixture.steady("Small", .monthly(every: 1, day: 15), "5.99", through: end),
-        ])
-        let calendar = try #require(try NativeSubscriptionCalendar.make(plan: plan))
-        #expect(calendar.tiles[0].dots.map(\.isLarge) == [true, true, false])
-    }
-
-    @Test func aPlanOfFreeChargesHasNoLargeDotAndNoBoldMonth() throws {
+    @Test func aPlanOfFreeChargesHasNoMonthAboveTheAverage() throws {
         let fixture = try PlanFixture()
         let end = try fixture.day(2027, 9, 30)
         let free = try fixture.project([
@@ -93,10 +77,8 @@ struct NativeSubscriptionCostViewsTests {
             fixture.steady("Trial", .monthly(every: 1, day: 10), "0.00", through: end),
         ])
         let calendar = try #require(try NativeSubscriptionCalendar.make(plan: free))
-        #expect(calendar.largestCharge.isZero)
-        #expect(calendar.tiles.allSatisfy { $0.dots.count == 2 })
-        #expect(calendar.tiles.allSatisfy { $0.dots.allSatisfy { !$0.isLarge } })
-        #expect(calendar.tiles.allSatisfy { !$0.isBold })
+        #expect(calendar.tiles.allSatisfy { $0.month.charges.count == 2 && $0.month.total.isZero })
+        #expect(calendar.tiles.allSatisfy { !$0.isAboveAverage })
     }
 
     @Test func halfAUnitRoundsToTheEvenWholeAmount() throws {
@@ -112,7 +94,36 @@ struct NativeSubscriptionCostViewsTests {
         #expect(calendar.tiles[0].wholeAmount == (try fixture.money("2")))
         #expect(calendar.tiles[1].wholeAmount == (try fixture.money("4")))
         #expect(calendar.tiles[2].wholeAmount == (try fixture.money("0")))
-        #expect(calendar.tiles[2].dots.isEmpty)
+        #expect(calendar.tiles[2].month.charges.isEmpty)
+    }
+
+    @Test func aPlanWithoutTheYearlyRenewalHasEqualMonthsAndNewShares() throws {
+        let fixture = try PlanFixture()
+        let plan = try sampleMix(fixture)
+        let renewal = try #require(plan.rows.first { $0.name == "Domain renewal" })
+        let left = try plan.without([renewal.id])
+        #expect(left.months.allSatisfy { $0.charges.count == 2 })
+        #expect(left.months[0].total == (try fixture.money("12.98")))
+        #expect(left.total == (try fixture.money("155.76")))
+        #expect(left.chargeCount == 24)
+        #expect(left.peak == .sameEachMonth)
+        #expect(left.rows.map(\.name) == ["Music streaming", "Cloud storage", "Domain renewal"])
+        #expect(left.rows.map(\.percent) == [77, 23, nil])
+        #expect(left.rows[2].total.isZero && left.rows[2].charges.isEmpty)
+        let calendar = try #require(try NativeSubscriptionCalendar.make(plan: left))
+        #expect(calendar.tiles.allSatisfy { !$0.isAboveAverage })
+    }
+
+    @Test func aPlanWithoutAnySubscriptionKeepsTwelveEmptyMonths() throws {
+        let fixture = try PlanFixture()
+        let plan = try sampleMix(fixture)
+        let left = try plan.without(Set(plan.rows.map(\.id)))
+        let calendar = try #require(try NativeSubscriptionCalendar.make(plan: left))
+        let zero = try fixture.money("0")
+        #expect(calendar.tiles.count == 12)
+        #expect(calendar.tiles.allSatisfy { $0.wholeAmount == zero && $0.month.charges.isEmpty })
+        #expect(left.peak == nil)
+        #expect(try plan.without([]) == plan)
     }
 
     @Test func noViewExistsForAnIncompleteOrEmptyPlan() throws {

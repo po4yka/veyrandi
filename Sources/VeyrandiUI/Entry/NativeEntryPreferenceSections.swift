@@ -5,6 +5,7 @@
 
     struct NativeEntryPreferenceSections: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
         @State private var session: NativeEntrySettingsSession?
 
         private var value: NativeEntryDefaults? { session?.value }
@@ -62,7 +63,7 @@
             ) {
                 Text.shell("No default category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
                 ForEach(book.catalog.categories.filter(\.metadata.state.isActive), id: \.id) { category in
-                    Text(verbatim: category.name)
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden))
                         .tag(Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id)))
                 }
             } label: {

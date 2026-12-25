@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeHabitSheet?
         @State private var retry: NativeLifeRetry?
@@ -34,7 +35,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: habit?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(habit?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.habit")
             .sheet(item: $sheet) { kind in
                 if let life, let habit {

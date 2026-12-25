@@ -1,5 +1,4 @@
 #if os(iOS)
-    import Foundation
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -50,39 +49,6 @@
                     .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
                 }
             }
-            .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil, now: ledger.now()) }
-        }
-    }
-
-    struct NativeOverviewTripsList: View {
-        @Environment(\.nativeOverviewRouteRoot) private var routeRoot
-        @Environment(\.nativeOverviewContentSession) private var content
-        @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
-        @State private var creating = false
-        var body: some View {
-            LumenList {
-                ForEach(content?.value?.trips ?? []) { trip in
-                    NavigationLink(value: ledger.spaceID.overviewRoute(in: routeRoot, .trip(tripID: trip.id))) {
-                        VStack(alignment: .leading) {
-                            Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
-                            NativeOverviewDateRange(period: trip.definition.dates).font(Font.allo(.footnote))
-                                .foregroundStyle(
-                                    OverviewColors.secondaryLabel)
-                            if trip.isClosed { Text.shell("Closed").font(Font.allo(.footnote)) }
-                        }
-                    }
-                }
-                Button {
-                    creating = true
-                } label: {
-                    Text.shell("New trip or event")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(content?.value == nil)
-                .accessibilityIdentifier("native.overview.trip.new").nativeWriteControl()
-            }
-            .navigationTitle(Text.shell("Trips and events"))
             .sheet(isPresented: $creating) { NativeOverviewTripEditor(original: nil, now: ledger.now()) }
         }
     }

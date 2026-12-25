@@ -24,7 +24,8 @@
                     LumenPicker(selection: categoryBinding) {
                         Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
                         ForEach(categories, id: \.id) { category in
-                            Text(verbatim: category.name).tag(Optional(category.id))
+                            Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
+                                Optional(category.id))
                         }
                     } label: {
                         Text.shell("Category")

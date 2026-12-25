@@ -10,6 +10,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(ShellState.self) private var shell
+        @Environment(\.amountsHidden) private var hidden
         @State private var itemEditor: NativeShoppingItemRoute?
         @State private var checkingOut = false
         @State private var reversing: NativeShoppingCheckout?
@@ -34,7 +35,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: list?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(list?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.list")
             .task(id: PendingKey(checkout: list?.pendingCheckout?.id, basis: ledger.financialRead?.basis)) {
                 await resolvePending(retry: false)

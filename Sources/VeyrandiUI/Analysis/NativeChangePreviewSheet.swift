@@ -146,7 +146,7 @@
         @ViewBuilder private var categoryFields: some View {
             LabeledContent {
                 if let before = name(row.change.before) {
-                    Text(verbatim: before)
+                    Text(verbatim: NativeNameMask.name(before, hidden: hidden))
                 } else {
                     Text.shell("No category")
                 }
@@ -156,7 +156,7 @@
             LumenPicker(selection: $row.category) {
                 Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
                 ForEach(categories, id: \.id) { category in
-                    Text(verbatim: category.name).tag(
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
                         ScopedReference<VeyrandiCore.Category>?.some(
                             .init(spaceID: category.metadata.spaceID, id: category.id)))
                 }
@@ -169,7 +169,8 @@
 
         @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {
             LabeledContent {
-                Text(verbatim: tags.map(\.name).listed(in: locale)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: tags.map { NativeNameMask.name($0.name, hidden: hidden) }.listed(in: locale))
+                    .foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Add tags")
             }

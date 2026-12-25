@@ -6,45 +6,22 @@
     import VeyrandiPresentation
 
     struct NativeSetupView: View {
-        enum Purpose { case firstAccount, additionalAccount }
         private enum SetupField: Hashable { case account, opening }
-        let purpose: Purpose
         let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativeCurrencySession) private var currencySettings
-        @State private var savingCurrency = false
-        @State private var currencyFailed = false
-        @State private var currency: Currency?
+        @State private var draft: NativeAccountDraft
         @State private var search = ""
-        private let common = ["EUR", "GEL", "RUB", "USD"]
-
-        private var matches: [String] {
-            let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
-            return Currency.supportedCodes.filter { code in
-                if term.isEmpty { return !common.contains(code) }
-                return code.containsInSearch(term)
-                    || locale.localizedString(forCurrencyCode: code)?.containsInSearch(term) == true
-            }
-        }
         @State private var accountStep = false
-        @State private var name = ""
-        @State private var opening = ""
-        @State private var date: Date
-        @State private var accountType = AccountType.bank
         @FocusState private var focus: SetupField?
-        @State private var identity = NativeAccountSetup()
-        @State private var pending: LedgerCommand?
-        @State private var saveInstant: Date?
-        @State private var pendingBasis: CalculationReadBasis?
-        @State private var lastAttempt: (command: LedgerCommand, basis: CalculationReadBasis)?
 
-        init(purpose: Purpose, now: Date, onAccepted: @escaping () -> Void) {
-            self.purpose = purpose
+        init(now: Date, onAccepted: @escaping () -> Void) {
             self.onAccepted = onAccepted
-            _date = State(initialValue: now)
+            _draft = State(initialValue: NativeAccountDraft(now: now, type: .bank))
         }
+
+        private var locked: Bool { ledger.isSaving || ledger.failure == .unknownOutcome }
 
         var body: some View {
             NavigationStack {
@@ -56,146 +33,42 @@
                     }
                 }
                 .toolbar {
-                    if purpose == .additionalAccount {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button(role: .close) { dismiss() }
-                                .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
-                                .accessibilityIdentifier("native.accounts.cancel")
-                        }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(role: .close) { dismiss() }.disabled(locked)
+                            .accessibilityIdentifier("native.accounts.cancel")
                     }
                 }
             }
-            .onChange(of: currency) { pending = nil }
-            .interactiveDismissDisabled(ledger.isSaving || ledger.failure == .unknownOutcome)
+            .interactiveDismissDisabled(locked)
         }
 
         private var currencies: some View {
             LumenList {
-                if currencyFailed {
-                    Text.shell("The reporting currency could not be saved. Your choice is kept. Try again.")
-                }
-                if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Section {
-                        currencyRows(common)
-                    } header: {
-                        Text.shell("Common currencies")
-                    } footer: {
-                        if purpose == .firstAccount {
-                            Text.shell("Choose the currency for your first account and reports.")
-                        }
-                    }
-                    if purpose == .firstAccount { Section { NativeDataRestoreLink() } }
-                }
-                let codes = matches
-                let current = Set(Locale.commonISOCurrencyCodes)
-                let active = codes.filter { current.contains($0) }
-                let other = codes.filter { !current.contains($0) }
-                if !active.isEmpty {
-                    Section {
-                        currencyRows(active)
-                    } header: {
-                        Text.shell("A to Z")
-                    }
-                }
-                if !other.isEmpty {
-                    Section {
-                        currencyRows(other)
-                    } header: {
-                        Text.shell("Other currencies")
-                    }
-                }
-                if codes.isEmpty { Text.shell("No matching currencies") }
+                NativeCurrencySections(selected: draft.currency, search: search) { draft.choose($0) }
             }
             .searchable(text: $search, prompt: Text.shell("Currency name or code"))
-            .onChange(of: search) { _, value in
-                if !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                    let code = currency?.code, !matches.contains(code)
-                {
-                    currency = nil
+            .onChange(of: search) {
+                if let code = draft.code, !NativeCurrencySections.matches(code, search, locale) {
+                    draft.choose(nil)
                 }
             }
-            .disabled(savingCurrency)
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
             .safeAreaBar(edge: .bottom) {
                 primary(
-                    "Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency,
-                    reason: nil
-                ) {
-                    Task { await acceptCurrency() }
-                }
+                    "Continue", identifier: "native.setup.continue",
+                    reason: draft.currency == nil ? "Choose a currency." : nil
+                ) { accountStep = true }
             }
-        }
-
-        private func currencyRows(_ codes: [String]) -> some View {
-            ForEach(codes, id: \.self) { code in
-                Button {
-                    currency = Currency(supportedCode: code)
-                } label: {
-                    HStack {
-                        Text(verbatim: code)
-                        Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? code).foregroundStyle(
-                            Lumen.secondaryInk)
-                        Spacer()
-                        if currency?.code == code {
-                            Image(systemName: "checkmark")
-                        }
-                    }
-                }
-                .accessibilityLabel(Text(verbatim: code))
-                .accessibilityValue(Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? ""))
-                .accessibilityAddTraits(currency?.code == code ? .isSelected : [])
-            }
-        }
-
-    }
-
-    extension NativeSetupView {
-        private var parsedOpening: Money? {
-            guard let currency else { return nil }
-            let typed = opening.trimmingCharacters(in: .whitespacesAndNewlines)
-            return LocalizedMoneyInput.money(typed.isEmpty ? "0" : typed, currency: currency, locale: locale)
         }
 
         private var accountForm: some View {
             LumenForm {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text.shell("Account name").font(Font.allo(.subheadline)).accessibilityHidden(true)
-                        TextField(text: $name, prompt: Text(verbatim: "")) { Text.shell("Account name") }
-                            .focused($focus, equals: .account)
-                            .accessibilityLabel(Text.shell("Account name"))
-                            .accessibilityIdentifier("native.setup.account")
-                    }
-                    .lumenRowID(SetupField.account)
-                    LumenPicker(selection: $accountType) {
-                        ForEach(AccountType.allCases, id: \.self) { type in
-                            Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
-                        }
-                    } label: {
-                        Text.shell("Account type")
-                    }
-                    DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
-                    VStack(alignment: .leading, spacing: 8) {
-                        balanceLabel.font(Font.allo(.subheadline)).accessibilityHidden(true)
-                        TextField(text: $opening, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) {
-                            balanceLabel
-                        }
-                        .fieldKeyboard(.numbersAndPunctuation)
-                        .focused($focus, equals: .opening)
-                        .accessibilityLabel(balanceLabel)
-                        .accessibilityIdentifier("native.setup.opening")
-                    }
-                    .lumenRowID(SetupField.opening)
-                }
-                .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
-                if purpose == .firstAccount {
-                    NativeAddImportSection(identifier: "native.setup.import")
-                }
-                failureRecovery
+                Section { fields }.disabled(locked)
+                if ledger.failure != nil { Section { NativeSetupFailure() } }
             }
             .lumenRevealsFocus(focus)
-            .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
+            .navigationTitle(Text.shell("New account"))
             .toolbarTitleDisplayMode(focus == nil ? .automatic : .inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -204,61 +77,58 @@
                     } label: {
                         Text.shell("Back")
                     }
-                    .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
+                    .disabled(locked)
                 }
             }
-            .onDisappear {
-                guard let last = lastAttempt, ledger.failure != .unknownOutcome else { return }
-                Task { await ledger.releaseUnsaved(last.command, expectedBasis: last.basis) }
-            }
-            .onChange(of: name) { pending = nil }
-            .onChange(of: opening) { pending = nil }
-            .onChange(of: date) { pending = nil }
-            .onChange(of: accountType) { pending = nil }
+            .onDisappear { Task { await draft.release(in: ledger) } }
             .safeAreaBar(edge: .bottom) {
                 primary(
-                    "Create account", identifier: "native.setup.save", enabled: canSave, reason: saveBlockedReason
+                    "Create account", identifier: "native.setup.save", enabled: !locked && !draft.isSaving,
+                    reason: draft.blocked(locale)
                 ) {
-                    Task { await save() }
+                    Task { if await draft.save(in: ledger, locale: locale) { onAccepted() } }
                 }
             }
         }
 
-        @ViewBuilder private var failureRecovery: some View {
-            if let failure = ledger.failure {
-                Section {
-                    switch failure {
-                    case .unknownOutcome:
-                        Text.shell("The save outcome is unknown. Check the original operation.")
-                    case .conflict:
-                        Text.shell("The saved data changed. Review the current account before retrying.")
-                    case .open, .save:
-                        Text.shell("Setup was not saved. Your entries remain available.")
-                    }
-                    Button {
-                        Task { await ledger.load() }
-                    } label: {
-                        Text.shell("Check original operation")
-                    }
-                    .buttonStyle(.actionCapsule)
-                    .accessibilityIdentifier("native.setup.lookup")
-                }
+        @ViewBuilder private var fields: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Account name").font(Font.allo(.subheadline)).accessibilityHidden(true)
+                TextField(text: $draft.name, prompt: Text(verbatim: "")) { Text.shell("Account name") }
+                    .focused($focus, equals: .account)
+                    .accessibilityLabel(Text.shell("Account name"))
+                    .accessibilityIdentifier("native.setup.account")
             }
+            .lumenRowID(SetupField.account)
+            LumenPicker(selection: $draft.type) {
+                ForEach(AccountType.allCases, id: \.self) { type in
+                    Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(Optional(type))
+                }
+            } label: {
+                Text.shell("Account type")
+            }
+            DatePicker(selection: $draft.date, displayedComponents: .date) { Text.shell("Balance date") }
+            VStack(alignment: .leading, spacing: 8) {
+                balanceLabel.font(Font.allo(.subheadline)).accessibilityHidden(true)
+                TextField(text: $draft.opening, prompt: Text(verbatim: "0").foregroundStyle(Lumen.secondaryInk)) {
+                    balanceLabel
+                }
+                .fieldKeyboard(.numbersAndPunctuation)
+                .focused($focus, equals: .opening)
+                .accessibilityLabel(balanceLabel)
+                .accessibilityIdentifier("native.setup.opening")
+            }
+            .lumenRowID(SetupField.opening)
         }
 
-        private var canSave: Bool {
-            !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && parsedOpening != nil
-                && !ledger.isSaving && ledger.failure != .unknownOutcome
-        }
-    }
+        private var balanceLabel: Text { Text.shell("Balance · \(draft.code ?? "")") }
 
-    extension NativeSetupView {
         private func primary(
-            _ key: LocalizedStringKey, identifier: String, enabled: Bool, reason: LocalizedStringKey? = nil,
-            action: @escaping () -> Void,
+            _ key: LocalizedStringKey, identifier: String, enabled: Bool = true, reason: LocalizedStringKey?,
+            action: @escaping () -> Void
         ) -> some View {
             VStack(spacing: 8) {
-                if !enabled, let reason {
+                if enabled, let reason {
                     Text.shell(reason).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityIdentifier("\(identifier).reason")
                 }
@@ -267,94 +137,63 @@
                         .shellTintInk()
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
-                .lumenPrimaryAction().disabled(!enabled)
+                .lumenPrimaryAction().disabled(!enabled || reason != nil)
                 .accessibilityIdentifier(identifier)
             }
             .padding()
         }
+    }
 
-        private var balanceLabel: Text {
-            Text.shell("Balance · \(currency?.code ?? "")")
+    struct NativeCurrencySections: View {
+        static let common = ["EUR", "GEL", "RUB", "USD"]
+        let selected: Currency?
+        let search: String
+        let select: (Currency) -> Void
+        @Environment(\.locale) private var locale
+
+        static func matches(_ code: String, _ search: String, _ locale: Locale) -> Bool {
+            let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
+            return term.isEmpty || code.containsInSearch(term)
+                || locale.localizedString(forCurrencyCode: code)?.containsInSearch(term) == true
         }
 
-        private var saveBlockedReason: LocalizedStringKey? {
-            if ledger.isSaving { return nil }
-            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return "Enter an account name." }
-            if parsedOpening == nil { return "Enter the balance." }
-            return nil
-        }
-
-        private func acceptCurrency() async {
-            guard let currency, !savingCurrency else { return }
-            if purpose == .additionalAccount {
-                accountStep = true; return
+        var body: some View {
+            let searching = !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let codes = Currency.supportedCodes.filter {
+                Self.matches($0, search, locale) && (searching || !Self.common.contains($0))
             }
-            savingCurrency = true
-            defer { savingCurrency = false }
-            guard let currencySettings else { currencyFailed = true; return }
-            if !currencySettings.hasLoaded {
-                await currencySettings.load()
-            }
-            guard await currencySettings.chooseReportingCurrency(currency) else { currencyFailed = true; return }
-            currencyFailed = false
-            accountStep = true
+            let current = Set(Locale.commonISOCurrencyCodes)
+            if !searching { section("Common currencies", Self.common) }
+            section("A to Z", codes.filter(current.contains))
+            section("Other currencies", codes.filter { !current.contains($0) })
+            if codes.isEmpty { Text.shell("No matching currencies") }
         }
 
-        private func removeKeptReview(of last: (command: LedgerCommand, basis: CalculationReadBasis)) async -> Bool {
-            let operationID = last.command.identity.operationID
-            guard ledger.pendingReviews.contains(where: { $0.operationID == operationID }) else { return true }
-            let outcome = await ledger.abandonReviewedCommand(
-                operationID: operationID, payloadDigest: last.command.identity.payloadDigest,
-                expectedBasis: last.basis)
-            switch outcome {
-            case .saved:
-                onAccepted()
-                return false
-            case .blocked: return false
-            case .discarded: return true
-            }
-        }
-
-        private var starter: [NativeStarterCategory: String] {
-            guard ledger.book?.catalog.categories.isEmpty == true else { return [:] }
-            let text = Localizer(locale: locale)
-            return [
-                .groceries: text("Groceries"), .eating: text("Eating out"), .transport: text("Transport"),
-                .housing: text("Housing"), .health: text("Health"), .subscriptions: text("Subscriptions"),
-                .salary: text("Salary"),
-            ]
-        }
-
-        private func save() async {
-            guard canSave, let opening = parsedOpening else { return }
-            if pending == nil {
-                if let last = lastAttempt {
-                    guard await removeKeptReview(of: last) else { return }
-                    identity = NativeAccountSetup()
-                    lastAttempt = nil
+        @ViewBuilder private func section(_ title: LocalizedStringKey, _ codes: [String]) -> some View {
+            if !codes.isEmpty {
+                Section {
+                    ForEach(codes, id: \.self, content: row)
+                } header: {
+                    Text.shell(title)
                 }
-                guard let basis = ledger.financialRead?.basis else { return }
-                let instant = ledger.now()
-                var calendar = Calendar(identifier: .gregorian)
-                calendar.timeZone = .current
-                let parts = calendar.dateComponents([.year, .month, .day], from: date)
-                guard let year = parts.year, let month = parts.month, let day = parts.day,
-                    let financialDate = FinancialDate.ifValid(year: year, month: month, day: day)
-                else { return }
-                pending = identity.commandIfAvailable(
-                    .init(name: name, type: accountType, opening: opening, date: financialDate, starter: starter),
-                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
-                )
-                saveInstant = instant
-                pendingBasis = basis
             }
-            guard let pending, let saveInstant, let pendingBasis else { return }
-            lastAttempt = (pending, pendingBasis)
-            if await ledger.commit(pending, expectedBasis: pendingBasis, at: saveInstant) {
-                onAccepted()
-            } else if ledger.failure != .unknownOutcome {
-                self.pending = nil
+        }
+
+        private func row(_ code: String) -> some View {
+            Button {
+                if let currency = Currency(supportedCode: code) { select(currency) }
+            } label: {
+                HStack {
+                    Text(verbatim: code)
+                    Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? code).foregroundStyle(
+                        Lumen.secondaryInk)
+                    Spacer()
+                    if selected?.code == code { Image(systemName: "checkmark") }
+                }
             }
+            .accessibilityLabel(Text(verbatim: code))
+            .accessibilityValue(Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? ""))
+            .accessibilityAddTraits(selected?.code == code ? .isSelected : [])
         }
     }
 #endif

@@ -65,7 +65,7 @@
                         set: { if $0 { chosen.insert(item.id) } else { chosen.remove(item.id) } })
                 ) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: item.name)
+                        Text(verbatim: NativeNameMask.name(item.name, hidden: hidden))
                         if hidden {
                             Text.shell("Amounts are hidden").font(Font.allo(.footnote))
                         } else {

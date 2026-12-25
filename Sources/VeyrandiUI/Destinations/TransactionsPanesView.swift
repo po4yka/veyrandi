@@ -3,27 +3,25 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct TransactionsPanesView: View {
+    struct TransactionsPanesView<RecordList: View>: View {
+        let emptyMonthFillsWindow: Bool
+        @ViewBuilder let list: RecordList
         @Environment(ShellState.self) private var shell
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(RouteDestination.self) private var routes
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var bannerHeight: CGFloat = 0
 
         var body: some View {
-            NavigationSplitView(columnVisibility: .constant(.all)) {
-                TransactionsRoot(besideRecordPane: true)
-                    .environment(\.horizontalSizeClass, .regular)
-                    .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
-                    .toolbar(removing: .sidebarToggle)
-            } detail: {
-                NavigationStack(path: panePath) {
-                    pane
-                        .lumenPage()
-                        .navigationDestination(for: ShellRoute.self) { ShellRouteView(route: $0) }
+            ZStack {
+                panes
+                    .opacity(emptyMonthFillsWindow ? 0 : 1)
+                    .allowsHitTesting(!emptyMonthFillsWindow)
+                    .accessibilityHidden(emptyMonthFillsWindow)
+                if emptyMonthFillsWindow {
+                    NavigationStack { list }
                 }
-                .environment(\.inRecordPane, true)
             }
-            .navigationSplitViewStyle(.balanced)
             .lumenPage()
             .environment(\.nativeRecordUndoBannerHeight, bannerHeight)
             .safeAreaInset(edge: .bottom) {
@@ -38,6 +36,31 @@
                 guard let book = ledger.book else { return }
                 shell.closeOpenRecord { book.event(id: .init($0))?.metadata.state.isActive == true }
             }
+        }
+
+        private var panes: some View {
+            NavigationSplitView(columnVisibility: .constant(.all)) {
+                ZStack {
+                    if emptyMonthFillsWindow {
+                        Color.clear
+                            .navigationTitle(Text(verbatim: " "))
+                            .toolbarTitleDisplayMode(.large)
+                    } else {
+                        list
+                    }
+                }
+                .environment(\.horizontalSizeClass, .regular)
+                .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
+                .toolbar(removing: .sidebarToggle)
+            } detail: {
+                NavigationStack(path: panePath) {
+                    pane
+                        .lumenPage()
+                        .navigationDestination(for: ShellRoute.self) { routes.render($0) }
+                }
+                .environment(\.inRecordPane, true)
+            }
+            .navigationSplitViewStyle(.balanced)
         }
 
         private var panePath: Binding<[ShellRoute]> {

@@ -86,7 +86,7 @@
                 LabeledContent {
                     amountText(text.amount(current.price))
                 } label: {
-                    Text(verbatim: current.name)
+                    Text(verbatim: NativeNameMask.name(current.name, hidden: hidden))
                 }
                 LabeledContent {
                     Text(verbatim: text.instant(current.endsAt)).foregroundStyle(Lumen.secondaryInk)
@@ -141,7 +141,9 @@
                         LabeledContent {
                             amountText(text.amount(candidate.amount, on: candidate.day))
                         } label: {
-                            Text(verbatim: candidate.payee ?? text.day(candidate.day))
+                            Text(
+                                verbatim: candidate.payee.map { NativeNameMask.name($0, hidden: hidden) }
+                                    ?? text.day(candidate.day))
                             Text(verbatim: text.day(candidate.day))
                         }
                     }
