@@ -23,6 +23,12 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** a page needs an answer and has none
 - **THEN** its primary action is off and one line above the action names the missing answer
 
+#### Scenario: The line that names a missing answer goes away
+
+- **WHEN** a person gives the missing answer
+- **THEN** the space of the line stays free, and the title, the answers, and the primary action stay in place, also at the largest text size
+- **AND** VoiceOver reads no line that does not show
+
 #### Scenario: Tap an action two times
 
 - **WHEN** a person taps Continue or Skip two times and the first tap changes the page

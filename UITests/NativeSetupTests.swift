@@ -34,6 +34,43 @@ final class NativeSetupTests: XCTestCase {
             "A double tap on Continue must not save the account.")
     }
 
+    func testAChoiceLeavesThePageInPlace() async {
+        await expectAChoiceLeavesThePageInPlace([])
+    }
+
+    func testAChoiceLeavesThePageInPlaceAtTheLargestTextSize() async {
+        await expectAChoiceLeavesThePageInPlace(ShellLaunch.largestText)
+    }
+
+    private func expectAChoiceLeavesThePageInPlace(_ size: [String]) async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString] + size)
+        guard await passSetupColor(in: app) else { return }
+        let title = app.staticTexts["native.setup.title"]
+        let next = app.buttons["native.setup.continue"]
+        func choose(_ option: XCUIElement, above last: XCUIElement, removes note: String) {
+            revealSetup(option, in: app)
+            XCTAssertTrue(waitForSettled([title, option, last, next]))
+            XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, note)
+            let places = [title.frame, option.frame]
+            let gap = next.frame.minY - last.frame.maxY
+            option.tap()
+            XCTAssertTrue(next.wait(for: \.isEnabled, toEqual: true, timeout: shellTimeout))
+            XCTAssertTrue(waitForSettled([title, option, last, next]))
+            XCTAssertEqual([title.frame, option.frame], places, "\(note) The page must stay in place.")
+            XCTAssertEqual(
+                next.frame.minY - last.frame.maxY, gap, accuracy: 0.5, "\(note) The space of the note must stay free.")
+            XCTAssertFalse(app.staticTexts[note].exists, "VoiceOver must not read a note that does not show.")
+        }
+        choose(
+            app.buttons["EUR"].firstMatch, above: app.buttons["native.setup.currency"], removes: "Choose a currency.")
+        revealSetup(next, in: app)
+        next.tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        waitForSetupPage(in: app)
+        choose(app.buttons["native.setup.type.cash"], above: account, removes: "Choose a type.")
+    }
+
     func testTheListFindsACurrencyByItsName() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         guard await passSetupColor(in: app) else { return }
