@@ -1,4 +1,4 @@
-package import Foundation
+package import CoreFoundation
 
 package struct LumenCloth: Equatable, Sendable {
     package static let slots = 5
