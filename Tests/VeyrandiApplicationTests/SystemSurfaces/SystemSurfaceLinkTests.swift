@@ -10,7 +10,8 @@ struct SystemSurfaceLinkTests {
     static let links: [SystemSurfaceLink] = [
         .overview(spaceID: space), .planning(spaceID: space), .budget(spaceID: space, budgetID: item),
         .upcoming(spaceID: space), .capital(spaceID: space), .accounts(spaceID: space),
-        .account(spaceID: space, unitID: item), .trip(spaceID: space, tripID: item),
+        .account(spaceID: space, unitID: item), .goal(spaceID: space, goalID: item),
+        .trip(spaceID: space, tripID: item),
         .record(spaceID: space, eventID: item), .subscription(spaceID: space, subscriptionID: item),
         .add(spaceID: space), .add(spaceID: nil), .purchaseWait(spaceID: space, waitID: item),
         .purchaseReview(spaceID: space, eventID: item), .shoppingList(spaceID: space, listID: item),

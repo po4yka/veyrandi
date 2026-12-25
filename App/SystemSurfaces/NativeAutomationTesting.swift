@@ -20,6 +20,22 @@
     @MainActor
     enum NativeAutomationTesting {
         private static var submitted = false
+        private static var saved = false
+
+        static func saveOnce(book: LedgerBook, namespace: UUID?) {
+            guard !saved, namespace != nil,
+                ProcessInfo.processInfo.arguments.contains("-native-test-record-action-save"),
+                let day = SystemSurfaceDisplay.financialDay(Date(), timeZone: .current),
+                let unit = book.units.first(where: \.metadata.state.isActive)
+            else { return }
+            saved = true
+            let request = NativeAutomationEntryRequest(
+                spaceID: book.spaceID.rawValue, kind: .expense, amountText: "7.25", currency: unit.currency.code,
+                date: day, sourceUnitID: unit.id.rawValue, destinationUnitID: nil, categoryID: nil, note: "Action")
+            Task {
+                guard await RecordEntrySave.save(request) == .saved else { preconditionFailure("fixture: save") }
+            }
+        }
 
         static func submitOnce(book: LedgerBook, namespace: UUID?) {
             guard !submitted, namespace != nil,

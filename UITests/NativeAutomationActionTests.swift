@@ -35,6 +35,20 @@ final class NativeAutomationActionTests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "7.25")
     }
 
+    func testSaveFromTheConfirmationRecordsTheExpenseWithNoDraft() async {
+        let app = await launchAcceptedShell(
+            ShellLaunch.english + ["-native-test-record-action-save", "-native-test-auth", "authenticated"])
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.form").exists, "Save opens no review.")
+        selectShellRoot(.transactions, in: app)
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS '7.25'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout), "The saved expense shows in Transactions.")
+        let add = app.shellElement("shell.toolbar.add")
+        add.tap()
+        XCTAssertFalse(
+            app.buttons.matching(draftRow).firstMatch.waitForExistence(timeout: 2), "Save leaves no draft.")
+    }
+
     func testARequestSurvivesTheEndOfTheAppBeforeTheBookOpens() async {
         let app = await launchAcceptedShell(
             ShellLaunch.english + ["-native-test-auth", "authenticated", "-native-test-catalog-signal"])

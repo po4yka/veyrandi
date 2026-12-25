@@ -55,15 +55,28 @@ final class NativeAutomationEntryInbox {
 }
 
 enum RecordEntryHandoff {
+    enum Checked {
+        case ready(NativeAutomationEntryRequest, NativeAutomationCatalog)
+        case closed(Outcome)
+
+        @MainActor
+        var handedOff: Outcome {
+            switch self {
+            case .closed(let outcome): outcome
+            case .ready(let request, _): .done(RecordEntryHandoff.handOff(request))
+            }
+        }
+    }
+
     @MainActor
     // swiftlint:disable:next function_parameter_count
-    static func submit(
+    static func check(
         kind: NativeEntryKind, book: FinanceBookEntity, source: FinanceAccountEntity,
         destination: FinanceAccountEntity? = nil, category: FinanceCategoryEntity? = nil,
         amount: IntentCurrencyAmount, date: Date?, note: String?
-    ) -> Outcome {
+    ) -> Checked {
         guard let catalog = NativeAutomationCatalogStore.read(), catalog.spaceID == book.id else {
-            return .done(unavailable)
+            return .closed(.done(unavailable))
         }
         let day = SystemSurfaceDisplay.financialDay(date ?? Date(), timeZone: .current) ?? catalog.day
         let request = NativeAutomationEntryRequest(
@@ -75,19 +88,24 @@ enum RecordEntryHandoff {
         } catch {
             let account = catalog.items.first { $0.kind == .account && $0.id == source.id.uuidString }
             if error.asksForAmount, let code = account?.currency {
-                return .amountNeeded(
-                    IntentDialog(LocalizedStringResource("Enter the amount in \(code).", table: "AppIntents")))
+                return .closed(
+                    .amountNeeded(
+                        IntentDialog(LocalizedStringResource("Enter the amount in \(code).", table: "AppIntents"))))
             }
-            return .done(failure(error))
+            return .closed(.done(failure(error)))
         }
+        return .ready(request, catalog)
+    }
+
+    @MainActor
+    static func handOff(_ request: NativeAutomationEntryRequest) -> IntentDialog {
         do {
             try NativeAutomationEntryInbox.shared.receive(request)
         } catch {
             NativeFailureLog.record("automation entry handoff", error)
-            return .done(unavailable)
+            return unavailable
         }
-        return .done(
-            IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents")))
+        return IntentDialog(LocalizedStringResource("Review it in Veyrandi. Not saved yet.", table: "AppIntents"))
     }
 
     enum Outcome {
@@ -102,7 +120,7 @@ enum RecordEntryHandoff {
         }
     }
 
-    private static var unavailable: IntentDialog {
+    static var unavailable: IntentDialog {
         IntentDialog(
             LocalizedStringResource(
                 "Open this book in Veyrandi, then try again. The app lock closes this action.", table: "AppIntents"))
@@ -126,10 +144,16 @@ enum RecordEntryHandoff {
 
 struct RecordExpenseIntent: AppIntent {
     static let title = LocalizedStringResource("Record expense", table: "AppIntents")
-    static let description = IntentDescription(
-        LocalizedStringResource("Opens an expense in Veyrandi for review. You save it there.", table: "AppIntents"))
+    #if os(iOS)
+        static let description = IntentDescription(
+            LocalizedStringResource("Saves an expense after you check it.", table: "AppIntents"))
+        static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    #else
+        static let description = IntentDescription(
+            LocalizedStringResource("Opens an expense in Veyrandi for review. You save it there.", table: "AppIntents"))
+        static let supportedModes: IntentModes = .foreground
+    #endif
     static let authenticationPolicy: IntentAuthenticationPolicy = .requiresLocalDeviceAuthentication
-    static let supportedModes: IntentModes = .foreground
 
     @Parameter(title: LocalizedStringResource("Book", table: "AppIntents"))
     var book: FinanceBookEntity
@@ -152,14 +176,62 @@ struct RecordExpenseIntent: AppIntent {
         }
     }
 
-    @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        .result(
-            dialog: try RecordEntryHandoff.submit(
+    #if os(iOS)
+        @MainActor
+        func perform() async throws -> some IntentResult & ProvidesDialog {
+            let request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog
+            let checked = RecordEntryHandoff.check(
                 kind: .expense, book: book, source: account, category: category, amount: amount, date: date,
-                note: note
-            ).dialog(asking: $amount))
-    }
+                note: note)
+            switch checked {
+            case .closed(let outcome): return .result(dialog: try outcome.dialog(asking: $amount))
+            case .ready(let value, let read): (request, catalog) = (value, read)
+            }
+            let confirmation = RecordExpenseConfirmation(
+                request: request, catalog: catalog,
+                localeIdentifier: SystemSurfaceIntentAnswer.snapshot?.localeIdentifier
+                    ?? Bundle.main.preferredLocalizations.first ?? "en")
+            let save = IntentChoiceOption(title: LocalizedStringResource("Save", table: "AppIntents"))
+            let change = IntentChoiceOption(title: LocalizedStringResource("Edit", table: "AppIntents"))
+            let choice = try await requestChoice(
+                between: [save, change, .cancel], dialog: confirmation.question,
+                view: RecordExpenseConfirmationView(confirmation: confirmation))
+            guard choice == save || choice == change else {
+                return .result(dialog: IntentDialog(LocalizedStringResource("Nothing was saved.", table: "AppIntents")))
+            }
+            if choice == save {
+                switch await RecordEntrySave.save(request) {
+                case .saved:
+                    return .result(
+                        dialog: IntentDialog(LocalizedStringResource("Expense saved.", table: "AppIntents")))
+                case .unresolved:
+                    return .result(
+                        dialog: IntentDialog(
+                            LocalizedStringResource(
+                                "The expense may not be saved. Open Veyrandi to check it.", table: "AppIntents")))
+                case .notStarted: break
+                }
+            }
+            let dialog = RecordEntryHandoff.handOff(request)
+            if systemContext.currentMode.canContinueInForeground {
+                do {
+                    try await continueInForeground(alwaysConfirm: false)
+                } catch {
+                    NativeFailureLog.record("record expense review", error)
+                }
+            }
+            return .result(dialog: dialog)
+        }
+    #else
+        @MainActor
+        func perform() async throws -> some IntentResult & ProvidesDialog {
+            .result(
+                dialog: try RecordEntryHandoff.check(
+                    kind: .expense, book: book, source: account, category: category, amount: amount, date: date,
+                    note: note
+                ).handedOff.dialog(asking: $amount))
+        }
+    #endif
 }
 
 struct RecordIncomeIntent: AppIntent {
@@ -193,10 +265,10 @@ struct RecordIncomeIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
-            dialog: try RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.check(
                 kind: .income, book: book, source: account, category: category, amount: amount, date: date,
                 note: note
-            ).dialog(asking: $amount))
+            ).handedOff.dialog(asking: $amount))
     }
 }
 
@@ -230,9 +302,9 @@ struct RecordTransferIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         .result(
-            dialog: try RecordEntryHandoff.submit(
+            dialog: try RecordEntryHandoff.check(
                 kind: .transfer, book: book, source: source, destination: destination, amount: amount, date: date,
                 note: note
-            ).dialog(asking: $amount))
+            ).handedOff.dialog(asking: $amount))
     }
 }

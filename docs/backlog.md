@@ -1383,22 +1383,5 @@ Spending plans and Purchase decisions SHALL be sections of the Planning page. Th
 - **WHEN** the person opens the Tools menu
 - **THEN** it has no command that opens Spending plans, Purchase decisions, or Life tools in a separate window
 
-### Requirement: Names of accounts and goals in system search
-
-Target spec: app-shell
-
-The iPhone and iPad app SHALL offer a switch that puts the names of accounts and goals into the system search. The switch SHALL be off by default. The index SHALL hold no amount. Turning the switch off SHALL remove the names from the index.
-
-#### Scenario: The switch is off
-
-- **WHEN** the person did not turn the switch on and searches an account name in the system search
-- **THEN** the app gives no result
-
-#### Scenario: The switch is on
-
-- **WHEN** the person turned the switch on and searches a goal name in the system search
-- **THEN** the result shows the name with no amount and opens the goal
-
 ### Open tasks
-- Do a privacy review of the system search index before the switch ships.
 - Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.

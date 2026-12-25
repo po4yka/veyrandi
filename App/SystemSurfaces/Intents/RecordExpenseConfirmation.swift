@@ -1,0 +1,126 @@
+import AppIntents
+import Foundation
+import SwiftUI
+import VeyrandiApplication
+import VeyrandiCore
+
+struct RecordExpenseConfirmation: Hashable, Sendable {
+    let amount: String
+    let account: String
+    let category: String?
+    let amountsHidden: Bool
+
+    init(request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog, localeIdentifier: String) {
+        let text = SystemSurfaceText(localeIdentifier: localeIdentifier)
+        amountsHidden = catalog.amountsHidden
+        amount =
+            amountsHidden
+            ? text.mask(currencyCode: request.currency)
+            : Self.money(request).map { text.money(SystemSurfaceAmount($0), precision: .exact) }
+                ?? text.mask(currencyCode: request.currency)
+        func name(_ kind: NativeAutomationCatalog.Item.Kind, _ id: UUID?) -> String? {
+            guard let id else { return nil }
+            return catalog.items.first { $0.kind == kind && $0.id == id.uuidString }?.name
+        }
+        account = name(.account, request.sourceUnitID) ?? ""
+        category = name(.category, request.categoryID)
+    }
+
+    static func money(_ request: NativeAutomationEntryRequest) -> Money? {
+        guard let currency = Currency(isoCode: request.currency) else { return nil }
+        do {
+            return try Money(request.amountText, currency: currency)
+        } catch {
+            return nil
+        }
+    }
+
+    var question: IntentDialog {
+        switch (amountsHidden, category) {
+        case (true, _):
+            IntentDialog(LocalizedStringResource("Save this expense from \(account)?", table: "AppIntents"))
+        case (false, let category?):
+            IntentDialog(
+                LocalizedStringResource("Save \(amount) from \(account) in \(category)?", table: "AppIntents"))
+        case (false, nil):
+            IntentDialog(LocalizedStringResource("Save \(amount) from \(account)?", table: "AppIntents"))
+        }
+    }
+}
+
+struct RecordExpenseConfirmationView: View {
+    let confirmation: RecordExpenseConfirmation
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LocalizedStringResource("Expense", table: "AppIntents"))
+                .font(SystemSurfaceFigure.text(.footnote, weight: .medium))
+                .foregroundStyle(.secondary)
+            Text(verbatim: confirmation.amount)
+                .font(.system(.largeTitle, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityLabel(
+                    confirmation.amountsHidden
+                        ? Text(LocalizedStringResource("Amount hidden", table: "AppIntents"))
+                        : Text(verbatim: confirmation.amount))
+            row(LocalizedStringResource("Account", table: "AppIntents"), confirmation.account)
+            row(
+                LocalizedStringResource("Category", table: "AppIntents"),
+                confirmation.category ?? String(localized: LocalizedStringResource("No category", table: "AppIntents")))
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: 340, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ title: LocalizedStringResource, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(verbatim: value).multilineTextAlignment(.trailing)
+        }
+        .font(SystemSurfaceFigure.text(.body))
+    }
+}
+
+@MainActor
+enum RecordEntrySave {
+    enum Outcome {
+        case saved
+        case notStarted
+        case unresolved
+    }
+
+    static func save(_ request: NativeAutomationEntryRequest) async -> Outcome {
+        guard !NativeLockComposition.storedAuthenticationEnabled(namespace: nil) else { return .notStarted }
+        do {
+            let base = try NativeStoreConfiguration.current()
+            let books = try await base.registry().read().books
+            guard let book = books.first(where: { $0.spaceID.rawValue == request.spaceID }) else {
+                return .notStarted
+            }
+            var selected = base
+            selected.selectedBook = book
+            let services = try await selected.open()
+            let preferences = try await base.personServices()
+            let ledger = NativeLedgerComposition.session(services, preferences: preferences, configuration: selected)
+            await ledger.load(services.opened)
+            guard let read = ledger.financialRead, let money = RecordExpenseConfirmation.money(request) else {
+                return .notStarted
+            }
+            let draft = try request.draft(in: read.ledger, locale: Locale(identifier: "en_US_POSIX"))
+            let amounts = NativeEntryAmounts(amount: money)
+            let instant = Date()
+            let prepared = try NativeEntryPreparation.prepare(
+                draft, amounts: amounts, read: read, deviceID: selected.deviceID, instant: instant)
+            let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: instant)
+            NativeBackgroundSync.Signal.shared.changed += 1
+            return accepted ? .saved : .unresolved
+        } catch {
+            NativeFailureLog.record("record expense save", error)
+            return .notStarted
+        }
+    }
+}
