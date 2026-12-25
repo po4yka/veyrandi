@@ -8,6 +8,7 @@ struct NativeOpenFailure: View {
     let opening: Bool
     let leavingExample: Bool
     let restore: NativeDataRestoreSession?
+    @State private var restoring = false
 
     var body: some View {
         ContentUnavailableView {
@@ -42,10 +43,24 @@ struct NativeOpenFailure: View {
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(opening)
-                if let restore {
-                    NativeDataRestoreButton(session: restore, onClose: retry).disabled(opening)
+                if restore != nil {
+                    Button {
+                        restoring = true
+                    } label: {
+                        Text("Restore local backup", bundle: Bundle.veyrandiUI)
+                    }
+                    .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.data.restore.recover")
+                    .disabled(opening)
                 }
             }
         }
+        .sheet(isPresented: $restoring, onDismiss: openRestored) {
+            if let restore { NativeDataRestoreSheet(session: restore) }
+        }
+    }
+
+    private func openRestored() {
+        if restore?.accepted != nil { retry() }
     }
 }
