@@ -112,8 +112,9 @@
                     Button {
                         shownSlots += 14
                     } label: {
-                        Text.shell("Show older").frame(minHeight: 44)
+                        Text.shell("Show older")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.life.habit.older")
                 }
             } header: {
@@ -146,14 +147,16 @@
                             } label: {
                                 Text.shell("Resume")
                             }
+                            .tint(ShellTint.destructive)
                         }
                         .accessibilityIdentifier("native.life.habit.pause.row")
                 }
                 Button {
                     sheet = .pause
                 } label: {
-                    Text.shell("Add pause").frame(minHeight: 44)
+                    Text.shell("Add pause")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.habit.pause.add").nativeWriteControl()
             } header: {
                 Text.shell("Pauses")
@@ -165,8 +168,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit habit").frame(minHeight: 44)
+                    Text.shell("Edit habit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.habit.edit").nativeWriteControl()
                 Button {
                     Task {
@@ -176,8 +180,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(habit.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.habit.archive").nativeWriteControl()
             }

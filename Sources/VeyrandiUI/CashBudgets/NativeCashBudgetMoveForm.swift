@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) var palette
         @Environment(\.amountsHidden) var hidden
         @State var input: NativeCashBudgetMoveInput
         @State var amountText = ""
@@ -108,6 +107,7 @@
                             } label: {
                                 Text.shell("Done")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.budget.cash.move.done")
                         }
                     }
@@ -165,7 +165,7 @@
                     confirm()
                 } label: {
                     Text.shell(prepared == nil ? "Move money set aside" : "Retry original save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

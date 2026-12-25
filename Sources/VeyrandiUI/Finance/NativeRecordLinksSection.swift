@@ -26,6 +26,7 @@
                         } label: {
                             Text.shell("Refundable deposit")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.transaction.deposit")
                     }
                 }

@@ -20,7 +20,6 @@
         let choice: SubscriptionLifecycleChoice
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
         @State private var start: FinancialDate
         @State private var end: FinancialDate
@@ -96,6 +95,7 @@
                     } label: {
                         Text.shell("Undo")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(undoing?.isSubmitting == true || ledger.isSaving)
                     .accessibilityIdentifier("native.subscription.undo")
                     if undoing?.failure != nil || undoFailed {
@@ -106,7 +106,7 @@
                     dismiss()
                 } label: {
                     Text.shell("Done")
-                }.accessibilityIdentifier("native.subscription.done")
+                }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.subscription.done")
             } else {
                 if submission?.pending == nil {
                     if choice == .pause || choice == .resume {
@@ -171,6 +171,7 @@
                     } label: {
                         Text.shell("Edit details")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }
@@ -217,7 +218,7 @@
                                 ? "Review changes"
                                 : submission?.failure == nil ? "Save tracking changes" : "Retry original save"
                         )
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette)).frame(
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk().frame(
                             maxWidth: .infinity, minHeight: 44)
                     }.lumenPrimaryAction().disabled(
                         ledger.isSaving || ledger.isLoading || submission?.isSubmitting == true

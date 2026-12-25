@@ -46,7 +46,6 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
-        @Environment(\.nativePalette) var palette
         let route: NativeInvestmentReversalRoute
         let locale: Locale
         @State var operationID = UUID()
@@ -151,13 +150,10 @@
                 Task { await advance() }
             } label: {
                 confirmTitle
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        retained ? .white : ShellTint.ink(for: palette)
-                    )
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk(overspend: retained)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .lumenPrimaryAction()
-            .tint(retained ? .red : nil)
+            .lumenPrimaryAction(overspend: retained)
             .disabled(busy || ledger.isSaving || ledger.isLoading)
             .accessibilityIdentifier(
                 retained ? "native.investment.reversal.confirm" : "native.investment.reversal.review"
@@ -175,6 +171,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.reversal.done")
             }
             .onAppear { noticeFocused = true }

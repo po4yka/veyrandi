@@ -8,7 +8,6 @@
     struct NativeRuleEditor: View {
         let value: ClassificationRule?
         let id: UUID
-        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -32,7 +31,7 @@
                             dismiss()
                         } label: {
                             Text.shell("Done")
-                        }.accessibilityIdentifier("native.rules.done")
+                        }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.rules.done")
                     } else if hidden {
                         Text.shell("Show details to edit this item.")
                         Button {
@@ -40,6 +39,7 @@
                         } label: {
                             Text.shell("Show amounts")
                         }
+                        .buttonStyle(.actionCapsule)
                     } else if let review = submission?.pending {
                         NativeReviewedCommandContent(review: review)
                         NativeCatalogReviewActions(
@@ -95,6 +95,7 @@
                     } label: {
                         Text.shell("Add a condition")
                     }
+                    .buttonStyle(.actionCapsule)
                     if input.conditions.isEmpty {
                         Text.shell("With no conditions, this rule matches every new record.")
                     }
@@ -118,6 +119,7 @@
                         } label: {
                             Text.shell(input.archived ? "Restore" : "Archive")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.rules.archive")
                     }
                     Text.shell("A rule changes new drafts. Saved records keep their classification.")
@@ -129,10 +131,8 @@
                 Button {
                     Task { await prepare() }
                 } label: {
-                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).foregroundStyle(
-                        ShellTint.ink(for: palette)
-                    )
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review").font(Font.allo(.body, weight: .medium)).shellTintInk()
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction().disabled(!input.canReview || source == nil)
                 .accessibilityIdentifier("native.rules.review").padding()

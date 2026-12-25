@@ -210,7 +210,7 @@
                         session.isSaving
                             || text.wrappedValue == (current.map { LocalizedMoneyInput.text($0, locale: locale) } ?? "")
                     )
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell(saveLabel))
                     .accessibilityIdentifier(identifier + ".save")
                 }

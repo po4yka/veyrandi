@@ -49,7 +49,7 @@ class WriteAndCheckTests(unittest.TestCase):
             values = sorted(a["value"] for a in entry.get("appearances", []))
             c = entry["color"]["components"]
             found[tuple(values)] = "#" + "".join(c[k][2:] for k in ("red", "green", "blue"))
-        self.assertEqual(found, {(): "#3D5E7A", ("dark",): "#92B6D5", ("high",): "#213E56", ("dark", "high"): "#D4EBFF"})
+        self.assertEqual(found, {(): "#1C1C1E", ("dark",): "#F2F2F7", ("high",): "#000000", ("dark", "high"): "#FFFFFF"})
         ink = json.loads((self.ws.colorsets / "ShellTintInk.colorset/Contents.json").read_text())
         self.assertEqual(len(ink["colors"]), 4)
 
@@ -65,7 +65,7 @@ class WriteAndCheckTests(unittest.TestCase):
         wanted = ['ShellSecondaryLabel.colorset']
         for ident, palette in tokens()['palettes'].items():
             prefix = 'Shell' + ('' if ident == tokens()['defaultPalette'] else palette['name'])
-            wanted += [prefix + suffix + '.colorset' for suffix in ('Tint', 'TintInk', 'ChartInk', 'ChartNeutral', 'CoverDeep', 'CoverMid', 'CoverPale')]
+            wanted += [prefix + suffix + '.colorset' for suffix in ('Tint', 'TintInk', 'Mark', 'Solid', 'ChartInk', 'ChartNeutral', 'CoverDeep', 'CoverMid', 'CoverPale')]
         wanted += ['OverviewCategory' + role.title() + '.colorset' for role in tokens()['categories']]
         wanted += ['Overview' + role + '.colorset' for role in ('Positive', 'Negative', 'Warning', 'OnIdentity')]
         wanted += ['Lumen' + role[0].upper() + role[1:] + '.colorset' for role in tokens()['lumen']]
@@ -80,7 +80,7 @@ class WriteAndCheckTests(unittest.TestCase):
     def test_check_names_drifted_colorsets(self):
         self.ws.run("--write", "--target", "colorsets")
         path = self.ws.colorsets / "ShellTint.colorset/Contents.json"
-        path.write_text(path.read_text().replace('"0x3D"', '"0x3E"', 1))
+        path.write_text(path.read_text().replace('"0x1C"', '"0x1D"', 1))
         result = self.ws.run("--check", "--target", "colorsets")
         self.assertEqual(result.returncode, 1)
         self.assertIn("ShellTint", result.stdout)
@@ -199,6 +199,14 @@ class GateTests(unittest.TestCase):
         def mutate(d): d["scene"]["leaf"]["light"] = "#257856"
         self.assert_fails(mutate, "scene leaf [light]", "--pos")
 
+    def test_mark_below_the_text_floor(self):
+        def mutate(d): d["palettes"]["slate"]["mark"]["dark"] = "#1D4A8F"
+        self.assert_fails(mutate, "slate --mark", "[dark]")
+
+    def test_system_white_on_a_light_solid(self):
+        def mutate(d): d["palettes"]["slate"]["solid"]["dark"] = "#A9C6EE"
+        self.assert_fails(mutate, "slate system white on --solid", "[dark]")
+
     def test_graphic_below_floor(self):
         def mutate(d): d["palettes"]["slate"]["neutral"]["light"] = "#B0B0B0"
         self.assert_fails(mutate, "slate --neutral", "[light]")
@@ -212,7 +220,9 @@ class GateTests(unittest.TestCase):
         self.assert_fails(mutate, "--c-uncat", "track")
 
     def test_category_hues_too_close(self):
-        def mutate(d): d["categories"]["transport"] = dict(d["categories"]["travel"])
+        def mutate(d):
+            d["floors"]["categoryHueGap"] = 25
+            d["categories"]["transport"] = dict(d["categories"]["travel"])
         self.assert_fails(mutate, "hue gap", "transport", "travel")
 
     def test_category_color_blindness_distance(self):

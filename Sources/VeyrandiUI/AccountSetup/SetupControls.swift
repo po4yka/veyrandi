@@ -74,7 +74,6 @@
         let note: LocalizedStringKey?
         let notes: [LocalizedStringKey]
         let action: () -> Void
-        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             VStack(spacing: 8) {
@@ -88,7 +87,7 @@
                 }
                 Button(action: action) {
                     Text.shell(title).font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .shellTintInk()
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .lumenPrimaryAction().disabled(!enabled)

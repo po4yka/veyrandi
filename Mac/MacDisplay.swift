@@ -24,6 +24,10 @@ final class MacDisplay {
         Color(ShellTint.assetName(for: appearance?.value.palette ?? .slate), bundle: .presentation)
     }
 
+    var mark: Color {
+        Color(ShellTint.markAssetName(for: appearance?.value.palette ?? .slate), bundle: .presentation)
+    }
+
     func load(_ root: URL) async {
         guard !loading else { return }
         loading = true
@@ -50,6 +54,30 @@ final class MacDisplay {
     }
 }
 
+extension EnvironmentValues {
+    @Entry var macPalette: NativePalette = .slate
+}
+
+private struct MacToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration).macSolidTint()
+    }
+}
+
+private struct MacSolidTint: ViewModifier {
+    @Environment(\.macPalette) private var palette
+
+    func body(content: Content) -> some View {
+        content.tint(Color(ShellTint.solidAssetName(for: palette), bundle: .presentation))
+    }
+}
+
+extension View {
+    func macSolidTint() -> some View { modifier(MacSolidTint()) }
+
+    func macPrimaryAction() -> some View { buttonStyle(.borderedProminent).macSolidTint() }
+}
+
 struct MacDisplayStyle: ViewModifier {
     let display: MacDisplay
     @Environment(\.locale) private var system
@@ -59,6 +87,8 @@ struct MacDisplayStyle: ViewModifier {
         content
             .environment(\.locale, locale)
             .environment(\.calendar, locale.calendar)
+            .environment(\.macPalette, display.appearance?.value.palette ?? .slate)
+            .toggleStyle(MacToggleStyle())
             .environment(\.layoutDirection, LayoutDirection(of: locale))
             .tint(display.tint)
             .preferredColorScheme(display.scheme)

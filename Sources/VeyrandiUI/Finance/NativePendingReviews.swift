@@ -94,6 +94,7 @@
                     } label: {
                         Text.shell("Discard changes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy || ledger.isSaving || ledger.isLoading)
                     .accessibilityIdentifier("native.review.discard")
                 }

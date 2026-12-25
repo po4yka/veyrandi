@@ -95,6 +95,7 @@
                     }
                     if failure != .conflict {
                         Button(action: retry) { Text.shell("Retry") }
+                            .buttonStyle(.actionCapsule)
                             .disabled(commit.saving)
                             .accessibilityIdentifier("native.record.retry")
                     }

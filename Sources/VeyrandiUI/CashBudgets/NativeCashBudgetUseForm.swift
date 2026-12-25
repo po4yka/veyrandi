@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) var palette
         @Environment(\.amountsHidden) var hidden
         @Environment(\.locale) var displayLocale
         @Environment(\.nativeCurrencySession) var rateSession
@@ -143,7 +142,7 @@
                             ? (isRelease ? "Free up money set aside" : "Match recorded spending")
                             : "Retry original save"
                     )
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

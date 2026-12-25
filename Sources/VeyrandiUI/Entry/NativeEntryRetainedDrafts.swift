@@ -40,6 +40,7 @@
                                     Image(systemName: "trash")
                                 }
                             }
+                            .tint(ShellTint.destructive)
                             .accessibilityIdentifier("native.entry.draft.delete")
                         }
                     }

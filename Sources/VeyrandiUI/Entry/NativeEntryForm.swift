@@ -274,6 +274,7 @@
                     } label: {
                         Text.shell("Save as template")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(entry.busy || draft.source == nil || entry.categoryNeedsReview)
                     .accessibilityIdentifier("native.entry.saveTemplate")
                 }

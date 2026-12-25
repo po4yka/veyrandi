@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.nativePalette) private var palette
         @State private var includeArchived = false
         @State private var creating: NativeLifeCreation?
         @State private var retry: NativeLifeRetry?
@@ -36,8 +37,9 @@
                     Button {
                         Task { await life?.load() }
                     } label: {
-                        Text.shell("Retry").frame(minHeight: 44)
+                        Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.life.retry").lumenOpenRows()
                 } else {
                     LumenWaitRows()
@@ -136,7 +138,7 @@
             } label: {
                 Text.shell(title)
             }
-            .tint(Lumen.secondaryInk)
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier(identifier)
         }
 

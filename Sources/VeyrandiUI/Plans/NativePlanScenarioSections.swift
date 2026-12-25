@@ -63,12 +63,14 @@
                 } label: {
                     Text.shell("Apply to the plan")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.scenario.apply")
                 Button(role: .destructive) {
                     removing = true
                 } label: {
                     Text.shell("Remove scenario")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.scenario.remove")
             }
             .confirmationDialog(Text.shell("Apply these dates and this option to the plan?"), isPresented: $applying) {

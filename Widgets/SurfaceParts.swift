@@ -181,7 +181,7 @@ struct SurfaceBar: View {
                             .fill(
                                 isOver
                                     ? AnyShapeStyle(SystemSurfaceColor.negative)
-                                    : AnyShapeStyle(SystemSurfaceColor.chartInk(palette))
+                                    : AnyShapeStyle(SystemSurfaceColor.mark(palette))
                             )
                             .frame(width: proxy.size.width * (isOver ? 1 : min(max(fraction, 0), 1)))
                     }

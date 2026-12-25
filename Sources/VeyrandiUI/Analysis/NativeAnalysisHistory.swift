@@ -118,6 +118,7 @@
                     } label: {
                         Text.shell("Export")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.analysis.history.export")
                 }
                 Button(role: .destructive) {
@@ -125,6 +126,7 @@
                 } label: {
                     Text.shell("Delete")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session?.isRunning == true)
                 .accessibilityIdentifier("native.analysis.history.delete")
             }
@@ -159,7 +161,7 @@
                             } label: {
                                 Text.shell("Restore")
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.trash.restore.\(id.rawValue)")
                         }
                     }
@@ -203,6 +205,7 @@
                     }
                     if let text = NativeAnalysisExport.text(record, hidden: hidden, locale: locale) {
                         ShareLink(item: text) { Text.shell("Export") }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.export.share")
                     }
                 }

@@ -63,7 +63,7 @@
                         }
                     }
                     .font(Font.allo(.body, weight: .medium))
-                    .foregroundStyle(ShellTint.ink(for: palette))
+                    .shellTintInk()
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(dynamicTypeSize.isAccessibilitySize ? .roundedRectangle(radius: 20) : .capsule)

@@ -146,9 +146,10 @@
 
         var body: some View {
             Button(role: role, action: action) {
-                Text.shell(title).frame(maxWidth: .infinity, minHeight: 44)
+                Text.shell(title).shellTintInk(overspend: role == .destructive)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .lumenPrimaryAction(overspend: role == .destructive)
             .accessibilityIdentifier(identifier)
         }
     }

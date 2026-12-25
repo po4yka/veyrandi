@@ -613,3 +613,20 @@ Upcoming widget show the category glyph. The basket and the bus have fewer lines
 icons; the bus stays a side view. One object has one drawing, and one action has one SF Symbol. The commands of the
 Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [section 16](spec/16-widgets.md), [iconography](../iconography.md)).
+
+Owner decision (2026-12-25): the ink and clay palette. The owner found the accent color too generic, not clean, and too
+far from the style of iOS 27, and refused a first set of brighter colors as too acid. The owner selected the pigment
+direction, asked for a check of the corrections in the app, and then said "Вносить сейчас". The decision has these parts:
+
+- Slate, the default palette, has the label ink for controls. One ink blue, the mark, shows the lit part of a chart or
+  a thread mark. The solid is the fill below the white that the system draws. Sage, Stone, and Graphite keep their
+  tints ([section 9](spec/09-visual-system.md)).
+- The category colors are two families of pigments: warm clay, ochre, and rose, and cold ink blue and teal. This
+  replaces the rule of 25° between two category hues; the distance and color-blindness gates stay
+  ([requirement](../specs/color-system.md)).
+- The page and the card have the system values of iOS, and the light has calmer colors
+  ([foundation](overview-visual-foundation.md)).
+- Each standalone text action now has the capsule that the owner selected on 2026-10-14. A choice chip has the same
+  capsule.
+
+The names of the four palettes stay.

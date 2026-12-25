@@ -158,8 +158,9 @@
                             Button {
                                 Task { await reviewAgain() }
                             } label: {
-                                Text.shell("Review again").frame(minHeight: 44)
+                                Text.shell("Review again")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(busy)
                             .accessibilityIdentifier("native.life.checkout.again")
                         }

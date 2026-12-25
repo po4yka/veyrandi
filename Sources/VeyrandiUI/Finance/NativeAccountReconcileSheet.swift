@@ -63,6 +63,7 @@
                             Task { await save() }
                         } label: {
                             Text.shell(check?.differenceIfAvailable?.isZero ?? true ? "Done" : "Record adjustment")
+                                .shellTintInk()
                                 .font(Font.allo(.body, weight: .medium)).frame(maxWidth: .infinity, minHeight: 44)
                         }
                         .lumenPrimaryAction()

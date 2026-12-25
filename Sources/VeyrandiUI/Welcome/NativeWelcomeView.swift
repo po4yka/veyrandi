@@ -72,9 +72,8 @@
                     withAnimation(Motion.fade, tryExample)
                 } label: {
                     Text.shell("Try an example").font(Font.allo(.body, weight: .medium))
-                        .padding(.vertical, 8).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
                 }
-                .buttonStyle(.borderless).accessibilityIdentifier("native.welcome.example")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.welcome.example")
             }
             .padding(.vertical, 8).frame(maxWidth: 528)
         }
@@ -105,7 +104,7 @@
 
         var body: some View {
             let paint = LumenThreadPaint(
-                tint: ShellTint.color(for: palette), dark: scheme == .dark, plain: contrast == .increased, line: line)
+                tint: Lumen.tint(palette), dark: scheme == .dark, plain: contrast == .increased, line: line)
             Canvas { @Sendable [progress] context, size in
                 WelcomeThreadPaths(size: size).draw(paint, progress: progress, in: &context)
             }

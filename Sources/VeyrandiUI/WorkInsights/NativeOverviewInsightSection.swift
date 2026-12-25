@@ -115,10 +115,8 @@
                 Text.shell("Ask about this")
                     .font(Font.allo(.body, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.actionCapsule)
             .disabled(scope == nil)
             .accessibilityHint(Text.shell("Work equivalent"))
             .accessibilityIdentifier("native.overview.insight.ask")
