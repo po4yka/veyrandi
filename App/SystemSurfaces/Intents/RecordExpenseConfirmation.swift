@@ -8,6 +8,9 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
     let amount: String
     let account: String
     let category: String?
+    let date: String
+    let book: String
+    let note: String?
     let amountsHidden: Bool
 
     init(request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog, localeIdentifier: String) {
@@ -24,6 +27,11 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
         }
         account = name(.account, request.sourceUnitID) ?? ""
         category = name(.category, request.categoryID)
+        date = text.dayMonth(request.date)
+        book = catalog.spaceName
+        let trimmed = request.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        note =
+            trimmed.isEmpty ? nil : amountsHidden ? String(trimmed.map { $0.isNumber ? "•" : $0 }) : trimmed
     }
 
     static func money(_ request: NativeAutomationEntryRequest) -> Money? {
@@ -69,6 +77,11 @@ struct RecordExpenseConfirmationView: View {
             row(
                 LocalizedStringResource("Category", table: "AppIntents"),
                 confirmation.category ?? String(localized: LocalizedStringResource("No category", table: "AppIntents")))
+            row(LocalizedStringResource("Date", table: "AppIntents"), confirmation.date)
+            row(LocalizedStringResource("Book", table: "AppIntents"), confirmation.book)
+            if let note = confirmation.note {
+                row(LocalizedStringResource("Note", table: "AppIntents"), note).lineLimit(2)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: 340, alignment: .topLeading)
