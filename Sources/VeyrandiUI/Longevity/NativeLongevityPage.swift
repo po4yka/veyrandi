@@ -69,6 +69,9 @@
                 } footer: {
                     Text.shell("life.storage")
                 }
+                if let table = session.model.averagePay, !fields.wrappedValue.country.isEmpty {
+                    NativeAveragePaySection(pay: table.countries[fields.wrappedValue.country], today: today)
+                }
                 if profile != nil {
                     Section {
                         Button(role: .destructive) {

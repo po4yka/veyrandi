@@ -15,6 +15,7 @@ Give a person who opts in a group estimate of remaining life time, and show the 
 - The life-time share of a cost: work hours divided by remaining years × 8,766 hours, shown as a range. A share below 0.01% shows the work time only.
 - A day count from the median, with "≈", that decreases by one each calendar day to zero. No date of death and no timer to the second.
 - A day-count block on the Overview dashboard and a period chip in the Overview lead.
+- The average pay of the country that the form has selected, from a [bundled table](../../insights/data-sources.md#average-earnings-by-country) of 42 countries. Each other country has no value.
 - The profile stays on the device of entry. It is absent from book sync, shared books, exports, AI requests, logs, and diagnostics.
 
 ## Acceptance

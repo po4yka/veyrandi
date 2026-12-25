@@ -10,11 +10,14 @@ paths:
   - Sources/VeyrandiApplication/Longevity/NativeLongevityModel.swift
   - Sources/VeyrandiApplication/Longevity/NativeLongevityStore.swift
   - Sources/VeyrandiApplication/Longevity/NativeLongevityOverview.swift
+  - Sources/VeyrandiApplication/Statistics/NativeAveragePay.swift
+  - Sources/VeyrandiApplication/Resources/AveragePay.json
   - Sources/VeyrandiApplication/Resources/LifeTables.json
   - Sources/VeyrandiApplication/Resources/LifeTablesEurostat.json
   - Sources/VeyrandiApplication/Resources/LifeTablesNCHS.json
   - Sources/VeyrandiApplication/Resources/LifeTablesONS.json
   - tools/life_tables.py
+  - tools/average_pay.py
   - Sources/VeyrandiUI/Longevity
   - App/NativeLongevityComposition.swift
   - App/NativeMacLifeTimeComposition.swift
@@ -117,6 +120,38 @@ A profile form with no profile SHALL have no selected country. The country list 
 - **WHEN** Reduce Motion or Low Power Mode is on
 - **THEN** a change of the country fades the old scene out and the new scene in, with no movement
 - **AND** at an accessibility text size the form shows no scene
+
+### Requirement: Average pay of the selected country
+
+On iPhone and iPad, the Life-time estimate page SHALL show the average pay of the country that the form has selected, below the fields of the profile. The value SHALL come from a table in the app bundle: OECD average annual wages, and Geostat average monthly earnings for Georgia. The app SHALL send no request for it. The page SHALL show the value in the currency and for the period of its source, rounded half-even to a whole unit, with the source, the year, and the group of employees. It SHALL NOT convert the value, rank countries, compare two countries, or compare the value with the income of the person. The value is a public statistic, so Hide amounts SHALL NOT hide it. The [first setup](first-setup.md) SHALL NOT show it. The About page SHALL show the attribution of the two sources.
+
+#### Scenario: Country with a yearly value
+
+- **WHEN** a person selects the United Kingdom in the form
+- **THEN** the page shows the average pay a year of £46,511, with "OECD, 2025. Full-time work, before tax."
+- **AND** the profile does not change before Save
+
+#### Scenario: Georgia
+
+- **WHEN** a person selects Georgia in the form
+- **THEN** the page shows the average pay a month of GEL 2,165, with "Geostat, 2025. All employees."
+- **AND** the text states no tax basis
+
+#### Scenario: Country with no value
+
+- **WHEN** the selected country has no row in the table, such as Cyprus
+- **THEN** the page shows "Not available: No approved data covers this country"
+- **AND** it shows no value of another country or region
+
+#### Scenario: Old value
+
+- **WHEN** the year of the value is more than three years before the current year
+- **THEN** the page also shows "This data is more than three years old."
+
+#### Scenario: No selected country
+
+- **WHEN** the form has no selected country
+- **THEN** the page has no average pay section
 
 ### Requirement: Optional profile inputs
 
