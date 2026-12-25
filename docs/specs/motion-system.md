@@ -18,6 +18,8 @@ paths:
   - Sources/VeyrandiUI/ReportSummary/NativeAnalyticsSession.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDayLine.swift
   - Sources/VeyrandiUI/Finance/NativeTransactionDetail.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashList.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashThread.swift
   - Sources/VeyrandiUI/Destinations/TransactionsRoot.swift
   - Sources/VeyrandiUI/Navigation/TransactionsPresentation.swift
   - Sources/VeyrandiUI/Destinations/TransactionsPanesView.swift
@@ -168,6 +170,39 @@ Each wait on iPhone and iPad SHALL use one of the four cases in [section 13](../
 
 - **WHEN** the person cancels the preparation of a restore
 - **THEN** the page returns to its fields with no failure text and no accepted restore
+
+### Requirement: Trash thread
+The Trash page SHALL show one thread with a loop for each removed group, the newest removal first in the reading direction. The lit part of a loop SHALL show the share of the 30 days that is left. The thread SHALL show at most twelve loops; a waiting group SHALL get a loop when the page opens again or when no visible loop is left. When Trash is empty, the thread SHALL show one dashed loop with no lit part: the free place for a record. The thread SHALL use the shared thread paint and its dash. It SHALL move only after a restore, one time, and SHALL have no loop of motion. VoiceOver SHALL skip the thread, because the rows and the text of the page state the same facts.
+
+#### Scenario: First view
+- **WHEN** the Trash page opens
+- **THEN** the thread shows its still picture with no entrance
+
+#### Scenario: Restore a record
+- **WHEN** a restore succeeds while the page is visible
+- **THEN** the loop of the record goes back into the thread one time, in the Lumen duration
+- **AND** the other loops keep their places
+- **AND** the row leaves the list at once and does not wait for the thread
+
+#### Scenario: Restore the last record
+- **WHEN** the last record leaves Trash through a restore
+- **THEN** the thread becomes straight
+- **AND** it keeps its place on the page
+- **AND** when the row is gone, the text of the empty state fades in below the thread, where the records were
+- **AND** when the thread is straight, the dashed loop of the free place fades in on it one time
+
+#### Scenario: Restore from a covering page
+- **WHEN** the restore occurs on the detail or in the review sheet
+- **THEN** the loop of the record starts to move the long duration after the Trash page is visible again
+
+#### Scenario: Final removal
+- **WHEN** the deadline of a record passes or the book changes without a restore
+- **THEN** the thread shows the new still picture with no movement
+
+#### Scenario: Reduce Motion or Low Power Mode in Trash
+- **WHEN** Reduce Motion or Low Power Mode is on
+- **THEN** the returned loop fades out in the reduced duration, with no movement, and the other loops stay visible
+- **AND** after the last restore the empty state with the dashed loop replaces the list at once
 
 ### Requirement: Category branch to its page
 
