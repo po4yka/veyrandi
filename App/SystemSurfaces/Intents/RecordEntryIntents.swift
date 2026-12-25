@@ -194,7 +194,8 @@ struct RecordExpenseIntent: AppIntent {
             let save = IntentChoiceOption(title: LocalizedStringResource("Save", table: "AppIntents"))
             let change = IntentChoiceOption(title: LocalizedStringResource("Edit", table: "AppIntents"))
             let choice = try await requestChoice(
-                between: [save, change, .cancel], dialog: confirmation.question,
+                between: confirmation.offersSave ? [save, change, .cancel] : [change, .cancel],
+                dialog: confirmation.question,
                 view: RecordExpenseConfirmationView(confirmation: confirmation))
             guard choice == save || choice == change else {
                 return .result(dialog: IntentDialog(LocalizedStringResource("Nothing was saved.", table: "AppIntents")))

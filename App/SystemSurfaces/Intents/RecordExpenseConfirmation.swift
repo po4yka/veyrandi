@@ -43,10 +43,14 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
         }
     }
 
+    var offersSave: Bool { !amountsHidden }
+
     var question: IntentDialog {
         switch (amountsHidden, category) {
         case (true, _):
-            IntentDialog(LocalizedStringResource("Save this expense from \(account)?", table: "AppIntents"))
+            IntentDialog(
+                LocalizedStringResource(
+                    "Amounts are hidden. Review this expense from \(account) in Veyrandi?", table: "AppIntents"))
         case (false, let category?):
             IntentDialog(
                 LocalizedStringResource("Save \(amount) from \(account) in \(category)?", table: "AppIntents"))
@@ -106,8 +110,13 @@ enum RecordEntrySave {
         case unresolved
     }
 
+    static func mayStart(_ request: NativeAutomationEntryRequest, catalog: NativeAutomationCatalog?) -> Bool {
+        guard let catalog else { return false }
+        return catalog.spaceID == request.spaceID && !catalog.amountsHidden
+    }
+
     static func save(_ request: NativeAutomationEntryRequest) async -> Outcome {
-        guard !NativeLockComposition.storedAuthenticationEnabled(namespace: nil) else { return .notStarted }
+        guard mayStart(request, catalog: NativeAutomationCatalogStore.read()) else { return .notStarted }
         do {
             let base = try NativeStoreConfiguration.current()
             let books = try await base.registry().read().books

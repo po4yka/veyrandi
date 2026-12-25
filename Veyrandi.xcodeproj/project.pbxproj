@@ -1370,6 +1370,7 @@
 		AAE19A73C2819BFDCFD3B4E9 /* NativePersonalAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A78F5BA82F9C4432554A26 /* NativePersonalAPITests.swift */; };
 		AAF7DF68C80CFCC36E69C51B /* NativeImportArabicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB9409E18BE9A566E89D7BF6 /* NativeImportArabicTests.swift */; };
 		AAFCE70870B93C63B4A96A2B /* NativeConnectorProvenanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EEF6B31DE8CA0B259755D95 /* NativeConnectorProvenanceTests.swift */; };
+		AB216E78B04DF3D7CF49C92B /* RecordExpenseConfirmationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A643B597AFF33F0457D1F6FB /* RecordExpenseConfirmationTests.swift */; };
 		AB3ED6F55D6A3E17C04BB5C7 /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = FCBDB91F664870FF0BDD7210 /* VeyrandiApplication */; };
 		AB80DA9501D8EAAF3825F386 /* SurfaceChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = C18ECF6D490F0BEA85FA892A /* SurfaceChrome.swift */; };
 		ABC86782F3269369C9050232 /* Lucide-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8B97BE36A1087F2BB860F3A0 /* Lucide-LICENSE.txt */; };
@@ -3291,6 +3292,7 @@
 		A59F0BCF601901C3A90FEF63 /* CostRequiredTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostRequiredTests.swift; sourceTree = "<group>"; };
 		A5CD61C5F89A39A8C3EB5139 /* NativeEntryCategoryDraftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeEntryCategoryDraftTests.swift; sourceTree = "<group>"; };
 		A5D867840A844F38229D393E /* NativeGoalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeGoalTests.swift; sourceTree = "<group>"; };
+		A643B597AFF33F0457D1F6FB /* RecordExpenseConfirmationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordExpenseConfirmationTests.swift; sourceTree = "<group>"; };
 		A66EF77F42C871493C679E51 /* NativeSyncSyntheticScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSyncSyntheticScene.swift; sourceTree = "<group>"; };
 		A6A2415791839EBDC482F565 /* MacPlanForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPlanForm.swift; sourceTree = "<group>"; };
 		A6BBCB8CDAF1DA79CE62D2CE /* NativeLifeTimeReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLifeTimeReminderTests.swift; sourceTree = "<group>"; };
@@ -6516,6 +6518,7 @@
 			isa = PBXGroup;
 			children = (
 				FC4FA80CC3E4687285E90EF6 /* LaunchSurfaceTests.swift */,
+				A643B597AFF33F0457D1F6FB /* RecordExpenseConfirmationTests.swift */,
 				D3D6C288A10DB62AFB5BE7D7 /* SystemSurfacePublisherTests.swift */,
 			);
 			path = VeyrandiAppTests;
@@ -9413,6 +9416,7 @@
 			files = (
 				C12E13FEFEC8AF16695FCCA3 /* LaunchSurfaceTests.swift in Sources */,
 				C3686F53E3573A52BF75C37A /* NativeNotificationListFake.swift in Sources */,
+				AB216E78B04DF3D7CF49C92B /* RecordExpenseConfirmationTests.swift in Sources */,
 				F5052C8F245642AE85438049 /* SystemSurfacePublisherTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

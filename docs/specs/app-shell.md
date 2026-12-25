@@ -1703,7 +1703,7 @@ A payment shortcut SHALL give a negative answer for the next 14 days only when i
 
 ### Requirement: Record an expense by voice with a confirmation
 
-On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a confirmation in place before it saves. The confirmation SHALL show each value that Save records: the amount, the account, the category, the date, the book, and the note when it has one. It SHALL have the buttons Save and Edit. The action SHALL save nothing before the person selects Save. Save SHALL record the expense in the book with no step in the app, and SHALL record nothing when the app requires authentication at that time. Edit, and a Save that cannot start because the book does not open or the expense is not valid for it, SHALL open the expense as a draft for review in the app. When the book does not accept the record or its outcome is not known, the action SHALL make no draft and SHALL ask the person to check the expense in the app, so that one expense is not saved twice. The action SHALL need an unlocked device. When the app requires authentication or the book is not open, the action SHALL show no confirmation and SHALL ask the person to open the book. When amounts are hidden, the confirmation and the spoken question SHALL show no amount.
+On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a confirmation in place before it saves. The confirmation SHALL show each value that Save records: the amount, the account, the category, the date, the book, and the note when it has one. It SHALL have the buttons Save and Edit. The action SHALL save nothing before the person selects Save. Save SHALL record the expense in the book with no step in the app, and SHALL record nothing when the app requires authentication at that time. Edit, and a Save that cannot start because the book does not open or the expense is not valid for it, SHALL open the expense as a draft for review in the app. When the book does not accept the record or its outcome is not known, the action SHALL make no draft and SHALL ask the person to check the expense in the app, so that one expense is not saved twice. The action SHALL need an unlocked device. When the app requires authentication or the book is not open, the action SHALL show no confirmation and SHALL ask the person to open the book. When amounts are hidden, the confirmation and the spoken question SHALL show no amount, and the confirmation SHALL offer Edit only, with no Save, because Siri can mishear an amount that the person cannot see (owner decision 33, 2026-12-25). When amounts become hidden while a confirmation shows, its Save SHALL record nothing and SHALL open the draft for review.
 
 #### Scenario: Save from the confirmation
 - **WHEN** the person asks Siri to record 12.50 from Cash in Food and selects Save
@@ -1717,6 +1717,14 @@ On iPhone and iPad, the Record expense action of Siri and Shortcuts SHALL show a
 #### Scenario: Cancel
 - **WHEN** the person cancels the confirmation
 - **THEN** the book and the drafts have no change
+
+#### Scenario: Amounts are hidden
+- **WHEN** amounts are hidden and the person asks Siri to record an expense
+- **THEN** the confirmation shows no amount and has Edit but no Save
+
+#### Scenario: Amounts become hidden before Save
+- **WHEN** a confirmation with Save shows and the person hides amounts, then selects Save
+- **THEN** the book has no new record and the app opens the expense as a draft for review
 
 ### Requirement: Names of accounts and goals in system search
 
