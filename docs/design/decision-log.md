@@ -204,7 +204,6 @@ The owner answered the open questions of the period row change (section 3; the `
 - The by-hand VoiceOver check is the evidence for the adjustable action of the period row; XCUITest cannot send that adjustment.
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
-
 ## 2026-11-26
 
 The owner answered the question of how UI test fixtures reach an accepted book (`docs/testing.md`; the `test-validation` and `development-workflow` contracts; the change `prepare-ui-test-books`).
@@ -576,6 +575,8 @@ gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six 
 drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
+
+Owner decision (2026-12-23): the renewal calendar explains itself, in place of twelve gray tiles and a legend of five lines. The form is a design default: each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
 
 Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
 rejected three variants of the old form (a stepped form, one summary card, a chat) with "First setup can have up to 12
