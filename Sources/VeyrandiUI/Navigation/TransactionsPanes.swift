@@ -34,6 +34,16 @@ extension ShellState {
         return .record(spaceID: spaceID, eventID: eventID)
     }
 
+    func emptyMonthFillsWindow(
+        _ month: FinancialDateRange?, listIsEmpty: Bool?, events: @autoclosure () -> [LedgerEvent]
+    ) -> Bool {
+        guard let month, path(for: .transactions).isEmpty,
+            transactions.showsWholeMonth(month, amountsHidden: amountsHidden)
+        else { return false }
+        return listIsEmpty
+            ?? !events().contains { $0.metadata.state.isActive && month.contains($0.dates.financialDate) }
+    }
+
     func openRecord(spaceID: UUID, eventID: UUID) {
         selection = .transactions
         setPath([.transactionEvent(root: .transactions, spaceID: spaceID, eventID: eventID)], for: .transactions)
