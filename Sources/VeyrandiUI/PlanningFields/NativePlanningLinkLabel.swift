@@ -4,17 +4,16 @@
 
     struct NativePlanningLinkLabel<Detail: View>: View {
         let title: String.LocalizationValue
-        let symbol: String
+        let icon: SettingsIcon
         var count: Int?
         @ViewBuilder let detail: Detail
         @Environment(\.dynamicTypeSize) private var textSize
-        @ScaledMetric(relativeTo: .body) private var size: CGFloat = 18
 
         var body: some View {
             HStack(spacing: 12) {
                 if !textSize.isAccessibilitySize {
-                    Image(systemName: symbol).font(.system(size: size)).foregroundStyle(Lumen.secondaryInk)
-                        .frame(width: 40).accessibilityHidden(true)
+                    SettingsGlyph(icon: icon).foregroundStyle(Color.primary).frame(width: 40)
+                        .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     LumenWords(title)

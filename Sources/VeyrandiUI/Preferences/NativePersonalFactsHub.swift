@@ -47,13 +47,13 @@
                         NavigationLink {
                             NativeIncomeComparisonPage()
                         } label: {
-                            NativeSettingsLinkLabel(title: "Income comparison", symbol: "chart.bar") {}
+                            NativeSettingsLinkLabel(title: "Income comparison", icon: .comparison) {}
                         }
                         .accessibilityIdentifier("native.personalFacts.income")
                         NavigationLink {
                             NativeRetainedFactsPage()
                         } label: {
-                            NativeSettingsLinkLabel(title: "Saved facts", symbol: "bookmark") {
+                            NativeSettingsLinkLabel(title: "Saved facts", icon: .saved) {
                                 if let value = statistics.value { Text(value.facts.count, format: .number) }
                             }
                         }
@@ -61,7 +61,7 @@
                         NavigationLink {
                             NativeStatisticalSourcesPage()
                         } label: {
-                            NativeSettingsLinkLabel(title: "Sources", symbol: "building.columns") {
+                            NativeSettingsLinkLabel(title: "Sources", icon: .sources) {
                                 if let value = statistics.value { Text(value.sources.count, format: .number) }
                             }
                         }
@@ -96,14 +96,14 @@
                 NavigationLink {
                     NativePurchaseDecisionsPage()
                 } label: {
-                    NativeSettingsLinkLabel(title: "Earning and saving equivalents", symbol: "arrow.left.arrow.right") {
+                    NativeSettingsLinkLabel(title: "Earning and saving equivalents", icon: .transfer) {
                     }
                 }
                 .accessibilityIdentifier("native.personalFacts.equivalents")
                 NavigationLink {
                     NativeLifeTimeRatePage()
                 } label: {
-                    NativeSettingsLinkLabel(title: "Money and time", symbol: "clock") {
+                    NativeSettingsLinkLabel(title: "Money and time", icon: .time) {
                         if let hour {
                             if hidden { hiddenValue } else { Text(verbatim: text("\(text.money(hour)) an hour")) }
                         }
@@ -114,7 +114,7 @@
                     NavigationLink {
                         NativeIndependencePage(session: purchases)
                     } label: {
-                        NativeSettingsLinkLabel(title: "Financial independence", symbol: "flag") {
+                        NativeSettingsLinkLabel(title: "Financial independence", icon: .independence) {
                             if let freeYears {
                                 if hidden { hiddenValue } else { Text(verbatim: text.scenarioYears(freeYears)) }
                             }
@@ -126,7 +126,7 @@
                     NavigationLink {
                         NativeLongevityPage(session: longevity)
                     } label: {
-                        NativeSettingsLinkLabel(title: "Life-time estimate", symbol: "calendar") {
+                        NativeSettingsLinkLabel(title: "Life-time estimate", icon: .lifeTime) {
                             if let estimate { Text(verbatim: text.yearRange(estimate)) }
                         }
                     }

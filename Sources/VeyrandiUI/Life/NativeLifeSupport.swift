@@ -60,7 +60,7 @@
         var body: some View {
             if life != nil {
                 NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
-                    NativePlanningLinkLabel(title: "Life tools", symbol: "square.grid.2x2") {
+                    NativePlanningLinkLabel(title: "Life tools", icon: .tools) {
                         if !kept.isEmpty { Text(verbatim: kept) }
                     }
                 }

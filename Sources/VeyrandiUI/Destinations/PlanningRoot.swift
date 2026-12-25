@@ -304,7 +304,7 @@
                 NavigationLink(
                     value: ShellRoute.subscriptionReview(root: .planning, spaceID: ledger.spaceID.rawValue)
                 ) {
-                    NativePlanningLinkLabel(title: "Review subscriptions", symbol: "checklist") {
+                    NativePlanningLinkLabel(title: "Review subscriptions", icon: .rules) {
                         if toReview > 0 { Text("\(toReview) to review", bundle: .module) }
                     }
                 }
@@ -316,14 +316,14 @@
             if otherSubscriptions > 0 {
                 NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
                     NativePlanningLinkLabel(
-                        title: "Paused, ending and ended", symbol: "pause.circle", count: otherSubscriptions
+                        title: "Paused, ending and ended", icon: .paused, count: otherSubscriptions
                     ) {}
                 }
                 .accessibilityIdentifier("native.subscriptions.others")
             }
             if ledger.book?.planning.subscriptions.isEmpty == false {
                 NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    NativePlanningLinkLabel(title: "All subscriptions", symbol: "list.bullet") {}
+                    NativePlanningLinkLabel(title: "All subscriptions", icon: .subscriptions) {}
                 }
                 .accessibilityIdentifier("native.subscriptions.open")
             }

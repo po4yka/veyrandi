@@ -8,7 +8,7 @@
 
         var body: some View {
             NavigationLink(value: ShellRoute.subscriptionCosts(root: root, spaceID: ledger.spaceID.rawValue)) {
-                NativePlanningLinkLabel(title: "Subscription costs", symbol: "chart.bar") {
+                NativePlanningLinkLabel(title: "Subscription costs", icon: .costs) {
                     Text.shell("Next 12 months")
                 }
             }
