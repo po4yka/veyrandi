@@ -172649,6 +172649,471 @@
         }
       }
     },
+    "Average pay" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوسط الأجر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnitsløn"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittsverdienst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pay"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueldo promedio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskipalkka"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salaire moyen"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שכר ממוצע"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "औसत वेतन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upah rata-rata"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga media"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均給与"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균 급여"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittslønn"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld loon"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnie wynagrodzenie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remuneração média"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя зарплата"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genomsnittslön"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค่าจ้างเฉลี่ย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama ücret"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Середня зарплата"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiền lương trung bình"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均薪酬"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均薪資"
+          }
+        }
+      }
+    },
+    "Average pay a year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوسط الأجر سنويًا"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnitsløn pr. år"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittsverdienst pro Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pay a year"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueldo promedio al año"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskipalkka vuodessa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salaire moyen par an"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שכר ממוצע לשנה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सालाना औसत वेतन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upah rata-rata per tahun"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga media annua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均給与（年額）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연간 평균 급여"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittslønn per år"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld loon per jaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnie wynagrodzenie rocznie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remuneração média por ano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя зарплата в год"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genomsnittslön per år"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค่าจ้างเฉลี่ยต่อปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yıllık ortalama ücret"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Середня зарплата на рік"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiền lương trung bình một năm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均年薪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均年薪"
+          }
+        }
+      }
+    },
+    "Average pay a month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوسط الأجر شهريًا"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemsnitsløn pr. måned"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittsverdienst pro Monat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pay a month"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueldo promedio al mes"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskipalkka kuussa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salaire moyen par mois"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שכר ממוצע לחודש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मासिक औसत वेतन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upah rata-rata per bulan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga media mensile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均給与（月額）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월간 평균 급여"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gjennomsnittslønn per måned"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemiddeld loon per maand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Średnie wynagrodzenie miesięcznie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remuneração média por mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя зарплата в месяц"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genomsnittslön per månad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ค่าจ้างเฉลี่ยต่อเดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aylık ortalama ücret"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Середня зарплата на місяць"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiền lương trung bình một tháng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均月薪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均月薪"
+          }
+        }
+      }
+    },
     "Average cost" : {
       "localizations" : {
         "ar" : {
@@ -583695,6 +584160,161 @@
         }
       }
     },
+    "This data is more than three years old." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمر هذه البيانات أكثر من ثلاث سنوات."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disse data er mere end tre år gamle."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Daten sind älter als drei Jahre."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This data is more than three years old."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos datos tienen más de tres años."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nämä tiedot ovat yli kolme vuotta vanhoja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces données ont plus de trois ans."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הנתונים האלה בני יותר משלוש שנים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डेटा तीन साल से ज़्यादा पुराना है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data ini sudah lebih dari tiga tahun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi dati hanno più di tre anni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデータは3年以上前のものです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3년이 넘은 데이터예요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disse dataene er over tre år gamle."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze gegevens zijn meer dan drie jaar oud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te dane mają ponad trzy lata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estes dados têm mais de três anos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этим данным больше трёх лет."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dessa data är mer än tre år gamla."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อมูลนี้เก่ากว่าสามปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu veriler üç yıldan eski."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цим даним понад три роки."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu này đã hơn ba năm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此数据已超过三年。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此資料已超過三年。"
+          }
+        }
+      }
+    },
     "This looks like an invoice or a bill. Save it as planned, record it as paid, or edit it in the form." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -656517,6 +657137,161 @@
         }
       }
     },
+    "Average pay data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بيانات متوسط الأجر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data om gennemsnitsløn"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten zum Durchschnittsverdienst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pay data"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos del sueldo promedio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskipalkkatiedot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données sur le salaire moyen"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נתוני שכר ממוצע"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "औसत वेतन का डेटा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data upah rata-rata"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati sulla paga media"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均給与データ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균 급여 데이터"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data om gjennomsnittslønn"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegevens over het gemiddelde loon"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane o średnim wynagrodzeniu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados da remuneração média"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные о средней зарплате"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data om genomsnittslön"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อมูลค่าจ้างเฉลี่ย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama ücret verileri"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дані про середню зарплату"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dữ liệu tiền lương trung bình"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均薪酬数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均薪資資料"
+          }
+        }
+      }
+    },
     "life.notForecast" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -669835,6 +670610,471 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來源：Eurostat（線上資料代碼 tus_20age 和 tus_00age）以及美國勞工統計局 2025 年美國時間使用調查表 1 和表 3。數值由 Veyrandi 推算得出，Eurostat 對此不負責任。"
+          }
+        }
+      }
+    },
+    "OECD, %@. Full-time work, before tax." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منظمة التعاون الاقتصادي والتنمية، %@. عمل بدوام كامل، قبل الضريبة."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Fuldtidsarbejde, før skat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Vollzeitarbeit, vor Steuern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Full-time work, before tax."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OCDE, %@. Trabajo de tiempo completo, antes de impuestos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Kokoaikatyö, ennen veroja."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OCDE, %@. Travail à temps plein, avant impôt."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏OECD, %@. עבודה במשרה מלאה, לפני מס."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@। पूर्णकालिक काम, टैक्स से पहले।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Kerja penuh waktu, sebelum pajak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OCSE, %@. Lavoro a tempo pieno, al lordo delle imposte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD、%@年。フルタイム勤務、税引前。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@년. 전일제 근무, 세전."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Heltidsarbeid, før skatt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OESO, %@. Voltijdwerk, vóór belasting."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Praca na pełny etat, przed opodatkowaniem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OCDE, %@. Trabalho em tempo integral, antes dos impostos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОЭСР, %@ год. Полная занятость, до вычета налогов."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Heltidsarbete, före skatt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@ งานเต็มเวลา ก่อนหักภาษี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Tam zamanlı çalışma, vergi öncesi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОЕСР, %@ рік. Повна зайнятість, до сплати податків."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD, %@. Việc làm toàn thời gian, trước thuế."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经合组织，%@年。全职工作，税前。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OECD，%@ 年。全職工作，稅前。"
+          }
+        }
+      }
+    },
+    "Geostat, %@. All employees." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Geostat، %@. جميع الموظفين."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Alle lønmodtagere."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Alle Beschäftigten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. All employees."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Todos los empleados."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Kaikki palkansaajat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Tous les salariés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Geostat, %@. כל השכירים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@। सभी कर्मचारी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Semua karyawan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Tutti i dipendenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat、%@年。全従業員。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@년. 전체 임금 근로자."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Alle lønnstakere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Alle werknemers."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Wszyscy pracownicy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Todos os empregados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@ год. Все наёмные работники."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Alla anställda."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@ ลูกจ้างทั้งหมด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Tüm çalışanlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@ рік. Усі наймані працівники."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat, %@. Tất cả người lao động hưởng lương."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat，%@年。全体雇员。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geostat，%@ 年。全體受僱員工。"
+          }
+        }
+      }
+    },
+    "life.averagePay.attribution %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المصدر: منظمة التعاون الاقتصادي والتنمية (OECD)، Average annual wages (DSD_EARNINGS@AV_AN_WAGE)، وGeostat، Average monthly nominal earnings of employees. تاريخ قراءة البيانات: %@. قرّب Veyrandi القيم. المنظمة وGeostat غير مسؤولتين عنها."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), og Geostat, Average monthly nominal earnings of employees. Data læst %@. Veyrandi har afrundet værdierne. OECD og Geostat er ikke ansvarlige for dem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelle: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), und Geostat, Average monthly nominal earnings of employees. Datenstand: %@. Veyrandi hat die Werte gerundet. OECD und Geostat sind dafür nicht verantwortlich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), and Geostat, Average monthly nominal earnings of employees. Data read on %@. Veyrandi rounded the values. OECD and Geostat are not responsible for them."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: OCDE, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), y Geostat, Average monthly nominal earnings of employees. Datos leídos el %@. Veyrandi redondeó los valores. La OCDE y Geostat no son responsables de ellos."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lähde: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), ja Geostat, Average monthly nominal earnings of employees. Tiedot luettu %@. Veyrandi pyöristi arvot. OECD ja Geostat eivät vastaa niistä."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source : OCDE, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), et Geostat, Average monthly nominal earnings of employees. Données lues le %@. Veyrandi a arrondi les valeurs. L’OCDE et Geostat n’en sont pas responsables."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מקור: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), ו־Geostat, Average monthly nominal earnings of employees. הנתונים נקראו בתאריך %@. הערכים עוגלו על ידי Veyrandi. ‏OECD ו־Geostat לא אחראיות להם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्रोत: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE) और Geostat, Average monthly nominal earnings of employees। डेटा पढ़ने की तारीख: %@। मान Veyrandi ने पूर्णांकित किए हैं। OECD और Geostat इनके लिए ज़िम्मेदार नहीं हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumber: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), dan Geostat, Average monthly nominal earnings of employees. Data dibaca pada %@. Veyrandi membulatkan nilainya. OECD dan Geostat tidak bertanggung jawab atasnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonte: OCSE, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), e Geostat, Average monthly nominal earnings of employees. Dati letti il %@. I valori sono stati arrotondati da Veyrandi. OCSE e Geostat non ne sono responsabili."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報源：OECD「Average annual wages」（DSD_EARNINGS@AV_AN_WAGE）およびGeostat「Average monthly nominal earnings of employees」。データ取得日：%@。値はVeyrandiが四捨五入しました。OECDとGeostatはこれらに責任を負いません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출처: OECD, Average annual wages(DSD_EARNINGS@AV_AN_WAGE) 및 Geostat, Average monthly nominal earnings of employees. 데이터 확인일: %@. 값은 Veyrandi가 반올림했어요. OECD와 Geostat은 이 값에 책임이 없어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilde: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), og Geostat, Average monthly nominal earnings of employees. Data lest %@. Veyrandi har rundet av verdiene. OECD og Geostat er ikke ansvarlige for dem."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bron: OESO, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), en Geostat, Average monthly nominal earnings of employees. Gegevens gelezen op %@. Veyrandi heeft de waarden afgerond. De OESO en Geostat zijn er niet verantwoordelijk voor."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Źródło: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), oraz Geostat, Average monthly nominal earnings of employees. Data odczytu danych: %@. Veyrandi zaokrąglił wartości. OECD i Geostat nie odpowiadają za nie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonte: OCDE, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), e Geostat, Average monthly nominal earnings of employees. Dados lidos em %@. O Veyrandi arredondou os valores. A OCDE e o Geostat não são responsáveis por eles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Источник: ОЭСР, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), и Geostat, Average monthly nominal earnings of employees. Данные получены %@, значения округлены Veyrandi. ОЭСР и Geostat не несут за них ответственности."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källa: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), och Geostat, Average monthly nominal earnings of employees. Data lästes %@. Veyrandi har avrundat värdena. OECD och Geostat ansvarar inte för dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แหล่งข้อมูล: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE) และ Geostat, Average monthly nominal earnings of employees อ่านข้อมูลเมื่อ %@ ค่าเหล่านี้ Veyrandi ปัดเศษแล้ว โดย OECD และ Geostat ไม่รับผิดชอบต่อค่าเหล่านี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE) ve Geostat, Average monthly nominal earnings of employees. Verilerin okunduğu tarih: %@. Değerleri Veyrandi yuvarladı. OECD ve Geostat bunlardan sorumlu değildir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Джерело: ОЕСР, Average annual wages (DSD_EARNINGS@AV_AN_WAGE), і Geostat, Average monthly nominal earnings of employees. Дані отримано %@, значення округлив Veyrandi. ОЕСР і Geostat не відповідають за них."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nguồn: OECD, Average annual wages (DSD_EARNINGS@AV_AN_WAGE) và Geostat, Average monthly nominal earnings of employees. Dữ liệu được đọc vào %@. Veyrandi đã làm tròn các giá trị này. OECD và Geostat không chịu trách nhiệm về chúng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来源：经合组织“Average annual wages”（DSD_EARNINGS@AV_AN_WAGE）以及Geostat“Average monthly nominal earnings of employees”。数据读取日期：%@。数值由Veyrandi取整。经合组织和Geostat对这些数值不承担责任。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來源：OECD「Average annual wages」（DSD_EARNINGS@AV_AN_WAGE）以及 Geostat「Average monthly nominal earnings of employees」。資料讀取日期：%@。數值由 Veyrandi 取整，OECD 和 Geostat 對此不負責任。"
           }
         }
       }

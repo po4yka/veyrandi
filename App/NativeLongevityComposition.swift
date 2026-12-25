@@ -50,7 +50,7 @@ enum NativeLongevityComposition {
                 NativeLongevityStore.standard(
                     namespace: namespace, documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release
                 )
-            }, tables: tables, healthy: healthyYears(), timeUse: timeUse())
+            }, tables: tables, healthy: healthyYears(), timeUse: timeUse(), averagePay: averagePay())
     }
 
     private static func retrieval(namespace: UUID?) -> (
@@ -82,6 +82,15 @@ enum NativeLongevityComposition {
             return try NativeTimeUse.bundled()
         } catch {
             NativeFailureLog.record("time use load", error)
+            return nil
+        }
+    }
+
+    private static func averagePay() -> NativeAveragePayTable? {
+        do {
+            return try NativeAveragePayTable.bundled()
+        } catch {
+            NativeFailureLog.record("average pay load", error)
             return nil
         }
     }

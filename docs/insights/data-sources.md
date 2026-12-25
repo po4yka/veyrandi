@@ -32,16 +32,17 @@ keeps its source, area, year and release; a newer release, another area or a sou
 that is off marks it as old. Eurostat and World Bank results say that Veyrandi
 computed them and that the publisher is not responsible for them.
 
-## Proposal: average earnings by country (candidates, not approved)
+## Average earnings by country
 
-Read date of each source in this section: 2026-12-25. No row is approved. The
-owner selects a source before a production series starts.
+Owner decision 2026-12-25: the app uses the OECD series for 41 countries and the
+Geostat series for Georgia. Each other row is a candidate. Read date of each source
+in this section: 2026-12-25.
 
-### Country selection today
+### Country selection
 
 The app has two selections, and they do not know each other.
 
-- **Country of residence** in the life-time profile: the first-launch offer,
+- **Country of residence** in the life-time profile: the first setup,
   Settings › Privacy › Personal facts › Life-time estimate, and the Mac app. It
   changes the life table with its sources and choices, the healthy years
   (28 countries), the hours table (21 countries), and the scene.
@@ -84,33 +85,34 @@ Coverage is the count of the 237 entries that have a life table.
 - Russia has no current earnings series here. PIP gives income for each person,
   which is a different measure.
 
-### Recommendation
+### Selected sources
 
-Use the OECD series for its 41 countries and the Geostat series for Georgia:
+The OECD series gives 41 countries and the Geostat series gives Georgia:
 42 entries (18 %). The OECD values have one definition, one tax basis, and recent
 years. The Geostat value has a different basis, so its row names its own measure.
-ILOSTAT stays the candidate for wide coverage. If the owner selects it, the text
-must say that the value can be before or after tax. Do not use ILOSTAT to fill the
-gaps of the OECD table: 155 entries would then have two measures below one name.
+ILOSTAT stays the candidate for wide coverage. If the owner selects it later, the
+text must say that the value can be before or after tax. Do not use ILOSTAT to fill
+the gaps of the OECD table: 155 entries would then have two measures below one name.
 
-The value is in a new section below the country card on the Life-time estimate
-page. It follows the selected country at once. It is not in the first-launch offer.
+The [life-time estimate specification](../specs/life-time-estimate.md) owns the
+behavior: a section below the country card on the Life-time estimate page.
 
 | State | Text |
 | --- | --- |
-| Data | "Average pay: GBP 46,511 a year". Below: "OECD, 2025. Mean for full-time work, before tax." |
-| Georgia | "Average pay: GEL 2,165 a month". Below: "Geostat, 2025. Mean of all employees." |
-| Old data: the year is more than three years before the current year | The same row, and "Old data" before the year. No entry has this state today. Chile and Costa Rica (2023) get it in 2027 if no newer value comes |
+| Data | "Average pay a year", £46,511. Below: "OECD, 2025. Full-time work, before tax." |
+| Georgia | "Average pay a month", GEL 2,165. Below: "Geostat, 2025. All employees." |
+| Old data: the year is more than three years before the current year | The same row, and "This data is more than three years old." above the source. No entry has this state today. Chile and Costa Rica (2023) get it in 2027 if no newer value comes |
 | No data | "Not available: No approved data covers this country" |
 
 The app shows the published period and currency. It does not convert a currency,
 a month to a year, or a price level. It shows no rank, no comparison of two
 countries, and no ratio to the income of the person.
 
-**Smallest first version:** one bundled table of 42 rows (about 1 KB), a script
-that makes it, one section on iPhone and iPad, and the attribution on the About
-page. The app sends no request, so it needs no switch and no disclosure. A new app
-version brings new values, one time a year.
+**First version:** `AveragePay.json` holds 42 rows (3 KB). `tools/average_pay.py`
+makes it from the two downloaded responses and rounds each value half-even to a
+whole unit. The section is on iPhone and iPad, and the About page has the
+attribution. The app sends no request, so it needs no switch and no disclosure. A
+new app version brings new values, one time a year.
 
 **Open before release:** the OECD terms and definition pages refused an automated
 read. Their text here comes from search extracts, the API metadata, and
@@ -137,7 +139,7 @@ All rows remain candidates for implementation. Country, year, cohort, and metric
 | --- | --- | --- |
 | Income or consumption distribution | PIP selected statistics request succeeded; WID selected/bulk routes documented | Distinguish welfare type. Require the needed threshold grid and compatible unit before ranking; no grid was retrieved in this audit. |
 | Net wealth distribution | WID metadata and methodology reviewed; bulk transfer not tested | Exact country/cohort/release and observed or imputed status required; reuse clearance remains unresolved. |
-| Wage or earnings | ILOSTAT, OECD, BLS, and Geostat samples read on 2026-12-25; see [the proposal](#proposal-average-earnings-by-country-candidates-not-approved) | Select mean/median, gross/net, employee population and hours basis; missing eligible cohorts remain unavailable. |
+| Wage or earnings | ILOSTAT, OECD, BLS, and Geostat samples read on 2026-12-25; see [the selected sources](#average-earnings-by-country) | Select mean/median, gross/net, employee population and hours basis; missing eligible cohorts remain unavailable. |
 | CPI | WDI selected observation retrieved | Require matching index definition, country, reference period and base. A general index cannot supply an item's price movement. |
 | Population | WDI total population retrieved | Use only a compatible denominator. No adult or household count is inferred from the total. |
 | Currency and PPP context | WDI GDP PPP and annual official exchange rate retrieved | Reject incompatible purposes. [Household/NPISH final-consumption PPP](https://data.worldbank.org/indicator/PA.NUS.PRVT.PP) is a separate candidate with reviewed label and CC BY 4.0 metadata, not a tested value or an automatic substitute for source-specific welfare PPP. |
