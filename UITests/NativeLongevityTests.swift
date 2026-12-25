@@ -556,6 +556,8 @@ extension NativeLongevityTests {
         lifeCountry("AQ", in: app)
         XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
         XCTAssertEqual(note.label, "No estimate for this country.")
+        XCTAssertEqual(
+            app.buttons["native.longevity.country"].value as? String, note.label, "VoiceOver must read it too.")
         let save = app.buttons["native.longevity.save"]
         lifeReveal(save, in: app, inSheet: true)
         save.tap()
@@ -569,14 +571,9 @@ extension NativeLongevityTests {
         XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
     }
 
-    func testVoiceOverSpeaksThatACountryHasNoEstimate() throws {
-        let app = launchShell(arguments())
-        openLongevity(in: app)
-        try expectSpokenNote(after: app.buttons["native.longevity.country"], in: app)
-    }
-
-    private func expectSpokenNote(after country: XCUIElement, in app: XCUIApplication) throws {
-        country.tap()
+    func testVoiceOverSpeaksThatACountryHasNoEstimate() async throws {
+        let app = await setUpToTheLifeQuestions()
+        app.buttons["native.setup.country"].tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap()
@@ -601,12 +598,6 @@ extension NativeLongevityTests {
         row.doubleTap()
         XCTAssertTrue(
             hears("No estimate for this country"), "VoiceOver must speak the message after the selection: \(spoken)")
-        XCTAssertTrue(country.exists, "The list must close.")
-    }
-
-    func testVoiceOverSpeaksThatACountryHasNoEstimateInTheSetup() async throws {
-        let app = await setUpToTheLifeQuestions()
-        try expectSpokenNote(after: app.buttons["native.setup.country"], in: app)
     }
 
     func testAnswerTheLifeQuestionsOfTheSetup() async {

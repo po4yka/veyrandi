@@ -292,6 +292,7 @@
     private struct SetupCountryAnswer: View {
         @Binding var life: NativeLongevityDraft
         @State private var listing = false
+        @AccessibilityFocusState private var focused: Bool
         @Environment(SetupFlow.self) private var flow
         @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
@@ -302,8 +303,12 @@
                 value: life.country.isEmpty ? "" : Localizer(locale: locale).country(life.country)
             ) { listing = true }
             .accessibilityValue(flow.fact(longevity).map { Text.shell($0) } ?? Text(verbatim: ""))
+            .accessibilityFocused($focused)
             .accessibilityIdentifier("native.setup.country")
-            .sheet(isPresented: $listing) { NavigationStack { NativeCountryList(country: $life.country) } }
+            .sheet(
+                isPresented: $listing, onDismiss: { focused = true },
+                content: { NavigationStack { NativeCountryList(country: $life.country) } }
+            )
             .onChange(of: life.country) { if let longevity { life.follow(longevity.model) } }
         }
     }
