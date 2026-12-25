@@ -35,25 +35,30 @@ public struct NativeLongevityModel: Sendable {
     public let models: [LongevityModel]
     public let healthy: NativeHealthyYears?
     public let timeUse: NativeTimeUse?
+    public let averagePay: NativeAveragePayTable?
     private let locateStore: @Sendable () -> NativeLongevityStore?
     private var store: NativeLongevityStore?
 
     public init(
         store: NativeLongevityStore, tables: NativeLifeTables, models: [LongevityModel] = [],
-        healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil
+        healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil, averagePay: NativeAveragePayTable? = nil
     ) {
-        self.init(locateStore: { store }, tables: tables, models: models, healthy: healthy, timeUse: timeUse)
+        self.init(
+            locateStore: { store }, tables: tables, models: models, healthy: healthy, timeUse: timeUse,
+            averagePay: averagePay)
     }
 
     public init(
         locateStore: @escaping @Sendable () -> NativeLongevityStore?, tables: NativeLifeTables,
-        models: [LongevityModel] = [], healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil
+        models: [LongevityModel] = [], healthy: NativeHealthyYears? = nil, timeUse: NativeTimeUse? = nil,
+        averagePay: NativeAveragePayTable? = nil
     ) {
         self.locateStore = locateStore
         self.tables = tables
         self.models = models
         self.healthy = healthy
         self.timeUse = timeUse
+        self.averagePay = averagePay
         reload()
     }
 
@@ -97,18 +102,6 @@ public struct NativeLongevityModel: Sendable {
         var next = record
         next.base = base.rawValue
         write(next)
-    }
-
-    public func sources(for country: String) -> [LifeTableSource] {
-        LongevityEngine.sources(for: country, tables: tables.tables)
-    }
-
-    public func choices(for country: String, source: LifeTableSource = .unitedNations) -> [LifeTableChoice] {
-        LongevityEngine.choices(for: country, source: source, tables: tables.tables)
-    }
-
-    public func bases(for country: String, source: LifeTableSource, choice: LifeTableChoice) -> [LifeTableBasis] {
-        LongevityEngine.bases(for: country, source: source, choice: choice, tables: tables.tables)
     }
 
     private func invalid(_ profile: LongevityProfile, on date: FinancialDate) -> NativeLongevityInvalid? {
@@ -256,6 +249,18 @@ public struct NativeLongevityModel: Sendable {
 }
 
 extension NativeLongevityModel {
+    public func sources(for country: String) -> [LifeTableSource] {
+        LongevityEngine.sources(for: country, tables: tables.tables)
+    }
+
+    public func choices(for country: String, source: LifeTableSource = .unitedNations) -> [LifeTableChoice] {
+        LongevityEngine.choices(for: country, source: source, tables: tables.tables)
+    }
+
+    public func bases(for country: String, source: LifeTableSource, choice: LifeTableChoice) -> [LifeTableBasis] {
+        LongevityEngine.bases(for: country, source: source, choice: choice, tables: tables.tables)
+    }
+
     public mutating func retrieve(_ release: NativeEurostatRelease, now: Date, zone: TimeZone) -> NativeLifeTableCheck {
         guard let snapshot = release.snapshot, let store else { return .failed }
         let merged = tables.merging(release.tables)
