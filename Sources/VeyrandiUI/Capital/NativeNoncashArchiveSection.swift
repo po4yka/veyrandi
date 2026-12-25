@@ -35,6 +35,7 @@
                     } label: {
                         Text.shell("Archive")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.isSaving || ledger.isLoading)
                     .accessibilityIdentifier("native.noncash.archive").nativeWriteControl()
                     .confirmationDialog(

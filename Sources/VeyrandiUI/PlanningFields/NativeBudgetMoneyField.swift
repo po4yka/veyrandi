@@ -23,14 +23,11 @@
                             set: { value in
                                 guard !hidden || focused.wrappedValue == identifier else { return }
                                 typedFields.insert(identifier); text = value
-                            })
-                    ) {
-                        if currencyCode != nil {
-                            Text(verbatim: hidden && !text.isEmpty ? "•••" : "0")
-                        } else {
-                            label.foregroundStyle(Lumen.secondaryInk)
-                        }
-                    }
+                            }),
+                        prompt: Text(verbatim: hidden && !text.isEmpty ? "•••" : "0")
+                            .foregroundStyle(Lumen.secondaryInk)
+                    ) { label }
+                    .accessibilityLabel(label)
                     .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                     .focused(focused, equals: identifier).accessibilityIdentifier(identifier)
                     if let currencyCode { Text(verbatim: currencyCode) }

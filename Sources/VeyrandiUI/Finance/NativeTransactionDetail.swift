@@ -134,6 +134,7 @@
                 } label: {
                     Text.shell("Move to Trash")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transaction.trash").nativeWriteControl()
             }
         }

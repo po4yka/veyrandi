@@ -28,7 +28,8 @@ A personal book without accounts SHALL open the first setup. The setup SHALL ask
 - **WHEN** a person gives the missing answer
 - **THEN** the space of the line stays free at each text size
 - **AND** on the currency page and on the account type page the title, the answers, and the primary action stay in place, also at the largest text size
-- **AND** the country row grows only when the name of the country needs more space than the row keeps free
+- **AND** the country row and the All currencies row keep one free line below the title, and a row grows only when a name needs more than that line
+- **AND** at the default text size the name of each common currency fits that line in each interface language
 - **AND** VoiceOver reads no line that does not show
 
 #### Scenario: Tap an action two times

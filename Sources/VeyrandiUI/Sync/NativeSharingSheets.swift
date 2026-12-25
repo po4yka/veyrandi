@@ -74,6 +74,7 @@
                 } label: {
                     Text.shell("Create invitation")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(contact.isEmpty || session.busy)
                 .accessibilityIdentifier("native.members.create")
             }
@@ -91,6 +92,7 @@
         var body: some View {
             Section {
                 ShareLink(item: link.text) { Text.shell("Share invitation") }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.members.share")
                 Button {
                     UIPasteboard.general.setItems(
@@ -100,6 +102,7 @@
                 } label: {
                     Text.shell(copied ? "Copied" : "Copy invitation")
                 }
+                .buttonStyle(.actionCapsule)
             } footer: {
                 Text.shell(
                     """
@@ -133,6 +136,7 @@
                             } label: {
                                 Text.shell("Continue")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(text.isEmpty || session.busy)
                         }
                     }
@@ -180,6 +184,7 @@
                 } label: {
                     Text.shell("Join")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.members.joinConfirm")
             }

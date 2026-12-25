@@ -49,7 +49,7 @@
                 .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
-                .safeAreaBar(edge: .bottom) {
+                .lumenDock {
                     if !usesCompactInputActions { inputActions.frame(maxWidth: NativeReadableColumn.recordWidth) }
                 }
                 .nativeResultHaptic(.error, when: entry.saveWasBlocked)
@@ -274,6 +274,7 @@
                     } label: {
                         Text.shell("Save as template")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(entry.busy || draft.source == nil || entry.categoryNeedsReview)
                     .accessibilityIdentifier("native.entry.saveTemplate")
                 }

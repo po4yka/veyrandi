@@ -39,6 +39,15 @@ A new budget, from Planning or from Overview, SHALL start on the first day of th
 - **THEN** its spent figure for September is 96.00, the same as the expense total of September
 - Test: `NativeBudgetNewMonthTests.spentInAMonthlyBudgetEqualsTheExpenseOfTheSameMonth`
 
+### Requirement: Amount fields name themselves once
+Each amount field of a budget, an envelope, a cash budget, and a scheduled payment SHALL show its name one time, before the value. An empty field SHALL show 0. While amounts are hidden, a field with a saved amount SHALL show "•••". VoiceOver SHALL read the name of the field.
+
+#### Scenario: Envelope with hidden amounts
+- **WHEN** amounts are hidden and a person opens the editor of a budget with the envelope Groceries
+- **THEN** the row shows Groceries one time and "•••" at the trailing edge
+- **AND** VoiceOver reads the field as Groceries
+- Test: `NativeBudgetEnvelopeTests.testRemovingAnEnvelopeInTheEditorSavesAndUndoes`
+
 ### Requirement: Planning shows every budget without a contradiction
 The Budgets group of Planning SHALL list each active budget, an expense budget and a cash budget alike, with its left or over figure. It MUST NOT say that there is no budget while it lists one.
 

@@ -64,6 +64,7 @@
         var body: some View {
             Section {
                 Button(action: clear) { Text.shell("Clear selection") }
+                    .buttonStyle(.actionCapsule)
                 if let month, !month.charges.isEmpty {
                     NativeSubscriptionMonthCharges(month: month, excluded: excluded, scope: scope, today: today)
                 }

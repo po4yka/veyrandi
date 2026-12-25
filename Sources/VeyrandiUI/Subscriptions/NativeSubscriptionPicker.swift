@@ -73,6 +73,7 @@
                     } label: {
                         Text.shell("Add “\(typed)” as a custom subscription")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.subscription.typed")
                 }
             } header: {

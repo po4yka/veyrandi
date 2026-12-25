@@ -187,6 +187,7 @@
                 } label: {
                     Text.shell("Invite someone")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy || sync == nil)
                 .accessibilityIdentifier("native.members.invite")
             } header: {
@@ -205,6 +206,7 @@
                 } label: {
                     Text.shell("Join with an invitation")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.members.join")
             }
         }
@@ -216,6 +218,7 @@
                 } label: {
                     Text.shell("Leave \(NativeNameMask.name(session.bookName, hidden: hidden))")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.members.leave")
             }
         }
@@ -262,6 +265,7 @@
                     } label: {
                         Text.shell("Remove from \(NativeNameMask.name(session.bookName, hidden: hidden))")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
             }
@@ -292,6 +296,7 @@
                     } label: {
                         Text.shell("Invite another device")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.busy)
                     .accessibilityIdentifier("native.members.inviteDevice")
                 } footer: {

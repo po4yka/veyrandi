@@ -129,9 +129,9 @@ struct NetWorthTrend: View {
                     path.move(to: previous)
                     path.addLine(to: end)
                 }
-                .stroke(SystemSurfaceColor.tint(palette), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .stroke(SystemSurfaceColor.mark(palette), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
-            Circle().fill(SystemSurfaceColor.tint(palette)).frame(width: 6, height: 6).position(end)
+            Circle().fill(SystemSurfaceColor.mark(palette)).frame(width: 6, height: 6).position(end)
         }
         .widgetAccentable()
     }

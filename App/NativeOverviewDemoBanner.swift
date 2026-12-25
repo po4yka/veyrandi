@@ -100,10 +100,9 @@ struct NativeOverviewDemoBanner: View {
     }
     private var startButton: some View {
         Button(action: action) {
-            Text("Start with my data", bundle: Bundle.veyrandiUI)
-                .font(Font.allo(.subheadline)).frame(minHeight: 44)
+            Text("Start with my data", bundle: Bundle.veyrandiUI).font(Font.allo(.subheadline))
         }
-        .buttonStyle(.borderless).disabled(disabled)
+        .buttonStyle(.actionCapsule).disabled(disabled)
         .accessibilityIdentifier("native.overview.demo.startOwn")
     }
 }

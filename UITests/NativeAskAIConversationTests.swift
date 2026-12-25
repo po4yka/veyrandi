@@ -113,7 +113,7 @@ extension NativeEntryTests {
         await fulfillment(of: [expectation(for: count, evaluatedWith: times)], timeout: shellTimeout)
         XCTAssertNotEqual(times.element(boundBy: 0).label, times.element(boundBy: 1).label)
 
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         openAskAI(app)
         openAnalysisRuns(app)

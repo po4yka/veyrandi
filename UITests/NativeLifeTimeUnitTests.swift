@@ -148,7 +148,7 @@ final class NativeLifeTimeUnitTests: XCTestCase {
         unit.tap()
         XCTAssertEqual(unit.label, "Время")
         XCTAssertTrue(unit.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         let again = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(again.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(again.label, "Время")

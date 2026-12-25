@@ -46,6 +46,7 @@
             } label: {
                 Text.shell("Restore local backup")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.data.restore.recover")
             .sheet(isPresented: $presented, onDismiss: finish, content: { page })
         }

@@ -86,8 +86,7 @@ final class NativeDataDeletionTests: XCTestCase {
         return true
     }
     private func assertEmptyRegistrySurvivesRelaunch(_ app: XCUIApplication) {
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.localBooks.name").waitForExistence(timeout: shellTimeout))
         let account = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")

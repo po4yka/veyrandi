@@ -117,7 +117,7 @@ final class NativeSetupTests: XCTestCase {
         let title = app.staticTexts["native.setup.title"]
         XCTAssertEqual(pollUntil { title.label == "Kept account is open" }, .completed)
         XCTAssertFalse(app.buttons["native.setup.back"].exists, "A saved account has no way back to its form.")
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
@@ -185,8 +185,7 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertTrue(row.exists)
         XCTAssertTrue(row.label.contains("Synthetic reserve"))
         XCTAssertTrue(row.label.contains("€1,000.00"))
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
         revealNativeOverview(row, in: app)
@@ -254,7 +253,7 @@ final class NativeAdditionalAccountTests: XCTestCase {
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 2)
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 2)
@@ -294,7 +293,7 @@ extension NativeBackupTests {
         revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 1, "The restore must keep the accounts of the backup only.")
         XCTAssertTrue(rows.firstMatch.label.contains("Backup source"))
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
     }

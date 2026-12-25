@@ -77,7 +77,8 @@
                 if NativeOwnedItems.endsBeforePurchase(item, ledger: ledger) {
                     Section {
                         Text.shell("The last day is before the purchase date.").foregroundStyle(Lumen.secondaryInk)
-                        Button(action: edit) { Text.shell("Edit owned item").frame(minHeight: 44) }.nativeWriteControl()
+                        Button(action: edit) { Text.shell("Edit owned item") }.buttonStyle(.actionCapsule)
+                            .nativeWriteControl()
                     }
                 } else if !hidden, !figures.hasBasis {
                     if NativeOwnedItemTime.makeIfAvailable(item, ledger: ledger, today: today, lifeTime: nil) != nil {

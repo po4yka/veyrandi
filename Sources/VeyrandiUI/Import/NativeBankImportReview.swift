@@ -106,6 +106,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(submission.isSubmitting)
                     }
                 } else if session.prepareFailed {
@@ -116,6 +117,7 @@
                     } label: {
                         Text.shell("Import \(preview.readyRows.count) records")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(!preview.canCommit || session.submission != nil || session.isEvaluating)
                     .accessibilityIdentifier("native.import.commit")
                 }

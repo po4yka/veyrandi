@@ -7,8 +7,10 @@
         static let dotDiameter: CGFloat = 7
         nonisolated static let guideDash = NativeChartStyle.guideDash
 
+        @Environment(\.nativePalette) private var palette
+
         var body: some View {
-            Circle().fill(.tint)
+            Circle().fill(Lumen.tint(palette))
                 .frame(width: Self.dotDiameter, height: Self.dotDiameter)
                 .frame(width: Self.diameter, height: Self.diameter)
                 .lumenFloating(in: .circle)

@@ -205,6 +205,7 @@
                     Button(role: .destructive, action: confirmRemoval) {
                         Text.shell("Remove")
                     }
+                    .tint(ShellTint.destructive)
                 }
             }
             .accessibilityIdentifier("native.attachment.row")

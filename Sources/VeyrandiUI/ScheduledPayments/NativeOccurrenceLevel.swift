@@ -99,12 +99,14 @@
                 } label: {
                     Text.shell("Tomorrow")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.occurrence.postpone.tomorrow")
                 Button {
                     Task { await moveBy(days: 7) }
                 } label: {
                     Text.shell("In a week")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.occurrence.postpone.week")
             }
             Section {
@@ -116,6 +118,7 @@
                 } label: {
                     Text.shell("Postpone")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.occurrence.postpone.date")
             }
         }

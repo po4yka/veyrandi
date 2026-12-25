@@ -56,18 +56,14 @@ final class NativeExampleCashFundingTests: XCTestCase {
         let app = launchShell(args)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         guard await createEnvelope(refillTarget: nil, in: app) else { return }
-        app.terminate()
-        app.launchArguments = args + ["-native-test-review-save-failure"]
-        app.launch()
+        restartShell(app, args + ["-native-test-review-save-failure"])
         selectShellRoot(.planning, in: app)
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
         lifeReveal(row, in: app)
         lifeTap(row, in: app)
         _ = await assignCash(in: app, expectsFailure: true)
-        app.terminate()
-        app.launchArguments = args
-        app.launch()
+        restartShell(app, args)
         selectShellRoot(.planning, in: app)
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planning.draft."))
             .firstMatch
@@ -85,9 +81,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
         let app = launchShell(args)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         guard await createEnvelope(refillTarget: nil, in: app), await assignCash(in: app) else { return }
-        app.terminate()
-        app.launchArguments = args + ["-native-test-review-save-failure"]
-        app.launch()
+        restartShell(app, args + ["-native-test-review-save-failure"])
         openEnvelope(in: app)
         assigned("20.00", in: app)
         let release = app.buttons.matching(
@@ -107,9 +101,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
         XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout), "The form reports the failed save.")
         XCTAssertFalse(app.shellElement("native.budget.cash.use.saved").exists, "Nothing is released.")
 
-        app.terminate()
-        app.launchArguments = args
-        app.launch()
+        restartShell(app, args)
         openEnvelope(in: app)
         assigned("20.00", in: app)
         selectShellRoot(.planning, in: app)
@@ -121,8 +113,7 @@ final class NativeExampleCashFundingTests: XCTestCase {
         XCTAssertTrue(
             app.shellElement("native.planning.saved").waitForExistence(timeout: shellTimeout),
             "The kept release review saves once.")
-        app.terminate()
-        app.launch()
+        restartShell(app)
         openEnvelope(in: app)
         assigned("15.00", in: app)
     }

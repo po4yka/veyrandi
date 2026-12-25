@@ -100132,446 +100132,446 @@
         }
       }
     },
-    "Red": {
+    "Terracotta": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أحمر"
+            "value": "طوبي"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rød"
+            "value": "Terrakotta"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rot"
+            "value": "Terrakotta"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rojo"
+            "value": "Terracota"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Punainen"
+            "value": "Terrakotta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rouge"
+            "value": "Terre cuite"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אדום"
+            "value": "טרקוטה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "लाल"
+            "value": "टेराकोटा"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merah"
+            "value": "Terakota"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rosso"
+            "value": "Terracotta"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レッド"
+            "value": "テラコッタ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "빨간색"
+            "value": "테라코타"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rød"
+            "value": "Terrakotta"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rood"
+            "value": "Terracotta"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czerwony"
+            "value": "Terakota"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vermelho"
+            "value": "Terracota"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Красный"
+            "value": "Терракотовый"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Röd"
+            "value": "Terrakotta"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สีแดง"
+            "value": "สีดินเผา"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kırmızı"
+            "value": "Kiremit"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Червоний"
+            "value": "Теракотовий"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đỏ"
+            "value": "Đất nung"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "红色"
+            "value": "赤陶色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "紅色"
+            "value": "赤陶色"
           }
         }
       }
     },
-    "Yellow": {
+    "Ochre": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أصفر"
+            "value": "أصفر ترابي"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gul"
+            "value": "Okker"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gelb"
+            "value": "Ocker"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amarillo"
+            "value": "Ocre"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keltainen"
+            "value": "Okra"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jaune"
+            "value": "Ocre"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "צהוב"
+            "value": "אוכרה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पीला"
+            "value": "गेरुआ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kuning"
+            "value": "Oker"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giallo"
+            "value": "Ocra"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "イエロー"
+            "value": "オーカー"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "노란색"
+            "value": "황토색"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gul"
+            "value": "Oker"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geel"
+            "value": "Oker"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Żółty"
+            "value": "Ochra"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amarelo"
+            "value": "Ocre"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жёлтый"
+            "value": "Охристый"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gul"
+            "value": "Ockra"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สีเหลือง"
+            "value": "สีเหลืองดิน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sarı"
+            "value": "Okra"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Жовтий"
+            "value": "Вохристий"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vàng"
+            "value": "Vàng đất"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "黄色"
+            "value": "赭黄色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "黃色"
+            "value": "赭黃色"
           }
         }
       }
     },
-    "Green": {
+    "Brown": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أخضر"
+            "value": "بني"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grøn"
+            "value": "Brun"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grün"
+            "value": "Braun"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verde"
+            "value": "Marrón"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vihreä"
+            "value": "Ruskea"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vert"
+            "value": "Marron"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ירוק"
+            "value": "חום"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "हरा"
+            "value": "भूरा"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hijau"
+            "value": "Cokelat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verde"
+            "value": "Marrone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "グリーン"
+            "value": "ブラウン"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초록색"
+            "value": "갈색"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grønn"
+            "value": "Brun"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Groen"
+            "value": "Bruin"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zielony"
+            "value": "Brązowy"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verde"
+            "value": "Marrom"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зелёный"
+            "value": "Коричневый"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grön"
+            "value": "Brun"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เขียว"
+            "value": "สีน้ำตาล"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yeşil"
+            "value": "Kahverengi"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зелений"
+            "value": "Коричневий"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xanh lá"
+            "value": "Nâu"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绿色"
+            "value": "棕色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "綠色"
+            "value": "棕色"
           }
         }
       }
@@ -100724,42 +100724,42 @@
         }
       }
     },
-    "Cyan": {
+    "Light blue": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سماوي"
+            "value": "أزرق فاتح"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyan"
+            "value": "Lyseblå"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyan"
+            "value": "Hellblau"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cian"
+            "value": "Celeste"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Syaani"
+            "value": "Vaaleansininen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyan"
+            "value": "Bleu clair"
           }
         },
         "he": {
@@ -100771,25 +100771,25 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आसमानी"
+            "value": "हल्का नीला"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sian"
+            "value": "Biru muda"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ciano"
+            "value": "Azzurro"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "シアン"
+            "value": "ライトブルー"
           }
         },
         "ko": {
@@ -100801,25 +100801,25 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyan"
+            "value": "Lyseblå"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyaan"
+            "value": "Lichtblauw"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Błękitny"
+            "value": "Jasnoniebieski"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ciano"
+            "value": "Azul-claro"
           }
         },
         "ru": {
@@ -100831,19 +100831,19 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cyan"
+            "value": "Ljusblå"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สีฟ้า"
+            "value": "สีฟ้าอ่อน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camgöbeği"
+            "value": "Açık mavi"
           }
         },
         "uk": {
@@ -100855,19 +100855,19 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xanh lơ"
+            "value": "Xanh nhạt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "青色"
+            "value": "浅蓝色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "青色"
+            "value": "淺藍色"
           }
         }
       }
@@ -101020,298 +101020,298 @@
         }
       }
     },
-    "Purple": {
+    "Indigo": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بنفسجي"
+            "value": "نيلي"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lilla"
+            "value": "Indigo"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Violett"
+            "value": "Indigo"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morado"
+            "value": "Índigo"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Violetti"
+            "value": "Indigo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Violet"
+            "value": "Indigo"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "סגול"
+            "value": "אינדיגו"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बैंगनी"
+            "value": "जामुनी नीला"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ungu"
+            "value": "Nila"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viola"
+            "value": "Indaco"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "パープル"
+            "value": "インディゴ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보라색"
+            "value": "남색"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lilla"
+            "value": "Indigo"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paars"
+            "value": "Indigo"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fioletowy"
+            "value": "Indygo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Roxo"
+            "value": "Índigo"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фиолетовый"
+            "value": "Индиго"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lila"
+            "value": "Indigo"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สีม่วง"
+            "value": "สีคราม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mor"
+            "value": "Çivit mavisi"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фіолетовий"
+            "value": "Індиго"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tím"
+            "value": "Chàm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "紫色"
+            "value": "靛蓝色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "紫色"
+            "value": "靛藍色"
           }
         }
       }
     },
-    "Magenta": {
+    "Pink": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أرجواني"
+            "value": "وردي"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Lyserød"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Vaaleanpunainen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rose"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מג׳נטה"
+            "value": "ורוד"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मैजेंटा"
+            "value": "गुलाबी"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Merah muda"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マゼンタ"
+            "value": "ピンク"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자홍색"
+            "value": "분홍색"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Roze"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purpurowy"
+            "value": "Różowy"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пурпурный"
+            "value": "Розовый"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magenta"
+            "value": "Rosa"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บานเย็น"
+            "value": "สีชมพู"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eflatun"
+            "value": "Pembe"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пурпуровий"
+            "value": "Рожевий"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đỏ tía"
+            "value": "Hồng"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "品红色"
+            "value": "粉色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "洋紅色"
+            "value": "粉色"
           }
         }
       }

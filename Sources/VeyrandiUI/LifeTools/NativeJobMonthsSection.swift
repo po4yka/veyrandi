@@ -36,8 +36,9 @@
                     Button {
                         showsAll = true
                     } label: {
-                        Text.shell("Show older months").frame(minHeight: 44)
+                        Text.shell("Show older months")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.life.job.month.older")
                 }
             }

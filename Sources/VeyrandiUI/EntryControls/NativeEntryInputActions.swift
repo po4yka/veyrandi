@@ -3,7 +3,6 @@
 
     struct NativeEntryInputActions: View {
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) private var palette
         let focused: Bool
         let editing: Bool
         let retrying: Bool
@@ -45,7 +44,7 @@
                 Button(action: save) {
                     Text.shell(retrying ? "Retry" : (editing ? "Save changes" : "Save"))
                         .font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
+                        .shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

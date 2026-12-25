@@ -9,7 +9,7 @@
 
     extension Lumen {
         static func tint(_ palette: NativePalette) -> Color {
-            Color(ShellTint.assetName(for: palette), bundle: .presentation)
+            Color(ShellTint.markAssetName(for: palette), bundle: .presentation)
         }
 
         static func growthDelay(_ index: Int) -> Double {

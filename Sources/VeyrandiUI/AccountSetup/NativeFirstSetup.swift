@@ -149,7 +149,7 @@
             NavigationStack {
                 let sides = isBeside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                 sides {
-                    page.safeAreaBar(edge: .bottom) { if isDocked { dock.padding(.horizontal) } }
+                    page.lumenDock { if isDocked { dock.padding(.horizontal) } }
                     if isBeside {
                         VStack(spacing: 8) {
                             SetupStage().clipped()

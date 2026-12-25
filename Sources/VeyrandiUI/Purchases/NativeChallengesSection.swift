@@ -26,6 +26,7 @@
                 } label: {
                     Text.shell("Add challenge")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
             } header: {
                 Text.shell("Challenges")
@@ -51,6 +52,7 @@
                 } label: {
                     Text.shell("Delete")
                 }
+                .tint(ShellTint.destructive)
             }
             .accessibilityIdentifier("native.purchases.challenge.\(challenge.id.uuidString)")
         }
