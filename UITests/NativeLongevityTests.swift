@@ -556,6 +556,8 @@ extension NativeLongevityTests {
         XCTAssertFalse(next.isEnabled)
         XCTAssertEqual(reason.label, "Select a country.")
         let row = app.buttons["native.setup.country"]
+        XCTAssertTrue(waitForSettled([row, next]))
+        let place = row.frame
         row.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.5)).tap()
         let search = app.searchFields.firstMatch
         XCTAssertTrue(
@@ -565,10 +567,14 @@ extension NativeLongevityTests {
         let antarctica = app.buttons["native.longevity.country.AQ"].firstMatch
         XCTAssertTrue(antarctica.waitForExistence(timeout: shellTimeout))
         antarctica.tap()
-        let note = element("native.longevity.noTable", in: app)
-        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The question must say it after the selection.")
-        XCTAssertEqual(note.label, "No estimate for this country.")
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            pollUntil { reason.exists && reason.label == "No estimate for this country." }, .completed,
+            "The question must say it after the selection.")
+        XCTAssertTrue(next.isEnabled, "The person can continue with this country.")
+        XCTAssertTrue(waitForSettled([row, next]))
+        XCTAssertEqual(row.frame, place, "The message must not move the page.")
+        attach("Setup with a territory with no life table", app: app)
         row.tap()
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
         search.tap(); search.typeText("Georgia")
@@ -578,7 +584,6 @@ extension NativeLongevityTests {
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout), "A selection must return to the question.")
         XCTAssertTrue(row.label.contains("Georgia"))
         XCTAssertFalse(reason.exists, "A selection must remove the message.")
-        XCTAssertFalse(note.exists, "A country with a life table needs no message.")
         next.tap()
         let birth = element("native.setup.birth", in: app)
         XCTAssertTrue(birth.waitForExistence(timeout: shellTimeout))

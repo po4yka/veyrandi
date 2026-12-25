@@ -68,7 +68,11 @@
 
         var body: some View {
             NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
-            if draft.hasNoTable(in: session.model) { NativeNoTableNote() }
+            if draft.hasNoTable(in: session.model) {
+                Text.shell("No estimate for this country.")
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.longevity.noTable")
+            }
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -118,17 +122,6 @@
         }
     }
 
-    struct NativeNoTableNote: View {
-        @Environment(\.locale) private var locale
-
-        static func text(in locale: Locale) -> String { Localizer(locale: locale)("No estimate for this country.") }
-
-        var body: some View {
-            Text(verbatim: Self.text(in: locale)).foregroundStyle(Lumen.secondaryInk)
-                .accessibilityIdentifier("native.longevity.noTable")
-        }
-    }
-
     private struct NativeLongevityCountryChange: ViewModifier {
         @Binding var draft: NativeLongevityDraft
         let session: NativeLongevitySession?
@@ -141,7 +134,7 @@
                 }
                 .onChange(of: draft.country) {
                     guard let session, draft.hasNoTable(in: session.model) else { return }
-                    var note = AttributedString(NativeNoTableNote.text(in: locale))
+                    var note = AttributedString(Localizer(locale: locale)("No estimate for this country."))
                     note.accessibilitySpeechAnnouncementPriority = .high
                     AccessibilityNotification.Announcement(note).post()
                 }

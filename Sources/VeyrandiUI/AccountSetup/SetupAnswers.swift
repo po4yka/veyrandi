@@ -4,6 +4,17 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    extension SetupFlow {
+        func fact(_ longevity: NativeLongevitySession?) -> LocalizedStringKey? {
+            switch page {
+            case .hour: "8 hours of work are one work day."
+            case .country:
+                longevity.map { life.hasNoTable(in: $0.model) } == true ? "No estimate for this country." : nil
+            default: nil
+            }
+        }
+    }
+
     extension SetupPage {
         var notes: [LocalizedStringKey] {
             switch self {
@@ -11,7 +22,7 @@
             case .place: ["Choose a type.", "Enter an account name."]
             case .balance: ["Enter the balance."]
             case .hour: ["Enter an amount.", "8 hours of work are one work day."]
-            case .country: ["Select a country."]
+            case .country: ["Select a country.", "No estimate for this country."]
             case .birth: ["Enter a birth year that gives an age from 0 to 110."]
             default: []
             }
@@ -283,9 +294,6 @@
             .accessibilityIdentifier("native.setup.country")
             .sheet(isPresented: $listing) { NavigationStack { NativeCountryList(country: $life.country) } }
             .longevityCountry($life, session: longevity)
-            if let longevity, life.hasNoTable(in: longevity.model) {
-                NativeNoTableNote().font(Font.allo(.body))
-            }
         }
     }
 
