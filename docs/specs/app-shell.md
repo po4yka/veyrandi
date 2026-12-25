@@ -92,8 +92,8 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 #### Scenario: Open a book without accounts
 
 - **WHEN** the app launches and the last opening had no account
-- **THEN** an empty page with the page color shows until the first-account form replaces it
-- **AND** no tab bar and no placeholder show before the form
+- **THEN** an empty page with the page color shows until the [first setup](first-setup.md) replaces it
+- **AND** no tab bar and no placeholder show before the setup or during it
 
 #### Scenario: Saved appearance and language
 
@@ -916,11 +916,11 @@ Every native string, date, and number that the app shows or speaks SHALL use the
 - **THEN** it has an English and a Russian value in the package catalog
 
 ### Requirement: First-launch restore
-The first-account setup screen SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
+The first page of the first setup SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
 
 #### Scenario: Restore on a fresh install
-- **WHEN** a fresh install shows the first-account setup
-- **THEN** a Restore local backup link is available on the currency step
+- **WHEN** a fresh install shows the first setup
+- **THEN** a Restore local backup link is available on its first page
 - **AND** a restored and opened space shows its own accounts without a setup account
 
 ### Requirement: Ask AI language default

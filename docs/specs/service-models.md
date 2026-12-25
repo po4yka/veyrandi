@@ -871,7 +871,7 @@ After the device time zone changes, the app SHALL recalculate the daily logging 
 
 ### Requirement: Separate first-launch demonstration space
 
-On a fresh installation the app SHALL first show one welcome screen with two choices: Start with my data and Try an example. The app MUST NOT make the example before the person selects it. Start with my data SHALL open the ordinary empty account setup. Try an example SHALL open the complete Overview in a separate durable demonstration space labeled Example data, and Start with my data there SHALL leave the demonstration namespace and open the same setup, not the welcome. The app SHALL keep the choice, and the welcome SHALL NOT show after it. The welcome SHALL have one page and SHALL NOT ask for an account or a permission. Existing personal data SHALL open normally with no welcome and MUST NOT be replaced, seeded or deleted.
+On a fresh installation the app SHALL first show one welcome screen with two choices: Start with my data and Try an example. The app MUST NOT make the example before the person selects it. Start with my data SHALL open the [first setup](first-setup.md). Try an example SHALL open the complete Overview in a separate durable demonstration space labeled Example data, and Start with my data there SHALL leave the demonstration namespace and open the same setup, not the welcome. The app SHALL keep the choice, and the welcome SHALL NOT show after it. The welcome SHALL have one page and SHALL NOT ask for an account or a permission. Existing personal data SHALL open normally with no welcome and MUST NOT be replaced, seeded or deleted.
 
 #### Scenario: First launch
 - **WHEN** a new user opens the app
