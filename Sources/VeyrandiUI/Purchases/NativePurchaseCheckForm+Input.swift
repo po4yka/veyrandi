@@ -44,9 +44,10 @@
         var inputSection: some View {
             Section {
                 NativePurchaseInputField(
-                    label: "Item", value: $name, identifier: "native.purchases.check.name", numeric: false)
+                    label: "Item", value: $name, identifier: "native.purchases.check.name", numeric: false,
+                    editing: $editing)
                 NativePurchaseInputField(
-                    label: "Price", value: $amount, identifier: "native.purchases.check.price", doneKey: true
+                    label: "Price", value: $amount, identifier: "native.purchases.check.price", editing: $editing
                 )
                 .id("price.\(currency?.code ?? "")")
                 LumenPicker(selection: Binding(get: { currency }, set: chooseCurrency)) {
@@ -70,6 +71,7 @@
                     Text.shell("Link or note").foregroundStyle(Lumen.secondaryInk)
                 }
                 .textContentType(.URL)
+                .focused($editing, equals: "native.purchases.check.note")
                 .accessibilityIdentifier("native.purchases.check.note")
                 LumenPicker(selection: $repeats) {
                     Text.shell("Does not repeat").tag(NativeRepeat?.none)

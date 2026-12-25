@@ -26,6 +26,16 @@ extension XCTestCase {
         link.tap()
     }
 
+    func assertNoUnfinishedChanges(in app: XCUIApplication) {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        XCTAssertTrue(
+            app.buttons["native.settings.trash"].waitForExistence(timeout: shellTimeout),
+            "Settings must show the rows of the loaded book.")
+        XCTAssertFalse(
+            app.buttons["native.settings.reviews"].waitForExistence(timeout: 3),
+            "A discarded change must leave nothing unfinished.")
+    }
+
     func waitForAppliedSettingsChoice(_ identifier: String, in app: XCUIApplication) {
         let control = app.shellElement(identifier)
         let applied = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: control)

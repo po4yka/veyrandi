@@ -167,11 +167,20 @@ struct MacAgentReviewView: View {
     private func lines(_ fields: [NativeAgentReviewField]) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             ForEach(fields, id: \.path) { field in
-                Text(verbatim: "\(field.path): \(field.before ?? "—") → \(field.after ?? "—")")
+                Text(verbatim: "\(field.path): " + [field.before ?? "—", field.after ?? "—"].joinedByArrow(in: locale))
                     .font(Font.allo(.subheadline).monospacedDigit())
+                    .accessibilityLabel(spoken(field))
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private func spoken(_ field: NativeAgentReviewField) -> Text {
+        switch (field.before, field.after) {
+        case (let before?, let after?): Text("\(field.path): from \(before) to \(after)")
+        case (let before?, nil): Text("\(field.path): \(before) removed")
+        case (nil, let after): Text(verbatim: "\(field.path): \(after ?? "")")
+        }
     }
 
     private static let sectionNames: [String: LocalizedStringKey] = [

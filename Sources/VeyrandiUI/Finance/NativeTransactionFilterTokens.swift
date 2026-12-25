@@ -64,9 +64,9 @@
 
         private func token(_ filter: NativeTransactionQuery.Filter) -> some View {
             let text = NativeTransactionTokenText(
-                book: book, locale: locale, today: today)
+                book: book, locale: locale, today: today, hidden: hidden)
             let value = text.value(filter, in: query)
-            let label = text.title(filter) + ": " + value
+            let label = Localizer(locale: locale).labeled(text.title(filter), value)
             return HStack(spacing: 0) {
                 Button {
                     if filter == .day { openCalendar() } else { openFilters() }
@@ -94,6 +94,7 @@
         let book: LedgerBook
         let locale: Locale
         let today: FinancialDate?
+        let hidden: Bool
         private var localizer: Localizer { Localizer(locale: locale) }
 
         func title(_ filter: NativeTransactionQuery.Filter) -> String {
@@ -115,10 +116,10 @@
             let values: [NativeTransactionQuery.Filter: String?] = [
                 .account: accountName(query.account),
                 .purpose: query.purpose.map { localizer(String.LocalizationValue($0.nativeTitle)) },
-                .category: book.catalog.categories.first { $0.id == query.category?.id }?.name,
+                .category: shown(book.catalog.categories.first { $0.id == query.category?.id }?.name),
                 .currency: query.currency?.code,
-                .tag: book.catalog.tags.first { $0.id == query.tag?.id }?.name,
-                .payee: book.catalog.counterparties.first { $0.id == query.payee?.id }?.name,
+                .tag: shown(book.catalog.tags.first { $0.id == query.tag?.id }?.name),
+                .payee: shown(book.catalog.counterparties.first { $0.id == query.payee?.id }?.name),
                 .date: dates(query),
                 .amount: amounts(query),
                 .state: query.state.map(stateTitle),
@@ -138,10 +139,14 @@
             }
         }
 
+        private func shown(_ name: String?) -> String? {
+            name.map { NativeNameMask.name($0, hidden: hidden) }
+        }
+
         private func accountName(_ reference: ScopedReference<AccountUnit>?) -> String? {
             guard let unit = book.units.first(where: { $0.id == reference?.id }) else { return nil }
             let name = book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code
-            return "\(name) · \(unit.currency.code)"
+            return "\(NativeNameMask.name(name, hidden: hidden)) · \(unit.currency.code)"
         }
 
         private func dates(_ query: NativeTransactionQuery) -> String {

@@ -147,9 +147,9 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         XCTAssertTrue(move.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(move.label, "Move €\(amount) from Eating out to Groceries.")
         let sourceLimit = app.shellElement("native.budget.cover.sourceLimit").label
-        XCTAssertTrue(sourceLimit.hasPrefix("Eating out limit: €500.00 → "), sourceLimit)
+        XCTAssertTrue(sourceLimit.hasPrefix("Eating out limit: from 500.00 euros to "), sourceLimit)
         let destinationLimit = app.shellElement("native.budget.cover.destinationLimit").label
-        XCTAssertTrue(destinationLimit.hasPrefix("Groceries limit: €1.00 → "), destinationLimit)
+        XCTAssertTrue(destinationLimit.hasPrefix("Groceries limit: from 1.00 euros to "), destinationLimit)
         let total = app.shellElement("native.budget.cover.total").label
         XCTAssertTrue(total.hasPrefix("Total budget limit stays €501.00."), total)
         retain("Cover preview", in: app)

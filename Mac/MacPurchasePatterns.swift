@@ -23,7 +23,7 @@ struct MacPurchasePatterns: View {
                         ledger: context.read.ledger, threshold: value, today: context.request.today)
                 {
                     MacPeriodText(period: small.period)
-                    LabeledContent("Purchases", value: small.count.formatted())
+                    LabeledContent("Purchases", value: small.count.formatted(.number.locale(locale)))
                     LabeledContent("Total") { MacMoneyText(money: small.total) }
                     records(small.records)
                 }
@@ -42,8 +42,10 @@ struct MacPurchasePatterns: View {
                     HStack {
                         label(group.key)
                         Spacer()
-                        LabeledContent("Answers", value: group.answered.formatted()).fixedSize()
-                        LabeledContent("Not worth it", value: group.notWorthIt.formatted()).fixedSize()
+                        LabeledContent("Answers", value: group.answered.formatted(.number.locale(locale))).fixedSize()
+                        LabeledContent(
+                            "Not worth it", value: group.notWorthIt.formatted(.number.locale(locale))
+                        ).fixedSize()
                         if let percent = group.percent {
                             Text(Decimal(percent) / 100, format: .percent)
                         }

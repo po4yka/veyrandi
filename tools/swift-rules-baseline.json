@@ -63,7 +63,6 @@
   },
   "live-ai-flag": {},
   "locale-current": {
-    "Sources/VeyrandiUI": 1,
     "Widgets": 5
   },
   "log-public-value": {
@@ -97,7 +96,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 146,
+    "Sources/VeyrandiUI": 145,
     "Widgets": 17
   },
   "static-shared": {

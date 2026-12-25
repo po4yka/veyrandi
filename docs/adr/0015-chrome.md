@@ -30,11 +30,15 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Period row layout
 
 - A period keeps the width of both its names in both states. A width that changes with the selection moves the row while it settles, and the selected period then stops off the title edge. The selected period reserves no room for the caption it does not show. (`Sources/VeyrandiUI/RootControls/RootPeriodRow.swift`)
+- The two scroll margins of the row are equal, and the last period is as wide as the space between them. When the content is narrower than the row, SwiftUI on iOS 27 counts the leading margin twice from right to left after more periods load. When the margins are different, the accessibility frames from right to left are off by the difference. A last period that is too narrow stops before the title edge, and a larger trailing margin lets a drag stop after the last period. (`Sources/VeyrandiUI/RootControls/RootPeriodRow.swift`)
 
 ### VeyrandiUI: Shell layout
 
-- The system large title starts 16 points after the leading edge at compact width and 20 at regular width. On an iPad the safe area includes the readable-content inset, and the title starts before that inset. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+- The system large title starts 16 points after the leading edge of a column that is narrower than 414 points, and 20 in a wider column. The list column of Transactions on an iPad is narrow, although its environment has the regular width class. On an iPad the safe area includes the readable-content inset, and the title starts before that inset. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+- During a rotation the measured edges and the bar width change by about 1e-13 points from one layout pass to the next. The edges set the inset of the header, so each change started a new pass and the app froze. `withoutLayoutNoise` rounds them to a thousandth of a point. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - Global header frames cross native List hosts. Only the root resolves an anchor in its own host. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+- The leading edge of a global frame is its right side from right to left. The header compares the title edge and the row edge on that side, because the list column of Transactions on an iPad has different margins on its two sides. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+- The example notice and the period row start on the title edge, and the content below them keeps its own column. The header moves out of the list inset on an iPad, and out of the centered column of Overview in a window that is wider than 1100 points. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 
 ### VeyrandiUI: Shell toolbar
 
@@ -44,10 +48,6 @@ the decisions here. Each entry names the file that holds the code.
 - Native toolbar chrome can replace vector ink. NativeToolbarInkSymbol resolves and rasterizes the selected palette ink first. (`Sources/VeyrandiUI/RootControls/NativeToolbarInkSymbol.swift`)
 - A lazy list removes the period row when it scrolls out, so RootChrome keeps the last period name for the subtitle. An empty name means the root shows no row, and the bar then shows no period. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - A toolbar proposes no width to an item and does not tell an item where the bar puts it. RootToolbar compares measured widths of the inline title, the trailing items with the word of Add, and the system space. (`Sources/VeyrandiUI/Chrome/RootToolbar.swift`)
-
-### VeyrandiUI: Swift concurrency
-
-- The geometry closure is not on the main actor, so it cannot read the device idiom. RootTopGeometry reads `isPad` outside the closure. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 
 ### VeyrandiUI: VoiceOver
 

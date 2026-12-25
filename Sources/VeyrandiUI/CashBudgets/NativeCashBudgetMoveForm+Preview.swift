@@ -29,7 +29,11 @@
                     Text.shell("Amounts are hidden")
                 } else {
                     let format = Localizer(locale: inputLocale)
-                    Text(verbatim: format.money(before) + " → " + format.money(after)).monospacedDigit()
+                    Text(verbatim: [before, after].map { format.money($0) }.joinedByArrow(in: inputLocale))
+                        .monospacedDigit()
+                        .accessibilityLabel(
+                            Text(verbatim: format("From \(format.spokenMoney(before)) to \(format.spokenMoney(after))"))
+                        )
                 }
             } label: {
                 Text.shell(title)

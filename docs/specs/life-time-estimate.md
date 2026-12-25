@@ -50,6 +50,12 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 - **WHEN** the table of the selected country has a female table and a male table and no combined table
 - **THEN** the profile offers only the female and the male choice
 
+#### Scenario: Birth year in the digits of the locale
+
+- **WHEN** a person enters the birth year ١٩٩٠ in the region Egypt
+- **THEN** the app saves the birth year 1990
+- **AND** the form shows the saved year as ١٩٩٠
+
 #### Scenario: Invalid birth year
 
 - **WHEN** a person enters a birth year that is in the future or that gives an age outside the ages of the selected table
@@ -64,7 +70,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. A tap in the part of the card below that row SHALL start the entry of the birth year. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value. In a right-to-left layout the scene SHALL be a mirror image, so that its free side stays next to the text.
 
 #### Scenario: Select a country
 
@@ -87,6 +93,11 @@ A profile form with no profile SHALL have no selected country. The country list 
 
 - **WHEN** a person opens the form of a saved profile, or returns to it from its detail
 - **THEN** the form shows the still scene of the saved country, and no scene plays
+
+#### Scenario: Right-to-left layout
+
+- **WHEN** the app shows the form in Arabic
+- **THEN** the scene is at the left edge of the card and its mirror image has the free side at the right, next to the country name
 
 #### Scenario: Reduced motion and large text
 

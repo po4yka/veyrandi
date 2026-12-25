@@ -278,7 +278,6 @@
                 )
             }
             let values = time.map { Array($0.prefix(2)) } ?? money
-            let shown = values.map(\.shown)
             let spoken = values.map(\.spoken)
             return LabeledContent {
                 OverviewAmount(
@@ -286,9 +285,12 @@
                     time: time?[2])
             } label: {
                 Text(verbatim: row.name ?? localizer("No category"))
-                Text(verbatim: shown.joined(separator: " → "))
+                Text(verbatim: values.map(\.shown).joinedByArrow(in: locale))
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                    .accessibilityLabel(Text(verbatim: spoken.joined(separator: " → ")))
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: spoken.count == 2
+                                ? localizer("Was \(spoken[0]), now \(spoken[1])") : spoken.joined()))
             }
         }
     }

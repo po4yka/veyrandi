@@ -12,6 +12,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var price: PriceRoute?
         @State private var rate: RateRoute?
 
@@ -40,12 +41,14 @@
             .sheet(item: $rate) { route in NativeOverviewCurrencySheet(addRate: true, sources: [route.id]) }
         }
 
+        private func shown(_ name: String) -> String { NativeNameMask.name(name, hidden: hidden) }
+
         private func cause(_ item: NativeCapitalMissing) -> Text {
             switch item {
-            case .price(_, let name): Text.shell("No price: \(name)")
+            case .price(_, let name): Text.shell("No price: \(shown(name))")
             case .rate(let currency): Text.shell("No rate: \(currency.code)")
-            case .opening(_, let name): Text.shell("No opening balance: \(name)")
-            case .value(_, let name): Text.shell("No amount: \(name)")
+            case .opening(_, let name): Text.shell("No opening balance: \(shown(name))")
+            case .value(_, let name): Text.shell("No amount: \(shown(name))")
             }
         }
 
@@ -71,7 +74,7 @@
                 Button {
                     shell.open(.accountUnit(root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.rawValue))
                 } label: {
-                    Text.shell("Open \(name)")
+                    Text.shell("Open \(shown(name))")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.capital.missing.opening.\(unit.rawValue)")
@@ -80,7 +83,7 @@
                     Button {
                         shell.open(route)
                     } label: {
-                        Text.shell("Open \(name)")
+                        Text.shell("Open \(shown(name))")
                     }
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capital.missing.value.\(id)")

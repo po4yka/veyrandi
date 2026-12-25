@@ -9,6 +9,12 @@
             "value" : "حوالي %@"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ca. %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24,13 +30,25 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aproximadamente %@"
+            "value" : "Aprox. %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noin %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Environ %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בערך %@"
           }
         },
         "hi" : {
@@ -63,6 +81,12 @@
             "value" : "약 %@"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omtrent %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Примерно %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungefär %@"
           }
         },
         "th" : {
@@ -133,6 +163,12 @@
             "value" : "المبالغ مخفية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløb er skjult"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,10 +187,22 @@
             "value" : "Los montos están ocultos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summat on piilotettu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים"
           }
         },
         "hi" : {
@@ -184,7 +232,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액 숨김"
+            "value" : "금액 가려짐"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpene er skjult"
           }
         },
         "nl" : {
@@ -209,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Суммы скрыты"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beloppen är dolda"
           }
         },
         "th" : {
@@ -258,6 +318,12 @@
             "value" : "غير متاح"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke tilgængelig"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -276,10 +342,22 @@
             "value" : "No disponible"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei saatavilla"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non disponible"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא זמין"
           }
         },
         "hi" : {
@@ -312,6 +390,12 @@
             "value" : "확인 불가"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke tilgjengelig"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -336,10 +420,16 @@
             "value" : "Недоступно"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte tillgänglig"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ไม่มีข้อมูล"
+            "value" : "ไม่พร้อมใช้งาน"
           }
         },
         "tr" : {

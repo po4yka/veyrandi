@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum DomainText {
     public static func label(_ text: String, maximumLength: Int) -> String? {
@@ -29,5 +29,15 @@ extension StringProtocol {
 
     public func containsInSearch(_ term: some StringProtocol) -> Bool {
         searchKey.range(of: term.searchKey) != nil
+    }
+}
+
+extension Sequence<String> {
+    public func joinedByArrow(in locale: Locale) -> String {
+        let values = Array(self)
+        guard values.count > 1, locale.language.characterDirection == .rightToLeft else {
+            return values.joined(separator: " → ")
+        }
+        return "\u{2067}" + values.map { "\u{2068}\($0)\u{2069}" }.joined(separator: " ← ") + "\u{2069}"
     }
 }

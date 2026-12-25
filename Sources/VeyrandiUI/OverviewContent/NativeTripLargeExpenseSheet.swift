@@ -141,7 +141,8 @@
             let old = figures.tripAmount(before, on: today, estimated: estimated)
             let new = figures.tripAmount(after, on: today, estimated: estimated)
             return (
-                "\(old.shown) → \(new.shown)", figures.localizer("From \(old.spoken) to \(new.spoken)")
+                [old.shown, new.shown].joinedByArrow(in: figures.localizer.locale),
+                figures.localizer("From \(old.spoken) to \(new.spoken)")
             )
         }
 

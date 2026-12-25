@@ -2,7 +2,18 @@
 
 This file holds section 12 of the [Veyrandi design](../../../DESIGN.md) router.
 
-First launch selects the primary currency, creates the first account, and records
+**Owner decision (2026-12-24):** the first launch opens one welcome screen. It has
+the name of the app, one sentence that says what the app shows, and two ways in:
+Start with my data is the primary button and opens the setup, and Try an example is
+the quiet button below it and opens the example. The welcome shows again until the
+person selects one. It has no more pages, no feature list, no account, and no
+permission request, and it does not show the light. One thread that parts into nine
+is its drawing, with one part in the tint. It draws one time when the screen opens,
+in the Lumen duration, and Reduce Motion shows it complete. The buttons stay at the bottom; at an
+accessibility text size they follow the text in the scroll content. The
+[service specification](../../specs/service-models.md) owns the behavior.
+
+The setup selects the primary currency, creates the first account, and records
 its opening balance before showing the dashboard. Validate input. Keep the
 balance label and currency visible with the value. Show the date once in the
 date control next to the field. **Design default:** start in a personal space.
@@ -136,7 +147,7 @@ with it.
 | Overview tiles | The column tracks and the threads of the goal mark stay, with no light; no figure, share, direction, or category name (section 4) |
 | Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
 | Ledger rows and totals | No amount sign and no color (section 6) |
-| Names of records, accounts, categories, tags, payees, budgets, goals, debts, trips, templates, and spaces | The name stays, and each digit shows as "•"; so do the separators inside a number and a sign or currency mark next to it (owner decision 2026-12-17). A note is not a name and hides. Analysis, Places, export, and restore keep their own stricter rules |
+| Names of records, accounts, categories, tags, payees, budgets, goals, debts, investment assets, trips, templates, and spaces | The name stays, and each digit shows as "•"; so do the separators inside a number and a sign or currency mark next to it (owner decisions 2026-12-17 and, for investment assets, 2026-12-24). A note is not a name and hides. Analysis, Places, export, and restore keep their own stricter rules |
 | Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
 | Search | Amount matching is off, and a caption says so (section 6) |
 | Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |

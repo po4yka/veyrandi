@@ -8,8 +8,8 @@
         let done: () -> Void
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
-        @State private var selecting = false
         @Environment(\.nativePalette) private var palette
+        @Environment(\.locale) private var locale
 
         public init(session: NativeLongevitySession, done: @escaping () -> Void) {
             self.session = session
@@ -18,7 +18,7 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: nil) },
+                get: { draft ?? NativeLongevityDraft(profile: nil, locale: locale) },
                 set: {
                     if $0 != draft { invalid = nil }
                     draft = $0
@@ -38,7 +38,7 @@
                     NativeLongevityRetry(session: session)
                 } else {
                     Section {
-                        NativeLongevityFields(draft: fields, selecting: $selecting, session: session, invalid: invalid)
+                        NativeLongevityFields(draft: fields, session: session, invalid: invalid)
                     } footer: {
                         Text.shell("life.storage")
                     }
@@ -49,7 +49,7 @@
         public var body: some View {
             NavigationStack {
                 form
-                    .longevityCountry(fields, selecting: $selecting, session: session)
+                    .longevityCountry(fields, session: session)
                     .onChange(of: session.model.record.offerAnswered) {
                         if session.model.record.offerAnswered { done() }
                     }
@@ -68,7 +68,8 @@
                         ToolbarItem(placement: .confirmationAction) {
                             Button {
                                 Task {
-                                    invalid = await fields.wrappedValue.save(in: session, now: session.instant(nil))
+                                    invalid = await fields.wrappedValue.save(
+                                        in: session, now: session.instant(nil), locale: locale)
                                 }
                             } label: {
                                 Text.shell("Save")

@@ -112,9 +112,7 @@
         private var today: FinancialDate? { session.flatMap { NativeAnalysisConsent.day($0.now()) } }
 
         private func bankName(_ feed: NativeRateFeed) -> String {
-            String(
-                localized: String.LocalizationValue(feed.provenance), bundle: Bundle.veyrandiUI,
-                locale: locale)
+            Localizer(locale: locale)(String.LocalizationValue(feed.provenance))
         }
 
         private func turnOn(_ feed: NativeRateFeed) {

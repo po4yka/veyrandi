@@ -65,7 +65,7 @@
                         case .pay(let stage, let day):
                             let date = NativePlanText.day(day, locale: locale)
                             if plan.stages.count > 1, let name = plan.stages.first(where: { $0.id == stage })?.name {
-                                Text.shell("Pay \(name) on \(date)")
+                                Text.shell("Pay \(NativeNameMask.name(name, hidden: hidden)) on \(date)")
                             } else {
                                 Text.shell("Pay on \(date)")
                             }
@@ -109,7 +109,7 @@
                 LabeledContent {
                     NativePlanAmount(value: stage.amount, meaning: .cost, today: today)
                 } label: {
-                    Text(verbatim: stage.name)
+                    Text(verbatim: NativeNameMask.name(stage.name, hidden: hidden))
                     Text(verbatim: stageDetails(stage, figures: figures))
                 }
             }
@@ -134,10 +134,8 @@
         }
 
         private func stageDetails(_ stage: NativePlanStage, figures: NativePlanFigures?) -> String {
-            let bundle = Bundle.veyrandiUI
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
+            let localizer = Localizer(locale: locale)
+            func text(_ key: String) -> String { localizer(String.LocalizationValue(key)) }
             var parts = [text(NativePlanText.stageKind(stage.kind))]
             if let due = stage.dueDate { parts.append(NativePlanText.day(due, locale: locale)) }
             if stage.refundable { parts.append(text("Refundable")) }
@@ -163,7 +161,8 @@
             if let target = plan.targetDate,
                 let late = plan.stages.first(where: { $0.dueDate.map { $0 > target } == true })
             {
-                Text.shell("A payment is due after the event: \(late.name).").foregroundStyle(Lumen.secondaryInk)
+                let name = NativeNameMask.name(late.name, hidden: hidden)
+                Text.shell("A payment is due after the event: \(name).").foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.stage.late")
             }
         }
