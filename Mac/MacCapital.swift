@@ -43,7 +43,7 @@ struct MacCapital: View {
                         }
                     }
                 }
-                Button("Growth scenario", systemImage: "chart.line.uptrend.xyaxis") { selection.insight = .growth }
+                Button("Growth scenario", systemImage: "chart.xyaxis.line") { selection.insight = .growth }
                     .disabled(hidden).accessibilityIdentifier("capitalGrowth")
             }.macCard()
         }

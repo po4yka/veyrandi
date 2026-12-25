@@ -287,7 +287,7 @@ extension MacLedgerWindow {
             destination("Capital", symbol: "tab-capital").tag(MacPage.capital)
             destination("Analytics", symbol: "tab-analytics").tag(MacPage.analytics)
             Section {
-                Label("Review", systemImage: "checklist").badge(ledger.waitingProposals).tag(MacPage.review)
+                destination("Review", symbol: "tab-review").badge(ledger.waitingProposals).tag(MacPage.review)
             }
         }
         .navigationSplitViewColumnWidth(min: 160, ideal: 195, max: 260)
@@ -314,7 +314,7 @@ extension MacLedgerWindow {
     }
 
     var draftMenu: some View {
-        Menu("Drafts", systemImage: "doc.on.doc") {
+        Menu("Drafts", systemImage: "square.and.pencil") {
             Button("Add record") { begin(.new(.expense, entryUnits.first)) }
             ForEach(ledger.entries.retained, id: \.id) { draft in
                 Button {

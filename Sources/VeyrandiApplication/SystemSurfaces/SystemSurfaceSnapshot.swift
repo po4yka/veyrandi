@@ -223,13 +223,15 @@ public struct SystemSurfaceUpcoming: Hashable, Sendable, Codable {
         public let eventID: UUID?
         public let subscriptionID: UUID?
         public let accountName: String?
+        public let icon: String?
 
         public init(
             id: String, date: FinancialDate, title: String, amount: SystemSurfaceAmount?, kind: Kind,
-            eventID: UUID?, subscriptionID: UUID?, accountName: String?
+            eventID: UUID?, subscriptionID: UUID?, accountName: String?, icon: String? = nil
         ) {
             self.id = id; self.date = date; self.title = title; self.amount = amount; self.kind = kind
             self.eventID = eventID; self.subscriptionID = subscriptionID; self.accountName = accountName
+            self.icon = icon
         }
     }
 
