@@ -2,6 +2,8 @@ import XCTest
 
 @MainActor
 final class NativeDebtInterestTests: XCTestCase {
+    private let dockedReach: CGFloat = 24
+
     func testInterestDebtTimelineCorrectionsAndRetainedPlanSurviveRelaunch() async {
         let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
         let app = launchPreparedShell(book, ShellLaunch.english)
@@ -25,14 +27,10 @@ final class NativeDebtInterestTests: XCTestCase {
         assertValue("native.debt.remaining", includes: "900.00 euros", in: app)
         assertValue("native.debt.fees", includes: "5.00 euros", in: app)
         assertValue("native.debt.annualRate", includes: "10", in: app)
-        reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
-        let title = app.descendants(matching: .any).matching(
-            NSPredicate(format: "label BEGINSWITH %@", "Debt-free in")
-        ).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+        openPlan(in: app)
         XCTAssertFalse(app.shellElement("native.debt.story.stale").exists)
         attach("Payoff story after relaunch", app)
-        app.navigationBars.buttons.firstMatch.tap()
+        returnToDebt(in: app)
 
         await repayThenReverse(in: app)
     }
@@ -60,7 +58,49 @@ final class NativeDebtInterestTests: XCTestCase {
         lifeWaitLabel(row, contains: "Next €250.00 on", "The row keeps its line after a relaunch.")
     }
 
+    func testSaveStaysBelowTheFieldDuringTyping() {
+        let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
+        let app = launchPreparedShell(book, ShellLaunch.english)
+        guard openInterestTerms(in: app) else { return }
+        let rate = app.textFields["native.debt.rate"], save = app.buttons["native.debt.save"]
+        XCTAssertTrue(rate.waitForExistence(timeout: shellTimeout))
+        moveToLowestVisiblePlace(rate, above: save, in: app)
+        rate.tap(); rate.typeText("1")
+        XCTAssertTrue(save.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThanOrEqual(rate.frame.maxY, save.frame.minY)
+        XCTAssertEqual(rate.value as? String, "1")
+        attach("Save stays below the rate", app)
+    }
+
+    private func moveToLowestVisiblePlace(
+        _ field: XCUIElement, above action: XCUIElement, in app: XCUIApplication
+    ) {
+        let window = app.windows.firstMatch, keyboard = app.keyboards.firstMatch
+        for _ in 0..<6 {
+            let floor = keyboard.exists ? keyboard.frame.minY : window.frame.maxY - 40
+            let edge = action.exists ? action.frame.minY : floor
+            let before = field.frame.maxY
+            guard !(dockedReach...56).contains(edge - before) else { return }
+            let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: edge - before - 40)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+            if field.frame.maxY == before { return }
+        }
+    }
+
     private func createDebt(in app: XCUIApplication) async -> Bool {
+        guard openInterestTerms(in: app) else { return false }
+        enter("12", in: app.textFields["native.debt.rate"], app: app)
+        enter("250", in: app.textFields["native.debt.minimum"], app: app)
+        app.swipeDown(velocity: .slow)
+        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return false }
+        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.debt.done"].tap()
+        return true
+    }
+
+    private func openInterestTerms(in app: XCUIApplication) -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = revealRootMoreItem("native.debt.new", in: app)
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return false }
@@ -68,15 +108,9 @@ final class NativeDebtInterestTests: XCTestCase {
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Bank loan")
         enter("1000", in: app.textFields["native.debt.principal"], app: app)
-        lifeTap(app.shellElement("native.debt.moreDetails"), in: app, inSheet: true)
-        lifeTap(app.shellElement("native.debt.accrual"), in: app, inSheet: true)
+        tapInForm(app.shellElement("native.debt.moreDetails"), in: app)
+        tapInForm(app.shellElement("native.debt.accrual"), in: app)
         app.buttons["With interest"].firstMatch.tap()
-        enter("12", in: app.textFields["native.debt.rate"], app: app)
-        enter("250", in: app.textFields["native.debt.minimum"], app: app)
-        app.swipeDown(velocity: .slow)
-        guard await tapWhenReady(app.buttons["native.debt.save"], in: app) else { return false }
-        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
-        app.buttons["native.debt.done"].tap()
         return true
     }
 
@@ -112,7 +146,7 @@ final class NativeDebtInterestTests: XCTestCase {
         guard await tapWhenReady(app.buttons["native.debt.rateChange.review"], in: app) else { return false }
         let refusal = app.shellElement("native.debt.rateChange.notice")
         XCTAssertTrue(refusal.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(refusal.label.contains("after the last settlement"))
+        XCTAssertTrue(refusal.label.contains("after the last repayment or waived amount"))
         XCTAssertFalse(app.buttons["native.debt.rateChange.save"].exists)
         attach("A rate on a settled date is refused", app)
         app.navigationBars.buttons["Cancel"].tap()
@@ -133,22 +167,24 @@ final class NativeDebtInterestTests: XCTestCase {
 
     private func repayThenReverse(in app: XCUIApplication) async {
         let repay = app.buttons["native.debt.repay"]
-        reveal(repay, in: app); repay.tap()
-        app.shellElement("native.debt.payment.account").tap()
-        app.buttons["Debt source · EUR"].firstMatch.tap()
+        moveBetweenBars(repay, in: app); repay.tap()
+        let account = app.shellElement("native.debt.payment.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); tapInForm(account, in: app)
+        let source = app.buttons["Debt source · EUR"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout)); source.tap()
         enter("70", in: app.textFields["native.debt.payment.principal"], app: app)
         guard await tapWhenReady(app.buttons["native.debt.payment.review"], in: app) else { return }
         guard await tapWhenReady(app.buttons["native.debt.payment.save"], in: app) else { return }
         XCTAssertTrue(app.shellElement("native.debt.payment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.payment.done"].tap()
         assertValue("native.debt.remaining", includes: "830.00 euros", in: app)
-        reveal(app.buttons["native.debt.plan"], in: app); app.buttons["native.debt.plan"].tap()
+        openPlan(in: app)
         XCTAssertTrue(app.shellElement("native.debt.story.stale").waitForExistence(timeout: shellTimeout))
-        app.navigationBars.buttons.firstMatch.tap()
+        returnToDebt(in: app)
 
         let reversals = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.reverse."))
         let reverse = reversals.element(boundBy: 1)
-        reveal(reverse, in: app); reverse.tap()
+        moveBetweenBars(reverse, in: app); reverse.tap()
         enter("Wrong account", in: app.textFields["native.debt.reversal.reason"], app: app)
         guard await tapWhenReady(app.buttons["native.debt.reversal.review"], in: app) else { return }
         assertValue("native.debt.reversal.review.remaining", includes: "900.00 euros", in: app)
@@ -160,6 +196,39 @@ final class NativeDebtInterestTests: XCTestCase {
         attach("Reversed settlement keeps its reason in history", app)
     }
 
+    private func openPlan(in app: XCUIApplication) {
+        let plan = app.buttons["native.debt.plan"]
+        moveBetweenBars(plan, in: app); plan.tap()
+        let title = app.shellElement("native.debt.story.title")
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(title.label.hasPrefix("Debt-free in"), title.label)
+    }
+
+    private func returnToDebt(in app: XCUIApplication) {
+        app.navigationBars["Repayment plan"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Repayment plan"].waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["Bank loan"].waitForExistence(timeout: shellTimeout))
+    }
+
+    private func moveBetweenBars(_ element: XCUIElement, in app: XCUIApplication) {
+        lifeReveal(element, in: app)
+        XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
+        let window = app.windows.firstMatch
+        let top = app.navigationBars["Bank loan"].frame.maxY
+        let bottom = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<8 {
+            let frame = element.frame
+            guard frame.minY < top || frame.maxY > bottom else { return }
+            let distance = frame.minY < top ? top - frame.minY + 24 : bottom - frame.maxY - 24
+            let step = min(max(distance, -window.frame.height / 3), window.frame.height / 3)
+            let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: step)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTFail("\(element) stays behind a bar: \(element.frame), bars \(top) and \(bottom)")
+    }
+
     private func openMenu(_ title: String, in app: XCUIApplication) {
         let more = app.buttons["native.debt.more"]
         XCTAssertTrue(more.waitForExistence(timeout: shellTimeout)); more.tap()
@@ -168,16 +237,29 @@ final class NativeDebtInterestTests: XCTestCase {
     }
 
     private func enter(_ text: String, in field: XCUIElement, app: XCUIApplication) {
-        reveal(field, in: app)
-        field.tap(); field.typeText(text)
+        tapInForm(field, in: app)
+        field.typeText(text)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        var attempts = 0
-        while !(element.exists && element.isHittable), attempts < 8 {
-            app.swipeUp(velocity: .slow); attempts += 1
-        }
+    private func tapInForm(_ element: XCUIElement, in app: XCUIApplication) {
+        _ = element.waitForExistence(timeout: 2)
+        lifeReveal(element, in: app, inSheet: true)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
+        let docked = NSPredicate(
+            format: "identifier BEGINSWITH %@ AND (identifier ENDSWITH %@ OR identifier ENDSWITH %@)",
+            "native.debt.", ".save", ".review")
+        let action = app.buttons.matching(docked).firstMatch
+        let window = app.windows.firstMatch
+        for _ in 0..<8 {
+            let covered = action.exists ? element.frame.maxY + dockedReach - action.frame.minY : 0
+            guard covered > 0 else { return element.tap() }
+            let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let travel = min(covered + 24, window.frame.height / 4)
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -travel)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTFail("\(element) stays too near the docked action: \(element.frame), action \(action.frame)")
     }
 
     private func tapWhenReady(_ button: XCUIElement, in app: XCUIApplication) async -> Bool {

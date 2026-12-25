@@ -232,7 +232,7 @@ extension NativeExactValuePixels {
             guard element.exists, element.isEnabled, !element.label.isEmpty, !element.frame.isEmpty,
                 viewport.contains(element.frame), let pixels = element.screenshot().image.cgImage
             else { continue }
-            let lines = textLines(in: pixels)
+            let lines = textLines(in: pixels, omitsSymbols: !isText)
             if lines.isEmpty, isText {
                 XCTFail("The text \"\(element.label)\" has no line that Vision can read.", file: file, line: line)
             }
@@ -267,12 +267,15 @@ extension NativeExactValuePixels {
             ShellPixelContrast.inkRatio(rgba: try rgba(glyph)), "The leading glyph must be measurable.")
     }
 
-    private static func textLines(in image: CGImage) -> [CGImage] {
+    private static func textLines(in image: CGImage, omitsSymbols: Bool = false) -> [CGImage] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
         try? VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
-        return (request.results ?? []).compactMap { try? glyphs(in: image, box: $0.boundingBox) }
+        return (request.results ?? []).filter { line in
+            !omitsSymbols
+                || line.topCandidates(1).contains { text in text.string.contains { $0.isLetter || $0.isNumber } }
+        }.compactMap { try? glyphs(in: image, box: $0.boundingBox) }
     }
 
     @MainActor static func observedText(

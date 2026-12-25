@@ -725,6 +725,11 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **THEN** the tag is first, the other icons are in groups by subject, and the page opens at the selected icon
 - **AND** a choice closes the page, and the editor shows the new icon and its name
 
+#### Scenario: Save in place
+- **WHEN** a person saves a category, tag, payee or template form
+- **THEN** its fields and actions stay in place, accept no input, and the form closes after the save, also after a second save from the review
+- **AND** the review with Save and Keep editing appears only when the save does not finish
+
 #### Scenario: Failed or stale edit
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable

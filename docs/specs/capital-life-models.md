@@ -3,6 +3,12 @@ paths:
   - Sources/VeyrandiCore/Domain/Capital
   - Sources/VeyrandiCore/Domain/Life
   - Sources/VeyrandiApplication/Capital
+  - Sources/VeyrandiUI/Capital/NativeDebtDetail.swift
+  - Sources/VeyrandiUI/Capital/NativeDebtForm.swift
+  - Sources/VeyrandiUI/Capital/NativeDebtLead.swift
+  - Sources/VeyrandiUI/Capital/NativeDebtStairsMark.swift
+  - Sources/VeyrandiUI/Capital/NativeAllocationBands.swift
+  - Sources/VeyrandiUI/Capital/NativePortfolioReviewPage.swift
   - Sources/VeyrandiApplication/Life/NativeWorkRecords.swift
   - Sources/VeyrandiUI/Capital/NativeHoldingLead.swift
   - Sources/VeyrandiUI/Capital/NativeHoldingParts.swift
@@ -1600,11 +1606,26 @@ start with a debt that the person owes, in the reporting currency, with no
 interest. All other terms SHALL be in one closed row, More details. The row SHALL
 open by itself when the debt already has such a term or has no currency. A debt
 SHALL be the only record of money that the person owes; no form creates a
-separate liability.
+separate liability. Save SHALL stay at the bottom of the form while the person
+types, and it SHALL be off until the entry is complete. Save SHALL NOT cover the
+field that has the focus. At an accessibility text size, Save SHALL be the last
+row of the form.
 
-Debt detail SHALL have the name of the debt as its title. It SHALL show who owes
-and the amount left to repay before the planned payments, and SHALL show the
-repayments section only when a repayment exists. The repayment form SHALL show
+Debt detail SHALL have the name of the debt as its title. It SHALL start with the
+amount left to repay, and its label SHALL say when another person owes the money.
+Below the amount, the detail SHALL show the repaid principal of the borrowed
+principal and the course of the debt as stairs: a solid step for each recorded
+settlement, a striped step for each planned payment, and a bead on the step of
+today. A selected step SHALL show its date and the amount left, and a planned step
+SHALL also have the word Planned. The month in which the debt ends SHALL have the
+word Planned and its basis, the minimum payment. The course SHALL be one element
+for VoiceOver, with an action for each step. A waived amount SHALL lower the stairs and SHALL
+NOT count as repaid. The detail SHALL draw planned steps only when the minimum
+payments and the dated waivers clear the debt. If they do not, the stairs SHALL
+end today, with the date of today below them.
+Consecutive monthly payments of one amount SHALL be one row with its dates and
+its count. The detail SHALL show the repayments section only when a repayment
+exists. The repayment form SHALL show
 the amount left to repay today, and the accrued interest of a debt with
 interest. Cancel of an unchanged new debt or new
 repayment SHALL close the form with no question.
@@ -1613,9 +1634,21 @@ repayment SHALL close the form with no question.
 - **WHEN** a person opens New debt, enters a name and an amount, and saves
 - **THEN** the debt is owed by the person, has no interest, uses the reporting currency and today, and moves no cash
 
-#### Scenario: More planned payments
-- **WHEN** a debt has more than six planned payments
-- **THEN** the detail shows the first six and a control that shows the others
+#### Scenario: First digit of the annual rate
+- **WHEN** a person types the first digit of the annual rate in New debt or Edit debt and the entry becomes complete
+- **THEN** Save turns on in its place, and the form does not move
+
+#### Scenario: Equal planned payments
+- **WHEN** a debt has four monthly payments of EUR 250 and a last payment of EUR 100
+- **THEN** the detail shows one row for the four payments and one row for the last payment
+
+#### Scenario: Saved repayment on the course
+- **WHEN** the person saves a repayment from debt detail
+- **THEN** the stairs go down to the new amount one time after the form closes, and with Reduce Motion they show the new amount with no movement
+
+#### Scenario: Minimum payments that do not clear the debt
+- **WHEN** the interest of a debt is more than its minimum payment
+- **THEN** the detail shows only the next payment, and the stairs end today with no planned step
 
 #### Scenario: Hidden retained repayment
 - **WHEN** a retained repayment form or debt detail is opened while amounts are hidden
@@ -1705,6 +1738,16 @@ A noncash position is an asset. It SHALL state dated manual valuations with a so
 ### Requirement: Portfolio review with allocation targets
 
 Allocation targets SHALL be saved as one command, SHALL NOT total more than 100 percent, and SHALL move no cash. The review SHALL show adjustment estimates only when every held asset has a price, the total is positive and targets total 100 percent.
+
+The review SHALL show the current shares and the target shares as two strips of
+the same holdings, in the order of the current shares, and SHALL join the two
+segments of each holding. The part of the target strip with no target SHALL have
+a dashed outline. A row SHALL show the same ink strength as its segments. The
+review SHALL show no strips when amounts are hidden or when no share is known.
+When no holding has a target, the review SHALL show the strip of the current
+shares only, and a row SHALL show its current share with no target.
+With hidden amounts, the holdings SHALL keep the order of the book, because the
+order of the shares shows which holding is the largest.
 
 #### Scenario: Complete targets
 

@@ -226,10 +226,10 @@ private struct MacHistoryCapital: View {
 }
 
 private struct MacHistoryRow: View {
-    @Environment(\.layoutDirection) private var direction
     let row: NativeHistoryImportReview.Row
     let categories: [NativeHistoryImportReview.Category]
     @Binding var decision: NativeHistoryDecision
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -258,14 +258,17 @@ private struct MacHistoryRow: View {
         .accessibilityIdentifier("historyRow")
     }
 
-    private var arrow: String { direction == .rightToLeft ? " ← " : " → " }
-
     private var details: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let name = row.payee ?? row.note { Text(verbatim: name) } else { Text("Record") }
             HStack(spacing: 8) {
                 if let date = row.date { MacFinancialDateText(day: date) }
-                Text(verbatim: row.toAccount.map { row.account + arrow + $0 } ?? row.account)
+                if let target = row.toAccount {
+                    Text(verbatim: [row.account, target].joinedByArrow(in: locale))
+                        .accessibilityLabel(Text("Transfer from \(row.account) to \(target)"))
+                } else {
+                    Text(verbatim: row.account)
+                }
                 Text(verbatim: row.source)
                 if row.state == .possibleDuplicate || row.kept {
                     if let match = row.match {

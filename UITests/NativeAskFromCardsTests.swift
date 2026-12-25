@@ -2,9 +2,9 @@ import XCTest
 
 @MainActor
 final class NativeAskFromCardsTests: XCTestCase {
-    private func launch() -> XCUIApplication {
+    private func launch(_ language: [String] = ShellLaunch.english) -> XCUIApplication {
         launchShell(
-            ShellLaunch.english + [
+            language + [
                 "-native-test-overview-blocks", "insights",
                 "-native-test-store", UUID().uuidString, "-native-test-demo", "-native-test-analysis", "ready",
             ])
@@ -53,6 +53,22 @@ final class NativeAskFromCardsTests: XCTestCase {
         XCTAssertFalse(
             app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.analysis.turn."))
                 .firstMatch.exists, "Cancelling the work comparison must leave the conversation empty.")
+    }
+
+    func testTheArabicReviewCountsWithTheDigitsOfItsLocale() {
+        let app = launch(ShellLaunch.arabic)
+        let ask = app.buttons["native.overview.insight.ask"]
+        show(ask, in: app)
+        ask.tap()
+        _ = askScope(app)
+        askNativeQuestion("How many hours?", in: app)
+        XCTAssertTrue(app.buttons["native.analysis.review.send"].waitForExistence(timeout: shellTimeout))
+        let turns = app.descendants(matching: .any).matching(identifier: "native.analysis.review.thread")
+        show(turns.firstMatch, in: app)
+        let shown = turns.allElementsBoundByIndex.map { "\($0.label) \($0.value ?? "")" }.joined(separator: " ")
+        XCTAssertTrue(shown.contains("٠"), shown)
+        XCTAssertFalse(shown.contains("0"), shown)
+        attachCardScreen("Arabic review with its counts", app: app)
     }
 
     func testRepeatingAWorkQuestionRestoresItsReviewAfterChoosingAnotherPeriod() {
