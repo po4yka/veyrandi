@@ -1488,7 +1488,14 @@ The Categories report SHALL show the expense of the period, the change from the 
 
 - **WHEN** the person taps the band of a category in the mark
 - **THEN** the readout shows the name, the amount, and the change of that category, and its row is selected
-- **AND** a second tap shows the total again
+- **AND** the higher of the band of that category and its earlier line has the full height of the mark, and the other bands are not visible
+- **AND** a tap on the plot shows the total again, and a tap on the icon of another category selects that category
+
+#### Scenario: Days that the mark shows
+
+- **WHEN** today is 24 September and the person opens the Categories report for the month
+- **THEN** the mark and the day lines of the rows cover 1 to 24 September, and the earlier line covers 1 to 24 August
+- **AND** for a year with its first record on 1 June, they start on 1 June, and the date below the mark shows that day
 
 #### Scenario: Move the end of the period
 

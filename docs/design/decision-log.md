@@ -562,4 +562,10 @@ example book:
   mark shows the total.
 - A grid of days and categories: it shows the days only and repeats the rows.
 
+Owner decision (2026-12-25): the marks of the cloth fill its plot. The owner found too much empty space in it. The
+plot had space for the days that did not come, for months before the first record, and for the earlier period after the
+compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
+category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
+categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
+
 The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.

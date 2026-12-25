@@ -271,7 +271,7 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(chip.waitForNonExistence(timeout: shellTimeout))
     }
 
-    func testTheClothSelectsACategoryAndASecondTapShowsTheTotal() {
+    func testTheClothSelectsACategoryByItsBandAndByItsIcon() {
         let app = launchAnalytics()
         open("native.analytics.report.categories", in: app)
         let cloth = app.shellElement("native.analytics.categories.cloth")
@@ -281,14 +281,18 @@ final class NativeAnalyticsRootTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         let name = row.label.components(separatedBy: ",")[0]
         XCTAssertFalse(total.label.contains(name), total.label)
+        let whole = total.label
         let base = cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.97))
         base.tap()
         XCTAssertTrue(
             row.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout), "The row of the band is selected.")
         XCTAssertTrue(total.label.contains(name), total.label)
-        base.tap()
+        cloth.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.1)).tap()
         XCTAssertTrue(row.wait(for: \.isSelected, toEqual: false, timeout: shellTimeout))
         XCTAssertFalse(total.label.contains(name), total.label)
+        XCTAssertNotEqual(total.label, whole, "The icon of another category selects it.")
+        base.tap()
+        XCTAssertTrue(total.wait(for: \.label, toEqual: whole, timeout: shellTimeout), total.label)
     }
 
     func testComparePeriodsOpensTheComparisonAndHiddenStateHidesItsFigures() {

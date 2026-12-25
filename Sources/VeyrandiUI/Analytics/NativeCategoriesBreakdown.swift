@@ -47,6 +47,8 @@
 
         private func rows(_ sheet: NativeCategoriesSheet) -> some View {
             let group = model.group(focus).map { model.groups[$0] }
+            let widest = sheet.rows.compactMap { NativeCategoriesText.change($0, locale: locale)?.shown }
+                .max { $0.count < $1.count }
             let isChosen = { (index: Int) in group?.members.contains(model.rows[index].categoryID) }
             return VStack(spacing: 0) {
                 ForEach(Array(model.rows.enumerated()), id: \.element.selectionKey) { index, category in
@@ -58,7 +60,7 @@
                         NativeCategoriesRow(
                             model: model, category: category, figure: sheet.rows[index],
                             percent: sheet.percents.indices.contains(index) ? sheet.percents[index] : nil,
-                            isStopped: index >= model.categories.count, day: day,
+                            isStopped: index >= model.categories.count, day: day, widest: widest,
                             isChosen: isChosen(index),
                             plateColor: OverviewColors.category(group?.category ?? category)
                         )
@@ -76,6 +78,7 @@
         let percent: ExactDecimal?
         let isStopped: Bool
         let day: Int?
+        let widest: String?
         let isChosen: Bool?
         let plateColor: Color
         @Environment(ShellState.self) private var shell
@@ -138,12 +141,19 @@
                     line {
                         if !model.daily(category).isEmpty {
                             LumenDayTrace(
-                                days: model.days, amounts: model.daily(category), peak: model.peak,
-                                color: OverviewColors.category(category), faded: isChosen == false, day: day)
+                                amounts: model.daily(category), peak: model.peak,
+                                color: OverviewColors.category(category), faded: isChosen == false,
+                                day: day.map { $0 - model.firstDay })
                         } else if !large {
                             Spacer(minLength: 8)
                         }
-                        if let change { caption(change).frame(minWidth: large ? 0 : changeWidth, alignment: .trailing) }
+                        if large {
+                            if let change { caption(change) }
+                        } else if let widest {
+                            caption(widest).hidden()
+                                .overlay(alignment: .trailing) { if let change { caption(change) } }
+                                .frame(minWidth: changeWidth, alignment: .trailing)
+                        }
                     }
                 }
                 if !large {

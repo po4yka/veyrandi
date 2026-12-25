@@ -96,8 +96,7 @@
                 let step = pose.step(at: end)
                 let place = end * proxy.size.width
                 let lead = proxy.size.height * (1 - pose.lead(step))
-                let last = Int((end * Double(LumenCloth.steps.upperBound)).rounded())
-                let earlier = proxy.size.height * (1 - pose.earlier(last))
+                let earlier = proxy.size.height * (1 - pose.earlier(step))
                 Path { path in
                     path.move(to: CGPoint(x: place, y: hasEarlier ? min(lead, earlier) : lead))
                     path.addLine(to: CGPoint(x: place, y: proxy.size.height))
@@ -132,6 +131,7 @@
 
     private struct LumenClothCanvas: View, Animatable {
         private static let quiet = 0.35
+        private static let lit = 0.6
         private static let plain = 0.6
         var pose: LumenClothPose
         let count: Int
@@ -148,19 +148,23 @@
         var body: some View {
             LumenClothPlane { context, size in
                 let scene = LumenClothScene(pose: pose, size: size)
+                if hasEarlier {
+                    let track = NativeChartStyle.trackOpacity(paint.dark ? .dark : .light)
+                    context.fill(scene.less, with: .color(paint.ink.opacity(track)))
+                }
                 for band in 0..<min(count, colors.count) {
                     var layer = context
-                    layer.opacity = paint.dim + (1 - paint.dim) * pose.light(band)
+                    layer.clip(to: scene.plot)
+                    layer.opacity = pose.light(band)
                     let glow = pose.glow(band)
-                    let quiet = paint.plain ? Self.plain : Self.quiet
-                    let strength = quiet + (1 - quiet) * glow
+                    let strength = paint.plain ? Self.plain : Self.quiet + (Self.lit - Self.quiet) * glow
                     let thread = paint.ink.mix(with: colors[band], by: glow).opacity(strength)
                     layer.fill(scene.area(band), with: .color(thread.opacity(paint.plain ? 0.24 : 0.14)))
                     layer.stroke(scene.threads(band), with: .color(thread), style: paint.style())
                     layer.fill(scene.cap(band), with: .color(colors[band]))
                 }
                 if hasEarlier {
-                    let earlier = scene.line(to: 1, pose.earlier)
+                    let earlier = scene.line(pose.earlier)
                     var gap = context
                     gap.blendMode = .destinationOut
                     gap.stroke(
@@ -169,7 +173,7 @@
                     context.stroke(earlier, with: .color(neutral), style: line(NativeChartStyle.earlierLineWidth))
                 }
                 context.stroke(
-                    scene.line(to: pose.now, pose.lead), with: .color(paint.tint),
+                    scene.line(pose.lead), with: .color(paint.tint),
                     style: line(NativeChartStyle.currentLineWidth))
                 context.fill(scene.dot, with: .color(paint.tint))
             }
@@ -190,29 +194,39 @@
             self.pose = pose; self.size = size
         }
 
-        private func point(_ step: Int, _ value: Double, end: Double) -> CGPoint {
-            CGPoint(x: Double(step) / Double(steps.upperBound) * end * size.width, y: size.height * (1 - value))
+        private func point(_ step: Int, _ value: Double) -> CGPoint {
+            CGPoint(x: Double(step) / Double(steps.upperBound) * size.width, y: size.height * (1 - value))
         }
 
         var dot: Path {
-            let spot = point(steps.upperBound, pose.lead(steps.upperBound), end: pose.now)
+            let spot = point(steps.upperBound, pose.lead(steps.upperBound))
             let side = NativeChartStyle.endDotDiameter
             return Path(ellipseIn: CGRect(x: spot.x - side / 2, y: spot.y - side / 2, width: side, height: side))
         }
 
-        func line(to end: Double, _ value: (Int) -> Double) -> Path {
-            Path { $0.addLines(steps.map { point($0, value($0), end: end) }) }
+        func line(_ value: (Int) -> Double) -> Path {
+            Path { $0.addLines(steps.map { point($0, value($0)) }) }
         }
 
+        var plot: Path {
+            Path(CGRect(x: -Self.cap, y: 0, width: size.width + 2 * Self.cap, height: size.height))
+        }
+
+        var less: Path { area { (pose.lead($0), max(pose.lead($0), pose.earlier($0))) } }
+
         func area(_ band: Int) -> Path {
-            let edges = steps.map { step in
+            area { step in
                 let base = pose.base(band, step)
                 let height = pose.height(band, step)
                 let inset = min(LumenCloth.gap / size.height, height) / 2
-                return (
-                    low: point(step, base + inset, end: pose.now),
-                    high: point(step, base + height - inset, end: pose.now)
-                )
+                return (base + inset, base + height - inset)
+            }
+        }
+
+        private func area(_ edges: (Int) -> (low: Double, high: Double)) -> Path {
+            let edges = steps.map { step in
+                let edge = edges(step)
+                return (low: point(step, edge.low), high: point(step, edge.high))
             }
             return Path { path in
                 path.addLines(edges.map(\.low) + edges.reversed().map(\.high))
@@ -230,7 +244,7 @@
                             drawing = false
                             continue
                         }
-                        let next = point(step, bases[step] + level, end: pose.now)
+                        let next = point(step, bases[step] + level)
                         if drawing { path.addLine(to: next) } else { path.move(to: next) }
                         drawing = true
                     }
@@ -243,10 +257,10 @@
             let height = pose.height(band, last) * size.height
             guard height > 0 else { return Path() }
             let shown = max(LumenCloth.gap, height - LumenCloth.gap)
-            let middle = point(last, pose.base(band, last), end: pose.now).y - height / 2
+            let middle = point(last, pose.base(band, last)).y - height / 2
             return Path(
                 roundedRect: CGRect(
-                    x: pose.now * size.width - Self.cap / 2, y: middle - shown / 2, width: Self.cap, height: shown),
+                    x: size.width - Self.cap / 2, y: middle - shown / 2, width: Self.cap, height: shown),
                 cornerRadius: min(Self.cap, shown) / 2)
         }
     }

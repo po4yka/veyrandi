@@ -175,7 +175,8 @@ public enum NativeAnalyticsProjection {
             life: .init(report: report),
             holdsImported: report.holdsImported,
             timeline: .init(
-                axis: input.filter.period ?? input.scope.period, current: report, earlier: earlier(input)))
+                isInProgress: input.filter.period == nil && input.scope.status(today: input.today) == .inProgress,
+                current: report, earlier: earlier(input)))
     }
 
     private static func earlier(_ input: NativeAnalyticsInput) throws -> FinancialReport? {

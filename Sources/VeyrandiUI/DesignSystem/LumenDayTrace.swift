@@ -5,7 +5,6 @@
     struct LumenDayTrace: View {
         private static let widest = 16.0
         private static let least = 3.0
-        let days: Int
         let amounts: [Double]
         let peak: Double
         let color: Color
@@ -18,7 +17,7 @@
         var body: some View {
             let dim = contrast == .increased ? 0.7 : NativeChartStyle.dimOpacity
             Canvas { context, size in
-                let step = (size.width - Self.widest) / Double(max(1, days))
+                let step = (size.width - Self.widest) / Double(max(1, amounts.count))
                 let middle = size.height / 2
                 let track = Path { path in
                     path.move(to: CGPoint(x: 0, y: middle))

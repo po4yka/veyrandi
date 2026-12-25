@@ -124,21 +124,32 @@ of the day, Show operations, and Clear selection. List rows make the same select
   of the share strip: the four largest categories and Other. The band is a bundle of
   threads in the ink color of the chart. A category color is at the end of the band
   only, beside the icon of the category. The top line is the total, in the tint with
-  an end dot. The complete earlier period is a thin, solid, neutral line on the same
-  days, and the comparison sentence has a short piece of that line as its key. An
-  earlier period with a missing rate has no line.
-  - A tap on a band selects its category. The band moves to the base and gets its
-    category color, the other bands dim, the neutral line becomes the earlier period
-    of that category, and its row gets a plate. For Other, each of its rows gets a
-    plate in the gray of Other. The scale does not change. A second tap, or a tap on
-    an empty area, clears the selection.
+  an end dot. The earlier period is a thin, solid, neutral line on the same days, and
+  the comparison sentence has a short piece of that line as its key. Where that line is
+  above the top line, a plain fill in the track color shows the difference. When a
+  compared day of the earlier period has a missing rate, there is no line and no fill.
+  - **Owner decision (2026-12-25):** the marks fill the plot, with no space for days
+    that did not come. The last counted day is at the end of the plot, and the earlier
+    period stops at the same day. When more than a quarter of the counted days are
+    before the first record of the two periods, the plot starts at that record. The
+    dates below the plot are the days that it shows. The largest value of the plot has
+    its full height. A custom period shows each of its days, because the report counts
+    its records after today.
+  - A tap on a band selects its category. The band moves to the base, gets its
+    category color, and the neutral line becomes the earlier period of that category.
+    The higher of the two has the full height of the plot. The other bands go away, and
+    the row of the category gets a plate. For Other, each of its rows gets a plate in
+    the gray of Other. The icons of the other categories stay at the end of the plot,
+    dim and with equal space, and a tap on one selects its category. A tap on the plot
+    clears the selection.
   - A touch and hold, then a drag, moves the end of the period to the day below the
     finger. The amount, the comparison, the rows, and the threads show the report as
     of that day. The top line has the round glass marker and the dotted guide of a
     selected value (owner decision 2026-11-23). A release brings back the complete
     period.
   - With no selection, a line below the comparison names the category with the
-    largest change and its signed amount, as Overview does.
+    largest change and its signed amount, as Overview does. During a selection the
+    plot takes the height of that line.
   - A row shows the name, the percent, and the amount, and below them the days with
     spending and the signed change. The day lines of all rows have one length and one
     scale, and they cover the same days as the cloth, so a day is at one place in

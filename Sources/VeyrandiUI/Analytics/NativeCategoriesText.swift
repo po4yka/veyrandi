@@ -90,10 +90,13 @@
         func makeChartDescriptor() -> AXChartDescriptor {
             let localizer = Localizer(locale: locale)
             let title = localizer("Cumulative spending")
-            let step = model.lastDay / Self.samples + 1
-            let points = (0...model.lastDay).compactMap { day -> (day: Double, value: Double, spoken: String)? in
-                guard day % step == 0 || day == model.lastDay, let figure = model.total(through: day),
-                    let exact = figure.time?.hours ?? figure.standing.current.amount?.value,
+            let step = (model.lastDay - model.firstDay) / Self.samples + 1
+            let days = (model.firstDay...model.lastDay).filter {
+                ($0 - model.firstDay) % step == 0 || $0 == model.lastDay
+            }
+            let totals = model.totals(through: days)
+            let points = zip(days, totals).compactMap { day, figure -> (day: Double, value: Double, spoken: String)? in
+                guard let exact = figure.time?.hours ?? figure.standing.current.amount?.value,
                     let value = OverviewChartGeometry.number(exact)
                 else { return nil }
                 return (Double(day), value, NativeCategoriesText.summary(figure, locale: locale))
@@ -105,7 +108,9 @@
             return AXChartDescriptor(
                 title: title, summary: points.last?.spoken,
                 xAxis: AXNumericDataAxisDescriptor(
-                    title: localizer("Date"), range: 0...Double(max(1, model.lastDay)), gridlinePositions: []
+                    title: localizer("Date"),
+                    range: Double(model.firstDay)...Double(max(model.firstDay + 1, model.lastDay)),
+                    gridlinePositions: []
                 ) { number in nearest { day, _ in abs(day - number) } },
                 yAxis: AXNumericDataAxisDescriptor(
                     title: localizer("Value"), range: min(0, values.min() ?? 0)...max(1, values.max() ?? 0),

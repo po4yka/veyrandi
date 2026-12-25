@@ -85,13 +85,13 @@ public struct NativeAnalyticsSpendingStanding: Hashable, Sendable {
 }
 
 public struct NativeAnalyticsSpendingTimeline: Hashable, Sendable {
-    public let axis: FinancialDateRange
+    public let isInProgress: Bool
     public let current: NativeAnalyticsSpendingTrails
     public let earlier: NativeAnalyticsSpendingTrails?
     public let stopped: [NativeOverviewCategory]
 
-    init(axis: FinancialDateRange, current: FinancialReport, earlier: FinancialReport?) throws {
-        self.axis = axis
+    init(isInProgress: Bool, current: FinancialReport, earlier: FinancialReport?) throws {
+        self.isInProgress = isInProgress
         let now = try NativeAnalyticsSpendingTrails(report: current)
         self.current = now
         guard let earlier else {

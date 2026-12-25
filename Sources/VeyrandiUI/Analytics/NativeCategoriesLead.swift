@@ -17,11 +17,15 @@
         @Environment(\.layoutDirection) private var direction
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 16
-        @State private var size = CGSize.zero
-        private let height = 176.0
+        @State private var width = 0.0
+        @State private var lineHeight = 0.0
 
         private var group: Int? { model.group(focus) }
         private var glyph: CGFloat { min(icon, 20) }
+        private var gutter: CGFloat { glyph + 10 }
+        private var hasLargest: Bool { sheet?.total.standing.change != nil && model.rows.count > 1 }
+        private var rise: Double { group != nil && hasLargest ? lineHeight : 0 }
+        private var height: Double { 176 + rise }
         private var figure: NativeCategoriesFigure? {
             sheet.map { sheet in group.map { sheet.groups[$0] } ?? sheet.total }
         }
@@ -31,20 +35,17 @@
                 if let figure {
                     NativeCategoriesReadout(
                         model: model, category: group.map { model.groups[$0].category }, figure: figure,
-                        largest: sheet.flatMap { NativeCategoriesText.largest($0, of: model.rows, locale: locale) },
-                        holdsLargest: day != nil && figure.standing.change != nil && model.rows.count > 1)
+                        largest: hasLargest ? largest ?? (" ", "") : nil, lineHeight: $lineHeight)
                 }
                 if hidden {
                     LumenClothMark(cloth: nil, colors: []).frame(height: 40)
                 } else if let cloth = model.cloth {
                     VStack(alignment: .leading, spacing: 8) {
-                        mark(cloth)
+                        mark(cloth).padding(.top, -rise)
+                            .animation(reduceMotion ? nil : Motion.settle(Motion.long), value: rise)
                         if !textSize.isAccessibilitySize {
-                            LumenPeriodAxis(
-                                period: model.timeline.axis,
-                                fraction: model.isInProgress ? cloth.end(of: cloth.covered - 1) : nil
-                            )
-                            .padding(.trailing, gutter(cloth))
+                            LumenPeriodAxis(period: model.shown, fraction: model.timeline.isInProgress ? 1 : nil)
+                                .padding(.trailing, gutter)
                         }
                     }
                 }
@@ -53,17 +54,21 @@
             .onChange(of: spoken) { if !spoken { restore() } }
         }
 
+        private var largest: (shown: String, spoken: String)? {
+            sheet.flatMap { NativeCategoriesText.largest($0, of: model.rows, locale: locale) }
+        }
+
         private func mark(_ cloth: LumenCloth) -> some View {
             LumenClothMark(
                 cloth: cloth, colors: model.groups.map { OverviewColors.category($0.category) }, focus: group, day: day
             )
             .overlay { icons(cloth).animation(reduceMotion ? nil : Motion.settle(Motion.long), value: focus) }
             .frame(height: height)
-            .padding(.trailing, gutter(cloth))
-            .onGeometryChange(for: CGSize.self) {
-                $0.size
+            .padding(.trailing, gutter)
+            .onGeometryChange(for: Double.self) {
+                $0.size.width
             } action: {
-                size = $0
+                width = $0
             }
             .contentShape(.rect)
             .gesture(
@@ -78,9 +83,9 @@
             .accessibilityValue(Text(verbatim: speech))
             .accessibilityAction { select(nil) }
             .accessibilityActions {
-                ForEach(Array(model.groups.enumerated()), id: \.element.key) { index, item in
+                ForEach(model.groups, id: \.key) { item in
                     Button {
-                        select(index)
+                        focus = item.key
                     } label: {
                         Text(verbatim: item.category.displayName(locale))
                     }
@@ -104,31 +109,25 @@
             focus = key == focus ? nil : key
         }
 
-        private func gutter(_ cloth: LumenCloth) -> CGFloat {
-            cloth.end(of: cloth.covered - 1) > 0.9 ? glyph + 10 : 0
-        }
-
         private func centers(_ cloth: LumenCloth) -> [Double] {
-            cloth.pose(focus: group).centers(count: cloth.count, height: height, spacing: glyph + 3)
+            let spread = height / Double(max(1, cloth.count))
+            return cloth.pose(focus: group).centers(
+                count: cloth.count, height: height, spacing: group == nil ? min(glyph + 3, spread) : spread)
         }
 
         private func touched(_ point: CGPoint, in cloth: LumenCloth) -> Int? {
-            let place = fraction(point, in: cloth)
-            let width = size.width - gutter(cloth)
-            let past = (place - cloth.end(of: cloth.covered - 1)) * width
-            guard past > 0 else {
-                return cloth.pose(focus: group).band(
-                    at: CGPoint(x: place * width, y: point.y), in: CGSize(width: width, height: height),
-                    count: cloth.count)
+            let plot = CGSize(width: width - gutter, height: height)
+            let place = CGPoint(x: fraction(point) * plot.width, y: point.y)
+            guard place.x > plot.width else {
+                return cloth.pose(focus: group).band(at: place, in: plot, count: cloth.count)
             }
-            guard past < glyph + 24 else { return nil }
             return centers(cloth).enumerated().min { abs($0.element - point.y) < abs($1.element - point.y) }?.offset
         }
 
         private func icons(_ cloth: LumenCloth) -> some View {
             GeometryReader { proxy in
                 let centers = centers(cloth)
-                let place = proxy.size.width * cloth.end(of: cloth.covered - 1) + 8 + glyph / 2
+                let place = proxy.size.width + 8 + glyph / 2
                 ForEach(Array(model.groups.enumerated()), id: \.element.key) { index, item in
                     symbol(item.category)
                         .font(.system(size: glyph)).imageScale(.small)
@@ -144,10 +143,9 @@
                 : Image(NativeEntityStyle(category.identity).glyph, bundle: .presentation)
         }
 
-        private func fraction(_ point: CGPoint, in cloth: LumenCloth) -> Double {
-            let width = size.width - gutter(cloth)
-            guard width > 0 else { return 0 }
-            return (direction == .rightToLeft ? size.width - point.x : point.x) / width
+        private func fraction(_ point: CGPoint) -> Double {
+            guard width > gutter else { return 0 }
+            return (direction == .rightToLeft ? width - point.x : point.x) / (width - gutter)
         }
 
         private func scrub(_ cloth: LumenCloth) -> some Gesture {
@@ -156,8 +154,8 @@
                     if case .second(true, _) = value { state = true }
                 }
                 .onChanged { value in
-                    guard case .second(true, let drag?) = value, size.width > 0 else { return }
-                    let next = cloth.day(at: fraction(drag.location, in: cloth))
+                    guard case .second(true, let drag?) = value, width > gutter else { return }
+                    let next = cloth.day(at: fraction(drag.location))
                     if next != day { day = next }
                 }
         }
@@ -180,7 +178,7 @@
         let category: NativeOverviewCategory?
         let figure: NativeCategoriesFigure
         let largest: (shown: String, spoken: String)?
-        let holdsLargest: Bool
+        @Binding var lineHeight: Double
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
 
@@ -207,12 +205,18 @@
                             .accessibilityLabel(Text(verbatim: sentence.spoken))
                     }
                 }
-                if largest != nil || holdsLargest {
-                    Text(verbatim: largest?.shown ?? " ").font(Font.allo(.subheadline))
+                if let largest {
+                    Text(verbatim: largest.shown).font(Font.allo(.subheadline))
                         .foregroundStyle(Lumen.secondaryInk).monospacedDigit()
                         .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityLabel(Text(verbatim: largest?.spoken ?? ""))
-                        .opacity(category == nil ? 1 : 0).accessibilityHidden(category != nil || largest == nil)
+                        .accessibilityLabel(Text(verbatim: largest.spoken))
+                        .opacity(category == nil ? 1 : 0)
+                        .accessibilityHidden(category != nil || largest.spoken.isEmpty)
+                        .onGeometryChange(for: Double.self) {
+                            $0.size.height + 4
+                        } action: {
+                            lineHeight = $0
+                        }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

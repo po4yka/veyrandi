@@ -12,14 +12,15 @@
         private let english = Locale(identifier: "en_US")
 
         private func model(
-            time: Bool = false, on date: FinancialDate? = nil, converts: Bool = true
+            time: Bool = false, range: NativeAnalyticsRange = .month, on date: FinancialDate? = nil,
+            converts: Bool = true
         ) async throws -> NativeCategoriesModel {
             let (read, dataset) = try await SeededOverview.seeded()
             let rates = converts ? try dataset.manualRates().map(\.basis) : []
             let today = date ?? dataset.referenceDate
             let report = try NativeAnalyticsProjection.calculate(
                 .init(
-                    read: read, scope: .init(range: .month, containing: today, firstWeekday: 1), today: today,
+                    read: read, scope: .init(range: range, containing: today, firstWeekday: 1), today: today,
                     reportingCurrency: dataset.reportingCurrency, rates: rates))
             let lifeTime = try #require(
                 NativeLifeTime(settings: .init(payPerHour: Money("20", currency: .eur)), jobs: [], rates: rates))
@@ -102,6 +103,28 @@
             #expect(model.day(nil, movedBy: -1) == model.lastDay - 1)
             #expect(model.day(model.lastDay - 1, movedBy: 1) == nil)
             #expect(model.day(0, movedBy: -1) == 0)
+        }
+
+        @Test("The mark and the day lines cover the counted days, from the first record of a long period")
+        func shownDays() async throws {
+            let month = try await model()
+            #expect(month.firstDay == 0 && month.shown == month.timeline.current.period)
+            #expect(month.daily(month.categories[0]).count == month.lastDay + 1)
+            let year = try await model(range: .year)
+            let first = try #require(year.timeline.current.trails.compactMap(\.days.first?.date).min())
+            #expect(year.shown == (try FinancialDateRange(start: first, end: year.timeline.current.period.end)))
+            #expect(year.daily(year.categories[0]).count == year.lastDay - year.firstDay + 1)
+            #expect(year.day(year.firstDay, movedBy: -1) == year.firstDay)
+        }
+
+        @Test("The totals of all days have one unit")
+        func totals() async throws {
+            for time in [false, true] {
+                let model = try await model(time: time)
+                let totals = model.totals(through: Array(0...model.lastDay))
+                #expect(totals.count == model.lastDay + 1)
+                #expect(Set(totals.map { $0.time == nil }).count == 1)
+            }
         }
 
         @Test("The percents of a day add up to 100")

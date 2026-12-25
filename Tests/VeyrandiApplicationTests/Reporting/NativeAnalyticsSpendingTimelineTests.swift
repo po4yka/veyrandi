@@ -33,7 +33,7 @@ struct NativeAnalyticsSpendingTimelineTests {
     @Test func thePeriodIsComparedWithTheSameDaysOfTheEarlierMonth() throws {
         let ledger = try twoMonths()
         let timeline = try timeline(ledger, today: day(9, 22))
-        #expect(timeline.axis == (try FinancialDateRange(start: day(9, 1), end: day(9, 30))))
+        #expect(timeline.isInProgress)
         let all = try timeline.standing()
         #expect(all.current.period == (try FinancialDateRange(start: day(9, 1), end: day(9, 22))))
         #expect(all.earlier?.period == (try FinancialDateRange(start: day(8, 1), end: day(8, 22))))
@@ -107,7 +107,7 @@ struct NativeAnalyticsSpendingTimelineTests {
         var filter = NativeAnalyticsFilter()
         filter.period = try .init(start: day(9, 5), end: day(9, 12))
         let chosen = try timeline(twoMonths(), today: day(9, 22), filter: filter)
-        #expect(chosen.axis == filter.period)
+        #expect(chosen.current.period == filter.period && !chosen.isInProgress)
         #expect(chosen.earlier == nil)
         #expect(try chosen.standing().current.amount?.value == rational("10"))
     }
