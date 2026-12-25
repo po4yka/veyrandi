@@ -148,8 +148,7 @@
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .navigationSubtitle(Text(verbatim: collapsedPeriod ?? ""))
                 .toolbarTitleDisplayMode(
-                    destination == .transactions && isSearchPresented.wrappedValue && horizontalSizeClass == .regular
-                        ? .inline : .large
+                    destination == .transactions && isSearchPresented.wrappedValue ? .inline : .large
                 )
                 .toolbar { toolbar }
         }
