@@ -233,7 +233,7 @@
                     }.disabled(busy || unknown)
                 }
             }
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {

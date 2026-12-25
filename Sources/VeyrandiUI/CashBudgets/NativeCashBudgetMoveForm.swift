@@ -160,7 +160,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.move.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     confirm()
                 } label: {

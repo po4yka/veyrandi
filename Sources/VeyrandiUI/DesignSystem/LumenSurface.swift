@@ -132,6 +132,15 @@
             buttonStyle(.glassProminent)
         }
 
+        func lumenDock<Dock: View>(@ViewBuilder _ dock: () -> Dock) -> some View {
+            let dock = dock()
+            return safeAreaBar(edge: .bottom) {
+                dock.disabled(true).opacity(0.02).allowsHitTesting(false)
+                    .accessibilityRepresentation { EmptyView() }
+            }
+            .overlay(alignment: .bottom) { dock }
+        }
+
         func lumenCard(padding: CGFloat = Lumen.cardPadding) -> some View {
             modifier(LumenCardModifier(padding: padding))
         }

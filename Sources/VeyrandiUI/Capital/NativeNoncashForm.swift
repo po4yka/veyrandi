@@ -138,7 +138,7 @@
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
             }
             .accessibilityIdentifier("native.noncash.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {

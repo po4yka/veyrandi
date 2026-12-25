@@ -119,7 +119,7 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.reversal.form")
-            .safeAreaBar(edge: .bottom) { action }
+            .lumenDock { action }
         }
 
         @ViewBuilder private var messages: some View {
