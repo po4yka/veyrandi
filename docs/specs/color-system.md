@@ -105,7 +105,7 @@ Every color token value SHALL come from one token source. The native color sets 
 
 ### Requirement: Tint roles and non-color cues
 
-The palette tint SHALL mark interactive controls: the prominent action, links, selection, focus, and in-content icon buttons. It SHALL also mark the account monogram. The palette mark SHALL show the one lit part of a thread mark or a chart: the current period of a trend line and the selected day of the Over time chart. The palette solid SHALL fill a switch that is on, a swipe action that does not delete, the Add control, and a prominent button of the Mac app, where the system draws white, and white SHALL have at least 4.5:1 on it. A swipe action that deletes SHALL use the system red. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
+The palette tint SHALL mark interactive controls: the prominent action, links, selection, focus, and in-content icon buttons. It SHALL also mark the account monogram. The palette mark SHALL show the one lit part of a thread mark or a chart: the current period of a trend line and the selected day of the Over time chart. The palette solid SHALL fill a switch that is on, a swipe action that does not delete, the Add control, and a prominent button of the Mac app, where the system draws white, and white SHALL have at least 4.5:1 on it. The iPad sidebar in the dark appearance SHALL also use a solid as its tint, because the system draws a white label on the selected row: the Slate palette uses the Graphite solid there, so the sidebar stays neutral. A swipe action that deletes SHALL use the system red. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
 
 #### Scenario: Graphite links
 
@@ -132,6 +132,12 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 
 - **WHEN** a switch that is on renders in the dark appearance
 - **THEN** its track uses the solid and its white knob has at least 4.5:1 contrast on the track
+
+#### Scenario: Selected row of the dark sidebar
+
+- **WHEN** a person selects a destination in the iPad sidebar in the dark appearance
+- **THEN** the white label of the row has at least 4.5:1 contrast on its fill
+- **AND** the tab bar at the top and the controls of the page keep the tint
 
 #### Scenario: Label of a prominent action
 
