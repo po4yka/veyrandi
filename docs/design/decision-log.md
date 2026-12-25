@@ -584,3 +584,12 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 "Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
+
+## 2026-12-25
+
+The owner approved one icon family for the rest of the app, after a comparison of the rows before and after in light
+and dark. Setup guides have glass threads. The widgets and Review on the Mac have flat symbols. The rows of the
+Upcoming widget show the category glyph. The basket and the bus have fewer lines and the height of the other category
+icons; the bus stays a side view. One object has one drawing, and one action has one SF Symbol. The commands of the
+Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[section 16](spec/16-widgets.md), [iconography](../iconography.md)).

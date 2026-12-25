@@ -211,6 +211,13 @@ a line chart. It is flat, so it is different from a category icon. The Accounts 
 Upcoming widgets and the notification of a due payment use the same bank and calendar.
 App Intents accept system symbols only and keep the system calendar.
 
+**Owner decision (2026-12-25, one family):** an icon that names an object in a row is a
+glass thread: Setup guides have the same icons as the Settings root. A widget header and
+Review in the Mac sidebar have a flat symbol with one solid part, as the tabs do. An
+action keeps its SF Symbol. One object has one drawing in the app: the gift of What's new
+is the category gift, a trip is a suitcase in the widgets, life time is an hourglass, and
+a budget is a pie. One action has one symbol on each platform.
+
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment
 to the surrounding content. See [iconography](../../iconography.md) for asset
