@@ -13,7 +13,7 @@ final class NativeOwnerImageUITests: XCTestCase {
         addPhoto(in: app)
         lifeRetain("Goal image", in: app)
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openHolding(in: app)
         let image = app.images["native.owner.image"]
         lifeReveal(image, in: app)

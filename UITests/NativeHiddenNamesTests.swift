@@ -16,7 +16,7 @@ final class NativeHiddenNamesTests: XCTestCase {
         assertNoDigits(of: ["Bills 12", "Rent 2024", "500"], in: app)
         closeShellSheet(in: app)
 
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         let account = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Rent ••••")).firstMatch
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         revealNativeOverview(account, in: app)

@@ -29,7 +29,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.overview.hide.cashFlow"].exists)
         done.tap()
         XCTAssertTrue(form.waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.buttons["shell.toolbar.more"].waitForExistence(timeout: shellTimeout))
         app.buttons["shell.toolbar.more"].tap(); app.buttons["native.overview.customize"].tap()
         let retainedCashFlow = app.buttons["native.overview.hide.cashFlow"]
@@ -82,7 +82,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["Reviewed unlink"].exists)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         openTrip(in: app)
         XCTAssertTrue(app.navigationBars["Reviewed unlink"].exists)
         app.buttons["native.overview.trip.edit"].tap(); openLinks(in: app)

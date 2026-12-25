@@ -34,7 +34,7 @@ final class NativePreferenceRestartTests: XCTestCase {
             waitForShell(
                 reveal("native.settings.lockTiming", in: app), property: "value", equals: "After 5 minutes"))
 
-        app.terminate(); app.launch()
+        restartShell(app)
         let unlock = app.shellElement("native.lock.unlock")
         XCTAssertTrue(unlock.waitForExistence(timeout: shellTimeout), "A delayed lock must still lock a restart.")
         unlock.tap()
@@ -106,7 +106,7 @@ final class NativePreferenceRestartTests: XCTestCase {
         screen.name = "Appearance settings with the spindle selected"
         screen.lifetime = .keepAlways; add(screen)
 
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)

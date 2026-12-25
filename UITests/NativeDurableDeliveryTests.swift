@@ -36,7 +36,7 @@ final class NativeDurableDeliveryTests: XCTestCase {
         XCTAssertEqual(pending.count, 1)
         let originalID = pending.firstMatch.identifier
         XCTAssertTrue(pending.firstMatch.label.contains(filename))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openData(in: app)
         let retained = app.buttons[originalID]
