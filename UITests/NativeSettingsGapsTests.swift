@@ -134,13 +134,8 @@ final class NativeSettingsGapsTests: XCTestCase {
 
     private func setUpNewSpace(in app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let field = app.textFields["native.setup.account"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText("Home cash")
-        guard await typeSetupOpening("10", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertFalse(app.buttons["native.setup.color.slate"].exists, "A second space must not ask for the color.")
+        await createAccountFixture(named: "Home cash", balance: "10", in: app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 }

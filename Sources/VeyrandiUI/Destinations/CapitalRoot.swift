@@ -54,7 +54,7 @@
                 }
             }
             .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, now: ledger.now(), onAccepted: { addingAccount = false })
+                NativeSetupView(now: ledger.now()) { addingAccount = false }
             }
             .sheet(isPresented: $reordering) { NativeAccountOrderSheet() }
             .modifier(NativeCapitalReading(now: ledger.now(), snapshot: $snapshot, failed: $failed))
