@@ -129,6 +129,50 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.longevity.delete"].exists, "An invalid input saves no profile.")
     }
 
+    func testATerritoryWithNoLifeTableSaysSoBeforeAndAfterSave() {
+        let app = launchShell(arguments(["-native-test-life-profile", "US", "1990"]))
+        openLongevity(in: app)
+        let median = element("native.longevity.median", in: app)
+        XCTAssertTrue(median.waitForExistence(timeout: shellTimeout))
+        let note = element("native.longevity.noTable", in: app)
+        XCTAssertFalse(note.exists, "A country with a life table needs no message.")
+        lifeCountry("AQ", in: app)
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
+        XCTAssertEqual(note.label, "No estimate for this country.")
+        XCTAssertTrue(median.exists, "The saved profile does not change before Save.")
+        let save = app.buttons["native.longevity.save"]
+        lifeReveal(save, in: app, inSheet: true)
+        save.tap()
+        XCTAssertTrue(median.waitForNonExistence(timeout: shellTimeout), "Save removes the earlier estimate.")
+        XCTAssertTrue(note.exists, "The message stays after Save.")
+        attach("Territory with no life table", app: app)
+        lifeCountry("DE", in: app)
+        XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
+    }
+
+    func testVoiceOverSpeaksThatACountryHasNoEstimate() throws {
+        let app = launchShell(arguments())
+        openLongevity(in: app)
+        app.buttons["native.longevity.country"].tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap()
+        search.typeText("Antarctica")
+        let row = app.buttons["native.longevity.country.AQ"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        defer { try? voiceOver.disable() }
+        row.tap()
+        row.doubleTap()
+        var spoken: [String] = []
+        let result = pollUntil {
+            if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
+            return spoken.last?.contains("No estimate for this country") == true
+        }
+        XCTAssertEqual(result, .completed, "VoiceOver must speak the message after the selection: \(spoken)")
+    }
+
     func testTheProfileInRussian() {
         let app = launchShell(arguments(["-native-test-life-profile", "DE", "1990"], language: ShellLaunch.russian))
         openLongevity(in: app)

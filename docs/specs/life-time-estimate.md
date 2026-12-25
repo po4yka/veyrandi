@@ -70,7 +70,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. A tap in the part of the card below that row SHALL start the entry of the birth year. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. The scene SHALL NOT change the height of the card, stop an input, or show a value. In a right-to-left layout the scene SHALL be a mirror image, so that its free side stays next to the text.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. A tap in the part of the card below that row SHALL start the entry of the birth year. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. When the selected entry has no life table from any source, the form SHALL say in one line below the card that there is no estimate for this country, before and after Save, and VoiceOver SHALL speak this line after the selection. Save SHALL stay possible for such an entry: it replaces the country of a saved profile, so that no estimate of the earlier country stays in the app. The scene SHALL NOT change the height of the card, stop an input, or show a value. In a right-to-left layout the scene SHALL be a mirror image, so that its free side stays next to the text.
 
 #### Scenario: Select a country
 
@@ -81,7 +81,14 @@ A profile form with no profile SHALL have no selected country. The country list 
 #### Scenario: Select a territory with no life table
 
 - **WHEN** a person selects a list entry that has no life table, such as Antarctica
-- **THEN** the form shows the neutral scene
+- **THEN** the form shows the neutral scene and, below the card, the line "No estimate for this country."
+- **AND** VoiceOver speaks the line, and the height of the card does not change
+
+#### Scenario: Move to a territory with no life table
+
+- **WHEN** a person with a saved profile and an estimate selects Antarctica and then Save
+- **THEN** the app saves the country and removes the estimate, the day count, and each life-time share of the earlier country
+- **AND** the line stays in the form and no second message shows
 
 #### Scenario: Save with no country
 
@@ -163,7 +170,7 @@ The app SHALL calculate the baseline from an approved life table for the country
 #### Scenario: Unsupported country
 
 - **WHEN** the profile names a country with no approved table
-- **THEN** the estimate is unavailable with the reason that no approved data covers the country
+- **THEN** the estimate is unavailable, and the profile form says that there is no estimate for this country
 - **AND** each cost row follows the selected display unit, and its detail shows the available earning-time equivalent without a share
 
 #### Scenario: No network

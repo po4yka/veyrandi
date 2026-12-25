@@ -33,6 +33,10 @@
                 now: now)
         }
 
+        func hasNoTable(in model: NativeLongevityModel) -> Bool {
+            !country.isEmpty && model.sources(for: country).isEmpty
+        }
+
         mutating func follow(_ model: NativeLongevityModel) {
             let sources = model.sources(for: country)
             if !sources.isEmpty, !sources.contains(source) { source = .unitedNations }
@@ -58,8 +62,16 @@
             showsSources ? session.model.bases(for: draft.country, source: draft.source, choice: draft.choice) : []
         }
 
+        private var noEstimate: String { Localizer(locale: locale)("No estimate for this country.") }
+
         var body: some View {
             NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
+                .onChange(of: draft.country) { announceNoTable() }
+            if draft.hasNoTable(in: session.model) {
+                Text(verbatim: noEstimate)
+                    .foregroundStyle(Lumen.secondaryInk)
+                    .accessibilityIdentifier("native.longevity.noTable")
+            }
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -95,6 +107,13 @@
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.longevity.invalid")
             }
+        }
+
+        private func announceNoTable() {
+            guard draft.hasNoTable(in: session.model) else { return }
+            var note = AttributedString(noEstimate)
+            note.accessibilitySpeechAnnouncementPriority = .high
+            AccessibilityNotification.Announcement(note).post()
         }
 
         private func message(_ invalid: NativeLongevityInvalid) -> Text {

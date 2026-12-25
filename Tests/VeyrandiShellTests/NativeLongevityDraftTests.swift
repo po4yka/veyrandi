@@ -1,7 +1,9 @@
 #if os(iOS)
     import Foundation
     import Testing
+    import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiIntegrations
 
     @testable import VeyrandiUI
 
@@ -19,6 +21,15 @@
             #expect(draft.year(in: locale) == 1990)
             draft.birthYear = "19x0"
             #expect(draft.year(in: locale) == nil)
+        }
+
+        @Test(arguments: [("", false), ("AQ", true), ("IC", true), ("DE", false), ("GE", false)])
+        func aCountryWithNoTableIsKnownBeforeSave(country: String, expected: Bool) throws {
+            let model = NativeLongevityModel(
+                locateStore: { nil }, tables: try NativeLifeTables.bundled(decoding: NativeEurostatMortality.release))
+            var draft = NativeLongevityDraft(profile: nil, locale: Locale(identifier: "en_US"))
+            draft.country = country
+            #expect(draft.hasNoTable(in: model) == expected)
         }
     }
 #endif
