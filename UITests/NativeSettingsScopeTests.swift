@@ -42,7 +42,7 @@ extension NativeBackupTests {
         XCTAssertEqual(switched, .completed, "The link must open the first space: \(avatar.label)")
         assertScope(in: app, phase: "first space")
 
-        app.terminate(); app.launch()
+        restartShell(app)
         assertOpenSpace("Space: Personal", in: app)
         assertScope(in: app, phase: "first space after a restart")
     }

@@ -176,7 +176,7 @@
                         guard let appearance else { return }
                         Task { await appearance.apply(mode: appearance.value.mode, palette: palette) }
                     } label: {
-                        Capsule().fill(ShellTint.color(for: palette)).frame(width: 28, height: 8)
+                        Capsule().fill(Lumen.tint(palette)).frame(width: 28, height: 8)
                         Text.shell(LocalizedStringKey(palette.rawValue.capitalized))
                     }
                     .accessibilityIdentifier("native.setup.color.\(palette.rawValue)")
@@ -201,6 +201,14 @@
         @State private var listing = false
         @Environment(SetupFlow.self) private var flow
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        private var name: String { account.code.flatMap(locale.localizedString(forCurrencyCode:)) ?? "" }
+
+        private var chosen: String {
+            let code = account.code ?? ""
+            return name.isEmpty || textSize.isAccessibilitySize ? code : "\(code) · \(name)"
+        }
 
         var body: some View {
             SetupGrid(columns: 4) {
@@ -215,7 +223,8 @@
                     .accessibilityValue(Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? ""))
                 }
             }
-            SetupRow(title: "All currencies", value: account.code ?? "") { listing = true }
+            SetupRow(title: "All currencies", value: chosen) { listing = true }
+                .accessibilityValue(Text(verbatim: textSize.isAccessibilitySize ? name : ""))
                 .accessibilityIdentifier("native.setup.currency")
                 .sheet(isPresented: $listing) {
                     SetupCurrencies(selected: account.currency) { account.choose($0) }

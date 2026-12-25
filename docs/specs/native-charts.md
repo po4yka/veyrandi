@@ -42,14 +42,14 @@ Native charts define the presentation of the chart forms of the app outside the 
 Every native chart SHALL draw its marks with the asset colors of the token
 source: the chart ink and the neutral color of the selected palette, the
 positive and negative status colors, and the category identity colors. The
-palette tint SHALL mark only the current period of a trend line or of a period
-comparison and the controls. A neutral track SHALL be the chart ink at low
+palette mark SHALL show only the one lit part of a chart, such as the current
+period of a trend line or of a period comparison. A neutral track SHALL be the chart ink at low
 alpha. A chart SHALL NOT read a color from a system fill.
 
 #### Scenario: Palette change recolors the marks
 
 - **WHEN** the person selects another palette in Settings
-- **THEN** the ink, neutral, and tint marks of every open chart take the colors of that palette without a relaunch
+- **THEN** the ink, neutral, and lit marks of every open chart take the colors of that palette without a relaunch
 
 ### Requirement: Hidden amounts on native charts
 
@@ -66,7 +66,7 @@ spoken value SHALL hide.
 
 A trend line of one measure, such as net worth or a balance, SHALL draw the
 periods before the current period in the neutral color with a 2 pt stroke and
-the current period in the palette tint with a 2.5 pt stroke and an end dot. The
+the current period in the palette mark with a 2.5 pt stroke and an end dot. The
 two lines SHALL meet at the last point before the current period. A missing
 value SHALL break the line, and no change SHALL be drawn or inferred across the
 break.
@@ -651,7 +651,7 @@ all subscriptions.
 
 ### Requirement: Overview tile chart corrections
 
-The Liabilities tile SHALL draw its line with the trend-line rule: the earlier snapshots neutral, the current period tinted and heavier, and the end dot in the tint. The Net worth tile SHALL draw one zero line across its columns when a month is negative, with gains above it and losses below it; a valid zero month SHALL draw its track only, and a missing month SHALL draw a dashed empty track.
+The Liabilities tile SHALL draw its line with the trend-line rule: the earlier snapshots neutral, the current period tinted and heavier, and the end dot in the mark. The Net worth tile SHALL draw one zero line across its columns when a month is negative, with gains above it and losses below it; a valid zero month SHALL draw its track only, and a missing month SHALL draw a dashed empty track.
 
 #### Scenario: Loss month
 
@@ -685,7 +685,7 @@ answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
 width of the thread. The thread SHALL start at the leading edge, also in a
 right-to-left layout. The loops of the answers "Not worth it" SHALL come first and
 SHALL be filled, so from five answers the length of the filled part is the rate.
-`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
+`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette mark of
 the filled loops. When a loop has too little width for this line, the line SHALL
 become thinner with the step.
 A group with fewer than five answers SHALL show its count of five and no percent.

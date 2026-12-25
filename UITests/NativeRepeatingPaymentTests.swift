@@ -78,7 +78,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Approved"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.occurrence.approve"].exists)
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         scrollTo(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
@@ -259,7 +259,7 @@ final class NativeRepeatingPaymentTests: XCTestCase {
     }
 
     private func relaunch(_ app: XCUIApplication, args: [String]) {
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
     }
 

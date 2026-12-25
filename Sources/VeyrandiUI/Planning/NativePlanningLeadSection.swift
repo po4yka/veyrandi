@@ -116,6 +116,7 @@
                     } label: {
                         Text.shell("Edit budget")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.planning.scope.edit").nativeWriteControl()
                 }
             }

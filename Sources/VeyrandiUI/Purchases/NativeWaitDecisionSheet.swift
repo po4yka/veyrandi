@@ -65,6 +65,7 @@
                     } label: {
                         Text.shell("Reopen")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isSaving)
                     .accessibilityIdentifier("native.purchases.decide.reopen")
                 }
@@ -153,6 +154,7 @@
                 } label: {
                     Text.shell("Add the record")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.decide.addNew")
                 if current.outcome != .bought(event: nil) {
                     Button {
@@ -160,6 +162,7 @@
                     } label: {
                         Text.shell("Bought, no record yet")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Bought")
@@ -174,16 +177,19 @@
                     } label: {
                         Text.shell("Skip")
                     }
+                    .buttonStyle(.actionCapsule)
                     Button {
                         Task { await session.update { try $0.extend(wait.id, days: 1) } }
                     } label: {
                         Text.shell("Wait 1 more day")
                     }
+                    .buttonStyle(.actionCapsule)
                     Button(role: .destructive) {
                         decide(.removed)
                     } label: {
                         Text.shell("Remove from the list")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

@@ -44,6 +44,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .lumenOpenRows()
                 } else {
                     LumenWaitRows()
@@ -155,7 +156,7 @@
                 .accessibilityIdentifier("native.plans.view")
                 if view == .purchases {
                     Toggle(isOn: $wishlistOnly) { Text.shell("Wishlist") }
-                        .toggleStyle(.button)
+                        .toggleStyle(ShellChipToggleStyle())
                         .frame(minHeight: 44)
                         .accessibilityHint(Text.shell("Shows the purchases you still want or postponed."))
                         .accessibilityIdentifier("native.plans.wishlist")
@@ -170,6 +171,7 @@
             } label: {
                 Text.shell("Clear filters")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plans.clear")
         }
 

@@ -98,11 +98,12 @@
                 } label: {
                     Text.shell("Update now")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isSaving)
                 .accessibilityIdentifier("native.settings.rateFeed.refresh")
             } footer: {
                 if let url = state.feed.attributionURL {
-                    Link(destination: url) { Text.shell("Source: European Central Bank") }
+                    Link(destination: url) { Text.shell("Source: European Central Bank").underline() }
                         .font(Font.allo(.footnote))
                         .accessibilityIdentifier("native.settings.rateFeed.attribution")
                 }

@@ -33,6 +33,7 @@
                             } label: {
                                 Text.shell("Delete")
                             }
+                            .tint(ShellTint.destructive)
                         }
                         .accessibilityIdentifier("native.statistics.saved.\(fact.id.uuidString)")
                     }

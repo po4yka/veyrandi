@@ -54,6 +54,7 @@
             Button(action: run) {
                 Text.shell(title)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier(id)
         }
 

@@ -165,12 +165,14 @@
                         } label: {
                             LumenWords(review.paused ? "Resume reviews" : "Pause reviews")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.ai.review.pause")
                         Button(role: .destructive) {
                             askDelete = true
                         } label: {
                             Text.shell("Delete review")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.ai.review.delete")
                     }
                 }
@@ -220,6 +222,7 @@
                 } label: {
                     Text.shell("Open current review")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.ai.review.open")
             } else {
                 Button {
@@ -230,6 +233,7 @@
                 } label: {
                     Text.shell("Generate current review")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(review.paused)
                 .accessibilityIdentifier("native.ai.review.generate")
             }

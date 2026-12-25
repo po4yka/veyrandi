@@ -87,7 +87,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         revealFully(tag, in: app)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = capture; screenshot.lifetime = .keepAlways; add(screenshot)
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openCatalog(app)
         reveal(tag, in: app)
@@ -111,6 +111,28 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         openSettingsPage("catalog", in: app)
         XCTAssertTrue(app.staticTexts["Groceries exact"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Work exact"].exists)
+    }
+
+    func testIconPageOpensAtTheSelectedIconAndShowsTheChoice() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openCatalog(app)
+        let category = app.buttons["native.catalog.category.new"]
+        reveal(category, in: app); category.tap()
+        let icon = app.buttons["native.catalog.icon"]
+        XCTAssertTrue(icon.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThan(icon.frame.height, 64)
+        icon.tap()
+        let tag = app.buttons["Tag"]
+        let robot = app.buttons["Robot"]
+        XCTAssertTrue(tag.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(tag.isSelected)
+        for _ in 0..<20 where !(robot.exists && robot.isHittable) { app.swipeUp() }
+        robot.tap()
+        XCTAssertTrue(icon.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(icon.label.contains("Robot"), icon.label)
+        icon.tap()
+        XCTAssertTrue(robot.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(robot.isHittable && robot.isSelected)
     }
 
     private func openCatalog(_ app: XCUIApplication) {

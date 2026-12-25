@@ -38,7 +38,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         let done = app.buttons["native.investment.asset.done"]
         reach(done, in: app); done.tap()
         assertHolding(in: app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.overview, in: app).tap()
         let cash = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
         revealNativeOverview(cash, in: app)
@@ -68,7 +68,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         assertValue("native.investment.selectedPrice", includes: "€20.00", in: app)
         attach(app, named: "Price history with the earlier price selected")
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openHolding(in: app)
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
     }
@@ -98,7 +98,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         lifeReveal(stale, in: app)
         XCTAssertTrue(stale.waitForExistence(timeout: shellTimeout), "The selected price is marked stale.")
         attach(app, named: "Stale manual price")
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openHolding(in: app)
         lifeReveal(stale, in: app)
         XCTAssertTrue(stale.waitForExistence(timeout: shellTimeout), "The limit survives relaunch.")

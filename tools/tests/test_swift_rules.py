@@ -442,6 +442,12 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                       "VStack(spacing: 0) { }\n.padding(.horizontal, 20)\nHStack(spacing: 12) { }\n.padding(3)\n"),
     "literal-text-color": ("Sources/VeyrandiUI/A.swift", "Text(t).foregroundStyle(.white)\n",
                            "Text(t).foregroundStyle(.secondary)\n"),
+    "docked-action-bar": ("Sources/VeyrandiUI/A.swift",
+                          "form.safeAreaBar(edge: .bottom) { save }\n"
+                          "form.safeAreaBar(edge: .bottom, spacing: 0) { save }\n"
+                          "safeAreaBar(edge: VerticalEdge.bottom) { save }\n",
+                          "form.lumenDock { save }\n"
+                          "form.safeAreaBar(edge: .top, spacing: 0) { title }\n"),
     "placeholder-ink": ("Sources/VeyrandiUI/A.swift",
                         'TextField("Name", text: $t)\n'
                         'TextField(text: $t) { Text.shell("Name (short") }\n'

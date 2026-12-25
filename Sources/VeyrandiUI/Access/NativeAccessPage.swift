@@ -98,6 +98,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.access.retry")
                 case .loading where session.isOffered:
                     LumenWaitRows()
@@ -129,6 +130,7 @@
                 } label: {
                     Text.shell("Restore purchases")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.access.restore")
                 .id(Self.restoreID)
@@ -138,6 +140,7 @@
                     } label: {
                         Text.shell("Manage subscriptions")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.access.manage")
                     .id(Self.manageID)
                 }
@@ -167,6 +170,7 @@
                     } label: {
                         Text(verbatim: Localizer(locale: locale)(key: "access.buy", "Buy"))
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy || session.isGranted(productID: offer.id))
                     .accessibilityIdentifier("native.access.buy")
                 } footer: {

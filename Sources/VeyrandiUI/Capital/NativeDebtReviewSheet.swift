@@ -14,7 +14,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let title: String.LocalizationValue
         let saved: LocalizedStringKey
@@ -108,12 +107,12 @@
             }
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("\(identifier).form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review" : "Save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

@@ -52,7 +52,7 @@
 
         @MainActor var paint: LumenThreadPaint {
             .init(
-                tint: ShellTint.color(for: palette), dark: scheme == .dark, plain: contrast == .increased,
+                tint: Lumen.tint(palette), dark: scheme == .dark, plain: contrast == .increased,
                 line: min(line, Self.widest))
         }
     }

@@ -45,6 +45,7 @@
                 } label: {
                     Text.shell("Choose backup file")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.backup.delete.choose")
                 if failed {
                     Text.shell("The backup could not be deleted.")
@@ -54,6 +55,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 } else if deleted {
                     Text.shell("Backup deleted")

@@ -15,7 +15,7 @@
                 sentence.font(Font.allo(.body, weight: .medium)).fixedSize(horizontal: false, vertical: true)
                 if !hidden, check.answer == .gap(.noBudget), let setBudget {
                     Button(action: setBudget) { Text.shell("Set a budget") }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.purchases.check.setBudget")
                 }
             }

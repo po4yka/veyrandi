@@ -59,7 +59,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         XCTAssertTrue(saveReady); guard saveReady else { return }; save.tap()
         XCTAssertTrue(app.shellElement("native.debt.payment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.payment.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.overview, in: app).tap()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))

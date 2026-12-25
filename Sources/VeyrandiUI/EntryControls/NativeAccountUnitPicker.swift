@@ -53,7 +53,7 @@
                 selectedLabel.fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.up.chevron.down").imageScale(.small).accessibilityHidden(true)
             }
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(.tint)
         }
 
         @ViewBuilder private var selectedLabel: some View {

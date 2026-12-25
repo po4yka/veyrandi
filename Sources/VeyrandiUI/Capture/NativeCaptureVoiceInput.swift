@@ -205,9 +205,9 @@
                     } label: {
                         Text.shell("Record again")
                     }
+                    .buttonStyle(.actionCapsule)
                     .font(Font.allo(.body))
                     .textCase(nil)
-                    .frame(minHeight: 44)
                     .disabled(session.busy)
                     .accessibilityIdentifier("native.capture.voice.again")
                 }

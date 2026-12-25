@@ -64,7 +64,7 @@ final class NativeCashUseTests: XCTestCase {
         keepRender("Consumption accepted", app: app)
         app.buttons["native.budget.cash.use.done"].tap()
         XCTAssertTrue(revealLazyRow(pool, in: app)); XCTAssertTrue(pool.label.contains("400.00"))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         let left = app.shellElement("native.budget.cash.period.left.0")

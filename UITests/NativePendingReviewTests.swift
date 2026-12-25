@@ -22,7 +22,7 @@ final class NativePendingReviewTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }
         app.buttons["native.goal.save"].tap()
         assertGoalFailureInView(in: app)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         openRetainedReview(hidden: true, in: app)
         let masked = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@", "Retained review •••"))
@@ -34,7 +34,7 @@ final class NativePendingReviewTests: XCTestCase {
         hiddenRender.name = "Hidden retained goal review"
         hiddenRender.lifetime = .keepAlways
         add(hiddenRender)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         openRetainedReview(hidden: false, in: app)
         XCTAssertTrue(app.shellElement("Retained review 300").waitForExistence(timeout: shellTimeout))
         try await assertNativeRetainedReviewTitle(in: app, appearance: .light)
@@ -49,7 +49,7 @@ final class NativePendingReviewTests: XCTestCase {
         acceptedRender.name = "Exact retained goal command saved"
         acceptedRender.lifetime = .keepAlways
         add(acceptedRender)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         shellTabButton(.planning, in: app).tap()
         let goals = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row."))
         lifeReveal(goals.firstMatch, in: app)

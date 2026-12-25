@@ -17,7 +17,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let route: NativeInvestmentActionRoute
         let locale: Locale
@@ -92,12 +91,12 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.action.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {
                     Text.shell(retained ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -200,6 +199,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.action.done")
             }
         }

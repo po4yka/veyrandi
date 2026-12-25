@@ -92,7 +92,7 @@ final class NativeLongevityTests: XCTestCase {
         for _ in 0..<4 { guard !median.exists else { break }; app.swipeDown() }
         XCTAssertTrue(median.exists, "The group estimate stays with a hidden count.")
 
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        restartShell(app, launch + ["-native-test-no-animation"])
         openLongevity(in: app)
         XCTAssertTrue(element("native.longevity.median", in: app).waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(
@@ -310,7 +310,7 @@ final class NativeLongevityTests: XCTestCase {
         for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(block.exists, "A hidden block leaves Overview.")
 
-        app.terminate(); app.launchArguments = launch + ["-native-test-no-animation"]; app.launch()
+        restartShell(app, launch + ["-native-test-no-animation"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         for _ in 0..<6 { app.swipeUp() }
         XCTAssertFalse(block.exists, "The app must not add the block again after the person hides it.")
@@ -534,7 +534,7 @@ extension NativeLongevityTests {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openLongevity(in: app)
         XCTAssertFalse(element("native.longevity.median", in: app).exists, "Skip saves no profile.")
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.scrollViews["native.setup.page"].exists, "The setup asks once.")
         let time = app.buttons["shell.unitSwitch.time"]

@@ -49,7 +49,7 @@ struct MacCategorySort: View {
                     ]
                 })
         )
-        .toggleStyle(.button)
+        .toggleStyle(.button).macSolidTint()
         .help("Sort by category")
         .accessibilityIdentifier("sortByCategory")
     }

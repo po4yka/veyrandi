@@ -149,7 +149,7 @@
             NavigationStack {
                 let sides = isBeside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
                 sides {
-                    page.safeAreaBar(edge: .bottom) { if isDocked { dock.padding(.horizontal) } }
+                    page.lumenDock { if isDocked { dock.padding(.horizontal) } }
                     if isBeside {
                         VStack(spacing: 8) {
                             SetupStage().clipped()
@@ -343,7 +343,6 @@
         @Environment(SetupFlow.self) private var flow
         @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
-        @Environment(\.nativePalette) private var palette
 
         private var key: LocalizedStringKey {
             switch flow.page {
@@ -358,22 +357,10 @@
             let reason = flow.blocked(locale)
             let note = reason ?? flow.fact(longevity)
             let identifier = flow.page == .balance ? "native.setup.save" : "native.setup.continue"
-            VStack(spacing: 8) {
-                if !flow.page.notes.isEmpty {
-                    ZStack(alignment: .bottom) {
-                        ForEach(flow.page.notes.enumerated(), id: \.offset) { Text.shell($0.element) }
-                            .hidden().accessibilityHidden(true)
-                        if let note, !locked { Text.shell(note).accessibilityIdentifier("\(identifier).reason") }
-                    }
-                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                }
-                Button(action: advance) {
-                    Text.shell(key).font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity).padding(.vertical, 8)
-                }
-                .lumenPrimaryAction().disabled(reason != nil || locked)
-                .accessibilityIdentifier(identifier)
-            }
+            SetupAction(
+                title: key, identifier: identifier, enabled: reason == nil && !locked, note: locked ? nil : note,
+                notes: flow.page.notes, action: advance
+            )
             .padding(.vertical).frame(maxWidth: 528)
         }
     }

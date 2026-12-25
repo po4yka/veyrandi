@@ -44,6 +44,7 @@
                     } label: {
                         Text.shell("Add an option")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.option.add").nativeWriteControl()
                 }
                 if plan.options.count >= 2 {
@@ -52,6 +53,7 @@
                     } label: {
                         Text.shell("Compare options")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.compare")
                 }
             } header: {
@@ -76,6 +78,7 @@
                     } label: {
                         Text.shell("Check if it fits")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.scenario.add").nativeWriteControl()
                 }
             } header: {

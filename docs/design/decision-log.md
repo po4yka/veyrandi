@@ -576,6 +576,15 @@ drawings, because the details of the Lucide icon merge at 20 pt or its object is
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
 
+The owner asked for icons for all common expense categories and approved 67 more, 91 in total: home, food, transport,
+health, family, leisure, shopping, money, and work. The page of the category editor shows them in these groups. A
+comparison of all the icons at 20 pt replaced two drawings before the approval: a warning sign looked like the
+question mark of Uncategorized, and a newspaper was too dark. It also proposed two balloons, because one balloon is
+near the light bulb; the owner kept one balloon. An audit after that made the two teeth of the key equal, gave the
+cloud and the globe the drawings of the Settings rows, and replaced the system picker page, which always opened at the
+top, with a page that opens at the selected icon ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
+
 Owner decision (2026-12-23): the renewal calendar explains itself, in place of twelve gray tiles and a legend of five lines. The form is a design default: each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
 
 Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
@@ -584,3 +593,40 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 "Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
+
+## 2026-12-25
+
+Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was
+made at the same time. Each currency has a rosette of its own, from the three letters of its code; before, USD and CAD
+had the same rosette and the same sign. The All currencies row also shows the name of the selection. At an accessibility
+text size the name is below the code in the list. The page still selects no currency in advance (rule of 2026-10-04),
+and the second account keeps its form ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup)).
+
+Design default (2026-12-25): a row of the setup answers has its value below the title and keeps that line free. With the
+value at the end of the title line, the name of a common currency took a second line in 15 of 25 languages on an iPhone
+that is 375 points wide, and the answers moved. At an accessibility text size the All currencies row shows only the code,
+because the name takes one to three lines there and a selection moved the primary action.
+
+The owner approved one icon family for the rest of the app, after a comparison of the rows before and after in light
+and dark. Setup guides have glass threads. The widgets and Review on the Mac have flat symbols. The rows of the
+Upcoming widget show the category glyph. The basket and the bus have fewer lines and the height of the other category
+icons; the bus stays a side view. One object has one drawing, and one action has one SF Symbol. The commands of the
+Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[section 16](spec/16-widgets.md), [iconography](../iconography.md)).
+
+Owner decision (2026-12-25): the ink and clay palette. The owner found the accent color too generic, not clean, and too
+far from the style of iOS 27, and refused a first set of brighter colors as too acid. The owner selected the pigment
+direction, asked for a check of the corrections in the app, and then said "Вносить сейчас". The decision has these parts:
+
+- Slate, the default palette, has the label ink for controls. One ink blue, the mark, shows the lit part of a chart or
+  a thread mark. The solid is the fill below the white that the system draws. Sage, Stone, and Graphite keep their
+  tints ([section 9](spec/09-visual-system.md)).
+- The category colors are two families of pigments: warm clay, ochre, and rose, and cold ink blue and teal. This
+  replaces the rule of 25° between two category hues; the distance and color-blindness gates stay
+  ([requirement](../specs/color-system.md)).
+- The page and the card have the system values of iOS, and the light has calmer colors
+  ([foundation](overview-visual-foundation.md)).
+- Each standalone text action now has the capsule that the owner selected on 2026-10-14. A choice chip has the same
+  capsule.
+
+The names of the four palettes stay.

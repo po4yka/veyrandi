@@ -301,7 +301,7 @@ extension MacRecordForm {
                 Button(unresolved(draft) ? LocalizedStringKey("Retry original save") : "Save") {
                     save(another: false)
                 }
-                .keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction).macPrimaryAction()
                 .accessibilityIdentifier("saveEntry")
             }
             .disabled(hidden || !ledger.canSave || (!valid && draft.prepared == nil))
