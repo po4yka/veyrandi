@@ -8,7 +8,6 @@
         let done: () -> Void
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
-        @State private var selecting = false
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
 
@@ -39,7 +38,7 @@
                     NativeLongevityRetry(session: session)
                 } else {
                     Section {
-                        NativeLongevityFields(draft: fields, selecting: $selecting, session: session, invalid: invalid)
+                        NativeLongevityFields(draft: fields, session: session, invalid: invalid)
                     } footer: {
                         Text.shell("life.storage")
                     }
@@ -50,7 +49,7 @@
         public var body: some View {
             NavigationStack {
                 form
-                    .longevityCountry(fields, selecting: $selecting, session: session)
+                    .longevityCountry(fields, session: session)
                     .onChange(of: session.model.record.offerAnswered) {
                         if session.model.record.offerAnswered { done() }
                     }

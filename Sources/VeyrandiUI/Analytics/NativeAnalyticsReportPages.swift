@@ -187,7 +187,6 @@
     }
 
     struct NativeAnalyticsComparisonPage: View {
-        @Environment(\.layoutDirection) private var layoutDirection
         let comparison: NativeAnalyticsWeekComparison?
         @Environment(\.nativeAnalytics) private var analytics
         @Environment(\.amountsHidden) private var hidden
@@ -282,7 +281,6 @@
                 )
             }
             let values = time.map { Array($0.prefix(2)) } ?? money
-            let shown = values.map(\.shown)
             let spoken = values.map(\.spoken)
             return LabeledContent {
                 OverviewAmount(
@@ -290,9 +288,12 @@
                     time: time?[2])
             } label: {
                 Text(verbatim: row.name ?? localizer("No category"))
-                Text(verbatim: layoutDirection.flow(shown))
+                Text(verbatim: values.map(\.shown).joinedByArrow(in: locale))
                     .font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                    .accessibilityLabel(Text(verbatim: layoutDirection.flow(spoken)))
+                    .accessibilityLabel(
+                        Text(
+                            verbatim: spoken.count == 2
+                                ? localizer("Was \(spoken[0]), now \(spoken[1])") : spoken.joined()))
             }
         }
     }

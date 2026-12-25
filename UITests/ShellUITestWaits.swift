@@ -140,6 +140,10 @@ extension XCTestCase {
         opening.tap()
         opening.typeText(balance)
         XCTAssertTrue(waitForValue(balance, of: opening))
+        _ = pollUntil(timeout: 3) {
+            let keyboard = app.keyboards.firstMatch
+            return keyboard.exists && keyboard.frame.intersects(app.windows.firstMatch.frame)
+        }
         let save = app.buttons["native.setup.save"]
         let result = pollUntil(holding: 3) {
             guard save.exists, save.isHittable, save.isEnabled,
