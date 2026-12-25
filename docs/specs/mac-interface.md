@@ -134,6 +134,8 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **WHEN** a person types the digits of an amount one at a time and presses Return
 - **THEN** the app saves the amount that the field shows, for a new record and for an edit
 - **AND** each other form that Return confirms reads its fields when the person presses the key
+- **AND** the search field of the window does not take Return from a form in the inspector or in a sheet
+- **AND** Return in a field that adds an item to a list, such as a new category or a person, adds the item
 
 #### Scenario: Normal save
 
