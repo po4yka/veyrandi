@@ -46,6 +46,7 @@ Each amount field of a budget, an envelope, a cash budget, and a scheduled payme
 - **WHEN** amounts are hidden and a person opens the editor of a budget with the envelope Groceries
 - **THEN** the row shows Groceries one time and "•••" at the trailing edge
 - **AND** VoiceOver reads the field as Groceries
+- Test: `NativeBudgetEnvelopeTests.testRemovingAnEnvelopeInTheEditorSavesAndUndoes`
 
 ### Requirement: Planning shows every budget without a contradiction
 The Budgets group of Planning SHALL list each active budget, an expense budget and a cash budget alike, with its left or over figure. It MUST NOT say that there is no budget while it lists one.

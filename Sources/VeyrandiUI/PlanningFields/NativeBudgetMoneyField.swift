@@ -27,6 +27,7 @@
                         prompt: Text(verbatim: hidden && !text.isEmpty ? "•••" : "0")
                             .foregroundStyle(Lumen.secondaryInk)
                     ) { label }
+                    .accessibilityLabel(label)
                     .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                     .focused(focused, equals: identifier).accessibilityIdentifier(identifier)
                     if let currencyCode { Text(verbatim: currencyCode) }
