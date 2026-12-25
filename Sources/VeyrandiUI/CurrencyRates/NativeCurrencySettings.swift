@@ -34,6 +34,7 @@
                         } label: {
                             Text.shell("Currency converter")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.settings.converter")
                         .sheet(isPresented: $converting) {
                             NativeConverterSheet(target: value.reportingCurrency)

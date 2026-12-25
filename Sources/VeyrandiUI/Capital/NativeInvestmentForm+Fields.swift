@@ -26,7 +26,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : "Save holding")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
             }
             .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity)
             .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))

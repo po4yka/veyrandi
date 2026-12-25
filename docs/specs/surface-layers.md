@@ -159,6 +159,35 @@ A sheet SHALL keep the system sheet background and SHALL show no light. In dark 
 - **WHEN** the lint check runs on a sheet that has a custom glass panel or a second glass action
 - **THEN** the check or the design review reports it as a finding
 
+### Requirement: Touch area of the primary action
+
+The touch area of the primary action SHALL end at its drawn edge and SHALL be at least 44 by 44 points. A touch in the space around the action SHALL NOT start the action. A field that is visible above a docked action SHALL receive each touch on it. The rule [`docked-action-bar`](../rules.md#source-rules) checks the modifier that docks the action.
+
+#### Scenario: Touch on a field directly above the docked action
+
+- **WHEN** a field of a form is fully visible directly above the docked Save button and the person touches the field
+- **THEN** the field gets the focus
+- **AND** the form saves nothing
+
+#### Scenario: Touch beside the docked action
+
+- **WHEN** the person touches the empty space between the docked Save button and the edge of the screen
+- **THEN** the form saves nothing
+
+### Requirement: Rows behind a dock
+
+A dock is the bar at the bottom of a screen that holds the primary action. When a dock holds a text or a control that is not glass, for example Done or the reason why Save is off, the system scroll edge effect SHALL cover the rows behind the dock, so that no row is readable at the place of that text or control. A touch on the covered rows SHALL start nothing. When a dock holds only the glass action, the rows SHALL stay visible around it. Assistive technology SHALL find each control of a dock one time.
+
+#### Scenario: Done above a scrolled form
+
+- **WHEN** the limit field of the budget form has the focus and the row of the start date is behind the dock
+- **THEN** the person reads only "Done" at the place of the Done button
+
+#### Scenario: Only the primary action
+
+- **WHEN** the person taps Done
+- **THEN** the dock holds only the primary action, and the rows around it are visible
+
 ### Requirement: Form of a custom glass element
 
 A custom Liquid Glass element with one line of content SHALL be a capsule. With more than one line it SHALL be a rounded rectangle with the row radius of the design system. Its padding SHALL come from the spacing scale. Glass elements that are adjacent SHALL share one glass container.

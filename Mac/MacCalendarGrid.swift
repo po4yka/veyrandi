@@ -95,7 +95,7 @@ struct MacCalendarGrid: View {
                     date, today: date == request.today, selected: date == day,
                     onTint: Color(nsColor: .alternateSelectedControlTextColor)
                 )
-                .tint(Color.accentColor)
+                .macSolidTint()
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .lineLimit(1)

@@ -64,6 +64,7 @@
                     } label: {
                         Text.shell("Add “\(typed)” as a custom subscription")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Common services")

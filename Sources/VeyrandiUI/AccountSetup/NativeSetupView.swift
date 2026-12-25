@@ -54,7 +54,7 @@
             }
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 SetupAction(
                     title: "Continue", identifier: "native.setup.continue", enabled: draft.currency != nil,
                     note: draft.currency == nil ? "Choose a currency." : nil, notes: SetupPage.currency.notes
@@ -82,7 +82,7 @@
                 }
             }
             .onDisappear { Task { await draft.release(in: ledger) } }
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 let reason = draft.blocked(locale)
                 let isOpen = !locked && !draft.isSaving
                 SetupAction(

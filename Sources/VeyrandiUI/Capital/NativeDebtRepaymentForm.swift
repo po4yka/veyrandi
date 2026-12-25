@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
-        @Environment(\.nativePalette) var palette
         let locale: Locale
         @State var input: NativeDebtRepaymentInput
         @State var principal = ""
@@ -115,12 +114,12 @@
                 }
             }
             .accessibilityIdentifier("native.debt.payment.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review repayment" : "Save repayment")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

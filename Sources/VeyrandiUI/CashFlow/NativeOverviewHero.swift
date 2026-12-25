@@ -55,6 +55,7 @@
                         } label: {
                             Text.shell("Import a bank file")
                         }
+                        .buttonStyle(.actionCapsule)
                         .nativeWriteControl()
                         .accessibilityIdentifier("native.overview.import")
                     }

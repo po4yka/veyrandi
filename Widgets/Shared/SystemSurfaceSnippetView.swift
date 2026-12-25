@@ -230,7 +230,7 @@ struct SystemSurfaceSnippetAnswer {
         sentence.font = SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22)
         if let range = sentence.range(of: date) {
             sentence[range].font = SystemSurfaceFigure.font(face: "Allo-Medium", size: 19)
-            sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
+            sentence[range].backgroundColor = SystemSurfaceColor.mark(snapshot?.palette ?? .slate).opacity(0.15)
         }
         return sentence
     }
@@ -263,7 +263,7 @@ extension SystemSurfaceSnippetAnswer {
         sentence.font = SystemSurfaceFigure.font(face: "Allo-SemiBold", size: 22)
         if let category, let range = sentence.range(of: category) {
             sentence[range].font = SystemSurfaceFigure.font(face: "Allo-Medium", size: 19)
-            sentence[range].backgroundColor = SystemSurfaceColor.tint(snapshot?.palette ?? .slate).opacity(0.15)
+            sentence[range].backgroundColor = SystemSurfaceColor.mark(snapshot?.palette ?? .slate).opacity(0.15)
         }
         return sentence
     }

@@ -62,18 +62,19 @@ data is the light:
 
 | Mood | When | Aurora |
 | --- | --- | --- |
-| `surplus` | income is equal to or more than spending | mint, azure, violet |
-| `deficit` | spending is more than income | amber, coral, magenta |
-| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | azure, violet, sky |
-| `life` | the life-time unit is selected and amounts are visible; each root | violet, orchid, cool silver |
+| `surplus` | income is equal to or more than spending | blue, ink blue, clay sand |
+| `deficit` | spending is more than income | peach, ember, plum |
+| `neutral` | no records, a future month, hidden amounts, an error, loading; each other root | blue, ink blue, sky |
+| `life` | the life-time unit is selected and amounts are visible; each root | grey-blue, sand, cool silver |
 
 The aurora stays in place while its page scrolls. It is a part of its page, so
 in a transition the light moves with its page (owner decision 2026-11-22,
 [section 10](spec/10-motion-and-feedback.md)). Each color has
 a limit: 92 % of the alpha at which the secondary ink still has 4.5:1 on that
-color (`LumenMood.limits`). In light mode the limits are 61 %, 32 %, and 44 %
-for mint, azure, and violet, and 63 %, 32 %, and 46 % for amber, coral, and
-magenta, and 52 % for sky. A curtain has two strengths. Under the bars it has the full limits
+color (`LumenMood.limits`). A limit is lower where a category color has less than
+3:1 at that alpha. In light mode the limits are 54 %, 32 %, and 44 % for the
+surplus colors, 48 %, 27 %, and 39 % for the deficit colors, and 47 % for sky.
+A curtain has two strengths. Under the bars it has the full limits
 (the crown). Below the bars it falls to 70 % of the limits, which it reaches
 420 pt below them. When the page scrolls 200 pt, that depth falls to 180 pt,
 so the cards have a calm ground. The tint between the curtains falls in
@@ -116,8 +117,8 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
 `veilAlpha` in the same file. The values below without a token are in
 `Sources/VeyrandiUI/DesignSystem`.
 
-- Page: light `#F1F2F6`, dark `#07090D`.
-- Card: light `#FFFFFF`, dark `#12151B`. A cell inside a card (the raised
+- Page: light `#F2F2F7`, dark `#000000`.
+- Card: light `#FFFFFF`, dark `#1C1C1E`. A cell inside a card (the raised
   cell) has no token: it is the system tertiary fill, and the system
   secondary fill with Increase Contrast (`LumenRowPressStyle`). Correction
   2026-11-22: an earlier text gave it a `raised` token with the values
@@ -131,9 +132,10 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
 - Signals: income `OverviewPositive`; spending stays ink (no red for each
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
-- Aurora stops, dark: surplus `#19C3A6`, `#2F7BFF`, `#6B4BFF`; deficit
-  `#FF9F1C`, `#FF5A3C`, `#C2337A`; the sky of the neutral mood `#1E9BD8`;
-  life `#6A35C8`, `#A03A9E`, `#9097AD`.
+- Aurora stops, dark (owner decision 2026-12-25): surplus `#2F7DB5`,
+  `#2750A6`, `#8A5A3A`; deficit `#B5553A`, `#94354A`,
+  `#57304A`; the sky of the neutral mood `#1E9BD8`; life
+  `#50688C`, `#7D7264`, `#9AA3B3`.
   The light values are the pastel forms.
 - A tile has no wash of the color of its subject (2026-12-21). The pressed
   state of a tile keeps a short flash of that color.
@@ -143,7 +145,7 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
   category color into the card color at `chipLight.flat` of the token source,
   and the token gate holds the contrast of the name on it.
 - The net worth history has a neutral fill of the ink color with no glow. Only
-  its current period and end dot have the tint, and it has no loop: it is
+  its current period and end dot have the mark, and it has no loop: it is
   still at rest (2026-12-21).
 - The budget chart of Planning and the category flow of Analytics have threads
   of the ink color with no mood gradient, no glow, no blur, and no moving
@@ -492,7 +494,7 @@ Surfaces. A screen uses these modifiers and draws no surface of its own
 | `lumenFloating(cornerRadius:)`, `lumenFloating(in:)` | Liquid Glass behind an element that floats; put no glass control on it |
 | `lumenFloating(_:)` with `LumenFloatingForm` | The form of a custom glass element: `.line` is a capsule, and `.block` is a rounded rectangle with the row radius |
 | `LumenFloatingGroup` | One glass container for floating elements that are adjacent |
-| `lumenPrimaryAction()` | The system glass button style of the one primary action, docked at the bottom of a sheet or a page |
+| `lumenPrimaryAction()` | The system glass button style of the one primary action, docked at the bottom of a sheet or a page. While the action is disabled, the fill is a system gray, because the system dims the label ink to a middle gray on which no label reads well |
 | `Lumen.tile(_:in:)`, `LumenTile` | The tile of an identity color on a card or a veil: the opaque card color with the color mixed in at the tile mix |
 | `Lumen.track(_:in:)`, `LumenTrack` | The track of a bar or a ring on a card or a veil: the opaque card color with the chart ink mixed in at the track opacity |
 | `lumenEntrance()` | The scroll entrance of a card |

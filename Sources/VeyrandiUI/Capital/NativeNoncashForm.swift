@@ -17,7 +17,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @State private var input: NativeNoncashInput
         @State private var valueText = ""
         @State private var currencyCode: String?
@@ -90,6 +89,7 @@
                             } label: {
                                 Text.shell("Done")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.noncash.done")
                         }
                     } else {
@@ -138,12 +138,12 @@
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
             }
             .accessibilityIdentifier("native.noncash.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {
                     Text.shell(retained ? (unknown ? "Check save status" : "Save") : "Review")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

@@ -55,7 +55,7 @@
                 ZStack(alignment: .leading) {
                     Capsule().fill(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)))
                     if share > 0 {
-                        Capsule().fill(colors.ink)
+                        Capsule().fill(Lumen.tint(palette))
                             .frame(width: max(NativeBudgetBar.height, geometry.size.width * share))
                     }
                 }

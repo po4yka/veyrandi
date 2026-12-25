@@ -24,7 +24,7 @@
                     if !hidden, let fraction, fraction.isFinite, fraction > 0 {
                         let width = geometry.size.width * min(1, fraction)
                         if width >= height {
-                            Capsule().fill(color ?? colors.ink).frame(width: width)
+                            Capsule().fill(color ?? Lumen.tint(palette)).frame(width: width)
                         }
                     }
                 }

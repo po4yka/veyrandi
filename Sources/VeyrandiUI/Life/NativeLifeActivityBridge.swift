@@ -42,8 +42,9 @@ extension EnvironmentValues {
                 Button {
                     if running { bridge.stop(target) } else { bridge.start(target) }
                 } label: {
-                    Text.shell(running ? "Remove from Lock Screen" : "Show on Lock Screen").frame(minHeight: 44)
+                    Text.shell(running ? "Remove from Lock Screen" : "Show on Lock Screen")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(bridge.locked || (!running && !bridge.available))
                 .accessibilityIdentifier(identifier)
                 if bridge.locked || !bridge.available {

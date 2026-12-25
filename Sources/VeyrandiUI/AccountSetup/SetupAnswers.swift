@@ -165,7 +165,7 @@
                         guard let appearance else { return }
                         Task { await appearance.apply(mode: appearance.value.mode, palette: palette) }
                     } label: {
-                        Capsule().fill(ShellTint.color(for: palette)).frame(width: 28, height: 8)
+                        Capsule().fill(Lumen.tint(palette)).frame(width: 28, height: 8)
                         Text.shell(LocalizedStringKey(palette.rawValue.capitalized))
                     }
                     .accessibilityIdentifier("native.setup.color.\(palette.rawValue)")

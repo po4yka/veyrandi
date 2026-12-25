@@ -45,7 +45,7 @@
                                 } label: {
                                     Text.shell("Unlink")
                                 }
-                                .buttonStyle(.borderless)
+                                .buttonStyle(.actionCapsule)
                                 .disabled(submission?.isSubmitting == true || submission?.pending != nil)
                                 .accessibilityIdentifier("native.record.occurrence.unlink")
                             }

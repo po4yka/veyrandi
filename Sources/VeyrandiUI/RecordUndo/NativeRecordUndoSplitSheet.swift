@@ -28,6 +28,7 @@
                     } label: {
                         Text.shell("Undo split")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(commit.saving)
                     .accessibilityIdentifier("native.record.split.undoConfirm")
                 }

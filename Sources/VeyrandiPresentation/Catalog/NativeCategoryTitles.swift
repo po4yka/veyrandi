@@ -3,14 +3,14 @@ public import VeyrandiCore
 extension CategoryColor {
     public var nativeTitle: String {
         switch self {
-        case .housing: "Red"
-        case .eating: "Yellow"
-        case .fees: "Green"
-        case .groceries: "Teal"
-        case .transport: "Cyan"
-        case .travel: "Blue"
-        case .subscriptions: "Purple"
-        case .health: "Magenta"
+        case .housing: "Terracotta"
+        case .eating: "Ochre"
+        case .fees: "Brown"
+        case .groceries: "Blue"
+        case .transport: "Light blue"
+        case .travel: "Indigo"
+        case .subscriptions: "Pink"
+        case .health: "Teal"
         }
     }
 }

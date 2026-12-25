@@ -26,7 +26,8 @@ struct MacInstallmentFields: View {
     @Binding var draft: MacInstallments
 
     var body: some View {
-        Toggle("Pay in parts", isOn: $draft.enabled).toggleStyle(.checkbox).accessibilityIdentifier("partsEnabled")
+        Toggle("Pay in parts", isOn: $draft.enabled)
+            .toggleStyle(.checkbox).macSolidTint().accessibilityIdentifier("partsEnabled")
         if draft.enabled {
             Stepper(value: $draft.count, in: 2...120) {
                 LabeledContent("Payments", value: draft.count.formatted(.number.locale(locale)))

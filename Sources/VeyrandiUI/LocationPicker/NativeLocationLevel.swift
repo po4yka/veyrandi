@@ -74,6 +74,7 @@
                         } label: {
                             Text.shell("Remove location")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(locked)
                         .accessibilityIdentifier("native.record.location.remove")
                     }

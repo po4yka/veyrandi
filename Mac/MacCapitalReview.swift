@@ -169,7 +169,7 @@ private struct MacCapitalEditor: View {
                     Button(submission.failure == nil ? LocalizedStringKey("Save") : "Retry") {
                         review.save(finish)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .macPrimaryAction()
                     .disabled(!review.ledger.canSave || (review.stale && submission.failure != .unknownOutcome))
                 }
             }.padding(.horizontal)

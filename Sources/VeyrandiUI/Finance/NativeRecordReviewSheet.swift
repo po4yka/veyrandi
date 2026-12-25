@@ -149,6 +149,7 @@
                 } label: {
                     Text.shell(restoring ? "Restore records" : "Move to Trash")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.isSaving || ledger.isLoading)
                 .accessibilityIdentifier("native.records.confirm")
             }

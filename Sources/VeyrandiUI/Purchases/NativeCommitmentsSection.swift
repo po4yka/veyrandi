@@ -38,6 +38,7 @@
                     } label: {
                         Text.shell("Add spending rule")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.purchases.commitment.add")
                 }
             }

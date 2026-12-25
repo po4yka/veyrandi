@@ -26,6 +26,7 @@
                     Button(action: done) {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.budget.done")
                 }
             }

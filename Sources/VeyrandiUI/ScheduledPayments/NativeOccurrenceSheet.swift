@@ -124,7 +124,7 @@
                                     } label: {
                                         Text.shell("Unlink")
                                     }
-                                    .buttonStyle(.borderless)
+                                    .buttonStyle(.actionCapsule)
                                     .disabled(isBusy)
                                     .accessibilityIdentifier("native.occurrence.unlink")
                                 }
@@ -156,6 +156,7 @@
                             Text.shell(
                                 occurrence.isDue ? (isIncome ? "Record income" : "Record payment") : "Record early")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.occurrence.record")
                     }
                 }
@@ -173,6 +174,7 @@
                     } label: {
                         Text.shell("Link a record")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(hidden)
                     .accessibilityIdentifier("native.occurrence.link")
                 }
@@ -181,6 +183,7 @@
                 } label: {
                     Text.shell("Postpone")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.occurrence.postpone")
                 if occurrence.payments.isEmpty {
                     Button {
@@ -188,6 +191,7 @@
                     } label: {
                         Text.shell(isIncome ? "Change this income" : "Change this payment")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(hidden)
                     .accessibilityIdentifier("native.occurrence.change")
                     Button {
@@ -195,6 +199,7 @@
                     } label: {
                         Text.shell(isIncome ? "Skip this income" : "Skip this payment")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.occurrence.skip")
                 }
             }
@@ -212,6 +217,7 @@
                     } label: {
                         Text.shell(isIncome ? "Restore this income" : "Restore this payment")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.occurrence.restore").nativeWriteControl()
                 } else if occurrence.dueDate != slot, occurrence.payments.isEmpty {
                     Button {
@@ -219,6 +225,7 @@
                     } label: {
                         Text(verbatim: Localizer(locale: locale)("Back to \(text.date(slot))"))
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.occurrence.back")
                 }
                 if let last = submission?.undo, !isDirectRestore(occurrence) {
@@ -227,6 +234,7 @@
                     } label: {
                         Text.shell("Undo")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.occurrence.undo")
                 }
             }
