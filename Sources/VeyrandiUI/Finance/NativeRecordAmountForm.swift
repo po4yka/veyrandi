@@ -60,6 +60,7 @@
             .onChange(of: hidden) { _, _ in
                 focused = false; typed = false
             }
+            .lumenKeyboardDone(focused, identifier: "native.record.linked.inputDone") { focused = false }
             .navigationTitle(Text.shell(title))
             .toolbarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(commit.locked)
@@ -84,14 +85,6 @@
                     }
                     .disabled(commit.locked)
                     .accessibilityIdentifier("native.record.linked.save")
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focused = false
-                    } label: {
-                        Text.shell("Done")
-                    }
                 }
             }
         }
