@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.amountsHidden) private var hidden
         @State private var form: NativePlanFormRoute?
         @State private var undo: NativePlanUndo?
         @State private var structureSheet: NativePlanSheet?
@@ -50,7 +51,9 @@
                     LumenWaitRows()
                 }
             }
-            .navigationTitle(plan.map { Text(verbatim: $0.name) } ?? Text.shell("Plan"))
+            .navigationTitle(
+                plan.map { Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)) } ?? Text.shell("Plan")
+            )
             .accessibilityIdentifier("native.plan")
             .sheet(item: $form, onDismiss: focusEdit) { route in
                 NativePlanForm(route: withUndo(route), locale: locale)
@@ -139,8 +142,9 @@
                     NativePlanAmount(value: record.amount)
                 } label: {
                     Text.shell("Confirmed purchase")
+                    let payee = record.payee.map { NativeNameMask.name($0, hidden: hidden) }
                     Text(
-                        verbatim: [record.payee, NativePlanText.day(record.day, locale: locale)].compactMap { $0 }
+                        verbatim: [payee, NativePlanText.day(record.day, locale: locale)].compactMap { $0 }
                             .joined(separator: " · "))
                 }
                 .accessibilityElement(children: .combine)

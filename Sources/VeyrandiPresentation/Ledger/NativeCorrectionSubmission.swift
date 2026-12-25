@@ -8,11 +8,13 @@ public final class NativeCorrectionSubmission {
     public let ledger: NativeLedgerSession
     public private(set) var pending: NativeReviewedLedgerCommand?
     public private(set) var isSubmitting = false
-    public private(set) var isRetained = false
     public private(set) var saved = false
     public private(set) var failure: NativeLedgerSession.Failure?
     public var canClose: Bool { !isSubmitting && failure != .unknownOutcome }
+    public var isRetained: Bool { retained == true }
+    public var retentionFailed: Bool { retained == false }
 
+    private var retained: Bool?
     private let origin: NativeLedgerSession.ChangeOrigin
     public init(ledger: NativeLedgerSession, origin: NativeLedgerSession.ChangeOrigin = .save) {
         self.ledger = ledger
@@ -31,9 +33,9 @@ public final class NativeCorrectionSubmission {
         guard !isSubmitting, !saved, let review = pending else { return false }
         isSubmitting = true
         defer { isSubmitting = false }
-        let retained = await ledger.retainReviewedCommand(
+        let kept = await ledger.retainReviewedCommand(
             review.command, expectedBasis: review.basis, at: review.preparedAt)
-        isRetained = retained == review
+        retained = kept == review
         failure = isRetained ? nil : ledger.failure
         return isRetained
     }
@@ -59,7 +61,7 @@ public final class NativeCorrectionSubmission {
             operationID: review.operationID, payloadDigest: review.command.identity.payloadDigest,
             expectedBasis: review.basis)
         switch outcome {
-        case .discarded: pending = nil; isRetained = false; failure = nil; return true
+        case .discarded: pending = nil; retained = nil; failure = nil; return true
         case .saved: saved = true; failure = nil; return false
         case .blocked: failure = ledger.failure ?? .unknownOutcome; return false
         }

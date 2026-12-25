@@ -108,6 +108,7 @@
             .onChange(of: hidden) { _, _ in
                 focused = nil; typed.removeAll()
             }
+            .lumenKeyboardDone(focused != nil, identifier: "native.record.linked.inputDone") { focused = nil }
             .lumenSheetTitle("Record a refund")
             .interactiveDismissDisabled(commit.locked)
             .onDisappear { Task { await commit.release(ledger: ledger) } }
@@ -177,14 +178,6 @@
                 }
                 .disabled(commit.locked)
                 .accessibilityIdentifier("native.record.linked.save")
-            }
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button {
-                    focused = nil
-                } label: {
-                    Text.shell("Done")
-                }
             }
         }
     }

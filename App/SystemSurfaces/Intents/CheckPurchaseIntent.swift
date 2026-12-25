@@ -66,7 +66,7 @@ struct CheckPurchaseIntent: AppIntent {
                 lines.append(
                     String(
                         localized: LocalizedStringResource(
-                            "\(money(value.before)) → \(money(value.perDay)) a day.", table: "AppIntents")))
+                            "From \(money(value.before)) to \(money(value.perDay)) a day.", table: "AppIntents")))
             }
         }
         let waits = actions.contains { if case .wait = $0 { true } else { false } }
