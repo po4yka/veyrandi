@@ -33,6 +33,9 @@
                 spaceID: book.spaceID.rawValue, kind: .expense, amountText: "7.25", currency: unit.currency.code,
                 date: day, sourceUnitID: unit.id.rawValue, destinationUnitID: nil, categoryID: nil, note: "Action")
             Task {
+                for _ in 0..<100 where NativeAutomationCatalogStore.read()?.spaceID != request.spaceID {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
                 guard await RecordEntrySave.save(request) == .saved else { preconditionFailure("fixture: save") }
             }
         }

@@ -191,16 +191,11 @@ struct RecordExpenseIntent: AppIntent {
                 request: request, catalog: catalog,
                 localeIdentifier: SystemSurfaceIntentAnswer.snapshot?.localeIdentifier
                     ?? Bundle.main.preferredLocalizations.first ?? "en")
-            let save = IntentChoiceOption(title: LocalizedStringResource("Save", table: "AppIntents"))
-            let change = IntentChoiceOption(title: LocalizedStringResource("Edit", table: "AppIntents"))
-            let choice = try await requestChoice(
-                between: confirmation.offersSave ? [save, change, .cancel] : [change, .cancel],
-                dialog: confirmation.question,
-                view: RecordExpenseConfirmationView(confirmation: confirmation))
-            guard choice == save || choice == change else {
+            let choice = try await choose(confirmation)
+            guard choice != .cancel else {
                 return .result(dialog: IntentDialog(LocalizedStringResource("Nothing was saved.", table: "AppIntents")))
             }
-            if choice == save {
+            if choice == .save {
                 switch await RecordEntrySave.save(request) {
                 case .saved:
                     return .result(

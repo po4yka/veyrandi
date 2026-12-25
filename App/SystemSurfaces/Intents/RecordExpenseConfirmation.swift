@@ -3,6 +3,8 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
+import VeyrandiPresentation
 
 struct RecordExpenseConfirmation: Hashable, Sendable {
     let amount: String
@@ -21,7 +23,7 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
             ? text.mask(currencyCode: request.currency)
             : Self.money(request).map { text.money(SystemSurfaceAmount($0), precision: .exact) }
                 ?? text.mask(currencyCode: request.currency)
-        func name(_ kind: NativeAutomationCatalog.Item.Kind, _ id: UUID?) -> String? {
+        func name(_ kind: NativeAutomationCatalog.Kind, _ id: UUID?) -> String? {
             guard let id else { return nil }
             return catalog.items.first { $0.kind == kind && $0.id == id.uuidString }?.name
         }
@@ -57,6 +59,21 @@ struct RecordExpenseConfirmation: Hashable, Sendable {
         case (false, nil):
             IntentDialog(LocalizedStringResource("Save \(amount) from \(account)?", table: "AppIntents"))
         }
+    }
+}
+
+extension RecordExpenseIntent {
+    enum Choice { case save, edit, cancel }
+
+    @MainActor
+    func choose(_ confirmation: RecordExpenseConfirmation) async throws -> Choice {
+        let save = IntentChoiceOption(title: LocalizedStringResource("Save", table: "AppIntents"))
+        let edit = IntentChoiceOption(title: LocalizedStringResource("Edit", table: "AppIntents"))
+        let choice = try await requestChoice(
+            between: confirmation.offersSave ? [save, edit, .cancel] : [edit, .cancel],
+            dialog: confirmation.question,
+            view: RecordExpenseConfirmationView(confirmation: confirmation))
+        return choice == save ? .save : choice == edit ? .edit : .cancel
     }
 }
 
@@ -140,7 +157,7 @@ enum RecordEntrySave {
             let prepared = try NativeEntryPreparation.prepare(
                 draft, amounts: amounts, read: read, deviceID: selected.deviceID, instant: instant)
             let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: instant)
-            NativeBackgroundSync.Signal.shared.changed += 1
+            NativeBackgroundSync.Signal.shared.notify()
             return accepted ? .saved : .unresolved
         } catch {
             NativeFailureLog.record("record expense save", error)

@@ -129,6 +129,8 @@ enum NativeBackgroundSync {
     final class Signal {
         static let shared = Signal()
         fileprivate(set) var changed = 0
+
+        func notify() { changed += 1 }
     }
 
     static func subscribe() async {
