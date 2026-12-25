@@ -146,7 +146,7 @@
                     Text.shell("Unavailable").lumenOpenRows()
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 if writable, let value { useButton(value) }
             }
             .navigationTitle(Text.shell("Template")).toolbarTitleDisplayMode(.inline)

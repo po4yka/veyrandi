@@ -46,12 +46,11 @@
                 }
                 .environment(\.lumenQuietRowEdge, true)
                 .contentMargins(.top, entry.inputMode == .amountFirst ? 0 : nil, for: .scrollContent)
+                .scrollEdgeEffectStyle(.hard, for: .bottom)
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
-                .safeAreaInset(edge: .bottom) {
-                    if !usesCompactInputActions {
-                        inputActions.frame(maxWidth: NativeReadableColumn.recordWidth).lumenInputDock()
-                    }
+                .lumenDock {
+                    if !usesCompactInputActions { inputActions.frame(maxWidth: NativeReadableColumn.recordWidth) }
                 }
                 .nativeResultHaptic(.error, when: entry.saveWasBlocked)
                 .onChange(of: entry.categoryNeedsReview) { _, needsReview in

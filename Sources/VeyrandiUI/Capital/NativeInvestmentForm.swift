@@ -82,7 +82,7 @@
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("native.investment.form")
-                .safeAreaInset(edge: .bottom) {
+                .lumenDock {
                     if !usesToolbarSave { inputActions }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in
@@ -271,7 +271,6 @@
                 regularSave
             }
             .padding()
-            .lumenInputDock(showsFooterDone)
         }
 
         @ToolbarContentBuilder var toolbarContent: some ToolbarContent {

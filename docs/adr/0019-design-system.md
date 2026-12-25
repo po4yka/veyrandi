@@ -145,8 +145,9 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Docked actions
 
-- A docked action is in `safeAreaInset(edge: .bottom)`, not in `safeAreaBar`. A button in a `safeAreaBar` takes touches about 15 points outside its drawn edge, so a touch on the field above Save saved the form. The same button in `safeAreaInset` or in an overlay takes touches only on its drawn shape. `contentShape`, `clipShape`, the button style, and the padding do not change this. Measured on iOS 27.0 on 2026-12-25. (`Sources/VeyrandiUI/Capital/NativeDebtForm.swift`)
-- `lumenInputDock` puts an opaque ground behind Done and Save while a field has the focus. The fill of the Done capsule is translucent, so a date of the budget form was readable through Done and beside it. An opaque capsule hides only a part of that text, and a glass capsule breaks the rule of one glass action in a sheet. The ground has the color of the sheet, because the page color is a dark band on a sheet in dark appearance. The record form has the ground at all times. (`Sources/VeyrandiUI/DesignSystem/LumenSheetGround.swift`)
+- `lumenDock` draws the actions in an overlay, and a copy of them at 2 percent opacity in a `safeAreaBar`. A button in a `safeAreaBar` takes touches about 15 points outside its drawn edge, so a touch on the field above Save saved the form. `contentShape`, `clipShape`, the button style, and the padding do not change this. The same button in an overlay takes touches only on its drawn shape. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
+- The copy keeps the space of the dock and the scroll edge effect. The system draws that effect only when the bar shows a text or a control that is not glass. It ignores a copy that is hidden or has zero opacity, also with the hard edge style. A dock in `safeAreaInset` has no effect at all: a date of the budget form was then readable through Done. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
+- `accessibilityHidden` does not remove the copy from the accessibility tree of the bar, so the copy has an empty `accessibilityRepresentation`. All measured on iOS 27.0 on 2026-12-25. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
 
 ### VeyrandiUI: Lumen form controls
 

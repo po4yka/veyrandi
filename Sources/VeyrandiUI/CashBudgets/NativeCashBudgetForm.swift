@@ -147,7 +147,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.form")
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 Button {
                     save()
                 } label: {

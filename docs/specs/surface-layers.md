@@ -174,20 +174,19 @@ The touch area of the primary action SHALL end at its drawn edge and SHALL be at
 - **WHEN** the person touches the empty space between the docked Save button and the edge of the screen
 - **THEN** the form saves nothing
 
-### Requirement: Ground of an input dock
+### Requirement: Rows behind a dock
 
-An input dock is a bar at the bottom of a form that holds Done and the primary action while a field has the focus. It SHALL have an opaque ground in the color of the sheet, with a line at its top edge, across the full width of the form. The rows of the form SHALL NOT be visible behind or beside Done, and a touch on the ground SHALL start nothing. When no field has the focus, the bar SHALL have no ground, except in the record form, which SHALL keep it.
+A dock is the bar at the bottom of a screen that holds the primary action. When a dock holds a text or a control that is not glass, for example Done or the reason why Save is off, the system scroll edge effect SHALL cover the rows behind the dock, so that no row is readable at the place of that text or control. A touch on the covered rows SHALL start nothing. When a dock holds only the glass action, the rows SHALL stay visible around it. Assistive technology SHALL find each control of a dock one time.
 
 #### Scenario: Done above a scrolled form
 
-- **WHEN** the limit field of the budget form has the focus and the row of the start date is behind the input dock
+- **WHEN** the limit field of the budget form has the focus and the row of the start date is behind the dock
 - **THEN** the person reads only "Done" at the place of the Done button
 
-#### Scenario: End of the input
+#### Scenario: Only the primary action
 
 - **WHEN** the person taps Done
-- **THEN** the keyboard and the ground of the input dock go away
-- **AND** the primary action stays docked
+- **THEN** the dock holds only the primary action, and the rows around it are visible
 
 ### Requirement: Form of a custom glass element
 

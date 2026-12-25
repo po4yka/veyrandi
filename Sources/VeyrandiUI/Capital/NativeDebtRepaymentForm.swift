@@ -115,7 +115,7 @@
                 }
             }
             .accessibilityIdentifier("native.debt.payment.form")
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {

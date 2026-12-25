@@ -107,7 +107,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.opening.form")
-                .safeAreaInset(edge: .bottom) {
+                .lumenDock {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { reviewFeedback }

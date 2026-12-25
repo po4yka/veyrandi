@@ -52,7 +52,7 @@
                         }
                     }
                 }
-                .safeAreaInset(edge: .bottom) { footer }
+                .lumenDock { footer }
             }
             .presentationDetents([.large])
             .interactiveDismissDisabled(applying)

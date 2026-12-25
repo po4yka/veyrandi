@@ -233,7 +233,7 @@
                         ToolbarItem(placement: .confirmationAction) { save }
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
+                .lumenDock {
                     if pinned {
                         VStack(spacing: 8) {
                             hint

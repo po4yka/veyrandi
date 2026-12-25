@@ -57,7 +57,7 @@
                         }
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
+                .lumenDock {
                     if !hidden {
                         Button {
                             Task { await save() }

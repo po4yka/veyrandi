@@ -46,7 +46,7 @@
                 LumenForm { formContents }
                     .accessibilityIdentifier("native.subscription.lifecycle.form")
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
-                    .safeAreaInset(edge: .bottom) { footer }
+                    .lumenDock { footer }
                     .lumenSheetTitle(String.LocalizationValue(choice.rawValue))
                     .toolbar {
                         if submission?.saved != true {

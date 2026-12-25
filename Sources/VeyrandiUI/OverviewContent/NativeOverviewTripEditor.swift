@@ -103,7 +103,7 @@
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 if !textSize.isAccessibilitySize && focused == nil {
                     VStack(spacing: 0) {
                         reason.padding(.horizontal).padding(.top, 8)

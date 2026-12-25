@@ -55,7 +55,7 @@
             }
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 primary(
                     "Continue", identifier: "native.setup.continue",
                     reason: draft.currency == nil ? "Choose a currency." : nil
@@ -82,7 +82,7 @@
                 }
             }
             .onDisappear { Task { await draft.release(in: ledger) } }
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 primary(
                     "Create account", identifier: "native.setup.save", enabled: !locked && !draft.isSaving,
                     reason: draft.blocked(locale)

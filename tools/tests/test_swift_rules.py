@@ -446,7 +446,7 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                           "form.safeAreaBar(edge: .bottom) { save }\n"
                           "form.safeAreaBar(edge: .bottom, spacing: 0) { save }\n"
                           "safeAreaBar(edge: VerticalEdge.bottom) { save }\n",
-                          "form.safeAreaInset(edge: .bottom) { save }\n"
+                          "form.lumenDock { save }\n"
                           "form.safeAreaBar(edge: .top, spacing: 0) { title }\n"),
     "placeholder-ink": ("Sources/VeyrandiUI/A.swift",
                         'TextField("Name", text: $t)\n'

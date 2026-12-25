@@ -183,7 +183,7 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.assignment.form")
-            .safeAreaInset(edge: .bottom) {
+            .lumenDock {
                 if !usesCompactInputActions { inputActions }
             }
         }

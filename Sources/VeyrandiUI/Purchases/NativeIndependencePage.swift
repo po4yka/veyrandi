@@ -64,7 +64,7 @@
                     .safeAreaInset(edge: .top, spacing: 0) {
                         if pinned { pinnedLead }
                     }
-                    .safeAreaInset(edge: .bottom) {
+                    .lumenDock {
                         VStack(spacing: 0) {
                             if savable {
                                 VStack(alignment: .leading, spacing: 0) {

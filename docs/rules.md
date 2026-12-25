@@ -88,7 +88,7 @@ bad sample, a good sample and an exempt path.
 | `system-text-weight` | System text is Regular or Medium | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
 | `spacing-scale` | Padding and stack spacing use 0 or the scale 4 to 32 in steps of 4 | [DESIGN](../DESIGN.md) |
 | `literal-text-color` | A foreground style is `.primary`, `.secondary` or a palette color, not `.white` or `.black` | [02-native-foundation-and-identity](design/spec/02-native-foundation-and-identity.md) |
-| `docked-action-bar` | An action that is docked at the bottom of a `VeyrandiUI` screen uses `safeAreaInset(edge: .bottom)`, not `safeAreaBar` | [surface-layers](specs/surface-layers.md) |
+| `docked-action-bar` | An action that is docked at the bottom of a `VeyrandiUI` screen uses `lumenDock`, not `safeAreaBar(edge: .bottom)` | [surface-layers](specs/surface-layers.md) |
 | `placeholder-ink` | A text field of `VeyrandiUI` gives its prompt, or its label when it has no prompt, `Lumen.secondaryInk`; the rule does not read a named placeholder view or property | [09-visual-system](design/spec/09-visual-system.md) |
 | `corner-radius-literal` | A screen reads a corner radius from the design system | [overview-visual-foundation](design/overview-visual-foundation.md) |
 | `screen-blur` | A screen sets no blur; the design system owns the veil | [09-visual-system](design/spec/09-visual-system.md) |
