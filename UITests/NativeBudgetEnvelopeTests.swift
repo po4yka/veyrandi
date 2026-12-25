@@ -67,6 +67,7 @@ final class NativeBudgetEnvelopeTests: XCTestCase {
         let remove = app.buttons["native.budget.envelope.\(eatingOut).remove"]
         reveal(remove, in: app)
         XCTAssertTrue(envelopeField.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(envelopeField.label, "Eating out", "VoiceOver reads the name of the envelope on its field.")
         XCTAssertTrue(remove.isHittable, "Remove envelope must be reachable.")
         XCTAssertEqual(remove.label, "Remove Eating out envelope")
         remove.tap()

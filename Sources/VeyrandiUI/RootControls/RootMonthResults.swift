@@ -4,6 +4,15 @@
     import VeyrandiCore
 
     enum RootMonthResults {
+        struct Read {
+            let input: Input
+            let captions: [NativeStoryMonth: String]
+
+            func shown(for input: Input?) -> (captions: [NativeStoryMonth: String], waiting: Bool)? {
+                input.map { (captions, $0 != self.input) }
+            }
+        }
+
         struct Input: Hashable, Sendable {
             let read: FinancialEngineRead
             let reportingCurrency: Currency
