@@ -720,6 +720,11 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** a person reorders categories and restarts
 - **THEN** Settings and the entry picker retain the same accepted order
 
+#### Scenario: Category icon
+- **WHEN** a person opens the icon page of the category editor on iPhone or iPad
+- **THEN** the tag is first, the other icons are in groups by subject, and the page opens at the selected icon
+- **AND** a choice closes the page, and the editor shows the new icon and its name
+
 #### Scenario: Failed or stale edit
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable

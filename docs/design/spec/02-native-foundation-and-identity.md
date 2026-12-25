@@ -189,11 +189,13 @@ family within category and context collections. These content icons do not repla
 the symbols of native controls.
 
 **Owner decision (2026-10-05, 2026-12-24):** a category uses a Lucide icon, or a
-Veyrandi drawing in the same style where the Lucide details merge at 20 pt. Veyrandi
-offers 91 category icons on their own page of the category editor, and no emoji. The tag,
-which is the start value, is first; the others are in nine groups by subject. No icon looks
-like another one, or like the question mark of Uncategorized, at 20 pt. A category color
-comes from the category identity set of section 9, and the name always shows with it.
+Veyrandi drawing in the same style where the Lucide details merge at 20 pt or Lucide has
+no clear icon for the object. Veyrandi offers 91 category icons and no emoji: on their
+own page of the category editor on iPhone and iPad, and in a menu on the Mac. The tag,
+which is the start value, is first; the others are in nine groups by subject. The page
+opens at the selected icon. No icon looks like another one, or like the question mark of
+Uncategorized, at 20 pt. A category color comes from the category identity set of
+section 9, and the name always shows with it.
 
 **Owner decision (2026-12-23, glass thread):** a category icon is one line of glass:
 a dark rod with a narrow strip of light inside the line. It has the label color, no
