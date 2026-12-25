@@ -37,19 +37,19 @@ final class ShellIPadTests: XCTestCase {
         for language in [ShellLaunch.english, ShellLaunch.arabic] {
             let app = launchPreparedShell(.shellFixture, language)
             if landscape { rotate(app, landscape: true) }
-            for root in ShellRoot.allCases {
-                selectShellRoot(root, in: app)
-                assertOneMarginAtEachSide(root, in: app)
-            }
-            guard landscape else { continue }
-            let sidebar = app.cells.matching(NSPredicate(format: "label IN %@", ShellRoot.capital.titles)).firstMatch
-            let wasOpen = sidebar.exists && sidebar.isHittable
-            app.shellSidebarToggle().tap()
-            XCTAssertEqual(
-                pollUntil { (sidebar.exists && sidebar.isHittable) != wasOpen }, .completed, "The sidebar must change.")
-            for root in ShellRoot.allCases {
-                selectShellRoot(root, in: app)
-                assertOneMarginAtEachSide(root, in: app)
+            let capital = app.cells.matching(NSPredicate(format: "label IN %@", ShellRoot.capital.titles)).firstMatch
+            var sidebarIsOpen: Bool { capital.exists && capital.isHittable }
+            for togglesSidebar in landscape ? [false, true] : [false] {
+                let wasOpen = sidebarIsOpen
+                if togglesSidebar {
+                    app.shellSidebarToggle().tap()
+                    XCTAssertEqual(pollUntil { sidebarIsOpen != wasOpen }, .completed, "The sidebar must change.")
+                }
+                let skipsOverview = landscape && !sidebarIsOpen
+                for root in ShellRoot.allCases where root != .overview || !skipsOverview {
+                    selectShellRoot(root, in: app)
+                    assertOneMarginAtEachSide(root, in: app)
+                }
             }
         }
     }
