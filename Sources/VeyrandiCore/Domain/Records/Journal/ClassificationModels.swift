@@ -16,10 +16,22 @@ public enum CategoryApplicability: String, Hashable, Sendable {
 }
 
 public enum CategoryIcon: String, Hashable, Sendable, CaseIterable {
-    case tag, house, lightbulb, hammer, shoppingBasket = "shopping-basket", utensils, coffee, bus, car, plane
-    case refreshCw = "refresh-cw", smartphone, clapperboard, shirt, scissors, heartPulse = "heart-pulse", dumbbell
-    case graduationCap = "graduation-cap", stroller, pawPrint = "paw-print", gift, receiptText = "receipt-text"
-    case briefcase, umbrella
+    case tag
+    case house, key, sofa, washingMachine = "washing-machine", plug, flame, droplets, wifi, lightbulb
+    case sprayBottle = "spray-bottle", sprout, hammer
+    case shoppingBasket = "shopping-basket", utensils, pizza, coffee, wine, cakeSlice = "cake-slice"
+    case car, fuel, squareParking = "square-parking", taxi, wrench, bus, trainFront = "train-front", bike, plane
+    case ship, bed, luggage
+    case heartPulse = "heart-pulse", pill, stethoscope, tooth, glasses, brain, dumbbell, lotus, scissors
+    case lipstick
+    case stroller, stackingRings = "stacking-rings", backpack, graduationCap = "graduation-cap"
+    case pawPrint = "paw-print", gift, balloon, tulip, handHeart = "hand-heart", candle
+    case clapperboard, gamepad2 = "gamepad-2", music, book, palette, camera, ticket, ball, tent
+    case shoppingBag = "shopping-bag", shirt, shoe, gem, watch, smartphone, laptop, package, cigarette, dice
+    case receiptText = "receipt-text", coins, creditCard = "credit-card", piggyBank = "piggy-bank", percent
+    case stamp, scale, siren, umbrella, handshake, idCard = "id-card"
+    case briefcase, printer, megaphone, cloud, television = "tv", globe, bot, newspaper, mail
+    case refreshCw = "refresh-cw"
 }
 
 public enum CategoryColor: String, Hashable, Sendable, CaseIterable {

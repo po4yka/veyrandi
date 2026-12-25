@@ -72,6 +72,7 @@
                     } label: {
                         Text.shell(income ? "New income category" : "New expense category")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.entry.category.new")
                     .sheet(item: $editor, onDismiss: selectCreated) { NativeCatalogEditor(route: $0) }
                 }

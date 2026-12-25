@@ -2,7 +2,6 @@
     import SwiftUI
 
     struct NativeGoalInputActions: View {
-        @Environment(\.nativePalette) private var palette
         let focused: Bool
         let retrying: Bool
         let saveUnavailable: Bool
@@ -30,7 +29,7 @@
             }
             Button(action: save) {
                 Text.shell(retrying ? "Retry original save" : "Save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .fixedSize(horizontal: true, vertical: false)
                     .frame(minWidth: 88, maxWidth: .infinity, minHeight: 44)
             }

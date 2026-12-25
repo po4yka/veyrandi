@@ -68,6 +68,7 @@
                     } label: {
                         Text.shell("Use my sleep from Apple Health")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.longevity.base.health")
                 }
             default:

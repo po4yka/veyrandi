@@ -10,7 +10,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(\.amountsHidden) var hidden
-        @Environment(\.nativePalette) var palette
         @Environment(\.dynamicTypeSize) private var textSize
         let locale: Locale
         let spaceName: String?
@@ -86,7 +85,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.trade.form")
-                .safeAreaBar(edge: .bottom) {
+                .lumenDock {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { feedback }.padding(.horizontal)
@@ -125,7 +124,7 @@
                 Task { await advance() }
             } label: {
                 Text.shell(retained ? (unknown ? "Check save status" : "Save trade") : "Review trade")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()
@@ -150,6 +149,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.done")
             }
         }

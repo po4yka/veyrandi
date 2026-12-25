@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
+        @Environment(\.nativePalette) var palette
         @Environment(\.nativeCurrencySession) var currency
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeBookWritable) var writable
@@ -58,8 +59,6 @@
         var monthDate: Date { shell.month(reference: referenceDate) }
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
-        var selecting: Bool { shell.transactions.selecting }
-        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
         private var records: some View {
             @Bindable var shell = shell

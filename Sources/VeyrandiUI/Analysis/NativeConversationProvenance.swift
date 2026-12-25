@@ -130,7 +130,7 @@ enum NativeAskAISuggestionText {
                             ? "Amounts in \(details.currency.code), converted at the rates in Settings."
                             : "Amounts in \(details.currency.code).")
                     ForEach(details.warnings, id: \.self) { warning in
-                        warningText(warning).foregroundStyle(.orange)
+                        warningText(warning).foregroundStyle(Lumen.warning)
                     }
                     row("Model", model)
                 }

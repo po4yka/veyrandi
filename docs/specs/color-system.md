@@ -22,7 +22,7 @@ The color system SHALL assign each color token to one of four layers: system sur
 #### Scenario: Change the palette
 
 - **WHEN** a person changes the palette from Slate to Stone in Settings > Appearance
-- **THEN** the tint, on-tint, ink, neutral, track, and cover tokens change
+- **THEN** the tint, on-tint, mark, solid, ink, neutral, track, and cover tokens change
 - **AND** the surface, label, status, and category tokens keep their values
 
 #### Scenario: Status meaning across palettes
@@ -77,7 +77,7 @@ Each text token, including secondary and caption labels, SHALL have at least 4.5
 
 ### Requirement: Category identity separation
 
-Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. A category color SHALL differ from each status color by at least 0.07 and from each chromatic palette tint by at least 0.04 in OKLab. Two category hues SHALL differ by at least 25 degrees in every mode. Under normal vision and simulated protanopia, deuteranopia, and tritanopia, any two category colors, Uncategorized included, SHALL differ by at least 0.035. Category text SHALL use the label color.
+Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. A category color SHALL differ from each status color by at least 0.07 and from each chromatic palette tint and mark by at least 0.04 in OKLab. Under normal vision and simulated protanopia, deuteranopia, and tritanopia, any two category colors, Uncategorized included, SHALL differ by at least 0.035. Category text SHALL use the label color.
 
 #### Scenario: Categories that are too similar
 
@@ -105,7 +105,7 @@ Every color token value SHALL come from one token source. The native color sets 
 
 ### Requirement: Tint roles and non-color cues
 
-The palette tint SHALL mark interactive controls: the prominent action, links, selection, toggles, focus, and in-content icon buttons. It SHALL also mark the current period of a trend line, context covers, the account monogram, and the selected day of the Over time chart on a screen that shows the light. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
+The palette tint SHALL mark interactive controls: the prominent action, links, selection, focus, and in-content icon buttons. It SHALL also mark the account monogram. The palette mark SHALL show the one lit part of a thread mark or a chart: the current period of a trend line and the selected day of the Over time chart. The palette solid SHALL fill a switch that is on, a swipe action that does not delete, the Add control, and a prominent button of the Mac app, where the system draws white, and white SHALL have at least 4.5:1 on it. A swipe action that deletes SHALL use the system red. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
 
 #### Scenario: Graphite links
 
@@ -115,7 +115,7 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 #### Scenario: Current period of a trend line
 
 - **WHEN** a trend line renders in any palette
-- **THEN** the current period uses the tint with a heavier stroke and an end dot, and earlier periods use the neutral color
+- **THEN** the current period uses the mark with a heavier stroke and an end dot, and earlier periods use the neutral color
 
 #### Scenario: Standalone text action
 
@@ -127,6 +127,16 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 
 - **WHEN** the subscription charge stream shows a price change
 - **THEN** the mark uses the chart ink with an arrow symbol and the new price as text, and does not use the tint
+
+#### Scenario: Switch in the dark appearance
+
+- **WHEN** a switch that is on renders in the dark appearance
+- **THEN** its track uses the solid and its white knob has at least 4.5:1 contrast on the track
+
+#### Scenario: Label of a prominent action
+
+- **WHEN** a prominent action in the tint renders its label
+- **THEN** the label uses the on-tint color, and the secondary label color while the action is disabled
 
 #### Scenario: Prominent action in the dark appearance
 
@@ -141,7 +151,7 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 #### Scenario: Selected day of Over time
 
 - **WHEN** the person selects a day in the Over time chart on a screen that shows the light
-- **THEN** the selected column uses the tint, and the readout names the day and its amount as text
+- **THEN** the selected column uses the mark, and the readout names the day and its amount as text
 
 ### Requirement: Native Settings privacy caption contrast
 

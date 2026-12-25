@@ -22,8 +22,9 @@
                             Button(role: .destructive) {
                                 reverse(trade)
                             } label: {
-                                Text.shell("Reverse trade").frame(minHeight: 44)
+                                Text.shell("Reverse trade")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(!source.position.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
                             .accessibilityIdentifier("native.investment.trade.reverse." + trade.id.rawValue.uuidString)
                         }

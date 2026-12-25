@@ -19,7 +19,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Increase Contrast
 
-- With Increase Contrast the system fill is denser and the tint on it falls below 7:1. ActionCapsuleButtonStyle then drops the fill and draws a tint stroke. (`Sources/VeyrandiUI/Chrome/ActionCapsuleButtonStyle.swift`)
+- With Increase Contrast the system fill is denser and the tint on it falls below 7:1. ActionCapsuleButtonStyle then drops the fill and draws a tint stroke. (`Sources/VeyrandiUI/DesignSystem/ActionCapsuleButtonStyle.swift`)
 
 ### VeyrandiUI: Month results
 
@@ -39,6 +39,10 @@ the decisions here. Each entry names the file that holds the code.
 - Global header frames cross native List hosts. Only the root resolves an anchor in its own host. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - The leading edge of a global frame is its right side from right to left. The header compares the title edge and the row edge on that side, because the list column of Transactions on an iPad has different margins on its two sides. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
 - The example notice and the period row start on the title edge, and the content below them keeps its own column. The header moves out of the list inset on an iPad, and out of the centered column of Overview in a window that is wider than 1100 points. (`Sources/VeyrandiUI/Chrome/RootChrome.swift`)
+
+### VeyrandiUI: Sidebar rows
+
+- The system draws the destination rows of the iPad sidebar and gives the bottom bar no margin. `Lumen.SidebarRow` holds the geometry of the system rows for the rows that the app draws there: the leading inset, the width of the symbol column, and the gap to the text. These values follow the system, so they are not on the spacing scale. Measured on iOS 27.3 on 2026-12-25, in portrait and in landscape. (`Sources/VeyrandiUI/DesignSystem/Lumen.swift`)
 
 ### VeyrandiUI: Shell toolbar
 

@@ -1,7 +1,9 @@
 import Foundation
 #if os(iOS)
     import Foundation
+    import SwiftUI
     import Testing
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
@@ -37,6 +39,36 @@ import Foundation
             #expect(try english[book.month(8)] == "+€60.00")
             let russian = try book.input(events: events, locale: Locale(identifier: "ru_RU")).captions()
             #expect(try russian[book.month(9)] == "+60,00\u{00A0}€ · период не завершён")
+        }
+
+        @Test("A change of the unit keeps the last results until the new ones are ready, and hidden amounts show none")
+        func resultsDuringAChangeOfTheUnit() throws {
+            let book = try MonthBook()
+            var input = try book.input(events: [book.event(.income, "100", month: 7)])
+            let read = RootMonthResults.Read(input: input, captions: input.captions())
+            let settled = try #require(read.shown(for: input))
+            #expect(!settled.waiting)
+            input.figures = FigureRenderer(selected: true, lifeTime: nil, hidden: false, locale: input.locale)
+            let changed = try #require(read.shown(for: input))
+            #expect(changed.waiting)
+            #expect(try changed.captions[book.month(7)] == "+€100.00")
+            #expect(read.shown(for: nil) == nil)
+        }
+
+        @Test("The root header keeps the month row when the unit switch appears and goes away")
+        @MainActor func rowDuringAChangeOfTheHeader() {
+            let shell = makeShellState()
+            let log = RowLog()
+            let host = UIHostingController(
+                rootView: NativeRootHeader(placement: .scroll, period: AnyView(LoggedRow(log: log))).environment(shell))
+            host.view.frame = CGRect(x: 0, y: 0, width: 390, height: 600)
+            for unit in [false, true, false] {
+                shell.lifeTimeUnit = unit
+                host.view.setNeedsLayout()
+                host.view.layoutIfNeeded()
+            }
+            #expect(log.units == [false, true])
+            #expect(log.rows == 1)
         }
 
         @Test("A month with no income or expense record has no result")
@@ -211,6 +243,31 @@ import Foundation
             return try .init(
                 read: read, reportingCurrency: .eur, rates: rates, today: today,
                 months: (3...10).map { try month($0) }, locale: locale)
+        }
+    }
+
+    @MainActor private final class RowLog {
+        var rows = 0
+        var units: Set<Bool> = []
+    }
+
+    @MainActor private final class LoggedRowState: ObservableObject {
+        init(log: RowLog) { log.rows += 1 }
+    }
+
+    private struct LoggedRow: View {
+        let log: RowLog
+        @Environment(ShellState.self) private var shell
+        @StateObject private var state: LoggedRowState
+
+        init(log: RowLog) {
+            self.log = log
+            _state = StateObject(wrappedValue: LoggedRowState(log: log))
+        }
+
+        var body: some View {
+            log.units.insert(shell.lifeTimeUnit)
+            return Text(verbatim: "September")
         }
     }
 #endif

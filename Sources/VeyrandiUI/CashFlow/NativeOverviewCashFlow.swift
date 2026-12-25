@@ -218,7 +218,7 @@
             lead || !showSummary ? .card : .row
         }
 
-        private var tint: Color { Color(ShellTint.assetName(for: palette), bundle: .presentation) }
+        private var tint: Color { Lumen.tint(palette) }
 
         private func figure(_ text: LumenMoneyText) -> some View {
             text.fittedFigure()

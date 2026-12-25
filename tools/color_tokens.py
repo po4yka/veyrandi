@@ -27,7 +27,7 @@ IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'scene', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'chipLight', 'veilAlpha', 'surfaces', 'floors')
 COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
-COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
+COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'Mark': 'mark', 'Solid': 'solid', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
 OVERVIEW_COLORSET_SOURCES = {
     **{'OverviewCategory' + role.title(): ('categories', role) for role in (
         'housing', 'eating', 'fees', 'groceries', 'transport', 'travel', 'subs', 'health', 'uncat')},
@@ -41,7 +41,7 @@ OVERVIEW_COLORSET_SOURCES = {
         'deficitA', 'deficitB', 'deficitC',
         'arcSurplusA', 'arcSurplusB', 'arcDeficitA', 'arcDeficitB')},
 }
-SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity', 'LumenVeil')) + r')\.colorset$')
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|Mark|Solid|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity', 'LumenVeil')) + r')\.colorset$')
 
 
 class InputError(Exception):
@@ -212,10 +212,13 @@ def gate(d):
         for p, pal in d['palettes'].items():
             for ground in surfaces(m) + text_fills:
                 check(f'{p} --tint', pal['tint'][m], ground, text(m), m)
+                check(f'{p} --mark', pal['mark'][m], ground, text(m), m)
             for s in surfaces(m):
                 check(f'{p} --ink', pal['ink'][m], s, graphic(m), m)
                 check(f'{p} --neutral', pal['neutral'][m], s, graphic(m), m)
             check(f'{p} --on-tint', pal['onTint'][m], pal['tint'][m], text(m), m)
+            # The system draws a white knob, glyph, or Mac button label on this fill and gives no way to recolor it.
+            check(f'{p} system white on --solid', '#FFFFFF', pal['solid'][m], floors['text'][0], m)
             if base == 'light':
                 check(f'{p} system white label', '#FFFFFF', pal['tint'][m], floors['boldLabel'], m)
         for s in surfaces(m):
@@ -230,6 +233,10 @@ def gate(d):
                 check(f'--{k}', v[m], s, text(m), m)
             for f in fills(m):
                 check(f'--{k} glyph on fill', v[m], f, graphic(m), m)
+            # The capsule of a destructive text action has this label; Increase Contrast draws it with no fill.
+            for s in surfaces(m) if k == 'neg' and m == base else []:
+                fill, alpha = by_mode(sysd['fill'], m)
+                check('--neg label on fill', v[m], over(fill, s, alpha), text(m), m)
         for k, v in d['categories'].items():
             c = v[m]
             for s in surfaces(m):
@@ -260,12 +267,12 @@ def gate(d):
                 dist = math.dist(oklab(c), oklab(v[m]))
                 if dist < floors['statusSeparation']:
                     fails.append(f'--c-{k} [{m}] is {dist:.3f} from --{s} < {floors["statusSeparation"]:g} (OKLab)')
-            for p, pal in d['palettes'].items():
-                if chroma_hue(pal['tint'][m])[0] <= floors['achromaticChroma']:
+            for (p, pal), role in itertools.product(d['palettes'].items(), ('tint', 'mark')):
+                if chroma_hue(pal[role][m])[0] <= floors['achromaticChroma']:
                     continue
-                dist = math.dist(oklab(c), oklab(pal['tint'][m]))
+                dist = math.dist(oklab(c), oklab(pal[role][m]))
                 if dist < floors['tintSeparation']:
-                    fails.append(f'--c-{k} [{m}] is {dist:.3f} from the {p} tint < {floors["tintSeparation"]:g} (OKLab)')
+                    fails.append(f'--c-{k} [{m}] is {dist:.3f} from the {p} {role} < {floors["tintSeparation"]:g} (OKLab)')
         for (k, v), (s, status) in itertools.product(d['scene'].items(), d['status'].items()):
             dist = math.dist(oklab(v[m]), oklab(status[m]))
             if dist < floors['statusSeparation']:

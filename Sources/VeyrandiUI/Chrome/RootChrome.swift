@@ -56,15 +56,16 @@
 
         private var lead: AnyView? {
             let visiblePeriod = isSearchPresented ? nil : period
-            guard showsUnitSwitch || shell?.lifeTimeUnit == true else { return visiblePeriod }
+            let hasUnitSwitch = showsUnitSwitch || shell?.lifeTimeUnit == true
             let trailing: CGFloat = placement == .list ? 0 : 16
             if let visiblePeriod, !textSize.isAccessibilitySize {
                 return AnyView(
                     HStack(spacing: 8) {
                         visiblePeriod.frame(maxWidth: .infinity, alignment: .leading)
-                        NativeUnitSwitch().padding(.trailing, trailing)
+                        if hasUnitSwitch { NativeUnitSwitch().padding(.trailing, trailing) }
                     })
             }
+            guard hasUnitSwitch else { return visiblePeriod }
             return AnyView(
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 0) {

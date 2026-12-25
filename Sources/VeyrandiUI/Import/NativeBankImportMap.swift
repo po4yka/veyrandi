@@ -44,6 +44,7 @@
                                 Text.shell("Review \(preview.readyRows.count) records")
                             }
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(session.isEvaluating || (preview.readyRows.isEmpty && missing != nil))
                         .accessibilityIdentifier("native.import.next")
                     } footer: {

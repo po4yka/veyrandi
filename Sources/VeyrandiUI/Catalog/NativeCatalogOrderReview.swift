@@ -21,6 +21,7 @@
                         } label: {
                             Text.shell("Done")
                         }
+                        .buttonStyle(.actionCapsule)
                     } else if let review = submission?.pending {
                         NativeReviewedCommandContent(review: review)
                         NativeCatalogReviewActions(submission: submission, now: ledger.now, onEdit: { dismiss() })

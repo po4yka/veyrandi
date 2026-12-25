@@ -149,6 +149,7 @@
                     } label: {
                         Text.shell("Check for a newer table")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.check == .checking)
                     .accessibilityIdentifier("native.longevity.check")
                     if let check = session.check {

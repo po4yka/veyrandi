@@ -19,7 +19,7 @@
         private static let find = [
             Action(title: "Find finance items", symbol: "magnifyingglass"),
             Action(title: "Left in budget", symbol: "chart.pie"),
-            Action(title: "Category spending", symbol: "cart"),
+            Action(title: "Category spending", symbol: "tag"),
             Action(title: "Subscription count", symbol: "repeat"),
         ]
         private static let data = [

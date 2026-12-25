@@ -227,6 +227,7 @@
                 } label: {
                     Text.shell("Currency and rates")
                 }
+                .buttonStyle(.actionCapsule)
             } header: {
                 Text.shell("Rates").foregroundStyle(Lumen.secondaryInk)
             }

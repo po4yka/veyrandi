@@ -87,6 +87,7 @@
                 } label: {
                     Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(working)
                 .accessibilityIdentifier("native.budget.remove.retry")
             }
@@ -96,6 +97,7 @@
                 } label: {
                     Text.shell("Check save status")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(working)
                 .accessibilityIdentifier("native.budget.remove.status")
             }
