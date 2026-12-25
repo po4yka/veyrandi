@@ -152,11 +152,12 @@
 
         private var value: String {
             let localizer = Localizer(locale: locale)
+            let day = IntegerFormatStyle<Int>.number.locale(locale)
             return weeks.filter(\.covered).map { week in
                 let amount =
                     times?[week.firstDay]?.spoken
                     ?? OverviewPresentation.money(week.spending).map { localizer.money($0) } ?? ""
-                return localizer.labeled("\(week.firstDay)–\(week.lastDay)", amount)
+                return localizer.labeled("\(week.firstDay.formatted(day))–\(week.lastDay.formatted(day))", amount)
             }
             .listed(in: locale)
         }
