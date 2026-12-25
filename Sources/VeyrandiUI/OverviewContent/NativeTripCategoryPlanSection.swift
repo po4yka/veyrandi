@@ -29,7 +29,10 @@
                                 .accessibilityLabel(
                                     Text(verbatim: time?.spoken ?? text(spent: row.spent, planned: row.planned)))
                         } label: {
-                            Text(verbatim: NativePurchaseCatalog.categoryName(row.category, in: ledger.book) ?? "")
+                            Text(
+                                verbatim: NativeNameMask.name(
+                                    NativePurchaseCatalog.categoryName(row.category, in: ledger.book) ?? "",
+                                    hidden: hidden))
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("native.overview.trip.category.\(row.category.rawValue.uuidString)")
@@ -120,6 +123,7 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var amounts: [EntityID<VeyrandiCore.Category>: String] = [:]
         @State private var loaded = false
         @State private var failed = false
@@ -135,7 +139,7 @@
                                     identifier: "native.overview.trip.category.input."
                                         + category.id.rawValue.uuidString)
                             } label: {
-                                Text(verbatim: category.name)
+                                Text(verbatim: NativeNameMask.name(category.name, hidden: hidden))
                             }
                         }
                     } footer: {

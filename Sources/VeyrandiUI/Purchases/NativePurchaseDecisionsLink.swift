@@ -21,7 +21,7 @@
                         NavigationLink(value: route) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: wait.name)
+                                    Text(verbatim: NativeNameMask.name(wait.name, hidden: hidden))
                                     status(wait).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
