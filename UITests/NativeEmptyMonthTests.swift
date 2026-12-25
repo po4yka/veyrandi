@@ -41,50 +41,6 @@ final class NativeEmptyMonthTests: XCTestCase {
             "The first record must open in the pane of an iPad and stay in the list of an iPhone.")
     }
 
-    func testEmptyMonthStaysBetweenTheTitleEdgeAndTheWindowEdgeInPortrait() {
-        assertEmptyMonthStaysBetweenTheTitleEdgeAndTheWindowEdge(landscape: false)
-    }
-
-    func testEmptyMonthStaysBetweenTheTitleEdgeAndTheWindowEdgeInLandscape() {
-        assertEmptyMonthStaysBetweenTheTitleEdgeAndTheWindowEdge(landscape: true)
-    }
-
-    private func assertEmptyMonthStaysBetweenTheTitleEdgeAndTheWindowEdge(landscape: Bool) {
-        let isPad = UIDevice.current.userInterfaceIdiom == .pad
-        restoreShellPortrait()
-        addTeardownBlock { restoreShellPortrait() }
-        for language in [ShellLaunch.english, ShellLaunch.arabic] {
-            let app = launchPreparedShell(.shellFixture, language)
-            if isPad, landscape {
-                XCUIDevice.shared.orientation = .landscapeLeft
-                XCTAssertTrue(waitForShellWindow(in: app, landscape: true), "The native window must rotate.")
-            }
-            selectShellRoot(.transactions, in: app)
-            assertEmptyMonthMargins(in: app)
-            guard isPad else { continue }
-            let sidebar = app.cells.matching(NSPredicate(format: "label IN %@", ShellRoot.capital.titles)).firstMatch
-            let wasOpen = sidebar.exists && sidebar.isHittable
-            app.shellSidebarToggle().tap()
-            XCTAssertEqual(
-                pollUntil { (sidebar.exists && sidebar.isHittable) != wasOpen }, .completed, "The sidebar must change.")
-            assertEmptyMonthMargins(in: app)
-        }
-    }
-
-    private func assertEmptyMonthMargins(in app: XCUIApplication) {
-        let add = app.buttons["native.transactions.empty.add"]
-        XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
-        assertPeriodStartsOnTitleEdge(.transactions, in: app)
-        let titles = NSPredicate(format: "label IN %@", ShellRoot.transactions.titles)
-        let title = app.navigationBars.staticTexts.matching(titles).firstMatch.frame
-        let window = app.windows.firstMatch.frame
-        let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
-        let margin: CGFloat = window.width >= 414 ? 20 : 16
-        let middle = isArabic ? (window.minX + margin + title.maxX) / 2 : (title.minX + window.maxX - margin) / 2
-        XCTAssertEqual(
-            add.frame.midX, middle, accuracy: 2, "The page must have one margin at each side: title \(title).")
-    }
-
     func testEmptyMonthOpensTheNearestMonthWithRecords() {
         let book = NativeTestBook(currency: "EUR").account("Cash", opening: "100")
             .expense("3.00", account: "Cash", daysAgo: 45)

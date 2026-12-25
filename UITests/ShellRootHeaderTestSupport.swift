@@ -296,8 +296,34 @@ final class ShellDemoHeaderTests: XCTestCase {
 
 @MainActor
 extension XCTestCase {
+    private func largeTitle(of root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        app.navigationBars.staticTexts.matching(NSPredicate(format: "label IN %@", root.titles)).firstMatch
+    }
+
+    func assertOneMarginAtEachSide(_ root: ShellRoot, in app: XCUIApplication) {
+        if root.periodIdentifier != nil { assertPeriodStartsOnTitleEdge(root, in: app) }
+        guard root != .overview else { return }
+        let title = largeTitle(of: root, in: app)
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
+        let window = app.windows.firstMatch.frame
+        let margin: CGFloat = window.width >= 414 ? 20 : 16
+        let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
+        let column = root == .transactions ? window.width : 720
+        var cards: [CGRect] = []
+        var middle: CGFloat = 0
+        let result = pollUntil {
+            let header = root.periodIdentifier.map { app.buttons[$0].frame } ?? .null
+            cards = app.cells.allElementsBoundByIndex.map(\.frame)
+                .filter { $0.width > 300 && window.intersects($0) && !header.intersects($0) }
+            let edges = title.frame
+            middle = isArabic ? (window.minX + margin + edges.maxX) / 2 : (edges.minX + window.maxX - margin) / 2
+            return !cards.isEmpty && cards.allSatisfy { abs($0.midX - middle) <= 1 && $0.width <= column }
+        }
+        XCTAssertEqual(result, .completed, "\(root): the cards must have their middle at \(middle): \(cards).")
+    }
+
     func assertPeriodStartsOnTitleEdge(_ root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {
-        let title = app.navigationBars.staticTexts.matching(NSPredicate(format: "label IN %@", root.titles)).firstMatch
+        let title = largeTitle(of: root, in: app)
         let period = app.buttons[root.periodIdentifier ?? ""].staticTexts.firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
         let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])

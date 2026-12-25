@@ -33,7 +33,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Readable column
 
 - The side margin is part of the safe area. A list or a scroll view then keeps its background and scroll gestures across the whole page. (`Sources/VeyrandiUI/Navigation/NativeReadableColumn.swift`)
-- Analytics sets the page width with the margins of its list sections, not with the side margin of the page. Its period row starts at the window edge, and a control outside the content of the list gets no tap. Planning and Capital keep the side margin, because their headers have no control at the leading edge. (`Sources/VeyrandiUI/Destinations/AnalyticsRoot.swift`)
+- Analytics sets the page width with the margins of its list sections, not with the side margin of the page. Its period row starts at the window edge, and a control outside the content of the list gets no tap. A section margin replaces the safe area and does not add to it, so the margin includes the safe area of the sidebar. Planning and Capital keep the side margin, because their headers have no control at the leading edge. (`Sources/VeyrandiUI/Destinations/AnalyticsRoot.swift`)
 
 ### VeyrandiUI: Search privacy
 

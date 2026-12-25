@@ -13,14 +13,43 @@ final class ShellIPadTests: XCTestCase {
                 selectShellRoot(root, in: app)
                 XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
                 attach(name: "Native \(root) \(landscape ? "landscape" : "portrait")")
-                if UIDevice.current.userInterfaceIdiom == .pad, root.periodIdentifier != nil {
-                    assertPeriodStartsOnTitleEdge(root, in: app)
-                }
+                if UIDevice.current.userInterfaceIdiom == .pad { assertOneMarginAtEachSide(root, in: app) }
                 assertNativeChrome(root, addLabel: "Add", in: app)
             }
             assertShellTabs(ShellRoot.allCases.map { $0.titles[0] }, selected: .analytics, in: app)
             if UIDevice.current.userInterfaceIdiom == .pad {
                 await assertOpenNativeSidebar(in: app, landscape: landscape)
+            }
+        }
+    }
+
+    func testRootsKeepOneMarginAtEachSideInPortrait() {
+        assertRootsKeepOneMarginAtEachSide(landscape: false)
+    }
+
+    func testRootsKeepOneMarginAtEachSideInLandscape() {
+        assertRootsKeepOneMarginAtEachSide(landscape: UIDevice.current.userInterfaceIdiom == .pad)
+    }
+
+    private func assertRootsKeepOneMarginAtEachSide(landscape: Bool) {
+        restoreShellPortrait()
+        addTeardownBlock { restoreShellPortrait() }
+        for language in [ShellLaunch.english, ShellLaunch.arabic] {
+            let app = launchPreparedShell(.shellFixture, language)
+            if landscape { rotate(app, landscape: true) }
+            for root in ShellRoot.allCases {
+                selectShellRoot(root, in: app)
+                assertOneMarginAtEachSide(root, in: app)
+            }
+            guard landscape else { continue }
+            let sidebar = app.cells.matching(NSPredicate(format: "label IN %@", ShellRoot.capital.titles)).firstMatch
+            let wasOpen = sidebar.exists && sidebar.isHittable
+            app.shellSidebarToggle().tap()
+            XCTAssertEqual(
+                pollUntil { (sidebar.exists && sidebar.isHittable) != wasOpen }, .completed, "The sidebar must change.")
+            for root in ShellRoot.allCases {
+                selectShellRoot(root, in: app)
+                assertOneMarginAtEachSide(root, in: app)
             }
         }
     }

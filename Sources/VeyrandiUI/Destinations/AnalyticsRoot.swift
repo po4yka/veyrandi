@@ -11,12 +11,9 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.horizontalSizeClass) private var widthClass
-        @State private var width: CGFloat = 0
+        @State private var column = EdgeInsets()
 
-        private var sectionMargin: CGFloat? {
-            let inset = (width - NativeReadableColumn.pageWidth) / 2
-            return widthClass == .regular && inset > 0 ? inset + 20 : nil
-        }
+        private var margins: EdgeInsets? { widthClass == .regular ? column : nil }
 
         @ViewBuilder private func singleCategory(_ report: NativeAnalyticsReport) -> some View {
             if report.categories.count == 1, let category = report.categories.first {
@@ -44,7 +41,8 @@
                 NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
                 if let analytics {
                     NativeAnalyticsLead(session: analytics).lumenOpenRows()
-                        .listSectionMargins(.horizontal, sectionMargin)
+                        .listSectionMargins(.leading, margins?.leading)
+                        .listSectionMargins(.trailing, margins?.trailing)
                 }
                 Group {
                     if let analytics {
@@ -75,12 +73,16 @@
                     }
                 }
                 .lumenListRows()
-                .listSectionMargins(.horizontal, sectionMargin)
+                .listSectionMargins(.leading, margins?.leading)
+                .listSectionMargins(.trailing, margins?.trailing)
             }
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
+            .onGeometryChange(for: EdgeInsets.self) { proxy in
+                let side = max(0, (proxy.size.width - NativeReadableColumn.pageWidth) / 2) + 20
+                return EdgeInsets(
+                    top: 0, leading: proxy.safeAreaInsets.leading + side,
+                    bottom: 0, trailing: proxy.safeAreaInsets.trailing + side)
             } action: {
-                width = $0
+                column = $0
             }
             .accessibilityIdentifier("native.analytics.results")
             .transformPreference(NativeRootPeriodName.self) { name in
