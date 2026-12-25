@@ -17,8 +17,7 @@
                     ForEach(pending) { capture in
                         VStack(alignment: .leading, spacing: 6) {
                             LabeledContent {
-                                Text(verbatim: text.money(capture.amount)).monospacedDigit().foregroundStyle(
-                                    Lumen.secondaryInk)
+                                text.price(capture.amount).foregroundStyle(Lumen.secondaryInk)
                             } label: {
                                 if hidden { Text.shell("Wallet payment") } else { Text(verbatim: capture.merchant) }
                                 Text.shell("\(text.instant(capture.capturedAt)) · Not confirmed")

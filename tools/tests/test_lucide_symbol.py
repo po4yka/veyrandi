@@ -57,6 +57,15 @@ class LucideSymbolTests(unittest.TestCase):
             '<path d="M4 7H20A1 1 0 0 1 21 8V10A1 1 0 0 1 20 11H4A1 1 0 0 1 3 10V8A1 1 0 0 1 4 7Z"/>'))
         self.assertEqual(lines, same)
 
+    def test_line_and_polyline_are_open_paths(self):
+        for shape, path in (
+            ('<line x1="4" x2="20" y1="7" y2="9"/>', "M4 7L20 9"),
+            ('<polyline points="3.29 7 12 12 20.71 7"/>', "M3.29 7L12 12L20.71 7"),
+        ):
+            with self.subTest(shape):
+                (lines, _, _), = lucide_symbol.elements(icon(shape))
+                self.assertEqual(lines, lucide_symbol.flatten(path))
+
     def test_quadratic_curve_passes_through_its_middle(self):
         line, = lucide_symbol.flatten("M0 0Q4 8 8 0")
         self.assertAlmostEqual(line[8][0], 4)
