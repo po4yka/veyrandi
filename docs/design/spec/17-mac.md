@@ -139,7 +139,7 @@ The typefaces, the text roles, and the Lumen values of section 2 and of the Lume
 
 ## Settings
 
-The Settings window has the scopes of section 12 and the same row names. Its groups are This space, You in this space, and You across all spaces, with no space marks and no row icons. Sync and backup stays the first row of You across all spaces, and Agent access is a row of Connections. The toolbar of a book window shows the sync state and opens Sync and backup.
+**Owner decision (2026-12-25):** the Settings window has native tabs: General, Space, Currencies, Notifications, iCloud sync, Backup, and Connections. Each tab is a page of its own, with no Done, Close, or back button. The rows keep the names of section 12, and the Settings window uses "space" for the space, as iPhone does. General holds Hide amounts, the menu bar summary, Add from any app, the widget switch, the life-time estimate, and appearance and language. Space holds the space choice, New space, Rename space, the default account, and Templates and categories. Backup holds backup and export, and restore. Connections holds Spotlight, Shortcuts, and Agent access. The toolbar of a book window shows the sync state and opens the iCloud sync tab, whose first row is the sync status.
 
 A row of iPhone Settings that the Mac cannot apply does not show: the app icon choice, haptics, and the tilt and touch effects switch.
 

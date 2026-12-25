@@ -27,10 +27,7 @@ struct MacCapitalTrend: View {
                         .labelStyle(.iconOnly).accessibilityIdentifier("capitalHistory")
                 }
             }
-            LumenMoneyText(
-                money: point == nil ? capital.netWorth : point?.netWorth,
-                estimated: point?.estimates.netWorth ?? capital.estimates.netWorth
-            ).accessibilityIdentifier("netWorth")
+            hero(point).accessibilityIdentifier("netWorth")
             if hidden || data.form == .line {
                 plot(rows, selectedDate: point?.date)
                     .accessibilityRepresentation {
@@ -67,6 +64,16 @@ struct MacCapitalTrend: View {
         .onChange(of: chart.insight) { hover = nil }
     }
 
+    @ViewBuilder private func hero(_ point: NativeNetWorthHistory.Row?) -> some View {
+        if let point {
+            LumenMoneyText(money: point.netWorth, estimated: point.estimates.netWorth)
+        } else {
+            MacKnownAmount(
+                total: capital.netWorth, estimated: capital.estimates.netWorth,
+                known: capital.partial?.netWorth, knownEstimated: capital.partial?.estimates.netWorth == true)
+        }
+    }
+
     @ViewBuilder private func controls(_ data: NativeNetWorthHistory, point: NativeNetWorthHistory.Row?) -> some View {
         if let change = point == nil ? capital.monthChange : point?.change {
             HStack {
@@ -77,14 +84,12 @@ struct MacCapitalTrend: View {
                     estimated: point?.changeEstimated ?? capital.changeEstimated)
             }
         }
-        if point == nil, let gap = capital.comparisonGap {
-            Group {
-                switch gap {
-                case .noEarlierSnapshot: Text("No opening balance for this month. Changes can’t be compared.")
-                case .future: Text("This month hasn’t started yet.")
-                case .incomplete: Text("Missing values prevent a comparison with the start of the month.")
-                }
-            }.foregroundStyle(.secondary)
+        if point == nil, capital.comparisonGap == .future {
+            Text("This month hasn’t started yet.").foregroundStyle(.secondary)
+        } else if point == nil, capital.monthChange == nil, let summary = data.summary(in: chart.range),
+            let range = FinancialDateRange.ifValid(start: summary.first, end: summary.last)
+        {
+            MacPeriodText(period: range).foregroundStyle(.secondary).accessibilityIdentifier("netWorthDates")
         } else if point == nil && capital.valuationChange == nil && capital.monthChange != nil {
             Text("The valuation change can’t be separated from cash flow.").foregroundStyle(.secondary)
         }

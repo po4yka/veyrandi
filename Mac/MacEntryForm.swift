@@ -16,13 +16,18 @@ struct MacEntryForm: View {
 
     private var money: Money? {
         guard let currency = Currency(isoCode: input.code) else { return nil }
-        return LocalizedMoneyInput.money(input.amount, currency: currency, locale: locale)
+        return LocalizedMoneyInput.money(input.openingText, currency: currency, locale: locale)
     }
 
     var body: some View {
         Form {
+            if first {
+                Text("Veyrandi keeps your money records on this Mac. Start with the account you use most.")
+                    .foregroundStyle(.secondary).accessibilityIdentifier("setupIntro")
+            }
             Section {
-                TextField("Account name", text: $input.account)
+                TextField("Account name", text: $input.account, prompt: Text("Main card"))
+                    .textFieldStyle(.roundedBorder)
                     .focused($focus).accessibilityIdentifier("accountName")
                 Picker("Account type", selection: $input.type) {
                     ForEach(AccountType.allCases, id: \.self) { type in
@@ -33,14 +38,7 @@ struct MacEntryForm: View {
                 Picker("Currency", selection: $input.code) {
                     ForEach(Currency.supportedCodes, id: \.self) { Text(verbatim: $0).tag($0) }
                 }.accessibilityIdentifier("accountCurrency")
-                if hidden {
-                    Text("Show amounts to edit this record.")
-                } else {
-                    TextField("Opening balance", text: $input.amount).accessibilityIdentifier("amount")
-                    if !input.amount.isEmpty && money == nil {
-                        Text("Enter a valid opening balance.").foregroundStyle(.secondary)
-                    }
-                }
+                balance
             } header: {
                 Text(first ? LocalizedStringKey("Set up your account") : "New account").font(
                     Font.allo(.body, weight: .medium))
@@ -62,6 +60,20 @@ struct MacEntryForm: View {
         .scrollContentBackground(.hidden)
         .disabled(ledger.busy)
         .onAppear { focus = true }
+    }
+
+    private var zero: String { 0.formatted(.number.locale(locale)) }
+
+    @ViewBuilder private var balance: some View {
+        if hidden {
+            Text("Show amounts to edit this record.")
+        } else {
+            TextField("Opening balance", text: $input.amount, prompt: Text(verbatim: zero))
+                .textFieldStyle(.roundedBorder).accessibilityIdentifier("amount")
+            if money == nil {
+                Text("Enter a valid opening balance.").foregroundStyle(.secondary)
+            }
+        }
     }
 
     static func label(_ type: AccountType) -> LocalizedStringKey {

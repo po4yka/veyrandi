@@ -5,10 +5,11 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiPresentation
 
-struct MacAgentAccessView: View {
+struct MacAgentAccessView<Connections: View>: View {
     @Environment(\.locale) private var locale
     let ledger: MacLedger
-    let close: () -> Void
+    let connections: Connections
+    var close: (() -> Void)?
     @State private var grants: [NativePersonalAPIGrant] = []
     @State private var lastUse: [UUID: Date] = [:]
     @State private var name = ""
@@ -27,6 +28,7 @@ struct MacAgentAccessView: View {
 
     var body: some View {
         Form {
+            if issued == nil { connections }
             Section {
                 if let issued {
                     token(issued)
@@ -39,7 +41,7 @@ struct MacAgentAccessView: View {
             }
             if issued == nil {
                 Section { lockedAccessToggle }
-                Button("Done", action: close).keyboardShortcut(.cancelAction)
+                if let close { Button("Done", action: close).keyboardShortcut(.cancelAction) }
             }
         }
         .formStyle(.grouped)
@@ -272,5 +274,11 @@ struct MacAgentGrantRequest: Equatable, Sendable {
         _ store: NativePersonalAPIStore, next: NativePersonalAPIIssued
     ) async throws {
         try store.revoke(next.grant.id, at: Date())
+    }
+}
+
+extension MacAgentAccessView where Connections == EmptyView {
+    init(ledger: MacLedger, close: @escaping () -> Void) {
+        self.init(ledger: ledger, connections: EmptyView(), close: close)
     }
 }

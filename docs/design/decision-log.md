@@ -576,3 +576,13 @@ gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six 
 drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
+
+## 2026-12-25
+
+Owner decision (2026-12-25): the Mac Settings window has seven native tabs: General, Space, Currencies, Notifications,
+iCloud sync, Backup, and Connections. The Settings window uses "space", as iPhone does
+([section 17](spec/17-mac.md#settings)).
+
+Owner decision (2026-12-25): in the first account form of the Mac, an empty opening balance counts as 0. The field
+shows 0 as its example ([section 17](spec/17-mac.md)).
+

@@ -12,6 +12,7 @@ private final class MacTransferAccess {
 
 struct MacTransferPanel: View {
     let ledger: MacLedger
+    var inline = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.amountsHidden) private var masked
     @AppStorage(VeyrandiMacApp.setting("macBookHidden")) private var locked = false
@@ -34,7 +35,7 @@ struct MacTransferPanel: View {
                     Text("Restore").tag(true)
                 }.labelsHidden().pickerStyle(.segmented).fixedSize().disabled(busy)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
+                if !inline { Button("Done") { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy) }
             }.padding([.horizontal, .top])
             Form {
                 if loadFailed {
@@ -71,7 +72,7 @@ struct MacTransferPanel: View {
         let inbound = store.dataRestore(mayDisclose: authorize) { current in
             do {
                 try await ledger.load(current, from: store)
-                dismiss()
+                if !inline { dismiss() }
             } catch { loadFailed = true }
         }
         restore = inbound

@@ -4,51 +4,91 @@ import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPresentation
 
+enum MacSettingsTab: Hashable {
+    case general, space, currencies, notifications, sync, backup, connections
+}
+
+struct MacSettingsRequest: Equatable {
+    let tab: MacSettingsTab
+    var rate: Currency?
+}
+
 struct MacSettings: View {
     @Environment(\.locale) private var locale
     let ledger: MacLedger
     @Binding var hidden: Bool
     @Binding var mask: Bool
     @State private var active = false
-    @State private var page = Page.home
-
-    private enum Page { case home, sync, agents, rates, catalog, timeEstimate, display, notifications }
-    private var covered: Bool { hidden }
+    @State private var tab = MacSettingsTab.general
+    @State private var rate: Currency?
 
     var body: some View {
-        ZStack {
-            Lumen.page
-            Group {
-                switch page {
-                case .home:
-                    MacPreferences(
-                        ledger: ledger, mask: $mask, sync: { page = .sync },
-                        agents: { page = .agents }, rates: { page = .rates }, catalog: { page = .catalog },
-                        timeEstimate: { page = .timeEstimate }, display: { page = .display },
-                        notifications: { page = .notifications })
-                case .notifications:
-                    MacNotificationSettings(ledger: ledger) { page = .home }
-                case .display:
-                    MacDisplaySettings(ledger: ledger) { page = .home }
-                case .timeEstimate:
-                    MacTimeSettings(root: ledger.store?.root, show: ledger.showDayCount) { page = .home }
-                case .catalog:
-                    MacCatalog(ledger: ledger, use: nil) { page = .home }
-                case .sync:
-                    MacBookSyncView(ledger: ledger, covered: covered) { page = .home }
-                        .accessibilityIdentifier("syncSettings")
-                case .agents:
-                    MacAgentAccessView(ledger: ledger) { page = .home }
-                case .rates:
-                    MacRateSettings(ledger: ledger) { page = .home }
+        TabView(selection: $tab) {
+            Tab("General", systemImage: "gearshape", value: MacSettingsTab.general) {
+                page { MacDisplaySettings(ledger: ledger, general: MacGeneralSettings(ledger: ledger, mask: $mask)) }
+            }
+            Tab("Space", systemImage: "square.stack", value: MacSettingsTab.space) {
+                page { MacSpaceSettings(ledger: ledger, mask: mask) }
+            }
+            Tab("Currencies", systemImage: "dollarsign.arrow.circlepath", value: MacSettingsTab.currencies) {
+                page { MacRateSettings(ledger: ledger, source: rate) }
+            }
+            Tab("Notifications", systemImage: "bell", value: MacSettingsTab.notifications) {
+                page { MacNotificationSettings(ledger: ledger) }
+            }
+            Tab("iCloud sync", systemImage: "icloud", value: MacSettingsTab.sync) {
+                page { MacBookSyncView(ledger: ledger, covered: hidden).accessibilityIdentifier("syncSettings") }
+            }
+            Tab("Backup", systemImage: "externaldrive", value: MacSettingsTab.backup) {
+                page {
+                    if mask {
+                        ContentUnavailableView {
+                            Label("Amounts hidden", systemImage: "eye.slash")
+                        } actions: {
+                            Button("Show amounts") { mask = false }
+                        }
+                    } else {
+                        MacTransferPanel(ledger: ledger, inline: true).accessibilityIdentifier("bookTransfer")
+                    }
                 }
             }
-            .id(ledger.read?.basis.storeID)
-            .disabled(covered).opacity(covered ? 0 : 1).accessibilityHidden(covered)
-            if covered {
+            Tab("Connections", systemImage: "link", value: MacSettingsTab.connections) {
+                page { MacAgentAccessView(ledger: ledger, connections: MacConnectionSettings()) }
+            }
+        }
+        .frame(minWidth: 540, idealWidth: 600, minHeight: 460, idealHeight: 580)
+        .onAppear { active = NSApp.isActive }
+        .onChange(of: ledger.syncPanel, initial: true) { _, requested in
+            if requested != nil {
+                tab = .sync
+                ledger.syncPanel = nil
+            }
+        }
+        .onChange(of: ledger.settingsRequest, initial: true) { _, request in
+            guard let request else { return }
+            rate = request.rate
+            tab = request.tab
+            ledger.settingsRequest = nil
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            active = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+            active = false
+        }
+        .task { await ledger.open() }
+    }
+
+    private func page(@ViewBuilder _ content: () -> some View) -> some View {
+        ZStack {
+            Lumen.page
+            content()
+                .id(ledger.read?.basis.storeID)
+                .disabled(hidden).opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
+            if hidden {
                 VStack(spacing: 12) {
                     Label("Veyrandi", systemImage: "eye.slash")
-                    if active && hidden {
+                    if active {
                         Button("Show book") {
                             Task {
                                 if await MacOwnerCheck.passes("show the book", in: locale) { hidden = false }
@@ -58,82 +98,72 @@ struct MacSettings: View {
                 }
             }
         }
-        .frame(
-            minWidth: page == .catalog ? 650 : 500, idealWidth: page == .catalog ? 790 : 560, minHeight: 460,
-            idealHeight: 580
-        )
-        .onAppear { active = NSApp.isActive }
-        .onChange(of: ledger.syncPanel, initial: true) { _, requested in
-            if requested != nil {
-                page = .sync
-                ledger.syncPanel = nil
-            }
-        }
-        .onDisappear { page = .home }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            active = true
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
-            active = false
-        }
-        .task { await ledger.open() }
     }
 }
 
-private struct MacPreferences: View {
+private struct MacGeneralSettings: View {
     let ledger: MacLedger
     @Binding var mask: Bool
-    let sync: () -> Void
-    let agents: () -> Void
-    let rates: () -> Void
-    let catalog: () -> Void
-    let timeEstimate: () -> Void
-    let display: () -> Void
-    let notifications: () -> Void
+    @State private var lifeTime = false
+    @AppStorage(VeyrandiMacApp.setting("macMenuSummary")) private var menuSummary = false
+    @AppStorage(VeyrandiMacApp.setting("macWidgets")) private var widgets = false
+
+    var body: some View {
+        Section {
+            Toggle("Hide amounts", isOn: $mask)
+            Toggle("Show summary in menu bar", isOn: $menuSummary)
+            MacQuickEntryField()
+            if MacWidgetPublisher.liveContainer != nil {
+                Toggle("Show the current book in widgets", isOn: $widgets)
+                if widgets {
+                    Text("Widgets can show names and amounts on the desktop. Hide amounts to mask them.")
+                        .foregroundStyle(.secondary).font(Font.allo(.footnote))
+                }
+            }
+            if ledger.isPersonalBook { Button("Life-time estimate") { lifeTime = true } }
+        }
+        .sheet(isPresented: $lifeTime) {
+            MacTimeSettings(root: ledger.store?.root, show: ledger.showDayCount) { lifeTime = false }
+                .frame(minWidth: 480, minHeight: 420).modifier(MacSheetPrivacy())
+        }
+    }
+}
+
+private struct MacConnectionSettings: View {
+    @AppStorage(VeyrandiMacApp.setting("macSpotlight")) private var spotlight = false
+    @AppStorage(VeyrandiMacApp.setting("macShortcuts")) private var shortcuts = false
+
+    var body: some View {
+        if MacShortcutPublisher.isAvailable {
+            Section {
+                Toggle("Show app sections in Spotlight", isOn: $spotlight)
+                Toggle("Allow Shortcuts to use the open book", isOn: $shortcuts)
+                Text("Shortcuts can read names and amounts and prepare drafts. You save them in Veyrandi.")
+                    .font(Font.allo(.footnote)).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+private struct MacSpaceSettings: View {
+    let ledger: MacLedger
+    let mask: Bool
     @State private var defaults: NativeEntryDefaults?
     @State private var failed = false
     @State private var name = ""
     @State private var renaming = false
-    @AppStorage(VeyrandiMacApp.setting("macMenuSummary")) private var menuSummary = false
-
-    @AppStorage(VeyrandiMacApp.setting("macSpotlight")) private var spotlight = false
-    @AppStorage(VeyrandiMacApp.setting("macShortcuts")) private var shortcuts = false
-    @AppStorage(VeyrandiMacApp.setting("macWidgets")) private var widgets = false
+    @State private var catalog = false
 
     var body: some View {
         Form {
             if let book = ledger.read?.ledger {
                 spaces(book)
-                Toggle("Hide amounts", isOn: $mask)
                 Section("You in this space") {
                     defaultAccount(book)
-                    Button("Templates and categories…", action: catalog).disabled(!ledger.canSave || mask)
+                    Button("Templates and categories…") { catalog = true }.disabled(!ledger.canSave || mask)
                 }
-            }
-            Section("You across all spaces") {
-                Button("Sync and backup", action: sync)
-                Button("Appearance and language", action: display).accessibilityIdentifier("displaySettings")
-                Button("Notifications", action: notifications).disabled(!ledger.reminders.available)
-                Toggle("Show summary in menu bar", isOn: $menuSummary)
-                MacQuickEntryField()
-                if MacWidgetPublisher.liveContainer != nil {
-                    Toggle("Show the current book in widgets", isOn: $widgets)
-                    if widgets {
-                        Text("Widgets can show names and amounts on the desktop. Hide amounts to mask them.")
-                            .foregroundStyle(.secondary).font(Font.allo(.footnote))
-                    }
-                }
-                Button("Currencies and rates", action: rates)
-                if ledger.isPersonalBook { Button("Life-time estimate", action: timeEstimate) }
-            }
-            Section("Connections") {
-                if MacShortcutPublisher.isAvailable {
-                    Toggle("Show app sections in Spotlight", isOn: $spotlight)
-                    Toggle("Allow Shortcuts to use the open book", isOn: $shortcuts)
-                    Text("Shortcuts can read names and amounts and prepare drafts. You save them in Veyrandi.")
-                        .font(Font.allo(.footnote)).foregroundStyle(.secondary)
-                }
-                Button("Agent access", action: agents)
+            } else {
+                ProgressView()
             }
             if failed {
                 Text("Could not save. Check the book and try again.")
@@ -142,12 +172,17 @@ private struct MacPreferences: View {
         }
         .formStyle(.grouped).scrollContentBackground(.hidden)
         .task(id: ledger.read?.basis.storeID) { await load() }
+        .sheet(isPresented: $catalog) {
+            MacCatalog(ledger: ledger, use: nil) { catalog = false }
+                .frame(minWidth: 650, idealWidth: 790, minHeight: 460, idealHeight: 580)
+                .modifier(MacSheetPrivacy())
+        }
     }
 
     private func spaces(_ book: LedgerBook) -> some View {
         Section {
             Picker(
-                "Book",
+                "Space",
                 selection: Binding(
                     get: { book.spaceID }, set: { id in Task { await ledger.select(id) } })
             ) {
@@ -219,7 +254,7 @@ private struct MacPreferences: View {
 
 private struct MacRateSettings: View {
     let ledger: MacLedger
-    let close: () -> Void
+    let source: Currency?
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.locale) private var locale
     @State private var from = "USD"
@@ -275,8 +310,12 @@ private struct MacRateSettings: View {
                 Text("Could not save. Check the book and try again.")
                 Button("Retry") { Task { await ledger.loadCurrencies() } }
             }
-            Button("Done", action: close).keyboardShortcut(.cancelAction)
         }.formStyle(.grouped).scrollContentBackground(.hidden)
+            .onChange(of: source, initial: true) { _, currency in
+                guard let currency else { return }
+                from = currency.code
+                if let target = ledger.currencies?.reportingCurrency, target != currency { destination = target.code }
+            }
     }
 
     private func currency(_ label: LocalizedStringKey, _ binding: Binding<String>) -> some View {
