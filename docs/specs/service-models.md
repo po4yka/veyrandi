@@ -10,6 +10,12 @@ paths:
   - Sources/VeyrandiApplication/Overview/NativeOverviewMonthChange.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthAnswers.swift
   - Sources/VeyrandiUI/CashFlow/NativeOverviewMonthChangePage.swift
+  - Sources/VeyrandiUI/Catalog/NativeCatalogList.swift
+  - Sources/VeyrandiUI/Marks/NativeCatalogPalette.swift
+  - Sources/VeyrandiUI/Preferences/NativePersonalFactsHub.swift
+  - Sources/VeyrandiUI/Preferences/NativeLifeLine.swift
+  - Sources/VeyrandiUI/Automation/NativeConnectionsPage.swift
+  - Sources/VeyrandiUI/Automation/NativeChannelMap.swift
 ---
 # service-models Specification
 
@@ -720,6 +726,20 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** a person reorders categories and restarts
 - **THEN** Settings and the entry picker retain the same accepted order
 
+#### Scenario: Read the use of categories
+- **WHEN** the book has records in some categories and the person opens Categories and tags
+- **THEN** each category row shows its icon in its color and the number of its records, and a strip shows the share of records of each used category in the order of the list
+- **AND** a saved change of the order or of a color moves the strip one time when the sheet is closed
+
+#### Scenario: Read the categories with amounts hidden
+- **WHEN** amounts are hidden
+- **THEN** the strip is an empty track with the text that amounts are hidden, and the rows show the neutral mark
+
+#### Scenario: Save in place
+- **WHEN** a person saves a category, tag, payee or template form
+- **THEN** its fields and actions stay in place, accept no input, and the form closes after the save, also after a second save from the review
+- **AND** the review with Save and Keep editing appears only when the save does not finish
+
 #### Scenario: Failed or stale edit
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable
@@ -851,7 +871,7 @@ After the device time zone changes, the app SHALL recalculate the daily logging 
 
 ### Requirement: Separate first-launch demonstration space
 
-On a fresh installation the app SHALL first show one welcome screen with two choices: Start with my data and Try an example. The app MUST NOT make the example before the person selects it. Start with my data SHALL open the ordinary empty account setup. Try an example SHALL open the complete Overview in a separate durable demonstration space labeled Example data, and Start with my data there SHALL leave the demonstration namespace and open the same setup, not the welcome. The app SHALL keep the choice, and the welcome SHALL NOT show after it. The welcome SHALL have one page and SHALL NOT ask for an account or a permission. Existing personal data SHALL open normally with no welcome and MUST NOT be replaced, seeded or deleted.
+On a fresh installation the app SHALL first show one welcome screen with two choices: Start with my data and Try an example. The app MUST NOT make the example before the person selects it. Start with my data SHALL open the [first setup](first-setup.md). Try an example SHALL open the complete Overview in a separate durable demonstration space labeled Example data, and Start with my data there SHALL leave the demonstration namespace and open the same setup, not the welcome. The app SHALL keep the choice, and the welcome SHALL NOT show after it. The welcome SHALL have one page and SHALL NOT ask for an account or a permission. Existing personal data SHALL open normally with no welcome and MUST NOT be replaced, seeded or deleted.
 
 #### Scenario: First launch
 - **WHEN** a new user opens the app
@@ -1474,6 +1494,30 @@ Native Add SHALL provide the chosen entry default, method chooser, manual forms,
 #### Scenario: Denied capture
 - **WHEN** a capture permission is declined
 - **THEN** the affected route explains the denial and manual or supported file entry remains usable
+
+### Requirement: Personal facts at first sight
+Personal facts SHALL show the values that the person has set: the money value of 1 hour, the time to financial independence, the range of the life-time estimate, and the numbers of saved facts and sources. A number that is not read SHALL NOT show as zero. The money value of 1 hour is the hourly rate itself, so it SHALL stay in money in each display unit, with the wording "$25.00 an hour". When the estimate is available and its count is on, the page SHALL start with a life line: the age today, the range from the 10th to the 90th percentile, the median, and a flag at the age of financial independence. The life line SHALL be a thread mark: solid to today and dashed after today, with a tick at each end of the range and a longer tick at the median. The pole of the flag SHALL stand at its age. The text below the line SHALL name the population and SHALL say that this is not a forecast. At an accessibility text size the rows SHALL have no symbol, and the life line and its text SHALL be below the rows of the estimate.
+
+#### Scenario: Change the independence scenario
+- **WHEN** the person saves a higher yearly saving and returns to Personal facts
+- **THEN** the flag moves one time to the earlier age, and the row shows the new time
+
+#### Scenario: Hidden amounts or no estimate
+- **WHEN** amounts are hidden
+- **THEN** the line has no flag, and a row with a set value shows the hidden mark and not the money value or the time to independence
+- **AND** with no estimate, or with the count off, the line does not show
+
+### Requirement: Connections at first sight
+Connections SHALL start with a map of the channels: Apple Pay and the share sheet into the book, and the Personal data API and the spreadsheet folder out of it. An open channel SHALL have a solid line and a closed channel a dashed line. The book mark SHALL show the number of payments that wait for a review. The map SHALL be a thread mark, and its tint SHALL mark the waiting payments only. Each row SHALL keep its state in words. For the spreadsheet folder, the words SHALL say that a folder is chosen, because the delivery is manual. At an accessibility text size the page SHALL have no map and the rows no symbol.
+
+#### Scenario: A payment arrives
+- **WHEN** Connections is open and it receives a new Apple Pay payment
+- **THEN** one light moves along the Apple Pay line into the book and the number increases
+- **AND** with Reduce Motion, only the number changes
+
+#### Scenario: Nothing is connected
+- **WHEN** there are no payments, no active token and no folder
+- **THEN** only the share sheet line is solid, and the rows show No payments yet, No tokens and Not set
 
 ### Requirement: Scoped native settings
 Native Settings SHALL expose appearance, entry defaults, currencies/rates, language/region, notifications, data/backup, membership, sync, connections and AI settings with their correct person or space ownership. Positive actions SHALL use their actual services, distinguish local from remote outcomes and preserve authority boundaries.

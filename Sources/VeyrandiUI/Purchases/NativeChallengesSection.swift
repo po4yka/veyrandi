@@ -14,12 +14,6 @@
 
         var body: some View {
             Section {
-                Button {
-                    present(.addChallenge)
-                } label: {
-                    Text.shell("Add challenge")
-                }
-                .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
                 ForEach(session.book.challenges) { challenge in
                     NavigationLink {
                         NativeChallengePage(session: session, id: challenge.id)
@@ -27,6 +21,12 @@
                         row(challenge)
                     }
                 }
+                Button {
+                    present(.addChallenge)
+                } label: {
+                    Text.shell("Add challenge")
+                }
+                .accessibilityIdentifier("native.purchases.challenge.add").nativeWriteControl()
             } header: {
                 Text.shell("Challenges")
             }

@@ -61,6 +61,30 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertTrue(app.buttons["Personal"].isSelected, "A tap on a mark opens its space.")
     }
 
+    func testNewSpaceSheetKeepsItsTextsApartAtTheLargestTextSize() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let new = app.buttons["native.settings.space.new"]
+        showCoreControl(new, in: app)
+        new.tap()
+        let name = app.textFields["native.space.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        let explanation = app.staticTexts["A new space starts empty. Your other spaces stay as they are."]
+        let hint = app.staticTexts["Enter a name."]
+        let save = app.buttons["native.space.save"]
+        captureCore(app, "New space sheet AX5")
+        assertApart([save, name, hint, explanation])
+        XCTAssertFalse(save.isEnabled, "An empty name cannot create a space.")
+        name.typeText("Synthetic home")
+        XCTAssertTrue(hint.waitForNonExistence(timeout: shellTimeout))
+        captureCore(app, "New space sheet AX5 with a name")
+        assertApart([save, name, explanation])
+        XCTAssertTrue(app.keyboards.firstMatch.exists && save.isHittable, "Create stays above the keyboard.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
+    }
+
     func testHelpAndConnectionsShowTheirPages() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -99,15 +123,19 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
     }
 
+    private func assertApart(_ elements: [XCUIElement]) {
+        for element in elements { XCTAssertTrue(element.exists, "\(element) is not in the accessibility tree.") }
+        let shown = elements.map { (label: $0.label, frame: $0.frame) }
+        for (upper, lower) in zip(shown, shown.dropFirst()) {
+            XCTAssertLessThanOrEqual(
+                upper.frame.maxY, lower.frame.minY + 0.5, "\(lower.label) covers \(upper.label).")
+        }
+    }
+
     private func setUpNewSpace(in app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
-        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
-        let field = app.textFields["native.setup.account"]
-        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText("Home cash")
-        guard await typeSetupOpening("10", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertFalse(app.buttons["native.setup.color.slate"].exists, "A second space must not ask for the color.")
+        await createAccountFixture(named: "Home cash", balance: "10", in: app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
     }
 }

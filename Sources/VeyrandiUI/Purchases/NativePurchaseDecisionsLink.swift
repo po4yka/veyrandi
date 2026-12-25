@@ -32,11 +32,8 @@
                     }
                     figures(purchases)
                     NavigationLink(value: route) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text.shell("Purchase decisions")
-                            if pending > 0 {
-                                Text.shell("Wallet payments to review: \(pending)").font(Font.allo(.footnote))
-                            }
+                        NativePlanningLinkLabel(title: "Purchase decisions", symbol: "cart") {
+                            if pending > 0 { Text.shell("Wallet payments to review: \(pending)") }
                         }
                     }
                     .accessibilityIdentifier("native.purchases.open")

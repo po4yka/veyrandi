@@ -11,7 +11,7 @@ extension XCTestCase {
     func openPlanningLink(_ link: String, page: String, in app: XCUIApplication) {
         selectShellRoot(.planning, in: app)
         let open = app.buttons[link]
-        lifeReveal(open, in: app)
+        lifeReveal(open, in: app, reach: 28)
         XCTAssertTrue(open.waitForExistence(timeout: shellTimeout), "Planning must offer \(link).")
         open.tap()
         XCTAssertTrue(app.shellElement(page).waitForExistence(timeout: shellTimeout), "\(page) must open.")
@@ -48,6 +48,10 @@ extension XCTestCase {
             var visible = app.windows.firstMatch.frame
             if let keyboard = try? app.keyboards.firstMatch.snapshot(), keyboard.frame.intersects(visible) {
                 visible.size.height = keyboard.frame.minY - visible.minY
+            }
+            let done = app.buttons["native.purchases.check.price.done"].firstMatch
+            if let bar = try? done.snapshot(), bar.frame.intersects(visible) {
+                visible.size.height = bar.frame.minY - visible.minY
             }
             if let top = app.visibleNavigationBarBottom() {
                 visible = visible.intersection(
@@ -108,9 +112,20 @@ extension XCTestCase {
         }
     }
 
-    func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false) {
+    private func lifeKeyboardLimit(in app: XCUIApplication) -> CGFloat {
+        let keyboard = app.keyboards.firstMatch
+        return keyboard.exists ? keyboard.frame.minY - 88 : .infinity
+    }
+
+    private func lifeTabBarLimit(in app: XCUIApplication) -> CGFloat {
+        let tabs = app.tabBars.firstMatch
+        guard tabs.exists, tabs.frame.minY > app.windows.firstMatch.frame.midY else { return .infinity }
+        return tabs.frame.minY - 8
+    }
+
+    func lifeReveal(_ element: XCUIElement, in app: XCUIApplication, inSheet: Bool = false, reach: Int = 16) {
         var barDrag = inSheet
-        for step in 0..<32 {
+        for step in 0..<(2 * reach) {
             let window = app.windows.firstMatch
             if barDrag, let hidden = lifeBarOverlap(element, in: app) {
                 let before = element.frame.minY
@@ -124,10 +139,9 @@ extension XCTestCase {
                 continue
             }
             if element.exists, element.isHittable {
-                guard inSheet else { return }
-                let keyboard = app.keyboards.firstMatch
-                let limit = keyboard.exists ? keyboard.frame.minY - 88 : .infinity
-                if element.frame.maxY <= limit { return }
+                let limit = inSheet ? lifeKeyboardLimit(in: app) : lifeTabBarLimit(in: app)
+                let before = element.frame.maxY
+                if before <= limit { return }
                 let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                     CGVector(dx: window.frame.midX, dy: max(limit - 140, window.frame.minY + 200)))
                 let travel = min(element.frame.maxY - limit + 16, max(limit - 140 - window.frame.minY - 120, 0))
@@ -135,12 +149,13 @@ extension XCTestCase {
                 start.press(
                     forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -travel)),
                     withVelocity: .slow, thenHoldForDuration: 0.1)
+                if !inSheet, element.frame.maxY >= before { return }
                 continue
             }
-            if inSheet && step >= 16 { return }
+            if inSheet && step >= reach { return }
             let middle = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: window.frame.midX, dy: window.frame.midY))
-            let travel = (step < 16 ? -1 : 1) * window.frame.height / 3
+            let travel = (step < reach ? -1 : 1) * window.frame.height / 3
             middle.press(
                 forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: travel)),
                 withVelocity: .fast, thenHoldForDuration: 0.1)

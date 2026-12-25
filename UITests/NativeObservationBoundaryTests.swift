@@ -5,9 +5,9 @@ final class NativeObservationBoundaryTests: XCTestCase {
     func testSyntheticRequestRoundTrip() async throws {
         let observation = try NativeObservationRequestSupport()
         let app = launchShell(observation.launchArguments)
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.scrollViews["native.setup.page"].waitForExistence(timeout: shellTimeout))
         _ = try XCTUnwrap(
-            app.shellElement("native.setup.currency").exists ? true : nil,
+            app.scrollViews["native.setup.page"].exists ? true : nil,
             "The isolated native app must be alive before its request is sent.")
         try await observation.ping(in: self)
     }
@@ -15,9 +15,9 @@ final class NativeObservationBoundaryTests: XCTestCase {
     func testStagedRequestKeepsServiceAliveUntilPublication() async throws {
         let observation = try NativeObservationRequestSupport()
         let app = launchShell(observation.launchArguments)
-        let currency = app.shellElement("native.setup.currency")
-        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
-        _ = try XCTUnwrap(currency.exists ? true : nil)
+        let setup = app.scrollViews["native.setup.page"]
+        XCTAssertTrue(setup.waitForExistence(timeout: shellTimeout))
+        _ = try XCTUnwrap(setup.exists ? true : nil)
         try await observation.ping(in: self)
         try await observation.assertStagedPublicationWaitsForCommit(in: self)
         XCTAssertEqual(app.state, .runningForeground)
@@ -55,12 +55,13 @@ final class NativeObservationBoundaryTests: XCTestCase {
         let observation = try NativeObservationRequestSupport()
         try observation.prepare(fault)
         let app = launchShell(observation.launchArguments(for: fault))
-        let currency = app.shellElement("native.setup.currency")
-        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
-        _ = try XCTUnwrap(currency.exists ? true : nil, "The isolated native app must be alive before its request.")
+        let setup = app.scrollViews["native.setup.page"]
+        XCTAssertTrue(setup.waitForExistence(timeout: shellTimeout))
+        _ = try XCTUnwrap(setup.exists ? true : nil, "The isolated native app must be alive before its request.")
         try await observation.assertRejected(fault, in: self)
         XCTAssertEqual(app.state, .runningForeground, "A rejected request must leave native setup in the foreground.")
         if fault == .fifoRequest {
+            guard await passSetupColor(in: app) else { return }
             let next = app.shellElement("native.setup.continue")
             XCTAssertFalse(next.isEnabled)
             app.buttons["EUR"].firstMatch.tap()

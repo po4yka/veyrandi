@@ -59,9 +59,9 @@
                                 submit()
                             } label: {
                                 Text.shell(
-                                    command == nil
-                                        ? "Save"
-                                        : submission?.isRetained == false ? "Retry review" : "Retry original save")
+                                    submission?.retentionFailed == true
+                                        ? "Retry review"
+                                        : command == nil || failure == nil ? "Save" : "Retry original save")
                             }
                             .disabled(busy || (command == nil && parsed == nil))
                             .accessibilityIdentifier("native.accountCorrection.save")
@@ -102,7 +102,7 @@
                 TextField(text: nameText) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "name").id("name")
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized)).foregroundStyle(
+                    Text.shell(LocalizedStringKey(source.account.type.titleKey)).foregroundStyle(
                         Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account type")
@@ -189,7 +189,7 @@
                                 expiry: expires ? NativeFinancialDay.from(expiry) : nil, liquidFunding: funding),
                             deviceID: ledger.deviceID, at: instant)
                         guard await model.prepare(command, source: source.read, at: instant) else { return }
-                    } else if !model.isRetained {
+                    } else if model.retentionFailed {
                         _ = await model.retryRetention(); return
                     }
                     invalid = false

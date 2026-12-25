@@ -15,6 +15,10 @@
             return Localizer(locale: locale).money(value)
         }
 
+        func spokenMoney(_ value: Money) -> String {
+            hidden ? "" : Localizer(locale: locale).spokenMoney(value)
+        }
+
         func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
             shown: String, spoken: String
         ) {

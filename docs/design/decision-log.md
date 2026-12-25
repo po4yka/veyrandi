@@ -562,6 +562,10 @@ of Settings. This replaces the decision of 2026-12-21, which kept the notice on 
 that decision stays true: the notice is in the content and scrolls with it, so it does not cover a root as the bottom
 accessory of the tab bar did ([section 3](spec/03-information-architecture.md)).
 
+Owner decision (2026-12-24): "Move them". The example notice on Planning and Capital on an iPad, and the notice and the
+period row of Overview in a wide window, move from the edge of the content to the edge of the title. The other places
+had this edge before ([section 3](spec/03-information-architecture.md)).
+
 Owner decision (2026-12-24): the example takes its day from the time when it is made: the latest 24th of a month that
 is over. It keeps that day. Before, its day was always 24 September 2026, so the example became older each day. The
 owner compared this rule with the exact day on which the example is made, which shows almost no spending at the start
@@ -572,3 +576,10 @@ gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six 
 drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
+
+Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
+rejected three variants of the old form (a stepped form, one summary card, a chat) with "First setup can have up to 12
+screens. But make them stunning and interesting", and accepted the flow of the threads after a native prototype:
+"Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
+([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
+the full-screen life-time form of 2026-12-22.

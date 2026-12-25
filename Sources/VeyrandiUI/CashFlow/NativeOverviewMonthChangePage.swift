@@ -52,7 +52,7 @@
                     ) {
                         NativeOverviewMonthFactor(
                             name: row.name ?? Localizer(locale: locale)("No category"), previous: row.previous,
-                            current: row.current, change: row.change, estimates: month.estimates,
+                            current: row.current, change: row.change, estimates: row.estimates,
                             color: OverviewColors.category(row.color), scale: scale, symbol: "chevron.forward")
                     }
                     .navigationLinkIndicatorVisibility(.hidden)
@@ -65,7 +65,7 @@
                     } label: {
                         NativeOverviewMonthFactor(
                             name: Localizer(locale: locale)("\(rest.count) more categories"), previous: rest.previous,
-                            current: rest.current, change: rest.change, estimates: month.estimates,
+                            current: rest.current, change: rest.change, estimates: rest.estimates,
                             color: Lumen.secondaryInk, scale: scale, symbol: "chevron.down")
                     }
                     .buttonStyle(.plain)
@@ -77,18 +77,13 @@
         }
 
         private var sentence: String {
-            let period = OverviewPresentation.period(month.comparisonPeriod, locale: locale)
-            let joined =
-                period
-                .replacing(" ", with: "\u{00A0}", maxReplacements: 1)
-                .replacing("\u{2009}", with: "\u{202F}")
-                .replacing(/[–—]/) { "\u{2060}\($0.output)\u{2060}" }
-            return NativeOverviewMonthText.change(month, locale: locale, spoken: false).replacing(period, with: joined)
+            NativeOverviewMonthText.unbroken(
+                NativeOverviewMonthText.change(month, locale: locale, spoken: false),
+                periods: [month.comparisonPeriod], locale: locale)
         }
     }
 
     private struct NativeOverviewMonthFactor: View {
-        @Environment(\.layoutDirection) private var layoutDirection
         let name: String
         let previous: ExactQuantity
         let current: ExactQuantity
@@ -126,9 +121,8 @@
                     Text(verbatim: name)
                     if let old = OverviewPresentation.money(previous), let new = OverviewPresentation.money(current) {
                         Text(
-                            verbatim: layoutDirection.flow([
-                                shown(old, estimates.previous), shown(new, estimates.current),
-                            ])
+                            verbatim: [shown(old, estimates.previous), shown(new, estimates.current)]
+                                .joinedByArrow(in: locale)
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(
@@ -152,7 +146,7 @@
         }
     }
 
-    private struct NativeOverviewSignedBar: View {
+    struct NativeOverviewSignedBar: View {
         let value: Double
         let scale: OverviewSignedScale
         let color: Color

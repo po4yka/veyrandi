@@ -2,6 +2,12 @@
 paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
+  - Sources/VeyrandiApplication/Subscriptions/NativeChargeCourse.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargeCourseView.swift
+  - Sources/VeyrandiUI/PlanningFields/NativeChargePins.swift
+  - Sources/VeyrandiUI/PlanningFields/NativePlanRow.swift
+  - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
+  - Sources/VeyrandiUI/Subscriptions/Review
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
   - Sources/VeyrandiUI/Destinations/NativeCapitalSnapshotsPage.swift
@@ -14,6 +20,10 @@ paths:
   - Sources/VeyrandiUI/OverviewTiles/NativeCapitalBalanceBar.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistorySection.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceHistoryText.swift
+  - Sources/VeyrandiUI/Purchases/NativeAnswerThread.swift
+  - Sources/VeyrandiUI/Purchases/NativePatternThreads.swift
+  - Sources/VeyrandiUI/Purchases/NativePurchasePatternsPage.swift
+  - Sources/VeyrandiApplication/Purchases/NativePatternBoard.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceLevel.swift
   - Sources/VeyrandiUI/Finance/NativeBalanceLevelView.swift
   - Sources/VeyrandiUI/DesignSystem/NativeChartStyle.swift
@@ -386,6 +396,70 @@ The subscription detail SHALL show the price of the subscription over time as a 
 - **WHEN** a subscription charges EUR 12.99 until 21 November and EUR 15.99 from 22 November, and today is 24 September
 - **THEN** the line steps up on 22 November after the today rule, the second step is dashed, and both steps are labeled with their amounts
 
+### Requirement: Charge course
+
+The subscription page and the sheet of a repeating payment SHALL show the price
+as the lead, then the charge course: at most 5 charges before today and at most
+6 after today, each as a pin at its true date. The height of a pin SHALL follow
+the amount, with a lowest height of 8 points, and a price of
+zero SHALL have no pin. A paid charge SHALL be solid. A
+charge before today with no recorded payment SHALL be an outline, a skipped charge
+SHALL be a low mark, and a planned charge SHALL have the stripes of planned data. The
+tint SHALL mark today only. The two months below the course SHALL be the ends of its
+axis, and today is always on the axis. A tap on a pin SHALL show its date, its state in
+words, and its amount below the course, with the estimate mark and the sign of an
+income. A charge with an unknown price SHALL have a dashed
+outline and the text Price not set. With hidden amounts, or with more than one
+currency, the pins of all charges that are not skipped SHALL have the same height.
+
+After a saved change, a pause, or a resume, the pins SHALL move one time from the
+old course to the new course when the form is closed. With Reduce Motion, the new
+course SHALL show at once.
+
+#### Scenario: A price that rises
+
+- **WHEN** a monthly subscription of 10 EUR costs 12 EUR from 1 December
+- **THEN** the pins before December are lower than the pins from December
+- **AND** a tap on the December pin shows its date and 12 EUR
+
+#### Scenario: Pause a repeating payment
+
+- **WHEN** the person pauses a monthly payment for November and December and closes the form
+- **THEN** the first planned pin moves to 1 January
+- **AND** the pins do not move while the form is open
+
+#### Scenario: Read the course with VoiceOver
+
+- **WHEN** VoiceOver is on the course and the person swipes up
+- **THEN** VoiceOver reads the date, the state, and the amount of the next charge
+
+### Requirement: Rows of subscriptions and repeating payments
+
+A row of a subscription or of a repeating payment SHALL show the category icon,
+the name, the date of the next charge, the amount, and the repeat. A ring around
+the icon SHALL show the part of the current cycle that has passed from the last
+charge to the next charge; a skipped charge does not count. Before the first charge,
+the cycle SHALL be as long as the time between the next two charges. A charge of today
+with no recorded payment SHALL be the next charge. The ring SHALL be a
+thread mark: a solid line for the passed part, a dashed line for the rest, and a
+head in the tint at today. A paused, ended, or archived plan, and a plan with no more
+charges, SHALL have a dashed ring with no head. An ending plan SHALL keep its ring and
+its date while a charge remains. Each of these states SHALL also be in words. An active plan SHALL NOT show the word
+Active in its row. At an accessibility text size the row SHALL have no icon and no
+ring. It SHALL show the name, then the next charge and the price as one text, with
+no year for a date of this year. The row of a repeating payment SHALL also show the
+repeat. The page of a subscription shows its repeat.
+
+#### Scenario: Read the subscription list
+
+- **WHEN** a monthly subscription has its last charge on 24 October and today is 4 November
+- **THEN** its row shows the amount, 24 November, and a ring that is 11 of 31 days full
+
+#### Scenario: Paused subscription
+
+- **WHEN** a subscription is paused
+- **THEN** its row shows Paused, a dashed ring, and no next date
+
 ### Requirement: Subscription cost views
 
 The Subscription costs page SHALL show, under the plan, a renewal calendar, a
@@ -437,6 +511,87 @@ The what-if SHALL write nothing and SHALL reset when the page closes.
 - **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
 - **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
 
+### Requirement: Subscription review
+
+The Review subscriptions page SHALL ask about one live subscription at a time.
+One mark for each live subscription SHALL show which questions are open, which
+subscription is in use, and which is not used, and a count SHALL give the
+answered questions of all of them. A mark SHALL open its question, also when it
+has an answer, and a second tap SHALL return to the first open question. The question SHALL show the yearly and the monthly cost, a thread
+with one bead for each charge of an average year, from 1 to 52 beads, and the
+statement that the answer does not cancel the subscription. The thread of a
+question with the answer "No" SHALL be empty, because its beads are on the thread
+of Could save.
+
+Could save SHALL stay below the question. It SHALL hold the unused subscriptions
+with their yearly cost, one total for each currency with no conversion, and the
+actions to pause or to cancel. A total SHALL be zero only when no subscription is
+unused. An unused subscription with no price SHALL stay out of the totals, and the
+page SHALL say so. After the save of a "No", the beads SHALL move to
+the thread of Could save and the total SHALL change to its new value. Only an answer
+SHALL move the beads; a reload of the page SHALL show its result at once. The page
+SHALL take the next answer only after the next question is in its place. The old
+question SHALL leave before the next one enters, and "No" and "Yes" SHALL keep
+their place from one question to the next. With all
+questions answered, the page SHALL show the date of the next question when a
+subscription is in use and say "Done" when none is, and Could save SHALL show only
+when it has a subscription.
+
+One time line SHALL show the next 60 days. Each subscription with a charge or a
+decision in this period SHALL have one lane with its charges, its reminder days,
+and its decision days, and SHALL give each of these dates as text. One line SHALL
+name the charge mark and the reminder mark. A free charge of a trial SHALL stay
+out of the lane. The
+lanes with a decision SHALL come first, by date. The decisions SHALL
+be below their lane with a decide-by date, and a lane SHALL open its subscription.
+Hidden mode SHALL hide each amount and the beads, and SHALL keep the names with
+masked digits, the threads, and the time line. With no live subscription and no
+charge to check, the page SHALL say that there is nothing to decide and link to
+all subscriptions.
+
+#### Scenario: Answer that a subscription is not used
+
+- **GIVEN** two open questions and no unused subscription
+- **WHEN** the person answers "No" for a subscription of 9.99 EUR a month
+- **THEN** Could save changes from 0.00 EUR to 119.88 EUR a year, the count changes to 1 of 2, and the next open question shows
+- **AND** the subscription stays active
+
+#### Scenario: The answer is not saved
+
+- **WHEN** the save of an answer fails
+- **THEN** the question stays with a message to try again, VoiceOver speaks the message, and no bead moves
+- **AND** the question of another subscription does not show the message
+
+#### Scenario: Double tap on an answer
+
+- **WHEN** the person taps "No" two times fast
+- **THEN** the page saves one answer, and the next question stays open
+
+#### Scenario: All questions have an answer
+
+- **WHEN** the person answers the last open question with "Yes"
+- **THEN** the question closes and the page shows the date of the next question, 91 days after the earliest "Yes"
+
+#### Scenario: Unused subscriptions in two currencies
+
+- **WHEN** the unused subscriptions cost 275.76 EUR and 360.00 GEL a year
+- **THEN** Could save shows both totals and no converted sum
+
+#### Scenario: Unused subscription with no price
+
+- **WHEN** the only unused subscription has no price
+- **THEN** Could save shows no total and says that 1 without a price is left out
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and the person answers "No"
+- **THEN** nothing moves: the marks and the total have their new state at once, and the beads on their new thread, the new row, and the next question enter with a fade
+
+#### Scenario: Large text
+
+- **WHEN** the text size is an accessibility size
+- **THEN** the time line shows each charge date, each reminder date, and each decision of a lane as text with no marks
+
 ### Requirement: Overview tile chart corrections
 
 The Liabilities tile SHALL draw its line with the trend-line rule: the earlier snapshots neutral, the current period tinted and heavier, and the end dot in the tint. The Net worth tile SHALL draw one zero line across its columns when a month is negative, with gains above it and losses below it; a valid zero month SHALL draw its track only, and a missing month SHALL draw a dashed empty track.
@@ -464,6 +619,74 @@ The work-time insight SHALL show the hours over the paid hours of the pay period
 
 - **WHEN** the insight has no net pay
 - **THEN** the track is empty and the hours figure says that it is unavailable
+
+### Requirement: Answer threads of the purchase patterns
+
+The purchase patterns SHALL show each group as one thread with one loop for each
+answered purchase. A thread SHALL have at least five places, and a place with no
+answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
+width of the thread. The thread SHALL start at the leading edge, also in a
+right-to-left layout. The loops of the answers "Not worth it" SHALL come first and
+SHALL be filled, so from five answers the length of the filled part is the rate.
+`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
+the filled loops. When a loop has too little width for this line, the line SHALL
+become thinner with the step.
+A group with fewer than five answers SHALL show its count of five and no percent.
+With no answers, the page SHALL show one thread with five dashed loops. The first
+answer SHALL draw its loop in this thread.
+From the first rate above zero, the page SHALL name the group with the highest rate
+of all groups above the threads. This line SHALL open the records of its group, and
+it SHALL NOT change when the person selects other groups.
+
+The person SHALL select the groups: category, payee, weekday, time of day, or days
+after income. The page SHALL open on the groups that contain the highest rate, or
+on categories when no group has a rate above zero. Categories and payees SHALL be
+in the order of their rate, then of their answers; the other groups keep their
+natural order. A new answer SHALL NOT change the order of categories or payees
+until the person selects groups again or opens the page again. When a record with
+an answer is deleted, its loop SHALL leave the thread on the same curve.
+
+The purchases that wait for an answer SHALL be on the same page below the threads.
+Below them, one row SHALL show the number of categories whose purchases get a
+question, and it SHALL open a page with a switch for each category. A switch SHALL
+NOT move the rows of its page. While the threads change after an answer, the page
+SHALL NOT accept a touch on the purchases below them. With hidden amounts, the page
+SHALL show "Amounts are hidden" in place of the threads, the purchases, and the categories.
+
+#### Scenario: No answers
+
+- **WHEN** the person opens the page and no purchase has an answer
+- **THEN** it shows one thread with five dashed loops, "Answers: 0 of 5", the purchases to review, and the row of the categories
+
+#### Scenario: First category to review
+
+- **WHEN** no category is selected, and the person opens the categories and turns one on
+- **THEN** each switch keeps its place, and the purchases of the category are below the threads when the person goes back
+
+#### Scenario: First answer
+
+- **WHEN** the page shows the thread with no answers and a purchase gets its answer
+- **THEN** the first dashed loop of this thread becomes a drawn loop, and the thread takes the name of the category
+
+#### Scenario: Four and five answers
+
+- **WHEN** a group with four answers gets its fifth answer
+- **THEN** the last dashed loop becomes a drawn loop, and the percent replaces the count
+
+#### Scenario: A new answer keeps the order
+
+- **WHEN** an answer gives the second category a higher rate than the first one
+- **THEN** both categories keep their places, and the next selection of categories puts the higher rate first
+
+#### Scenario: Other groups
+
+- **WHEN** the person selects weekdays while categories show
+- **THEN** each thread stays at its place and changes to the loops of its new group on the settle curve, and with Reduce Motion the old loops fade to the new loops with no movement
+
+#### Scenario: Answer in the review sheet
+
+- **WHEN** the person saves an answer in the review sheet
+- **THEN** the thread keeps its loops while the sheet is open and draws the new loop one time after the sheet closes
 
 ### Requirement: Chart accessibility and lists
 

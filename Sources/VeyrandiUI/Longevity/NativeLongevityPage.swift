@@ -10,7 +10,6 @@
         @Environment(\.locale) private var locale
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
-        @State private var selecting = false
         @State private var deleting = false
         @State private var saving = false
 
@@ -35,7 +34,7 @@
                     profileForm
                 }
             }
-            .longevityCountry(fields, selecting: $selecting, session: session)
+            .longevityCountry(fields, session: session)
             .onChange(of: profile) {
                 draft = nil; invalid = nil
             }
@@ -52,7 +51,7 @@
                 }
                 Section {
                     NativeLongevityFields(
-                        draft: fields, selecting: $selecting, session: session, invalid: invalid, showsSources: true)
+                        draft: fields, session: session, invalid: invalid, showsSources: true)
                     Button {
                         saving = true
                         let submitted = fields.wrappedValue

@@ -30,7 +30,7 @@
                         .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
                         LumenPicker(selection: edit(plan, \.type)) {
                             ForEach(AccountType.allCases, id: \.self) { type in
-                                Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
+                                Text.shell(LocalizedStringKey(type.titleKey)).tag(type)
                             }
                         } label: {
                             Text.shell("Account type")
@@ -109,8 +109,10 @@
                             Text.shell("Groups apply to new categories only.")
                         }
                         ForEach(preview.createdCategories.filter { !$0.otherGroups.isEmpty }) { plan in
-                            let groups = plan.otherGroups.formatted(.list(type: .and).locale(locale))
-                            Text.shell("The file also names \(plan.name) under \(groups). It becomes one category.")
+                            let name = NativeNameMask.name(plan.name, hidden: hidden)
+                            let groups = plan.otherGroups.map { NativeNameMask.name($0, hidden: hidden) }
+                                .formatted(.list(type: .and).locale(locale))
+                            Text.shell("The file also names \(name) under \(groups). It becomes one category.")
                         }
                     }
                 }

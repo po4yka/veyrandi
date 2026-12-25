@@ -11,6 +11,7 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
         public let change: ExactQuantity
         public let currentRecords: [EntityID<LedgerEvent>]
         public let previousRecords: [EntityID<LedgerEvent>]
+        public let estimates: NativeSpendingEstimates
     }
 
     public struct Rest: Hashable, Sendable {
@@ -18,6 +19,7 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
         public let current: ExactQuantity
         public let previous: ExactQuantity
         public let change: ExactQuantity
+        public let estimates: NativeSpendingEstimates
     }
 
     public let period: FinancialDateRange
@@ -33,6 +35,9 @@ public struct NativeOverviewMonthChange: Hashable, Sendable {
     public let rest: Rest?
 
     public var leading: ArraySlice<Category> { categories.dropLast(rest?.count ?? 0) }
+    public var comparesMonths: Bool {
+        period.start.day == 1 && (!closed || period.end.addingDaysIfInRange(1)?.day == 1)
+    }
     public var hasPreviousSpending: Bool { previousTotal != nil || isIncomplete }
 }
 
@@ -102,7 +107,10 @@ enum NativeOverviewMonthProjection {
             count: folded.count,
             current: folded.reduce(zero) { try $0.adding($1.current) },
             previous: folded.reduce(zero) { try $0.adding($1.previous) },
-            change: folded.reduce(zero) { try $0.adding($1.change) })
+            change: folded.reduce(zero) { try $0.adding($1.change) },
+            estimates: .init(
+                previous: folded.contains(where: \.estimates.previous),
+                current: folded.contains(where: \.estimates.current)))
     }
 
     private static func categories(
@@ -122,6 +130,9 @@ enum NativeOverviewMonthProjection {
         func records(_ group: FinancialReportGroup?) -> [EntityID<LedgerEvent>] {
             NativeOverviewReportProjection.sources(group?.rows.filter { $0.expense || $0.refund } ?? [])
         }
+        func isEstimated(_ group: FinancialReportGroup?) throws -> Bool {
+            try group.map { try ReportQualification.spending($0.netSpending, rows: $0.rows) } ?? false
+        }
         let now = try spending(current)
         let before = try spending(previous)
         let keys = Set(now.keys).union(before.keys)
@@ -132,7 +143,8 @@ enum NativeOverviewMonthProjection {
             return NativeOverviewMonthChange.Category(
                 categoryID: key, name: category?.name, color: category?.color, current: value, previous: old,
                 change: try value.subtracting(old), currentRecords: records(now[key]),
-                previousRecords: records(before[key]))
+                previousRecords: records(before[key]),
+                estimates: try .init(previous: isEstimated(before[key]), current: isEstimated(now[key])))
         }
         return try rows.filter { !$0.change.value.isZero }.sorted { lhs, rhs in
             let left = lhs.change.value.isNegative ? try lhs.change.value.negated() : lhs.change.value

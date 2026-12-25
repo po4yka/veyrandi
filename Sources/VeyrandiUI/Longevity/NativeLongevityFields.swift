@@ -27,10 +27,14 @@
         @MainActor
         func save(in session: NativeLongevitySession, now: Date, locale: Locale) async -> NativeLongevityInvalid? {
             guard !country.isEmpty else { return .country }
-            guard let year = year(in: locale) else { return .birthYear }
-            return await session.save(
-                LongevityProfile(country: country, birthYear: year, choice: choice, source: source, basis: basis),
-                now: now)
+            guard let profile = profile(in: locale) else { return .birthYear }
+            return await session.save(profile, now: now)
+        }
+
+        func profile(in locale: Locale) -> LongevityProfile? {
+            year(in: locale).map {
+                LongevityProfile(country: country, birthYear: $0, choice: choice, source: source, basis: basis)
+            }
         }
 
         mutating func follow(_ model: NativeLongevityModel) {
@@ -45,7 +49,6 @@
 
     struct NativeLongevityFields: View {
         @Binding var draft: NativeLongevityDraft
-        @Binding var selecting: Bool
         let session: NativeLongevitySession
         let invalid: NativeLongevityInvalid?
         var showsSources = false
@@ -60,7 +63,7 @@
         }
 
         var body: some View {
-            NativeCountryCard(country: draft.country, birthYear: $draft.birthYear, selecting: $selecting)
+            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -92,29 +95,31 @@
                 .accessibilityIdentifier("native.longevity.basis")
             }
             if let invalid {
-                message(invalid)
+                Text.shell(invalid.message)
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.longevity.invalid")
             }
         }
 
-        private func message(_ invalid: NativeLongevityInvalid) -> Text {
-            switch invalid {
-            case .country: Text.shell("Select a country.")
-            case .birthYear: Text.shell("Enter a birth year that gives an age from 0 to 110.")
-            case .choice: Text.shell("Select a life table of this country.")
+    }
+
+    extension NativeLongevityInvalid {
+        var message: LocalizedStringKey {
+            switch self {
+            case .country: "Select a country."
+            case .birthYear: "Enter a birth year that gives an age from 0 to 110."
+            case .choice: "Select a life table of this country."
             }
         }
     }
 
     extension View {
         func longevityCountry(
-            _ draft: Binding<NativeLongevityDraft>, selecting: Binding<Bool>, session: NativeLongevitySession
+            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession
         ) -> some View {
             onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
                 draft.wrappedValue.follow(session.model)
             }
-            .navigationDestination(isPresented: selecting) { NativeCountryList(country: draft.country) }
         }
     }
 #endif

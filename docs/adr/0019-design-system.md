@@ -137,6 +137,7 @@ the decisions here. Each entry names the file that holds the code.
 - A part of the section veil that joins a neighbor extends past the row, and the row clips it. The lit edge then runs around the section, not around each row. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 - The system reports the swipe-open state from iOS 27. An earlier system keeps the part of the section shape, with a square end, while the row is open. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 - The date control of a form or a list stops at AX3, and its label keeps the selected text size. The system control does not wrap or shrink, so the Russian date at AX5 is wider than the card of an iPhone. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
+- A form that keeps its focused field at the top scrolls when the keyboard changes the bottom inset, not when the first field gets the focus. The focus comes before the keyboard, so a scroll at the first focus moved the form alone, in one step. When the focus goes from one field to another, the keyboard stays and the inset does not change, so the form scrolls at the focus. The inset is a state value, so a focus and an inset that change in one update still scroll the form. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 
 ### VeyrandiUI: Lumen words
 
