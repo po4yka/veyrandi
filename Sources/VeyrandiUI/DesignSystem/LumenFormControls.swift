@@ -145,6 +145,19 @@
             modifier(LumenSheetTitle { _ in text })
         }
 
+        func lumenKeyboardDone(
+            _ typing: Bool, identifier: String, done: @escaping () -> Void
+        ) -> some View {
+            safeAreaInset(edge: .bottom, alignment: .trailing, spacing: 0) {
+                if typing {
+                    Button(action: done) { Text.shell("Done") }
+                        .buttonStyle(.glass)
+                        .accessibilityIdentifier(identifier)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                }
+            }
+        }
+
         func lumenSegmentedPicker() -> some View {
             modifier(LumenSegmentedPicker())
         }

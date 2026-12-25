@@ -33,7 +33,6 @@
     }
 
     struct NativeTripLargeExpenseSheet: View {
-        @Environment(\.layoutDirection) private var layoutDirection
         let trip: NativeOverviewTrip
         let expense: NativeTripLargeExpense
         let estimated: Bool
@@ -142,7 +141,8 @@
             let old = figures.tripAmount(before, on: today, estimated: estimated)
             let new = figures.tripAmount(after, on: today, estimated: estimated)
             return (
-                layoutDirection.flow([old.shown, new.shown]), figures.localizer("From \(old.spoken) to \(new.spoken)")
+                [old.shown, new.shown].joinedByArrow(in: figures.localizer.locale),
+                figures.localizer("From \(old.spoken) to \(new.spoken)")
             )
         }
 

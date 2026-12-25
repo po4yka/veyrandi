@@ -272,7 +272,7 @@ final class ShellDemoHeaderTests: XCTestCase {
 
     func testArabicTitleNoticeAndPeriodStartOnOneEdge() {
         let app = launchShell(ShellLaunch.arabic + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
-        for root in [ShellRoot.overview, .analytics, .transactions] {
+        for root in [ShellRoot.overview, .planning, .capital, .analytics, .transactions] {
             selectShellRoot(root, in: app)
             assertHeaderStartsOnTitleEdge(root, in: app)
         }
@@ -282,15 +282,23 @@ final class ShellDemoHeaderTests: XCTestCase {
         }
         XCTAssertFalse(app.buttons["\(month).6"].exists, "April must be the oldest month of the example.")
         assertHeaderStartsOnTitleEdge(.transactions, in: app)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        addTeardownBlock { restoreShellPortrait() }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
+        if app.shellElement("shell.sidebar.space").exists { app.shellSidebarToggle().tap() }
+        selectShellRoot(.overview, in: app)
+        assertHeaderStartsOnTitleEdge(.overview, in: app)
     }
 
     private func assertHeaderStartsOnTitleEdge(_ root: ShellRoot, in app: XCUIApplication) {
-        let identifier = root.periodIdentifier ?? ""
-        XCTAssertTrue(
-            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier).")).firstMatch
-                .waitForExistence(timeout: shellTimeout), "The row of \(root) must show the other periods.")
-        let notice = app.staticTexts["native.overview.demo.label"].firstMatch
-        assertPeriodStartsOnTitleEdge(root, notice: notice, in: app)
+        if let identifier = root.periodIdentifier {
+            let others = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier)."))
+            XCTAssertTrue(
+                others.firstMatch.waitForExistence(timeout: shellTimeout),
+                "The row of \(root) must show the other periods.")
+        }
+        assertTitleEdge(of: root, notice: app.staticTexts["native.overview.demo.label"].firstMatch, in: app)
     }
 }
 
@@ -301,10 +309,9 @@ extension XCTestCase {
     }
 
     func assertOneMarginAtEachSide(_ root: ShellRoot, in app: XCUIApplication) {
-        if root.periodIdentifier != nil { assertPeriodStartsOnTitleEdge(root, in: app) }
+        assertTitleEdge(of: root, in: app)
         guard root != .overview else { return }
         let title = largeTitle(of: root, in: app)
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
         let window = app.windows.firstMatch.frame
         let margin: CGFloat = window.width >= 414 ? 20 : 16
         let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
@@ -322,19 +329,20 @@ extension XCTestCase {
         XCTAssertEqual(result, .completed, "\(root): the cards must have their middle at \(middle): \(cards).")
     }
 
-    func assertPeriodStartsOnTitleEdge(_ root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {
+    func assertTitleEdge(of root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {
         let title = largeTitle(of: root, in: app)
-        let period = app.buttons[root.periodIdentifier ?? ""].staticTexts.firstMatch
+        let period = root.periodIdentifier.map { app.buttons[$0].staticTexts.firstMatch }
+        let header = [notice, period].compactMap(\.self)
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
         let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
         let edge = { (element: XCUIElement) in isArabic ? element.frame.maxX : element.frame.minX }
         let aligned = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
-                period.exists && [period, notice].compactMap(\.self).allSatisfy { abs(edge($0) - edge(title)) <= 1 }
+                header.allSatisfy { $0.exists && abs(edge($0) - edge(title)) <= 1 }
             }, object: nil)
         XCTAssertEqual(
             XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
-            "\(root): title \(title.frame), notice \(String(describing: notice?.frame)), period \(period.frame).")
+            "\(root): title \(title.frame), notice and period \(header.map(\.frame)).")
     }
 
     func assertNativeDemoHeaderSearch(arguments: [String], russian: Bool) async {

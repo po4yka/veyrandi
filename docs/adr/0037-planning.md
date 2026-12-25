@@ -341,6 +341,7 @@ the decisions here. Each entry names the file that holds the code.
 
 - A month is the mean Gregorian month of 146097 / 4800 days. With .skip, only the slots that the 400-year cycle keeps count. A schedule of every N months or years counts only the slots on its stride from the anchor. Without an anchor, all months or years count. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionNormalization.swift`)
 - A nil monthly or yearly cost means the current terms have no price. An unknown price is not a zero. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionPortfolio.swift`)
+- SubscriptionCostLine counts the charges of a year from the recurrence, not from the planned dates. The planned dates end with the horizon of the plan, and the yearly cost does not. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionPortfolio.swift`)
 - SubscriptionExposure keeps totals per currency. The code assumes no rate between currencies. (`Sources/VeyrandiCore/Domain/Planning/SubscriptionPortfolio.swift`)
 
 ### VeyrandiCore: Subscription discovery

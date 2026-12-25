@@ -33,9 +33,18 @@ extension NativeEntryTests {
         app.shellRootControl(.analytics).tap()
         app.shellElement("shell.toolbar.askAI").tap()
         XCTAssertTrue(app.shellElement("native.analysis.scope").waitForExistence(timeout: shellTimeout))
+        let forwarding = app.staticTexts["OpenRouter forwards each request to the provider of the model."]
+        app.shellElement("native.analysis.cloudRoute").tap()
+        XCTAssertTrue(forwarding.waitForExistence(timeout: shellTimeout), "The details must name the forwarding.")
+        attachLostChargeScreen("OpenRouter in the details of Ask AI", app: app)
+        app.buttons["native.analysis.route.done"].tap()
+        XCTAssertTrue(forwarding.waitForNonExistence(timeout: shellTimeout))
         askNativeQuestion("How much is left?", in: app)
         let send = app.buttons["native.analysis.review.send"]
         XCTAssertTrue(send.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<4 { guard !forwarding.isHittable else { break }; app.swipeUp() }
+        XCTAssertTrue(forwarding.isHittable, "The review must name the forwarding before the person agrees.")
+        attachLostChargeScreen("OpenRouter in the review of the request", app: app)
         send.tap()
         let approximate = app.shellElement("native.analysis.mayCharge.approximate")
         XCTAssertTrue(approximate.waitForExistence(timeout: shellTimeout), "The run points to the approximate charge.")

@@ -45,8 +45,7 @@ final class ShellIPadTests: XCTestCase {
                     app.shellSidebarToggle().tap()
                     XCTAssertEqual(pollUntil { sidebarIsOpen != wasOpen }, .completed, "The sidebar must change.")
                 }
-                let skipsOverview = landscape && !sidebarIsOpen
-                for root in ShellRoot.allCases where root != .overview || !skipsOverview {
+                for root in ShellRoot.allCases {
                     selectShellRoot(root, in: app)
                     assertOneMarginAtEachSide(root, in: app)
                 }
@@ -190,7 +189,7 @@ final class ShellIPadTests: XCTestCase {
         XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "shell.toolbar.add").count, 1)
         XCTAssertEqual(app.shellElement("shell.toolbar.add").label, addLabel)
         XCTAssertFalse(
-            app.navigationBars.buttons.matching(identifier: "OverflowBarButtonItem").firstMatch.exists,
+            app.toolbarOverflow.exists,
             "Every root action must fit without a native toolbar overflow button."
         )
         if root == .transactions {
