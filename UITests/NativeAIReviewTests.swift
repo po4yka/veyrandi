@@ -42,7 +42,7 @@ extension NativeEntryTests {
         XCTAssertTrue(sentence.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["Review my finances for this month."].exists)
 
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         openReviews(app)
         XCTAssertTrue(reviewRow(app).waitForExistence(timeout: shellTimeout), "The review must survive a relaunch.")

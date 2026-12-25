@@ -59,7 +59,7 @@ final class NativeBudgetTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         assertSavedBudget(app, limit: "€150.00")
         app.buttons["native.budget.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row.")).firstMatch
         XCTAssertTrue(revealLazyRow(row, in: app))
@@ -77,7 +77,7 @@ final class NativeBudgetTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         assertSavedBudget(app, limit: "€200.00")
         app.buttons["native.budget.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(revealLazyRow(row, in: app)); row.tap()
         assertTerms(app, limit: "200.00")

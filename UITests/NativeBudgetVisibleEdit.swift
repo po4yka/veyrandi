@@ -460,7 +460,7 @@ private extension NativeBudgetVisibleEdit {
         try requireAcknowledgedSave()
         proof.saved = true
         app.buttons["native.budget.done"].tap()
-        app.terminate(); app.launchArguments = launchArguments; app.launch()
+        test.restartShell(app, launchArguments)
         test.shellTabButton(.planning, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
         guard rows.firstMatch.waitForExistence(timeout: shellTimeout), rows.count == 1,

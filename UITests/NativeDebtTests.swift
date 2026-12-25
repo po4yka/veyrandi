@@ -25,7 +25,7 @@ final class NativeDebtTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.done"].tap()
         assertCash("€500.00", in: app, root: .capital)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row."))
             .firstMatch
@@ -58,7 +58,7 @@ final class NativeDebtTests: XCTestCase {
         app.buttons["native.debt.payment.save"].tap()
         XCTAssertTrue(app.shellElement("native.debt.payment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.debt.payment.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.capital, in: app).tap()
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
