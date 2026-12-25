@@ -25,6 +25,7 @@ the decisions here. Each entry names the file that holds the code.
 - Appearance choices do not change ledger values or access authority. (`Sources/VeyrandiApplication/Preferences/NativeAppearancePreferences.swift`)
 - The region does not select a currency, source permission or timezone. (`Sources/VeyrandiApplication/Preferences/NativeInterfacePreferences.swift`)
 - An interface choice changes formatting only. Billing calendars and display timezone keep their ownership. (`Sources/VeyrandiApplication/Preferences/NativeInterfacePreferences.swift`)
+- Only a language that the person selected in the app sets the layout direction. With no selection the window has no direction override, so a right-to-left layout that the system forces stays. (`Sources/VeyrandiUI/Preferences/NativeInterface.swift`)
 
 ### VeyrandiApplication: Rate feed
 

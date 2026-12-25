@@ -561,6 +561,10 @@ of Settings. This replaces the decision of 2026-12-21, which kept the notice on 
 that decision stays true: the notice is in the content and scrolls with it, so it does not cover a root as the bottom
 accessory of the tab bar did ([section 3](spec/03-information-architecture.md)).
 
+Owner decision (2026-12-24): "Move them". The example notice on Planning and Capital on an iPad, and the notice and the
+period row of Overview in a wide window, move from the edge of the content to the edge of the title. The other places
+had this edge before ([section 3](spec/03-information-architecture.md)).
+
 Owner decision (2026-12-24): the example takes its day from the time when it is made: the latest 24th of a month that
 is over. It keeps that day. Before, its day was always 24 September 2026, so the example became older each day. The
 owner compared this rule with the exact day on which the example is made, which shows almost no spending at the start

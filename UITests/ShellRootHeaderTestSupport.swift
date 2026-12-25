@@ -272,7 +272,7 @@ final class ShellDemoHeaderTests: XCTestCase {
 
     func testArabicTitleNoticeAndPeriodStartOnOneEdge() {
         let app = launchShell(ShellLaunch.arabic + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
-        for root in [ShellRoot.overview, .analytics, .transactions] {
+        for root in [ShellRoot.overview, .planning, .capital, .analytics, .transactions] {
             selectShellRoot(root, in: app)
             assertHeaderStartsOnTitleEdge(root, in: app)
         }
@@ -282,25 +282,33 @@ final class ShellDemoHeaderTests: XCTestCase {
         }
         XCTAssertFalse(app.buttons["\(month).6"].exists, "April must be the oldest month of the example.")
         assertHeaderStartsOnTitleEdge(.transactions, in: app)
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        addTeardownBlock { restoreShellPortrait() }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
+        if app.shellElement("shell.sidebar.space").exists { app.shellSidebarToggle().tap() }
+        selectShellRoot(.overview, in: app)
+        assertHeaderStartsOnTitleEdge(.overview, in: app)
     }
 
     private func assertHeaderStartsOnTitleEdge(_ root: ShellRoot, in app: XCUIApplication) {
-        let identifier = root.periodIdentifier ?? ""
         let title = app.navigationBars.staticTexts[root.titles[2]].firstMatch
-        let notice = app.staticTexts["native.overview.demo.label"].firstMatch
-        let period = app.buttons[identifier].staticTexts.firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
-        XCTAssertTrue(
-            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier).")).firstMatch
-                .waitForExistence(timeout: shellTimeout), "The row of \(root) must show the other periods.")
+        var header = [app.staticTexts["native.overview.demo.label"].firstMatch]
+        if let identifier = root.periodIdentifier {
+            header.append(app.buttons[identifier].staticTexts.firstMatch)
+            let others = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier)."))
+            XCTAssertTrue(
+                others.firstMatch.waitForExistence(timeout: shellTimeout),
+                "The row of \(root) must show the other periods.")
+        }
         let aligned = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
-                period.exists && abs(period.frame.maxX - title.frame.maxX) <= 1
-                    && abs(notice.frame.maxX - title.frame.maxX) <= 1
+                header.allSatisfy { $0.exists && abs($0.frame.maxX - title.frame.maxX) <= 1 }
             }, object: nil)
         XCTAssertEqual(
             XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
-            "\(root): title \(title.frame), notice \(notice.frame), period \(period.frame).")
+            "\(root): title \(title.frame), notice and period \(header.map(\.frame)).")
     }
 }
 
@@ -418,9 +426,9 @@ private extension XCTestCase {
         guard assertDemoSearchContext(app, query: query, captureFacts: true) else { return false }
         guard await assertDemoRecordOpens(app, query: query, russian: russian) else { return false }
         if largest {
-            let result = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
-                .firstMatch
-            captureNativeHeader(result, root: .transactions, in: app, name: "Complete native Search result readout")
+            captureNativeHeader(
+                app.recordRows.firstMatch, root: .transactions, in: app,
+                name: "Complete native Search result readout")
         }
         XCTAssertTrue(app.searchFields.firstMatch.exists, "The submitted Search query must remain available.")
         guard assertDemoSearchContext(app, query: query) else { return false }
@@ -447,7 +455,7 @@ private extension XCTestCase {
         XCTAssertTrue(facts[1].label.contains(query), "The matching row must retain the searched amount.")
         let exists = record.waitForExistence(timeout: shellTimeout)
         let actualQuery = app.searchFields.firstMatch.value as? String
-        let count = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count
+        let count = app.recordRows.count
         let selected = shellTabButton(.transactions, in: app).isSelected
         let retained = exists && actualQuery == query && count == 1 && selected
         if !retained {
@@ -468,8 +476,9 @@ private extension XCTestCase {
         let original = record.staticTexts.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(record.isEnabled)
         guard record.isEnabled else { return false }
-        record.tap()
         let detail = app.collectionViews["native.transaction.detail"]
+        let besideList = detail.exists
+        record.tap()
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
         guard detail.exists else { return false }
         let summary = app.shellElement("native.transaction.summary")
@@ -491,6 +500,11 @@ private extension XCTestCase {
         let back = bar.buttons.matching(
             NSPredicate(
                 format: "label IN %@", russian ? ["Операции", "Назад"] : ["Transactions", "Back"]))
+        if besideList {
+            XCTAssertEqual(back.count, 0, "A record beside the list has no Back command.")
+            XCTAssertTrue(record.isSelected, "The list must show which record is open beside it.")
+            return assertDemoSearchContext(app, query: query)
+        }
         XCTAssertEqual(back.count, 1)
         guard back.count == 1 else { return false }
         let ready = await waitForNativeAction(back.firstMatch, in: app)

@@ -43,21 +43,30 @@ final class ShellCollapsedTitleFitTests: XCTestCase {
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let portraitFitsWord = app.windows.firstMatch.frame.width >= Self.proMaxWidth
         let (add, wordWidth) = collapse(.overview, in: app)
-        XCTAssertLessThan(add.frame.width, wordWidth, "Portrait has no room for the word in Russian.")
+        assertAdd(add, showsWord: portraitFitsWord, wordWidth: wordWidth, "in portrait")
 
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
-        let wide = NSPredicate { _, _ in abs(add.frame.width - wordWidth) <= 1 }
-        expectation(for: wide, evaluatedWith: nil)
-        waitForExpectations(timeout: shellTimeout)
+        assertAdd(add, showsWord: !portraitFitsWord, wordWidth: wordWidth, "in landscape")
         XCTAssertFalse(app.shellElement("shell.toolbar.avatar").isHittable, "The bar must stay collapsed.")
 
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
-        let narrow = NSPredicate { _, _ in add.frame.width < wordWidth - 1 }
-        expectation(for: narrow, evaluatedWith: nil)
-        waitForExpectations(timeout: shellTimeout)
+        assertAdd(add, showsWord: portraitFitsWord, wordWidth: wordWidth, "in portrait again")
+    }
+
+    private static let proMaxWidth: CGFloat = 440
+
+    private func assertAdd(_ add: XCUIElement, showsWord: Bool, wordWidth: CGFloat, _ pose: String) {
+        let reached = pollUntil {
+            showsWord ? abs(add.frame.width - wordWidth) <= 1 : add.frame.width < wordWidth - 1
+        }
+        XCTAssertEqual(
+            reached, .completed,
+            "Add must show \(showsWord ? "its word" : "its symbol only") \(pose): "
+                + "\(add.frame.width), with the word \(wordWidth).")
     }
 
     private func collapse(_ root: ShellRoot, in app: XCUIApplication) -> (add: XCUIElement, wordWidth: CGFloat) {
