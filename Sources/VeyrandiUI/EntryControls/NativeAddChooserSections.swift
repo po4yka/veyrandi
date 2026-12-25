@@ -65,7 +65,7 @@
                     Label {
                         NativeBankImportLabel(spaceID: ledger.spaceID)
                     } icon: {
-                        Image(systemName: "doc.badge.plus")
+                        Image(systemName: "square.and.arrow.down")
                     }
                 }
                 .accessibilityIdentifier("native.entry.import")
