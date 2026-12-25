@@ -134,6 +134,7 @@
         let search: String
         let select: (Currency) -> Void
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
 
         static func matches(_ code: String, _ search: String, _ locale: Locale) -> Bool {
             let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -164,13 +165,18 @@
         }
 
         private func row(_ code: String) -> some View {
-            Button {
+            let layout =
+                textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            return Button {
                 if let currency = Currency(supportedCode: code) { select(currency) }
             } label: {
                 HStack {
-                    Text(verbatim: code)
-                    Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? code).foregroundStyle(
-                        Lumen.secondaryInk)
+                    layout {
+                        Text(verbatim: code)
+                        LumenWords(verbatim: locale.localizedString(forCurrencyCode: code) ?? code)
+                            .foregroundStyle(Lumen.secondaryInk)
+                    }
                     Spacer()
                     if selected?.code == code { Image(systemName: "checkmark") }
                 }
