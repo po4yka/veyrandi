@@ -3,6 +3,7 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     extension NativeReviewedCommandContent {
         @ViewBuilder func retainedQuote(_ value: InvestmentAsset) -> some View {

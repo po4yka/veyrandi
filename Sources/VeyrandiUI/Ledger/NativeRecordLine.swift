@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import VeyrandiCore
+    import VeyrandiPresentation
 
     enum NativeRecordLine {
         static func text(

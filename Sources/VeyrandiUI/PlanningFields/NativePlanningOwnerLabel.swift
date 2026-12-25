@@ -1,4 +1,5 @@
 public import Foundation
+import VeyrandiPresentation
 
 public enum NativePlanningOwnerLabel {
     public enum Kind: Sendable { case budget, goal }
