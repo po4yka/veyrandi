@@ -42,6 +42,7 @@
     "Sources/VeyrandiUI": 2
   },
   "directional-symbol": {},
+  "docked-action-bar": {},
   "dynamic-code": {},
   "fixed-sleep": {
     "UITests": 2
@@ -114,7 +115,7 @@
     "Sources/VeyrandiApplication": 54,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
-    "Tests": 8,
+    "Tests": 7,
     "Widgets": 1
   },
   "system-text-style": {

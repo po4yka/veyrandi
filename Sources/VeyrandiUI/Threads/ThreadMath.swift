@@ -1,4 +1,4 @@
-import Foundation
+import Darwin
 
 struct WorkThread: Equatable, Sendable {
     static let mostPasses = 62.0
@@ -85,7 +85,7 @@ struct ThingThread: Equatable, Sendable {
     func minutes(on day: Double) -> Double { minutes / max(day, 1) }
     func place(of day: Double) -> Double { ((min(max(day, 1), end) - 1) / (end - 1)).squareRoot() }
     func day(at place: Double) -> Int {
-        let day = Int((1 + pow(min(max(place, 0), 1), 2) * (end - 1)).rounded())
+        let day = Int((1 + Darwin.pow(min(max(place, 0), 1), 2) * (end - 1)).rounded())
         return ended ? min(day, days) : day
     }
 
@@ -109,6 +109,6 @@ struct ThingThread: Equatable, Sendable {
 
     func thickness(on day: Double) -> Double {
         let full = max(minutes, Self.floor * 2)
-        return min(max(log(max(minutes(on: day), Self.floor)) / log(full), 0), 1)
+        return min(max(Darwin.log(max(minutes(on: day), Self.floor)) / Darwin.log(full), 0), 1)
     }
 }
