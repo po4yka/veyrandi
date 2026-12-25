@@ -23,6 +23,42 @@ public struct NativeTransactionResults: Hashable, Sendable {
     }
 }
 
+public struct NativeRecordLinkGroups: Sendable {
+    public let linked: [LedgerEvent]
+    public let insideDates: [NativeTransactionDay]
+    public let others: [NativeTransactionDay]
+}
+
+public struct NativeRecordLinkQuery: Sendable {
+    public let query: NativeTransactionQuery
+    public let linked: Set<UUID>
+    public let dates: FinancialDateRange?
+
+    public init(query: NativeTransactionQuery, linked: Set<UUID>, dates: FinancialDateRange?) {
+        self.query = query
+        self.linked = linked
+        self.dates = dates
+    }
+
+    @concurrent
+    public func search(
+        book: LedgerBook, locale: Locale, hidden: Bool, today: FinancialDate, lifeTime: NativeTransactionTimeBasis?
+    ) async -> NativeRecordLinkGroups? {
+        do {
+            let records = try query.results(in: book, locale: locale, amountsHidden: hidden, today: today)
+            let rest = records.filter { !linked.contains($0.id.rawValue) }
+            let inside = rest.filter { dates?.contains($0.dates.financialDate) == true }
+            let others = rest.filter { dates?.contains($0.dates.financialDate) != true }
+            return try .init(
+                linked: records.filter { linked.contains($0.id.rawValue) },
+                insideDates: NativeTransactionQuery.days(of: inside, category: nil, lifeTime: lifeTime),
+                others: NativeTransactionQuery.days(of: others, category: nil, lifeTime: lifeTime))
+        } catch {
+            return nil
+        }
+    }
+}
+
 extension NativeTransactionQuery {
     public func investigate(
         in book: LedgerBook, locale: Locale, amountsHidden: Bool, today: FinancialDate,
@@ -42,7 +78,7 @@ extension NativeTransactionQuery {
             of: results(in: book, locale: locale, amountsHidden: amountsHidden, today: today), category: category)
     }
 
-    private static func days(
+    fileprivate static func days(
         of records: [LedgerEvent], category: ScopedReference<VeyrandiCore.Category>?,
         lifeTime: NativeTransactionTimeBasis? = nil
     ) throws -> [NativeTransactionDay] {

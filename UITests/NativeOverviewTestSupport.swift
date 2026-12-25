@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 extension NativeOverviewTests {
     func verifyTripLinkedRecordAmountPixels(in app: XCUIApplication) {
-        let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "+€2,200.00"
+        let pickerID = "native.overview.trip.links", title = "Link existing records", expected = "+€1,210.00"
         let windows = app.windows.containing(.collectionView, identifier: pickerID)
             .containing(.navigationBar, identifier: title)
         XCTAssertEqual(windows.count, 1, "One native window must own the original picker and its navigation bar.")
@@ -21,6 +21,7 @@ extension NativeOverviewTests {
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
                 "native.overview.trip.link.", "Income", expected))
+        XCTAssertTrue(revealLazyRow(rows.firstMatch, in: app))
         XCTAssertEqual(rows.count, 1, "The original demo income must identify one native record switch.")
         guard rows.count == 1 else { return }
         let row = rows.firstMatch

@@ -15,10 +15,8 @@
         @Environment(\.nativeBookWritable) var writable
         @Environment(\.nativeAttachmentStore) private var attachmentStore
         @Environment(NativeRecordUndoNotice.self) var undoNotice: NativeRecordUndoNotice?
-        @Environment(\.verticalSizeClass) var verticalSizeClass
         @Figures private var figures
         var besideRecordPane = false
-        @Environment(\.dynamicTypeSize) var textSize
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var filtersPresented = false

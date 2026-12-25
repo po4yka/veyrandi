@@ -230,18 +230,20 @@ extension NativeOverviewTests {
         let source = app.switches.matching(
             NSPredicate(
                 format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
-                "native.overview.trip.link.", "Housing", "702.00")
+                "native.overview.trip.link.", "Groceries", "30.80")
         ).firstMatch
-        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout), "The newest records must come first.")
         XCTAssertEqual(source.value as? String, "0")
         let sourceIdentity = source.identifier
         guard revealTripLinkedRecord(source, in: app) else { return }
+        let place = source.frame
         setShellSwitch(source, to: "1")
         XCTAssertEqual(source.value as? String, "1")
+        XCTAssertEqual(source.frame, place, "A linked record must keep its place until the list opens again.")
         app.navigationBars["Link existing records"].buttons.firstMatch.tap()
         await saveOverviewEditor("native.overview.trip.save", editor: editor, in: app)
         let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend")).firstMatch
-        XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout)); trip.tap()
+        XCTAssertTrue(revealLazyRow(trip, in: app)); trip.tap()
         XCTAssertTrue(app.shellElement("native.overview.trip.detail").waitForExistence(timeout: shellTimeout))
         app.buttons["native.overview.trip.edit"].tap()
         enterOverviewText("Lake weekend revised", field: "native.overview.trip.name", editor: editor, in: app)
@@ -253,7 +255,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         openOverviewTrips(in: app, largest: largest)
         let restored = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised")).firstMatch
-        XCTAssertTrue(restored.waitForExistence(timeout: shellTimeout)); restored.tap()
+        XCTAssertTrue(revealLazyRow(restored, in: app)); restored.tap()
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(revealLazyRow(app.staticTexts["€350.25"], in: app))
         app.buttons["native.overview.trip.edit"].tap()
@@ -277,7 +279,17 @@ extension NativeOverviewTests {
                 values: [("name", "Lake weekend revised"), ("budget", "350.25")])
             let link = app.shellElement(editor).buttons["native.overview.trip.link"]
             revealOverviewEditor(link, editor: editor, in: app); link.tap()
-            XCTAssertEqual(app.switches[sourceIdentity].value as? String, "1")
+            XCTAssertTrue(restoredSource.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(restoredSource.value as? String, "1")
+            let search = app.searchFields.firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+            search.tap(); search.typeText("housing\n")
+            XCTAssertTrue(
+                restoredSource.waitForNonExistence(timeout: shellTimeout), "Search hides a linked record too.")
+            let found = app.switches.matching(
+                NSPredicate(
+                    format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.overview.trip.link.", "Housing"))
+            XCTAssertTrue(found.firstMatch.exists, "Search keeps the records of the category.")
         }
     }
 
