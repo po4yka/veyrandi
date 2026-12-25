@@ -42,7 +42,9 @@ final class NativeOverviewRecoveryTests: XCTestCase {
     }
 
     func testReviewedConcurrentTripLinkStaysUnlinkedAfterSecondConflict() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let base =
+            ShellLaunch.english + ShellLaunch.fullOverview
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(base + ["-native-test-overview-recovery", "trip-conflicts"])
         openTrip(in: app)
         app.buttons["native.overview.trip.edit"].tap()
