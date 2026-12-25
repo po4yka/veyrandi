@@ -1,6 +1,3 @@
-import Foundation
-import VeyrandiCore
-
 extension NativeConversationAmountCheck {
     static let swedishWords = NativeAmountWords(
         exact: [

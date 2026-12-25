@@ -77,6 +77,6 @@ struct NativeCaptureThaiTests {
 
     @Test func aLongRunOfNumberWordsDoesNotExhaustTheStack() {
         let text = String(repeating: "1พัน ", count: 20_000)
-        #expect(NativeThaiText.scaled(1, at: text.index(after: text.startIndex), in: text) != nil)
+        #expect(NativeThaiText.scaled(Decimal(1), at: text.index(after: text.startIndex), in: text) != nil)
     }
 }

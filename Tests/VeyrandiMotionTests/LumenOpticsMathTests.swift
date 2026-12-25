@@ -1,4 +1,4 @@
-import CoreGraphics
+import Darwin
 import Testing
 @testable import VeyrandiUI
 
@@ -45,7 +45,7 @@ struct LumenTiltFilterTests {
 @Suite("Tilt angles of the light optics")
 struct LumenTiltAngleTests {
     private static func gravity(pitch: Double, roll: Double = 0) -> SIMD3<Double> {
-        SIMD3(sin(roll), -cos(pitch) * cos(roll), -sin(pitch) * cos(roll))
+        SIMD3(Darwin.sin(roll), -Darwin.cos(pitch) * Darwin.cos(roll), -Darwin.sin(pitch) * Darwin.cos(roll))
     }
 
     @Test("An upright device has no angle, and back and forward have opposite signs")
