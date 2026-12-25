@@ -90,6 +90,7 @@
         @Binding var sheet: NativePlanSheet?
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }
 
@@ -139,6 +140,7 @@
             } label: {
                 Text.shell("Add a cost")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
             if !plan.usesStatedEstimate {
                 Button {
@@ -146,6 +148,7 @@
                 } label: {
                     Text.shell("Range and quote")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.estimate.open").nativeWriteControl()
             }
         }
@@ -167,7 +170,7 @@
                         Text.shell("Price not set")
                     }
                 } label: {
-                    Text(verbatim: cost.name)
+                    Text(verbatim: NativeNameMask.name(cost.name, hidden: hidden))
                     Text(verbatim: details(cost))
                 }
             }

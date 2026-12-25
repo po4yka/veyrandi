@@ -10,13 +10,15 @@
         let url: URL
         let spaceID: SpaceID
         let owner: LocalIdentity
+        private var refusesFirstAccount: Bool
         let failsOnce: Bool
         private var failed: Set<UUID> = []
 
         init(
             writable: SwiftDataLedgerRepository, reviews: SwiftDataLedgerCommandReviewStore, url: URL,
-            spaceID: SpaceID, owner: LocalIdentity, failsOnce: Bool
+            spaceID: SpaceID, owner: LocalIdentity, refusesFirstAccount: Bool, failsOnce: Bool
         ) {
+            self.refusesFirstAccount = refusesFirstAccount
             self.writable = writable; self.reviews = reviews; self.url = url; self.spaceID = spaceID; self.owner = owner
             self.failsOnce = failsOnce
         }
@@ -26,7 +28,8 @@
         ) async throws -> LedgerCommitAcceptance {
             let source = try await writable.read(spaceID: spaceID)
             let first = failed.insert(review.operationID).inserted
-            if !source.ledger.accounts.isEmpty, first || !failsOnce {
+            if refusesFirstAccount || (!source.ledger.accounts.isEmpty && (first || !failsOnce)) {
+                refusesFirstAccount = false
                 let readOnly = try SwiftDataLedgerRepository(
                     storeURL: url, spaceID: spaceID, localOwner: owner, storageAllowsSave: false, clock: Date.init)
                 return try await SwiftDataReviewedCommandExecutor(ledger: readOnly, reviews: reviews).execute(

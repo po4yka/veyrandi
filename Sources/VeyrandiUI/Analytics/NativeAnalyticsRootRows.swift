@@ -105,7 +105,8 @@
         @Figures private var figures
 
         private func difference(_ hours: NativeAnalyticsHours?) -> String? {
-            guard !hidden, let report else { return nil }
+            guard let report else { return nil }
+            if hidden { return Localizer(locale: locale)("Amounts are hidden") }
             if let time = hours?.texts(
                 figures, money: (report.income, report.expense, report.difference), estimated: report.estimate)?[2]
             {
@@ -122,7 +123,8 @@
         }
 
         private func leader(_ hours: NativeAnalyticsHours?) -> String? {
-            guard !hidden, let report, report.expense != nil, report.categories.count > 1,
+            if hidden, report != nil { return Localizer(locale: locale)("Amounts are hidden") }
+            guard let report, report.expense != nil, report.categories.count > 1,
                 let first = report.categories.first, first.complete,
                 let money = OverviewPresentation.money(first.amount)
             else { return nil }
@@ -150,15 +152,36 @@
             _ title: LocalizedStringKey, detail: String?, spoken: String? = nil, route: AnalyticsRoute, id: String
         ) -> some View {
             NavigationLink(value: ShellRoute.analytics(route)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell(title)
-                    if let detail {
-                        Text(verbatim: detail).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                            .accessibilityLabel(Text(verbatim: spoken ?? detail))
-                    }
-                }
+                let caption = detail.map { Text(verbatim: $0).accessibilityLabel(Text(verbatim: spoken ?? $0)) }
+                NativeReportRow(title: Text.shell(title), detail: caption) { mark(id) }
             }
             .accessibilityIdentifier("native.analytics.report.\(id)")
+        }
+
+        @ViewBuilder private func mark(_ id: String) -> some View {
+            if !hidden, let report {
+                if id == "cashFlow", let income = OverviewChartGeometry.value(report.income),
+                    let expense = OverviewChartGeometry.value(report.expense), max(income, expense) > 0
+                {
+                    NativeReportFlowMark(income: income, expense: max(0, expense))
+                } else if id == "categories", report.expense != nil, report.categories.count > 1 {
+                    let parts = shares(report.categories)
+                    if !parts.isEmpty { LumenTileShareBar(parts: parts).frame(width: 64, height: 12) }
+                }
+            }
+        }
+
+        private func shares(_ categories: [NativeOverviewCategory]) -> [LumenTileShare] {
+            let values = categories.compactMap { OverviewChartGeometry.value($0.amount) }
+            let whole = values.reduce(0, +)
+            guard values.count == categories.count, whole > 0, values.allSatisfy({ $0 >= 0 }) else { return [] }
+            let parts = zip(categories, values).prefix(4).enumerated().map { index, part in
+                LumenTileShare(
+                    id: "\(index)", share: part.1 / whole, color: OverviewColors.category(part.0))
+            }
+            let rest = 1 - parts.map(\.share).reduce(0, +)
+            guard categories.count > parts.count else { return parts }
+            return parts + [LumenTileShare(id: "rest", share: rest, color: Lumen.secondaryInk)]
         }
     }
 

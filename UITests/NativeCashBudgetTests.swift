@@ -27,7 +27,7 @@ final class NativeCashBudgetTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch
@@ -59,7 +59,7 @@ final class NativeCashBudgetTests: XCTestCase {
         app.buttons["native.budget.cash.save"].tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Food envelope revised")); row.tap()

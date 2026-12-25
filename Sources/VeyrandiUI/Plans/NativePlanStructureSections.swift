@@ -88,12 +88,14 @@
                     } label: {
                         Text.shell("Add a payment stage")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.stage.add").nativeWriteControl()
                     Button {
                         sheet = .stage(nil, deposit: true)
                     } label: {
                         Text.shell("Add a deposit")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.deposit.add").nativeWriteControl()
                 }
                 if let figures { stageNotes(figures) }
@@ -116,19 +118,23 @@
             .foregroundStyle(.primary)
             .disabled(!writable)
             .accessibilityIdentifier("native.plan.stage.\(stage.name)")
-            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(Lumen.secondaryInk) }
+            if let note = NativeNameMask.note(stage.bookingNote, hidden: hidden) {
+                Text(verbatim: note).foregroundStyle(Lumen.secondaryInk)
+            }
             if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
                 Button {
                     sheet = .record(stage.id, .depositRetained)
                 } label: {
                     Text.shell("Part of the deposit was retained")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.stage.retained")
                 Button {
                     sheet = .record(stage.id, .depositReturned)
                 } label: {
                     Text.shell("The deposit came back")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.stage.returned")
             }
         }
@@ -192,6 +198,7 @@
                     } label: {
                         Text.shell("Set aside money")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.funding").nativeWriteControl()
                     recordActions(figures)
                 }
@@ -242,6 +249,7 @@
                 } label: {
                     Text.shell("Link a record")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.record.link")
             }
         }

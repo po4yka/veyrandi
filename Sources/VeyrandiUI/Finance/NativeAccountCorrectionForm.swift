@@ -63,6 +63,7 @@
                                         ? "Retry review"
                                         : command == nil || failure == nil ? "Save" : "Retry original save")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(busy || (command == nil && parsed == nil))
                             .accessibilityIdentifier("native.accountCorrection.save")
                         }
@@ -102,7 +103,7 @@
                 TextField(text: nameText) { Text.shell("Account name").foregroundStyle(Lumen.secondaryInk) }
                     .focused($focused, equals: "name").id("name")
                 LabeledContent {
-                    Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized)).foregroundStyle(
+                    Text.shell(LocalizedStringKey(source.account.type.titleKey)).foregroundStyle(
                         Lumen.secondaryInk)
                 } label: {
                     Text.shell("Account type")

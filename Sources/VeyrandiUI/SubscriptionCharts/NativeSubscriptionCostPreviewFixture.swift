@@ -76,6 +76,24 @@
         static func loaded() throws -> NativeSubscriptionPlan { try plan(plans()) }
         static func incomplete() throws -> NativeSubscriptionPlan { try plan(plans(missingPrice: true)) }
 
+        static func single() throws -> NativeSubscriptionPlan { try plan(Array(plans().prefix(1))) }
+
+        static func largeYearly() throws -> NativeSubscriptionPlan {
+            let insurance = try subscription(
+                "Insurance", .yearly(every: 1, month: 2, day: 7), anchor: day(2027, 2, 7), steps: steady("1200"))
+            return try plan(Array(plans().prefix(2)) + [insurance])
+        }
+
+        static func many() throws -> NativeSubscriptionPlan {
+            let prices = ["12.99", "4.99", "2.99", "21.00", "9.99", "7.50", "1.99"]
+            let services = try "ABCDEFGHIJKLMN".enumerated().map { index, letter in
+                try subscription(
+                    "\(letter) service", .monthly(every: 1, day: 1 + index), anchor: day(2026, 10, 1 + index),
+                    steps: steady(prices[index % prices.count]))
+            }
+            return try plan(plans() + services)
+        }
+
         static func share() throws -> NativeSubscriptionMonthShare {
             guard let average = try loaded().averageMonth else { throw Failure.missingShare }
             let spending = MoneyCalculations.quantity(try Money("1378.22", currency: .eur))

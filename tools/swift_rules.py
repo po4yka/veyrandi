@@ -552,6 +552,13 @@ RULES: dict[str, Rule] = {
         ("Sources/VeyrandiUI",),
         placeholder_without_ink,
     ),
+    "docked-action-bar": Rule(
+        re.compile(r"\bsafeAreaBar\(\s*edge\s*:\s*(?:VerticalEdge\s*)?\.bottom\b"),
+        "Dock an action with lumenDock { }; a button in a safeAreaBar takes touches about 15 points outside its edge "
+        "(docs/adr/0019-design-system.md).",
+        ("Sources/VeyrandiUI",),
+        exclude=("Sources/VeyrandiUI/DesignSystem/LumenSurface.swift",),
+    ),
     "corner-radius-literal": Rule(
         re.compile(r"\bcornerRadius\s*:\s*[0-9]"),
         "Read the radius from the design system; a screen adds no radius "

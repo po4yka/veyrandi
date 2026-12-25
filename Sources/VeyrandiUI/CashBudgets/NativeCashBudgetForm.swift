@@ -9,7 +9,6 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.dismiss) var dismiss
         @Environment(NativeBudgetUndoNotice.self) var notice: NativeBudgetUndoNotice?
-        @Environment(\.nativePalette) var palette
         @Environment(\.amountsHidden) var hidden
         @State var input: NativeCashBudgetInput
         @State var categoryKey: String?
@@ -147,12 +146,12 @@
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     save()
                 } label: {
                     Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -167,7 +166,8 @@
                 Text.shell("New category").tag(Optional("new"))
                     .accessibilityIdentifier("native.budget.cash.category.new")
                 ForEach(categories, id: \.id) { category in
-                    Text(verbatim: category.name).tag(Optional(category.id.rawValue.uuidString))
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
+                        Optional(category.id.rawValue.uuidString))
                 }
             } label: {
                 Text.shell("Category")
@@ -225,7 +225,7 @@
                         dismiss()
                     } label: {
                         Text.shell("Done")
-                    }.accessibilityIdentifier("native.budget.cash.done")
+                    }.buttonStyle(.actionCapsule).accessibilityIdentifier("native.budget.cash.done")
                 }
             }
         }

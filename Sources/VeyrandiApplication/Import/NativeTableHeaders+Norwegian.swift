@@ -1,5 +1,3 @@
-import Foundation
-
 extension NativeTableHeaders {
     static let norwegianWords: [NativeImportTarget: [String]] = [
         .accountType: ["kontotype"],

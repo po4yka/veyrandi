@@ -46,7 +46,7 @@ struct MacAnalysisOptions: View {
             }
         }
         .formStyle(.grouped)
-        .toggleStyle(.checkbox)
+        .toggleStyle(.checkbox).macSolidTint()
         .accessibilityIdentifier("analysisOptions")
     }
 

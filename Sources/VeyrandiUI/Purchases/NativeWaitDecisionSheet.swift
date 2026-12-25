@@ -65,6 +65,7 @@
                     } label: {
                         Text.shell("Reopen")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isSaving)
                     .accessibilityIdentifier("native.purchases.decide.reopen")
                 }
@@ -85,7 +86,7 @@
                 LabeledContent {
                     amountText(text.amount(current.price))
                 } label: {
-                    Text(verbatim: current.name)
+                    Text(verbatim: NativeNameMask.name(current.name, hidden: hidden))
                 }
                 LabeledContent {
                     Text(verbatim: text.instant(current.endsAt)).foregroundStyle(Lumen.secondaryInk)
@@ -140,7 +141,9 @@
                         LabeledContent {
                             amountText(text.amount(candidate.amount, on: candidate.day))
                         } label: {
-                            Text(verbatim: candidate.payee ?? text.day(candidate.day))
+                            Text(
+                                verbatim: candidate.payee.map { NativeNameMask.name($0, hidden: hidden) }
+                                    ?? text.day(candidate.day))
                             Text(verbatim: text.day(candidate.day))
                         }
                     }
@@ -151,6 +154,7 @@
                 } label: {
                     Text.shell("Add the record")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.decide.addNew")
                 if current.outcome != .bought(event: nil) {
                     Button {
@@ -158,6 +162,7 @@
                     } label: {
                         Text.shell("Bought, no record yet")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Bought")
@@ -172,16 +177,19 @@
                     } label: {
                         Text.shell("Skip")
                     }
+                    .buttonStyle(.actionCapsule)
                     Button {
                         Task { await session.update { try $0.extend(wait.id, days: 1) } }
                     } label: {
                         Text.shell("Wait 1 more day")
                     }
+                    .buttonStyle(.actionCapsule)
                     Button(role: .destructive) {
                         decide(.removed)
                     } label: {
                         Text.shell("Remove from the list")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

@@ -121,6 +121,7 @@
                     } label: {
                         Text.shell("Choose \(NativeNameMask.name(row.name, hidden: hidden))")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.compare.choose.\(row.name)")
                 }
             } footer: {

@@ -74,6 +74,7 @@
                 } label: {
                     Text.shell("Create invitation")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(contact.isEmpty || session.busy)
                 .accessibilityIdentifier("native.members.create")
             }
@@ -91,6 +92,7 @@
         var body: some View {
             Section {
                 ShareLink(item: link.text) { Text.shell("Share invitation") }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.members.share")
                 Button {
                     UIPasteboard.general.setItems(
@@ -100,6 +102,7 @@
                 } label: {
                     Text.shell(copied ? "Copied" : "Copy invitation")
                 }
+                .buttonStyle(.actionCapsule)
             } footer: {
                 Text.shell(
                     """
@@ -114,6 +117,7 @@
     struct NativeJoinSheet: View {
         let session: NativeSharingSession
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var text = ""
 
         var body: some View {
@@ -132,6 +136,7 @@
                             } label: {
                                 Text.shell("Continue")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(text.isEmpty || session.busy)
                         }
                     }
@@ -159,7 +164,8 @@
         ) -> some View {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: link.bookName).font(Font.allo(.body, weight: .medium))
+                    Text(verbatim: NativeNameMask.name(link.bookName, hidden: hidden)).font(
+                        Font.allo(.body, weight: .medium))
                     if let owner = preview.ownerName { Text.shell("Invited by \(owner)") }
                     Text.shell(NativeSharingText.role(preview.role))
                     Text.shell(NativeSharingText.rights(preview.role)).font(Font.allo(.footnote)).foregroundStyle(
@@ -178,6 +184,7 @@
                 } label: {
                     Text.shell("Join")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.members.joinConfirm")
             }

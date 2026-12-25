@@ -1,11 +1,27 @@
 #if os(iOS)
     import SwiftUI
+    import UIKit
     import VeyrandiPresentation
 
     struct LumenCardIf: ViewModifier {
         let active: Bool
         func body(content: Content) -> some View {
             if active { content.lumenCard() } else { content }
+        }
+    }
+
+    private struct LumenPrimaryActionModifier: ViewModifier {
+        let overspend: Bool
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.isEnabled) private var isEnabled
+
+        private var tint: Color {
+            guard isEnabled else { return Color(uiColor: .systemGray2) }
+            return overspend ? Lumen.overspend : ShellTint.color(for: palette)
+        }
+
+        func body(content: Content) -> some View {
+            content.buttonStyle(.glassProminent).tint(tint)
         }
     }
 
@@ -128,8 +144,17 @@
             background { Color.clear.glassEffect(.regular, in: shape).allowsHitTesting(false) }
         }
 
-        func lumenPrimaryAction() -> some View {
-            buttonStyle(.glassProminent)
+        func lumenPrimaryAction(overspend: Bool = false) -> some View {
+            modifier(LumenPrimaryActionModifier(overspend: overspend))
+        }
+
+        func lumenDock<Dock: View>(@ViewBuilder _ dock: () -> Dock) -> some View {
+            let dock = dock()
+            return safeAreaBar(edge: .bottom) {
+                dock.disabled(true).opacity(0.02).allowsHitTesting(false)
+                    .accessibilityRepresentation { EmptyView() }
+            }
+            .overlay(alignment: .bottom) { dock }
         }
 
         func lumenCard(padding: CGFloat = Lumen.cardPadding) -> some View {

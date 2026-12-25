@@ -82,13 +82,13 @@
             case .month:
                 if let peak = plan.peak { parts.append(self.peak(peak, spoken: true)) }
             case .subscription:
-                if let row = plan.rows.first, let share = shareOfTotal(row) {
+                if let row = plan.largestRow, let share = shareOfTotal(row) {
                     parts.append(
                         localizer.labeled(
                             localizer("Largest"), [row.name, share].listed(in: localizer.locale)))
                 }
             }
-            return parts.joined(separator: ". ")
+            return parts.joined(separator: ". ").withSinglePeriods
         }
 
         func largestCharge(_ charge: NativeSubscriptionCharge) -> String {
@@ -115,16 +115,22 @@
         }
     }
 
+    extension NativeSubscriptionPlan {
+        var largestRow: NativeSubscriptionPlanRow? { rows.first { $0.chargeCount > 0 } }
+    }
+
     struct NativeSubscriptionPlanReadout: View {
         let plan: NativeSubscriptionPlan
         let mode: NativeSubscriptionPlanMode
         let month: String?
         let subscription: String?
         let today: FinancialDate?
+        var whatIf = false
         @Environment(\.locale) private var locale
         @Figures private var figures
 
         private var text: NativeSubscriptionPlanText { .init(locale: locale, converted: time) }
+        private var basis: String { text.localized(whatIf ? "What if" : "planned") }
 
         private func time(_ money: Money) -> (shown: String, spoken: String)? { time(money, estimated: false) }
 
@@ -146,8 +152,10 @@
             case .subscription:
                 if let row = plan.rows.first(where: { $0.subscriptionID.rawValue.uuidString == subscription }) {
                     subscriptionReadout(row, label: "Planned amount", planned: false)
-                } else if let row = plan.rows.first {
+                } else if let row = plan.largestRow {
                     subscriptionReadout(row, label: "Largest", planned: true)
+                } else {
+                    monthAtRest
                 }
             }
         }
@@ -159,33 +167,36 @@
                 time: OverviewPresentation.money(plan.averageMonth).flatMap {
                     time($0, estimated: OverviewPresentation.wasRounded(plan.averageMonth))
                 },
-                caption: text.localized("Next 12 months") + " · " + text.localized("planned")
+                caption: text.localized("Next 12 months") + " · " + basis
             ) {
-                if let peak = plan.peak { Text(verbatim: text.peak(peak)).font(Font.allo(.subheadline)) }
+                line(plan.peak.map { text.peak($0) })
             }
         }
 
         private func selectedMonth(_ selected: NativeSubscriptionPlanMonth) -> some View {
             NativeChartReadout(
                 label: Text.shell("Planned amount"), money: selected.total, time: time(selected.total),
-                caption: text.monthTitle(selected.start) + " · " + text.charges(selected.charges.count)
+                caption: ([text.monthTitle(selected.start)] + (whatIf ? [basis] : [])
+                    + [text.charges(selected.charges.count)]).joined(separator: " · ")
             ) {
-                if let largest = selected.largestCharge {
-                    Text(verbatim: text.largestCharge(largest)).font(Font.allo(.subheadline))
-                }
+                line(selected.largestCharge.map(text.largestCharge))
             }
         }
 
         private func subscriptionReadout(
             _ row: NativeSubscriptionPlanRow, label: LocalizedStringKey, planned: Bool
         ) -> some View {
-            let parts = [row.name] + (planned ? [text.localized("planned")] : []) + [text.charges(row.chargeCount)]
+            let parts = [row.name] + (planned || whatIf ? [basis] : []) + [text.charges(row.chargeCount)]
             return NativeChartReadout(
                 label: Text.shell(label), money: row.total, time: time(row.total),
                 caption: parts.joined(separator: " · ")
             ) {
-                if let share = text.shareOfTotal(row) { Text(verbatim: share).font(Font.allo(.subheadline)) }
+                line(text.shareOfTotal(row))
             }
+        }
+
+        private func line(_ words: String?) -> some View {
+            Text(verbatim: words ?? " ").font(Font.allo(.subheadline)).accessibilityHidden(words == nil)
         }
     }
 #endif

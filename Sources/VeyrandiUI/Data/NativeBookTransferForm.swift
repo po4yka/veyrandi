@@ -71,11 +71,13 @@
                         } label: {
                             Text.shell("Confirm transfer")
                         }
+                        .buttonStyle(.actionCapsule)
                         Button {
                             self.reviewed = nil
                         } label: {
                             Text.shell("Edit")
                         }
+                        .buttonStyle(.actionCapsule)
                     } else {
                         inputs
                     }
@@ -120,6 +122,7 @@
             } label: {
                 Text.shell("Review transfer")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(!ready)
         }
 

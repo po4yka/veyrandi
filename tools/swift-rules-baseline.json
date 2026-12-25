@@ -24,7 +24,7 @@
   },
   "corner-radius-literal": {
     "App": 1,
-    "Sources/VeyrandiUI": 15,
+    "Sources/VeyrandiUI": 13,
     "Widgets": 2
   },
   "data-migration": {},
@@ -42,6 +42,7 @@
     "Sources/VeyrandiUI": 2
   },
   "directional-symbol": {},
+  "docked-action-bar": {},
   "dynamic-code": {},
   "fixed-sleep": {
     "UITests": 2
@@ -96,7 +97,7 @@
   "spacing-scale": {
     "App": 1,
     "Mac": 6,
-    "Sources/VeyrandiUI": 145,
+    "Sources/VeyrandiUI": 141,
     "Widgets": 17
   },
   "static-shared": {
@@ -114,7 +115,7 @@
     "Sources/VeyrandiApplication": 54,
     "Sources/VeyrandiCore": 6,
     "Sources/VeyrandiPersistence": 8,
-    "Tests": 8,
+    "Tests": 7,
     "Widgets": 1
   },
   "system-text-style": {

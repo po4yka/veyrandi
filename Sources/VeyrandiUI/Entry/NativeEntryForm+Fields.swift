@@ -177,7 +177,7 @@
                         .overlay(alignment: .bottom) {
                             let active = amountInvalid || focusedField == "native.entry.amount"
                             Capsule()
-                                .fill(amountInvalid ? Lumen.overspend : Lumen.tint(palette))
+                                .fill(amountInvalid ? Lumen.overspend : ShellTint.color(for: palette))
                                 .frame(height: 2)
                                 .scaleEffect(x: reduceMotion || active ? 1 : 0.35, y: 1, anchor: .leading)
                                 .opacity(active ? 1 : 0)

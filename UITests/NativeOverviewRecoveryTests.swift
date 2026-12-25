@@ -29,7 +29,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.overview.hide.cashFlow"].exists)
         done.tap()
         XCTAssertTrue(form.waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.buttons["shell.toolbar.more"].waitForExistence(timeout: shellTimeout))
         app.buttons["shell.toolbar.more"].tap(); app.buttons["native.overview.customize"].tap()
         let retainedCashFlow = app.buttons["native.overview.hide.cashFlow"]
@@ -42,7 +42,9 @@ final class NativeOverviewRecoveryTests: XCTestCase {
     }
 
     func testReviewedConcurrentTripLinkStaysUnlinkedAfterSecondConflict() async {
-        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let base =
+            ShellLaunch.english + ShellLaunch.fullOverview
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(base + ["-native-test-overview-recovery", "trip-conflicts"])
         openTrip(in: app)
         app.buttons["native.overview.trip.edit"].tap()
@@ -60,7 +62,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Reviewed unlink", "Explicit review must retain the draft name.")
         openLinks(in: app)
         let source = app.switches[sourceID]
-        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(source, in: app))
         XCTAssertEqual(source.value as? String, "1", "First review must preserve the actual concurrent accepted link.")
         setShellSwitch(source, to: "0")
         XCTAssertEqual(source.value as? String, "0")
@@ -70,7 +72,7 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         reveal(name, in: app.shellElement(editor))
         XCTAssertEqual(name.value as? String, "Reviewed unlink")
         openLinks(in: app)
-        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(source, in: app))
         XCTAssertEqual(
             source.value as? String, "0", "A second unrelated CAS conflict must not restore a reviewed unlink.")
         capture(app, name: "Overview second explicit review retains the user's unlink")
@@ -80,11 +82,11 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(app.navigationBars["Reviewed unlink"].exists)
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         openTrip(in: app)
         XCTAssertTrue(app.navigationBars["Reviewed unlink"].exists)
         app.buttons["native.overview.trip.edit"].tap(); openLinks(in: app)
-        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(revealLazyRow(source, in: app))
         XCTAssertEqual(source.value as? String, "0", "The accepted unlink must survive a real store relaunch.")
     }
 

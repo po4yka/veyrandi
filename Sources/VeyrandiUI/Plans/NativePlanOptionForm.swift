@@ -12,6 +12,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var name: String
         @State private var message: LocalizedStringKey?
         @State private var addingCost: NativePlanCost??
@@ -69,7 +70,7 @@
                                     Text.shell("Price not set")
                                 }
                             } label: {
-                                Text(verbatim: cost.name)
+                                Text(verbatim: NativeNameMask.name(cost.name, hidden: hidden))
                                 Text.shell(LocalizedStringKey(NativePlanText.frequency(cost.frequency)))
                             }
                         }
@@ -81,6 +82,7 @@
                     } label: {
                         Text.shell("Add a cost")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.option.cost.add")
                 } header: {
                     Text.shell("Costs")
@@ -91,6 +93,7 @@
                     } label: {
                         Text.shell("Remove option")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.option.remove")
                     .disabled(life?.isSaving != false)
                 }

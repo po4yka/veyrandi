@@ -18,24 +18,31 @@
 
         var body: some View {
             Section {
-                LabeledContent {
-                    Text.shell(profile.kind.label).foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Subscription type")
-                }
-                if !hidden {
+                if profile.kind != .other {
                     LabeledContent {
-                        if let name = categoryName { Text(verbatim: name) } else { Text.shell("None") }
+                        Text.shell(profile.kind.label).foregroundStyle(Lumen.secondaryInk)
+                    } label: {
+                        Text.shell("Subscription type")
+                    }
+                }
+                if let category {
+                    LabeledContent {
+                        HStack(spacing: 8) {
+                            NativeEntityMark(identity: .of(category), form: .disc, discSize: 24)
+                            Text(verbatim: NativeNameMask.name(category.name, hidden: hidden))
+                        }
                     } label: {
                         Text.shell("Category")
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.subscription.details.category")
                 }
-                LabeledContent {
-                    if let name = accountName { Text(verbatim: name) } else { Text.shell("None") }
-                } label: {
-                    Text.shell("Paid from")
+                if let name = accountName {
+                    LabeledContent {
+                        Text(verbatim: name)
+                    } label: {
+                        Text.shell("Paid from")
+                    }
                 }
                 LabeledContent {
                     reminder
@@ -49,9 +56,8 @@
             }
         }
 
-        private var categoryName: String? {
-            guard let book = ledger.book else { return nil }
-            return NativeEntityIdentity.subscriptionCategory(plan.subscription, in: book)?.name
+        private var category: VeyrandiCore.Category? {
+            ledger.book.flatMap { NativeEntityIdentity.subscriptionCategory(plan.subscription, in: $0) }
         }
 
         private var accountName: String? {
@@ -126,8 +132,6 @@
                 } message: {
                     Text(verbatim: url.host() ?? url.absoluteString)
                 }
-            } else {
-                Text.shell("No website is saved.").foregroundStyle(Lumen.secondaryInk)
             }
         }
 

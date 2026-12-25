@@ -7,11 +7,11 @@ final class NativeWelcomeTests: XCTestCase {
     func testOwnDataOpensFirstSetupAndTheWelcomeDoesNotReturn() {
         let app = launchShell(ShellLaunch.english + arguments)
         assertWelcome(in: app)
-        relaunch(app)
+        restartShell(app)
         assertWelcome(in: app)
         app.buttons["native.welcome.startOwn"].tap()
         assertFirstSetup(in: app)
-        relaunch(app)
+        restartShell(app)
         assertFirstSetup(in: app)
     }
 
@@ -20,11 +20,11 @@ final class NativeWelcomeTests: XCTestCase {
         assertWelcome(in: app)
         app.buttons["native.welcome.example"].tap()
         assertExample(in: app)
-        relaunch(app)
+        restartShell(app)
         assertExample(in: app)
         app.buttons["native.overview.demo.startOwn"].tap()
         assertFirstSetup(in: app)
-        relaunch(app)
+        restartShell(app)
         assertFirstSetup(in: app)
     }
 
@@ -37,11 +37,6 @@ final class NativeWelcomeTests: XCTestCase {
         for _ in 0..<6 where !app.buttons["native.welcome.startOwn"].isHittable { app.swipeDown() }
         app.buttons["native.welcome.startOwn"].tap()
         assertFirstSetup(in: app)
-    }
-
-    private func relaunch(_ app: XCUIApplication) {
-        app.terminate()
-        app.launch()
     }
 
     private func assertWelcome(in app: XCUIApplication) {
@@ -59,7 +54,8 @@ final class NativeWelcomeTests: XCTestCase {
     }
 
     private func assertFirstSetup(in app: XCUIApplication) {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.setup.title"].isHittable, "No form must cover the first page.")
         XCTAssertFalse(app.staticTexts["native.welcome.title"].exists)
         XCTAssertFalse(app.staticTexts["native.overview.demo.label"].exists)
     }

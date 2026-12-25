@@ -9,6 +9,7 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(ShellState.self) var shell
         @Environment(\.locale) var locale
+        @Environment(\.nativePalette) var palette
         @Environment(\.nativeCurrencySession) var currency
         @Environment(\.amountsHidden) var hidden
         @Environment(\.nativeBookWritable) var writable
@@ -57,10 +58,7 @@
         var query: NativeTransactionQuery { shell.transactions.query }
         var monthDate: Date { shell.month(reference: referenceDate) }
         var month: FinancialDateRange? { OverviewPresentation.month(containing: monthDate) }
-        var monthScoped: Bool { query.scoped(to: month, searching: isSearchPresented) != query }
         var isSearchPresented: Bool { shell.transactions.isSearchPresented }
-        var selecting: Bool { shell.transactions.selecting }
-        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
 
         private var records: some View {
             @Bindable var shell = shell
@@ -107,15 +105,10 @@
         var body: some View {
             @Bindable var shell = shell
             Group {
-                if isSearchPresented {
-                    records
-                        .searchable(
-                            text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
-                            placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search")
-                        )
-                        .searchPresentationToolbarBehavior(.avoidHidingContent)
+                if besideRecordPane {
+                    TransactionsPanesView(emptyMonthFillsWindow: emptyMonthFillsWindow) { list }
                 } else {
-                    records
+                    list
                 }
             }
             .onSubmit(of: .search) {
@@ -262,6 +255,25 @@
     }
 
     extension TransactionsRoot {
+        private var emptyMonthFillsWindow: Bool {
+            shell.emptyMonthFillsWindow(
+                month, listIsEmpty: (shownResults ?? pendingResults)?.days.isEmpty, events: ledger.book?.events ?? [])
+        }
+
+        @ViewBuilder private var list: some View {
+            @Bindable var shell = shell
+            if isSearchPresented {
+                records
+                    .searchable(
+                        text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
+                        placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search")
+                    )
+                    .searchPresentationToolbarBehavior(.avoidHidingContent)
+            } else {
+                records
+            }
+        }
+
         private var openRecord: Binding<EntityID<LedgerEvent>?> {
             Binding(
                 get: { selecting ? nil : shell.shownRecordID.map { .init($0) } },

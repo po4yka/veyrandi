@@ -62,6 +62,10 @@ struct NativeCatalogEditorTests {
         #expect(distinct(CategoryIcon.allCases.map { LocalizedStringKey($0.nativeTitle) }))
         #expect(distinct(NativeRuleConditionInput.Kind.allCases.map(\.title)))
     }
+
+    @Test func theIconGroupsOfferEachIconOneTime() {
+        #expect([.tag] + CategoryIconGroup.all.flatMap(\.icons) == CategoryIcon.allCases)
+    }
 }
 
 extension NativeEntrySessionTests {

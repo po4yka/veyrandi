@@ -77,6 +77,7 @@
                     } label: {
                         Text.shell("Enter it in the form")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capture.form")
                 }
             }
@@ -152,7 +153,7 @@
 
         var body: some View {
             Button(action: action) {
-                label().frame(maxWidth: .infinity)
+                label().shellTintInk().frame(maxWidth: .infinity)
             }
             .lumenPrimaryAction()
             .controlSize(.large)

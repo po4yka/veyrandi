@@ -82,6 +82,7 @@
                 } label: {
                     Text.shell("Copy")
                 }
+                .buttonStyle(.actionCapsule)
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if care.question != nil {
@@ -174,6 +175,7 @@
                     } label: {
                         Text.shell("Scan the QR code")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.sync.joinScan")
                 }
             } footer: {

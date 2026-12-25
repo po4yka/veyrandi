@@ -8,7 +8,6 @@
         var reason: String?
         let done: () -> Void
         let save: () -> Void
-        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             VStack(alignment: .trailing, spacing: 8) {
@@ -21,7 +20,7 @@
                 }
                 Button(action: save) {
                     Text.shell(retrying ? "Retry original save" : "Save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()

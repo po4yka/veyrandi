@@ -10,11 +10,14 @@ paths:
   - Sources/VeyrandiApplication/Longevity/NativeLongevityModel.swift
   - Sources/VeyrandiApplication/Longevity/NativeLongevityStore.swift
   - Sources/VeyrandiApplication/Longevity/NativeLongevityOverview.swift
+  - Sources/VeyrandiApplication/Statistics/NativeAveragePay.swift
+  - Sources/VeyrandiApplication/Resources/AveragePay.json
   - Sources/VeyrandiApplication/Resources/LifeTables.json
   - Sources/VeyrandiApplication/Resources/LifeTablesEurostat.json
   - Sources/VeyrandiApplication/Resources/LifeTablesNCHS.json
   - Sources/VeyrandiApplication/Resources/LifeTablesONS.json
   - tools/life_tables.py
+  - tools/average_pay.py
   - Sources/VeyrandiUI/Longevity
   - App/NativeLongevityComposition.swift
   - App/NativeMacLifeTimeComposition.swift
@@ -105,6 +108,38 @@ A profile form with no profile SHALL have no selected country. The country list 
 - **THEN** a change of the country fades the old scene out and the new scene in, with no movement
 - **AND** at an accessibility text size the form shows no scene
 
+### Requirement: Average pay of the selected country
+
+On iPhone and iPad, the Life-time estimate page SHALL show the average pay of the country that the form has selected, below the fields of the profile. The value SHALL come from a table in the app bundle: OECD average annual wages, and Geostat average monthly earnings for Georgia. The app SHALL send no request for it. The page SHALL show the value in the currency and for the period of its source, rounded half-even to a whole unit, with the source, the year, and the group of employees. It SHALL NOT convert the value, rank countries, compare two countries, or compare the value with the income of the person. The value is a public statistic, so Hide amounts SHALL NOT hide it. The [first setup](first-setup.md) SHALL NOT show it. The About page SHALL show the attribution of the two sources.
+
+#### Scenario: Country with a yearly value
+
+- **WHEN** a person selects the United Kingdom in the form
+- **THEN** the page shows the average pay a year of £46,511, with "OECD, 2025. Full-time work, before tax."
+- **AND** the profile does not change before Save
+
+#### Scenario: Georgia
+
+- **WHEN** a person selects Georgia in the form
+- **THEN** the page shows the average pay a month of GEL 2,165, with "Geostat, 2025. All employees."
+- **AND** the text states no tax basis
+
+#### Scenario: Country with no value
+
+- **WHEN** the selected country has no row in the table, such as Cyprus
+- **THEN** the page shows "Not available: No approved data covers this country"
+- **AND** it shows no value of another country or region
+
+#### Scenario: Old value
+
+- **WHEN** the year of the value is more than three years before the current year
+- **THEN** the page also shows "This data is more than three years old."
+
+#### Scenario: No selected country
+
+- **WHEN** the form has no selected country
+- **THEN** the page has no average pay section
+
 ### Requirement: Optional profile inputs
 
 The smoking status, the weekly alcohol band, the body-mass band, and the physical activity band SHALL be optional, and each SHALL have a "not stated" value. The app SHALL NOT request location, Health, or contacts permission for the profile.
@@ -117,18 +152,23 @@ The smoking status, the weekly alcohol band, the body-mass band, and the physica
 
 ### Requirement: First-launch offer
 
-At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. A change of the display unit SHALL NOT open the offer. The full profile SHALL stay available in the personal facts area.
+The [first setup](first-setup.md) SHALL offer the minimal profile once, as its last questions: the country of residence, the birth year, and the life-table choice. No other place SHALL open the offer: not a launch, not the example, not a restored book, and not a change of the display unit. The offer SHALL have a skip action and SHALL NOT ask for an optional input. The full profile SHALL stay available in the personal facts area.
 
 #### Scenario: Skip the offer
 
-- **WHEN** a person selects the skip action in the first-launch offer
-- **THEN** the app saves no profile and continues to its first screen
-- **AND** the app does not show the offer again, also after a later launch or the first use of the life-time unit
+- **WHEN** a person selects the skip action on a life-time question of the setup
+- **THEN** the app saves no profile and shows the last page of the setup
+- **AND** the app does not show the questions again, also after a later launch or the first use of the life-time unit
 
 #### Scenario: Accept the offer
 
-- **WHEN** a person completes the first-launch offer with valid inputs
+- **WHEN** a person gives a country and a birth year and saves the estimate
 - **THEN** the app saves the minimal profile with each optional input "not stated"
+
+#### Scenario: The app closes before an answer
+
+- **WHEN** the app closes after the first account is saved and before the person answers or skips
+- **THEN** the next launch opens Overview, keeps the account, and shows no life-time question
 
 ### Requirement: Device-only profile and restricted display values
 
@@ -586,8 +626,8 @@ The app SHALL preserve stored profile data when a read fails.
 
 #### Scenario: Profile read failure
 
-- **WHEN** a profile cannot be read and the user dismisses the offer
-- **THEN** the stored profile remains unchanged and the app can retry the read
+- **WHEN** a profile cannot be read during the first setup
+- **THEN** the setup shows no life-time question, the stored profile remains unchanged, and the app can retry the read
 
 ### Requirement: The Mac profile stays in the presentation layer
 

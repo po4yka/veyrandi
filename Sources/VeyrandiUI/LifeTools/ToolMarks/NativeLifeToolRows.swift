@@ -18,6 +18,7 @@
         @Environment(\.lumenCover) private var cover
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.nativeLifeToolsPlaying) private var playing
+        @Environment(\.amountsHidden) private var hidden
 
         private var seen: Bool {
             playing && onScreen && scenePhase == .active && cover?.isCovered != true && lock?.shouldCover != true
@@ -35,12 +36,12 @@
             VStack(alignment: .leading, spacing: 12) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(verbatim: name).lineLimit(1)
+                        Text(verbatim: NativeNameMask.name(name, hidden: hidden)).lineLimit(1)
                         Spacer(minLength: 0)
                         note.lineLimit(1)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        LumenWords(verbatim: name)
+                        LumenWords(verbatim: NativeNameMask.name(name, hidden: hidden))
                         note
                     }
                 }
@@ -99,7 +100,7 @@
         var body: some View {
             let spending = hidden ? nil : read()
             NativeLifeToolRow(
-                id: window.id, name: NativeNameMask.name(window.name, hidden: hidden), archived: window.archived,
+                id: window.id, name: window.name, archived: window.archived,
                 state: state(spending),
                 drawing: drawing(spending), memory: memory, moves: !hidden)
         }

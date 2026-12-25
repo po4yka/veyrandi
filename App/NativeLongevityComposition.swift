@@ -9,27 +9,17 @@ import VeyrandiUI
 struct NativeLongevityLaunch: ViewModifier {
     let personal: NativeStoreConfiguration?
     @State private var session: NativeLongevitySession?
-    @State private var offering = false
 
     func body(content: Content) -> some View {
         content.nativeLongevity(session)
-            .fullScreenCover(isPresented: $offering, onDismiss: answerOffer) {
-                if let session { NativeLongevityOffer(session: session) { offering = false } }
-            }
             .task(id: personal?.spaceID) {
                 guard let personal, session == nil else { return }
                 let namespace = personal.isolatedNamespace
                 let loaded = await NativeLongevityComposition.session(namespace: namespace)
                 guard !Task.isCancelled else { return }
                 session = loaded
-                offering = loaded?.model.offersProfile == true
                 await loaded?.loadSleep()
             }
-    }
-
-    private func answerOffer() {
-        guard let session, session.model.offersProfile else { return }
-        Task { await session.answerOffer() }
     }
 }
 
@@ -60,7 +50,7 @@ enum NativeLongevityComposition {
                 NativeLongevityStore.standard(
                     namespace: namespace, documents: NativeProtectedDocuments(), decode: NativeEurostatMortality.release
                 )
-            }, tables: tables, healthy: healthyYears(), timeUse: timeUse())
+            }, tables: tables, healthy: healthyYears(), timeUse: timeUse(), averagePay: averagePay())
     }
 
     private static func retrieval(namespace: UUID?) -> (
@@ -92,6 +82,15 @@ enum NativeLongevityComposition {
             return try NativeTimeUse.bundled()
         } catch {
             NativeFailureLog.record("time use load", error)
+            return nil
+        }
+    }
+
+    private static func averagePay() -> NativeAveragePayTable? {
+        do {
+            return try NativeAveragePayTable.bundled()
+        } catch {
+            NativeFailureLog.record("average pay load", error)
             return nil
         }
     }

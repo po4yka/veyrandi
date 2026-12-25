@@ -11,6 +11,7 @@
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeHabitSheet?
         @State private var retry: NativeLifeRetry?
@@ -34,7 +35,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: habit?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(habit?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.habit")
             .sheet(item: $sheet) { kind in
                 if let life, let habit {
@@ -111,8 +112,9 @@
                     Button {
                         shownSlots += 14
                     } label: {
-                        Text.shell("Show older").frame(minHeight: 44)
+                        Text.shell("Show older")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.life.habit.older")
                 }
             } header: {
@@ -145,14 +147,16 @@
                             } label: {
                                 Text.shell("Resume")
                             }
+                            .tint(ShellTint.destructive)
                         }
                         .accessibilityIdentifier("native.life.habit.pause.row")
                 }
                 Button {
                     sheet = .pause
                 } label: {
-                    Text.shell("Add pause").frame(minHeight: 44)
+                    Text.shell("Add pause")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.habit.pause.add").nativeWriteControl()
             } header: {
                 Text.shell("Pauses")
@@ -164,8 +168,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit habit").frame(minHeight: 44)
+                    Text.shell("Edit habit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.habit.edit").nativeWriteControl()
                 Button {
                     Task {
@@ -175,8 +180,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(habit.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(habit.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.habit.archive").nativeWriteControl()
             }

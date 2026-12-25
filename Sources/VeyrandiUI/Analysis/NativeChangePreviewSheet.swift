@@ -9,7 +9,6 @@
         let record: NativeAnalysisRecord
         @Environment(\.dismiss) private var dismiss
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativePalette) private var palette
         @State private var rows: [NativeChangeRow]
         @State private var results: [String: NativeChangeResult]?
         @State private var applying = false
@@ -37,6 +36,7 @@
                     )
                     .lumenListRow(.init(index: rows.firstIndex { $0.id == row.id } ?? 0, count: rows.count))
                 }
+                .toggleStyle(ShellSwitchStyle())
                 .lumenSheet()
                 .lumenSheetTitle("Review changes")
                 .toolbar {
@@ -52,7 +52,7 @@
                         }
                     }
                 }
-                .safeAreaBar(edge: .bottom) { footer }
+                .lumenDock { footer }
             }
             .presentationDetents([.large])
             .interactiveDismissDisabled(applying)
@@ -66,20 +66,22 @@
                     } label: {
                         actionLabel(Text.shell("Done"))
                     }
+                    .lumenPrimaryAction()
                     .accessibilityIdentifier("native.analysis.preview.done")
                 } else {
                     Button(action: apply) {
                         actionLabel(Text.shell("Apply \(included) changes"))
                     }
+                    .lumenPrimaryAction()
                     .disabled(applying || included == 0)
                     .accessibilityIdentifier("native.analysis.preview.apply")
                 }
             }
-            .lumenPrimaryAction().padding()
+            .padding()
         }
 
         private func actionLabel(_ text: Text) -> some View {
-            text.font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+            text.font(Font.allo(.body, weight: .medium)).shellTintInk()
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
 
@@ -144,7 +146,7 @@
         @ViewBuilder private var categoryFields: some View {
             LabeledContent {
                 if let before = name(row.change.before) {
-                    Text(verbatim: before)
+                    Text(verbatim: NativeNameMask.name(before, hidden: hidden))
                 } else {
                     Text.shell("No category")
                 }
@@ -154,7 +156,7 @@
             LumenPicker(selection: $row.category) {
                 Text.shell("No category").tag(ScopedReference<VeyrandiCore.Category>?.none)
                 ForEach(categories, id: \.id) { category in
-                    Text(verbatim: category.name).tag(
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
                         ScopedReference<VeyrandiCore.Category>?.some(
                             .init(spaceID: category.metadata.spaceID, id: category.id)))
                 }
@@ -167,7 +169,8 @@
 
         @ViewBuilder private func tagFields(_ tags: [NativeConversationTag]) -> some View {
             LabeledContent {
-                Text(verbatim: tags.map(\.name).listed(in: locale)).foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: tags.map { NativeNameMask.name($0.name, hidden: hidden) }.listed(in: locale))
+                    .foregroundStyle(Lumen.secondaryInk)
             } label: {
                 Text.shell("Add tags")
             }

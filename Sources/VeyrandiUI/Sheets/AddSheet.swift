@@ -173,6 +173,7 @@
                     } label: {
                         Text.shell("Show amounts")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.entry.showAmounts")
                 }
                 NativeAddTemplatesSection(entry: entry, today: today, locale: locale, open: openForm)

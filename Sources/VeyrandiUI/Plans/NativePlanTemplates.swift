@@ -179,7 +179,7 @@
                 } label: {
                     Text.shell("Priority")
                 }
-                if let note = template.note { Text(verbatim: note) }
+                if let note = NativeNameMask.note(template.note, hidden: hidden) { Text(verbatim: note) }
             }
         }
 
@@ -193,12 +193,14 @@
                 } label: {
                     Text.shell("Use")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plans.template.use").nativeWriteControl()
                 Button(role: .destructive) {
                     deleting = template
                 } label: {
                     Text.shell("Delete template")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(life?.isSaving != false)
                 .accessibilityIdentifier("native.plans.template.delete").nativeWriteControl()
             }

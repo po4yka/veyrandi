@@ -41,9 +41,7 @@ struct NativeSubscriptionCostPhrasesTests {
                 == "Save €119.88 in 12 months, about Unavailable a month")
     }
 
-    @Test func theWhatIfPromptAndLabelKeepTheirOrder() {
-        #expect(english.whatIfPrompt == "Turn a subscription off to see the plan without it.")
-        #expect(russian.whatIfPrompt == "Выключите подписку, чтобы увидеть план без неё.")
+    @Test func theWhatIfLabelKeepsItsOrder() {
         #expect(
             english.whatIfLabel(current: "a", remaining: "b", saving: "c") == "Current plan a; what if b; saving c")
         #expect(

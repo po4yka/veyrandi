@@ -33,35 +33,20 @@
             }
         }
     }
-    public struct NativeDataRestoreButton: View {
+    public struct NativeDataRestoreSheet: View {
         let session: NativeDataRestoreSession
-        let onClose: () -> Void
-        @State private var presented = false
-        public init(session: NativeDataRestoreSession, onClose: @escaping () -> Void) {
-            self.session = session; self.onClose = onClose
-        }
+        @Environment(\.dismiss) private var dismiss
+        public init(session: NativeDataRestoreSession) { self.session = session }
         public var body: some View {
-            Button {
-                presented = true
-            } label: {
-                Text.shell("Restore local backup")
-            }
-            .accessibilityIdentifier("native.data.restore.recover")
-            .sheet(isPresented: $presented, onDismiss: finish, content: { page })
-        }
-        private var page: some View {
             NavigationStack {
                 NativeDataRestore(session: session)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { presented = false }
+                            Button(role: .close) { dismiss() }
                                 .accessibilityIdentifier("native.data.restore.close")
                         }
                     }
             }
-        }
-        private func finish() {
-            if session.accepted != nil { onClose() }
         }
     }
     struct NativeDataRestore: View {

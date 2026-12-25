@@ -7,6 +7,7 @@
     struct NativePersonalAPIPage: View {
         let store: NativePersonalAPIStore
         let now: @Sendable () -> Date
+        @Environment(\.amountsHidden) private var hidden
         @State private var grants: [NativePersonalAPIGrant] = []
         @State private var creating = false
         @State private var revoking: NativePersonalAPIGrant?
@@ -18,7 +19,7 @@
                     if grants.isEmpty { Text.shell("No tokens").foregroundStyle(Lumen.secondaryInk) }
                     ForEach(grants) { grant in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: grant.name)
+                            Text(verbatim: NativeNameMask.name(grant.name, hidden: hidden))
                             Text.shell(state(grant)).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         }
                         .swipeActions {
@@ -28,6 +29,7 @@
                                 } label: {
                                     Text.shell("Revoke")
                                 }
+                                .tint(ShellTint.destructive)
                             }
                         }
                         .accessibilityIdentifier("native.api.grant")
@@ -176,6 +178,7 @@
                     } label: {
                         Text.shell("Copy")
                     }
+                    .buttonStyle(.actionCapsule)
                 } footer: {
                     Text.shell("This token is shown only now. Keep it in the shortcut that uses it.")
                 }

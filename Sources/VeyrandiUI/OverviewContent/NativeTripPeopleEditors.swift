@@ -35,6 +35,7 @@
                     } label: {
                         Text.shell("Add a person")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || content?.isSaving != false)
                     .accessibilityIdentifier("native.overview.trip.addMember")
                 }

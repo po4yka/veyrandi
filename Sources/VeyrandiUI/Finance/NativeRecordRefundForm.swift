@@ -146,7 +146,7 @@
                     LumenPicker(selection: categoryBinding(share)) {
                         Text.shell("No category").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                            Text(verbatim: value.name).tag(Optional(value.id))
+                            Text(verbatim: NativeNameMask.name(value.name, hidden: hidden)).tag(Optional(value.id))
                         }
                     } label: {
                         Text(verbatim: shown(share.part.amount)).monospacedDigit()

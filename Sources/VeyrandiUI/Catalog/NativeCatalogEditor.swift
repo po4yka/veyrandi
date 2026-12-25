@@ -8,7 +8,6 @@
     struct NativeCatalogEditor: View {
         let route: NativeCatalogEditorRoute
         let onSave: () -> Void
-        @Environment(\.nativePalette) private var palette
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
@@ -36,7 +35,7 @@
             NavigationStack {
                 ScrollViewReader { proxy in
                     LumenForm { formContent }
-                        .safeAreaBar(edge: .bottom) { reviewFooter }
+                        .lumenDock { reviewFooter }
                         .onChange(of: focused) { _, field in
                             if field == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }
@@ -94,6 +93,7 @@
                 } label: {
                     Text.shell("Show amounts")
                 }
+                .buttonStyle(.actionCapsule)
             } else if !saving, let review = submission?.pending {
                 NativeReviewedCommandContent(review: review)
                 NativeCatalogReviewActions(
@@ -173,7 +173,7 @@
             Button {
                 Task { await save() }
             } label: {
-                Text.shell("Save").font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                Text.shell("Save").font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()

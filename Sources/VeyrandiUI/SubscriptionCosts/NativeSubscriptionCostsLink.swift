@@ -8,10 +8,8 @@
 
         var body: some View {
             NavigationLink(value: ShellRoute.subscriptionCosts(root: root, spaceID: ledger.spaceID.rawValue)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("Subscription costs")
-                    Text.shell("Next 12 months").font(Font.allo(.footnote)).foregroundStyle(
-                        OverviewColors.secondaryLabel)
+                NativePlanningLinkLabel(title: "Subscription costs", symbol: "chart.bar") {
+                    Text.shell("Next 12 months")
                 }
             }
             .accessibilityIdentifier("native.subscription.costs")

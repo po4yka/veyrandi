@@ -82,7 +82,8 @@
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: source.category.name).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativeNameMask.name(source.category.name, hidden: hidden)).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }
@@ -144,10 +145,10 @@
                                     timeZoneIdentifier: TimeZone.current.identifier))
                         } label: {
                             Text.shell("Set aside")
-                        }
-                        .disabled(!period.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
-                        .accessibilityIdentifier("native.budget.cash.assign." + period.id.rawValue.uuidString)
-                        .nativeWriteControl()
+                        }.buttonStyle(.actionCapsule)
+                            .disabled(!period.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
+                            .accessibilityIdentifier("native.budget.cash.assign." + period.id.rawValue.uuidString)
+                            .nativeWriteControl()
                     }
                 } header: {
                     if let title = periodTitle(period.definition.dates) {
@@ -168,13 +169,13 @@
                         timeZoneIdentifier: TimeZone.current.identifier))
             } label: {
                 Text.shell("Move money set aside")
-            }
-            .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
-            .accessibilityIdentifier(
-                "native.budget.cash.move." + period.id.rawValue.uuidString + "."
-                    + allocation.id.rawValue.uuidString
-            )
-            .nativeWriteControl()
+            }.buttonStyle(.actionCapsule)
+                .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
+                .accessibilityIdentifier(
+                    "native.budget.cash.move." + period.id.rawValue.uuidString + "."
+                        + allocation.id.rawValue.uuidString
+                )
+                .nativeWriteControl()
         }
         private func consumeActions(
             source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
@@ -230,7 +231,7 @@
                             figureText(balance)
                         }
                     } label: {
-                        Text(verbatim: account.name)
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.in")
                 }
@@ -238,7 +239,7 @@
                     LabeledContent {
                         Text.shell("Not counted").foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text(verbatim: account.name)
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.out")
                 }
@@ -323,7 +324,7 @@
                 } label: {
                     Text.shell("Set aside for envelopes")
                 }
-                .disabled(ledger.isSaving || ledger.isLoading)
+                .buttonStyle(.actionCapsule).disabled(ledger.isSaving || ledger.isLoading)
                 .accessibilityIdentifier("native.budget.cash.fund").nativeWriteControl()
             }
         }

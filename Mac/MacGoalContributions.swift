@@ -229,7 +229,7 @@ struct MacPlanConfirmation: View {
                     failed = !(await ledger.apply(in: read) { _, _ in command })
                     if !failed { finish() }
                 }
-            }.buttonStyle(.borderedProminent)
+            }.macPrimaryAction()
                 .disabled(saving || !ledger.canSave || ledger.read?.basis != read.basis)
         }
     }

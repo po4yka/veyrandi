@@ -41,6 +41,7 @@
 
     struct NativeRecordReviewSheet: View {
         let action: NativeRecordReviewAction
+        var earlier: NativeLedgerSession.Failure?
         let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
@@ -121,6 +122,7 @@
             }
             .task {
                 if pending == nil {
+                    failure = earlier
                     prepare()
                 }
             }
@@ -147,6 +149,7 @@
                 } label: {
                     Text.shell(restoring ? "Restore records" : "Move to Trash")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.isSaving || ledger.isLoading)
                 .accessibilityIdentifier("native.records.confirm")
             }

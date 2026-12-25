@@ -29,6 +29,7 @@
                     } label: {
                         Text.shell("Remove")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 if !purchases.isEmpty, let remainder {
                     LabeledContent {

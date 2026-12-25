@@ -294,7 +294,8 @@ views):
   annotation, not a tint mark (DESIGN.md section 5, owner decision 2026-10-14).
 - **Months by type**: stacked `BarMark`s with ink strengths by rank; the rows are
   the legend.
-- **Renewal calendar**: 12 month tiles in a SwiftUI `Grid`, not a chart.
+- **Renewal calendar**: 12 month rings in a SwiftUI grid, not a chart. `NativeChargeCluster`
+  packs one disc for each charge; the area of a disc follows its amount.
 - **What-if result bar**: outlined because it is not a plan. `BarMark` has no
   outline modifier in the iOS 27 SDK interface; draw the outline with a SwiftUI
   shape in an overlay, or decide another form with the owner.
@@ -328,6 +329,6 @@ similar chart:
   `OverviewTiles/NativeOverviewTileChart.swift`.
 - Subscriptions: `SubscriptionCharts/NativeRadialPlanChart.swift`,
   `SubscriptionCharts/NativeChargeStream.swift`,
-  `SubscriptionCharts/NativeRenewalCalendar.swift`,
+  `SubscriptionCharts/NativeRenewalCalendar.swift`, `SubscriptionCharts/NativeChargeCluster.swift`,
   `SubscriptionCosts/NativeSubscriptionWhatIf.swift`.
 - Trend lines: `Charts/NativeTrendLineChart.swift`.

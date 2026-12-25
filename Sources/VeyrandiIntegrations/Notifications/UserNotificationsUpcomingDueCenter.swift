@@ -1,7 +1,6 @@
 public import Foundation
 import UserNotifications
 public import VeyrandiApplication
-import VeyrandiCore
 
 public protocol NativeUpcomingDueCenter: Sendable {
     func replaceUpcomingDue(

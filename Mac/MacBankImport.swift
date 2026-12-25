@@ -94,7 +94,7 @@ struct MacBankImport: View {
             }
         } else {
             ContentUnavailableView {
-                Label("Choose a statement", systemImage: "doc.badge.plus")
+                Label("Choose a statement", systemImage: "square.and.arrow.down")
             } description: {
                 Text("CSV, TSV, Excel, OFX, QFX, QIF")
                 if session.readFailure != nil || pickerFailed {

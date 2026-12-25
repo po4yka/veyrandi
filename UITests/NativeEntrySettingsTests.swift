@@ -12,7 +12,7 @@ final class NativeEntrySettingsTests: XCTestCase {
         account.tap()
         app.buttons["Default source · EUR"].tap()
         waitForAppliedSettingsChoice("native.settings.defaultAccount", in: app)
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))

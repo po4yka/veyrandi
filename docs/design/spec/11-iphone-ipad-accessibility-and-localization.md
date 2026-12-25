@@ -25,8 +25,9 @@ Keep localized action names available when their visible representation becomes
 a symbol. Preserve unfinished entry, search, review, and hidden amounts while
 opening, closing, rotating, or using another app beside Veyrandi. Standard native
 containers handle reserved camera and fold regions before custom displacement.
-Active Transactions search at regular width uses a native inline title. This
-keeps the title clear of the sidebar control at accessibility text sizes.
+Active Transactions search uses a native inline title at every width. A large
+title scrolls with the results and stops cut under the status bar. The inline
+title is also clear of the sidebar control at accessibility text sizes.
 Entry Cancel and Save supply localized titles and system
 symbols so the native bar can keep those commands available on either axis.
 
@@ -48,7 +49,9 @@ check confirms them.
   xxL is not an accessibility size. This does not change the rule that accessibility
   text sizes use one column.
 - Records: Transactions shows a list and a detail pane in regular width,
-  and the detail pane opens on the newest record, not empty. Other root screens keep
+  and the detail pane opens on the newest record, not empty. A month without
+  records has no detail pane: its page is one column of the readable width, and
+  the two panes come back with the first record. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
   Transactions only. The account page is one column in each width: the balance with its
   level line, then the records. **Design default (2026-12-23):** this replaces the

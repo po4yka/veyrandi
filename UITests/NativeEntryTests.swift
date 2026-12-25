@@ -85,8 +85,7 @@ final class NativeEntryTests: XCTestCase {
         app.shellElement("native.entry.cancel").tap()
         app.buttons["Save draft and close"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = args; app.launch()
+        restartShell(app, args)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
@@ -313,7 +312,7 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         let notice = app.shellElement("native.record.notice").label; XCTAssertTrue(notice.contains("100.00"), notice)
         capture(app, name: "Accepted transfer and fee EN")
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         let accountRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
         revealNativeOverview(accountRows.firstMatch, in: app)
@@ -358,29 +357,7 @@ final class NativeEntryTests: XCTestCase {
     }
 
     func createFirstAccount(_ app: XCUIApplication) async {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        let currency = app.buttons["EUR"].firstMatch
-        guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return }
-        currency.tap()
-        let next = app.buttons["native.setup.continue"]
-        let nextReady = await waitForNativeAction(next, in: app)
-        XCTAssertTrue(nextReady, "The selected currency must enable a reachable native Continue action.")
-        guard nextReady else { return }
-        next.tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        name.tap(); name.typeText("Entry source")
-        let opening = app.textFields["native.setup.opening"]
-        guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return }
-        opening.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        opening.typeText("500")
-        XCTAssertEqual(opening.value as? String, "500")
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        await createAccountFixture(named: "Entry source", balance: "500", in: app)
     }
 }
 
@@ -401,9 +378,7 @@ extension NativeEntryTests {
         XCTAssertTrue(saveReady); guard saveReady else { return }
         save.tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = base + ["-native-test-draft-read-failure"]
-        app.launch()
+        restartShell(app, base + ["-native-test-draft-read-failure"])
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
         let warning = app.staticTexts["Your drafts could not be opened. Retry before starting another record."]
@@ -429,7 +404,7 @@ extension NativeEntryTests {
         XCTAssertTrue(recent.exists)
         XCTAssertFalse(recent.isEnabled)
         capture(app, name: "Unreadable draft family blocks automatic and recent entry")
-        app.terminate(); app.launchArguments = base; app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         app.shellElement("shell.toolbar.add").tap()
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
@@ -503,7 +478,7 @@ extension NativeEntryTests {
         XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
         pause.tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openShellSheet(from: "shell.toolbar.add", in: app)
         let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
         showCoreControl(drafts.firstMatch, in: app)
@@ -519,7 +494,7 @@ extension NativeEntryTests {
         guard ready else { return }
         save.tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         try assertRussianTransferBalances(in: app)
         shellTabButton(.transactions, in: app).tap()
         XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))

@@ -1,7 +1,12 @@
 import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import VeyrandiUI
+
+#if os(iOS)
+    import UIKit
+#endif
 
 struct NativeRadialPlanGeometryTests {
     @Test func ringsStepToRoundAmountsAndTheOuterRingCoversTheLargestValue() {
@@ -47,3 +52,18 @@ struct NativeRadialPlanGeometryTests {
         #expect(NativeRadialPlanGeometry.closedCurve([square[0]]).map(\.end) == [square[0]])
     }
 }
+
+#if os(iOS)
+    @MainActor struct NativeRadialPlanFirstFrameTests {
+        @Test func theChartHasItsHeightBeforeItKnowsItsWidth() {
+            let items = (1...12).map {
+                NativeRadialPlanItem(
+                    id: "\($0)", value: 10, mark: .month("\($0)"), name: "", accessibilityLabel: "", spoken: "")
+            }
+            let chart = NativeRadialPlanChart(
+                items: items, selection: .constant(nil), smooth: true, currency: nil, title: "", summary: "")
+            let size = UIHostingController(rootView: chart).sizeThatFits(in: CGSize(width: 340, height: 2_000))
+            #expect(size == CGSize(width: 340, height: 340))
+        }
+    }
+#endif

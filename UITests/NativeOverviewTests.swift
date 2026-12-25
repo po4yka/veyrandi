@@ -35,7 +35,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(mode.buttons["Over time"].isSelected)
         mode.buttons["Flow"].tap()
         XCTAssertTrue(app.shellElement("native.overview.flow").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(mode.buttons["Flow"].isSelected)
         XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
@@ -62,10 +62,10 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.setup.save"].exists)
         app.buttons["native.overview.demo.startOwn"].tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.scrollViews["native.setup.page"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists)
-        app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        restartShell(app, arguments)
+        XCTAssertTrue(app.scrollViews["native.setup.page"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists)
     }
 
@@ -93,15 +93,7 @@ final class NativeOverviewTests: XCTestCase {
         let app = launchShell(arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         guard await replaceInitialExampleBook(in: app) else { return }
-        app.buttons["EUR"].firstMatch.tap(); app.buttons["native.setup.continue"].tap()
-        let name = app.textFields["native.setup.account"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        guard name.exists else { return }
-        name.tap(); name.typeText("Replacement example account")
-        guard await typeSetupOpening("100", in: app) else { return }
-        let save = app.buttons["native.setup.save"]
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        guard ready else { XCTFail("Account review must be ready"); return }; save.tap()
+        await createAccountFixture(named: "Replacement example account", balance: "100", in: app)
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
         assertCurrentMonth(in: app)
         app.buttons["shell.toolbar.add"].tap()
@@ -126,7 +118,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
         await assertReplacementOverview(in: app)
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         await assertReplacementOverview(in: app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists)
         XCTAssertTrue(app.buttons["shell.toolbar.avatar"].label.contains("Replacement example book"))
@@ -257,7 +249,7 @@ extension NativeOverviewTests {
         await saveOverviewEditor("native.overview.trip.save", editor: editor, in: app)
         XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(revealLazyRow(app.staticTexts["€350.25"], in: app))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         openOverviewTrips(in: app, largest: largest)
         let restored = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised")).firstMatch
@@ -317,7 +309,7 @@ extension NativeOverviewTests {
         let hours = app.shellElement("native.overview.insight.hours")
         XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(waitForOverviewInputRoot(largest: largest, in: app))
         guard let restoredCommand = overviewInputCommand(insight, largest: largest, in: app) else { return }
         XCTAssertTrue(insight.label.contains("Studio laptop")); restoredCommand.tap()
@@ -437,10 +429,10 @@ extension NativeOverviewTests {
         XCTAssertTrue(waitForShell(lock, property: "value", equals: "1"))
         app.shellElement("shell.sheet.close").tap()
         app.buttons["native.overview.demo.startOwn"].tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.lock.title").exists)
-        app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        restartShell(app, arguments)
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.lock.title").exists)
     }
 
@@ -519,9 +511,9 @@ extension NativeOverviewTests {
         XCTAssertTrue(ready); guard ready else { return }
         startOwn.tap()
         XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
+        restartShell(app, arguments)
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists, "Starting personal setup must remain accepted after relaunch.")
     }
 
@@ -559,7 +551,7 @@ extension NativeOverviewTests {
         XCTAssertTrue(flow.isSelected)
         XCTAssertFalse(overTime.isSelected)
         XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         dismissOverviewSidebar(in: app)
         revealNativeOverview(mode, in: app)
@@ -720,7 +712,7 @@ private extension NativeOverviewTests {
         in app: XCUIApplication, editor: String, arguments: [String], values: [(String, String)]
     ) {
         if !app.shellElement(editor).exists {
-            app.terminate(); app.launchArguments = arguments; app.launch()
+            restartShell(app, arguments)
             openAcceptedOverviewEditor(editor, in: app)
         }
         let visibleBars = overviewEditorBars(editor, in: app)
@@ -772,7 +764,7 @@ private extension NativeOverviewTests {
             discard.tap()
         }
         XCTAssertTrue(app.shellElement(editor).waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let privacy = shellContextItem(.overview, in: app)
         XCTAssertTrue(privacy.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(privacy.label, "Show amounts")

@@ -96,6 +96,7 @@
                     } label: {
                         Text.shell(stale ? "Review again" : "Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.sync.conflict.retry")
                 }
             } else {
@@ -110,12 +111,14 @@
                 } label: {
                     Text.shell("Keep this device's version")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.sync.conflict.keepMine")
                 Button {
                     Task { await keep(review, rejected: !rejectedIsMine) }
                 } label: {
                     Text.shell("Keep the other device's version")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.sync.conflict.keepOther")
             } footer: {
                 Text.shell("Every device gets the version that you keep.")
@@ -279,7 +282,7 @@
 
         @ViewBuilder private func account(_ value: Account) -> some View {
             Text(verbatim: value.name)
-            Text.shell(LocalizedStringKey(value.type.rawValue.capitalized))
+            Text.shell(LocalizedStringKey(value.type.titleKey))
             if let date = value.expiry.flatMap(NativeFinancialDay.display) {
                 LabeledContent {
                     Text(date, style: .date)

@@ -133,6 +133,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 }
                 if trip.isClosed { Text.shell("Closed") }
@@ -146,6 +147,7 @@
                 } label: {
                     Text.shell("Link existing records")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.trip.link")
                 Button {
                     if content?.beginEntry(tripID: trip.id) == true {
@@ -154,6 +156,7 @@
                 } label: {
                     Text.shell("Add a record")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.trip.addRecord").nativeWriteControl()
                 .returnSheetFocus(destination: routeRoot, origin: "native.overview.trip.addRecord")
                 .disabled(trip.isClosed)
@@ -183,6 +186,7 @@
                 } label: {
                     Text.shell(trip.isClosed ? "Reopen trip or event" : "Close trip or event")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(content?.isSaving != false)
                 Button(role: .destructive) {
                     removalRevision = revision
@@ -190,6 +194,7 @@
                 } label: {
                     Text.shell("Remove trip or event")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.overview.trip.remove").nativeWriteControl()
             }
         }
