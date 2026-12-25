@@ -18,10 +18,6 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                if result.isActive {
-                    Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
                 NativeWhatIfBar(
                     title: Text.shell("Current plan"), money: result.current,
                     fraction: result.current.isPositive ? 1 : 0, outlined: false, today: today
@@ -37,12 +33,28 @@
             .animation(reduceMotion ? nil : Motion.settle(), value: result)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: text.whatIfLabel(result)))
-            .accessibilityValue(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
             .accessibilityIdentifier("native.chart.whatIf")
         }
 
         private var fraction: Double {
             result.remainingShare.flatMap { OverviewChartGeometry.value(ExactQuantity(value: $0, unit: .scalar)) } ?? 0
+        }
+    }
+
+    struct NativeSubscriptionWhatIfSaving: View {
+        let result: NativeSubscriptionWhatIf
+        let today: FinancialDate?
+        @Environment(\.locale) private var locale
+        @Figures private var figures
+
+        private var text: NativeSubscriptionCostText {
+            .init(locale: locale, figures: figures, today: today)
+        }
+
+        var body: some View {
+            Text(verbatim: text.whatIfHeadline(result)).font(Font.allo(.body, weight: .medium))
+                .accessibilityLabel(Text(verbatim: text.whatIfHeadline(result, spoken: true)))
+                .accessibilityIdentifier("native.chart.whatIf.saving")
         }
     }
 
@@ -54,6 +66,7 @@
         let today: FinancialDate?
         @Environment(\.nativePalette) private var palette
         @Environment(\.colorScheme) private var scheme
+        @Environment(\.dynamicTypeSize) private var textSize
         @Figures private var figures
 
         private static let height: CGFloat = 12
@@ -62,10 +75,11 @@
         private var colors: OverviewColors { .init(palette: palette) }
 
         var body: some View {
+            let layout = nativePlanRowLayout(textSize)
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline) {
+                layout {
                     title.font(Font.allo(.subheadline)).foregroundStyle(OverviewColors.secondaryLabel)
-                    Spacer(minLength: 8)
+                    if !textSize.isAccessibilitySize { Spacer(minLength: 12) }
                     OverviewAmount(
                         money: money,
                         time: figures.text(money, on: today, as: .cost, estimated: false))

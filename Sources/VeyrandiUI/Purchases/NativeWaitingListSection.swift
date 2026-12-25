@@ -50,6 +50,7 @@
         let now: Date
         let present: (NativePurchaseSheet) -> Void
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.amountsHidden) private var hidden
         @PurchaseText private var text
 
         var body: some View {
@@ -65,7 +66,7 @@
                             NativeWaitThreadMark(thread: thread)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: wait.name)
+                            Text(verbatim: NativeNameMask.name(wait.name, hidden: hidden))
                             status
                         }
                     }

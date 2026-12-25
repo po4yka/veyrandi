@@ -36,7 +36,8 @@
 
         private func row(_ challenge: NativeSpendingChallenge) -> some View {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: challenge.name).font(Font.allo(.body, weight: .medium))
+                Text(verbatim: NativeNameMask.name(challenge.name, hidden: hidden)).font(
+                    Font.allo(.body, weight: .medium))
                 Text(verbatim: "\(text.day(challenge.period.start)) – \(text.day(challenge.period.end))")
                     .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 if let read = ledger.financialRead, let today = ledger.financialDay(referenceDate) {

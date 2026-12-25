@@ -11,6 +11,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.amountsHidden) private var hidden
         @State private var pay = ""
         @State private var job: EntityID<Job>?
 
@@ -33,7 +34,9 @@
                     if !jobs.isEmpty {
                         LumenPicker(selection: $job) {
                             Text.shell("Typed rate").tag(EntityID<Job>?.none)
-                            ForEach(jobs) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                            ForEach(jobs) {
+                                Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                            }
                         } label: {
                             Text.shell("Rate from")
                         }
