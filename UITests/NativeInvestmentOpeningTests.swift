@@ -97,7 +97,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
         assertValue("native.investment.currentOwnership", includes: share + "%", in: app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.overview, in: app).tap(); assertCash(in: app)
         openHolding(in: app)
         assertValue("native.investment.currentQuantity", includes: "12", in: app)
@@ -141,7 +141,7 @@ extension NativeInvestmentOpeningTests {
         assertValue("native.investment.opening.original.cost", includes: "€100.00", in: app)
         assertValue("native.investment.opening.corrected.quantity", includes: "12", in: app)
         assertValue("native.investment.opening.corrected.cost", includes: "0.0001", in: app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let unfinished = app.buttons["native.settings.reviews"]
         reach(unfinished, in: app) { checkpoint in
@@ -159,7 +159,7 @@ extension NativeInvestmentOpeningTests {
         let save = app.buttons["native.review.confirm"]
         reach(save, in: app); save.tap()
         XCTAssertTrue(app.shellElement("native.review.saved").waitForExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.overview, in: app).tap(); assertCash(in: app)
         openHolding(in: app)
         assertValue("native.investment.currentQuantity", includes: "12", in: app)

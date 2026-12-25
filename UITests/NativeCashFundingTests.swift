@@ -45,7 +45,7 @@ final class NativeCashFundingTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.cash.move.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.budget.cash.move.done"].tap()
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.cash.row."))
             .firstMatch

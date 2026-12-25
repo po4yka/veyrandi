@@ -59,7 +59,7 @@ final class NativeExportScopeTests: XCTestCase {
         XCTAssertEqual(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.data.export.resume.")).count,
             0, "Selection changes must not create a pending original file.")
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         assertAcceptedOpening(in: app, phase: "After original store relaunch")
     }
 

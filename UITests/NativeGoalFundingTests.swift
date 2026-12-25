@@ -269,7 +269,7 @@ final class NativeGoalFundingTests: XCTestCase {
         app.buttons["native.goal.assignment.save"].tap()
         XCTAssertTrue(app.shellElement("native.goal.assignment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.assignment.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         guard openSavedGoalRow(row, expectedIdentifier: savedGoalIdentifier, in: app) != nil else { return }
         try assertRetainedGoalFunding(in: app)

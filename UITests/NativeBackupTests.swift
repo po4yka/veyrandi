@@ -187,7 +187,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "0")
         XCTAssertEqual(hide.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
-        app.terminate(); app.launchArguments = arguments; app.launch()
+        restartShell(app, arguments)
         assertOpenSpace(savedName, in: app)
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch

@@ -14,10 +14,9 @@ final class NativeAutomationActionTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(amount.value as? String, "7.25")
 
-        app.terminate()
         app.launchArguments.removeAll { $0 == "-native-test-record-action" }
         app.launchArguments.append("-native-test-lock-enabled")
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(form.exists)
         XCTAssertFalse(amount.exists)
@@ -28,6 +27,7 @@ final class NativeAutomationActionTests: XCTestCase {
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         add.tap()
+        app.openEntryMethods()
         let draft = app.buttons.matching(draftRow).firstMatch
         showCoreControl(draft, in: app)
         draft.tap()
@@ -48,7 +48,7 @@ final class NativeAutomationActionTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .notRunning, timeout: shellTimeout), "The app ends before any book opens.")
 
         app.launchArguments.removeAll { $0 == "-native-test-record-action-then-end" }
-        app.launch()
+        restartShell(app)
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout), "The request opens for review after a relaunch.")
         XCTAssertEqual(amount.value as? String, "7.25")

@@ -27,7 +27,7 @@ final class NativeCashReleaseTests: XCTestCase {
         budget.tap()
         XCTAssertTrue(app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout))
         guard await release("30", period: futurePeriodID, shortage: "130.00", in: app) else { return }
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openBudget(in: app)
         let shortage = app.shellElement("native.budget.cash.shortage")
         XCTAssertTrue(shortage.waitForExistence(timeout: shellTimeout))
@@ -36,7 +36,7 @@ final class NativeCashReleaseTests: XCTestCase {
         period(1, assigned: "70.00", outstanding: "70.00", in: app)
 
         guard await release("100", period: firstPeriodID, shortage: "100.00", in: app) else { return }
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openBudget(in: app)
         waitLabel(
             app.shellElement("native.budget.cash.shortage"), matches: "[^0-9]0\\.00",
