@@ -38,8 +38,7 @@
                     present(.review(purchase))
                 } label: {
                     LabeledContent {
-                        Text(verbatim: text.money(purchase.amount)).monospacedDigit().foregroundStyle(
-                            Lumen.secondaryInk)
+                        text.price(purchase.amount).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text(verbatim: purchase.title)
                         Text(verbatim: text.day(purchase.day))
