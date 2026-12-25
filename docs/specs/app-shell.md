@@ -633,6 +633,11 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 - **WHEN** the app shows the iPad sidebar and the active space is "Personal"
 - **THEN** the header of the sidebar has the label "Space: Personal"
 
+#### Scenario: Settings row of the iPad sidebar
+
+- **WHEN** the app shows the iPad sidebar in portrait or in landscape, in a left-to-right or a right-to-left language
+- **THEN** the symbol and the text of the Settings row align with those of the destination rows
+
 #### Scenario: Period row label
 
 - **WHEN** Transactions shows September 2026 and the language is English
