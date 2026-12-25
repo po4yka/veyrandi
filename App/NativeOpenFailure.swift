@@ -47,6 +47,7 @@ struct NativeOpenFailure: View {
                     } label: {
                         Text("Restore local backup", bundle: Bundle.veyrandiUI)
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.restore.recover")
                     .disabled(opening)
                 }

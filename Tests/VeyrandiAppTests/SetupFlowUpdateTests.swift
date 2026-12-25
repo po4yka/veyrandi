@@ -49,3 +49,26 @@ struct SetupFlowUpdateTests {
         }
     }
 }
+
+@MainActor
+struct SetupRowTests {
+    @Test(arguments: DynamicTypeSize.allCases)
+    func theRowKeepsItsHeightWhenItGetsACurrency(_ size: DynamicTypeSize) {
+        #expect(height("", size) == height("EUR", size))
+    }
+
+    @Test(arguments: Bundle.veyrandiUI.localizations)
+    func theNameOfACommonCurrencyFitsTheFreeLine(_ language: String) {
+        let locale = Locale(identifier: language)
+        for code in NativeCurrencySections.common {
+            let name = locale.localizedString(forCurrencyCode: code) ?? ""
+            #expect(height("\(code) · \(name)", .large) == height("", .large))
+        }
+    }
+
+    private func height(_ value: String, _ size: DynamicTypeSize) -> CGFloat {
+        let row = SetupRow(title: "All currencies", value: value) {}
+            .fixedSize(horizontal: false, vertical: true).dynamicTypeSize(size)
+        return UIHostingController(rootView: row).sizeThatFits(in: CGSize(width: 335, height: 4000)).height
+    }
+}

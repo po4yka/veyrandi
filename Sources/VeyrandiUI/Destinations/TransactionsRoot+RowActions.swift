@@ -4,6 +4,9 @@
     import VeyrandiCore
 
     extension TransactionsRoot {
+        var selecting: Bool { shell.transactions.selecting }
+        var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
+
         func editAction(_ event: LedgerEvent) -> some View {
             Button {
                 rowAdd = .edit(event)
@@ -15,7 +18,7 @@
                     Image(systemName: "pencil")
                 }
             }
-            .tint(.accentColor)
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier("native.transaction.row.edit")
         }
 
@@ -30,6 +33,7 @@
                     Image(systemName: "doc.on.doc")
                 }
             }
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier("native.transaction.row.duplicate")
         }
 
@@ -44,6 +48,7 @@
                     Image(systemName: "checkmark.circle")
                 }
             }
+            .tint(ShellTint.solid(for: palette))
             .accessibilityIdentifier("native.transaction.row.select")
         }
 
@@ -62,6 +67,7 @@
                     Image(systemName: "trash")
                 }
             }
+            .tint(ShellTint.destructive)
             .accessibilityIdentifier("native.transaction.row.trash")
         }
 

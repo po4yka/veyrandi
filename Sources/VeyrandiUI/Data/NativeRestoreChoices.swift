@@ -111,6 +111,7 @@ struct NativeRestoreSelection {
                         Text.shell("File in \(fileSync.folder?.lastPathComponent ?? "")")
                     }
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.hasOriginalPreparation)
                 .accessibilityIdentifier("native.data.restore.fileSync")
             }

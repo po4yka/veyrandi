@@ -35,7 +35,7 @@ struct MacSelectionActions: ViewModifier {
             .toolbar {
                 if !covered {
                     ToolbarItem {
-                        Menu("Record actions", systemImage: "ellipsis.circle") {
+                        Menu("Record actions", systemImage: "ellipsis") {
                             Group {
                                 Button("Change records…") { commands?.wrappedValue = .change }
                                 Button("Move to Trash") { commands?.wrappedValue = .trash }

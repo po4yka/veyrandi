@@ -18,7 +18,7 @@
         private var colors: OverviewColors { .init(palette: palette) }
         private var track: Color { colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)) }
         private var fillColor: Color {
-            shares.category == nil ? colors.ink : OverviewColors.category(shares.color)
+            shares.category == nil ? Lumen.tint(palette) : OverviewColors.category(shares.color)
         }
         private var isDashed: Bool { !hidden && [.incomplete, .unavailable].contains(shares.status) }
 

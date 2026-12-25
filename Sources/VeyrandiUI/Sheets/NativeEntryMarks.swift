@@ -27,7 +27,7 @@
                     Text.shell(detail).font(Font.allo(.footnote))
                         .foregroundStyle(scheme == .dark ? Color.primary : Lumen.secondaryInk)
                 }
-                .foregroundStyle(scheme == .dark ? Color.primary : Lumen.tint(palette))
+                .foregroundStyle(scheme == .dark ? Color.primary : ShellTint.color(for: palette))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .lumenCard(padding: 12)

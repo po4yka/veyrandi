@@ -121,6 +121,7 @@
                     } label: {
                         Text.shell("Remove stage")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.stage.remove")
                 }
                 .confirmationDialog(Text.shell("Remove stage"), isPresented: $removing) {

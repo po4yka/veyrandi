@@ -93,7 +93,7 @@ struct UpcomingLines {
 
     @ViewBuilder private func row(_ item: SystemSurfaceUpcoming.Item) -> some View {
         let view = SurfaceRow(
-            symbol: item.kind == .subscription ? "arrow.triangle.2.circlepath" : "calendar", isPlanned: true,
+            symbol: "calendar", asset: item.icon ?? (item.kind == .subscription ? "refresh-cw" : nil), isPlanned: true,
             name: item.title, detail: detail(item), amount: page.amount(item.amount), isSensitive: page.isSensitive)
         if let link = UpcomingLines.link(item, space: page.content.spaceID) {
             Link(destination: link.url) { view }

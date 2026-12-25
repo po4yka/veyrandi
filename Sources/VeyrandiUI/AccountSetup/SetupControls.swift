@@ -41,26 +41,58 @@
         let title: LocalizedStringKey
         let value: String
         let action: () -> Void
-        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-            let layout =
-                textSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             Button(action: action) {
                 HStack {
-                    layout {
-                        Text.shell(title)
-                        Spacer(minLength: 0)
-                        Text(verbatim: value).foregroundStyle(Lumen.secondaryInk)
+                    ZStack(alignment: .leading) {
+                        lines(" ").hidden()
+                        lines(value)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityHidden(true)
                 }
-                .font(Font.allo(.body)).padding(.horizontal, 16).frame(minHeight: 52).setupCard()
+                .font(Font.allo(.body)).padding(.horizontal, 16).padding(.vertical, 12).frame(minHeight: 52)
+                .setupCard()
             }
             .buttonStyle(.plain)
+        }
+
+        private func lines(_ value: String) -> some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text.shell(title)
+                if !value.isEmpty { LumenWords(verbatim: value).foregroundStyle(Lumen.secondaryInk) }
+            }
+        }
+    }
+
+    struct SetupAction: View {
+        let title: LocalizedStringKey
+        let identifier: String
+        let enabled: Bool
+        let note: LocalizedStringKey?
+        let notes: [LocalizedStringKey]
+        let action: () -> Void
+
+        var body: some View {
+            VStack(spacing: 8) {
+                if !notes.isEmpty {
+                    ZStack(alignment: .bottom) {
+                        ForEach(notes.enumerated(), id: \.offset) { Text.shell($0.element) }
+                            .hidden().accessibilityHidden(true)
+                        if let note { Text.shell(note).accessibilityIdentifier("\(identifier).reason") }
+                    }
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                }
+                Button(action: action) {
+                    Text.shell(title).font(Font.allo(.body, weight: .medium))
+                        .shellTintInk()
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
+                }
+                .lumenPrimaryAction().disabled(!enabled)
+                .accessibilityIdentifier(identifier)
+            }
         }
     }
 

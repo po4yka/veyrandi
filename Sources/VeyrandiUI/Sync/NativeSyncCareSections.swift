@@ -61,6 +61,7 @@
                 } label: {
                     Text.shell("Yes")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityLabel(Text.shell("Yes, I removed a device or replaced the copy"))
                 .accessibilityIdentifier("native.sync.question.yes")
                 LumenWorkButton {
@@ -68,6 +69,7 @@
                 } label: {
                     Text.shell("No").accessibilityLabel(Text.shell("No, I did not remove a device"))
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.sync.question.no")
             } header: {
                 Text.shell("Sync is stopped")
@@ -90,6 +92,7 @@
                 } label: {
                     Text.shell("Continue the removal")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.sync.removal.continue")
                 if !pending.stepSixStarted {
                     LumenWorkButton(role: .destructive) {
@@ -97,6 +100,7 @@
                     } label: {
                         Text.shell("Cancel the removal")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             .disabled(care.working)
@@ -118,6 +122,7 @@
                     } label: {
                         Text.shell("Yes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell("Yes, a device shows this copy check"))
                     .accessibilityIdentifier("native.sync.otherCopy.yes")
                     LumenWorkButton {
@@ -125,6 +130,7 @@
                     } label: {
                         Text.shell("No").accessibilityLabel(Text.shell("No device shows this copy check"))
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.sync.otherCopy.no")
                 }
             } header: {
@@ -141,6 +147,7 @@
                 } label: {
                     Text.shell("Remove device")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.sync.joining.remove")
             }
             .disabled(care.working || care.pending != nil)
@@ -159,6 +166,7 @@
                         } label: {
                             Text.shell("Write the key records of this copy")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(care.working)
                         .accessibilityIdentifier("native.sync.writeKeyRecords")
                     }
@@ -180,6 +188,7 @@
                 } label: {
                     Text.shell("Delete the earlier copies").lumenWorking(deletes)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(care.working)
                 .accessibilityIdentifier("native.sync.deleteEarlier")
             }
@@ -225,6 +234,7 @@
                 } label: {
                     Text.shell("Start again on this device").lumenWorking(starts)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(care.working)
                 .accessibilityIdentifier("native.sync.startAgain")
             }

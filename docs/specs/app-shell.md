@@ -73,10 +73,17 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 - **THEN** each frame has the page color of the current appearance, on the launch screen and in the app
 - **AND** the shell and the placeholders show from the first frame of the app
 - **AND** the light of Overview starts with the first content of Overview, and it starts one time
-- **AND** the shell accepts no tap and opens no sheet, also not What's New, before the book is open
+- **AND** the page, the toolbar, and the space and Settings buttons of the sidebar accept no tap, and no sheet opens, also not What's New, before the book is open
 - **AND** until the book is open, VoiceOver reads one loading element and no tab, toolbar item, or placeholder
 - **AND** Customize Overview and the blocks show together with the first figures
 - **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
+
+#### Scenario: Select a tab before the book is open
+
+- **WHEN** the person taps a tab after the shell shows and before the book is open
+- **THEN** the app selects that tab at once and shows an empty page with the page color
+- **AND** the tab stays selected when the book opens, and its root replaces the empty page, for the example and for a stored book
+- **AND** a touch on a tab that starts before the book is open and ends after it also selects the tab
 
 #### Scenario: No choice yet
 
@@ -657,6 +664,11 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 
 - **WHEN** the app shows the iPad sidebar and the active space is "Personal"
 - **THEN** the header of the sidebar has the label "Space: Personal"
+
+#### Scenario: Settings row of the iPad sidebar
+
+- **WHEN** the app shows the iPad sidebar in portrait or in landscape, in a left-to-right or a right-to-left language
+- **THEN** the symbol and the text of the Settings row align with those of the destination rows
 
 #### Scenario: Period row label
 
@@ -1242,6 +1254,21 @@ The period row SHALL reuse one ledger index for a set of months and apply the sa
 - **WHEN** a book contains expenses in one of many months
 - **THEN** only that month shows a result and the other months do not each scan the ledger
 
+### Requirement: Month captions during a new calculation
+
+While the row calculates new results, for example after a change of the unit, it SHALL keep each month in its place and SHALL follow the [wait rule](../design/spec/13-state-and-recovery-design.md#waits). It SHALL NOT show or read a last result as a result of the new unit. While amounts are hidden, the row SHALL show no result.
+
+#### Scenario: Change of the unit
+
+- **WHEN** the person changes the unit from money to life time and the new results are not ready
+- **THEN** each caption keeps its last result with its own currency, and no month moves
+- **AND** after 300 ms a placeholder of the same size replaces each last result
+- **AND** VoiceOver reads the month with no result and says "In progress" for the row
+- **AND** the person can select a month during the calculation
+- **AND** the row does the same in Transactions, where the unit switch goes away after a change to money
+- Test: `RootMonthResultsTests.resultsDuringAChangeOfTheUnit`
+- Test: `RootMonthResultsTests.rowDuringAChangeOfTheHeader`
+
 ### Requirement: Space menu on the avatar
 
 While the device has more than one space, the avatar SHALL be a menu. The menu SHALL list each space with a checkmark on the active space, and a Settings command. Choosing another space SHALL open that space. While the device has one space, the avatar SHALL show no menu. The menu SHALL NOT list New space or Join.
@@ -1255,7 +1282,7 @@ While the device has more than one space, the avatar SHALL be a menu. The menu S
 #### Scenario: Choose another space
 
 - **WHEN** the user chooses the other space in the menu
-- **THEN** that space opens
+- **THEN** that space opens on Overview, also when another tab was selected
 - **AND** the avatar shows its monogram
 
 #### Scenario: Settings command

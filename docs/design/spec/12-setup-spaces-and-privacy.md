@@ -19,9 +19,9 @@ accessibility text size they follow the text in the scroll content. The
 page. The [setup specification](../../specs/first-setup.md) owns the order, the saves, and the ways out.
 
 - Forty threads are the one drawing of the flow. They never leave the page. Each answer gives them a new form: four
-  ribbons for the four colors, a rosette for the currency, the course of the balance for the account type, a level for
-  the balance, a knot for the opened account, the 40 hours of a work week for the hourly rate, the ground of the
-  country scene for the country, a stitch for each year for the birth year, and one current on the last page.
+  ribbons for the four colors, a rosette of its own for each currency, the course of the balance for the account type,
+  a level for the balance, a knot for the opened account, the 40 hours of a work week for the hourly rate, the ground
+  of the country scene for the country, a stitch for each year for the birth year, and one current on the last page.
 - The knot of the opened account is the one signature moment, and the durable save gives the one success haptic.
 - A drag across the week moves the price, and a drag across the stitches moves the birth year. Minus and plus buttons
   do the same, and VoiceOver has one adjustable value.
@@ -55,9 +55,12 @@ the app lock.
 **Owner decision (2026-10-04):** the currency page shows a fixed group of common currencies
 (EUR, GEL, RUB, USD in code order). The group is the
 same for everyone, depends on no language, region, or location, and preselects nothing.
-All currencies opens the A to Z list, where search matches the currency code and localized name. Group other codes
-separately. Keep restore outside the list of currencies. Translate example names only when
-the app creates the example. Identify that book in Settings.
+All currencies shows the code and the name of the selection below its title. The row keeps that line free before the
+selection, so that a tap on a common currency moves nothing. It opens the A to Z list, where search matches the
+currency code and localized name. At an accessibility text size the row shows only the code. In the list the name is
+then below the code, and a long word gets smaller and does not break. Group other codes separately. Keep restore
+outside the list of currencies. Translate example names only when the app creates the example. Identify that book in
+Settings.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
 space owns categories and tags, payees, templates, Trash, and export. The person on

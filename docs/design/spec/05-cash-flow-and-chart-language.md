@@ -95,7 +95,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - **Owner decision (2026-12-22):** the columns of the daily chart, the
   Week tile, the Net worth tile, and the Upcoming card are capsules 4 pt wide
   (`NativeChartStyle.columnWidth`), so that they agree with the thread marks. A
-  column has one plain color: the ink, the tint for the current period or the
+  column has one plain color: the ink, the mark for the current period or the
   selected day, or the category color in Upcoming and in a split day. It has no
   gradient, light, or glow. A daily chart of more than 31 days keeps columns of 0.62
   of the slot. The touch target is the full slot, not the column.
@@ -124,7 +124,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   even-pace share of the limit (the even-pace rule below).
 - A trend line of one measure, such as net worth or a balance, draws the earlier
-  periods in the neutral color. It draws the current period in the palette tint, with a
+  periods in the neutral color. It draws the current period in the palette mark, with a
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
   the start of the current period.
   **Owner decision (2026-11-29):** the hem, the mark of the net worth history, is
@@ -177,7 +177,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
   mode, the tracks stay and the marks hide.
 - **Owner decision (2026-11-22):** on a screen that shows the light, a selection
   follows the [Lumen foundation](../overview-visual-foundation.md#widgets). The
-  selected day of Over time is in the tint, and a selected strip segment grows
+  selected day of Over time is in the mark, and a selected strip segment grows
   and glows. These are exceptions to the selection rule above and to the share
   strip rule below.
 - **Owner decision (2026-11-23):** a selected value on a line chart shows a round
@@ -208,7 +208,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
   pt in the tile and 10 pt on the goal page, and the target point is an empty ring.
   Only a reached goal has the light on the whole way and a full target point; a goal
   above its target has the same mark, and the percent states the difference. The lit
-  threads have the palette tint in each state, and no status color. The Overview tile
+  threads have the palette mark in each state, and no status color. The Overview tile
   has the compact form with 10 threads across the tile; the goal page has the large
   form with 24 threads. In hidden mode the threads have no light and the target point
   is empty.
@@ -265,7 +265,7 @@ records and indicate missing or stale valuation/rate inputs.
   has the compared forms.
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
-  a heavier solid line in the palette tint up to today, with an end dot at today. A
+  a heavier solid line in the palette mark up to today, with an end dot at today. A
   label shows the difference at today. Keep the totals table.
 - A signed delta names its comparison period, for example "+12% vs August" or
   "€40 less than last week". A signed transaction amount is a value, not a delta.
@@ -293,7 +293,7 @@ records and indicate missing or stale valuation/rate inputs.
 - Spending over the limit shows in the reserve as threads below the baseline in the negative color, on the same scale as the bundle, with one thread at least. The reserve has room below the baseline only while such a thread shows. When a save or a Cover flips the budget from within to over its limit, that part plays the ink bleed of section 10 once; the envelope rows update at once.
 - A tap on a day of the reserve, or a press and a drag, selects that day: the main figure shows the amount that remained after the day with its date, one line shows the spending of the day, and the part after the day is dim. With hidden amounts the reserve shows its tracks only. The reserve is one accessibility element with the adjustable action; its value states the spending, the limit, and the date, or the selected day.
 - The budget detail keeps the pace chart with cumulative actual spending, an Even pace line, the limit as a rule, and a today marker. The series is a daily step line. With the forecast on, only known planned items after today show, as dashed steps; the chart does not extrapolate. The chart rules above give the even-pace basis.
-- An envelope bar uses its category color, or the ink for a total budget, on a
+- An envelope bar uses its category color, or the mark for a total budget, on a
   neutral track. It has the even-pace marker of the chart rules above. An over
   envelope uses the negative color with its symbol and Over.
 - **Owner decision (2026-10-05):** a custom month start applies only to budget

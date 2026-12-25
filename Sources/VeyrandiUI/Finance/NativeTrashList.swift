@@ -108,9 +108,9 @@
                     Button {
                         Task { await restore(entry) }
                     } label: {
-                        Text.shell("Restore").frame(minHeight: 44).contentShape(.rect)
+                        Text.shell("Restore")
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.isSaving || ledger.isLoading)
                     .accessibilityLabel(Text(verbatim: restoreLabel(entry, in: book)))
                     .accessibilityInputLabels([Text.shell("Restore")])
