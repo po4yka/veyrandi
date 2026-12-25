@@ -129,7 +129,7 @@
                         Capsule().fill(Color.primary)
                             .frame(width: 3, height: 14).offset(x: CGFloat(median) * scale - 1.5)
                         ForEach([low, median, high], id: \.self) { year in
-                            Text(verbatim: String(year)).font(Font.allo(.footnote)).monospacedDigit()
+                            Text(year, format: .number).font(Font.allo(.footnote)).monospacedDigit()
                                 .foregroundStyle(Lumen.secondaryInk)
                                 .position(x: CGFloat(year) * scale, y: 22)
                         }

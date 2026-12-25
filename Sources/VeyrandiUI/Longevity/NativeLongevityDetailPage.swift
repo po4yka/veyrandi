@@ -120,7 +120,7 @@
             Section {
                 Text(verbatim: terms.source).accessibilityIdentifier("native.longevity.attribution")
                 LabeledContent {
-                    Text(verbatim: String(table.referenceYear)).monospacedDigit()
+                    Text(table.referenceYear, format: .number.grouping(.never)).monospacedDigit()
                 } label: {
                     Text.shell("Reference year")
                 }

@@ -94,7 +94,7 @@
                 }
                 if let start = current.desireAtStart {
                     LabeledContent {
-                        Text(verbatim: String(start)).foregroundStyle(Lumen.secondaryInk)
+                        Text(start, format: .number).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Desire at the start")
                     }
@@ -124,7 +124,7 @@
             Section {
                 LumenPicker(selection: $desire) {
                     Text.shell("Not rated").tag(0)
-                    ForEach(1...5, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                    ForEach(1...5, id: \.self) { Text($0, format: .number).tag($0) }
                 } label: {
                     Text.shell("How much do you want it now?")
                 }

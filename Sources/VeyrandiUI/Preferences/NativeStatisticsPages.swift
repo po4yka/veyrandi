@@ -117,7 +117,8 @@
             }
             if let table = state.table {
                 LabeledContent {
-                    Text(verbatim: String(table.year)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                    Text(table.year, format: .number.grouping(.never)).monospacedDigit()
+                        .foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Year of the data")
                 }
