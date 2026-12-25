@@ -42,11 +42,8 @@
                     HStack(spacing: 0) {
                         ForEach(pages.indices, id: \.self) { index in
                             VStack(spacing: 6) {
-                                HStack(spacing: gap) {
-                                    NativeWeekdayHeader(
-                                        firstWeekday: NativeCalendarWeekStart.firstWeekday(text.locale),
-                                        abbreviated: true)
-                                }
+                                NativeWeekdayHeader(
+                                    firstWeekday: NativeCalendarWeekStart.firstWeekday(text.locale), spacing: gap)
                                 HStack(spacing: gap) {
                                     ForEach(pages[index].days, id: \.self) { day in
                                         dayButton(day)

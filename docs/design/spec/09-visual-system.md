@@ -312,8 +312,8 @@ the token source, and a finding fails the check.
 | Text: `--label`, `--label2`, `--cap`, the lead inks, `--tint`, and `--mark` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
 | Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
 | Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
-| Fixed white: the system white on `--solid` | 4.5:1 | 4.5:1 |
 
+The system white on `--solid` has 4.5:1 or more in each mode.
 The pair white on the light-appearance tint has one floor per drawer. The floor is
 4.5:1 where the app draws the label (`--on-tint` on `--tint`), and 3:1 only where
 the system draws it. The app sets the on-tint color explicitly wherever it can. An
