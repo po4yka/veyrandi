@@ -1,5 +1,4 @@
 import SwiftUI
-import VeyrandiApplication
 import VeyrandiPresentation
 import VeyrandiUI
 

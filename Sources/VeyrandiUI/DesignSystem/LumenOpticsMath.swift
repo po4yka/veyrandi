@@ -1,4 +1,4 @@
-import CoreGraphics
+import Darwin
 
 struct LumenTiltFilter: Sendable {
     var minimumCutoff = 1.0
@@ -27,7 +27,7 @@ struct LumenTiltFilter: Sendable {
 
 enum LumenTiltAngle {
     static func angles(gravity: SIMD3<Double>) -> SIMD2<Double> {
-        SIMD2(atan2(gravity.x, hypot(gravity.y, gravity.z)), atan2(-gravity.z, -gravity.y))
+        SIMD2(Darwin.atan2(gravity.x, Darwin.hypot(gravity.y, gravity.z)), Darwin.atan2(-gravity.z, -gravity.y))
     }
 
     static func lean(from rest: SIMD2<Double>, to now: SIMD2<Double>) -> SIMD2<Double> {
@@ -108,7 +108,7 @@ enum LumenOpticsProfile {
 
 enum LumenOpticsContrast {
     static func linear(_ value: Double) -> Double {
-        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        value <= 0.04045 ? value / 12.92 : Darwin.pow((value + 0.055) / 1.055, 2.4)
     }
 
     static func luminance(_ color: SIMD3<Double>) -> Double {
