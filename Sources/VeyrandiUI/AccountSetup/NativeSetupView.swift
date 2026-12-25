@@ -118,7 +118,7 @@
             .disabled(savingCurrency)
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 primary(
                     "Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency,
                     reason: nil
@@ -216,7 +216,7 @@
             .onChange(of: opening) { pending = nil }
             .onChange(of: date) { pending = nil }
             .onChange(of: accountType) { pending = nil }
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 primary(
                     "Create account", identifier: "native.setup.save", enabled: canSave, reason: saveBlockedReason
                 ) {

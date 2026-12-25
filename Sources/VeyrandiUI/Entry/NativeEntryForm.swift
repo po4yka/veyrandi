@@ -50,7 +50,16 @@
                 .accessibilityIdentifier("native.entry.form")
                 .modifier(NativeReadableColumn(width: NativeReadableColumn.recordWidth))
                 .safeAreaBar(edge: .bottom) {
-                    if !usesCompactInputActions { inputActions.frame(maxWidth: NativeReadableColumn.recordWidth) }
+                    if !usesCompactInputActions {
+                        inputActions.frame(maxWidth: NativeReadableColumn.recordWidth)
+                            .background {
+                                Button {
+                                } label: {
+                                    Color.clear.contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain).accessibilityHidden(true)
+                            }
+                    }
                 }
                 .nativeResultHaptic(.error, when: entry.saveWasBlocked)
                 .onChange(of: entry.categoryNeedsReview) { _, needsReview in

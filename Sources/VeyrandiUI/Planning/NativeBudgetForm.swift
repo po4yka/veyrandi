@@ -144,7 +144,7 @@
                 }
                 .accessibilityIdentifier("native.budget.form")
                 .budgetCheck($warnings, input: checkInput, amounts: checkAmounts)
-                .safeAreaBar(edge: .bottom) {
+                .safeAreaInset(edge: .bottom) {
                     if !usesCompactInputActions { footer }
                 }
                 .onScrollGeometryChange(for: CGRect?.self) { geometry in

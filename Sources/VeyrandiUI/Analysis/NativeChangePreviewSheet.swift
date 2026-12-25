@@ -52,7 +52,7 @@
                         }
                     }
                 }
-                .safeAreaBar(edge: .bottom) { footer }
+                .safeAreaInset(edge: .bottom) { footer }
             }
             .presentationDetents([.large])
             .interactiveDismissDisabled(applying)

@@ -36,7 +36,7 @@
             NavigationStack {
                 ScrollViewReader { proxy in
                     LumenForm { formContent }
-                        .safeAreaBar(edge: .bottom) { reviewFooter }
+                        .safeAreaInset(edge: .bottom) { reviewFooter }
                         .onChange(of: focused) { _, field in
                             if field == .amount { proxy.scrollTo(NativeCatalogInputField.amount, anchor: .center) }
                         }

@@ -115,7 +115,7 @@
                 }
             }
             .accessibilityIdentifier("native.debt.payment.form")
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {

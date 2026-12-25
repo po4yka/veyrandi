@@ -45,7 +45,7 @@
                 LumenForm { formContents }
                     .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
                     .accessibilityIdentifier("native.subscription.form")
-                    .safeAreaBar(edge: .bottom) { footer }
+                    .safeAreaInset(edge: .bottom) { footer }
                     .lumenSheetTitle(title)
                     .toolbar {
                         if focus != nil {

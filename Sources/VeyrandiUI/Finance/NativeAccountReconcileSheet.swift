@@ -57,7 +57,7 @@
                         }
                     }
                 }
-                .safeAreaBar(edge: .bottom) {
+                .safeAreaInset(edge: .bottom) {
                     if !hidden {
                         Button {
                             Task { await save() }

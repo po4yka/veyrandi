@@ -159,6 +159,21 @@ A sheet SHALL keep the system sheet background and SHALL show no light. In dark 
 - **WHEN** the lint check runs on a sheet that has a custom glass panel or a second glass action
 - **THEN** the check or the design review reports it as a finding
 
+### Requirement: Touch area of the primary action
+
+The touch area of the primary action SHALL end at its drawn edge and SHALL be at least 44 by 44 points. A touch in the space around the action SHALL NOT start the action. A field that is visible above a docked action SHALL receive each touch on it.
+
+#### Scenario: Touch on a field directly above the docked action
+
+- **WHEN** a field of a form is fully visible directly above the docked Save button and the person touches the field
+- **THEN** the field gets the focus
+- **AND** the form saves nothing
+
+#### Scenario: Touch beside the docked action
+
+- **WHEN** the person touches the empty space between the docked Save button and the edge of the screen
+- **THEN** the form saves nothing
+
 ### Requirement: Form of a custom glass element
 
 A custom Liquid Glass element with one line of content SHALL be a capsule. With more than one line it SHALL be a rounded rectangle with the row radius of the design system. Its padding SHALL come from the spacing scale. Glass elements that are adjacent SHALL share one glass container.

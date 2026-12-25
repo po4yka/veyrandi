@@ -153,7 +153,7 @@
                 if typeSize.isAccessibilitySize { saveButton }
             }
             .accessibilityIdentifier("native.debt.form")
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 if !typeSize.isAccessibilitySize { saveButton }
             }
         }

@@ -143,6 +143,11 @@ the decisions here. Each entry names the file that holds the code.
 
 - LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. A caller can set a smaller last step below the accessibility sizes: the country name next to its scene can go down to xSmall. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
 
+### VeyrandiUI: Docked actions
+
+- A docked action is in `safeAreaInset(edge: .bottom)`, not in `safeAreaBar`. A button in a `safeAreaBar` takes touches about 15 points outside its drawn edge, so a touch on the field above Save saved the form. The same button in `safeAreaInset` or in an overlay takes touches only on its drawn shape. `contentShape`, `clipShape`, the button style, and the padding do not change this. Measured on iOS 27.0 on 2026-12-25. (`Sources/VeyrandiUI/Capital/NativeDebtForm.swift`)
+- The record form keeps `safeAreaBar` because its hard scroll edge covers the rows behind the actions. A clear button with no action behind the actions takes the touches of that strip, so they save nothing. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
+
 ### VeyrandiUI: Lumen form controls
 
 - A sheet title that does not fit the navigation bar is a `safeAreaBar` below the bar. The system cuts its own inline title and its own large title to one line. A view in the `largeTitle` toolbar placement wraps, but it has no accessibility element, so VoiceOver does not read it. (`Sources/VeyrandiUI/DesignSystem/LumenFormControls.swift`)

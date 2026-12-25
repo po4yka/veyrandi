@@ -107,7 +107,7 @@
                     }
                 }
                 .accessibilityIdentifier("native.investment.opening.form")
-                .safeAreaBar(edge: .bottom) {
+                .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 8) {
                         if !inlineFeedback {
                             VStack(alignment: .leading, spacing: 12) { reviewFeedback }

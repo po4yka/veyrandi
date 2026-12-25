@@ -38,7 +38,7 @@
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 if !large { actions.padding(.horizontal, Lumen.pageMargin) }
             }
             .lumenPage()

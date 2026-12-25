@@ -173,7 +173,7 @@
                 NativePlanningDraftFailure(recovery: recovery)
             }
             .accessibilityIdentifier("native.goal.form")
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 if !usesCompactInputActions { inputActions }
             }
         }

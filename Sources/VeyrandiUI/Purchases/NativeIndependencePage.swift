@@ -64,7 +64,7 @@
                     .safeAreaInset(edge: .top, spacing: 0) {
                         if pinned { pinnedLead }
                     }
-                    .safeAreaBar(edge: .bottom) {
+                    .safeAreaInset(edge: .bottom) {
                         VStack(spacing: 0) {
                             if savable {
                                 VStack(alignment: .leading, spacing: 0) {

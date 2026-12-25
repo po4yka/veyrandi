@@ -82,7 +82,7 @@
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("native.investment.form")
-                .safeAreaBar(edge: .bottom) {
+                .safeAreaInset(edge: .bottom) {
                     if !usesToolbarSave { inputActions }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in

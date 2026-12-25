@@ -92,7 +92,7 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.action.form")
-            .safeAreaBar(edge: .bottom) {
+            .safeAreaInset(edge: .bottom) {
                 Button {
                     Task { await advance() }
                 } label: {

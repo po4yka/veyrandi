@@ -59,7 +59,7 @@
                         failureMessage
                     }
                 }
-                .safeAreaBar(edge: .bottom) { reviewFooter }
+                .safeAreaInset(edge: .bottom) { reviewFooter }
                 .lumenSheetTitle("Rule")
                 .toolbar { controls }
             }
