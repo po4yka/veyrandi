@@ -19,7 +19,7 @@
                     .allowsHitTesting(!emptyMonthFillsWindow)
                     .accessibilityHidden(emptyMonthFillsWindow)
                 if emptyMonthFillsWindow {
-                    NavigationStack { list.contentMargins(.horizontal, 20, for: .scrollContent) }
+                    NavigationStack { list }
                 }
             }
             .lumenPage()

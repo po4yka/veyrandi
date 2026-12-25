@@ -13,6 +13,9 @@ final class ShellIPadTests: XCTestCase {
                 selectShellRoot(root, in: app)
                 XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
                 attach(name: "Native \(root) \(landscape ? "landscape" : "portrait")")
+                if UIDevice.current.userInterfaceIdiom == .pad, root.periodIdentifier != nil {
+                    assertPeriodStartsOnTitleEdge(root, in: app)
+                }
                 assertNativeChrome(root, addLabel: "Add", in: app)
             }
             assertShellTabs(ShellRoot.allCases.map { $0.titles[0] }, selected: .analytics, in: app)

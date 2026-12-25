@@ -286,26 +286,31 @@ final class ShellDemoHeaderTests: XCTestCase {
 
     private func assertHeaderStartsOnTitleEdge(_ root: ShellRoot, in app: XCUIApplication) {
         let identifier = root.periodIdentifier ?? ""
-        let title = app.navigationBars.staticTexts[root.titles[2]].firstMatch
-        let notice = app.staticTexts["native.overview.demo.label"].firstMatch
-        let period = app.buttons[identifier].staticTexts.firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
         XCTAssertTrue(
             app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier).")).firstMatch
                 .waitForExistence(timeout: shellTimeout), "The row of \(root) must show the other periods.")
-        let aligned = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in
-                period.exists && abs(period.frame.maxX - title.frame.maxX) <= 1
-                    && abs(notice.frame.maxX - title.frame.maxX) <= 1
-            }, object: nil)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
-            "\(root): title \(title.frame), notice \(notice.frame), period \(period.frame).")
+        let notice = app.staticTexts["native.overview.demo.label"].firstMatch
+        assertPeriodStartsOnTitleEdge(root, notice: notice, in: app)
     }
 }
 
 @MainActor
 extension XCTestCase {
+    func assertPeriodStartsOnTitleEdge(_ root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {
+        let title = app.navigationBars.staticTexts.matching(NSPredicate(format: "label IN %@", root.titles)).firstMatch
+        let period = app.buttons[root.periodIdentifier ?? ""].staticTexts.firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
+        let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
+        let edge = { (element: XCUIElement) in isArabic ? element.frame.maxX : element.frame.minX }
+        let aligned = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                period.exists && [period, notice].compactMap(\.self).allSatisfy { abs(edge($0) - edge(title)) <= 1 }
+            }, object: nil)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
+            "\(root): title \(title.frame), notice \(String(describing: notice?.frame)), period \(period.frame).")
+    }
+
     func assertNativeDemoHeaderSearch(arguments: [String], russian: Bool) async {
         let arguments = arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)

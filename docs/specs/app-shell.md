@@ -1642,6 +1642,7 @@ In a window that shows the record panes, the empty month SHALL be one page with 
 - **THEN** the threads, the message and the actions use one page in the middle of the window, and no pane is beside them
 - **AND** the same page shows while amounts are hidden
 - **AND** a tap on each part of the month button opens the list of months, in portrait and in landscape
+- **AND** the month button starts on the edge of the title, and the page has one margin at each side, with the sidebar open or closed and in a right-to-left language
 
 #### Scenario: Return to an empty month in an iPad window
 
