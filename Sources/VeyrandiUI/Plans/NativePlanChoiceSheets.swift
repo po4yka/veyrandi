@@ -12,6 +12,7 @@
         @Environment(\.nativeCurrencySession) var currencySession
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.dismiss) var dismiss
+        @Environment(\.amountsHidden) var hidden
         @State var months: Int
         @State var choosing: EntityID<PlanVariant>?
         @State var retry: NativeLifeRetry?
@@ -90,7 +91,7 @@
                             Text.shell("Price not set")
                         }
                     } label: {
-                        Text(verbatim: row.name)
+                        Text(verbatim: NativeNameMask.name(row.name, hidden: hidden))
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("native.plan.compare.row.\(row.name)")
@@ -118,7 +119,7 @@
                     Button {
                         choosing = row.id
                     } label: {
-                        Text.shell("Choose \(row.name)")
+                        Text.shell("Choose \(NativeNameMask.name(row.name, hidden: hidden))")
                     }
                     .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.compare.choose.\(row.name)")

@@ -3922,6 +3922,161 @@
         }
       }
     },
+    "After income" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد الدخل"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter indtægt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Einnahme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After income"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después del ingreso"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tulon jälkeen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après un revenu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחרי הכנסה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आय के बाद"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah pemasukan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo l’entrata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収入の後"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수입 후"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etter inntekt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na inkomst"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po przychodzie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Após a receita"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После дохода"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter inkomst"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังได้รายรับ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelirden sonra"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після надходження"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau thu nhập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收入后"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收入後"
+          }
+        }
+      }
+    },
     "After it, %@ a day is left." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -32773,6 +32928,161 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回答與你的紀錄不符，因此未顯示。請再試一次。"
+          }
+        }
+      }
+    },
+    "The answer does not cancel the subscription." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإجابة لا تلغي الاشتراك."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaret opsiger ikke abonnementet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort kündigt das Abo nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The answer does not cancel the subscription."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La respuesta no cancela la suscripción."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vastaus ei peruuta tilausta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse ne résilie pas l’abonnement."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התשובה לא מבטלת את המינוי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जवाब से सब्सक्रिप्शन रद्द नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawaban tidak membatalkan langganan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La risposta non annulla l’abbonamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答してもサブスクリプションは解約されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변해도 구독은 해지되지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaret sier ikke opp abonnementet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het antwoord zegt het abonnement niet op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedź nie anuluje subskrypcji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A resposta não cancela a assinatura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ не отменяет подписку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svaret säger inte upp prenumerationen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำตอบไม่ได้ยกเลิกการสมัครสมาชิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıt, aboneliği iptal etmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідь не скасовує передплату."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câu trả lời không hủy gói đăng ký."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答不会取消订阅。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答不會取消訂閱。"
           }
         }
       }
@@ -82770,6 +83080,162 @@
         }
       }
     },
+    "%@ limit: from %@ to %@" : {
+      "comment" : "VoiceOver label of a Cover preview line; the arguments are the envelope name and its capacity before and after.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حد “%1$@”: من %2$@ إلى %3$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grænse for %1$@: fra %2$@ til %3$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit „%1$@“: von %2$@ auf %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ limit: from %2$@ to %3$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Límite de %1$@: de %2$@ a %3$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raja, %1$@: ennen %2$@, jälkeen %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plafond « %1$@ » : de %2$@ à %3$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המגבלה של “%1$@”: הייתה %2$@, תהיה %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ सीमा: %2$@ से %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batas %1$@: dari %2$@ menjadi %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite di %1$@: da %2$@ a %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@の上限：%2$@から%3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 한도: 이전 %2$@, 이후 %3$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grense for %1$@: fra %2$@ til %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limiet %1$@: van %2$@ naar %3$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit „%1$@”: było %2$@, będzie %3$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite de %1$@: de %2$@ para %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит «%1$@»: было %2$@, станет %3$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gräns för %1$@: från %2$@ till %3$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วงเงิน %1$@: จาก %2$@ เป็น %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” limiti: önce %2$@, sonra %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліміт «%1$@»: було %2$@, стане %3$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hạn mức %1$@: từ %2$@ thành %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”上限：从%2$@变为%3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」上限：從 %2$@ 變為 %3$@"
+          }
+        }
+      }
+    },
     "%@ months of saving" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -85138,7 +85604,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ – %2$@"
           }
         },
         "fr" : {
@@ -85180,7 +85646,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@에서 %2$@ 환산"
           }
         },
         "nb" : {
@@ -85228,7 +85694,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ → %@"
+            "value" : "%1$@ biriminden %2$@ birimine"
           }
         },
         "uk" : {
@@ -95419,485 +95885,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "另外 %lld 個分類"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld more payments" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "variations" : {
-            "plural" : {
-              "zero" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "لا دفعات أخرى"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "دفعة واحدة أخرى"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "دفعتان أخريان"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld دفعات أخرى"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld دفعةً أخرى"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld دفعة أخرى"
-                }
-              }
-            }
-          }
-        },
-        "da" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betaling mere"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betalinger mere"
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld weitere Zahlung"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld weitere Zahlungen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld more payment"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld more payments"
-                }
-              }
-            }
-          }
-        },
-        "es-419" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pago más"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pagos más"
-                }
-              }
-            }
-          }
-        },
-        "fi" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld muu maksu"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld muuta maksua"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld autre paiement"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld autres paiements"
-                }
-              }
-            }
-          }
-        },
-        "he" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "עוד תשלום אחד"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "עוד שני תשלומים"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "עוד %lld תשלומים"
-                }
-              }
-            }
-          }
-        },
-        "hi" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld और भुगतान"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld और भुगतान"
-                }
-              }
-            }
-          }
-        },
-        "id" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld pembayaran lagi"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld altro pagamento"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Altri %lld pagamenti"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ほか%lld件の支払い"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "결제 %lld건 더"
-                }
-              }
-            }
-          }
-        },
-        "nb" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betaling til"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betalinger til"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nog %lld betaling"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nog %lld betalingen"
-                }
-              }
-            }
-          }
-        },
-        "pl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld płatność"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld płatności"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld płatności"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Jeszcze %lld płatności"
-                }
-              }
-            }
-          }
-        },
-        "pt-BR" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mais %lld pagamento"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mais %lld pagamentos"
-                }
-              }
-            }
-          }
-        },
-        "ru" : {
-          "variations" : {
-            "plural" : {
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ещё %lld платежа"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ещё %lld платежей"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ещё %lld платёж"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ещё %lld платежа"
-                }
-              }
-            }
-          }
-        },
-        "sv" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betalning till"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld betalningar till"
-                }
-              }
-            }
-          }
-        },
-        "th" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "ชำระอีก %lld ครั้ง"
-                }
-              }
-            }
-          }
-        },
-        "tr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ödeme daha"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld ödeme daha"
-                }
-              }
-            }
-          }
-        },
-        "uk" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ще %lld платіж"
-                }
-              },
-              "few" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ще %lld платежі"
-                }
-              },
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ще %lld платежів"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Ще %lld платежу"
-                }
-              }
-            }
-          }
-        },
-        "vi" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Thêm %lld khoản thanh toán"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "另外%lld笔付款"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "另外 %lld 筆款項"
                 }
               }
             }
@@ -141953,161 +141940,6 @@
         }
       }
     },
-    "An answer does not pause or cancel a subscription. A no adds its yearly cost to Could save." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإجابة لا توقف أي اشتراك ولا تلغيه. الإجابة بـ“لا” تضيف تكلفته السنوية إلى “يمكن توفيره”."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et svar sætter ikke et abonnement på pause og opsiger det ikke. Et nej lægger den årlige pris til Kan spares."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Antwort pausiert oder kündigt kein Abo. Ein Nein zählt dessen Jahreskosten zu „Sparpotenzial“."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An answer does not pause or cancel a subscription. A no adds its yearly cost to Could save."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una respuesta no pausa ni cancela una suscripción. Un “no” suma su costo anual a “Podrías ahorrar”."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vastaus ei keskeytä eikä peruuta tilausta. Vastaus ”ei” lisää sen vuosikustannuksen kohtaan ”Voisi säästää”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une réponse ne met pas en pause et ne résilie pas un abonnement. Un non ajoute son coût annuel aux Économies possibles."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "תשובה לא משהה ולא מבטלת מינוי. תשובת “לא” מוסיפה את העלות השנתית שלו אל “אפשר לחסוך”."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जवाब से कोई सब्सक्रिप्शन रुकता या रद्द नहीं होता। “नहीं” कहने पर उसकी सालाना लागत “बचत हो सकती है” में जुड़ती है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jawaban tidak menjeda atau membatalkan langganan. Jawaban “Tidak” menambahkan biaya tahunannya ke “Dapat dihemat”."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una risposta non mette in pausa né annulla un abbonamento. Un “No” aggiunge il suo costo annuo a “Potresti risparmiare”."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答してもサブスクリプションは一時停止や解約されません。「いいえ」の場合は、年間費用が「節約できる金額」に加わります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "답변해도 구독이 일시 중지되거나 해지되지 않아요. ‘아니요’로 답하면 연간 비용이 절약 가능액에 더해져요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et svar setter ikke et abonnement på pause og sier det ikke opp. Et nei legger den årlige kostnaden til i Kan spares."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een antwoord pauzeert een abonnement niet en zegt het niet op. Een nee voegt de jaarkosten toe aan Te besparen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedź nie wstrzymuje ani nie anuluje subskrypcji. Odpowiedź „nie” dodaje jej roczny koszt do pozycji „Można oszczędzić”."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma resposta não pausa nem cancela uma assinatura. Um “não” soma o custo anual dela em Dá para economizar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответ не приостанавливает и не отменяет подписку. Ответ «нет» добавляет её годовую стоимость в «Можно сэкономить»."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett svar varken pausar eller säger upp någon prenumeration. Ett nej lägger till dess årskostnad i Möjlig besparing."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "คำตอบไม่ได้หยุดชั่วคราวหรือยกเลิกการสมัครสมาชิก คำตอบ “ไม่” จะเพิ่มค่าใช้จ่ายรายปีใน “ประหยัดได้”"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yanıt, aboneliği duraklatmaz veya iptal etmez. Hayır yanıtı, yıllık maliyetini “Tasarruf edilebilir” bölümüne ekler."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Відповідь не призупиняє й не скасовує передплату. Відповідь «ні» додає її річну вартість до «Можна заощадити»."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Câu trả lời không tạm dừng hay hủy gói đăng ký. Trả lời “Không” sẽ cộng chi phí hằng năm của gói vào “Có thể tiết kiệm”."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答不会暂停或取消订阅。回答“否”会将其年度费用计入“可省下”。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答不會暫停或取消訂閱。回答「否」會將其年費用加入「可省下」。"
-          }
-        }
-      }
-    },
     "An attachment is damaged. Remove it from its record, then try again." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -147073,161 +146905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "另一個裝置需要此代碼才能回復檔案。請將代碼保存在資料夾之外。"
-          }
-        }
-      }
-    },
-    "Answer a few Worth it? questions to see patterns." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك الإجابة عن بضعة أسئلة “هل كان يستحق؟” لرؤية الأنماط."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svar på nogle få Det værd?-spørgsmål for at se mønstre."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantworte ein paar „War es das wert?“-Fragen, um Muster zu sehen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Answer a few Worth it? questions to see patterns."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responde algunas preguntas “¿Valió la pena?” para ver patrones."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vastaa muutamaan ”Kannattiko?”-kysymykseen, niin näet toistuvat kuviot."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Répondez à quelques questions « Cela en valait-il la peine ? » pour voir des tendances."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אחרי כמה תשובות על השאלה “זה היה שווה?” אפשר יהיה לראות דפוסים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पैटर्न देखने के लिए कुछ “क्या यह फ़ायदे का रहा?” सवालों के जवाब दें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jawab beberapa pertanyaan Sepadan? untuk melihat pola."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rispondi ad alcune domande “Ne valeva la pena?” per vedere le tendenze."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「買ってよかった？」にいくつか回答すると、傾向がわかります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "패턴을 보려면 ‘그만한 가치가 있었나요?’ 질문 몇 개에 답해 주세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svar på noen «Verdt det?»-spørsmål for å se mønstre."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beantwoord een paar keer de vraag “De moeite waard?” om patronen te zien."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odpowiedz na kilka pytań „Czy było warto?”, aby zobaczyć prawidłowości."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Responda algumas perguntas “Valeu a pena?” para ver padrões."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответьте на несколько вопросов «Стоило того?», чтобы увидеть закономерности."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Svara på några ”Var det värt det?”-frågor för att se mönster."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ตอบคำถาม “คุ้มไหม” สักสองสามข้อเพื่อดูรูปแบบ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eğilimleri görmek için birkaç “Değdi mi?” sorusunu yanıtlayın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дайте кілька відповідей «Чи варто було?», щоб побачити закономірності."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trả lời vài câu hỏi Đáng không? để thấy xu hướng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答几个“值得吗？”问题即可看出规律。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回答幾個「值得嗎？」問題，即可看出模式。"
           }
         }
       }
@@ -171481,7 +171158,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Budjetti ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Budjetti ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -171523,7 +171200,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예산 확인 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예산 확인 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -171571,7 +171248,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bütçe mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bütçe mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -233951,161 +233628,6 @@
         }
       }
     },
-    "Decide in the next 60 days" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قرارات خلال 60 يومًا"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beslut inden for de næste 60 dage"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den nächsten 60 Tagen entscheiden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decide in the next 60 days"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por decidir en los próximos 60 días"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Päätettävä 60 päivän kuluessa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À décider dans les 60 jours"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "להחלטה ב־60 הימים הקרובים"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अगले 60 दिनों में फ़ैसला लें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Putuskan dalam 60 hari ke depan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da decidere nei prossimi 60 giorni"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60日以内に判断"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60일 안에 결정"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestem de neste 60 dagene"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beslissen in de komende 60 dagen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do decyzji w ciągu 60 dni"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decidir nos próximos 60 dias"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Решить в ближайшие 60 дней"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Besluta inom 60 dagar"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ตัดสินใจใน 60 วันข้างหน้า"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60 gün içinde karar ver"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вирішити в найближчі 60 днів"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cần quyết định trong 60 ngày tới"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未来60天内需决定"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "60 天內決定"
-          }
-        }
-      }
-    },
     "Decide now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -235967,24 +235489,25 @@
       }
     },
     "Spending rose %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ارتفع الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "ارتفع الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruget steg %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ højere end %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gestiegen, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ höher als vom %2$@."
           }
         },
         "en" : {
@@ -235996,127 +235519,127 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos subieron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos subieron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot kasvoivat %1$@: %2$@ → %3$@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ suuremmat kuin ajalla %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont augmenté de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont augmenté de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות עלו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו גבוהות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ बढ़ा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ बढ़ा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran naik %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ naik %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese aumentate di %1$@: %2$@ → %3$@."
+            "value" : "Spese aumentate di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@増えました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@増えました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 늘었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 늘었어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forbruket økte med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ høyere enn %2$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven stegen met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ hoger dan die voor %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki wzrosły o %1$@: z %2$@ do %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ wyższe niż za %2$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os gastos subiram %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos subiram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы выросли на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ больше, чем за %2$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ökade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ högre än %2$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การใช้จ่ายเพิ่มขึ้น %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ เพิ่มขึ้น %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ arttı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ arttı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зросли на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ більші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu tăng %1$@, từ %2$@ lên %3$@."
+            "value" : "Chi tiêu %3$@ tăng %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支增加%1$@：从%2$@增至%3$@。"
+            "value" : "%3$@的开支比%2$@增加了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出增加 %1$@，從 %2$@ 增至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 增加了 %1$@。"
           }
         }
       }
@@ -270374,311 +269897,313 @@
       }
     },
     "Spending did not change from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم يتغير الإنفاق من %1$@ إلى %2$@."
+            "value" : "لم يتغير الإنفاق في الفترة %2$@ مقارنةً بالفترة %1$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften er uændret fra %1$@ til %2$@."
+            "value" : "Forbruget %2$@ var det samme som %1$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben unverändert, von %1$@ auf %2$@."
+            "value" : "Die Ausgaben vom %2$@ sind so hoch wie vom %1$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense did not change from %1$@ to %2$@."
+            "value" : "Spending did not change from %1$@ to %2$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos no cambiaron: de %1$@ a %2$@."
+            "value" : "Los gastos no cambiaron en el periodo %2$@ respecto al periodo %1$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät muuttuneet: %@ → %@."
+            "value" : "Menot ajalla %2$@ olivat yhtä suuret kuin ajalla %1$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses n’ont pas changé : de %1$@ à %2$@."
+            "value" : "Les dépenses n’ont pas changé sur la période %2$@ par rapport à la période %1$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות לא השתנו: מ־%1$@ אל %2$@."
+            "value" : "ההוצאות בתקופה %2$@ היו זהות להוצאות בתקופה %1$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च नहीं बदला: %@ → %@।"
+            "value" : "%1$@ की तुलना में %2$@ में खर्च नहीं बदला।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran tidak berubah dari %1$@ ke %2$@."
+            "value" : "Pengeluaran %2$@ tidak berubah dibandingkan dengan %1$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le spese non sono cambiate: %1$@ → %2$@."
+            "value" : "Spese invariate nel periodo %2$@ rispetto al periodo %1$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は変わりません：%1$@ → %2$@。"
+            "value" : "%2$@の支出は%1$@と変わりません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출은 %1$@에서 %2$@까지 변하지 않았어요."
+            "value" : "%2$@ 지출은 %1$@에 비해 변하지 않았어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene er uendret fra %1$@ til %2$@."
+            "value" : "Forbruket %2$@ var like stort som %1$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven zijn niet veranderd: %1$@ → %2$@."
+            "value" : "De uitgaven voor %2$@ zijn gelijk aan die voor %1$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki bez zmian: %1$@ → %2$@."
+            "value" : "Wydatki za %2$@ są takie same jak za %1$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa não mudou de %1$@ para %2$@."
+            "value" : "Os gastos não mudaram no período %2$@ em relação ao período %1$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы не изменились: %1$@ → %2$@."
+            "value" : "Расходы за %2$@ такие же, как за %1$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna ändrades inte: från %1$@ till %2$@."
+            "value" : "Utgifterna %2$@ var lika stora som %1$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายไม่เปลี่ยนแปลง จาก %@ เป็น %@"
+            "value" : "การใช้จ่ายช่วง %2$@ ไม่เปลี่ยนแปลงเมื่อเทียบกับช่วง %1$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama değişmedi: %1$@ → %2$@."
+            "value" : "Harcama %1$@ dönemine göre %2$@ döneminde değişmedi."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати не змінилися: з %@ до %@."
+            "value" : "Витрати за %2$@ такі самі, як за %1$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu không đổi: %1$@ → %2$@."
+            "value" : "Chi tiêu %2$@ không đổi so với %1$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从%1$@到%2$@，开支没有变化。"
+            "value" : "%2$@的开支与%1$@相比没有变化。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出從 %1$@ 到 %2$@ 沒有變化。"
+            "value" : "%2$@ 的支出與 %1$@ 相比沒有變化。"
           }
         }
       }
     },
     "Spending fell %@ from %@ to %@." : {
+      "comment" : "Week comparison in Analytics; the arguments are the amount of the change and the two weeks as dates, the earlier week first.",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انخفض الإنفاق بمقدار %1$@ من %2$@ إلى %3$@."
+            "value" : "انخفض الإنفاق بمقدار %1$@ في الفترة %3$@ مقارنةً بالفترة %2$@."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udgiften faldt %1$@ fra %2$@ til %3$@."
+            "value" : "Forbruget %3$@ var %1$@ lavere end %2$@."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgaben um %1$@ gesunken, von %2$@ auf %3$@."
+            "value" : "Die Ausgaben vom %3$@ sind um %1$@ niedriger als vom %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense fell %1$@ from %2$@ to %3$@."
+            "value" : "Spending fell %1$@ from %2$@ to %3$@."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los gastos bajaron %1$@, de %2$@ a %3$@."
+            "value" : "Los gastos bajaron %1$@ en el periodo %3$@ respecto al periodo %2$@."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot laskivat %@: %@ → %@."
+            "value" : "Menot ajalla %3$@ olivat %1$@ pienemmät kuin ajalla %2$@."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dépenses ont diminué de %1$@, de %2$@ à %3$@."
+            "value" : "Les dépenses ont diminué de %1$@ sur la période %3$@ par rapport à la période %2$@."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההוצאות ירדו ב־%1$@, מ־%2$@ אל %3$@."
+            "value" : "ההוצאות בתקופה %3$@ היו נמוכות ב־%1$@ מההוצאות בתקופה %2$@."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "खर्च %1$@ घटा: %2$@ → %3$@।"
+            "value" : "%2$@ की तुलना में %3$@ में खर्च %1$@ घटा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengeluaran turun %1$@ dari %2$@ menjadi %3$@."
+            "value" : "Pengeluaran %3$@ turun %1$@ dibandingkan dengan %2$@."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spese diminuite di %1$@: %2$@ → %3$@."
+            "value" : "Spese diminuite di %1$@ nel periodo %3$@ rispetto al periodo %2$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出は%1$@減りました：%2$@ → %3$@。"
+            "value" : "%3$@の支出は%2$@より%1$@減りました。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출이 %2$@에서 %3$@까지 %1$@ 줄었어요."
+            "value" : "%3$@ 지출이 %2$@보다 %1$@ 줄었어요."
           }
         },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgiftene falt med %1$@, fra %2$@ til %3$@."
+            "value" : "Forbruket %3$@ var %1$@ lavere enn %2$@."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De uitgaven daalden met %1$@, van %2$@ naar %3$@."
+            "value" : "De uitgaven voor %3$@ zijn %1$@ lager dan die voor %2$@."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wydatki spadły o %1$@: %2$@ → %3$@."
+            "value" : "Wydatki za %3$@ są o %1$@ niższe niż za %2$@."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A despesa caiu %1$@, de %2$@ para %3$@."
+            "value" : "Os gastos caíram %1$@ no período %3$@ em relação ao período %2$@."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расходы снизились на %1$@: %2$@ → %3$@."
+            "value" : "Расходы за %3$@ на %1$@ меньше, чем за %2$@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utgifterna minskade med %1$@, från %2$@ till %3$@."
+            "value" : "Utgifterna %3$@ var %1$@ lägre än %2$@."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รายจ่ายลดลง %1$@ จาก %2$@ เป็น %3$@"
+            "value" : "การใช้จ่ายช่วง %3$@ ลดลง %1$@ เมื่อเทียบกับช่วง %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcama %1$@ azaldı: %2$@ → %3$@."
+            "value" : "Harcama %2$@ dönemine göre %3$@ döneminde %1$@ azaldı."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Витрати зменшилися на %@: з %@ до %@."
+            "value" : "Витрати за %3$@ на %1$@ менші, ніж за %2$@."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chi tiêu giảm %1$@, từ %2$@ xuống %3$@."
+            "value" : "Chi tiêu %3$@ giảm %1$@ so với %2$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开支减少%1$@：从%2$@降至%3$@。"
+            "value" : "%3$@的开支比%2$@减少了%1$@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "支出減少 %1$@，從 %2$@ 降至 %3$@。"
+            "value" : "%3$@ 的支出比 %2$@ 減少了 %1$@。"
           }
         }
       }
@@ -280478,7 +280003,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ennuste ei ole saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ennuste ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -280520,7 +280045,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예측 불가: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "예측 불가: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -280568,7 +280093,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tahmin mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Tahmin mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -282299,6 +281824,318 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 %1$@ 變為 %2$@"
+          }
+        }
+      }
+    },
+    "From %@ to %@ a day" : {
+      "comment" : "VoiceOver label of the daily allowance before and after a purchase; the screen shows an arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %1$@ إلى %2$@ في اليوم"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ pro Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ a day"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ al día"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ par jour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ से %2$@ प्रति दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari %1$@ menjadi %2$@ per hari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたり%1$@から%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 기준 이전 %1$@, 이후 %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van %1$@ naar %2$@ per dag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Było %1$@, będzie %2$@ na dzień"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ por dia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %1$@, станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก %1$@ เป็น %2$@ ต่อวัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde önce %1$@, sonra %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Було %1$@, стане %2$@ на день"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %1$@ thành %2$@ mỗi ngày"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天从%1$@变为%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天從 %1$@ 變為 %2$@"
+          }
+        }
+      }
+    },
+    "From %@ to %@ a day if confirmed" : {
+      "comment" : "VoiceOver label of the daily allowance preview of a Wallet draft; the screen shows an arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من %1$@ إلى %2$@ في اليوم عند التأكيد"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ om dagen efter bekræftelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %1$@ auf %2$@ pro Tag bei Bestätigung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@ a day if confirmed"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ al día si se confirma"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ennen %1$@, jälkeen %2$@ päivässä, jos vahvistetaan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@ par jour après confirmation"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היה %1$@, יהיה %2$@ ליום אם יאושר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि होने पर %1$@ से %2$@ प्रति दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dari %1$@ menjadi %2$@ per hari jika dikonfirmasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@ al giorno se confermato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定すると1日あたり%1$@から%2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확정하면 하루 기준 이전 %1$@, 이후 %2$@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %1$@ til %2$@ per dag hvis den bekreftes"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van %1$@ naar %2$@ per dag na bevestigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Było %1$@, po potwierdzeniu będzie %2$@ na dzień"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ para %2$@ por dia se confirmado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Было %1$@, после подтверждения станет %2$@ в день"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %1$@ till %2$@ per dag vid bekräftelse"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จาก %1$@ เป็น %2$@ ต่อวันถ้ายืนยัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde önce %1$@, onaylanırsa %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Було %1$@, після підтвердження стане %2$@ на день"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ %1$@ thành %2$@ mỗi ngày nếu xác nhận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认后每天从%1$@变为%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認後每天從 %1$@ 變為 %2$@"
           }
         }
       }
@@ -339995,7 +339832,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ 이동: “%2$@” → “%3$@”"
+            "value" : "“%2$@” 봉투에서 “%3$@” 봉투로 %1$@ 이동"
           }
         },
         "nb" : {
@@ -354057,6 +353894,161 @@
         }
       }
     },
+    "Next 60 days" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأيام الـ 60 القادمة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste 60 dage"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste 60 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next 60 days"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximos 60 días"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraavat 60 päivää"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 prochains jours"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 הימים הקרובים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगले 60 दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 hari ke depan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimi 60 giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後60日間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로 60일"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste 60 dager"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komende 60 dagen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne 60 dni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximos 60 dias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ближайшие 60 дней"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommande 60 dagar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 วันข้างหน้า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki 60 gün"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найближчі 60 днів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 ngày tới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来60天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未來 60 天"
+          }
+        }
+      }
+    },
     "Next bytes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -355927,6 +355919,161 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一筆計畫付款"
+          }
+        }
+      }
+    },
+    "Next question on %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السؤال التالي بتاريخ %@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Næste spørgsmål den %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Frage am %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next question on %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima pregunta el %@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuraava kysymys %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine question le %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השאלה הבאה בתאריך %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला सवाल %@ को"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pertanyaan berikutnya pada %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossima domanda il %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の質問：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 질문 %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste spørsmål %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgende vraag op %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne pytanie: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima pergunta em %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий вопрос %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa fråga %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำถามถัดไปวันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki soru tarihi: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступне запитання: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Câu hỏi tiếp theo vào %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次询问：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下次詢問日 %@"
           }
         }
       }
@@ -374578,7 +374725,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ei saatavilla: kurssi %@ → %@ puuttuu (%@)"
+            "value" : "Ei saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -374620,7 +374767,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용할 수 없음: %3$@ 기준 %1$@→%2$@ 환율 없음"
+            "value" : "사용할 수 없음: %3$@ 기준 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -374668,7 +374815,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mevcut değil: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Mevcut değil: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -380585,161 +380732,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不值得"
-          }
-        }
-      }
-    },
-    "Not worth it, by group" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“لم يكن يستحق” حسب المجموعة"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ikke det værd, efter gruppe"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Lohnt sich nicht“ nach Gruppe"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not worth it, by group"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No valió la pena, por grupo"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”Ei kannattanut” ryhmittäin"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "N’en valait pas la peine, par groupe"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“לא היה שווה”, לפי קבוצה"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“फ़ायदे का नहीं”, ग्रुप के हिसाब से"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak sepadan, menurut grup"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Non ne valeva la pena”, per gruppo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「買わなければよかった」のグループ別"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "그룹별 ‘아쉬운 소비’"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Ikke verdt det», etter gruppe"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet de moeite waard, per groep"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„Nie było warto” według grup"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Não valeu a pena” por grupo"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Не стоило» по группам"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”Inte värt det” per grupp"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ไม่คุ้ม แยกตามกลุ่ม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gruba göre “Değmedi”"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«Не варто було» за групами"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Không đáng”, theo nhóm"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“不值得”，按组"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "依群組分的「不值得」"
           }
         }
       }
@@ -422214,7 +422206,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menot eivät ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Menot eivät ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -422256,7 +422248,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "지출액을 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "지출액을 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -422304,7 +422296,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Harcanan kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -521337,161 +521329,6 @@
         }
       }
     },
-    "Still using these?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هل ما زلت تستخدم هذه؟"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bruger du stadig disse?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutzt du diese noch?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Still using these?"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Aún las usas?"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Käytätkö näitä yhä?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les utilisez-vous encore ?"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "עדיין משתמשים באלה?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "क्या ये अब भी इस्तेमाल हो रहे हैं?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masih memakai ini?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Li usi ancora?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これらはまだ使っていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직도 사용하세요?"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bruker du fortsatt disse?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik je deze nog?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadal z nich korzystasz?"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ainda usa estes itens?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всё ещё пользуетесь?"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Använder du fortfarande de här?"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ยังใช้อยู่ไหม?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunları hâlâ kullanıyor musunuz?"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ще користуєтеся цими?"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vẫn còn dùng những gói này?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这些还在用吗？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "還在使用這些嗎？"
-          }
-        }
-      }
-    },
     "Still using this?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -524281,161 +524118,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的訂閱"
-          }
-        }
-      }
-    },
-    "Subscriptions that you do not use, with their yearly cost." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الاشتراكات غير المستخدمة، مع تكلفتها السنوية."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnementer, du ikke bruger, med deres årlige udgift."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abos, die du nicht nutzt, mit ihren jährlichen Kosten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscriptions that you do not use, with their yearly cost."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscripciones que no usas, con su costo anual."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilaukset, joita et käytä, ja niiden vuosikulut."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les abonnements que vous n’utilisez pas, avec leur coût annuel."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "מינויים שלא בשימוש, עם העלות השנתית שלהם."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "जिन सब्सक्रिप्शन का आप इस्तेमाल नहीं करते, उनकी सालाना लागत के साथ।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Langganan yang tidak Anda pakai, beserta biaya tahunannya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbonamenti che non usi, con il loro costo annuo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使っていないサブスクリプションと、その年間費用です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "사용하지 않는 구독과 연간 비용이에요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnementer du ikke bruker, med årlig kostnad."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abonnementen die je niet gebruikt, met hun jaarkosten."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nieużywane subskrypcje i ich roczny koszt."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assinaturas que você não usa, com o custo anual."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подписки, которыми вы не пользуетесь, и их годовая стоимость."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prenumerationer som du inte använder, med deras årskostnad."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การสมัครสมาชิกที่คุณไม่ได้ใช้ พร้อมค่าใช้จ่ายรายปี"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kullanmadığınız abonelikler ve yıllık maliyetleri."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Передплати, якими ви не користуєтеся, та їхня річна вартість."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Các gói đăng ký bạn không dùng, kèm chi phí hằng năm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你未在使用的订阅及其每年费用。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你沒有在使用的訂閱及其年費。"
           }
         }
       }
@@ -551146,161 +550828,6 @@
         }
       }
     },
-    "The planned reminder days of the next 60 days. Change them on each subscription." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "أيام التذكير المخططة خلال الـ 60 يومًا القادمة. يمكنك تغييرها في كل اشتراك."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De planlagte påmindelsesdage de næste 60 dage. Du kan ændre dem på hvert abonnement."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die geplanten Erinnerungstage der nächsten 60 Tage. Ändere sie im jeweiligen Abo."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The planned reminder days of the next 60 days. Change them on each subscription."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los días de recordatorio planificados de los próximos 60 días. Cámbialos en cada suscripción."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seuraavien 60 päivän suunnitellut muistutuspäivät. Voit muuttaa niitä kussakin tilauksessa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les jours de rappel prévus des 60 prochains jours. Modifiez-les dans chaque abonnement."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ימי התזכורת המתוכננים ב־60 הימים הקרובים. אפשר לשנות אותם בכל מינוי."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अगले 60 दिनों के तय रिमाइंडर दिन। इन्हें हर सब्सक्रिप्शन पर बदलें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hari pengingat terencana dalam 60 hari ke depan. Ubah di tiap langganan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I giorni di promemoria previsti per i prossimi 60 giorni. Modificali in ogni abbonamento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今後60日間のリマインド予定日です。変更は各サブスクリプションで行えます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞으로 60일의 예정 알림 날짜예요. 각 구독에서 변경하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De planlagte påminnelsesdagene de neste 60 dagene. Endre dem på hvert abonnement."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De geplande herinneringsdagen van de komende 60 dagen. Wijzig ze per abonnement."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zaplanowane dni przypomnień na najbliższe 60 dni. Możesz je zmienić w każdej subskrypcji."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os dias de lembrete planejados para os próximos 60 dias. Altere-os em cada assinatura."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запланированные дни напоминаний на 60 дней вперёд. Их можно изменить в каждой подписке."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De planerade påminnelsedagarna de kommande 60 dagarna. Ändra dem i varje prenumeration."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "วันเตือนที่วางไว้ใน 60 วันข้างหน้า เปลี่ยนได้ในการสมัครสมาชิกแต่ละรายการ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonraki 60 günün planlı hatırlatma günleri. Her abonelikte değiştirebilirsiniz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заплановані дні нагадувань на наступні 60 днів. Змінити їх можна в кожній передплаті."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Các ngày nhắc theo kế hoạch trong 60 ngày tới. Thay đổi trên từng gói đăng ký."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未来60天的计划提醒日。可在每个订阅中更改。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未來 60 天的預定提醒日。可在各項訂閱中變更。"
-          }
-        }
-      }
-    },
     "The platform reported a save. The original file bytes could not be verified." : {
       "localizations" : {
         "ar" : {
@@ -552112,7 +551639,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hinta muuttuu %4$@: %1$@ → %2$@ (%3$@)."
+            "value" : "Hinta muuttuu %4$@: ennen %1$@, jälkeen %2$@ (%3$@)."
           }
         },
         "fr" : {
@@ -583615,7 +583142,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Summa ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Summa ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -583657,7 +583184,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "합계를 알 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "합계를 알 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -583705,7 +583232,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Toplam kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -608458,7 +607985,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odotus ei ole saatavilla: kurssi %1$@ → %2$@ puuttuu (%3$@)"
+            "value" : "Odotus ei ole saatavilla: kurssi valuutasta %1$@ valuuttaan %2$@ puuttuu (%3$@)"
           }
         },
         "fr" : {
@@ -608500,7 +608027,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대기를 시작할 수 없음: %3$@의 %1$@ → %2$@ 환율 없음"
+            "value" : "대기를 시작할 수 없음: %3$@의 %1$@에서 %2$@ 환산 환율 없음"
           }
         },
         "nb" : {
@@ -608548,7 +608075,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ → %2$@ kuru yok"
+            "value" : "Bekleme kullanılamıyor: %3$@ için %1$@ ile %2$@ arasında kur yok"
           }
         },
         "uk" : {
@@ -612760,6 +612287,161 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每週起始日"
+          }
+        }
+      }
+    },
+    "Weekday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوم الأسبوع"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ugedag"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekday"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de la semana"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viikonpäivä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour de la semaine"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יום בשבוע"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हफ़्ते का दिन"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno della settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "曜日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요일"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukedag"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekdag"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzień tygodnia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia da semana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День недели"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veckodag"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "วันในสัปดาห์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftanın günü"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День тижня"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngày trong tuần"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星期几"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星期幾"
           }
         }
       }
@@ -635422,7 +635104,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 날짜의 %1$@ → %2$@ 환율이 없어요."
+            "value" : "이 날짜의 %1$@에서 %2$@ 환산 환율이 없어요."
           }
         },
         "nb" : {
@@ -635470,7 +635152,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu tarihte %1$@ → %2$@ döviz kuru yok."
+            "value" : "Bu tarihte %1$@ ile %2$@ arasında döviz kuru yok."
           }
         },
         "uk" : {
@@ -675157,6 +674839,161 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@。"
+          }
+        }
+      }
+    },
+    "Repaid %@ of %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم سداد %1$@ من %2$@"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilbagebetalt %1$@ af %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ getilgt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repaid %1$@ of %2$@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagado %1$@ de %2$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksettu takaisin %1$@/%2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remboursé %1$@ sur %2$@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוחזרו %1$@ מתוך %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुकाया गया: %2$@ में से %1$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terbayar %1$@ dari %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restituito %1$@ di %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@のうち%1$@を返済済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 중 %1$@ 상환"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nedbetalt %1$@ av %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ van %2$@ afgelost"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spłacono %1$@ z %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago %1$@ de %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашено %1$@ из %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återbetalt %1$@ av %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชำระคืนแล้ว %1$@ จาก %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödenen: %1$@ / %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашено %1$@ з %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã trả %1$@ trên %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已还%1$@，共%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已還 %1$@（共 %2$@）"
           }
         }
       }

@@ -27,15 +27,13 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var route: Route?
-        @State private var timeline: NativeDebtPaymentTimeline?
-        @State private var showsAllPayments = false
+        @State private var reading: NativeDebtReading?
+        @State private var before: NativeDebtStairs?
+        @State private var turn = 0.0
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Figures private var figures
         private var source: DebtPlan? { ledger.book?.capital.debts.first { $0.debt.id == debtID } }
         private var today: FinancialDate? { ledger.financialDay(referenceDate) }
-        private var position: DebtPosition? {
-            guard let source, let read = ledger.financialRead, let cutoff = today else { return nil }
-            return NativeDebtPositionRead.value(for: source, read: read, cutoff: cutoff)
-        }
         private var isActive: Bool { source?.debt.metadata.state.isActive == true }
 
         var body: some View {
@@ -65,16 +63,23 @@
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { more }
             }
-            .task(id: timelineKey) { timeline = currentTimeline }
-            .sheet(item: $route) { sheet($0) }
+            .onChange(of: readingKey, initial: true) { if route == nil { refresh() } }
+            .sheet(item: $route, onDismiss: refresh) { sheet($0) }
         }
 
-        private var timelineKey: String {
+        private var readingKey: String {
             "\(String(describing: ledger.financialRead?.basis)) \(String(describing: today))"
         }
-        private var currentTimeline: NativeDebtPaymentTimeline? {
-            guard let source, let read = ledger.financialRead, let today else { return nil }
-            return NativeDebtPaymentTimeline.value(source, read: read, cutoff: today)
+
+        private func refresh() {
+            guard let source, let read = ledger.financialRead, let today else { reading = nil; return }
+            let next = NativeDebtReading(source, read: read, cutoff: today)
+            guard next != reading else { return }
+            before = reading?.stairs
+            guard before != nil, !reduceMotion else { reading = next; return }
+            withAnimation(Motion.lumen) {
+                reading = next; turn += 1
+            }
         }
 
         private var more: some View {
@@ -124,32 +129,26 @@
         }
 
         @ViewBuilder private var timelineSection: some View {
-            if let timeline {
-                let visible = timeline.steps.prefix(showsAllPayments ? timeline.steps.count : 6)
+            if let timeline = reading?.timeline {
+                let runs = timeline.runs
                 Section {
-                    ForEach(visible, id: \.date) { step in
+                    ForEach(timeline.clears ? runs : Array(runs.prefix(1)), id: \.first) { run in
                         LabeledContent {
                             if hidden {
                                 HiddenCapitalValue()
                             } else {
-                                amount(step.amount, on: today)
+                                amount(run.amount, on: today)
                             }
                         } label: {
-                            if let day = NativeFinancialDay.display(step.date) {
-                                Text(day, style: .date).foregroundStyle(Color.primary)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(verbatim: days(run, whole: timeline.clears)).foregroundStyle(Color.primary)
+                                if timeline.clears, run.count > 1 {
+                                    Text.shell("\(run.count) monthly payments")
+                                        .font(Font.allo(.subheadline)).foregroundStyle(Lumen.secondaryInk)
+                                }
                             }
                         }
                         .accessibilityElement(children: .combine).accessibilityIdentifier("native.debt.next")
-                    }
-                    if timeline.steps.count > visible.count {
-                        Button {
-                            showsAllPayments = true
-                        } label: {
-                            Text(
-                                "\(timeline.steps.count - visible.count) more payments",
-                                bundle: Bundle.veyrandiUI)
-                        }
-                        .buttonStyle(.actionCapsule).accessibilityIdentifier("native.debt.next.more")
                     }
                 } header: {
                     Text.shell("Next payments").foregroundStyle(Color.primary)
@@ -166,31 +165,37 @@
             }
         }
 
-        private func summary(_ source: DebtPlan) -> some View {
+        private func days(_ run: NativeDebtPaymentRun, whole: Bool) -> String {
+            guard whole, run.count > 1, let range = FinancialDateRange.ifValid(start: run.first, end: run.last) else {
+                return NativeFinancialDay.display(run.first).map(format) ?? ""
+            }
+            return OverviewPresentation.period(range, locale: locale)
+        }
+
+        @ViewBuilder private func summary(_ source: DebtPlan) -> some View {
             Section {
-                if !hidden {
-                    Text.shell(source.debt.definition.direction == .owed ? "Money I owe" : "Owed to me")
-                        .accessibilityIdentifier("native.debt.side")
-                }
-                NativeDebtAmountRow(
-                    "Left to repay", exact: position?.principal, id: "native.debt.remaining", on: today)
-                optional("Accrued interest", position?.interest, id: "native.debt.interest", as: .cost)
-                optional("Debt fees", position?.fees, id: "native.debt.fees", as: .cost)
-                optional("Overpayment credit", position?.overpayment, id: "native.debt.credit", as: .level)
-                basis(source)
+                NativeDebtLead(
+                    direction: source.debt.definition.direction, reading: reading, old: before, turn: turn, today: today
+                )
                 Button {
                     route = .repay
                 } label: {
                     Text.shell("Record repayment")
                 }
                 .buttonStyle(.actionCapsule)
-                .disabled(!isActive || position == nil)
+                .disabled(!isActive || reading == nil)
                 .accessibilityIdentifier("native.debt.repay").nativeWriteControl()
+            }
+            Section {
+                optional("Accrued interest", reading?.position.interest, id: "native.debt.interest", as: .cost)
+                optional("Debt fees", reading?.position.fees, id: "native.debt.fees", as: .cost)
+                optional("Overpayment credit", reading?.position.overpayment, id: "native.debt.credit", as: .level)
+                basis(source)
             }
         }
 
         @ViewBuilder private func optional(
-            _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String, as meaning: NativeFigure.Meaning
+            _ title: String.LocalizationValue, _ value: ExactQuantity?, id: String, as meaning: NativeFigure.Meaning
         ) -> some View {
             if hidden || value?.value.isZero != true {
                 NativeDebtAmountRow(title, exact: value, id: id, on: today, as: meaning)
@@ -244,17 +249,25 @@
         private func settlements(_ source: DebtPlan) -> some View {
             Section {
                 ForEach(source.settlements, id: \.settlement.id) { value in
-                    settlementRow(value)
-                    if value.settlement.metadata.state.hasFinancialEffect {
-                        Button {
-                            route = .reverse(value.settlement.id)
-                        } label: {
-                            Text.shell("Reverse entry")
+                    VStack(alignment: .leading, spacing: 4) {
+                        settlementRow(value)
+                        if value.settlement.metadata.state.hasFinancialEffect {
+                            Button {
+                                route = .reverse(value.settlement.id)
+                            } label: {
+                                Label {
+                                    Text.shell("Reverse entry")
+                                } icon: {
+                                    Image(systemName: "arrow.uturn.backward")
+                                }
+                                .labelStyle(.titleAndIcon).font(Font.allo(.subheadline))
+                                .frame(minHeight: 44).contentShape(.rect)
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(!isActive || ledger.isSaving || ledger.isLoading)
+                            .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")
+                            .nativeWriteControl()
                         }
-                        .buttonStyle(.actionCapsule)
-                        .disabled(!isActive || ledger.isSaving || ledger.isLoading)
-                        .accessibilityIdentifier("native.debt.reverse.\(value.settlement.id.rawValue.uuidString)")
-                        .nativeWriteControl()
                     }
                 }
             } header: {

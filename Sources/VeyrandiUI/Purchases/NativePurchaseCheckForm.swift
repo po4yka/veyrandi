@@ -26,6 +26,7 @@
         @State var parts = NativePartsFields()
         @State private var drafts = NativeCurrencyDraft<(String, String, String)>()
         @State private var failed = false
+        @FocusState var editing: String?
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var waitID = UUID()
         @State private var newPlan = UUID()
@@ -37,8 +38,10 @@
             NavigationStack {
                 LumenForm {
                     inputSection
-                    NativePartsSection(enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue)
-                        .id("parts.\(currency?.code ?? "")")
+                    NativePartsSection(
+                        enabled: $inParts, fields: $parts, now: ledger.now(), issue: partsIssue, editing: $editing
+                    )
+                    .id("parts.\(currency?.code ?? "")")
                     if let check {
                         decisions(check)
                         NativePurchaseCheckLines(
@@ -49,6 +52,7 @@
                     if failed { Text.shell("Check the item and the price.") }
                 }
                 .accessibilityIdentifier("native.purchases.inputForm")
+                .lumenKeyboardDone(editing != nil, identifier: "native.purchases.check.price.done") { editing = nil }
                 .lumenSheetTitle("Check a purchase")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

@@ -59,9 +59,9 @@
                                 submit()
                             } label: {
                                 Text.shell(
-                                    command == nil
-                                        ? "Save"
-                                        : submission?.isRetained == false ? "Retry review" : "Retry original save")
+                                    submission?.retentionFailed == true
+                                        ? "Retry review"
+                                        : command == nil || failure == nil ? "Save" : "Retry original save")
                             }
                             .buttonStyle(.actionCapsule)
                             .disabled(busy || (command == nil && parsed == nil))
@@ -190,7 +190,7 @@
                                 expiry: expires ? NativeFinancialDay.from(expiry) : nil, liquidFunding: funding),
                             deviceID: ledger.deviceID, at: instant)
                         guard await model.prepare(command, source: source.read, at: instant) else { return }
-                    } else if !model.isRetained {
+                    } else if model.retentionFailed {
                         _ = await model.retryRetention(); return
                     }
                     invalid = false

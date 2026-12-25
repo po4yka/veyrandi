@@ -153,7 +153,7 @@
                     submit()
                 } label: {
                     Text.shell(
-                        submission?.isRetained == false
+                        submission?.retentionFailed == true
                             ? "Retry review"
                             : failure == nil ? "Save reviewed changes" : "Retry original save")
                 }.buttonStyle(.actionCapsule)
@@ -264,7 +264,7 @@
         private func submit() {
             guard let submission, let pending, !busy else { return }
             Task {
-                if !submission.isRetained {
+                if submission.retentionFailed {
                     _ = await submission.retryRetention()
                 } else {
                     await submission.submit(at: pending.preparedAt)

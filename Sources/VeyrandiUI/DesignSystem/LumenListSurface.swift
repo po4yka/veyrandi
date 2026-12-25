@@ -128,18 +128,20 @@
         let focus: Value?
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var pending = false
+        @State private var bottomInset: CGFloat = 0
 
         func body(content: Content) -> some View {
             ScrollViewReader { proxy in
                 content
-                    .onChange(of: focus) {
+                    .onChange(of: focus) { previous, _ in
                         pending = focus != nil
-                        reveal(in: proxy)
+                        if previous != nil { reveal(in: proxy) }
                     }
+                    .onChange(of: bottomInset) { reveal(in: proxy) }
                     .onScrollGeometryChange(for: CGFloat.self) {
                         $0.contentInsets.bottom
-                    } action: { _, _ in
-                        reveal(in: proxy)
+                    } action: { _, inset in
+                        bottomInset = inset
                     }
                     .onScrollPhaseChange { _, phase in
                         if phase == .interacting { pending = false }

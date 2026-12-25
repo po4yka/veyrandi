@@ -117,6 +117,7 @@
                     Text.shell("The records changed. Close this review and check the current records.")
                 }
             }
+            .lumenKeyboardDone(focused != nil, identifier: "native.record.split.inputDone") { focused = nil }
             .lumenSheetTitle("Split purchase")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -135,14 +136,6 @@
                     }
                     .disabled(!complete || commit.saving)
                     .accessibilityIdentifier("native.record.split.confirm")
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focused = nil
-                    } label: {
-                        Text.shell("Done")
-                    }
                 }
             }
 

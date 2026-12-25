@@ -166,7 +166,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let money: Money?
         var approximate = false
         var id = ""
@@ -174,7 +174,7 @@
         var meaning: NativeFigure.Meaning = .level
 
         init(
-            _ title: LocalizedStringKey, _ money: Money?, approximate: Bool = false, id: String = "",
+            _ title: String.LocalizationValue, _ money: Money?, approximate: Bool = false, id: String = "",
             on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
         ) {
             self.title = title; self.money = money; self.approximate = approximate; self.id = id
@@ -182,7 +182,7 @@
         }
 
         init(
-            _ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "",
+            _ title: String.LocalizationValue, exact value: ExactQuantity?, id: String = "",
             on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
         ) {
             let projected = value?.quantizedMoney
@@ -208,7 +208,7 @@
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
-                Text.shell(title).foregroundStyle(Color.primary)
+                LumenWords(title).foregroundStyle(Color.primary)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }

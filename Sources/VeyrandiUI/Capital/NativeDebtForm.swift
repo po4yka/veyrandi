@@ -153,7 +153,7 @@
             }
             .accessibilityIdentifier("native.debt.form")
             .safeAreaBar(edge: .bottom) {
-                if !typeSize.isAccessibilitySize && (focused == nil || issue == nil) { saveButton }
+                if !typeSize.isAccessibilitySize { saveButton }
             }
         }
 

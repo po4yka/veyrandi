@@ -66,6 +66,7 @@
     struct NativeMembersSettings: View {
         let session: NativeSharingSession
         @Environment(\.nativeSyncSession) private var sync
+        @Environment(\.amountsHidden) private var hidden
         @State private var inviting = false
         @State private var joining = false
         @State private var confirmingLeave = false
@@ -215,7 +216,7 @@
                 Button(role: .destructive) {
                     confirmingLeave = true
                 } label: {
-                    Text.shell("Leave \(session.bookName)")
+                    Text.shell("Leave \(NativeNameMask.name(session.bookName, hidden: hidden))")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.members.leave")
@@ -227,6 +228,7 @@
         let session: NativeSharingSession
         let member: NativeShareParticipant
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var confirmingRemove = false
 
         private var current: NativeSpaceRole {
@@ -261,7 +263,7 @@
                     Button(role: .destructive) {
                         confirmingRemove = true
                     } label: {
-                        Text.shell("Remove from \(session.bookName)")
+                        Text.shell("Remove from \(NativeNameMask.name(session.bookName, hidden: hidden))")
                     }
                     .buttonStyle(.actionCapsule)
                 }

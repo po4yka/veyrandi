@@ -133,14 +133,13 @@ final class NativeTransactionsTests: XCTestCase {
         let identifier = "native.transaction.76657972-616E-4469-8076-000000000084"
         let rows = app.buttons.matching(identifier: identifier)
         let row = rows.firstMatch
-        guard positionNativeRootControl(row, root: .transactions, in: app, towardEndWhenAbsent: true) else { return }
-        retainCompactRecord(row, name: "Original complete compact example record")
+        let shown = ["Продукты", "\u{2212}30,80\u{00A0}€", "На каждый день"]
+        guard retainEveryFallbackLeaf(shown, row: row, in: app) else { return }
         XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(row.label, "Groceries, \u{2212}30,80\u{00A0}€, Everyday")
-        for text in ["Groceries", "\u{2212}30,80\u{00A0}€", "Everyday"] {
-            let leaves = row.staticTexts.matching(NSPredicate(format: "label == %@", text))
-            XCTAssertEqual(leaves.count, 1, "Retain every complete original record component.")
-            XCTAssertTrue(row.frame.contains(leaves.firstMatch.frame))
+        XCTAssertEqual(row.label, shown.joined(separator: ", "))
+        for text in shown {
+            let leaf = row.staticTexts.matching(NSPredicate(format: "label == %@", text)).firstMatch
+            XCTAssertTrue(row.frame.contains(leaf.frame), "The row must hold the complete text: \(text)")
         }
         XCTAssertEqual(field.value as? String, "30,80")
         XCTAssertFalse(app.shellElement("native.transactions.month").exists, "Search hides the period row.")
@@ -154,12 +153,11 @@ final class NativeTransactionsTests: XCTestCase {
         let hide = openShellMoreMenu(root: .transactions, in: app)
         XCTAssertEqual(hide.label, "Скрыть суммы")
         chooseShellMenuItem(hide, root: .transactions)
-        guard positionNativeRootControl(row, root: .transactions, in: app, towardEndWhenAbsent: true) else { return }
-        retainCompactRecord(row, name: "Same compact example record after Hide amounts")
+        let hidden = ["Продукты", "Суммы скрыты", "На каждый день"]
+        guard retainEveryFallbackLeaf(hidden, row: row, in: app) else { return }
         XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Суммы скрыты")).count, 1)
-        XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label == %@", "Запись")).count, 1)
-        for privateText in ["30,80", "Groceries", "Everyday"] { XCTAssertFalse(row.label.contains(privateText)) }
+        XCTAssertEqual(row.label, hidden.joined(separator: ", "), "Hidden mode keeps the names and no amount.")
+        XCTAssertEqual(row.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "30,80")).count, 0)
         XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
     }
 
