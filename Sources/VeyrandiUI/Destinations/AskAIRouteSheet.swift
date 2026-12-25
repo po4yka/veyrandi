@@ -93,7 +93,7 @@
                 LumenForm {
                     route
                     Section {
-                        Text.shell("Answers change no records. A proposed change applies only after you review it.")
+                        LumenWords("Answers change no records. A proposed change applies only after you review it.")
                             .accessibilityIdentifier("native.analysis.authorityCaption")
                     }
                 }
