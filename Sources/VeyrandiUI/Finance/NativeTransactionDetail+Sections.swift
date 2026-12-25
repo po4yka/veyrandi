@@ -77,13 +77,13 @@
                         ) { refunding = true }
                     }
                     if actions.split {
-                        menuItem("Split", symbol: "list.bullet", identifier: "native.transaction.split.open") {
-                            splitting = true
-                        }
+                        menuItem(
+                            "Split", symbol: "arrow.triangle.branch", identifier: "native.transaction.split.open"
+                        ) { splitting = true }
                     }
                     if actions.undoSplit {
                         menuItem(
-                            "Undo split", symbol: "arrow.uturn.backward", identifier: "native.transaction.split.undo"
+                            "Undo split", symbol: "arrow.triangle.merge", identifier: "native.transaction.split.undo"
                         ) { undoingSplit = true }
                     }
                     if let pdf {

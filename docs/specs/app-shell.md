@@ -73,10 +73,17 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 - **THEN** each frame has the page color of the current appearance, on the launch screen and in the app
 - **AND** the shell and the placeholders show from the first frame of the app
 - **AND** the light of Overview starts with the first content of Overview, and it starts one time
-- **AND** the shell accepts no tap and opens no sheet, also not What's New, before the book is open
+- **AND** the page, the toolbar, and the space and Settings buttons of the sidebar accept no tap, and no sheet opens, also not What's New, before the book is open
 - **AND** until the book is open, VoiceOver reads one loading element and no tab, toolbar item, or placeholder
 - **AND** Customize Overview and the blocks show together with the first figures
 - **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
+
+#### Scenario: Select a tab before the book is open
+
+- **WHEN** the person taps a tab after the shell shows and before the book is open
+- **THEN** the app selects that tab at once and shows an empty page with the page color
+- **AND** the tab stays selected when the book opens, and its root replaces the empty page, for the example and for a stored book
+- **AND** a touch on a tab that starts before the book is open and ends after it also selects the tab
 
 #### Scenario: No choice yet
 
@@ -1255,7 +1262,7 @@ While the device has more than one space, the avatar SHALL be a menu. The menu S
 #### Scenario: Choose another space
 
 - **WHEN** the user chooses the other space in the menu
-- **THEN** that space opens
+- **THEN** that space opens on Overview, also when another tab was selected
 - **AND** the avatar shows its monogram
 
 #### Scenario: Settings command
