@@ -464,8 +464,9 @@ extension NativeLongevityTests {
         openLongevity(in: app)
         pick("Eurostat", in: "native.longevity.source", app: app)
         let save = app.buttons["native.longevity.save"]
-        lifeReveal(save, in: app, inSheet: true)
+        lifeReveal(element("native.longevity.averagePay", in: app), in: app, inSheet: true)
         save.tap()
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
         let detail = element("native.longevity.detail", in: app)
         for _ in 0..<4 { guard !detail.exists else { break }; app.swipeDown() }
         XCTAssertTrue(detail.waitForExistence(timeout: shellTimeout))
@@ -585,14 +586,22 @@ extension NativeLongevityTests {
         let voiceOver = XCUIDevice.shared.voiceOverService
         try voiceOver.enable()
         defer { try? voiceOver.disable() }
-        row.tap()
-        row.doubleTap()
         var spoken: [String] = []
-        let result = pollUntil {
-            if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
-            return spoken.last?.contains("No estimate for this country") == true
+        func hears(_ words: String?) -> Bool {
+            let result = pollUntil {
+                if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
+                guard let words else { return !spoken.isEmpty }
+                return spoken.last?.contains(words) == true
+            }
+            return result == .completed
         }
-        XCTAssertEqual(result, .completed, "VoiceOver must speak the message after the selection: \(spoken)")
+        XCTAssertTrue(hears(nil), "VoiceOver must run before the first touch.")
+        row.tap()
+        XCTAssertTrue(hears("Antarctica Button"), "The first touch must select the row: \(spoken)")
+        row.doubleTap()
+        XCTAssertTrue(
+            hears("No estimate for this country"), "VoiceOver must speak the message after the selection: \(spoken)")
+        XCTAssertTrue(country.exists, "The list must close.")
     }
 
     func testVoiceOverSpeaksThatACountryHasNoEstimateInTheSetup() async throws {
