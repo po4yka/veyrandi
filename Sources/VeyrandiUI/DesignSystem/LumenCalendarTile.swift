@@ -27,6 +27,12 @@
                 : calendar.veryShortStandaloneWeekdaySymbols
             return (0..<7).map { names[(firstWeekday - 1 + $0) % 7] }
         }
+
+        nonisolated static func spokenNames(firstWeekday: Int, locale: Locale) -> [String] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = locale
+            return (0..<7).map { calendar.standaloneWeekdaySymbols[(firstWeekday - 1 + $0) % 7] }
+        }
     }
 
     struct LumenCalendarTile<Mark: View>: View {

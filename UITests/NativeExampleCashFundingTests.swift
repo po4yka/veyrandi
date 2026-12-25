@@ -156,14 +156,11 @@ final class NativeExampleCashFundingTests: XCTestCase {
         if done.exists { done.tap() }
         if let refillTarget {
             let rule = app.shellElement("native.budget.cash.rule")
-            let bar = app.buttons["native.budget.cash.save"]
-            lifeReveal(rule, in: app, inSheet: true)
-            for _ in 0..<4 {
-                guard rule.frame.maxY > bar.frame.minY else { break }
-                app.swipeUp()
-            }
+            let target = app.textFields["native.budget.cash.rule.target"]
+            raiseAboveSave(rule, in: app)
             lifeChoose(rule, option: NSPredicate(format: "label == %@", "Fill up to the target"), in: app)
-            lifeType(refillTarget, into: app.textFields["native.budget.cash.rule.target"], in: app)
+            raiseAboveSave(target, in: app)
+            lifeType(refillTarget, into: target, in: app)
             if done.exists { done.tap() }
         }
         let save = app.buttons["native.budget.cash.save"]
@@ -178,6 +175,16 @@ final class NativeExampleCashFundingTests: XCTestCase {
         lifeReveal(row, in: app)
         lifeTap(row, in: app)
         return app.shellElement("native.budget.cash.detail").waitForExistence(timeout: shellTimeout)
+    }
+
+    private func raiseAboveSave(_ element: XCUIElement, in app: XCUIApplication) {
+        let barPadding: CGFloat = 16
+        let save = app.buttons["native.budget.cash.save"]
+        lifeReveal(element, in: app, inSheet: true)
+        for _ in 0..<4 {
+            guard element.frame.maxY > save.frame.minY - barPadding else { break }
+            app.swipeUp()
+        }
     }
 
     private func assignCash(in app: XCUIApplication, expectsFailure: Bool = false) async -> Bool {
