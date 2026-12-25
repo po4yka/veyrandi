@@ -32,7 +32,7 @@
 
         private func match(_ session: NativePurchaseSession, _ wait: NativePurchaseWait) -> some View {
             Section {
-                Text.shell("Matches waiting item \(wait.name)")
+                Text.shell("Matches waiting item \(NativeNameMask.name(wait.name, hidden: hidden))")
                     .accessibilityIdentifier("native.transaction.match.\(wait.id.uuidString)")
                 Button {
                     Task {
@@ -70,7 +70,7 @@
                             Text(verbatim: text.signed(variance)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
                         }
                     } label: {
-                        Text(verbatim: wait.name)
+                        Text(verbatim: NativeNameMask.name(wait.name, hidden: hidden))
                         Text.shell("Difference from the last price")
                     }
                     .accessibilityElement(children: .combine)

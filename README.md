@@ -188,7 +188,7 @@ local book folder, with JSON in and out; see [the CLI skill](.agents/skills/veyr
 (`unit`, `ui`, `large-text` for the UI tests at the largest text size, `e2e`, or `snapshot`) and
 the `Target/Class[/method]` filters that cover the change. `--full <lane>` runs a complete lane,
 also `ipad` or `all`, when the owner asks or for release validation. The `ipad`
-lane runs sixteen adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
+lane runs seventeen adaptive, country-list, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. Set `VEYRANDI_TEST_OUTPUT_ROOT` to put test artifacts and unique
 run logs on a volume with enough free space. See [testing commands and baseline review](docs/testing.md) and

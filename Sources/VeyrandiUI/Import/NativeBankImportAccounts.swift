@@ -76,6 +76,7 @@
     struct NativeBankImportCatalog: View {
         let preview: NativeImportPreview
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             if !preview.createdCategories.isEmpty || !preview.keptCategories.isEmpty {
@@ -102,8 +103,10 @@
                             Text.shell("Groups apply to new categories only.")
                         }
                         ForEach(preview.createdCategories.filter { !$0.otherGroups.isEmpty }) { plan in
-                            let groups = plan.otherGroups.formatted(.list(type: .and).locale(locale))
-                            Text.shell("The file also names \(plan.name) under \(groups). It becomes one category.")
+                            let name = NativeNameMask.name(plan.name, hidden: hidden)
+                            let groups = plan.otherGroups.map { NativeNameMask.name($0, hidden: hidden) }
+                                .formatted(.list(type: .and).locale(locale))
+                            Text.shell("The file also names \(name) under \(groups). It becomes one category.")
                         }
                     }
                 }

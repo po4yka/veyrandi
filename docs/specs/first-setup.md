@@ -98,12 +98,13 @@ The hourly rate page SHALL ask for the pay of one hour after tax and SHALL say t
 
 ### Requirement: Amounts of the setup follow the currency and hidden amounts
 
-The balance field SHALL show the currency symbol on the side that the locale uses. When a symbol belongs to more than one currency, the field SHALL show the form that names one currency. When amounts are hidden, the setup SHALL show digits only in the field where the person types, and SHALL hide the saved balance, the price, and the rate, also in the values that VoiceOver speaks.
+The balance field SHALL show the currency symbol on the side that the locale uses. When a symbol belongs to more than one currency, the field SHALL show the form that names one currency. When amounts are hidden, the setup SHALL show digits only in the field where the person types, and SHALL hide the saved balance, the price, and the rate, also in the values that VoiceOver speaks. The setup SHALL then show each digit of the saved account name as "•", as [each sentence with a name](app-shell.md) does.
 
 #### Scenario: Hidden amounts
 
 - **WHEN** a person continues the setup with hidden amounts
 - **THEN** the opened account shows no balance and the price page shows no price
+- **AND** the account "Card 4417" has the name "Card ••••" on the page of the opened account and on the last page
 
 ### Requirement: Other ways into a book show no setup page
 

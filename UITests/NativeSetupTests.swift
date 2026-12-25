@@ -100,6 +100,32 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertTrue(row.label.contains("€75.00"))
     }
 
+    func testHiddenAmountsHideTheDigitsOfTheAccountName() async {
+        let storeID = UUID().uuidString
+        let app = launchShell(
+            ShellLaunch.english + [
+                "-native-test-store", storeID, "-dev.po4yka.veyrandi.privacy.amountsHidden." + storeID, "YES",
+            ])
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
+        nameSetupAccount("Card 4417", in: app)
+        guard await typeSetupOpening("75", in: app) else { return }
+        app.buttons["native.setup.save"].tap()
+        let title = app.staticTexts["native.setup.title"]
+        XCTAssertEqual(pollUntil { title.label == "Card •••• is open" }, .completed, title.label)
+        attachSetup("Opened account with hidden amounts", app: app)
+        let next = app.buttons["native.setup.continue"]
+        revealSetup(next, in: app)
+        next.tap()
+        let skip = app.buttons["native.setup.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: shellTimeout))
+        skip.tap()
+        XCTAssertEqual(pollUntil { title.label == "Your book is ready" }, .completed, title.label)
+        waitForSetupPage(in: app)
+        attachSetup("Ready book with hidden amounts", app: app)
+        XCTAssertTrue(app.staticTexts["Card ••••"].exists)
+        XCTAssertFalse(app.staticTexts["Card 4417"].exists)
+    }
+
     func testTimeZoneChangeKeepsSetupAvailableWhileNotificationAuthorizationIsPending() async {
         let storeID = UUID().uuidString
         let previousZone = TimeZone.current.identifier == "Pacific/Honolulu" ? "Europe/Paris" : "Pacific/Honolulu"

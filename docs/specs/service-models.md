@@ -720,6 +720,11 @@ The app SHALL let the person create, edit, archive and restore categories and ta
 - **WHEN** a person reorders categories and restarts
 - **THEN** Settings and the entry picker retain the same accepted order
 
+#### Scenario: Save in place
+- **WHEN** a person saves a category, tag, payee or template form
+- **THEN** its fields and actions stay in place, accept no input, and the form closes after the save, also after a second save from the review
+- **AND** the review with Save and Keep editing appears only when the save does not finish
+
 #### Scenario: Failed or stale edit
 - **WHEN** saving fails or the accepted source changes after review
 - **THEN** no partial catalog or financial change is accepted and the reviewed operation remains recoverable

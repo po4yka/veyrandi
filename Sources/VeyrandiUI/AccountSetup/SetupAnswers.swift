@@ -11,6 +11,7 @@
         @Environment(\.nativeLongevity) private var longevity
         @Environment(\.locale) private var locale
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
 
         var body: some View {
@@ -39,7 +40,10 @@
             case .balance:
                 (Text.shell("How much is there now?"), "An approximate amount is enough. You can correct it later.")
             case .opened:
-                (Text.shell("\(flow.account.saved?.name ?? "") is open"), "This is the first point of your book.")
+                (
+                    Text.shell("\(NativeNameMask.name(flow.account.saved?.name ?? "", hidden: hidden)) is open"),
+                    "This is the first point of your book."
+                )
             case .hour:
                 (
                     Text.shell("What do you earn in one hour?"),

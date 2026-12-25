@@ -49,7 +49,6 @@
 
     struct NativeLongevityFields: View {
         @Binding var draft: NativeLongevityDraft
-        @Binding var selecting: Bool
         let session: NativeLongevitySession
         let invalid: NativeLongevityInvalid?
         var showsSources = false
@@ -64,7 +63,7 @@
         }
 
         var body: some View {
-            NativeCountryCard(country: draft.country, birthYear: $draft.birthYear, selecting: $selecting)
+            NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -116,12 +115,11 @@
 
     extension View {
         func longevityCountry(
-            _ draft: Binding<NativeLongevityDraft>, selecting: Binding<Bool>, session: NativeLongevitySession
+            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession
         ) -> some View {
             onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
                 draft.wrappedValue.follow(session.model)
             }
-            .navigationDestination(isPresented: selecting) { NativeCountryList(country: draft.country) }
         }
     }
 #endif

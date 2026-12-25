@@ -27,7 +27,7 @@
         func facts(_ longevity: NativeLongevitySession?, _ locale: Locale, hidden: Bool) -> [String] {
             let text = Localizer(locale: locale)
             return [
-                account.code, account.saved?.name,
+                account.code, account.saved.map { NativeNameMask.name($0.name, hidden: hidden) },
                 hidden ? nil : price.map { text("\(text.money($0.rate)) an hour") },
                 longevity?.model.profile.map { text.country($0.country) },
             ].compactMap(\.self)

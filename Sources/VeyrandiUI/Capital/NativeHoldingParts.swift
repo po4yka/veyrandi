@@ -12,7 +12,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.layoutDirection) private var direction
 
         private var parts: [NativeHoldingPart] {
             NativeHoldingPart.allCases.filter {
@@ -140,7 +139,7 @@
                 ].compactMap(\.self).listed(in: locale)
                 Text(
                     verbatim: paid == nil
-                        ? value.map(after) ?? "" : direction.flow([paid, value].compactMap(\.self))
+                        ? value.map(after) ?? "" : [paid, value].compactMap(\.self).joinedByArrow(in: locale)
                 )
                 .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
                 .accessibilityLabel(Text(verbatim: spoken))

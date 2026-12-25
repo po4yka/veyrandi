@@ -281,6 +281,11 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
+    var toolbarOverflow: XCUIElement {
+        navigationBars.buttons.matching(NSPredicate(format: "identifier ENDSWITH %@", "OverflowBarButtonItem"))
+            .firstMatch
+    }
+
     func openEntryMethods() {
         let methods = buttons["native.entry.method"]
         guard methods.waitForExistence(timeout: 3) else { return }
@@ -378,6 +383,19 @@ extension XCTestCase {
                 + "screen: \(screen.exists ? String(describing: screen.frame) : "absent")")
     }
 
+    func waitForFirstScreen(of app: XCUIApplication) {
+        let result = pollUntil {
+            guard let screen = try? app.snapshot().allDescendants,
+                !screen.contains(where: { $0.identifier == "shell.loading" })
+            else { return false }
+            let avatars = screen.filter { $0.identifier == "shell.toolbar.avatar" }
+            let shell = avatars.isEmpty ? screen.filter { $0.identifier.hasPrefix("shell.tab.") } : avatars
+            let controls = shell.isEmpty ? screen.filter { $0.elementType == .button } : shell
+            return controls.contains { !$0.frame.isEmpty }
+        }
+        if result != .completed { print("VEYRANDI_FIRST_SCREEN no layout after \(Int(shellTimeout)) s") }
+    }
+
     func launchShell(_ arguments: [String]) -> XCUIApplication {
         continueAfterFailure = false
         ShellMenuControls.origin = nil
@@ -391,6 +409,7 @@ extension XCTestCase {
         app.launch()
         addTeardownBlock { app.terminate() }
         waitForFullScreenWindow(of: app)
+        waitForFirstScreen(of: app)
         let header = String(app.debugDescription.prefix { $0 != "\n" })
         guard header.hasPrefix("Attributes: Application,"), let marker = header.range(of: "pid: "),
             let pid = Int32(header[marker.upperBound...].prefix(while: \.isNumber)), pid > 0
@@ -475,7 +494,10 @@ extension XCTestCase {
     }
 
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        _ = pollUntil { app.shellRootControl(root).exists }
+        _ = pollUntil {
+            let tab = app.shellRootControl(root)
+            return tab.exists && (!app.tabBars.firstMatch.exists || !tab.frame.isEmpty)
+        }
         return app.shellRootControl(root)
     }
 
@@ -493,6 +515,11 @@ extension XCTestCase {
             }
         }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
+        if app.tabBars.firstMatch.exists {
+            XCTAssertEqual(
+                pollUntil { !tab.frame.isEmpty && tab.isHittable }, .completed,
+                "The tab of \(root) must have a place on the screen before the tap. Frame: \(tab.frame).")
+        }
         revealShellSidebarCell(tab, in: app).tap()
         let selected = NSPredicate(
             format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",

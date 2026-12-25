@@ -519,6 +519,19 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 - **WHEN** amounts are hidden in one test store and the app is launched with a new test store
 - **THEN** amounts are shown in the new store
 
+### Requirement: Names inside sentences when amounts are hidden
+When amounts are hidden, a sentence, a button, a field label, a spoken label, or a Siri answer that contains a name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to a record, an account, a category, a tag, a payee, a budget, a plan and its parts, a template, a subscription in a question, and a space. The stored name, the match of a Siri request, and a copied name SHALL stay exact. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A limit reason names a category with digits
+- **GIVEN** the category "Rent 1200" is in a budget
+- **WHEN** amounts are hidden and its envelope limit is below its confirmed moves
+- **THEN** the reason and its accessibility hint name "Rent ••••"
+
+#### Scenario: A filter token names an account with digits
+- **GIVEN** Transactions has a filter for the account "Card 4417"
+- **WHEN** amounts are hidden
+- **THEN** the token and its Remove filter label name "Card ••••"
+
 ### Requirement: Privacy cover trigger
 
 The app SHALL cover its content while the scene is inactive or in the background and amounts are hidden. A later change MAY add another trigger. The cover SHALL appear at once. It SHALL fade out in about 0.2 seconds, and at once when Reduce Motion is on. From the connection of a scene to its first activation, hidden amounts and Hide in the app switcher SHALL NOT show the cover while no book is open, because the launch surface shows no amount. When the book opens before the first activation, the cover SHALL show. The app lock SHALL still show it.
@@ -642,7 +655,7 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
-At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form.
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
 
 #### Scenario: Largest text size
 
@@ -660,6 +673,13 @@ At every text size, a sheet title that does not fit between the bar buttons SHAL
 - **THEN** its complete title is below Cancel and Save
 - **AND** each option of the habit result takes its own row
 - **AND** the category picker shows its complete value
+
+#### Scenario: Name of a new space at the largest size
+
+- **WHEN** the New space sheet opens at the largest accessibility text size with the keyboard shown
+- **THEN** Create, the field, the hint, and the explanation do not cover each other, and assistive technology finds each of them
+- **AND** Create can be used without a scroll while the keyboard is shown
+- **AND** text that scrolls is not readable behind the title
 
 #### Scenario: Controls at the largest size
 
@@ -862,7 +882,11 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** an absent control cannot be accepted as a successful result or cause a second activation attempt
 
 ### Requirement: Interface language reaches every native string
-Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value.
+Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value. An arrow between two values SHALL point from the first value to the second in the reading direction of the interface language, also when a value uses another script. VoiceOver SHALL speak words in place of an arrow between two values, and an answer of Siri SHALL use words and no arrow. A translation SHALL NOT have an arrow where the English text has words.
+
+#### Scenario: Arrow in a right-to-left language
+- **WHEN** the interface language is Arabic and a transfer goes from Checking to Savings
+- **THEN** Checking is on the right, Savings is on the left, and the arrow points left
 
 #### Scenario: Russian interface on an English system
 - **WHEN** the system language is English and the person selects Russian in the app
@@ -2475,6 +2499,12 @@ keyboard.
 - **WHEN** the entry form uses a vertical native bar, including the largest Russian text size
 - **THEN** Cancel and Entry method retain their localized names and remain reachable
 - **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
+
+#### Scenario: A control beside the keyboard Done button
+
+- **WHEN** a field of the purchase check, a refund, a linked amount or a split has the focus, and another control of the form is visible beside Done
+- **THEN** a tap on that control operates it, because only the Done button above the keyboard takes taps
+- **AND** Done closes the keyboard and keeps the entered text, and Save stays available during the input
 
 ### Requirement: Continuous entry and financial privacy
 

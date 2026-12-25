@@ -148,6 +148,18 @@ struct ShellCatalogTests {
         #expect(Localizer(locale: russianLocale)(key) == russian)
     }
 
+    @Test("The Russian week comparison names the later week first")
+    func weekComparison() {
+        let (localize, amount) = (Localizer(locale: russianLocale), "5 €")
+        let (first, second) = ("1–7 окт.", "8–14 окт.")
+        let rose = localize("Spending rose \(amount) from \(first) to \(second).")
+        let fell = localize("Spending fell \(amount) from \(first) to \(second).")
+        let same = localize("Spending did not change from \(first) to \(second).")
+        #expect(Localizer.endingOnce(rose) == "Расходы за 8–14 окт. на 5 € больше, чем за 1–7 окт.")
+        #expect(Localizer.endingOnce(fell) == "Расходы за 8–14 окт. на 5 € меньше, чем за 1–7 окт.")
+        #expect(Localizer.endingOnce(same) == "Расходы за 8–14 окт. такие же, как за 1–7 окт.")
+    }
+
     @Test(
         "The avatar and space menu labels resolve with the space name",
         arguments: [

@@ -117,6 +117,14 @@ final class NativeLongevityTests: XCTestCase {
     func testAFutureBirthYearIsNotSaved() {
         let app = launchShell(arguments())
         openLongevity(in: app)
+        let field = app.textFields["native.longevity.birthYear"]
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        lifeReveal(field, in: app, inSheet: true)
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 1)).withOffset(CGVector(dx: 8, dy: 8)).tap()
+        XCTAssertTrue(
+            app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout),
+            "A tap below the birth year must start the entry.")
+        XCTAssertTrue(field.exists, "A tap below the birth year must not open the country list.")
         saveBirthYear("2090", in: app)
         let invalid = element("native.longevity.invalid", in: app)
         XCTAssertTrue(invalid.waitForExistence(timeout: shellTimeout), "A future birth year must name the input.")
