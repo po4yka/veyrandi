@@ -116,7 +116,9 @@
             .foregroundStyle(.primary)
             .disabled(!writable)
             .accessibilityIdentifier("native.plan.stage.\(stage.name)")
-            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(Lumen.secondaryInk) }
+            if let note = NativeNameMask.note(stage.bookingNote, hidden: hidden) {
+                Text(verbatim: note).foregroundStyle(Lumen.secondaryInk)
+            }
             if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
                 Button {
                     sheet = .record(stage.id, .depositRetained)

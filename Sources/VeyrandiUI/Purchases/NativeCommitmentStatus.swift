@@ -48,13 +48,14 @@
         let waiting: [NativePurchaseWait]
         let now: Date
         var showsOver = false
+        @Environment(\.amountsHidden) private var hidden
         @CommitmentReadings private var readings
 
         var body: some View {
             if let cap { status(cap) }
             if let next = waiting.first {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: next.name)
+                    Text(verbatim: NativeNameMask.name(next.name, hidden: hidden))
                     Spacer()
                     Text.shell("\(next.daysLeft(at: now)) days left").monospacedDigit()
                 }

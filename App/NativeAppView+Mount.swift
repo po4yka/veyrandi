@@ -56,12 +56,12 @@ extension NativeAppView {
         life = await NativeLifeComposition.session(repository.life, locale: locale, isExample: demoAction != nil)
         ownLife = await NativeLifeComposition.own(book, in: value.books, active: life, root: configuration.rootURL)
         await mounted.ledger?.load(repository.opened)
-        ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing
+        ledger = mounted.ledger; sync = mounted.sync; sharing = mounted.sharing; emptyLocalRegistry = false
         deviceServices.start(configuration, isExample: demoAction != nil)
         otherSpaces = .init(registry: registry, configuration: configuration, mounted: book.spaceID)
-        shell = .init(space: acceptedSpace, now: .now, amountsHidden: shell.amountsHidden)
+        let selection = mounted.ledger?.book?.accounts.isEmpty == false ? shell.selection : .overview
+        shell = .init(space: acceptedSpace, now: .now, selection: selection, amountsHidden: shell.amountsHidden)
         NativeDisplayUnitPreference.attach(to: shell, namespace: configuration.isolatedNamespace)
-        emptyLocalRegistry = false
         if NativeBackgroundSync.Signal.shared.changed != syncs { await ledger?.load() }
         await loadLocalBooks(registry: registry, ledger: ledger, configuration: configuration)
     }
@@ -122,7 +122,7 @@ extension NativeAppView {
         guard !leavingExample else { return }
         opening = true
         defer { opening = false }
-        shellMount += 1
+        shellMount += 1; shell.selection = .overview
         ledger = nil; analysis = nil; aiSettings = nil; attachments = nil; attachmentsUnavailable = false
         localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         purchases = nil; sync = nil; sharing = nil; life = nil; ownLife = nil

@@ -78,6 +78,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var order: [Account] = []
         @State private var failed = false
 
@@ -101,7 +102,8 @@
                         ).foregroundStyle(Lumen.secondaryInk)
                     }
                     ForEach(order.filter { $0.metadata.state.isActive }, id: \.id) { account in
-                        Text(verbatim: account.name).accessibilityIdentifier("native.accounts.order.\(account.name)")
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden)).accessibilityIdentifier(
+                            "native.accounts.order.\(account.name)")
                     }
                     .onMove { source, destination in
                         var active = order.filter { $0.metadata.state.isActive }

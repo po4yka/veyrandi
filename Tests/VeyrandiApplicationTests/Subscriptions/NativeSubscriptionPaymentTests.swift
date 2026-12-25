@@ -115,6 +115,45 @@ struct NativeSubscriptionPaymentTests {
         #expect(due.map(\.earliest) == (paid ? nil : try fixture.day(2026, 9, 15)))
     }
 
+    @Test("A late payment stays with its charge when the next charge has its own payment")
+    func latePayment() throws {
+        let day = { try fixture.day(2026, $0, $1) }
+        let charges = try [day(10, 24), day(11, 24)]
+        let unpaid = { try NativeSubscriptionPayment.unpaid(charges, payments: $0) }
+        #expect(try unpaid([day(11, 18), day(11, 24)]).isEmpty)
+        #expect(try unpaid([day(11, 18)]) == [day(10, 24)])
+        #expect(try unpaid([day(11, 24), day(11, 25)]) == [day(10, 24)])
+        #expect(try unpaid([day(10, 24)]) == [day(11, 24)])
+    }
+
+    @Test("A linked refund does not count as a payment")
+    func linkedRefund() throws {
+        let book = try engine.expenses([("Shop", "40.00", fixture.day(2026, 9, 20))])
+        let plan = try engine.monthly("News", "7.00")
+        let unit = try #require(book.units.first)
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .refund, amount: fixture.money("7.00"))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: unit,
+            amount: fixture.money("7.00"))
+        let refund = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: fixture.day(2026, 9, 22), recordedAt: instant),
+            content: .init(components: [component], movements: [movement]))
+        let after = try LedgerBook(
+            spaceID: book.spaceID, accounts: book.accounts, units: book.units, openings: book.openings,
+            events: book.events + [refund], catalog: book.catalog)
+        let linked = try plan.changingChargeLink(
+            component.id, linked: true, book: after, on: fixture.today, at: instant)
+        #expect(NativeSubscriptionPayment.due(linked, book: after, on: fixture.today) != nil)
+    }
+
+    @Test("A weekly charge that is paid one day late does not pay the next charge")
+    func lateWeeklyPayment() throws {
+        let charges = try [fixture.day(2026, 10, 5), fixture.day(2026, 10, 12)]
+        let unpaid = try NativeSubscriptionPayment.unpaid(charges, payments: [fixture.day(2026, 10, 6)])
+        #expect(unpaid == [charges[1]])
+    }
+
     private func paid(
         _ amount: String, on day: FinancialDate, unit: ScopedReference<AccountUnit>
     ) throws -> NativeSubscriptionPaid {

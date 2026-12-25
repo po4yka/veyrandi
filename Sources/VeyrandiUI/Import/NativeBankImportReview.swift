@@ -69,7 +69,7 @@
             Section {
                 ForEach(preview.repeats) { plan in
                     Toggle(isOn: repeating(plan)) {
-                        Text(verbatim: plan.name)
+                        Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                         Text.shell(Self.cadence(plan.cadence))
                     }
                     .disabled(session.submission != nil)

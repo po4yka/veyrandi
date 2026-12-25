@@ -7,6 +7,7 @@
     struct NativeSubscriptionProfileFields: View {
         @Binding var fields: NativeSubscriptionFields
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         static let reminderDays = [0, 1, 2, 3, 7, 14, 30]
 
@@ -20,14 +21,18 @@
                 .accessibilityIdentifier("native.subscription.kind")
                 LumenPicker(selection: $fields.category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
-                    ForEach(categories, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    ForEach(categories, id: \.id) {
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                    }
                 } label: {
                     Text.shell("Category")
                 }
                 .accessibilityIdentifier("native.subscription.category")
                 LumenPicker(selection: $fields.paymentAccount) {
                     Text.shell("None").tag(EntityID<Account>?.none)
-                    ForEach(accounts, id: \.id) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    ForEach(accounts, id: \.id) {
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                    }
                 } label: {
                     Text.shell("Paid from")
                 }

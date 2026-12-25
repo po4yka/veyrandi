@@ -117,18 +117,23 @@ The smoking status, the weekly alcohol band, the body-mass band, and the physica
 
 ### Requirement: First-launch offer
 
-At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. A change of the display unit SHALL NOT open the offer. The full profile SHALL stay available in the personal facts area.
+The [first setup](first-setup.md) SHALL offer the minimal profile once, as its last questions: the country of residence, the birth year, and the life-table choice. No other place SHALL open the offer: not a launch, not the example, not a restored book, and not a change of the display unit. The offer SHALL have a skip action and SHALL NOT ask for an optional input. The full profile SHALL stay available in the personal facts area.
 
 #### Scenario: Skip the offer
 
-- **WHEN** a person selects the skip action in the first-launch offer
-- **THEN** the app saves no profile and continues to its first screen
-- **AND** the app does not show the offer again, also after a later launch or the first use of the life-time unit
+- **WHEN** a person selects the skip action on a life-time question of the setup
+- **THEN** the app saves no profile and shows the last page of the setup
+- **AND** the app does not show the questions again, also after a later launch or the first use of the life-time unit
 
 #### Scenario: Accept the offer
 
-- **WHEN** a person completes the first-launch offer with valid inputs
+- **WHEN** a person gives a country and a birth year and saves the estimate
 - **THEN** the app saves the minimal profile with each optional input "not stated"
+
+#### Scenario: The app closes before an answer
+
+- **WHEN** the app closes after the first account is saved and before the person answers or skips
+- **THEN** the next launch opens Overview, keeps the account, and shows no life-time question
 
 ### Requirement: Device-only profile and restricted display values
 
@@ -586,8 +591,8 @@ The app SHALL preserve stored profile data when a read fails.
 
 #### Scenario: Profile read failure
 
-- **WHEN** a profile cannot be read and the user dismisses the offer
-- **THEN** the stored profile remains unchanged and the app can retry the read
+- **WHEN** a profile cannot be read during the first setup
+- **THEN** the setup shows no life-time question, the stored profile remains unchanged, and the app can retry the read
 
 ### Requirement: The Mac profile stays in the presentation layer
 

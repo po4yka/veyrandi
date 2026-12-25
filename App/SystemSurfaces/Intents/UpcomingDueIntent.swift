@@ -4,7 +4,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiUI
+import VeyrandiPresentation
 
 struct UpcomingPaymentEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(

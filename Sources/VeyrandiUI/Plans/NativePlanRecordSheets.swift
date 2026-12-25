@@ -13,6 +13,7 @@
         @Environment(NativeLedgerSession.self) var ledger
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) var locale
+        @Environment(\.amountsHidden) private var hidden
         @State var chosen: EntityID<LedgerEvent>?
         @State var amount = ""
         @State var selectedStage: EntityID<PaymentStage>?
@@ -46,6 +47,11 @@
             [chosen as AnyHashable, amount, selectedStage as AnyHashable]
         }
 
+        private func name(_ candidate: NativeWaitCandidate) -> String {
+            candidate.payee.map { NativeNameMask.name($0, hidden: hidden) }
+                ?? NativePlanText.day(candidate.day, locale: locale)
+        }
+
         var body: some View {
             NativePlanEditor(
                 draft: draftValues,
@@ -65,7 +71,7 @@
                             LabeledContent {
                                 NativePlanAmount(value: candidate.amount)
                             } label: {
-                                Text(verbatim: candidate.payee ?? NativePlanText.day(candidate.day, locale: locale))
+                                Text(verbatim: name(candidate))
                                 if candidate.event == chosen { Text.shell("Selected") }
                             }
                         }
@@ -81,7 +87,9 @@
                     if role == .payment, !payable.isEmpty {
                         LumenPicker(selection: $selectedStage) {
                             Text.shell("No stage").tag(EntityID<PaymentStage>?.none)
-                            ForEach(payable) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                            ForEach(payable) {
+                                Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                            }
                         } label: {
                             Text.shell("Payment stage")
                         }

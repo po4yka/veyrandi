@@ -167,7 +167,8 @@
                 Text.shell("New category").tag(Optional("new"))
                     .accessibilityIdentifier("native.budget.cash.category.new")
                 ForEach(categories, id: \.id) { category in
-                    Text(verbatim: category.name).tag(Optional(category.id.rawValue.uuidString))
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
+                        Optional(category.id.rawValue.uuidString))
                 }
             } label: {
                 Text.shell("Category")
