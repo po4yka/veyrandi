@@ -3,7 +3,6 @@
     import Testing
     import VeyrandiApplication
     import VeyrandiCore
-    import VeyrandiPresentation
 
     @testable import VeyrandiUI
 

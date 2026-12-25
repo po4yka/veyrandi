@@ -1,7 +1,6 @@
 public import Foundation
 public import VeyrandiApplication
 public import VeyrandiCore
-import VeyrandiPresentation
 
 public struct NativeAcceptedSpaceLabel: Hashable, Sendable {
     public let spaceID: SpaceID

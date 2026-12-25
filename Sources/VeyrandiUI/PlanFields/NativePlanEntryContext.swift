@@ -2,7 +2,6 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
-    import VeyrandiPresentation
 
     struct NativePlanEntryContext: View {
         let payment: NativeEntryPlanPayment?

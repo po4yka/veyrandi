@@ -2,7 +2,6 @@
     import Foundation
     import VeyrandiApplication
     import VeyrandiCore
-    import VeyrandiPresentation
 
     struct NativeRepeatingPaymentText {
         let locale: Locale

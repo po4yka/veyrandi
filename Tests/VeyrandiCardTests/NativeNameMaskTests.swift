@@ -1,6 +1,5 @@
 import Testing
 import VeyrandiPresentation
-@testable import VeyrandiUI
 
 struct NativeNameMaskTests {
     @Test("A hidden name keeps its words and shows each digit as a dot")
