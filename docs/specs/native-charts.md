@@ -559,7 +559,7 @@ answer SHALL be a dashed loop. The loops SHALL have equal steps over the full
 width of the thread. The thread SHALL start at the leading edge, also in a
 right-to-left layout. The loops of the answers "Not worth it" SHALL come first and
 SHALL be filled, so from five answers the length of the filled part is the rate.
-`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette tint of
+`LumenThreadPaint` SHALL supply the line, the dash, the ink, and the palette mark of
 the filled loops. When a loop has too little width for this line, the line SHALL
 become thinner with the step.
 A group with fewer than five answers SHALL show its count of five and no percent.

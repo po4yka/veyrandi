@@ -84,8 +84,8 @@ at 0.65 in dark. The fill is `#787880` at 0.16 and 0.32. The secondary fill is
 of each. Slate is the default. The owner's reference palettes of 2026-10-13 set
 the direction: low chroma, off-black and off-white, and even tonal scales.
 Character comes from material and light, not from hue.
-**Design proposal (2026-12-24), ink and clay:** the values of Slate, of the
-categories, and of the light wait for the approval of the owner. Slate has the
+**Owner decision (2026-12-25), ink and clay:** new values for Slate, the
+categories, and the light. Slate has the
 label ink for controls and one ink blue for data. The category set has two
 families of pigments: warm clay, ochre, and rose, and cold ink blue and teal.
 Sage is a grey-green, Stone a warm grey, and Graphite a monochrome grey
@@ -226,7 +226,7 @@ on the track of every palette. `--on-identity` meets 3:1 on each category color.
 In every mode, each category is at an OKLab distance of 0.07 or more from every
 status color. It is 0.04 or more from every chromatic palette tint and mark. No
 hue distance applies between two categories: two families of pigments have near
-hues, and lightness keeps the members apart (design proposal, 2026-12-24; the floor
+hues, and lightness keeps the members apart (owner decision 2026-12-25; the floor
 `categoryHueGap` is 0). For every pair, Uncategorized included, the smallest OKLab
 distance is 0.035 or more. The distance is taken over normal vision and simulated
 protanopia, deuteranopia, and tritanopia (Machado 2009). The set reaches 0.037.
@@ -235,7 +235,7 @@ protanopia, deuteranopia, and tritanopia (Machado 2009). The set reaches 0.037.
 status hue or a tint hue. No hue-distance rule applies between a category and a
 status color or a tint; the distance and color-blindness gates above stay. This
 replaces the hue reasoning of the Fees decision of 2026-10-12. The ink and clay
-proposal of 2026-12-24 has these neighbors, and the owner has not accepted them yet:
+palette of 2026-12-25 has these neighbors:
 
 | Category | Near | Hue gap |
 | --- | --- | --- |

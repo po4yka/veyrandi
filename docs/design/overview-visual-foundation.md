@@ -132,7 +132,7 @@ each with light, dark, and two Increase Contrast values. The veil opacity is
 - Signals: income `OverviewPositive`; spending stays ink (no red for each
   expense); warning `OverviewWarning`; an overspend only uses
   `OverviewNegative`.
-- Aurora stops, dark (design proposal, 2026-12-24): surplus `#2F7DB5`,
+- Aurora stops, dark (owner decision 2026-12-25): surplus `#2F7DB5`,
   `#2750A6`, `#8A5A3A`; deficit `#B5553A`, `#94354A`,
   `#57304A`; the sky of the neutral mood `#1E9BD8`; life
   `#50688C`, `#7D7264`, `#9AA3B3`.
