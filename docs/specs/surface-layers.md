@@ -161,7 +161,7 @@ A sheet SHALL keep the system sheet background and SHALL show no light. In dark 
 
 ### Requirement: Touch area of the primary action
 
-The touch area of the primary action SHALL end at its drawn edge and SHALL be at least 44 by 44 points. A touch in the space around the action SHALL NOT start the action. A field that is visible above a docked action SHALL receive each touch on it.
+The touch area of the primary action SHALL end at its drawn edge and SHALL be at least 44 by 44 points. A touch in the space around the action SHALL NOT start the action. A field that is visible above a docked action SHALL receive each touch on it. The rule [`docked-action-bar`](../rules.md#source-rules) checks the modifier that docks the action.
 
 #### Scenario: Touch on a field directly above the docked action
 
