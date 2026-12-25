@@ -45,6 +45,7 @@
         @Binding var fields: NativePartsFields
         let now: Date
         let issue: LocalizedStringKey?
+        let editing: FocusState<String?>.Binding
 
         var body: some View {
             Section {
@@ -68,10 +69,11 @@
                         displayedComponents: .date
                     ) { Text.shell("First payment") }
                     NativePurchaseInputField(
-                        label: "Fees in total", value: $fields.fees, identifier: "native.purchases.check.fees")
+                        label: "Fees in total", value: $fields.fees, identifier: "native.purchases.check.fees",
+                        editing: editing)
                     NativePurchaseInputField(
                         label: "Interest in total", value: $fields.interest,
-                        identifier: "native.purchases.check.interest")
+                        identifier: "native.purchases.check.interest", editing: editing)
                 }
             } footer: {
                 if enabled {

@@ -111,6 +111,9 @@
                     Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short))")
                 } else {
                     Text.shell("\(text.money(value.before)) → \(text.money(value.perDay)) a day")
+                        .accessibilityLabel(
+                            Text.shell(
+                                "From \(text.spokenMoney(value.before)) to \(text.spokenMoney(value.perDay)) a day"))
                 }
             case .unavailable(let reason): gap(reason)
             }
