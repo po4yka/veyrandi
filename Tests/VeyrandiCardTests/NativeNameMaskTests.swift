@@ -11,6 +11,14 @@ struct NativeNameMaskTests {
         #expect(NativeNameMask.name("Account 2", hidden: true) == "Account •")
     }
 
+    @Test("A note hides as a whole, because it is not a name")
+    func aNoteHides() {
+        #expect(NativeNameMask.note("Call the dentist", hidden: true) == nil)
+        #expect(NativeNameMask.note("Call the dentist", hidden: false) == "Call the dentist")
+        #expect(NativeNameMask.note("", hidden: false) == nil)
+        #expect(NativeNameMask.note(nil, hidden: false) == nil)
+    }
+
     @Test("Digits of other scripts become dots")
     func otherScripts() {
         #expect(NativeNameMask.masked("إيجار ١٢٣") == "إيجار •••")

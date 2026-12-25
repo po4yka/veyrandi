@@ -36,4 +36,16 @@ final class LaunchTests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(close.label, "Закрыть", "The system Close control must have its Russian label, not Close.")
     }
+
+    func testATabTapBeforeTheBookOpensKeepsTheTab() {
+        let app = XCUIApplication(bundleIdentifier: "dev.po4yka.veyrandi")
+        app.launchArguments =
+            ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        app.launch()
+        addTeardownBlock { app.terminate() }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.53, dy: 0.94)).tap()
+        XCTAssertTrue(
+            app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout),
+            "A tap on Planning while the example loads must open Planning.")
+    }
 }

@@ -44,6 +44,7 @@
         @Binding var draft: NativeCommitmentDraft
         let currencies: [Currency]
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             TextField(text: $draft.amount) {
@@ -70,7 +71,7 @@
             LumenPicker(selection: $draft.category) {
                 Text.shell("Choose a category").tag(EntityID<VeyrandiCore.Category>?.none)
                 ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                    Text(verbatim: $0.name).tag(Optional($0.id))
+                    Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                 }
             } label: {
                 Text.shell("Category")

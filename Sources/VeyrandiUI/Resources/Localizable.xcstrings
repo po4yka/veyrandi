@@ -3301,6 +3301,162 @@
         }
       }
     },
+    "Above the average month" : {
+      "comment" : "Spoken value of a month in the renewal calendar whose planned charges are well above the average month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعلى من المتوسط الشهري"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over gennemsnitsmåneden"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Monatsdurchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above the average month"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por encima del mes promedio"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keskimääräistä kuukautta suurempi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au-dessus du mois moyen"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעל החודש הממוצע"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "महीने के औसत से ज़्यादा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di atas rata-rata bulanan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sopra il mese medio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月平均を上回っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "월평균보다 많음"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over gjennomsnittsmåneden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boven het maandgemiddelde"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powyżej średniej miesięcznej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acima do mês médio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше среднего месяца"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Över en genomsnittlig månad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สูงกว่าค่าเฉลี่ยต่อเดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama ayın üzerinde"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше, ніж у середньому на місяць"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cao hơn mức trung bình tháng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高于月均"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高於平均月份"
+          }
+        }
+      }
+    },
     "AI-assisted entry sends cloud requests without a review. Ask AI shows the data the first time after the app opens, then after a change of:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -56674,6 +56830,161 @@
         }
       }
     },
+    "No matching payees or rules" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد مستفيدون أو قواعد مطابقة"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen matchende modtagere eller regler"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passenden Empfänger oder Regeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching payees or rules"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay beneficiarios ni reglas que coincidan"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ei vastaavia saajia tai sääntöjä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun bénéficiaire ni aucune règle ne correspond"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין מוטבים או כללים תואמים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई मिलता प्राप्तकर्ता या नियम नहीं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada penerima atau aturan yang cocok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun beneficiario o regola corrispondente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該当する支払先やルールはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 받는 곳 또는 규칙 없음"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen mottakere eller regler samsvarer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen passende ontvangers of regels"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak pasujących odbiorców i reguł"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum favorecido ou regra encontrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет подходящих получателей и правил"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga matchande mottagare eller regler"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่พบผู้รับเงินหรือกฎที่ตรงกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen alıcı veya kural yok"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає відповідних отримувачів і правил"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có người nhận hoặc quy tắc phù hợp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的收款方或规则"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有相符的收款方或規則"
+          }
+        }
+      }
+    },
     "No payer" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -107488,162 +107799,6 @@
         }
       }
     },
-    "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price." : {
-      "comment" : "Text in a footer of a section of the Subscription costs page.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمتد الشريط من أول خصم مخطط إلى آخره؛ النقطة تمثل خصمًا، والسهم يمثل تغيّر السعر مع السعر الجديد."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En bjælke går fra det første til det sidste planlagte træk; en prik er et træk; en pil er en prisændring med den nye pris."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Balken reicht von der ersten bis zur letzten geplanten Abbuchung; ein Punkt ist eine Abbuchung; ein Pfeil ist eine Preisänderung mit dem neuen Preis."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A bar runs from the first to the last planned charge; a dot is a charge; an arrow is a price change, with the new price."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una barra va del primer al último cargo planificado; un punto es un cargo; una flecha es un cambio de precio, con el precio nuevo."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Palkki kulkee ensimmäisestä suunnitellusta veloituksesta viimeiseen; piste on veloitus; nuoli on hinnanmuutos ja uusi hinta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une barre va du premier au dernier prélèvement prévu ; un point est un prélèvement ; une flèche est un changement de prix, avec le nouveau prix."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "פס נמשך מהחיוב המתוכנן הראשון עד האחרון; נקודה היא חיוב; חץ הוא שינוי מחיר, עם המחיר החדש."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "पट्टी पहली से आखिरी तय कटौती तक चलती है; बिंदु एक कटौती है; तीर नई कीमत के साथ कीमत में बदलाव है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Batang membentang dari tagihan terencana pertama sampai terakhir; titik adalah tagihan; panah adalah perubahan harga, dengan harga baru."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una barra va dal primo all’ultimo addebito previsto; un punto è un addebito; una freccia è un cambio di prezzo, con il nuovo prezzo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "バーは最初から最後の予定請求までを示します。点は請求、矢印は価格変更（新しい価格付き）です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "막대는 첫 예정 청구부터 마지막 예정 청구까지를, 점은 청구를, 화살표는 새 가격으로의 가격 변경을 나타내요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En strek går fra det første til det siste planlagte trekket. En prikk er et trekk, og en pil er en prisendring med den nye prisen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een balk loopt van de eerste tot de laatste geplande afschrijving; een punt is een afschrijving; een pijl is een prijswijziging, met de nieuwe prijs."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasek biegnie od pierwszej do ostatniej zaplanowanej opłaty; kropka to opłata, a strzałka to zmiana ceny wraz z nową ceną."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma barra vai da primeira à última cobrança planejada; um ponto é uma cobrança; uma seta é uma mudança de preço, com o novo preço."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Полоса идёт от первого до последнего запланированного списания; точка — списание; стрелка — изменение цены с новой ценой."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En stapel går från den första till den sista planerade dragningen; en punkt är en dragning; en pil är en prisändring, med det nya priset."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แถบลากจากการเรียกเก็บตามแผนครั้งแรกถึงครั้งสุดท้าย จุดคือการเรียกเก็บ ลูกศรคือการเปลี่ยนราคาพร้อมราคาใหม่"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çubuk ilk planlanan çekimden sonuncuya uzanır; nokta bir çekimdir; ok, yeni fiyatla birlikte bir fiyat değişikliğidir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Смуга йде від першого до останнього запланованого списання; крапка — списання; стрілка — зміна ціни з новою ціною."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Một thanh chạy từ lần trừ tiền theo kế hoạch đầu tiên đến lần cuối; một chấm là một lần trừ tiền; một mũi tên là thay đổi giá, kèm giá mới."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "横条从首次计划扣款延伸到最后一次；圆点表示一次扣款；箭头表示价格变化，并标出新价格。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "長條從第一筆預定扣款延伸到最後一筆；圓點代表一筆扣款；箭頭代表價格變更，並標示新價格。"
-          }
-        }
-      }
-    },
     "A bought item needs a confirmed purchase." : {
       "comment" : "Plans page and plan wishlist.",
       "extractionState" : "manual",
@@ -109189,162 +109344,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "估值需要目前價格。"
-          }
-        }
-      }
-    },
-    "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month." : {
-      "comment" : "Footer of the renewal calendar section.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النقطة تمثل خصمًا، والنقطة الكبيرة خصم لا يقل عن 60 بالمئة من أكبر خصم. الشهر المكتوب بخط عريض أعلى من متوسط الأشهر بأكثر من 15 بالمئة."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En prik er et træk; en stor prik er et træk på mindst 60 procent af det største. En fed måned ligger mere end 15 procent over gennemsnitsmåneden."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Punkt ist eine Abbuchung; ein großer Punkt ist eine Abbuchung von mindestens 60 Prozent der größten. Ein fetter Monat liegt mehr als 15 Prozent über dem Monatsdurchschnitt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A dot is a charge; a large dot is a charge of at least 60 percent of the largest. A bold month is more than 15 percent above the average month."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un punto es un cargo; un punto grande es un cargo de al menos el 60 por ciento del más grande. Un mes en negrita supera el mes promedio en más del 15 por ciento."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piste on veloitus; suuri piste on veloitus, joka on vähintään 60 prosenttia suurimmasta. Lihavoitu kuukausi on yli 15 prosenttia keskimääräistä kuukautta suurempi."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un point est un prélèvement ; un gros point est un prélèvement d’au moins 60 % du plus élevé. Un mois en gras dépasse le mois moyen de plus de 15 %."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "נקודה היא חיוב; נקודה גדולה היא חיוב של לפחות 60 אחוזים מהגדול ביותר. חודש מודגש הוא יותר מ־15 אחוזים מעל החודש הממוצע."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बिंदु एक कटौती है; बड़ा बिंदु सबसे बड़ी कटौती के कम से कम 60 प्रतिशत की कटौती है। बोल्ड महीना औसत महीने से 15 प्रतिशत से ज़्यादा ऊपर है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Titik adalah tagihan; titik besar adalah tagihan minimal 60 persen dari yang terbesar. Bulan bertulisan tebal lebih dari 15 persen di atas rata-rata bulanan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un punto è un addebito; un punto grande è un addebito di almeno il 60 per cento del più grande. Un mese in grassetto supera di oltre il 15 per cento il mese medio."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点は請求です。大きい点は最大額の60%以上の請求です。太字の月は月平均を15%超上回っています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "점은 청구이고, 큰 점은 가장 큰 청구의 60퍼센트 이상인 청구예요. 굵게 표시된 달은 월평균보다 15퍼센트 넘게 많아요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En prikk er et trekk, og en stor prikk er et trekk på minst 60 prosent av det største. En uthevet måned er mer enn 15 prosent over gjennomsnittsmåneden."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een punt is een afschrijving; een grote punt is een afschrijving van minstens 60 procent van de grootste. Een vetgedrukte maand ligt meer dan 15 procent boven de gemiddelde maand."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kropka to opłata; duża kropka to opłata stanowiąca co najmniej 60 procent największej. Pogrubiony miesiąc przekracza średni miesiąc o ponad 15 procent."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um ponto é uma cobrança; um ponto grande é uma cobrança de pelo menos 60 por cento da maior. Um mês em negrito está mais de 15 por cento acima do mês médio."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Точка — списание; крупная точка — списание не меньше 60 процентов от самого крупного. Жирный месяц больше среднего месяца более чем на 15 процентов."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En punkt är en dragning; en stor punkt är en dragning på minst 60 procent av den största. En månad i fetstil ligger mer än 15 procent över en genomsnittlig månad."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "จุดคือการเรียกเก็บ จุดใหญ่คือการเรียกเก็บที่สูงอย่างน้อย 60 เปอร์เซ็นต์ของยอดสูงสุด เดือนตัวหนาสูงกว่าค่าเฉลี่ยรายเดือนเกิน 15 เปอร์เซ็นต์"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nokta bir çekimdir; büyük nokta, en büyüğünün en az yüzde 60’ı olan bir çekimdir. Kalın yazılan ay, ortalama ayın yüzde 15’inden fazla üzerindedir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Крапка — списання; велика крапка — списання щонайменше на 60 відсотків від найбільшого. Жирним виділено місяць, який перевищує середній більш ніж на 15 відсотків."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Một chấm là một lần trừ tiền; chấm lớn là lần trừ tiền ít nhất bằng 60 phần trăm lần lớn nhất. Tháng in đậm cao hơn tháng trung bình trên 15 phần trăm."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圆点表示一次扣款；大圆点表示扣款金额至少为最大一笔的60%。加粗的月份比月均高出15%以上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "圓點代表一筆扣款；大圓點代表金額至少為最大扣款 60% 的扣款。粗體月份比平均月份高出 15% 以上。"
           }
         }
       }
@@ -114617,162 +114616,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A 到 Z"
-          }
-        }
-      }
-    },
-    "A what-if only. Nothing is paused or cancelled, and the plan stays the same." : {
-      "comment" : "Footer of the what-if switches.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مجرد تجربة افتراضية. لا يتم إيقاف أو إلغاء أي شيء، وتبقى الخطة كما هي."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kun et tænkt eksempel. Intet sættes på pause eller opsiges, og planen forbliver den samme."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur ein Gedankenspiel. Nichts wird pausiert oder gekündigt, und der Plan bleibt gleich."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A what-if only. Nothing is paused or cancelled, and the plan stays the same."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es solo una simulación. No se pausa ni se cancela nada, y el plan sigue igual."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pelkkä kokeilu. Mitään ei keskeytetä eikä peruta, ja suunnitelma pysyy ennallaan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simple simulation. Rien n’est mis en pause ni résilié, et le plan reste le même."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "זו רק בדיקת תרחיש. שום דבר לא מושהה או מבוטל, והתוכנית לא משתנה."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यह सिर्फ़ “अगर ऐसा हो” वाला हिसाब है। कुछ भी रोका या रद्द नहीं होता, और प्लान वैसा ही रहता है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hanya simulasi. Tidak ada yang dijeda atau dibatalkan, dan rencana tetap sama."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo un’ipotesi. Nulla viene messo in pausa o annullato e il piano resta invariato."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "試算のみです。何も一時停止や解約はされず、計画は変わりません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가정 계산일 뿐이에요. 아무것도 일시 중지하거나 해지하지 않으며 계획은 그대로예요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bare en tenkt beregning. Ingenting settes på pause eller sies opp, og planen er den samme."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleen een proefberekening. Niets wordt gepauzeerd of opgezegd en het plan blijft gelijk."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To tylko symulacja. Nic nie jest wstrzymywane ani anulowane, a plan się nie zmienia."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apenas uma simulação. Nada é pausado nem cancelado, e o plano continua o mesmo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это только прикидка. Ничего не приостанавливается и не отменяется, план остаётся прежним."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bara ett tankeexperiment. Inget pausas eller sägs upp, och planen är densamma."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "เป็นเพียงการลองสมมติ ไม่มีการหยุดชั่วคราวหรือยกเลิก และแผนยังเหมือนเดิม"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnızca bir varsayım. Hiçbir şey duraklatılmaz veya iptal edilmez; plan aynı kalır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це лише припущення. Нічого не призупиняється й не скасовується, а план не змінюється."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ là phép thử giả định. Không có gì bị tạm dừng hay hủy, kế hoạch vẫn như cũ."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅为假设演算。不会暂停或取消任何项目，计划保持不变。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "僅供試算。不會暫停或取消任何項目，計畫維持不變。"
           }
         }
       }
@@ -381510,6 +381353,162 @@
         }
       }
     },
+    "Nothing is paused or cancelled." : {
+      "comment" : "Footer of the what-if switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتم إيقاف أو إلغاء أي شيء."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intet sættes på pause eller opsiges."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts wird pausiert oder gekündigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is paused or cancelled."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pausa ni se cancela nada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitään ei keskeytetä eikä peruta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est mis en pause ni résilié."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שום דבר לא מושהה או מבוטל."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ भी रोका या रद्द नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang dijeda atau dibatalkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulla viene messo in pausa o annullato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何も一時停止や解約はされません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아무것도 일시 중지하거나 해지하지 않아요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingenting settes på pause eller sies opp."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets wordt gepauzeerd of opgezegd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nie jest wstrzymywane ani anulowane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é pausado nem cancelado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не приостанавливается и не отменяется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget pausas eller sägs upp."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีการหยุดชั่วคราวหรือยกเลิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir şey duraklatılmaz veya iptal edilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нічого не призупиняється й не скасовується."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì bị tạm dừng hay hủy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不会暂停或取消任何项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不會暫停或取消任何項目。"
+          }
+        }
+      }
+    },
     "Nothing is waiting. Check a purchase before you buy." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -586822,162 +586821,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld 輪，共 %lld 輪"
-          }
-        }
-      }
-    },
-    "Turn a subscription off to see the plan without it." : {
-      "comment" : "What-if on the Subscription costs page: the caption above the switches and the headline while every subscription is in the plan. A switch that is on keeps its subscription in the plan; off leaves it out.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك إيقاف اشتراك لرؤية الخطة بدونه."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slå et abonnement fra for at se planen uden det."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schalte ein Abo aus, um den Plan ohne es zu sehen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn a subscription off to see the plan without it."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desactiva una suscripción para ver el plan sin ella."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kytke tilaus pois, niin näet suunnitelman ilman sitä."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désactivez un abonnement pour voir le plan sans lui."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "כיבוי מינוי מציג את התוכנית בלעדיו."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सब्सक्रिप्शन के बिना प्लान देखने के लिए उसे बंद करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Matikan langganan untuk melihat rencana tanpanya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disattiva un abbonamento per vedere il piano senza."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サブスクリプションをオフにすると、それを除いた場合の計画がわかります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구독을 끄면 그 구독을 뺀 계획을 볼 수 있어요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slå av et abonnement for å se planen uten det."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zet een abonnement uit om het plan zonder te zien."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wyłącz subskrypcję, aby zobaczyć plan bez niej."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desative uma assinatura para ver o plano sem ela."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выключите подписку, чтобы увидеть план без неё."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stäng av en prenumeration för att se planen utan den."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ปิดการสมัครสมาชิกเพื่อดูแผนเมื่อไม่มีรายการนั้น"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir aboneliği kapatarak onsuz planı görün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вимкніть передплату, щоб побачити план без неї."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tắt một gói đăng ký để xem kế hoạch khi không có gói đó."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关闭某项订阅，查看不含它的计划。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "關閉某項訂閱，即可查看不含它的方案。"
           }
         }
       }

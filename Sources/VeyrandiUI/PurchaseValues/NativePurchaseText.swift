@@ -11,12 +11,16 @@
         var today: FinancialDate?
 
         func money(_ value: Money?) -> String {
-            guard let value, !hidden else { return "" }
+            guard let value else { return "" }
+            guard !hidden else {
+                return String(HeroFigure.parts(for: .hidden(value.currency), locale: locale).characters)
+            }
             return Localizer(locale: locale).money(value)
         }
 
         func spokenMoney(_ value: Money) -> String {
-            hidden ? "" : Localizer(locale: locale).spokenMoney(value)
+            let localizer = Localizer(locale: locale)
+            return hidden ? localizer("Amounts are hidden") : localizer.spokenMoney(value)
         }
 
         func amount(_ value: Money, on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .cost) -> (
@@ -24,7 +28,12 @@
         ) {
             if !hidden, let time = figures?.text(value, on: day ?? today, as: meaning, estimated: false) { return time }
             let text = money(value)
-            return (text, text)
+            return (text, hidden ? spokenMoney(value) : text)
+        }
+
+        func price(_ value: Money) -> Text {
+            let price = amount(value)
+            return Text(verbatim: price.shown).monospacedDigit().accessibilityLabel(Text(verbatim: price.spoken))
         }
 
         func shown(_ value: Money, as meaning: NativeFigure.Meaning = .cost) -> String {
@@ -44,7 +53,7 @@
         }
 
         func signed(_ value: Money) -> String {
-            hidden ? "" : Localizer(locale: locale).money(value, signed: true)
+            hidden ? money(value) : Localizer(locale: locale).money(value, signed: true)
         }
 
         func day(_ value: FinancialDate) -> String {
@@ -110,6 +119,13 @@
                 book?.catalog.counterparties.first { $0.id == ref.id }?.name
             }
             return payee ?? event.content.annotations.note ?? ""
+        }
+
+        static func hiddenTitle(of event: EntityID<LedgerEvent>, in book: LedgerBook?, locale: Locale) -> String {
+            guard let book, let event = book.events.first(where: { $0.id == event }),
+                let payee = NativeSourceRecords.payee(of: event, in: book)
+            else { return Localizer(locale: locale)("Purchase record") }
+            return NativeNameMask.masked(payee)
         }
     }
 #endif

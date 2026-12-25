@@ -8,6 +8,7 @@
         let event: LedgerEvent
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeSharingSession) private var sharing
+        @Environment(\.amountsHidden) private var hidden
         @State private var open = false
 
         private var name: String? {
@@ -18,13 +19,14 @@
         var body: some View {
             if NativeRecordPlace.canEdit(event), sharing?.access?.canWrite != false {
                 NativeRecordFieldRow(
-                    title: "Location", value: name, placeholder: "Add location",
+                    title: "Location", value: name.map { NativeNameMask.name($0, hidden: hidden) },
+                    placeholder: "Add location",
                     identifier: "native.transaction.location"
                 ) { open = true }
                 .sheet(isPresented: $open) { NativeRecordLocationSheet(event: event, currentName: name ?? "") }
             } else if let name {
                 LabeledContent {
-                    Text(verbatim: name).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativeNameMask.name(name, hidden: hidden)).foregroundStyle(Lumen.secondaryInk)
                 } label: {
                     Text.shell("Location")
                 }
