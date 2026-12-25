@@ -156,7 +156,10 @@ private struct SummarySentenceText: View {
     }
 
     private func plain(_ chip: SummaryChip) -> Text {
-        let image = ChipRenderer.glyph(chip.style, unit: unit)
+        let symbol = ChipRenderer.glyph(chip.style, unit: unit)
+        let image =
+            chip.style.service == nil
+            ? symbol : symbol.baselineOffset(unit * (LumenChipPlan.capHeight - LumenChipPlan.glyphHeight) / 2)
         let glyph =
             switch chip.style.tone {
             case .category(let color): image.foregroundStyle(color)

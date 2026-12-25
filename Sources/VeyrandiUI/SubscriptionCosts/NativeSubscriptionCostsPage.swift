@@ -353,7 +353,7 @@
             return order.map { own[$0.id] ?? $0 }.map { row in
                 .init(
                     id: row.subscriptionID.rawValue.uuidString, value: OverviewPresentation.geometry(row.total),
-                    mark: .initial(String(row.name.prefix(1))), name: row.name,
+                    mark: .initial(String(row.name.prefix(1)), owner: row.subscriptionID), name: row.name,
                     accessibilityLabel: text.subscriptionLabel(row), spoken: text.spokenAmount(row.total))
             }
         }

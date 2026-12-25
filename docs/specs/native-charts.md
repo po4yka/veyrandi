@@ -504,7 +504,8 @@ legend.
 The renewal calendar SHALL follow the plan and SHALL be directly under it. A month
 that the person selects in the plan or in the calendar SHALL be selected in the
 two: its highlight moves to the month, its discs fill with ink, a disc
-with sufficient space shows the first letter of the subscription, and the other
+with sufficient space shows the mark of the service or the first letter of the
+subscription, and the other
 discs dim. By subscription SHALL show the charges and the amounts of the
 subscription in the readout and SHALL reduce each other disc to a bead; the discs
 of that subscription SHALL fill with ink only when the person selects it. The

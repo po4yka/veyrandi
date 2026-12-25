@@ -33,6 +33,13 @@
             #expect(style.disc == OverviewColors.category(.subscriptions))
         }
 
+        @MainActor @Test(arguments: ["U", "Q", "Ё", "楽"])
+        func aLetterIsInTheCenterOfItsFrame(_ letter: String) {
+            let ink = NativeServiceGlyph.outline(ofLetter: letter).boundingRect
+            #expect(ink.width > 1 && ink.height > 1)
+            #expect(abs(ink.midX - 12) < 0.1 && abs(ink.midY - 12) < 0.1)
+        }
+
         @MainActor @Test func eachServiceHasADrawnMarkOrALetter() {
             let drawn = NativeServiceCatalog.all.filter { $0.mark != nil }
             #expect(!drawn.isEmpty)

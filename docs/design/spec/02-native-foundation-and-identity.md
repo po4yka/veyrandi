@@ -214,8 +214,8 @@ the Veyrandi drawing of the current official logo of that service, as a glass th
 with no color of the brand. The mark replaces the two arrows in each place that shows
 the subscription, and in a transaction that is linked to it. A service with no drawing
 shows its first letter in a rounded square. When amounts are hidden, the mark of a
-subscription shows no service. The discs of the subscription charts keep the first
-letter of the name.
+subscription shows no service. A disc of a subscription chart or of the review shows
+the mark directly, or the first letter of the name when there is no drawing.
 
 **Owner decision (2026-12-23, tab symbols):** each tab symbol shows the object of its
 screen with one solid part: four tiles, a list, a calendar page, a bank building, and

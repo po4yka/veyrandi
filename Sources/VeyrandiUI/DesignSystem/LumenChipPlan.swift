@@ -8,6 +8,8 @@ struct LumenChipPlan: Sendable, Equatable {
     static let edge: CGFloat = 0.0636
     static let glyphFit: CGFloat = 0.47
     static let glyphInk: CGFloat = 0.87
+    static let glyphBox: CGFloat = 1.1
+    static let glyphHeight: CGFloat = 1.04
     static let glyphDrop: CGFloat = 0.027
 
     let capsule: CGRect

@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 public import SwiftUI
 import Synchronization
@@ -81,9 +82,11 @@ public struct NativeServiceGlyph: View {
         .accessibilityHidden(true)
     }
 
-    public static func image(_ service: NativeServiceBrand, side: CGFloat) -> Image {
-        Image(size: CGSize(width: side, height: side), label: nil, opaque: false, colorMode: .nonLinear) { context in
-            draw(service, side: side, light: 1, in: context)
+    public static func image(_ service: NativeServiceBrand, side: CGFloat, height: CGFloat) -> Image {
+        Image(size: CGSize(width: side, height: height), label: nil, opaque: false, colorMode: .nonLinear) { context in
+            var inner = context
+            inner.translateBy(x: 0, y: (height - side) / 2)
+            draw(service, side: side, light: 1, in: inner)
         }
         .renderingMode(.template)
     }
@@ -92,16 +95,27 @@ public struct NativeServiceGlyph: View {
         String(name.first { $0.isLetter || $0.isNumber } ?? "?").uppercased()
     }
 
+    static func outline(ofLetter letter: String) -> Path {
+        let units = Array(letter.utf16)
+        let font = CTFontCreateForString(
+            CTFontCreateWithName("Allo-Bold" as CFString, 12, nil), letter as CFString,
+            CFRange(location: 0, length: units.count))
+        var glyphs = [CGGlyph](repeating: 0, count: units.count)
+        guard CTFontGetGlyphsForCharacters(font, units, &glyphs, units.count), let glyph = glyphs.first,
+            let outline = CTFontCreatePathForGlyph(font, glyph, nil)
+        else { return Path() }
+        let ink = outline.boundingBoxOfPath
+        return Path(outline).applying(
+            CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: box / 2 - ink.midX, ty: box / 2 + ink.midY))
+    }
+
     private static func draw(
         _ service: NativeServiceBrand, side: CGFloat, light: Double, in context: GraphicsContext
     ) {
         var inner = context
         inner.scaleBy(x: side / box, y: side / box)
         let mark = service.mark.flatMap(ServiceMarks.outline)
-        if mark == nil {
-            let text = Text(verbatim: letter(service.name)).font(.custom("Allo-Bold", fixedSize: 12))
-            inner.draw(text, at: CGPoint(x: box / 2, y: box / 2))
-        }
+        if mark == nil { inner.fill(outline(ofLetter: letter(service.name)), with: .foreground) }
         guard let outline = mark ?? ServiceMarks.outline(letterFrame) else { return }
         inner.fill(outline.body, with: .foreground)
         inner.opacity = light

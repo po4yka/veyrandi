@@ -8,7 +8,7 @@
     struct NativeRadialPlanItem: Identifiable, Equatable {
         enum Mark: Equatable {
             case month(String)
-            case initial(String)
+            case initial(String, owner: EntityID<Subscription>? = nil)
         }
 
         let id: String
@@ -177,8 +177,9 @@
                     )
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(selected ? track : Color.clear, in: Capsule())
-            case .initial(let text):
-                Text(verbatim: text).font(Font.allo(.caption, weight: .medium))
+            case .initial(let text, let id):
+                NativeSubscriptionLetter(id: id, letter: text, disc: disc)
+                    .font(Font.allo(.caption, weight: .medium))
                     .foregroundStyle(
                         selected ? AnyShapeStyle(BackgroundStyle()) : AnyShapeStyle(OverviewColors.secondaryLabel)
                     )

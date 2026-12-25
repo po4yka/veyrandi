@@ -122,8 +122,8 @@ struct ChipRenderer: TextRenderer {
         guard let service = style.service else {
             return Text(Image(decorative: style.glyph, bundle: SummaryChip.glyphBundle))
         }
-        let side = unit * LumenChipPlan.glyphInk
-        return Text(NativeServiceGlyph.image(service, side: side))
-            .baselineOffset((unit * LumenChipPlan.capHeight - side) / 2)
+        return Text(
+            NativeServiceGlyph.image(
+                service, side: unit * LumenChipPlan.glyphBox, height: unit * LumenChipPlan.glyphHeight))
     }
 }
