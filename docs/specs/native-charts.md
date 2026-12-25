@@ -2,6 +2,7 @@
 paths:
   - Sources/VeyrandiUI/Charts
   - Sources/VeyrandiUI/SubscriptionCharts
+  - Sources/VeyrandiUI/Subscriptions/Review
   - Sources/VeyrandiUI/NetWorth
   - Sources/VeyrandiUI/Capital/NativeCapitalSnapshots.swift
   - Sources/VeyrandiUI/Destinations/NativeCapitalSnapshotsPage.swift
@@ -440,6 +441,87 @@ The what-if SHALL write nothing and SHALL reset when the page closes.
 
 - **WHEN** the person switches off a subscription of EUR 119.88 a year in a plan of EUR 442.68
 - **THEN** the what-if bar shows EUR 322.80 against the current plan bar, the headline says Save EUR 119.88 in 12 months, about EUR 9.99 a month, and no record changes
+
+### Requirement: Subscription review
+
+The Review subscriptions page SHALL ask about one live subscription at a time.
+One mark for each live subscription SHALL show which questions are open, which
+subscription is in use, and which is not used, and a count SHALL give the
+answered questions of all of them. A mark SHALL open its question, also when it
+has an answer, and a second tap SHALL return to the first open question. The question SHALL show the yearly and the monthly cost, a thread
+with one bead for each charge of an average year, from 1 to 52 beads, and the
+statement that the answer does not cancel the subscription. The thread of a
+question with the answer "No" SHALL be empty, because its beads are on the thread
+of Could save.
+
+Could save SHALL stay below the question. It SHALL hold the unused subscriptions
+with their yearly cost, one total for each currency with no conversion, and the
+actions to pause or to cancel. A total SHALL be zero only when no subscription is
+unused. An unused subscription with no price SHALL stay out of the totals, and the
+page SHALL say so. After the save of a "No", the beads SHALL move to
+the thread of Could save and the total SHALL change to its new value. Only an answer
+SHALL move the beads; a reload of the page SHALL show its result at once. The page
+SHALL take the next answer only after the next question is in its place. The old
+question SHALL leave before the next one enters, and "No" and "Yes" SHALL keep
+their place from one question to the next. With all
+questions answered, the page SHALL show the date of the next question when a
+subscription is in use and say "Done" when none is, and Could save SHALL show only
+when it has a subscription.
+
+One time line SHALL show the next 60 days. Each subscription with a charge or a
+decision in this period SHALL have one lane with its charges, its reminder days,
+and its decision days, and SHALL give each of these dates as text. One line SHALL
+name the charge mark and the reminder mark. A free charge of a trial SHALL stay
+out of the lane. The
+lanes with a decision SHALL come first, by date. The decisions SHALL
+be below their lane with a decide-by date, and a lane SHALL open its subscription.
+Hidden mode SHALL hide each amount and the beads, and SHALL keep the names with
+masked digits, the threads, and the time line. With no live subscription and no
+charge to check, the page SHALL say that there is nothing to decide and link to
+all subscriptions.
+
+#### Scenario: Answer that a subscription is not used
+
+- **GIVEN** two open questions and no unused subscription
+- **WHEN** the person answers "No" for a subscription of 9.99 EUR a month
+- **THEN** Could save changes from 0.00 EUR to 119.88 EUR a year, the count changes to 1 of 2, and the next open question shows
+- **AND** the subscription stays active
+
+#### Scenario: The answer is not saved
+
+- **WHEN** the save of an answer fails
+- **THEN** the question stays with a message to try again, VoiceOver speaks the message, and no bead moves
+- **AND** the question of another subscription does not show the message
+
+#### Scenario: Double tap on an answer
+
+- **WHEN** the person taps "No" two times fast
+- **THEN** the page saves one answer, and the next question stays open
+
+#### Scenario: All questions have an answer
+
+- **WHEN** the person answers the last open question with "Yes"
+- **THEN** the question closes and the page shows the date of the next question, 91 days after the earliest "Yes"
+
+#### Scenario: Unused subscriptions in two currencies
+
+- **WHEN** the unused subscriptions cost 275.76 EUR and 360.00 GEL a year
+- **THEN** Could save shows both totals and no converted sum
+
+#### Scenario: Unused subscription with no price
+
+- **WHEN** the only unused subscription has no price
+- **THEN** Could save shows no total and says that 1 without a price is left out
+
+#### Scenario: Reduce Motion
+
+- **WHEN** Reduce Motion is on and the person answers "No"
+- **THEN** nothing moves: the marks and the total have their new state at once, and the beads on their new thread, the new row, and the next question enter with a fade
+
+#### Scenario: Large text
+
+- **WHEN** the text size is an accessibility size
+- **THEN** the time line shows each charge date, each reminder date, and each decision of a lane as text with no marks
 
 ### Requirement: Overview tile chart corrections
 
