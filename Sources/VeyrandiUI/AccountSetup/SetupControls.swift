@@ -52,7 +52,7 @@
                     layout {
                         Text.shell(title)
                         Spacer(minLength: 0)
-                        Text(verbatim: value).foregroundStyle(Lumen.secondaryInk)
+                        LumenWords(verbatim: value).foregroundStyle(Lumen.secondaryInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.forward").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)

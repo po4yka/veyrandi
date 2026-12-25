@@ -177,6 +177,11 @@
         @Environment(SetupFlow.self) private var flow
         @Environment(\.locale) private var locale
 
+        private var chosen: String {
+            guard let code = account.code else { return "" }
+            return locale.localizedString(forCurrencyCode: code).map { "\(code) · \($0)" } ?? code
+        }
+
         var body: some View {
             SetupGrid(columns: 4) {
                 ForEach(NativeCurrencySections.common, id: \.self) { code in
@@ -190,7 +195,7 @@
                     .accessibilityValue(Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? ""))
                 }
             }
-            SetupRow(title: "All currencies", value: account.code ?? "") { listing = true }
+            SetupRow(title: "All currencies", value: chosen) { listing = true }
                 .accessibilityIdentifier("native.setup.currency")
                 .sheet(isPresented: $listing) {
                     SetupCurrencies(selected: account.currency) { account.choose($0) }

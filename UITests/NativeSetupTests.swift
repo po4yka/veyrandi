@@ -47,6 +47,7 @@ final class NativeSetupTests: XCTestCase {
         let row = app.buttons["native.setup.currency"]
         XCTAssertTrue(search.waitForNonExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("CHF"))
+        XCTAssertTrue(row.label.contains("Swiss Franc"))
         XCTAssertTrue(app.buttons["native.setup.continue"].isEnabled)
     }
 

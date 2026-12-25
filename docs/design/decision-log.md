@@ -583,3 +583,9 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 "Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
+
+Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was
+made at the same time. Each currency has a rosette of its own, from the three letters of its code; before, USD and CAD
+had the same rosette and the same sign. The All currencies row also shows the name of the selection. At an accessibility
+text size the name is below the code in the list. The page still selects no currency in advance (rule of 2026-10-04),
+and the second account keeps its form ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup)).
