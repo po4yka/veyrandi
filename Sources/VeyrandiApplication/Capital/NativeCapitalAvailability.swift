@@ -79,6 +79,18 @@ extension NativeDebtPaymentTimeline {
     }
 }
 
+extension NativeDebtCourse {
+    public static func value(
+        _ source: DebtPlan, position: DebtPosition, timeline: NativeDebtPaymentTimeline?, cutoff: FinancialDate
+    ) -> Self? {
+        do {
+            return try evaluate(source, position: position, timeline: timeline, cutoff: cutoff)
+        } catch {
+            return nil
+        }
+    }
+}
+
 extension NativeDebtInput {
     public static func value(editing source: DebtPlan) -> Self? {
         do {

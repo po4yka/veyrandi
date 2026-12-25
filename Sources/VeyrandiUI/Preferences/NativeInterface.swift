@@ -19,18 +19,20 @@
         let session: NativeInterfaceSession?
         let opening: NativeInterfacePreferences?
         @Environment(\.locale) private var systemLocale
+        @Environment(\.layoutDirection) private var systemDirection
 
         func body(content: Content) -> some View {
             let system = systemLocale.withFinancialMonths
-            let locale = (session?.value ?? opening)?.displayLocale(overriding: system) ?? system
-            let direction = LayoutDirection(of: locale)
+            let preferences = session?.value ?? opening
+            let locale = preferences?.displayLocale(overriding: system) ?? system
+            let chosenDirection = preferences?.language == nil ? nil : LayoutDirection(of: locale)
             content
                 .environment(\.nativeInterfaceSession, session)
                 .environment(\.locale, locale)
                 .environment(\.calendar, locale.calendar)
-                .environment(\.layoutDirection, direction)
+                .environment(\.layoutDirection, chosenDirection ?? systemDirection)
                 .background {
-                    NativeWindowDirection(direction: direction)
+                    NativeWindowDirection(direction: chosenDirection)
                         .frame(width: 0, height: 0)
                         .accessibilityHidden(true)
                 }
@@ -38,7 +40,7 @@
     }
 
     private struct NativeWindowDirection: UIViewRepresentable {
-        let direction: LayoutDirection
+        let direction: LayoutDirection?
 
         func makeUIView(context: Context) -> NativeDirectionAnchorView {
             let view = NativeDirectionAnchorView()
@@ -53,7 +55,7 @@
     }
 
     private final class NativeDirectionAnchorView: UIView {
-        var direction: LayoutDirection = .leftToRight {
+        var direction: LayoutDirection? {
             didSet { applyDirection() }
         }
 
@@ -63,7 +65,12 @@
         }
 
         private func applyDirection() {
-            window?.traitOverrides.layoutDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight
+            guard let window else { return }
+            if let direction {
+                window.traitOverrides.layoutDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight
+            } else if window.traitOverrides.contains(UITraitLayoutDirection.self) {
+                window.traitOverrides.remove(UITraitLayoutDirection.self)
+            }
         }
     }
 
