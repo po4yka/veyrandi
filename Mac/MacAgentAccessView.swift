@@ -160,20 +160,12 @@ extension MacAgentAccessView {
         if let root = ledger.agentRoot { lockedAccess = MacAgentFiles.lockedAccess(root: root).isAllowed }
         guard let store, let book else { return }
         do {
-            let snapshot = try await Self.snapshot(store, book: book)
+            let snapshot = try await MacAgentAccessWork.snapshot(store, book: book)
             guard !Task.isCancelled, book == self.book else { return }
             (grants, lastUse) = snapshot
         } catch {
             failed = true
         }
-    }
-
-    @concurrent private static func snapshot(_ store: NativePersonalAPIStore, book: UUID) async throws
-        -> ([NativePersonalAPIGrant], [UUID: Date])
-    {
-        let grants = try store.readGrants().filter { $0.book == book }
-        let use = grants.compactMap { grant in store.lastUse(grant.id).map { (grant.id, $0) } }
-        return (grants, Dictionary(uniqueKeysWithValues: use))
     }
 
     private func beginIssue(replacingUnreadable: Bool = false) {
@@ -202,7 +194,7 @@ extension MacAgentAccessView {
         do {
             try await MacAgentFiles.imports(root: root).revoke(
                 grant, proposals: MacAgentFiles.proposals(root: root), at: Date())
-            try await Self.removeRegistration(grant.id)
+            try await MacAgentAccessWork.removeRegistration(grant.id)
             failed = false
         } catch {
             failed = true
@@ -222,19 +214,29 @@ extension MacAgentAccessView {
         }
         let access = MacAgentFiles.lockedAccess(root: root)
         do {
-            try await Self.allow(allowed, in: access)
+            try await MacAgentAccessWork.allow(allowed, in: access)
             failed = false
         } catch {
             failed = true
         }
         lockedAccess = access.isAllowed
     }
+}
 
-    @concurrent private static func allow(_ allowed: Bool, in access: NativeAgentLockedAccess) async throws {
+private enum MacAgentAccessWork {
+    @concurrent static func snapshot(_ store: NativePersonalAPIStore, book: UUID) async throws
+        -> ([NativePersonalAPIGrant], [UUID: Date])
+    {
+        let grants = try store.readGrants().filter { $0.book == book }
+        let use = grants.compactMap { grant in store.lastUse(grant.id).map { (grant.id, $0) } }
+        return (grants, Dictionary(uniqueKeysWithValues: use))
+    }
+
+    @concurrent static func allow(_ allowed: Bool, in access: NativeAgentLockedAccess) async throws {
         try access.allow(allowed)
     }
 
-    @concurrent private static func removeRegistration(_ grant: UUID) async throws {
+    @concurrent static func removeRegistration(_ grant: UUID) async throws {
         #if DEBUG
             if ProcessInfo.processInfo.environment["VEYRANDI_MAC_TEST_BOOK"] != nil { return }
         #endif
