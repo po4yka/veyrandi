@@ -61,6 +61,30 @@ final class NativeSettingsGapsTests: XCTestCase {
         XCTAssertTrue(app.buttons["Personal"].isSelected, "A tap on a mark opens its space.")
     }
 
+    func testNewSpaceSheetKeepsItsTextsApartAtTheLargestTextSize() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let new = app.buttons["native.settings.space.new"]
+        showCoreControl(new, in: app)
+        new.tap()
+        let name = app.textFields["native.space.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        let explanation = app.staticTexts["A new space starts empty. Your other spaces stay as they are."]
+        let hint = app.staticTexts["Enter a name."]
+        let save = app.buttons["native.space.save"]
+        captureCore(app, "New space sheet AX5")
+        assertApart([save, name, hint, explanation])
+        XCTAssertFalse(save.isEnabled, "An empty name cannot create a space.")
+        name.typeText("Synthetic home")
+        XCTAssertTrue(hint.waitForNonExistence(timeout: shellTimeout))
+        captureCore(app, "New space sheet AX5 with a name")
+        assertApart([save, name, explanation])
+        XCTAssertTrue(app.keyboards.firstMatch.exists && save.isHittable, "Create stays above the keyboard.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout * 2))
+    }
+
     func testHelpAndConnectionsShowTheirPages() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
@@ -97,6 +121,15 @@ final class NativeSettingsGapsTests: XCTestCase {
         policy.tap()
         let text = app.shellElement("native.settings.about.privacyPolicyText")
         XCTAssertTrue(text.waitForExistence(timeout: shellTimeout))
+    }
+
+    private func assertApart(_ elements: [XCUIElement]) {
+        for element in elements { XCTAssertTrue(element.exists, "\(element) is not in the accessibility tree.") }
+        let shown = elements.map { (label: $0.label, frame: $0.frame) }
+        for (upper, lower) in zip(shown, shown.dropFirst()) {
+            XCTAssertLessThanOrEqual(
+                upper.frame.maxY, lower.frame.minY + 0.5, "\(lower.label) covers \(upper.label).")
+        }
     }
 
     private func setUpNewSpace(in app: XCUIApplication) async {

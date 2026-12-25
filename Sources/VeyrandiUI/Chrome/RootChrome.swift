@@ -137,7 +137,7 @@
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { NativeRootAccessBanner() }
                 .background { inlineTitleMeasure }
-                .onGeometryChange(for: CGFloat.self, of: \.size.width) { width in
+                .onGeometryChange(for: CGFloat.self, of: \.size.width.withoutLayoutNoise) { width in
                     barWidth = width
                 }
                 .onChange(of: textSize) { _, _ in measureAddAgain() }
@@ -236,7 +236,7 @@
                 .environment(\.nativeRootTitleEdge, titleEdge)
                 .onGeometryChange(for: CGFloat.self) { [readableInset, direction] proxy in
                     let margin: CGFloat = proxy.size.width >= 414 ? 20 : 16
-                    return proxy.leadingEdge(in: direction) - readableInset + margin
+                    return (proxy.leadingEdge(in: direction) - readableInset + margin).withoutLayoutNoise
                 } action: { edge in
                     titleEdge = edge
                 }
@@ -251,8 +251,12 @@
     extension GeometryProxy {
         nonisolated fileprivate func leadingEdge(in direction: LayoutDirection) -> CGFloat {
             let frame = frame(in: .global)
-            return direction == .rightToLeft ? -frame.maxX : frame.minX
+            return (direction == .rightToLeft ? -frame.maxX : frame.minX).withoutLayoutNoise
         }
+    }
+
+    nonisolated extension CGFloat {
+        fileprivate var withoutLayoutNoise: CGFloat { (self * 1000).rounded() / 1000 }
     }
 
     nonisolated private struct NativeRootHeaderGeometry: PreferenceKey {

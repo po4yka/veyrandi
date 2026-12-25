@@ -84,7 +84,6 @@
     }
 
     private struct NativeOverviewMonthFactor: View {
-        @Environment(\.layoutDirection) private var layoutDirection
         let name: String
         let previous: ExactQuantity
         let current: ExactQuantity
@@ -122,9 +121,8 @@
                     Text(verbatim: name)
                     if let old = OverviewPresentation.money(previous), let new = OverviewPresentation.money(current) {
                         Text(
-                            verbatim: layoutDirection.flow([
-                                shown(old, estimates.previous), shown(new, estimates.current),
-                            ])
+                            verbatim: [shown(old, estimates.previous), shown(new, estimates.current)]
+                                .joinedByArrow(in: locale)
                         )
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         .accessibilityLabel(
