@@ -101,9 +101,9 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Command identity
 
-- A changed or refused attempt cannot reuse the identity of the last attempt. lastAttempt keeps it so that the review can be removed. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
-- A kept review of an earlier attempt can hold the operation identity. A new command under the same identity always conflicts, so removeKeptReview removes that review and the setup replaces the identity. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
-- After a refused save the setup drops the pending basis. The next attempt reads current data, because the old basis would conflict again. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- A changed or refused attempt cannot reuse the identity of the last attempt. `last` keeps it so that the review can be removed. (`Sources/VeyrandiUI/AccountSetup/NativeAccountDraft.swift`)
+- A kept review of an earlier attempt can hold the operation identity. A new command under the same identity always conflicts, so `review(of:in:)` removes that review and the setup replaces the identity. (`Sources/VeyrandiUI/AccountSetup/NativeAccountDraft.swift`)
+- After a refused save the setup drops the pending basis. The next attempt reads current data, because the old basis would conflict again. (`Sources/VeyrandiUI/AccountSetup/NativeAccountDraft.swift`)
 
 ### VeyrandiUI: Currency conversion
 
@@ -145,8 +145,8 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: First-run setup
 
-- Setup has no default currency. It never creates an account optimistically. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
-- A reinstall restores its backup without a throwaway first account. The currency row follows the common currencies so that they stay on the first screen at the largest text size. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- Setup has no default currency. It never creates an account optimistically. (`Sources/VeyrandiUI/AccountSetup/NativeAccountDraft.swift`)
+- A reinstall restores its backup without a throwaway first account. The restore link is on the first page of the setup. (`Sources/VeyrandiUI/AccountSetup/SetupAnswers.swift`)
 
 ### VeyrandiUI: Hidden amounts
 
@@ -175,7 +175,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Reviewed command lifecycle
 
-- A setup that closes with a refused attempt leaves no kept review of that attempt. (`Sources/VeyrandiUI/AccountSetup/NativeSetupView.swift`)
+- A setup that closes with a refused attempt leaves no kept review of that attempt. (`Sources/VeyrandiUI/AccountSetup/NativeAccountDraft.swift`)
 
 ### VeyrandiUI: SwiftUI bindings
 

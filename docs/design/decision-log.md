@@ -576,3 +576,10 @@ gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six 
 drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
+
+Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
+rejected three variants of the old form (a stepped form, one summary card, a chat) with "First setup can have up to 12
+screens. But make them stunning and interesting", and accepted the flow of the threads after a native prototype:
+"Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
+([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
+the full-screen life-time form of 2026-12-22.

@@ -41,7 +41,7 @@
         }
     }
 
-    private struct NativeBankImportLabel: View {
+    struct NativeBankImportLabel: View {
         let spaceID: SpaceID
 
         var body: some View {
@@ -54,7 +54,6 @@
 
     struct NativeAddImportSection: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        var identifier = "native.entry.import"
         @State private var importing = false
 
         var body: some View {
@@ -68,7 +67,7 @@
                         Image(systemName: "doc.badge.plus")
                     }
                 }
-                .accessibilityIdentifier(identifier)
+                .accessibilityIdentifier("native.entry.import")
                 .sheet(isPresented: $importing) { NativeBankImportSheet() }
             }
         }

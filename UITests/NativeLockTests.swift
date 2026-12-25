@@ -128,7 +128,7 @@ final class NativeLockTests: XCTestCase {
                     status, iconFrame: nil, equals: status.label,
                     language: language == ShellLaunch.russian ? "ru-RU" : "en-US",
                     appearance: appearance, viewport: app.frame)
-                XCTAssertFalse(app.shellElement("native.setup.currency").exists)
+                XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
                 let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                 attachment.name = "Native lock \(language[1]) \(appearance) largest text complete recovery"
                 attachment.lifetime = .keepAlways
@@ -142,11 +142,11 @@ final class NativeLockTests: XCTestCase {
         for result in ["cancelled", "failed", "unavailable"] {
             let app = launchLock(result: result, enabled: true)
             XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
-            XCTAssertFalse(app.shellElement("native.setup.currency").exists)
+            XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
             app.shellElement("native.lock.unlock").tap()
             XCTAssertTrue(app.shellElement("native.lock.status").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.shellElement("native.lock.unlock").isHittable)
-            XCTAssertFalse(app.shellElement("native.setup.currency").exists)
+            XCTAssertFalse(app.scrollViews["native.setup.page"].exists)
             app.terminate()
         }
     }
@@ -154,16 +154,11 @@ final class NativeLockTests: XCTestCase {
     func testBackgroundLockKeepsTheUnsavedFirstAccountFields() async throws {
         let app = launchLock(result: "authenticated", enabled: true)
         unlock(app)
-        beginAccount(app)
+        guard await chooseSetupCurrency("EUR", in: app) else { return }
         let name = app.shellElement("native.setup.account")
         let amount = app.shellElement("native.setup.opening")
-        name.tap()
-        name.typeText("Unsaved reserve")
-        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText("123.45")
-        XCTAssertEqual(amount.value as? String, "123.45")
+        nameSetupAccount("Unsaved reserve", in: app)
+        guard await typeSetupOpening("123.45", in: app) else { return }
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
@@ -184,8 +179,10 @@ final class NativeLockTests: XCTestCase {
         XCTAssertFalse(spoken.contains("Unsaved reserve"))
         XCTAssertFalse(spoken.contains("123.45"))
         unlock(app)
-        XCTAssertEqual(name.value as? String, "Unsaved reserve")
         XCTAssertEqual(amount.value as? String, "123.45")
+        app.buttons["native.setup.back"].tap()
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(name.value as? String, "Unsaved reserve")
     }
 
     func testBackgroundUnlockRestoresTheIntendedAnalyticsRoute() async {
@@ -261,31 +258,10 @@ final class NativeLockTests: XCTestCase {
         XCTAssertTrue(unlock.waitForNonExistence(timeout: shellTimeout))
     }
 
-    func beginAccount(_ app: XCUIApplication) {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
-        app.buttons["EUR"].firstMatch.tap()
-        app.shellElement("native.setup.continue").tap()
-        XCTAssertTrue(app.shellElement("native.setup.account").waitForExistence(timeout: shellTimeout))
+    func createAccount(_ app: XCUIApplication) async {
+        await createAccountFixture(named: "Safe account", balance: "1000", in: app)
     }
 
-    func createAccount(_ app: XCUIApplication) async {
-        beginAccount(app)
-        let name = app.shellElement("native.setup.account")
-        name.tap()
-        name.typeText("Safe account")
-        let amount = app.shellElement("native.setup.opening")
-        guard await prepareNativeSetupControl(amount, before: "native.setup.save", in: app) else { return }
-        amount.tap()
-        guard waitForNativeKeyboard(in: app) else { return }
-        amount.typeText("1000")
-        XCTAssertEqual(amount.value as? String, "1000")
-        let save = app.shellElement("native.setup.save")
-        if !save.isHittable { app.swipeUp() }
-        let ready = await waitForNativeAction(save, in: app, requiresVisibleKeyboard: true)
-        XCTAssertTrue(ready)
-        save.tap()
-        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-    }
     private func inkCounts(in image: CGImage) throws -> (white: Int, dark: Int, total: Int) {
         let width = image.width
         let height = image.height
