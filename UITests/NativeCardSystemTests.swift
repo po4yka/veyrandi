@@ -28,7 +28,9 @@ final class NativeCardSystemTests: XCTestCase {
     }
 
     func testHiddenModeKeepsTheSentencesWithoutAmounts() async throws {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")

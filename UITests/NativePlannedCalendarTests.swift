@@ -358,7 +358,7 @@ extension NativePlannedCalendarTests {
         shellTabButton(.planning, in: app).tap()
         createRule(in: app)
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         let unit = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
         unit.tap()

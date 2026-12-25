@@ -17,7 +17,7 @@ final class NativeCapitalSnapshotUITests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The person saves a snapshot.")
         lifeRetain("Capital snapshots", in: app)
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         selectShellRoot(.capital, in: app)
         lifeReveal(saved, in: app)
         XCTAssertTrue(saved.waitForExistence(timeout: shellTimeout), "The saved snapshot stays.")

@@ -45,9 +45,7 @@ final class ShellAdaptiveNavigationTests: XCTestCase {
         restoreShellPortrait()
         addTeardownBlock { restoreShellPortrait() }
         let app = await launchAcceptedShell(ShellLaunch.english)
-        app.terminate()
-        app.launchArguments += ShellLaunch.largestText
-        app.launch()
+        restartShell(app, app.launchArguments + ShellLaunch.largestText)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         selectShellRoot(.transactions, in: app)
         let search = app.shellElement("shell.toolbar.search")
