@@ -25,8 +25,8 @@ Keep localized action names available when their visible representation becomes
 a symbol. Preserve unfinished entry, search, review, and hidden amounts while
 opening, closing, rotating, or using another app beside Veyrandi. Standard native
 containers handle reserved camera and fold regions before custom displacement.
-Active Transactions search uses a native inline title at every width. A large
-title scrolls with the results and stops cut under the status bar. The inline
+Active search on Transactions and in Plans uses a native inline title at every
+width. A large title scrolls with the results and stops cut under the status bar. The inline
 title is also clear of the sidebar control at accessibility text sizes.
 Entry Cancel and Save supply localized titles and system
 symbols so the native bar can keep those commands available on either axis.
