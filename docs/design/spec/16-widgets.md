@@ -72,7 +72,9 @@ owns the scope and platform gates.
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the
   warning and negative colors with their symbols. The mark shows the current period
-  of the trend line and the share of a budget bar. The tint colors the Add control; the trip cover uses the cover colors.
+  of the trend line and the share of a budget bar. The solid colors the Add control,
+  because the system draws the control on its own dark or light platter; the trip cover
+  uses the cover colors.
 - Tinted and clear Home Screen looks: the system reduces the content to white levels
   on the person's tint or on glass. The hero figure and the chart ink are accentable;
   category colors become opacity steps, and the icon and the name keep categories
