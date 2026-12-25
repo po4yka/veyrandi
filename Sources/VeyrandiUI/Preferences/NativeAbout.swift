@@ -43,6 +43,7 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
 
     struct NativeAboutSettings: View {
         @Environment(\.nativeLongevity) private var longevity
+        @Environment(\.locale) private var locale
 
         var body: some View {
             Section {
@@ -79,19 +80,15 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
                         Text.shell("Life table data")
                     }
                     .accessibilityIdentifier("native.settings.about.lifeTables")
-                    NavigationLink {
-                        LumenForm {
-                            Section {
-                                Text.shell("life.timeUse.attribution")
-                                    .accessibilityIdentifier("native.settings.about.timeUse.text")
-                            }
-                        }
-                        .navigationTitle(Text.shell("Time-use data")).toolbarTitleDisplayMode(.inline)
-                        .settingsSheetClose()
-                    } label: {
-                        Text.shell("Time-use data")
-                    }
-                    .accessibilityIdentifier("native.settings.about.timeUse")
+                    NativeAttributionLink(
+                        title: "Time-use data", text: Text.shell("life.timeUse.attribution"),
+                        identifier: "native.settings.about.timeUse")
+                }
+                if let read = longevity?.model.averagePay?.read {
+                    NativeAttributionLink(
+                        title: "Average pay data",
+                        text: Text.shell("life.averagePay.attribution \(Localizer(locale: locale).day(read))"),
+                        identifier: "native.settings.about.averagePay")
                 }
             } header: {
                 Text.shell("Licenses").foregroundStyle(Color.primary)
@@ -101,6 +98,25 @@ enum NativeOpenSourceLicense: String, CaseIterable, Identifiable {
         private var version: String {
             let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
             return [NativeReleaseNotes.currentVersion, build.map { "(\($0))" }].compactMap { $0 }.joined(separator: " ")
+        }
+    }
+
+    private struct NativeAttributionLink: View {
+        let title: LocalizedStringKey
+        let text: Text
+        let identifier: String
+
+        var body: some View {
+            NavigationLink {
+                LumenForm {
+                    Section { text.accessibilityIdentifier("\(identifier).text") }
+                }
+                .navigationTitle(Text.shell(title)).toolbarTitleDisplayMode(.inline)
+                .settingsSheetClose()
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityIdentifier(identifier)
         }
     }
 
