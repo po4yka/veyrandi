@@ -10,6 +10,10 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.horizontalSizeClass) private var widthClass
+        @State private var column = EdgeInsets()
+
+        private var margins: EdgeInsets? { widthClass == .regular ? column : nil }
 
         @ViewBuilder private func singleCategory(_ report: NativeAnalyticsReport) -> some View {
             if report.categories.count == 1, let category = report.categories.first {
@@ -35,7 +39,11 @@
         var body: some View {
             List {
                 NativeRootHeader(period: analytics.map { AnyView(NativeAnalyticsRootPeriodRow(session: $0)) })
-                if let analytics { NativeAnalyticsLead(session: analytics).lumenOpenRows() }
+                if let analytics {
+                    NativeAnalyticsLead(session: analytics).lumenOpenRows()
+                        .listSectionMargins(.leading, margins?.leading)
+                        .listSectionMargins(.trailing, margins?.trailing)
+                }
                 Group {
                     if let analytics {
                         if let report = analytics.report {
@@ -52,10 +60,7 @@
                             NativePlacesRootRow(session: analytics)
                             if shell.capturedSpace.isPersonal {
                                 NativeStoryRows(today: ledger.financialDay(referenceDate))
-                                NavigationLink(value: ledger.spaceID.overviewRoute(in: .analytics, .trips)) {
-                                    Text.shell("Trips and events")
-                                }
-                                .accessibilityIdentifier("native.analytics.trips")
+                                NativeTripsRootRow(today: ledger.financialDay(referenceDate))
                             }
                         } header: {
                             Text.shell("Reports").foregroundStyle(Lumen.secondaryInk)
@@ -65,6 +70,16 @@
                     }
                 }
                 .lumenListRows()
+                .listSectionMargins(.leading, margins?.leading)
+                .listSectionMargins(.trailing, margins?.trailing)
+            }
+            .onGeometryChange(for: EdgeInsets.self) { proxy in
+                let side = max(0, (proxy.size.width - NativeReadableColumn.pageWidth) / 2) + 20
+                return EdgeInsets(
+                    top: 0, leading: proxy.safeAreaInsets.leading + side,
+                    bottom: 0, trailing: proxy.safeAreaInsets.trailing + side)
+            } action: {
+                column = $0
             }
             .accessibilityIdentifier("native.analytics.results")
             .transformPreference(NativeRootPeriodName.self) { name in
