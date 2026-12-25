@@ -52,7 +52,7 @@ final class NativeEmptyMonthTests: XCTestCase {
         let empty = app.buttons["native.transactions.month"].value as? String ?? ""
         let month = nearest.label.components(separatedBy: " · ").first ?? ""
         let titles = app.navigationBars.matching(identifier: "Transactions")
-        XCTAssertEqual(titles.count, 1, "The record panes below the empty month must stay hidden from VoiceOver.")
+        XCTAssertEqual(titles.count, 1, "The record panes below the empty month must have no title of their own.")
         let titleHeight = titles.firstMatch.frame.height
         nearest.tap()
         XCTAssertTrue(nearest.waitForNonExistence(timeout: shellTimeout))
@@ -64,6 +64,7 @@ final class NativeEmptyMonthTests: XCTestCase {
 
         movePeriod("native.transactions.month", .current(label: "Current month"), expecting: empty, in: app)
         XCTAssertTrue(nearest.waitForExistence(timeout: shellTimeout), "The empty month must show its own page again.")
+        XCTAssertEqual(titles.count, 1, "The record panes must not keep their title below the empty month.")
         XCTAssertFalse(app.shellElement("native.transaction.detail").exists, "An empty month has no record to show.")
         XCTAssertEqual(
             nearest.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2, "The empty month must fill the window.")

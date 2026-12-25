@@ -43,7 +43,7 @@
                 ZStack {
                     if emptyMonthFillsWindow {
                         Color.clear
-                            .navigationTitle(Text.shell(LocalizedStringKey(RootDestination.transactions.titleKey)))
+                            .navigationTitle(Text(verbatim: " "))
                             .toolbarTitleDisplayMode(.large)
                     } else {
                         list
