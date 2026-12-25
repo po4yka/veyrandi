@@ -45,6 +45,7 @@ struct MacAgentAccessView<Connections: View>: View {
             }
         }
         .formStyle(.grouped)
+        .onDisappear { issued = nil }
         .task {
             await load()
             if let root = ledger.agentRoot {

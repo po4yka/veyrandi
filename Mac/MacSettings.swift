@@ -21,6 +21,7 @@ struct MacSettings: View {
     @State private var active = false
     @State private var tab = MacSettingsTab.general
     @State private var rate: Currency?
+    @State private var visit = UUID()
 
     var body: some View {
         TabView(selection: $tab) {
@@ -58,6 +59,11 @@ struct MacSettings: View {
         }
         .frame(minWidth: 540, idealWidth: 600, minHeight: 460, idealHeight: 580)
         .onAppear { active = NSApp.isActive }
+        .onDisappear {
+            tab = .general
+            rate = nil
+            visit = UUID()
+        }
         .onChange(of: ledger.syncPanel, initial: true) { _, requested in
             if requested != nil {
                 tab = .sync
@@ -83,7 +89,7 @@ struct MacSettings: View {
         ZStack {
             Lumen.page
             content()
-                .id(ledger.read?.basis.storeID)
+                .id(ledger.read?.basis.storeID).id(visit)
                 .disabled(hidden).opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
             if hidden {
                 VStack(spacing: 12) {

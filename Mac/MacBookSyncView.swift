@@ -53,6 +53,12 @@ struct MacBookSyncView: View {
             if ledger.changingBook { ProgressView() }
         }
         .formStyle(.grouped)
+        .onDisappear {
+            revealed = nil
+            code = nil
+            codes = nil
+            confirmation = ""
+        }
         .task(id: ledger.status) {
             guard revealed == nil, ledger.cloudAvailable, let care = ledger.care else { return }
             await care.load(ledger.status)
