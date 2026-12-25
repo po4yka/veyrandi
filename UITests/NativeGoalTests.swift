@@ -28,7 +28,7 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         lifeReveal(row, in: app)
@@ -61,7 +61,7 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(ready); guard ready else { return }; save.tap()
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.goal.row.")).firstMatch
         lifeReveal(row, in: app)
@@ -92,7 +92,7 @@ final class NativeGoalTests: XCTestCase {
         XCTAssertTrue(correctionReady); guard correctionReady else { return }; save.tap()
         XCTAssertTrue(app.shellElement("native.goal.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.goal.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         lifeReveal(row, in: app)
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()

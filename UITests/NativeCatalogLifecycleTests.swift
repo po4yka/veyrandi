@@ -87,7 +87,7 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         revealFully(tag, in: app)
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = capture; screenshot.lifetime = .keepAlways; add(screenshot)
-        app.terminate(); app.launch()
+        restartShell(app)
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openCatalog(app)
         reveal(tag, in: app)

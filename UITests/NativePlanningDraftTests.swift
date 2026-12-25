@@ -9,7 +9,7 @@ final class NativePlanningDraftTests: XCTestCase {
         guard await pauseIncompleteBudget(in: app) else { return }
         let name = app.textFields["native.budget.name"]
         let limit = app.textFields["native.budget.limit"]
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.planning.draft."))
             .firstMatch
@@ -31,7 +31,7 @@ final class NativePlanningDraftTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
         keepRender("Corrected paused budget saved", in: app)
         app.buttons["native.budget.done"].tap()
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         let budgets = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.budget.row."))
         XCTAssertTrue(revealLazyRow(budgets.firstMatch, in: app), "The budget row is below the agenda and the lead.")
@@ -53,7 +53,7 @@ final class NativePlanningDraftTests: XCTestCase {
         let limit = app.textFields["native.budget.limit"]
         let failure = app.staticTexts["Draft could not be kept. Keep this form open and try again."]
         for flag in ["-native-test-planning-draft-write-failure", "-native-test-planning-draft-stale-write"] {
-            app.terminate(); app.launchArguments = args + [flag]; app.launch()
+            restartShell(app, args + [flag])
             guard openDraft(in: app) else { return }
             XCTAssertEqual(limit.value as? String, "12.", "\(flag): the paused draft must open unchanged.")
             limit.tap()
@@ -70,7 +70,7 @@ final class NativePlanningDraftTests: XCTestCase {
                 "\(flag): a failed pause must keep the form open.")
             keepRender("Failed draft write \(flag)", in: app)
         }
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         guard openDraft(in: app) else { return }
         XCTAssertEqual(app.textFields["native.budget.name"].value as? String, "Paused budget")
         XCTAssertEqual(limit.value as? String, "12.", "The accepted prior draft must stay unchanged.")
@@ -80,7 +80,7 @@ final class NativePlanningDraftTests: XCTestCase {
         let discard = (0..<discards.count).map { discards.element(boundBy: $0) }.first { $0.isHittable }
         XCTAssertNotNil(discard, "The dialog must offer Discard changes."); discard?.tap()
         XCTAssertTrue(app.shellElement("native.budget.form").waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.planning, in: app).tap()
         XCTAssertTrue(rootMoreItemExists("native.budget.new", root: .planning, in: app))
         let prefix = NSPredicate(

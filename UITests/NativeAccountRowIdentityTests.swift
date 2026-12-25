@@ -41,7 +41,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Refund100less")).firstMatch.exists)
         XCTAssertTrue(app.staticTexts["€100.00"].firstMatch.exists)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         let restored = accountRows(in: app)
         revealNativeOverview(restored.firstMatch, in: app)

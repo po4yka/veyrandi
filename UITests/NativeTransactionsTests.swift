@@ -234,9 +234,7 @@ final class NativeTransactionsTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.recordMetadata.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.recordMetadata.done"].tap()
         XCTAssertTrue(app.shellElement("native.recordMetadata.saved").waitForNonExistence(timeout: shellTimeout))
-        app.terminate()
-        app.launchArguments = ShellLaunch.russian + ShellLaunch.largestText + synthetic
-        app.launch()
+        restartShell(app, ShellLaunch.russian + ShellLaunch.largestText + synthetic)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
@@ -307,7 +305,7 @@ extension NativeTransactionsTests {
         let app = await launchAcceptedShell(ShellLaunch.english)
         let acceptedArguments = app.launchArguments
         await createExtremeIncome(in: app)
-        app.terminate(); app.launchArguments = acceptedArguments + ShellLaunch.largestText; app.launch()
+        restartShell(app, acceptedArguments + ShellLaunch.largestText)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         try verifyExtremeIncomeBalance(in: app)
         app.shellRootControl(.transactions).tap()
