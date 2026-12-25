@@ -84,9 +84,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         addDollarAccount(in: window)
         window.staticTexts["Planning"].firstMatch.click()
-        let budgets = window.radioGroups["planKind"].radioButtons["Budgets"]
-        XCTAssertTrue(budgets.waitForExistence(timeout: 6))
-        budgets.click()
+        openPlanSection("Budgets", in: app)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -100,9 +98,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(category.waitForExistence(timeout: 5))
         category.click()
         category.typeText("818")
-        window.buttons["Review changes"].click()
-        XCTAssertTrue(window.buttons["Back"].waitForExistence(timeout: 5))
-        window.buttons["Save"].click()
+        window.buttons["budgetSave"].click()
         let row = window.staticTexts["812"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.click()

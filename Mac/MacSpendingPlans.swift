@@ -6,7 +6,6 @@ import VeyrandiPresentation
 struct MacSpendingPlans: View {
     let ledger: MacLedger
     let request: MacReport.Request
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @Environment(\.amountsHidden) private var hidden
     @State private var view = NativePlanDiscovery.View.all
@@ -27,11 +26,6 @@ struct MacSpendingPlans: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack {
-                Text("Spending plans").font(Font.allo(.body, weight: .medium))
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
-            }
             if hidden || ledger.read?.basis.spaceID != request.basis.spaceID {
                 ContentUnavailableView("Book hidden", systemImage: "eye.slash")
             } else if ledger.lifeFailed {
@@ -42,8 +36,7 @@ struct MacSpendingPlans: View {
                 ProgressView()
             }
         }
-        .frame(minWidth: 680, idealWidth: 900, minHeight: 440, idealHeight: 540)
-        .padding().task { await ledger.loadLife() }
+        .task { await ledger.loadLife() }
         .sheet(item: $transition) { change in
             MacPlanStatusEditor(ledger: ledger, change: change).modifier(MacSheetPrivacy())
         }

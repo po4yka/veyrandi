@@ -7,7 +7,6 @@ struct MacTrips: View {
     let ledger: MacLedger
     let request: MacReport.Request
     let showRecords: MacShowRecords
-    @Environment(\.dismiss) private var dismiss
     @State private var selected: UUID?
     @State private var editor: MacTripEdit?
     @State private var includeClosed = false
@@ -24,7 +23,7 @@ struct MacTrips: View {
             } else {
                 ContentUnavailableView("Unavailable", systemImage: "suitcase")
             }
-        }.frame(minWidth: 760, idealWidth: 960, minHeight: 460, idealHeight: 590).padding()
+        }
             .sheet(item: $editor) { edit in
                 MacTripEditor(ledger: ledger, edit: edit, request: request) { selected = $0 }
                     .modifier(MacSheetPrivacy())
@@ -51,22 +50,36 @@ struct MacTrips: View {
             TextField("Search", text: $search).frame(maxWidth: 280)
             Toggle("Include closed trips", isOn: $includeClosed)
             Spacer()
-            Button("New trip", systemImage: "plus") { editor = .init(value: value, read: read, trip: nil) }
+            Button("New trip or event", systemImage: "plus") { editor = .init(value: value, read: read, trip: nil) }
                 .disabled(!ledger.canSave).accessibilityIdentifier("newTrip")
-            Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
         }
+        if value.trips.isEmpty {
+            ContentUnavailableView {
+                Label("No trips or events yet", systemImage: "suitcase")
+            } actions: {
+                Button("New trip or event") { editor = .init(value: value, read: read, trip: nil) }
+                    .disabled(!ledger.canSave)
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            split(trips, value: value, read: read)
+        }
+    }
+
+    private func split(_ trips: [NativeOverviewTrip], value: NativeOverviewState, read: FinancialEngineRead)
+        -> some View
+    {
         HSplitView {
             Table(trips, selection: $selected) {
                 TableColumn("Name", value: \.definition.name)
                 TableColumn("Starts") { trip in MacFinancialDateText(day: trip.definition.dates.start) }
                 TableColumn("Budget") { trip in LumenMoneyText(money: trip.definition.budget, size: .row) }
-            }.frame(minWidth: 300)
+            }.alternatingRowBackgrounds(.disabled).frame(minWidth: 300)
             if let trip = trips.first(where: { $0.id == selected }) {
                 let edit = MacTripEdit(value: value, read: read, trip: trip)
                 VStack {
                     HStack {
                         Button("Edit") { editor = edit }.disabled(trip.isClosed)
-                        Button(trip.isClosed ? "Reopen" : "Close trip") {
+                        Button(trip.isClosed ? "Reopen" : "Close trip or event") {
                             guard let next = trip.togglingClosedIfAvailable() else { failed = true; return }
                             Task { failed = !(await ledger.saveTrip(next, replacing: edit)) }
                         }
@@ -74,13 +87,16 @@ struct MacTrips: View {
                         Button("Remove", role: .destructive) { removing = edit }
                     }.disabled(!ledger.canSave)
                     MacTripDetail(ledger: ledger, edit: edit, trip: trip, request: request) {
-                        dismiss()
                         showRecords($0, name: Text(verbatim: trip.definition.name))
                     }.id(trip.id)
                 }.frame(minWidth: 385).padding(.leading)
             } else {
-                ContentUnavailableView("Trips", systemImage: "suitcase").frame(minWidth: 385)
+                Color.clear.accessibilityHidden(true).frame(minWidth: 385)
             }
+        }
+        .frame(maxHeight: .infinity)
+        .onChange(of: trips.map(\.id), initial: true) { _, ids in
+            if !ids.contains(where: { $0 == selected }) { selected = ids.first }
         }
     }
 }

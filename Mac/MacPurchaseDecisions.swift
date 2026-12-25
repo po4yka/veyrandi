@@ -7,7 +7,7 @@ import VeyrandiPresentation
 struct MacPurchaseDecisions: View {
     let ledger: MacLedger
     let request: MacReport.Request
-    @Environment(\.dismiss) private var dismiss
+    var setBudget: (() -> Void)?
     @State private var session: NativePurchaseSession?
     @State private var page = 0
     @State private var failed = false
@@ -27,7 +27,6 @@ struct MacPurchaseDecisions: View {
                     Text("Purchase settings").tag(7)
                 }.pickerStyle(.menu).fixedSize().accessibilityIdentifier("purchasePage")
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             if loading {
                 ProgressView()
@@ -37,7 +36,10 @@ struct MacPurchaseDecisions: View {
                 let context = MacPurchaseContext(ledger: ledger, session: session, read: read, request: request)
                 Group {
                     switch page {
-                    case 0: MacPurchaseCheck(context: context) { page = 1 }
+                    case 0:
+                        MacPurchaseCheck(
+                            context: context, showWaits: { page = 1 }, showEarnings: { page = 3 },
+                            setBudget: setBudget)
                     case 1: MacWaitingList(context: context)
                     case 2: MacPurchaseReviews(context: context)
                     case 3: MacEarningBasis(context: context)
@@ -53,7 +55,6 @@ struct MacPurchaseDecisions: View {
                 Text("Unavailable")
             }
         }
-        .padding().frame(minWidth: 760, idealWidth: 940, minHeight: 465, idealHeight: 570)
         .task { await load() }
     }
 

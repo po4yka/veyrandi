@@ -133,7 +133,7 @@ struct MacLimitFields: View {
             }
         }
         HStack {
-            TextField("New category", text: $category).accessibilityIdentifier("envelopeCategory")
+            TextField("New category", text: $category).labelsHidden().accessibilityIdentifier("envelopeCategory")
             Button("Add", systemImage: "plus") {
                 limits.envelopes.append(.init(input: .init(categoryID: .init(), newCategoryName: category)))
                 category = ""

@@ -14,7 +14,6 @@ struct MacLedgerWindow: View {
     @SceneStorage("bookPage") var page = MacPage.overview
     @State var entering = false
     @State var addingAccount = false
-    @State var planningTool: MacPlanningTool?
     @State var planKind = MacPlanKind.payment
     @State var planID: String?
     @State var planEdit: MacPlanDraft?
@@ -115,7 +114,6 @@ struct MacLedgerWindow: View {
                 planEdit = nil
                 planDrafts.removeAll()
                 addingAccount = false
-                planningTool = nil
                 report = nil
                 selection = []
                 query = .init()
@@ -171,9 +169,19 @@ extension MacLedgerWindow {
             .focusedSceneValue(\.macCapture, canImport && !entryUnits.isEmpty ? $capture : nil)
             .focusedSceneValue(\.macBankImport, canImport ? $importing : nil)
             .focusedSceneValue(\.macNavigation, covered || showingPanel ? nil : $page)
+            .focusedSceneValue(\.macPlanSection, covered || showingPanel ? nil : planSection)
             .focusedSceneValue(\.macInspector, inspectorSwitch)
             .focusedSceneValue(\.macEdit, editCommand)
             .focusedSceneValue(\.macSearch, searchCommand)
+    }
+
+    private var planSection: Binding<MacPlanKind> {
+        Binding(
+            get: { planKind },
+            set: {
+                planKind = $0
+                page = .planning
+            })
     }
 
     private var converterCommand: Binding<Bool>? {

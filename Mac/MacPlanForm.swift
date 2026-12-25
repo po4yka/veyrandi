@@ -251,7 +251,7 @@ extension MacPlanForm {
                 return try NativeOccurrenceCommands.saveThisAndLater(input, read: read, stamp: stamp).command
             }
             return try NativeOccurrenceCommands.save(input, read: read, stamp: stamp).command
-        case .budget, .subscription: throw DomainValidationError.conflict
+        default: throw DomainValidationError.conflict
         }
     }
 

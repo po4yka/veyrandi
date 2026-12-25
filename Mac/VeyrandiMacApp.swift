@@ -103,8 +103,7 @@ struct MacBookCommands: Commands {
     @FocusedValue(\.macBankImport) private var bankImport
     @FocusedValue(\.macPDF) private var pdf
     @FocusedValue(\.macExport) private var exportAction
-    @FocusedValue(\.macPlanningTool) private var planning
-    @FocusedValue(\.macTrips) private var trips
+    @FocusedValue(\.macPlanSection) private var planning
     @FocusedValue(\.macConverter) private var converter
     @FocusedValue(\.macSearch) private var search
 
@@ -136,9 +135,9 @@ struct MacBookCommands: Commands {
         }
         CommandMenu(title("Tools")) {
             Button(title("Currency converter")) { converter?.wrappedValue = true }.disabled(converter == nil)
-            Button(title("Trips")) { trips?.wrappedValue = true }.disabled(trips == nil)
             Divider()
             Group {
+                Button(title("Trips and events")) { planning?.wrappedValue = .trip }
                 Button(title("Spending plans")) { planning?.wrappedValue = .spending }
                 Button(title("Purchase decisions")) { planning?.wrappedValue = .purchases }
                 Button(title("Life tools")) { planning?.wrappedValue = .life }
@@ -166,8 +165,7 @@ struct MacBookCommands: Commands {
 }
 
 extension FocusedValues {
-    @Entry var macPlanningTool: Binding<MacPlanningTool?>?
-    @Entry var macTrips: Binding<Bool>?
+    @Entry var macPlanSection: Binding<MacPlanKind>?
     @Entry var macConverter: Binding<Bool>?
     @Entry var macCatalog: Binding<Bool>?
     @Entry var macCapture: Binding<MacCaptureStart?>?

@@ -96,7 +96,7 @@ A book window SHALL have a sidebar, a content area, and an inspector. The inspec
 #### Scenario: Toolbar on each page
 
 - **WHEN** the person moves between the pages or opens a form
-- **THEN** each toolbar item stays in its place, and Trips, Customize Overview, Import history and the Planning tools show in their pages
+- **THEN** each toolbar item stays in its place, and Trips and events, Customize Overview and Import history show in their pages
 
 #### Scenario: Review count
 
@@ -455,6 +455,33 @@ The report pages SHALL use the accepted book, the local day, the reporting curre
 - **WHEN** a person creates EUR accounts with 100 and 20, then transfers 40 from the first to the second without a fee
 - **THEN** each account shows 60 and net worth stays at 120
 
+### Requirement: One Planning page in the Mac app
+
+Spending plans, Purchase decisions, Life tools and Trips and events SHALL be sections of the Planning page, in the same section picker as Payments and income, Schedules, Budgets, Goals and Subscriptions. They SHALL NOT open in a window or a sheet of their own. A section of this group SHALL show the detail of its selection beside its list on the page.
+
+#### Scenario: Find a spending plan
+
+- **WHEN** the person opens Planning in the Mac app
+- **THEN** the section picker has Spending plans and Purchase decisions
+- **AND** a selected spending plan shows its detail beside the list
+
+#### Scenario: Tools menu
+
+- **WHEN** the person opens the Tools menu
+- **THEN** it has no command that opens Spending plans, Purchase decisions, Life tools or Trips and events in a separate window
+
+#### Scenario: Compare budgets and goals
+
+- **WHEN** the person opens Budgets, then Goals
+- **THEN** each budget row shows the end of its period, Limit, Spent and Left
+- **AND** each goal row shows its target date, Target and Saved
+
+#### Scenario: Save a budget
+
+- **WHEN** the person enters the name and the limit of a new budget and selects Save
+- **THEN** the budget is saved in one step, with no second screen that repeats the form
+- **AND** a value that cannot be used shows its reason above Save, and the form stays open
+
 ### Requirement: Lists are tables with the detail in the inspector
 
 The lists of a destination, such as budgets, subscriptions, recurring payments, goals, accounts, investments, and debts, SHALL be tables with sorting. The selected item SHALL show its detail in the inspector, and Edit SHALL open the form for the selected item in the inspector or a sheet of the same window.
@@ -762,6 +789,17 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 - **THEN** the review shows the effect on the debt and the account
 - **AND** saving restores the balance once and keeps the reason in history
 - **AND** the reversed item has no second reversal action
+
+#### Scenario: Record a repayment
+
+- **WHEN** a person enters 200 of principal for a debt with 2,400 left and reviews the repayment
+- **THEN** After payment starts with Left to repay 2,200, then shows the paying account only
+- **AND** the amounts of the repayment come after that, under Repayment
+
+#### Scenario: A debt value that cannot be used
+
+- **WHEN** a person leaves out the account of a repayment, or enters an amount, a rate or a priority that the app cannot read in a debt form
+- **THEN** the form names the field and the reason, and the review does not open
 
 #### Scenario: Confirm an overpayment
 
@@ -1177,9 +1215,14 @@ Sync and backup SHALL offer an encrypted backup, readable JSON and record CSV in
 - **THEN** approval creates new private spaces and keeps the existing books
 - **AND** Open restored space selects the destination of that operation
 
-### Requirement: Trips in the Mac Overview
+### Requirement: Trips and events in Planning
 
-Overview SHALL open the list of trips even if the Overview block is hidden. Each trip SHALL keep its dates, budget, category plan, members, payers and linked records in the current book. Edits SHALL check the original revision.
+A trip and an event SHALL be one object with dates, a budget, a category plan, members, payers and linked records in the current book. Planning SHALL hold them in the section Trips and events. The Trips button and the Trips block of Overview SHALL open that section, even if the block is hidden. Edits SHALL check the original revision.
+
+#### Scenario: No trip or event yet
+
+- **WHEN** the person opens Trips and events in a book with no trip or event
+- **THEN** the section fills the page, says that there is no trip or event yet, and offers New trip or event
 
 #### Scenario: Link and settle costs
 
@@ -1195,7 +1238,12 @@ Overview SHALL open the list of trips even if the Overview block is hidden. Each
 
 ### Requirement: Tools for the active window
 
-The Tools menu SHALL open the currency converter in an available book window. Trips SHALL be available in Overview. Spending plans, Purchase decisions and Life tools SHALL be available in Planning. Hide amounts SHALL disable these tools.
+The Tools menu SHALL open the currency converter in an available book window. Its commands Trips and events, Spending plans, Purchase decisions and Life tools SHALL be available on each page of a book window, and SHALL open their section of Planning. While amounts are hidden, the section SHALL say so in place of its content.
+
+#### Scenario: Open a section from another page
+
+- **WHEN** the person is on Transactions and chooses Tools > Life tools
+- **THEN** the window shows Planning with the section Life tools, and no sheet opens
 
 #### Scenario: Use a temporary rate
 
@@ -1205,7 +1253,13 @@ The Tools menu SHALL open the currency converter in an available book window. Tr
 
 ### Requirement: Purchase decisions on the Mac
 
-The purchase check SHALL use the same price, earnings, budget, wait, savings and repeated cost calculations as iPhone. An item on the waiting list SHALL use the linked spending plan. The purchase review SHALL save the answer, reason and return date in the current space.
+The purchase check SHALL use the same price, earnings, budget, wait, savings and repeated cost calculations as iPhone. The result SHALL start with the answer of the budget: the amount left after the purchase, the amount over, the daily amount left, or the reason that there is no answer. With no budget for the purchase, the result SHALL offer Set a budget, which opens Budgets, and SHALL NOT calculate an answer from an account balance. When no pay is set, the line about hours of work SHALL open Earnings. An item on the waiting list SHALL use the linked spending plan. The purchase review SHALL save the answer, reason and return date in the current space.
+
+#### Scenario: Check a purchase with no budget
+
+- **WHEN** a book has an account with 2,000 and no budget, and the person checks a purchase of 900
+- **THEN** the result says that no budget covers the purchase and offers Set a budget
+- **AND** Set a budget shows the Budgets section of Planning
 
 #### Scenario: Check a price without a name
 

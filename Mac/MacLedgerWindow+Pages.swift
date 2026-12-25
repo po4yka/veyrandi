@@ -221,7 +221,7 @@ extension MacLedgerWindow {
                 case .planning:
                     MacPlanning(
                         report: report, ledger: ledger, kind: $planKind, selection: $planID,
-                        tool: $planningTool, editing: planEdit != nil,
+                        showRecords: showRecords, editing: planEdit != nil,
                         resuming: planDrafts[.init(kind: planKind, id: nil)]?.changed == true
                     ) {
                         startPlan(read, original: nil)
@@ -248,14 +248,6 @@ extension MacLedgerWindow {
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }.sheet(item: $planningTool) { selection in
-            Group {
-                switch selection {
-                case .life: MacLifeTools(ledger: ledger, request: request)
-                case .spending: MacSpendingPlans(ledger: ledger, request: request)
-                case .purchases: MacPurchaseDecisions(ledger: ledger, request: request)
-                }
-            }.modifier(MacSheetPrivacy()).environment(\.locale, locale)
         }
     }
 }

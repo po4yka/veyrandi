@@ -7,9 +7,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let tools = window.buttons["lifeTools"]
-        XCTAssertTrue(tools.waitForExistence(timeout: 6))
-        tools.click()
+        openPlanSection("Life tools", in: app)
         let add = app.buttons["lifeAdd"]
         XCTAssertTrue(add.waitForExistence(timeout: 6))
         add.click()
@@ -42,7 +40,7 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
         reopened.staticTexts["Planning"].firstMatch.click()
-        reopened.buttons["lifeTools"].click()
+        openPlanSection("Life tools", in: app)
         let row = app.staticTexts["701"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 6))
         row.click()
@@ -56,9 +54,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let open = window.buttons["spendingPlans"]
-        XCTAssertTrue(open.waitForExistence(timeout: 6))
-        open.click()
+        openPlanSection("Spending plans", in: app)
         let create = app.menuButtons["newSpendingPlan"]
         XCTAssertTrue(create.waitForExistence(timeout: 8))
         create.click()
@@ -75,13 +71,12 @@ extension MacLedgerWindowTests {
         let estimate = app.staticTexts["spendingEstimate"]
         XCTAssertTrue(estimate.waitForExistence(timeout: 8))
         XCTAssertTrue(estimate.valueDescription.contains("30.00"))
-        app.sheets.buttons["Done"].firstMatch.click()
+        XCTAssertFalse(app.sheets.firstMatch.exists)
         window.staticTexts["Overview"].firstMatch.click()
         let balance = window.staticTexts["accountBalance"]
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("100.00"))
         window.staticTexts["Planning"].firstMatch.click()
-        open.click()
         XCTAssertTrue(estimate.waitForExistence(timeout: 8))
         app.menuButtons["addPlanTerm"].click()
         app.menuItems["Payment stage"].firstMatch.click()
@@ -102,7 +97,6 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
         XCTAssertTrue(pay.waitForNonExistence(timeout: 8))
         cancelPaidPlan(in: app)
-        app.sheets.buttons["Done"].firstMatch.click()
         window.staticTexts["Overview"].firstMatch.click()
         XCTAssertTrue(balance.waitForExistence(timeout: 8))
         XCTAssertTrue(balance.valueDescription.contains("88.00"))
@@ -133,9 +127,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let budgets = window.radioGroups["planKind"].radioButtons["Budgets"]
-        XCTAssertTrue(budgets.waitForExistence(timeout: 6))
-        budgets.click()
+        openPlanSection("Budgets", in: app)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -147,10 +139,7 @@ extension MacLedgerWindowTests {
         addEnvelope("818", amount: "23", index: 0, in: window)
         addEnvelope("819", amount: "16", index: 1, in: window)
         XCTAssertFalse(amount.exists)
-        window.buttons["Review changes"].click()
-        let save = window.buttons["Save"]
-        XCTAssertTrue(save.waitForExistence(timeout: 5))
-        save.click()
+        window.buttons["budgetSave"].click()
         let row = window.staticTexts["812"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 8))
         row.click()
@@ -183,9 +172,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let goals = window.radioGroups["planKind"].radioButtons["Goals"]
-        XCTAssertTrue(goals.waitForExistence(timeout: 6))
-        goals.click()
+        openPlanSection("Goals", in: app)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -386,9 +373,7 @@ extension MacLedgerWindowTests {
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
         window.staticTexts["Planning"].firstMatch.click()
-        let subscriptions = window.radioGroups["planKind"].radioButtons["Subscriptions"]
-        XCTAssertTrue(subscriptions.waitForExistence(timeout: 6))
-        subscriptions.click()
+        openPlanSection("Subscriptions", in: app)
         window.buttons["newPlan"].click()
         let name = window.textFields["subscriptionName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -434,5 +419,19 @@ extension MacLedgerWindowTests {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         save.click()
         XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    }
+
+    func openPlanSection(_ name: String, in app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let segment = window.radioGroups["planKind"].radioButtons[name]
+        let menu = window.popUpButtons["planKind"]
+        XCTAssertTrue(segment.waitForExistence(timeout: 6) || menu.exists, name)
+        if segment.exists {
+            segment.click()
+        } else {
+            menu.click()
+            app.menuItems[name].firstMatch.click()
+        }
+        XCTAssertFalse(app.sheets.firstMatch.exists)
     }
 }
