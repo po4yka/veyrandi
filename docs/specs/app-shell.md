@@ -1243,13 +1243,14 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 - **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book of a test, with its fixed date
 - **THEN** the period row is directly below the example notice, which is directly below the large title
-- **AND** in a content area that is not wider than 1100 points, the title, the example notice, and the selected period start on one edge, also in the list column of Transactions on an iPad
+- **AND** the title, the example notice, and the selected period start on one edge at each window width, also in the list column of Transactions on an iPad
 - **AND** on Overview and Transactions its first word is "September" with the caption "2026", and "August" follows it
 
 #### Scenario: Capital and Planning
 
 - **WHEN** Capital or Planning is shown
 - **THEN** no period row is shown
+- **AND** in example mode, the example notice starts on the edge of the title
 
 #### Scenario: Analytics range
 
