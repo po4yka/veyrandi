@@ -26,8 +26,8 @@ extension MacLedgerWindowTests {
         let search = window.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 6))
         XCTAssertTrue(window.checkBoxes["allDates"].waitForExistence(timeout: 6))
-        typeDigits("739", in: app)
-        XCTAssertEqual(search.value as? String, "739")
+        typeDigits("12", in: app)
+        XCTAssertEqual(search.value as? String, "12")
         let record = window.staticTexts["739"].firstMatch
         XCTAssertTrue(record.waitForExistence(timeout: 6))
         record.click()

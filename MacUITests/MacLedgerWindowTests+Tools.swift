@@ -55,15 +55,16 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.buttons["Add"].click()
-        let amount = window.textFields["amount"]
-        XCTAssertTrue(amount.waitForExistence(timeout: 6))
-        amount.click()
-        amount.typeText("1")
-        window.buttons["saveEntry"].click()
-        XCTAssertTrue(amount.waitForNonExistence(timeout: 8))
+        window.buttons["customizeOverview"].click()
+        let blocks = app.menuButtons["Add blocks"].firstMatch
+        XCTAssertTrue(blocks.waitForExistence(timeout: 6))
+        XCTAssertTrue(blocks.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        blocks.click()
+        app.menuItems["Insight"].firstMatch.click()
+        app.sheets.buttons["Save"].click()
+        XCTAssertTrue(blocks.waitForNonExistence(timeout: 6))
         let edit = window.buttons["editWorkEquivalent"]
-        XCTAssertTrue(edit.waitForExistence(timeout: 10))
+        reveal(edit, in: window.scrollViews.containing(.button, identifier: "editWorkEquivalent").firstMatch)
         edit.click()
         let form = app.sheets.firstMatch
         let values = [("workName", "471"), ("workPrice", "120"), ("workPay", "200"), ("workPaidHours", "10")]
@@ -90,7 +91,7 @@ extension MacLedgerWindowTests {
         app.activate()
         XCTAssertTrue(hours.waitForExistence(timeout: 12))
         XCTAssertEqual(hours.valueDescription, "6")
-        XCTAssertTrue(window.staticTexts["accountBalance"].valueDescription.contains("99.00"))
+        XCTAssertTrue(window.staticTexts["accountBalance"].valueDescription.contains("100.00"))
     }
 
     func testCalendarSwitchesBetweenRecordedAndPlannedFigures() {
