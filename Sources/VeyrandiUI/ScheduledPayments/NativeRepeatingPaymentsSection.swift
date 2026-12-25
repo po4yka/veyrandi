@@ -25,6 +25,8 @@
         var body: some View {
             let found = rows
             let numbers = NativePlanNumbers(hidden ? ledger.book?.planning : nil)
+            let today = ledger.financialDay(referenceDate)
+            let courses = NativeChargeCourse.courses(in: found.isEmpty ? nil : ledger.book, on: today)
             if !found.isEmpty {
                 Section {
                     ForEach(found) { row in
@@ -33,15 +35,14 @@
                         } label: {
                             NativeRepeatingPaymentRowLabel(
                                 row: row, name: hidden ? numbers.payment(row.id, locale: locale) : row.name,
-                                text: .init(
-                                    locale: locale, hidden: hidden, figures: figures,
-                                    today: ledger.financialDay(referenceDate)))
+                                text: .init(locale: locale, hidden: hidden, figures: figures, today: today),
+                                course: courses[row.id])
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("native.repeating.row.\(row.id.rawValue.uuidString)")
                     }
                 } header: {
-                    Text.shell(
+                    LumenWords(
                         found.contains(where: \.isIncome) ? "Repeating payments and income" : "Repeating payments"
                     )
                     .foregroundStyle(Lumen.secondaryInk)
@@ -54,30 +55,43 @@
         let row: NativeRepeatingPaymentRow
         let name: String
         let text: NativeRepeatingPaymentText
+        let course: NativeChargeCourse?
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name)
-                if !row.isOnce {
-                    Text(verbatim: text.schedule(row.current.recurrence.terms.settings.schedule))
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                }
+            NativePlanRow(
+                identity: row.identity(in: ledger.book),
+                course: course, stopped: row.isStopped, name: name,
+                state: stateWord, next: row.next?.dueDate,
+                schedule: row.isOnce ? nil : text.schedule(row.current.recurrence.terms.settings.schedule),
+                today: text.today
+            ) {
                 if let next = row.next {
-                    Text(verbatim: "\(text.date(next.dueDate)) · \(text.amount(next))")
-                        .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityLabel(Text(verbatim: "\(text.date(next.dueDate)), \(text.spoken(next))"))
-                }
-                if let word = stateWord {
-                    Text(verbatim: word).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: text.amount(next)).monospacedDigit()
+                        .accessibilityLabel(Text(verbatim: text.spoken(next)))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(.rect)
         }
 
         private var stateWord: String? {
             if row.next?.status == .overdue { return text.status(.overdue) }
             return row.state == .active || row.isOnce ? nil : text.state(row.state)
+        }
+    }
+
+    extension NativeRepeatingPaymentRow {
+        var isStopped: Bool {
+            switch state {
+            case .pausedSince, .paused, .ended: true
+            case .active, .pausesFrom, .ending: false
+            }
+        }
+
+        func identity(in book: LedgerBook?) -> NativeEntityIdentity {
+            guard let id = current.category?.id,
+                let category = book?.catalog.categories.first(where: { $0.id == id })
+            else { return isIncome ? .income : .uncategorized }
+            return .of(category)
         }
     }
 #endif

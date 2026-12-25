@@ -92,7 +92,7 @@ A mark SHALL move one time, for 900 ms, from its last shown state to its new sta
 
 ### Requirement: Hidden amounts on the page
 
-When amounts are hidden, a weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, the digits of its name SHALL be masked, and its arch SHALL be a pale dashed line at the full height. The row of an owned item SHALL state no work time. A change to or from hidden amounts SHALL have no motion.
+When amounts are hidden, the name of each tool SHALL show each digit as "•" in its row and in the title of its page. A weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, and its arch SHALL be a pale dashed line at the full height. The row of an owned item SHALL state no work time. A change to or from hidden amounts SHALL have no motion.
 
 #### Scenario: Hide amounts on the page
 

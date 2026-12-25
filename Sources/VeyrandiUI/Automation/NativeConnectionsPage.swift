@@ -12,22 +12,32 @@
         @Environment(\.nativePurchases) private var purchases
         @Environment(\.nativePersonalAPIStore) private var personalAPI
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeDevicePreferences) private var preferences
+        @Environment(\.dynamicTypeSize) private var textSize
+        @State private var grants = 0
+
+        private var delivers: Bool {
+            preferences.value(Data.self, forKey: NativeSpreadsheetPage.folderKey)?.isEmpty == false
+        }
 
         var body: some View {
             LumenForm {
+                if !textSize.isAccessibilitySize { map }
                 capture
                 Section {
                     NavigationLink {
                         NativeShortcutsHub()
                     } label: {
-                        Text.shell("Shortcuts and Siri")
+                        NativeSettingsLinkLabel(title: "Shortcuts and Siri", symbol: "square.stack.3d.up") {}
                     }
                     .accessibilityIdentifier("native.settings.shortcuts")
                     if let api = personalAPI {
                         NavigationLink {
                             NativePersonalAPIPage(store: api, now: ledger.now)
                         } label: {
-                            Text.shell("Personal data API")
+                            NativeSettingsLinkLabel(title: "Personal data API", symbol: "key") {
+                                if grants > 0 { Text(grants, format: .number) } else { Text.shell("No tokens") }
+                            }
                         }
                         .accessibilityIdentifier("native.connections.api")
                     }
@@ -38,7 +48,9 @@
                     NavigationLink {
                         NativeSpreadsheetPage()
                     } label: {
-                        Text.shell("Spreadsheet destinations")
+                        NativeSettingsLinkLabel(title: "Spreadsheet destinations", symbol: "tablecells") {
+                            Text.shell(delivers ? "Folder chosen" : "Not set")
+                        }
                     }
                     .accessibilityIdentifier("native.connections.sheets")
                 } header: {
@@ -47,7 +59,26 @@
             }
             .accessibilityIdentifier("native.connections")
             .navigationTitle(Text.shell("Connections")).toolbarTitleDisplayMode(.inline)
+            .onAppear {
+                let now = ledger.now()
+                grants = personalAPI?.grants().count { $0.revokedAt == nil && $0.expiresAt > now } ?? 0
+            }
             .task { await purchases?.receiveWalletPayments() }
+        }
+
+        private var map: some View {
+            let wallet = NativeWalletChannelStatus(captures: purchases?.book.captures ?? [])
+            return Section {
+                NativeChannelMap(
+                    sources: [
+                        .init(id: "wallet", symbol: "wave.3.right", isOpen: wallet.lastPayment != nil),
+                        .init(id: "share", symbol: "square.and.arrow.up", isOpen: true),
+                    ],
+                    destinations: [
+                        .init(id: "api", symbol: "key", isOpen: grants > 0),
+                        .init(id: "sheets", symbol: "tablecells", isOpen: delivers),
+                    ], waiting: wallet.waiting)
+            }
         }
 
         private var capture: some View {
@@ -55,25 +86,18 @@
                 NavigationLink {
                     NativeSetupGuides.page(.wallet)
                 } label: {
-                    LabeledContent {
-                        walletStatus
-                    } label: {
-                        Text.shell("Apple Pay")
-                    }
+                    NativeSettingsLinkLabel(title: "Apple Pay", symbol: "wave.3.right") { walletStatus }
                 }
                 .accessibilityIdentifier("native.connections.wallet")
                 NavigationLink {
                     NativeSetupGuides.page(.messages)
                 } label: {
-                    Text.shell("Bank messages")
+                    NativeSettingsLinkLabel(title: "Bank messages", symbol: "message") {}
                 }
                 .accessibilityIdentifier("native.connections.messages")
-                LabeledContent {
-                    Text.shell("On").foregroundStyle(Lumen.secondaryInk)
-                } label: {
-                    Text.shell("Share sheet")
-                }
-                .accessibilityIdentifier("native.connections.share")
+                NativeSettingsLinkLabel(title: "Share sheet", symbol: "square.and.arrow.up") { Text.shell("On") }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.connections.share")
             } header: {
                 Text.shell("Capture")
             } footer: {

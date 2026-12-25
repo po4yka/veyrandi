@@ -1,47 +1,29 @@
 public import VeyrandiCore
 
-public struct NativeSubscriptionCalendarDot: Hashable, Sendable, Identifiable {
-    public let charge: NativeSubscriptionCharge
-    public let isLarge: Bool
-
-    public var id: String { charge.id }
-}
-
 public struct NativeSubscriptionCalendarTile: Hashable, Sendable, Identifiable {
     public let month: NativeSubscriptionPlanMonth
     public let wholeAmount: Money
-    public let dots: [NativeSubscriptionCalendarDot]
-    public let isBold: Bool
+    public let isAboveAverage: Bool
 
     public var id: String { month.id }
 }
 
 public struct NativeSubscriptionCalendar: Hashable, Sendable {
     public let tiles: [NativeSubscriptionCalendarTile]
-    public let largestCharge: Money
 
     public static func make(plan: NativeSubscriptionPlan) throws -> NativeSubscriptionCalendar? {
-        guard plan.isComplete, plan.hasPlottedCharges, let total = plan.total,
-            let largest = plan.months.flatMap(\.charges).map(\.amount).max(by: { $0.amount < $1.amount })
-        else { return nil }
+        guard plan.isComplete, let total = plan.total else { return nil }
         let whole = try DecimalQuantization(scale: 0)
         let twelveMonths = ExactDecimal(integer: 1200)
-        let aboveAverage = ExactDecimal(integer: 115)
-        let planBase = try total.multiplied(by: aboveAverage).amount
-        let largestBase = try largest.multiplied(by: ExactDecimal(integer: 3)).amount
-        let tiles = try plan.months.map { month -> NativeSubscriptionCalendarTile in
-            let dots = try month.charges.map { charge -> NativeSubscriptionCalendarDot in
-                let scaled = try charge.amount.multiplied(by: ExactDecimal(integer: 5)).amount
-                return NativeSubscriptionCalendarDot(
-                    charge: charge, isLarge: largest.isPositive && scaled >= largestBase)
-            }
-            return NativeSubscriptionCalendarTile(
+        let planBase = try total.multiplied(by: ExactDecimal(integer: 115)).amount
+        let tiles = try plan.months.map { month in
+            NativeSubscriptionCalendarTile(
                 month: month,
                 wholeAmount: try MoneyCalculations.quantize(MoneyCalculations.quantity(month.total), using: whole)
                     .money,
-                dots: dots, isBold: try month.total.multiplied(by: twelveMonths).amount > planBase)
+                isAboveAverage: try month.total.multiplied(by: twelveMonths).amount > planBase)
         }
-        return NativeSubscriptionCalendar(tiles: tiles, largestCharge: largest)
+        return NativeSubscriptionCalendar(tiles: tiles)
     }
 }
 

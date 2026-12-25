@@ -31,18 +31,21 @@
             money(occurrence.amount, on: today, estimated: occurrence.isEstimate, income: occurrence.isIncome)
         }
         func spoken(_ occurrence: NativeOccurrence) -> String {
-            if hidden { return amount(occurrence) }
-            let income = occurrence.isIncome
-            return figures?.text(
-                occurrence.amount, on: today, as: income ? .income : .cost, estimated: occurrence.isEstimate)?.spoken
-                ?? OverviewPresentation.spoken(
-                    occurrence.amount, estimated: occurrence.isEstimate, locale: locale, signed: income)
+            spoken(occurrence.amount, estimated: occurrence.isEstimate, income: occurrence.isIncome)
         }
 
-        func status(_ status: NativeOccurrenceStatus, income: Bool = false) -> String {
+        func spoken(_ value: Money, estimated: Bool, income: Bool = false) -> String {
+            if hidden { return localizer("Amounts are hidden") }
+            return figures?.text(value, on: today, as: income ? .income : .cost, estimated: estimated)?.spoken
+                ?? OverviewPresentation.spoken(value, estimated: estimated, locale: locale, signed: income)
+        }
+
+        func status(
+            _ status: NativeOccurrenceStatus, income: Bool = false, estimated: Bool = false
+        ) -> String {
             switch status {
             case .planned: localizer(income ? "Planned, not received" : "Planned, not paid")
-            case .remaining(let value): localizer("\(money(value, on: today, estimated: false)) left")
+            case .remaining(let value): localizer("\(money(value, on: today, estimated: estimated)) left")
             case .approved: localizer("Approved")
             case .paid: localizer(income ? "Received" : "Paid")
             case .skipped: localizer("Skipped")

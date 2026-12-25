@@ -92,8 +92,8 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 #### Scenario: Open a book without accounts
 
 - **WHEN** the app launches and the last opening had no account
-- **THEN** an empty page with the page color shows until the first-account form replaces it
-- **AND** no tab bar and no placeholder show before the form
+- **THEN** an empty page with the page color shows until the [first setup](first-setup.md) replaces it
+- **AND** no tab bar and no placeholder show before the setup or during it
 
 #### Scenario: Saved appearance and language
 
@@ -506,6 +506,24 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 - **THEN** amounts are still hidden
 - **AND** setting the state to shown then shows amounts
 
+### Requirement: Names in rows, titles, and choices when amounts are hidden
+
+When amounts are hidden, a row, a page title, a sheet title, a value, and a menu choice that show a saved name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to the name of a record, an account, a category, a category group, a tag, a payee, a place, a template, a trip, a goal, a plan and its parts, a waiting purchase, a challenge, a shopping list and its items, a habit, a job, an owned item, a weekend budget, an AI review, an API token, and a space. It SHALL apply also to the name of an account, a category, or a category group from an import file. A note is not a name: a title that uses the note of a record SHALL show a neutral text or no text in its place, and the note of an imported row, a plan, a plan stage, and a plan template SHALL not show. The saved name, the accessibility identifier, and the text that the person types SHALL stay exact. The name of a member, a device, a provider, or a model SHALL NOT change. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A row names a shopping list with digits
+
+- **GIVEN** the person has the shopping list "Groceries 2024"
+- **WHEN** amounts are hidden
+- **THEN** its row in Planning names "Groceries ••••"
+- **AND** the row names "Groceries 2024" again when amounts are shown
+
+#### Scenario: An imported row has a note
+
+- **GIVEN** the import review has a row with the note "Call the dentist"
+- **WHEN** amounts are hidden
+- **THEN** the row shows no note
+- **AND** the row shows "Call the dentist" again when amounts are shown
+
 ### Requirement: Shell state stays in memory
 
 While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.
@@ -916,11 +934,11 @@ Every native string, date, and number that the app shows or speaks SHALL use the
 - **THEN** it has an English and a Russian value in the package catalog
 
 ### Requirement: First-launch restore
-The first-account setup screen SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
+The first page of the first setup SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
 
 #### Scenario: Restore on a fresh install
-- **WHEN** a fresh install shows the first-account setup
-- **THEN** a Restore local backup link is available on the currency step
+- **WHEN** a fresh install shows the first setup
+- **THEN** a Restore local backup link is available on its first page
 - **AND** a restored and opened space shows its own accounts without a setup account
 
 ### Requirement: Ask AI language default
@@ -2013,6 +2031,23 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 
 - **WHEN** amounts are hidden
 - **THEN** the list keeps the dates, replaces the names with numbered labels, and omits the amounts, the totals, and the categories
+
+### Requirement: Links of the Planning page
+
+Each link row of the Planning page SHALL show a symbol and the state of its page
+when a state exists: the number of current plans for Plans, the kinds of kept
+records for Life tools, and the number of subscriptions to review. At an
+accessibility text size the row SHALL have no symbol.
+
+#### Scenario: Life tools with two kinds of records
+
+- **WHEN** the book has a habit and a job that are not archived, and no other life record
+- **THEN** the Life tools row names Jobs and Habits
+
+#### Scenario: No records
+
+- **WHEN** the book has no plan and no life record
+- **THEN** the Plans and Life tools rows show the symbol and the name only
 
 ### Requirement: Planning agenda detail
 

@@ -5,6 +5,11 @@ public enum NativeNameMask {
         hidden ? masked(text) : text
     }
 
+    public static func note(_ text: String?, hidden: Bool) -> String? {
+        guard !hidden, let text, !text.isEmpty else { return nil }
+        return text
+    }
+
     public static func masked(_ text: String) -> String {
         let characters: [Character] = Array(text)
         var masked: [Bool] = characters.indices.map { index in

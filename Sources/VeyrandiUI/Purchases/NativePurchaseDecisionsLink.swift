@@ -21,7 +21,7 @@
                         NavigationLink(value: route) {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: wait.name)
+                                    Text(verbatim: NativeNameMask.name(wait.name, hidden: hidden))
                                     status(wait).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                                 }
                                 Spacer()
@@ -32,11 +32,8 @@
                     }
                     figures(purchases)
                     NavigationLink(value: route) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text.shell("Purchase decisions")
-                            if pending > 0 {
-                                Text.shell("Wallet payments to review: \(pending)").font(Font.allo(.footnote))
-                            }
+                        NativePlanningLinkLabel(title: "Purchase decisions", symbol: "cart") {
+                            if pending > 0 { Text.shell("Wallet payments to review: \(pending)") }
                         }
                     }
                     .accessibilityIdentifier("native.purchases.open")

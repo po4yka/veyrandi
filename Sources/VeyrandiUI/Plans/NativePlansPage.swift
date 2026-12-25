@@ -287,7 +287,8 @@
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
                     line {
-                        Text(verbatim: plan.name).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden)).frame(
+                            maxWidth: .infinity, alignment: .leading)
                         if let cash {
                             NativePlanAmount(value: cash, meaning: .cost, today: ledger.financialDay(referenceDate))
                         }
