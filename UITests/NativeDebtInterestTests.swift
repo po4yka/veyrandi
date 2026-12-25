@@ -2,6 +2,8 @@ import XCTest
 
 @MainActor
 final class NativeDebtInterestTests: XCTestCase {
+    private let dockedReach: CGFloat = 24
+
     func testInterestDebtTimelineCorrectionsAndRetainedPlanSurviveRelaunch() async {
         let book = NativeTestBook(currency: "EUR").account("Debt source", opening: "500")
         let app = launchPreparedShell(book, ShellLaunch.english)
@@ -78,10 +80,10 @@ final class NativeDebtInterestTests: XCTestCase {
             let floor = keyboard.exists ? keyboard.frame.minY : window.frame.maxY - 40
             let edge = action.exists ? action.frame.minY : floor
             let before = field.frame.maxY
-            guard !(0...32).contains(edge - before) else { return }
+            guard !(dockedReach...56).contains(edge - before) else { return }
             let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             middle.press(
-                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: edge - before - 12)),
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: edge - before - 40)),
                 withVelocity: .slow, thenHoldForDuration: 0.1)
             if field.frame.maxY == before { return }
         }
@@ -249,7 +251,7 @@ final class NativeDebtInterestTests: XCTestCase {
         let action = app.buttons.matching(docked).firstMatch
         let window = app.windows.firstMatch
         for _ in 0..<8 {
-            let covered = action.exists ? element.frame.maxY - action.frame.minY : 0
+            let covered = action.exists ? element.frame.maxY + dockedReach - action.frame.minY : 0
             guard covered > 0 else { return element.tap() }
             let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             let travel = min(covered + 24, window.frame.height / 4)
@@ -257,7 +259,7 @@ final class NativeDebtInterestTests: XCTestCase {
                 forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -travel)),
                 withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        XCTFail("\(element) stays behind the docked action: \(element.frame), action \(action.frame)")
+        XCTFail("\(element) stays too near the docked action: \(element.frame), action \(action.frame)")
     }
 
     private func tapWhenReady(_ button: XCUIElement, in app: XCUIApplication) async -> Bool {
