@@ -358,9 +358,13 @@
             let note = reason ?? (flow.page == .hour ? "8 hours of work are one work day." : nil)
             let identifier = flow.page == .balance ? "native.setup.save" : "native.setup.continue"
             VStack(spacing: 8) {
-                if let note, !locked {
-                    Text.shell(note).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("\(identifier).reason")
+                if !flow.page.notes.isEmpty {
+                    ZStack(alignment: .bottom) {
+                        ForEach(flow.page.notes.enumerated(), id: \.offset) { Text.shell($0.element) }
+                            .hidden().accessibilityHidden(true)
+                        if let note, !locked { Text.shell(note).accessibilityIdentifier("\(identifier).reason") }
+                    }
+                    .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 Button(action: advance) {
                     Text.shell(key).font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))

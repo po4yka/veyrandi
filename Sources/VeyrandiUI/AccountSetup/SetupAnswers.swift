@@ -4,6 +4,20 @@
     import VeyrandiCore
     import VeyrandiPresentation
 
+    extension SetupPage {
+        var notes: [LocalizedStringKey] {
+            switch self {
+            case .currency: ["Choose a currency."]
+            case .place: ["Choose a type.", "Enter an account name."]
+            case .balance: ["Enter the balance."]
+            case .hour: ["Enter an amount.", "8 hours of work are one work day."]
+            case .country: ["Select a country."]
+            case .birth: ["Enter a birth year that gives an age from 0 to 110."]
+            default: []
+            }
+        }
+    }
+
     struct SetupWords: View {
         let page: SetupPage
         @AccessibilityFocusState.Binding var titled: SetupPage?
