@@ -136,6 +136,7 @@ The Mac app SHALL add Expense, Income, Transfer, and Refund records in the book 
 - **AND** each other form that Return confirms reads its fields when the person presses the key
 - **AND** the search field of the window does not take Return from a form in the inspector or in a sheet
 - **AND** Return in a field that adds an item to a list, such as a new category or a person, adds the item
+- **AND** the fields of a form do not show through the bar with its commands
 
 #### Scenario: Normal save
 

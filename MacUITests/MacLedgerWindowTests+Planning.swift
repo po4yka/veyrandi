@@ -165,10 +165,13 @@ extension MacLedgerWindowTests {
 
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
         let category = window.textFields["envelopeCategory"]
+        let form = window.scrollViews.containing(.textField, identifier: "envelopeCategory").firstMatch
+        reveal(category, in: form)
         category.click()
         category.typeText(label + "\r")
         let limit = window.textFields.matching(identifier: "envelopeLimit").element(boundBy: index)
         XCTAssertTrue(limit.waitForExistence(timeout: 5))
+        reveal(limit, in: form)
         limit.click()
         limit.typeText(amount)
     }

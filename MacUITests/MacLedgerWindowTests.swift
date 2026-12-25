@@ -310,6 +310,14 @@ final class MacLedgerWindowTests: XCTestCase {
         picker.menuItems[title].click()
     }
 
+    func reveal(_ element: XCUIElement, in area: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 6))
+        for step in 0..<12 where !area.frame.contains(element.frame) {
+            area.scroll(byDeltaX: 0, deltaY: step < 6 ? -150 : 300)
+        }
+        XCTAssertTrue(area.frame.contains(element.frame), "\(element.frame) in \(area.frame)")
+    }
+
     func openPlanning(_ section: String, in window: XCUIElement) {
         window.staticTexts["Planning"].firstMatch.click()
         let sections = window.descendants(matching: .any)["planKind"].firstMatch
