@@ -69,7 +69,11 @@ public final class ShellState {
     public var transactions: TransactionsPresentation
     public private(set) var amountsHidden: Bool
     public var lifeTimeUnit = false {
-        didSet { if lifeTimeUnit != oldValue { lifeTimeUnitDidChange?(lifeTimeUnit) } }
+        didSet {
+            guard lifeTimeUnit != oldValue else { return }
+            withMutation(keyPath: \.lifeTimeUnit) {}
+            lifeTimeUnitDidChange?(lifeTimeUnit)
+        }
     }
     @ObservationIgnored public var lifeTimeUnitDidChange: (@MainActor (Bool) -> Void)?
     @ObservationIgnored public private(set) var unitRingOrigin: CGPoint?

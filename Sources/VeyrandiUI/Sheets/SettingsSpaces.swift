@@ -7,11 +7,11 @@
     struct SettingsSpaceHead: View {
         let session: NativeLocalBooksSession
         let isExample: Bool
+        @Binding var naming: NativeSpaceNameSheet.Kind?
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @State private var creating = false
         @State private var chosen: SpaceID?
         @State private var refused = false
         @State private var change: Task<Void, Never>?
@@ -23,7 +23,6 @@
             Section {
                 spaces
                     .buttonStyle(.plain)
-                    .sheet(isPresented: $creating) { NativeSpaceNameSheet(kind: .create, session: session) }
                     .lumenOpenRows()
                     .listRowInsets(EdgeInsets())
             } footer: {
@@ -84,7 +83,7 @@
                 }
             }
             Button {
-                if chosen == nil, !session.isBusy { creating = true }
+                if chosen == nil, !session.isBusy { naming = .create }
             } label: {
                 SettingsSpaceItem(name: Localizer(locale: locale)("New space"), selected: false) {
                     SettingsNewSpaceMark()
@@ -170,37 +169,39 @@
 
     struct SettingsRenameSpaceRow: View {
         let session: NativeLocalBooksSession
+        @Binding var naming: NativeSpaceNameSheet.Kind?
         @Environment(\.amountsHidden) private var hidden
-        @State private var renaming = false
 
         var body: some View {
             if let value = session.value, let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }),
                 case .restored = book.location
             {
                 Button {
-                    renaming = true
+                    naming = .rename(book)
                 } label: {
                     SettingsActionLabel("Rename space")
                 }
                 .disabled(session.isBusy || hidden)
                 .nativeWriteControl()
                 .accessibilityIdentifier("native.settings.space.rename")
-                .sheet(isPresented: $renaming) {
-                    NativeSpaceNameSheet(kind: .rename(book), session: session)
-                }
             }
         }
     }
 
     struct NativeSpaceNameSheet: View {
-        enum Kind {
+        enum Kind: Identifiable {
             case create
             case rename(NativeLocalBook)
+            var id: SpaceID? {
+                if case .rename(let book) = self { book.spaceID } else { nil }
+            }
         }
 
         let kind: Kind
         let session: NativeLocalBooksSession
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.verticalSizeClass) private var height
         @State private var name = ""
         @State private var submitted = false
         @FocusState private var focused: Bool
@@ -212,6 +213,7 @@
         private var action: LocalizedStringKey {
             if case .create = kind { "Create" } else { "Rename" }
         }
+        private var pinned: Bool { !textSize.isAccessibilitySize && height != .compact }
 
         var body: some View {
             NavigationStack {
@@ -227,28 +229,40 @@
                             Text.shell("Cancel")
                         }
                     }
-                }
-                .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 8) {
-                        if trimmed.isEmpty {
-                            Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        }
-                        Button {
-                            Task { await submit() }
-                        } label: {
-                            Text.shell(action).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.borderedProminent).controlSize(.large)
-                        .disabled(trimmed.isEmpty || session.isBusy)
-                        .accessibilityIdentifier("native.space.save")
+                    if !pinned {
+                        ToolbarItem(placement: .confirmationAction) { save }
                     }
-                    .padding()
+                }
+                .safeAreaBar(edge: .bottom) {
+                    if pinned {
+                        VStack(spacing: 8) {
+                            hint
+                            save.buttonStyle(.borderedProminent).controlSize(.large)
+                        }
+                        .padding()
+                    }
                 }
             }
             .onAppear {
                 if case .rename(let book) = kind { name = book.name }
                 focused = true
             }
+        }
+
+        @ViewBuilder private var hint: some View {
+            if trimmed.isEmpty {
+                Text.shell("Enter a name.").font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+            }
+        }
+
+        private var save: some View {
+            Button {
+                Task { await submit() }
+            } label: {
+                Text.shell(action).frame(maxWidth: pinned ? .infinity : nil)
+            }
+            .disabled(trimmed.isEmpty || session.isBusy)
+            .accessibilityIdentifier("native.space.save")
         }
 
         @ViewBuilder private var nameSection: some View {
@@ -258,11 +272,14 @@
                     .submitLabel(.done)
                     .accessibilityIdentifier("native.space.name")
             } footer: {
-                if session.failed && submitted {
-                    Text.shell("The space was not saved. Your entry is kept.")
-                        .accessibilityIdentifier("native.space.failed")
-                } else if case .create = kind {
-                    Text.shell("A new space starts empty. Your other spaces stay as they are.")
+                VStack(alignment: .leading, spacing: 4) {
+                    if !pinned { hint }
+                    if session.failed && submitted {
+                        Text.shell("The space was not saved. Your entry is kept.")
+                            .accessibilityIdentifier("native.space.failed")
+                    } else if case .create = kind {
+                        Text.shell("A new space starts empty. Your other spaces stay as they are.")
+                    }
                 }
             }
         }

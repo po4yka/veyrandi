@@ -80,7 +80,7 @@ enum NativeBudgetFormAmounts {
         var result: [EntityID<BudgetRule>: ReasonText] = [:]
         for envelope in input.envelopes {
             guard let reason = reasons[envelope.ruleID] else { continue }
-            let name = names[envelope.categoryID] ?? ""
+            let name = NativeNameMask.name(names[envelope.categoryID] ?? "", hidden: shown.hidden)
             result[envelope.ruleID] = .init(
                 row: text(reason, name: name, locale: shown.locale, hidden: shown.hidden),
                 hint: hint(reason, name: name, locale: shown.locale, hidden: shown.hidden))

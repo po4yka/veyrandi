@@ -4,6 +4,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiUI
 
 struct UpcomingPaymentEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(
@@ -57,12 +58,17 @@ struct UpcomingDueIntent: AppIntent {
         } else {
             answer = .needsUpdate
         }
+        let hidden = snapshot?.amountsHidden == true
+        let title = NativeNameMask.name(payment.id, hidden: hidden)
+        let shown = answer.maskingNames(hidden: hidden)
         return .result(
-            dialog: dialog(snapshot, answer: answer),
-            view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .due(title: payment.id, answer: answer)))
+            dialog: dialog(snapshot, title: title, answer: shown),
+            view: SystemSurfaceSnippetView(snapshot: snapshot, kind: .due(title: title, answer: shown)))
     }
 
-    private func dialog(_ stored: SystemSurfaceSnapshot?, answer: SystemSurfaceUpcoming.DueAnswer) -> IntentDialog {
+    private func dialog(
+        _ stored: SystemSurfaceSnapshot?, title: String, answer: SystemSurfaceUpcoming.DueAnswer
+    ) -> IntentDialog {
         switch SystemSurfaceIntentAnswer.gate(stored) {
         case .closed(let dialog):
             return dialog
@@ -75,7 +81,7 @@ struct UpcomingDueIntent: AppIntent {
             case .noneDue:
                 return IntentDialog(
                     LocalizedStringResource(
-                        "Nothing named \(payment.id) is due in the next 14 days.", table: "AppIntents"))
+                        "Nothing named \(title) is due in the next 14 days.", table: "AppIntents"))
             }
             let date = SystemSurfaceText(localeIdentifier: snapshot.localeIdentifier).spokenDayMonth(item.date)
             if !snapshot.amountsHidden, let amount = item.amount {
@@ -85,5 +91,16 @@ struct UpcomingDueIntent: AppIntent {
             }
             return IntentDialog(LocalizedStringResource("\(item.title) is due on \(date).", table: "AppIntents"))
         }
+    }
+}
+
+extension SystemSurfaceUpcoming.DueAnswer {
+    fileprivate func maskingNames(hidden: Bool) -> Self {
+        guard hidden, case .payment(let item) = self else { return self }
+        return .payment(
+            .init(
+                id: item.id, date: item.date, title: NativeNameMask.masked(item.title), amount: item.amount,
+                kind: item.kind, eventID: item.eventID, subscriptionID: item.subscriptionID,
+                accountName: item.accountName.map(NativeNameMask.masked)))
     }
 }

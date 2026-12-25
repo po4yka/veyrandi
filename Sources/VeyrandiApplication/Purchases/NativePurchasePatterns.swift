@@ -15,6 +15,14 @@ public struct NativePatternGroup: Hashable, Sendable {
     public let answered: Int
     public let notWorthIt: Int
     public let records: [EntityID<LedgerEvent>]
+
+    package init(key: NativePatternKey, answered: Int, notWorthIt: Int, records: [EntityID<LedgerEvent>]) {
+        self.key = key
+        self.answered = answered
+        self.notWorthIt = notWorthIt
+        self.records = records
+    }
+
     public var percent: Int? {
         guard answered >= NativePurchasePatterns.minimumAnswers else { return nil }
         let (quotient, remainder) = (notWorthIt * 100).quotientAndRemainder(dividingBy: answered)
