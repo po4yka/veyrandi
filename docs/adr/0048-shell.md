@@ -17,6 +17,10 @@ the decisions here. Each entry names the file that holds the code.
 - Ask for the sidebar at each width. A placement that follows the size class makes the system present each open sheet of a tab again when a regular-width iPhone rotates to portrait. The sheet then loses its input. (`Sources/VeyrandiUI/Shell/AppShell.swift`)
 - `accessibilityHidden` on the `TabView` does not reach the tab bar and the toolbar, because UIKit draws them. `ShellAccessibilityGate` hides the view of the tab controller while no book is open, so VoiceOver does not offer controls that do nothing yet. (`Sources/VeyrandiUI/Shell/ShellAccessibilityGate.swift`)
 
+### VeyrandiUI: Display unit
+
+- A change of the display unit tells its readers two times: before the write and after it. Observation tells them only before the write. When SwiftUI has other updates that wait, an animated write makes it run the views at once, before the new value is there. A view then reads the old unit and does not get the change. After the first save of an hourly rate, the unit switch stayed on money for this reason. (`Sources/VeyrandiUI/Navigation/ShellState.swift`)
+
 ### VeyrandiUI: Focus return
 
 - The shell requests the presenting control only after the native sheet finishes dismissing. It requests it only while the page that presented the sheet is still on top of the selected destination. (`Sources/VeyrandiUI/Navigation/ShellState.swift`)
