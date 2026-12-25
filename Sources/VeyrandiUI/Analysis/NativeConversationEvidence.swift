@@ -57,11 +57,11 @@ struct NativeAnalysisMoneyText {
                 } else if value.name.isEmpty {
                     Text.shell(value.kind.isCategory ? "No category" : "Spent")
                 } else {
-                    Text(verbatim: value.name)
+                    Text(verbatim: NativeNameMask.name(value.name, hidden: hidden))
                 }
             case .record(let record):
                 if let counterparty = record.counterparty {
-                    Text(verbatim: counterparty)
+                    Text(verbatim: NativeNameMask.name(counterparty, hidden: hidden))
                 } else if let date = NativeFinancialDay.display(record.date) {
                     Text(date, format: .dateTime.month().day())
                 }
@@ -193,8 +193,12 @@ struct NativeAnalysisMoneyText {
                         Text(verbatim: text.shown).accessibilityLabel(Text(verbatim: text.spoken))
                     } label: {
                         VStack(alignment: .leading) {
-                            if !value.name.isEmpty {
-                                Text(verbatim: value.name)
+                            if value.kind == .balance {
+                                Text(
+                                    verbatim: NativeAnalysisAccountPresentation.name(
+                                        value.name, hidden: hidden, locale: locale))
+                            } else if !value.name.isEmpty {
+                                Text(verbatim: NativeNameMask.name(value.name, hidden: hidden))
                             } else if value.kind.isCategory {
                                 Text.shell("No category")
                             }

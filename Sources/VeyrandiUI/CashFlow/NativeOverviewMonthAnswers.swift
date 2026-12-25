@@ -26,6 +26,18 @@
     }
 
     enum NativeOverviewMonthText {
+        static func unbroken(_ sentence: String, periods: [FinancialDateRange], locale: Locale) -> String {
+            periods.map { OverviewPresentation.period($0, locale: locale) }.reduce(sentence) { sentence, period in
+                sentence.replacing(
+                    period,
+                    with:
+                        period
+                        .replacing(" ", with: "\u{00A0}", maxReplacements: 1)
+                        .replacing("\u{2009}", with: "\u{202F}")
+                        .replacing(/[–—]/) { "\u{2060}\($0.output)\u{2060}" })
+            }
+        }
+
         static func change(
             _ month: NativeOverviewMonthChange, locale: Locale, spoken: Bool
         ) -> String {
@@ -53,11 +65,12 @@
         }
 
         static func largest(
-            _ row: NativeOverviewMonthChange.Category, estimated: Bool, locale: Locale, spoken: Bool
+            _ row: NativeOverviewMonthChange.Category, locale: Locale, spoken: Bool
         ) -> String? {
             guard let money = OverviewPresentation.money(row.change) else { return nil }
             let localizer = Localizer(locale: locale)
             let name = row.name ?? localizer("No category")
+            let estimated = row.estimates.change
             let amount =
                 spoken
                 ? OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: true)
@@ -81,7 +94,7 @@
                             .font(Font.allo(.subheadline)).foregroundStyle(Color.primary)
                         if let top = month.categories.first,
                             let line = NativeOverviewMonthText.largest(
-                                top, estimated: month.estimates.change, locale: locale, spoken: false)
+                                top, locale: locale, spoken: false)
                         {
                             Text(verbatim: line).font(Font.allo(.subheadline)).foregroundStyle(
                                 OverviewColors.secondaryLabel)
@@ -106,7 +119,7 @@
             let sentence = NativeOverviewMonthText.change(month, locale: locale, spoken: true)
             guard let top = month.categories.first,
                 let line = NativeOverviewMonthText.largest(
-                    top, estimated: month.estimates.change, locale: locale, spoken: true)
+                    top, locale: locale, spoken: true)
             else { return sentence }
             return sentence + " " + line
         }

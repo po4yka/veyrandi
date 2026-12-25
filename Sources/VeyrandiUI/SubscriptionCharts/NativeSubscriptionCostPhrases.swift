@@ -33,8 +33,6 @@ struct NativeSubscriptionCostPhrases {
         return localizer("Save \(saving) in 12 months, about \(month) a month")
     }
 
-    var whatIfPrompt: String { localizer("Turn a subscription off to see the plan without it.") }
-
     func whatIfLabel(current: String, remaining: String, saving: String) -> String {
         localizer("Current plan \(current); what if \(remaining); saving \(saving)")
     }

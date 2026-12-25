@@ -23,6 +23,8 @@
             _excluded = State(initialValue: Set(plan.rows.filter { names.contains($0.name) }.map(\.subscriptionID)))
         }
 
+        private var today: FinancialDate? { FinancialDate.ifValid(year: 2026, month: 9, day: 24) }
+
         private func makeFixture() throws -> NativeSubscriptionWhatIf? {
             try NativeSubscriptionWhatIf.make(plan: plan, excluding: excluded)
         }
@@ -32,17 +34,11 @@
                 if let result {
                     List {
                         Section {
-                            NativeSubscriptionWhatIfResult(
-                                result: result, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24))
+                            NativeSubscriptionWhatIfResult(result: result, today: today)
+                            NativeSubscriptionWhatIfToggles(rows: plan.rows, today: today, excluded: $excluded)
+                            if result.isActive { NativeSubscriptionWhatIfSaving(result: result, today: today) }
                         } header: {
                             Text.shell("What if")
-                        }
-                        Section {
-                            NativeSubscriptionWhatIfToggles(
-                                rows: plan.rows, today: FinancialDate.ifValid(year: 2026, month: 9, day: 24),
-                                excluded: $excluded)
-                        } header: {
-                            Text.shell("Turn a subscription off to see the plan without it.").textCase(nil)
                         }
                     }
                 } else {

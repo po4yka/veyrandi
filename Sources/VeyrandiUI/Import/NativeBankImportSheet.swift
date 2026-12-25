@@ -143,7 +143,7 @@
                             LabeledContent {
                                 Text(verbatim: plan.currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                             } label: {
-                                Text(verbatim: plan.name)
+                                Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                             }
                         }
                         if !hidden {
@@ -184,7 +184,7 @@
                     LabeledContent {
                         Text.shell(NativeBankImportReview.cadence(plan.cadence)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text(verbatim: plan.name)
+                        Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                     }
                 }
             } header: {

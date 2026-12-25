@@ -17,7 +17,7 @@
             } else if destination == .analytics {
                 NativeAnalyticsStackScope { stack }
             } else if destination == .transactions, showsRecordPanes {
-                TransactionsPanesView()
+                TransactionsRoot(besideRecordPane: true)
             } else {
                 stack
             }
@@ -60,7 +60,7 @@
             case .planning: PlanningRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
             case .capital:
                 CapitalRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
-            case .analytics: AnalyticsRoot().modifier(NativeReadableColumn(width: NativeReadableColumn.pageWidth))
+            case .analytics: AnalyticsRoot()
             }
         }
     }

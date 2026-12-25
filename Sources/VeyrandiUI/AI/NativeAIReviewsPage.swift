@@ -7,6 +7,7 @@
     struct NativeAIReviewsPage: View {
         let session: NativeAISettingsSession
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.amountsHidden) private var hidden
 
         private var reviews: [NativeAIReviewPolicy] {
             session.preferences.reviews.filter { $0.spaceID == ledger.spaceID }
@@ -24,7 +25,7 @@
                                     LumenWords(review.paused ? "Paused" : NativeAIReviewText.cadence(review.cadence))
                                         .foregroundStyle(Lumen.secondaryInk)
                                 } label: {
-                                    Text(verbatim: review.name)
+                                    Text(verbatim: NativeNameMask.name(review.name, hidden: hidden))
                                 }
                             }
                             .accessibilityIdentifier("native.ai.review.\(review.id.uuidString)")
@@ -128,6 +129,7 @@
         @Environment(\.settingsSheetDismiss) private var closeSettings
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var askDelete = false
 
         private var review: NativeAIReviewPolicy? { session.preferences.reviews.first { $0.id == id } }
@@ -173,7 +175,7 @@
                     }
                 }
             }
-            .navigationTitle(Text(verbatim: review?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(review?.name ?? "", hidden: hidden)))
             .toolbarTitleDisplayMode(.inline)
             .task {
                 let language = AppLanguage(matching: locale)

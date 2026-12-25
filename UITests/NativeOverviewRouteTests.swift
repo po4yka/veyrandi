@@ -60,7 +60,9 @@ final class NativeOverviewRouteTests: XCTestCase {
     }
 
     func testTripDetailStaysOnTheSameTripAfterClosingIt() {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let app = launchShell(
+            ShellLaunch.english + ShellLaunch.fullOverview
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         let card = app.buttons["native.overview.trip.card"]
         reveal(card, in: app)

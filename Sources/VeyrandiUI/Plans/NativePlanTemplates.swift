@@ -179,7 +179,7 @@
                 } label: {
                     Text.shell("Priority")
                 }
-                if let note = template.note { Text(verbatim: note) }
+                if let note = NativeNameMask.note(template.note, hidden: hidden) { Text(verbatim: note) }
             }
         }
 

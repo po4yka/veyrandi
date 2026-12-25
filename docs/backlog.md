@@ -875,7 +875,7 @@ An audit of the native app against the retired HTML mockups left 64 open gap row
 - Implement or defer AN-30, AN-32 (month story and equivalents).
 - Implement or defer SE-10 to SE-13, SE-16 and SE-38 (sync, restore, storage full).
 - Implement or defer SE-7, SE-19, SE-20, SE-21, SE-23 (automation and connections).
-- Implement or defer SE-27, SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
+- Implement or defer SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
 - Implement or defer SY-6, SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
 - Implement or defer SY-15, SY-30 (iPad sheets and sidebar).
 - Implement or defer SY-17 to SY-23, SY-33, SY-34 (notifications, Siri, trip cover, Live Activity, hidden snapshot).
@@ -1068,11 +1068,6 @@ File sync to a folder that the person picks is in the app ([local-data-services]
 
 - Connections has the groups Accounts ("No connected accounts", "Add a connection", footer "A connection is read-only. It needs a supported provider in your country."), Capture ("Apple Pay", "Bank notifications", "Share sheet", each On or Off), and Automation ("Shortcuts and Siri", "Personal data API" with "No tokens").
 - Footer of the page: "Records come from entry, import, and capture."
-
-#### SE-27 Setup flow
-
-- First-launch setup is three full-screen steps, each with a docked Button and its reason.
-- Common currencies EUR, GEL, RUB, and USD, with nothing selected. Create turns off at the first tap. A failed save keeps the entries.
 
 #### SE-28 Space menu with every space
 

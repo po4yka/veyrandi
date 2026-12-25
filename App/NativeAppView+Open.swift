@@ -11,6 +11,7 @@ extension NativeAppView {
         failed = false
         do {
             let configuration = try configurationOverride ?? NativeStoreConfiguration.current()
+            try await prepare?()
             if access == nil { access = NativeAccessComposition.session(owner: configuration.localOwner.id) }
             let registry = try await configuration.registry()
             let accepted = try await NativeStoreLog.step("local-registry.sqlite read") { try await registry.read() }

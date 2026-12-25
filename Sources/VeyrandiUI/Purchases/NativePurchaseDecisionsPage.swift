@@ -10,22 +10,23 @@
         @Environment(\.nativeCurrencySession) private var currency
         @State private var sheet: NativePurchaseSheet?
         @State private var focused = false
+        @State private var weave: NativeWaitThreads?
+        @Environment(\.nativeBookWritable) private var writable
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             LumenList {
                 if let purchases, purchases.loaded {
-                    Section {
-                        Button {
-                            sheet = .check
-                        } label: {
-                            Text.shell("Check a purchase")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .accessibilityIdentifier("native.purchases.check")
+                    if purchases.failed {
+                        Text.shell("Could not save. Your last change was not kept. Try again.")
+                            .accessibilityIdentifier("native.purchases.failed")
                     }
+                    let weave = weave ?? NativeWaitThreads(waits: purchases.book.waits, now: ledger.now())
+                    NativeWaitingListSection(session: purchases, weave: weave, still: still) { sheet = $0 }
                     NativeWalletReviewSection(session: purchases) { sheet = $0 }
-                    NativeWaitingListSection(session: purchases) { sheet = $0 }
                     NativePurchaseReviewSection(session: purchases) { sheet = $0 }
+                    NativeDecidedSection(session: purchases, shown: weave.waits, still: still) { sheet = $0 }
                     NativeCommitmentsSection(session: purchases) { sheet = $0 }
                     NativeChallengesSection(session: purchases) { sheet = $0 }
                     Section {
@@ -42,12 +43,16 @@
                         }
                         .accessibilityIdentifier("native.purchases.shortcuts.open")
                     }
-                    if purchases.failed {
-                        Text.shell("Could not save. Your last change was not kept. Try again.")
-                            .accessibilityIdentifier("native.purchases.failed")
-                    }
                 } else if purchases?.failed == true {
                     Text.shell("Purchase decisions are unavailable.")
+                    Button {
+                        Task {
+                            await purchases?.load()
+                            await purchases?.receiveWalletPayments()
+                        }
+                    } label: {
+                        Text.shell("Retry")
+                    }
                 } else {
                     LumenWaitRows()
                 }
@@ -55,10 +60,56 @@
             .accessibilityIdentifier("native.purchases")
             .navigationTitle(Text.shell("Purchase decisions"))
             .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if purchases?.loaded == true, writable {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            sheet = .addWait
+                        } label: {
+                            Label {
+                                Text.shell("Add to waiting list")
+                            } icon: {
+                                Image(systemName: "plus")
+                            }
+                        }
+                        .accessibilityIdentifier("native.purchases.wait.add")
+                    }
+                }
+            }
+            .task(id: cue) { await settle() }
             .task { await purchases?.receiveWalletPayments() }
             .task(id: purchases?.loaded == true && ledger.book != nil) { openFocus() }
             .sheet(item: $sheet) { sheet in
                 if let purchases { content(sheet, session: purchases) }
+            }
+        }
+
+        private struct Cue: Equatable {
+            let waits: [NativePurchaseWait]?
+            let covered: Bool
+        }
+
+        private var cue: Cue {
+            .init(
+                waits: purchases?.loaded == true ? purchases?.book.waits : nil,
+                covered: sheet != nil || scenePhase != .active)
+        }
+
+        private var still: Bool { reduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled }
+
+        private func settle() async {
+            let cue = cue
+            guard let waits = cue.waits else { return }
+            guard let shown = weave else {
+                weave = NativeWaitThreads(waits: waits, now: ledger.now())
+                return
+            }
+            guard !cue.covered, (try? await Task.sleep(for: Motion.long)) != nil else { return }
+            let next = NativeWaitThreads(waits: waits, now: ledger.now(), after: shown)
+            guard next != shown else { return }
+            let quiet = next.waits == shown.waits || still && next.threads.isEmpty
+            withAnimation(quiet ? nil : still ? Motion.settle(Motion.reduced) : Motion.lumen) {
+                weave = next
             }
         }
 

@@ -8,7 +8,8 @@ extension NativeAppView {
     }
 
     var exampleNotice: some View {
-        NativeOverviewDemoBanner(action: leaveExample, disabled: opening || leavingExample, inRoot: true)
+        NativeOverviewDemoBanner(
+            action: leaveExample, disabled: ledger == nil || opening || leavingExample, inRoot: true)
     }
 
     func leaveExample() {

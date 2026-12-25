@@ -11,6 +11,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var overview
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var addedTags: Set<ScopedReference<VeyrandiCore.Tag>> = []
 
         var body: some View {
@@ -95,7 +96,7 @@
                     NavigationLink {
                         review(.category(.init(spaceID: value.metadata.spaceID, id: value.id)))
                     } label: {
-                        Text(verbatim: value.name)
+                        Text(verbatim: NativeNameMask.name(value.name, hidden: hidden))
                     }
                     .accessibilityIdentifier("native.record.batch.category.\(value.name)")
                 }
@@ -119,7 +120,7 @@
                                     if isOn { addedTags.insert(reference) } else { addedTags.remove(reference) }
                                 })
                         ) {
-                            Text(verbatim: tag.name)
+                            Text(verbatim: NativeNameMask.name(tag.name, hidden: hidden))
                         }
                         .accessibilityIdentifier("native.record.batch.tag.\(tag.name)")
                     }
@@ -154,7 +155,7 @@
                             onAccepted()
                         }
                     } label: {
-                        Text(verbatim: trip.definition.name)
+                        Text(verbatim: NativeNameMask.name(trip.definition.name, hidden: hidden))
                     }
                 }
             }

@@ -114,12 +114,13 @@ public final class ShellState {
         return true
     }
 
-    public init(space: ShellSpace, now: Date, amountsHidden: Bool = false) {
+    public init(space: ShellSpace, now: Date, selection: RootDestination? = nil, amountsHidden: Bool = false) {
         #if DEBUG && os(iOS)
             self.selection =
-                LumenLaunchArgument.string("overview-probe-root").flatMap(RootDestination.init(rawValue:)) ?? .overview
+                selection ?? LumenLaunchArgument.string("overview-probe-root").flatMap(RootDestination.init(rawValue:))
+                ?? .overview
         #else
-            self.selection = .overview
+            self.selection = selection ?? .overview
         #endif
         self.paths = [:]
         self.sheet = nil

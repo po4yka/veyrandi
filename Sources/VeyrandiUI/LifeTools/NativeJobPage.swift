@@ -35,7 +35,7 @@
                     Text.shell("This record is no longer available.").lumenOpenRows()
                 }
             }
-            .navigationTitle(Text(verbatim: job?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(job?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.job")
             .sheet(item: $sheet) { kind in
                 if let life, let job {
@@ -303,8 +303,12 @@
             let amount =
                 figures?.text(component.amount, on: day, as: meaning, estimated: false)?.shown
                 ?? Localizer(locale: locale).money(component.amount)
+            let title =
+                hidden
+                ? NativeSourceRecords.payee(of: event, in: book).map(NativeNameMask.masked) ?? ""
+                : NativeSourceRecords.title(of: event, in: book)
             let parts = [
-                NativePlanText.day(day, locale: locale), NativeSourceRecords.title(of: event, in: book),
+                NativePlanText.day(day, locale: locale), title,
                 hidden ? "" : amount,
             ]
             return parts.filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
