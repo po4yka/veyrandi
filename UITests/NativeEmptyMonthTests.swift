@@ -51,11 +51,16 @@ final class NativeEmptyMonthTests: XCTestCase {
         XCTAssertTrue(nearest.label.hasSuffix("1 record"), nearest.label)
         let empty = app.buttons["native.transactions.month"].value as? String ?? ""
         let month = nearest.label.components(separatedBy: " · ").first ?? ""
+        let titles = app.navigationBars.matching(identifier: "Transactions")
+        XCTAssertEqual(titles.count, 1, "The record panes below the empty month must stay hidden from VoiceOver.")
+        let titleHeight = titles.firstMatch.frame.height
         nearest.tap()
         XCTAssertTrue(nearest.waitForNonExistence(timeout: shellTimeout))
         let selected = app.buttons["native.transactions.month"].value as? String ?? ""
         XCTAssertTrue(selected.hasPrefix(month.prefix(3)) && selected.hasSuffix(month.suffix(4)), selected)
         XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            titles.firstMatch.frame.height, titleHeight, accuracy: 16, "The large title must show with the records.")
 
         movePeriod("native.transactions.month", .current(label: "Current month"), expecting: empty, in: app)
         XCTAssertTrue(nearest.waitForExistence(timeout: shellTimeout), "The empty month must show its own page again.")
@@ -72,11 +77,21 @@ final class NativeEmptyMonthTests: XCTestCase {
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
         let detail = app.shellElement("native.transaction.detail")
         let nearest = app.buttons["native.transactions.empty.nearest"]
+        let title = app.navigationBars["Transactions"]
+        let sidebarButtons = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
+        var opened: (titleHeight: CGFloat, sidebarButtons: Int)?
         for visit in ["first", "second"] {
             XCTAssertTrue(app.buttons["native.transactions.dayLine"].waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(
                 detail.waitForExistence(timeout: isPad ? shellTimeout : 0), isPad,
                 "A month with records must have its record pane before the \(visit) empty month.")
+            XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+            let before = opened ?? (title.frame.height, sidebarButtons.count)
+            opened = before
+            XCTAssertEqual(
+                title.frame.height, before.titleHeight, accuracy: 2, "The large title must return with the records.")
+            XCTAssertEqual(
+                sidebarButtons.count, before.sidebarButtons, "The list must not get a sidebar button on its return.")
             guard movePeriod("native.transactions.month", .earlier(fromIndex: 0), in: app) else { return }
             XCTAssertTrue(detail.waitForNonExistence(timeout: shellTimeout), "An empty month has no record to show.")
             guard nearest.waitForExistence(timeout: shellTimeout) else {

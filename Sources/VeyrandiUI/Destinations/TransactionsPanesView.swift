@@ -14,10 +14,12 @@
 
         var body: some View {
             ZStack {
+                panes
+                    .opacity(emptyMonthFillsWindow ? 0 : 1)
+                    .allowsHitTesting(!emptyMonthFillsWindow)
+                    .accessibilityHidden(emptyMonthFillsWindow)
                 if emptyMonthFillsWindow {
                     NavigationStack { list.contentMargins(.horizontal, 20, for: .scrollContent) }
-                } else {
-                    panes
                 }
             }
             .lumenPage()
@@ -38,10 +40,18 @@
 
         private var panes: some View {
             NavigationSplitView(columnVisibility: .constant(.all)) {
-                list
-                    .environment(\.horizontalSizeClass, .regular)
-                    .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
-                    .toolbar(removing: .sidebarToggle)
+                ZStack {
+                    if emptyMonthFillsWindow {
+                        Color.clear
+                            .navigationTitle(Text.shell(LocalizedStringKey(RootDestination.transactions.titleKey)))
+                            .toolbarTitleDisplayMode(.large)
+                    } else {
+                        list
+                    }
+                }
+                .environment(\.horizontalSizeClass, .regular)
+                .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 420)
+                .toolbar(removing: .sidebarToggle)
             } detail: {
                 NavigationStack(path: panePath) {
                     pane
