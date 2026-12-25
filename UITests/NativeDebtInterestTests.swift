@@ -64,8 +64,8 @@ final class NativeDebtInterestTests: XCTestCase {
         let name = app.textFields["native.debt.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Bank loan")
         enter("1000", in: app.textFields["native.debt.principal"], app: app)
-        lifeTap(app.shellElement("native.debt.moreDetails"), in: app, inSheet: true)
-        lifeTap(app.shellElement("native.debt.accrual"), in: app, inSheet: true)
+        tapInForm(app.shellElement("native.debt.moreDetails"), in: app)
+        tapInForm(app.shellElement("native.debt.accrual"), in: app)
         app.buttons["With interest"].firstMatch.tap()
         enter("12", in: app.textFields["native.debt.rate"], app: app)
         enter("250", in: app.textFields["native.debt.minimum"], app: app)
@@ -131,7 +131,7 @@ final class NativeDebtInterestTests: XCTestCase {
         let repay = app.buttons["native.debt.repay"]
         moveBetweenBars(repay, in: app); repay.tap()
         let account = app.shellElement("native.debt.payment.account")
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); tapInForm(account, in: app)
         let source = app.buttons["Debt source · EUR"].firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: shellTimeout)); source.tap()
         enter("70", in: app.textFields["native.debt.payment.principal"], app: app)
@@ -199,16 +199,29 @@ final class NativeDebtInterestTests: XCTestCase {
     }
 
     private func enter(_ text: String, in field: XCUIElement, app: XCUIApplication) {
-        reveal(field, in: app)
-        field.tap(); field.typeText(text)
+        tapInForm(field, in: app)
+        field.typeText(text)
     }
 
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        var attempts = 0
-        while !(element.exists && element.isHittable), attempts < 8 {
-            app.swipeUp(velocity: .slow); attempts += 1
-        }
+    private func tapInForm(_ element: XCUIElement, in app: XCUIApplication) {
+        _ = element.waitForExistence(timeout: 2)
+        lifeReveal(element, in: app, inSheet: true)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
+        let docked = NSPredicate(
+            format: "identifier BEGINSWITH %@ AND (identifier ENDSWITH %@ OR identifier ENDSWITH %@)",
+            "native.debt.", ".save", ".review")
+        let action = app.buttons.matching(docked).firstMatch
+        let window = app.windows.firstMatch
+        for _ in 0..<8 {
+            let covered = action.exists ? element.frame.maxY - action.frame.minY : 0
+            guard covered > 0 else { return element.tap() }
+            let middle = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let travel = min(covered + 24, window.frame.height / 4)
+            middle.press(
+                forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -travel)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        XCTFail("\(element) stays behind the docked action: \(element.frame), action \(action.frame)")
     }
 
     private func tapWhenReady(_ button: XCUIElement, in app: XCUIApplication) async -> Bool {
