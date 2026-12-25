@@ -554,7 +554,8 @@ extension NativeBackupTests {
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
         let name = damaged.textFields["native.data.restore.name"]
-        name.tap(); name.typeText("Recovered\n")
+        guard focusTextField(name, in: damaged) else { return }
+        name.typeText("Recovered\n")
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(copy.wait(for: \.isSelected, toEqual: true, timeout: shellTimeout))
         XCTAssertEqual(name.value as? String, "Recovered")
