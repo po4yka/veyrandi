@@ -11,7 +11,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @State private var draft: NativeAccountDraft
         @State private var search = ""
         @State private var accountStep = false
@@ -56,10 +55,11 @@
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
             .safeAreaBar(edge: .bottom) {
-                primary(
-                    "Continue", identifier: "native.setup.continue",
-                    reason: draft.currency == nil ? "Choose a currency." : nil
+                SetupAction(
+                    title: "Continue", identifier: "native.setup.continue", enabled: draft.currency != nil,
+                    note: draft.currency == nil ? "Choose a currency." : nil, notes: SetupPage.currency.notes
                 ) { accountStep = true }
+                .padding()
             }
         }
 
@@ -83,12 +83,15 @@
             }
             .onDisappear { Task { await draft.release(in: ledger) } }
             .safeAreaBar(edge: .bottom) {
-                primary(
-                    "Create account", identifier: "native.setup.save", enabled: !locked && !draft.isSaving,
-                    reason: draft.blocked(locale)
+                let reason = draft.blocked(locale)
+                let isOpen = !locked && !draft.isSaving
+                SetupAction(
+                    title: "Create account", identifier: "native.setup.save", enabled: isOpen && reason == nil,
+                    note: isOpen ? reason : nil, notes: ["Enter an account name.", "Enter the balance."]
                 ) {
                     Task { if await draft.save(in: ledger, locale: locale) { onAccepted() } }
                 }
+                .padding()
             }
         }
 
@@ -123,26 +126,6 @@
         }
 
         private var balanceLabel: Text { Text.shell("Balance · \(draft.code ?? "")") }
-
-        private func primary(
-            _ key: LocalizedStringKey, identifier: String, enabled: Bool = true, reason: LocalizedStringKey?,
-            action: @escaping () -> Void
-        ) -> some View {
-            VStack(spacing: 8) {
-                if enabled, let reason {
-                    Text.shell(reason).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("\(identifier).reason")
-                }
-                Button(action: action) {
-                    Text.shell(key).font(Font.allo(.body, weight: .medium))
-                        .foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity).padding(.vertical, 8)
-                }
-                .lumenPrimaryAction().disabled(!enabled || reason != nil)
-                .accessibilityIdentifier(identifier)
-            }
-            .padding()
-        }
     }
 
     struct NativeCurrencySections: View {

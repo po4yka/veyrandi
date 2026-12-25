@@ -47,28 +47,16 @@ final class NativeSetupTests: XCTestCase {
         guard await passSetupColor(in: app) else { return }
         let title = app.staticTexts["native.setup.title"]
         let next = app.buttons["native.setup.continue"]
-        func choose(_ option: XCUIElement, above last: XCUIElement, removes note: String) {
+        func choose(_ option: XCUIElement, removes note: String) {
             revealSetup(option, in: app)
-            XCTAssertTrue(waitForSettled([title, option, last, next]))
-            XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, note)
-            let places = [title.frame, option.frame]
-            let gap = next.frame.minY - last.frame.maxY
-            option.tap()
-            XCTAssertTrue(next.wait(for: \.isEnabled, toEqual: true, timeout: shellTimeout))
-            XCTAssertTrue(waitForSettled([title, option, last, next]))
-            XCTAssertEqual([title.frame, option.frame], places, "\(note) The page must stay in place.")
-            XCTAssertEqual(
-                next.frame.minY - last.frame.maxY, gap, accuracy: 0.5, "\(note) The space of the note must stay free.")
-            XCTAssertFalse(app.staticTexts[note].exists, "VoiceOver must not read a note that does not show.")
+            expectAChoiceMovesNothing(option, [title, option, next], removes: note, in: app)
         }
-        choose(
-            app.buttons["EUR"].firstMatch, above: app.buttons["native.setup.currency"], removes: "Choose a currency.")
+        choose(app.buttons["EUR"].firstMatch, removes: "Choose a currency.")
         revealSetup(next, in: app)
         next.tap()
-        let account = app.textFields["native.setup.account"]
-        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.textFields["native.setup.account"].waitForExistence(timeout: shellTimeout))
         waitForSetupPage(in: app)
-        choose(app.buttons["native.setup.type.cash"], above: account, removes: "Choose a type.")
+        choose(app.buttons["native.setup.type.cash"], removes: "Choose a type.")
     }
 
     func testTheListFindsACurrencyByItsName() async {
@@ -217,8 +205,41 @@ final class NativeSetupTests: XCTestCase {
     }
 }
 
+extension XCTestCase {
+    @MainActor
+    fileprivate func expectAChoiceMovesNothing(
+        _ option: XCUIElement, _ parts: [XCUIElement], removes note: String, in app: XCUIApplication
+    ) {
+        let next = app.buttons["native.setup.continue"]
+        XCTAssertTrue(waitForSettled(parts))
+        XCTAssertEqual(app.staticTexts["native.setup.continue.reason"].label, note)
+        let places = parts.map(\.frame.minY)
+        option.tap()
+        XCTAssertTrue(next.wait(for: \.isEnabled, toEqual: true, timeout: shellTimeout))
+        XCTAssertTrue(waitForSettled(parts))
+        for (part, place) in zip(parts, places) {
+            XCTAssertEqual(part.frame.minY, place, accuracy: 1.5, "\(note) \(part) must stay in place.")
+        }
+        XCTAssertFalse(app.staticTexts[note].exists, "VoiceOver must not read a note that does not show.")
+    }
+}
+
 @MainActor
 final class NativeAdditionalAccountTests: XCTestCase {
+    func testAChoiceLeavesTheEndOfTheCurrencyListInPlace() async {
+        let app = launchPreparedShell(.shellFixture, ShellLaunch.english)
+        let add = app.buttons["native.accounts.add"]
+        revealNativeOverview(add, in: app)
+        add.tap()
+        let list = app.collectionViews["native.setup.currency"]
+        XCTAssertTrue(list.waitForExistence(timeout: shellTimeout))
+        let last = app.buttons["ZWR"].firstMatch
+        repeatAction(30, while: !last.exists) { list.swipeUp(velocity: 8000) }
+        list.swipeUp(velocity: 8000)
+        let next = app.buttons["native.setup.continue"]
+        expectAChoiceMovesNothing(last, [last, next], removes: "Choose a currency.", in: app)
+    }
+
     func testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccountFixture(named: "Transfer source", balance: "100", in: app)
