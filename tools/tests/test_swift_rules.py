@@ -444,7 +444,8 @@ SAMPLES: dict[str, tuple[str, str, str]] = {
                            "Text(t).foregroundStyle(.secondary)\n"),
     "docked-action-bar": ("Sources/VeyrandiUI/A.swift",
                           "form.safeAreaBar(edge: .bottom) { save }\n"
-                          "form.safeAreaBar(edge: .bottom, spacing: 0) { save }\n",
+                          "form.safeAreaBar(edge: .bottom, spacing: 0) { save }\n"
+                          "safeAreaBar(edge: VerticalEdge.bottom) { save }\n",
                           "form.safeAreaInset(edge: .bottom) { save }\n"
                           "form.safeAreaBar(edge: .top, spacing: 0) { title }\n"),
     "placeholder-ink": ("Sources/VeyrandiUI/A.swift",

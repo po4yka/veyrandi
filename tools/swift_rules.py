@@ -553,11 +553,10 @@ RULES: dict[str, Rule] = {
         placeholder_without_ink,
     ),
     "docked-action-bar": Rule(
-        re.compile(r"\.safeAreaBar\(\s*edge\s*:\s*\.bottom\b"),
+        re.compile(r"\bsafeAreaBar\(\s*edge\s*:\s*(?:VerticalEdge\s*)?\.bottom\b"),
         "Dock an action with safeAreaInset(edge: .bottom); a button in a safeAreaBar takes touches about 15 points "
         "outside its edge (docs/adr/0019-design-system.md).",
         ("Sources/VeyrandiUI",),
-        exclude=("Sources/VeyrandiUI/Entry/NativeEntryForm.swift",),
     ),
     "corner-radius-literal": Rule(
         re.compile(r"\bcornerRadius\s*:\s*[0-9]"),

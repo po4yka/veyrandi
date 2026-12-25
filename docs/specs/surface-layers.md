@@ -176,7 +176,7 @@ The touch area of the primary action SHALL end at its drawn edge and SHALL be at
 
 ### Requirement: Ground of an input dock
 
-An input dock is a bar at the bottom of a form that holds Done and the primary action while a field has the focus. It SHALL have an opaque ground of the page color, with a line at its top edge, across the full width of the form. The rows of the form SHALL NOT be visible behind or beside Done. When no field has the focus, the bar SHALL have no ground.
+An input dock is a bar at the bottom of a form that holds Done and the primary action while a field has the focus. It SHALL have an opaque ground in the color of the sheet, with a line at its top edge, across the full width of the form. The rows of the form SHALL NOT be visible behind or beside Done, and a touch on the ground SHALL start nothing. When no field has the focus, the bar SHALL have no ground, except in the record form, which SHALL keep it.
 
 #### Scenario: Done above a scrolled form
 
