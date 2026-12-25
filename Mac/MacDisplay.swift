@@ -59,24 +59,23 @@ extension EnvironmentValues {
 }
 
 private struct MacToggleStyle: ToggleStyle {
-    @Environment(\.macPalette) private var palette
-
     func makeBody(configuration: Configuration) -> some View {
-        Toggle(configuration).tint(Color(ShellTint.solidAssetName(for: palette), bundle: .presentation))
+        Toggle(configuration).macSolidTint()
     }
 }
 
-private struct MacPrimaryAction: ViewModifier {
+private struct MacSolidTint: ViewModifier {
     @Environment(\.macPalette) private var palette
 
     func body(content: Content) -> some View {
-        content.buttonStyle(.borderedProminent)
-            .tint(Color(ShellTint.solidAssetName(for: palette), bundle: .presentation))
+        content.tint(Color(ShellTint.solidAssetName(for: palette), bundle: .presentation))
     }
 }
 
 extension View {
-    func macPrimaryAction() -> some View { modifier(MacPrimaryAction()) }
+    func macSolidTint() -> some View { modifier(MacSolidTint()) }
+
+    func macPrimaryAction() -> some View { buttonStyle(.borderedProminent).macSolidTint() }
 }
 
 struct MacDisplayStyle: ViewModifier {

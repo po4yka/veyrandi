@@ -47,7 +47,7 @@ stable. The roles are:
 | Tint | `--tint` | Interactive controls (list below) |
 | On-tint | `--on-tint` | Text and symbols on a tint fill |
 | Mark | `--mark` | The one lit part of a thread mark or a chart: the current period, the spent share, the selected day. The fill of a bar that shows one share of a whole and has no category: a total budget, a goal, a share of assets. On a cover this bar keeps the label ink |
-| Solid | `--solid` | A fill below the white that the system draws: the track of a switch and a swipe action |
+| Solid | `--solid` | A fill below the white that the system draws: the track of a switch, a swipe action, the Add control, and a prominent button of the Mac app |
 | Ink | `--ink` | Chart marks without a category that are not the lit part, and progress rings |
 | Neutral | `--neutral` | Earlier periods of a trend line and other quiet chart marks |
 | Track | `--track` | The empty track of a bar, a ring, or a strip |
@@ -100,7 +100,7 @@ have no alias; an unknown palette id selects Slate.
 | Slate (default) | `--tint` | `#1C1C1E` | `#F2F2F7` | `#000000` | `#FFFFFF` |
 |  | `--on-tint` | `#FFFFFF` | `#0B0B0D` | `#FFFFFF` | `#000000` |
 |  | `--mark` | `#1D4A8F` | `#A9C6EE` | `#12336A` | `#DBE9FF` |
-|  | `--solid` | `#1D4A8F` | `#4877D2` | `#12336A` | `#4877D2` |
+|  | `--solid` | `#1D4A8F` | `#4673CC` | `#12336A` | `#4673CC` |
 |  | `--ink` | `#1C1C1E` | `#F2F2F7` | `#0D0D0F` | `#FFFFFF` |
 |  | `--neutral` | `#7B7B80` | `#85858A` | `#68686D` | `#9D9DA3` |
 | Sage | `--tint` | `#3C635E` | `#92BBB5` | `#20433E` | `#CFEEEA` |
@@ -112,13 +112,13 @@ have no alias; an unknown palette id selects Slate.
 | Stone | `--tint` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
 |  | `--mark` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
-|  | `--solid` | `#675849` | `#8B7461` | `#46392D` | `#8B7461` |
+|  | `--solid` | `#675849` | `#88715F` | `#46392D` | `#88715F` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
 |  | `--neutral` | `#7F7B78` | `#898581` | `#6C6864` | `#A29D9A` |
 | Graphite | `--tint` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
 |  | `--mark` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
-|  | `--solid` | `#4D4D4D` | `#7B7B7B` | `#3B3B3B` | `#7B7B7B` |
+|  | `--solid` | `#4D4D4D` | `#757575` | `#3B3B3B` | `#757575` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
 |  | `--neutral` | `#7C7C7C` | `#868686` | `#696969` | `#9E9E9E` |
 
@@ -132,8 +132,10 @@ the label ink: a lit part in the tint would look the same as the ink around it. 
 mark meets the text floor on each surface and fill of its mode. In Sage, Stone, and
 Graphite the mark is equal to the tint. The system draws a white knob on a switch
 and a white symbol on a swipe action, and an app cannot change that white. The dark
-appearance tint is light, so these fills use the solid, on which white has 3:1 or
-more. `lumenPage()` gives the solid to each switch of a page.
+appearance tint is light, so these fills use the solid, on which white has 4.5:1 or
+more. `lumenPage()` gives the solid to each switch of a page. The Mac app uses the
+solid also for its prominent buttons, checkboxes, and today, because macOS draws
+their white label or check mark. The Add control of the widgets uses the solid too.
 A swipe action that deletes also takes the tint of its page, not red. Each one sets
 `ShellTint.destructive`, the system red, on which white has 3:1 or more; the error
 color of the dark appearance is too light for a white symbol.
@@ -287,6 +289,8 @@ capsule button shape in every palette. A standalone text action is a text label 
 an optional icon, and no chevron, no underline, and no fill of its own. The capsule
 is the neutral `--fill` with the label in `--tint`. Under Increase Contrast the
 system fill gets darker, so the capsule has no fill and a tint outline instead.
+At the accessibility text sizes the shape is a rounded rectangle with a 20-point
+radius, because the corners of a tall capsule cut a label of more lines.
 A choice chip has the same capsule. While the chip is on, its fill is `--tint` and
 its label is `--on-tint`. In a list, the separator below a row with a capsule
 starts at the leading edge of the row content, as in the other rows, and not at the
@@ -307,7 +311,8 @@ the token source, and a finding fails the check.
 | --- | --- | --- |
 | Text: `--label`, `--label2`, `--cap`, the lead inks, `--tint`, and `--mark` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
 | Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
-| Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2`; the system white on `--solid` | 3:1 | 3:1 |
+| Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
+| Fixed white: the system white on `--solid` | 4.5:1 | 4.5:1 |
 
 The pair white on the light-appearance tint has one floor per drawer. The floor is
 4.5:1 where the app draws the label (`--on-tint` on `--tint`), and 3:1 only where

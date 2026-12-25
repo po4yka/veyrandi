@@ -217,8 +217,8 @@ def gate(d):
                 check(f'{p} --ink', pal['ink'][m], s, graphic(m), m)
                 check(f'{p} --neutral', pal['neutral'][m], s, graphic(m), m)
             check(f'{p} --on-tint', pal['onTint'][m], pal['tint'][m], text(m), m)
-            # The system draws a white knob or glyph on this fill and gives no way to recolor it.
-            check(f'{p} system white on --solid', '#FFFFFF', pal['solid'][m], graphic(m), m)
+            # The system draws a white knob, glyph, or Mac button label on this fill and gives no way to recolor it.
+            check(f'{p} system white on --solid', '#FFFFFF', pal['solid'][m], floors['text'][0], m)
             if base == 'light':
                 check(f'{p} system white label', '#FFFFFF', pal['tint'][m], floors['boldLabel'], m)
         for s in surfaces(m):

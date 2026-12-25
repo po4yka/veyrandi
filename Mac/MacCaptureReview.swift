@@ -60,7 +60,7 @@ struct MacCaptureReview: View {
                 ) {
                     Text(verbatim: card.item.name.isEmpty ? card.item.quote : card.item.name)
                 }
-                .toggleStyle(.checkbox)
+                .toggleStyle(.checkbox).macSolidTint()
                 .disabled(money == nil || session.needsDecision(card) || session.isLocked(card))
                 Spacer()
                 if let money { LumenMoneyText(money: money, size: .row) }
