@@ -20,11 +20,12 @@
 
         var body: some View {
             let text = Localizer(locale: locale)
+            let year = IntegerFormatStyle<Int>.number.grouping(.never).locale(locale)
             LumenForm {
                 Section {
                     row("Country of residence", text.country(estimate.table.country))
                     if let profile = session.model.profile {
-                        row("Birth year", String(profile.birthYear))
+                        row("Birth year", profile.birthYear.formatted(year))
                     }
                     row("Life table", text.tableChoice(estimate.table.choice))
                     row("Source", text.tableSource(estimate.table.source))
@@ -61,10 +62,10 @@
                         .accessibilityIdentifier("native.longevity.extension")
                 }
                 if let years = estimate.table.projection?.years, let first = years.first, let last = years.last {
-                    Text(verbatim: text("life.cohortTable \(String(first)) \(String(last))"))
+                    Text(verbatim: text("life.cohortTable \(first.formatted(year)) \(last.formatted(year))"))
                         .accessibilityIdentifier("native.longevity.cohort")
                 } else {
-                    Text(verbatim: text("life.periodTable \(String(estimate.table.referenceYear))"))
+                    Text(verbatim: text("life.periodTable \(estimate.table.referenceYear.formatted(year))"))
                 }
             }
         }
