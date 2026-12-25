@@ -133,56 +133,6 @@ final class NativeLongevityTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.longevity.delete"].exists, "An invalid input saves no profile.")
     }
 
-    func testATerritoryWithNoLifeTableSaysSoBeforeAndAfterSave() {
-        let app = launchShell(arguments(["-native-test-life-profile", "US", "1990"]))
-        openLongevity(in: app)
-        let median = element("native.longevity.median", in: app)
-        XCTAssertTrue(median.waitForExistence(timeout: shellTimeout))
-        let note = element("native.longevity.noTable", in: app)
-        XCTAssertFalse(note.exists, "A country with a life table needs no message.")
-        lifeCountry("AQ", in: app)
-        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
-        XCTAssertEqual(note.label, "No estimate for this country.")
-        let save = app.buttons["native.longevity.save"]
-        lifeReveal(save, in: app, inSheet: true)
-        save.tap()
-        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.shellElement("native.personalFacts.longevity").tap()
-        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The message stays after Save.")
-        XCTAssertFalse(median.exists, "Save removes the earlier estimate.")
-        attach("Territory with no life table", app: app)
-        lifeCountry("DE", in: app)
-        XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
-    }
-
-    func testVoiceOverSpeaksThatACountryHasNoEstimate() throws {
-        let app = launchShell(arguments())
-        openLongevity(in: app)
-        try expectSpokenNote(after: app.buttons["native.longevity.country"], in: app)
-    }
-
-    private func expectSpokenNote(after country: XCUIElement, in app: XCUIApplication) throws {
-        country.tap()
-        let search = app.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
-        search.tap()
-        search.typeText("Antarctica")
-        let row = app.buttons["native.longevity.country.AQ"].firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        let voiceOver = XCUIDevice.shared.voiceOverService
-        try voiceOver.enable()
-        defer { try? voiceOver.disable() }
-        row.tap()
-        row.doubleTap()
-        var spoken: [String] = []
-        let result = pollUntil {
-            if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
-            return spoken.last?.contains("No estimate for this country") == true
-        }
-        XCTAssertEqual(result, .completed, "VoiceOver must speak the message after the selection: \(spoken)")
-    }
-
     func testTheProfileInRussian() {
         let app = launchShell(arguments(["-native-test-life-profile", "DE", "1990"], language: ShellLaunch.russian))
         openLongevity(in: app)
@@ -593,6 +543,56 @@ extension NativeLongevityTests {
         let hour = app.shellElement("native.timeRate.time")
         XCTAssertTrue(hour.waitForExistence(timeout: shellTimeout), "The setup must store the hourly rate.")
         XCTAssertTrue(hour.label.contains("20.00 euros") && hour.label.contains("1 hour"), hour.label)
+    }
+
+    func testATerritoryWithNoLifeTableSaysSoBeforeAndAfterSave() {
+        let app = launchShell(arguments(["-native-test-life-profile", "US", "1990"]))
+        openLongevity(in: app)
+        let median = element("native.longevity.median", in: app)
+        XCTAssertTrue(median.waitForExistence(timeout: shellTimeout))
+        let note = element("native.longevity.noTable", in: app)
+        XCTAssertFalse(note.exists, "A country with a life table needs no message.")
+        lifeCountry("AQ", in: app)
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The form must say it before Save.")
+        XCTAssertEqual(note.label, "No estimate for this country.")
+        let save = app.buttons["native.longevity.save"]
+        lifeReveal(save, in: app, inSheet: true)
+        save.tap()
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: shellTimeout), "The profile must be saved.")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.shellElement("native.personalFacts.longevity").tap()
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout), "The message stays after Save.")
+        XCTAssertFalse(median.exists, "Save removes the earlier estimate.")
+        attach("Territory with no life table", app: app)
+        lifeCountry("DE", in: app)
+        XCTAssertTrue(note.waitForNonExistence(timeout: shellTimeout), "A country with a table removes the message.")
+    }
+
+    func testVoiceOverSpeaksThatACountryHasNoEstimate() throws {
+        let app = launchShell(arguments())
+        openLongevity(in: app)
+        try expectSpokenNote(after: app.buttons["native.longevity.country"], in: app)
+    }
+
+    private func expectSpokenNote(after country: XCUIElement, in app: XCUIApplication) throws {
+        country.tap()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: shellTimeout))
+        search.tap()
+        search.typeText("Antarctica")
+        let row = app.buttons["native.longevity.country.AQ"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        defer { try? voiceOver.disable() }
+        row.tap()
+        row.doubleTap()
+        var spoken: [String] = []
+        let result = pollUntil {
+            if let line = try? voiceOver.currentSpeech().utterance, line != spoken.last { spoken.append(line) }
+            return spoken.last?.contains("No estimate for this country") == true
+        }
+        XCTAssertEqual(result, .completed, "VoiceOver must speak the message after the selection: \(spoken)")
     }
 
     func testVoiceOverSpeaksThatACountryHasNoEstimateInTheSetup() async throws {
