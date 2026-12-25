@@ -27,10 +27,8 @@
 
         var body: some View {
             NavigationLink(value: ledger.spaceID.overviewRoute(in: .planning, .workInsight)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("Work-time comparison")
-                    detail.font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                        .accessibilityIdentifier("native.planning.workComparison.detail")
+                NativePlanningLinkLabel(title: "Work-time comparison", symbol: "briefcase") {
+                    detail.accessibilityIdentifier("native.planning.workComparison.detail")
                 }
             }
             .accessibilityIdentifier("native.planning.workComparison")

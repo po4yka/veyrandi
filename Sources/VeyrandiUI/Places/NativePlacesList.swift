@@ -215,14 +215,18 @@
 
         var body: some View {
             NavigationLink(value: ShellRoute.analytics(.places)) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text.shell("Places")
-                    if let report = session.placesSummary {
-                        detail(report).font(Font.allo(.footnote)).foregroundStyle(OverviewColors.secondaryLabel)
-                    }
+                NativeReportRow(title: Text.shell("Places"), detail: session.placesSummary.map(detail)) {
+                    if !hidden, let shares, !shares.isEmpty { NativeReportPlacesMark(shares: shares) }
                 }
             }
             .accessibilityIdentifier("native.analytics.report.places")
+        }
+
+        private var shares: [Double]? {
+            guard let places = session.placesSummary?.places else { return nil }
+            let totals = places.compactMap { OverviewChartGeometry.value($0.total) }.filter { $0 > 0 }
+                .sorted(by: >).prefix(3)
+            return totals.first.map { largest in totals.map { $0 / largest } }
         }
 
         private func detail(_ report: NativePlacesReport) -> Text {

@@ -13,6 +13,7 @@
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var editor: SubscriptionEditorRoute?
         @State private var lifecycle: SubscriptionLifecycleRoute?
+        @State private var held = false
         private func categoryColor(_ owner: SubscriptionPlan) -> Color? {
             guard let book = ledger.book,
                 let category = NativeEntityIdentity.subscriptionCategory(owner.subscription, in: book)
@@ -32,7 +33,8 @@
                             kind: .subscription(color: hidden ? nil : categoryColor(owner)),
                             name: hidden ? Localizer(locale: locale)("Subscription") : owner.subscription.name))
                     if let today = ledger.financialDay(referenceDate) {
-                        NativeSubscriptionPageSections(plan: owner, today: today)
+                        NativeSubscriptionPageSections(
+                            plan: owner, today: today, held: $held)
                     }
                     allDetails(owner)
                     if let day = ledger.financialDay(referenceDate) {
@@ -60,15 +62,18 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in
+            .onChange(of: editor != nil || lifecycle != nil) { if $1 { held = true } }
+            .sheet(item: $editor, onDismiss: release) { route in
                 NativeSubscriptionForm(
                     original: route.original, spaceID: route.spaceID, day: route.day, locale: locale,
                     start: route.start, reactivate: route.reactivate)
             }
-            .sheet(item: $lifecycle) { route in
+            .sheet(item: $lifecycle, onDismiss: release) { route in
                 NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
             }
         }
+        private func release() { held = false }
+
         @ViewBuilder private func actions(_ owner: SubscriptionPlan) -> some View {
             Section {
                 if let day = endedDay(owner) {

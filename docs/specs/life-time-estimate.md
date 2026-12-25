@@ -70,7 +70,7 @@ The app SHALL keep the life-time estimate off until the person creates a life-ti
 
 ### Requirement: Country selection and its scene
 
-A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. A tap in the part of the card below that row SHALL start the entry of the birth year. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. When the selected entry has no life table from any source, the form SHALL say in one line below the card that there is no estimate for this country, before and after Save, and VoiceOver SHALL speak this line after the selection. Save SHALL stay possible for such an entry: it replaces the country of a saved profile, so that no estimate of the earlier country stays in the app. The scene SHALL NOT change the height of the card, stop an input, or show a value. In a right-to-left layout the scene SHALL be a mirror image, so that its free side stays next to the text.
+A profile form with no profile SHALL have no selected country. The country list SHALL have a search and SHALL show the region of the app first. The list SHALL NOT contain a union or a group of countries. A long country name SHALL wrap between words and become smaller, so that it takes three lines at most below the accessibility text sizes. When the person changes the country, the form SHALL show the new name and then play the scene of that country one time in the free part of the card. The scene SHALL stay as a still picture while the country is selected. A tap in the free part of the country row SHALL open the country list. A tap in the part of the card below that row SHALL start the entry of the birth year. Each country with a life table SHALL have its own scene; each other entry of the list SHALL use the neutral scene. When the selected entry has no life table from any source, the profile form and the country question of the [first setup](first-setup.md) SHALL say in one line below the country that there is no estimate for this country, and VoiceOver SHALL speak this line after the selection. The form SHALL keep the line after Save. Save SHALL stay possible for such an entry: it replaces the country of a saved profile, so that no estimate of the earlier country stays in the app. The scene SHALL NOT change the height of the card, stop an input, or show a value. In a right-to-left layout the scene SHALL be a mirror image, so that its free side stays next to the text.
 
 #### Scenario: Select a country
 
@@ -83,6 +83,11 @@ A profile form with no profile SHALL have no selected country. The country list 
 - **WHEN** a person selects a list entry that has no life table, such as Antarctica
 - **THEN** the form shows the neutral scene and, below the card, the line "No estimate for this country."
 - **AND** VoiceOver speaks the line, and the height of the card does not change
+
+#### Scenario: Territory with no life table in the first setup
+
+- **WHEN** a person selects Antarctica in the country question of the first setup
+- **THEN** the question shows the line "No estimate for this country." before it asks for the birth year
 
 #### Scenario: Move to a territory with no life table
 
@@ -124,18 +129,23 @@ The smoking status, the weekly alcohol band, the body-mass band, and the physica
 
 ### Requirement: First-launch offer
 
-At first launch the app SHALL offer the minimal profile once: the country of residence, the birth year, and the life-table choice. The offer SHALL have a skip action and SHALL NOT ask for an optional input. A change of the display unit SHALL NOT open the offer. The full profile SHALL stay available in the personal facts area.
+The [first setup](first-setup.md) SHALL offer the minimal profile once, as its last questions: the country of residence, the birth year, and the life-table choice. No other place SHALL open the offer: not a launch, not the example, not a restored book, and not a change of the display unit. The offer SHALL have a skip action and SHALL NOT ask for an optional input. The full profile SHALL stay available in the personal facts area.
 
 #### Scenario: Skip the offer
 
-- **WHEN** a person selects the skip action in the first-launch offer
-- **THEN** the app saves no profile and continues to its first screen
-- **AND** the app does not show the offer again, also after a later launch or the first use of the life-time unit
+- **WHEN** a person selects the skip action on a life-time question of the setup
+- **THEN** the app saves no profile and shows the last page of the setup
+- **AND** the app does not show the questions again, also after a later launch or the first use of the life-time unit
 
 #### Scenario: Accept the offer
 
-- **WHEN** a person completes the first-launch offer with valid inputs
+- **WHEN** a person gives a country and a birth year and saves the estimate
 - **THEN** the app saves the minimal profile with each optional input "not stated"
+
+#### Scenario: The app closes before an answer
+
+- **WHEN** the app closes after the first account is saved and before the person answers or skips
+- **THEN** the next launch opens Overview, keeps the account, and shows no life-time question
 
 ### Requirement: Device-only profile and restricted display values
 
@@ -593,8 +603,8 @@ The app SHALL preserve stored profile data when a read fails.
 
 #### Scenario: Profile read failure
 
-- **WHEN** a profile cannot be read and the user dismisses the offer
-- **THEN** the stored profile remains unchanged and the app can retry the read
+- **WHEN** a profile cannot be read during the first setup
+- **THEN** the setup shows no life-time question, the stored profile remains unchanged, and the app can retry the read
 
 ### Requirement: The Mac profile stays in the presentation layer
 

@@ -11,6 +11,7 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.dismiss) var dismiss
         @Environment(\.locale) var locale
+        @Environment(\.amountsHidden) private var hidden
         @State var name: String
         @State var kind: PlanKind
         @State var target: FinancialDate?
@@ -124,7 +125,9 @@
             Section {
                 LumenPicker(selection: $template) {
                     Text.shell("None").tag(UUID?.none)
-                    ForEach(templates) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    ForEach(templates) {
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                    }
                 } label: {
                     Text.shell("Start from a template")
                 }
@@ -216,7 +219,7 @@
                 LumenPicker(selection: $category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(NativePurchaseCatalog.categories(ledger.book), id: \.id) {
-                        Text(verbatim: $0.name).tag(Optional($0.id))
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
                     }
                 } label: {
                     Text.shell("Category")

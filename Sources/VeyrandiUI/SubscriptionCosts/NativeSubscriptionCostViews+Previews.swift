@@ -7,7 +7,6 @@
     private struct CostViewsPreviewHost: View {
         let plan: () throws -> NativeSubscriptionPlan
         var share: (() throws -> NativeSubscriptionMonthShare)?
-        var selected: String?
         @State var excluded: Set<EntityID<Subscription>> = []
 
         private func makeFixture() throws -> NativeSubscriptionCostsData {
@@ -18,8 +17,7 @@
         var body: some View {
             NativePreviewFixture(makeFixture) { data in
                 List {
-                    NativeSubscriptionCostViews(
-                        data: data, selectedMonth: selected, selectMonth: { _ in }, excluded: $excluded)
+                    NativeSubscriptionCostViews(data: data, excluded: $excluded)
                 }
             }
         }
@@ -44,7 +42,7 @@
     }
 
     #Preview("Russian") {
-        CostViewsPreviewHost(plan: Fixture.loaded, share: Fixture.share, selected: "2026-10")
+        CostViewsPreviewHost(plan: Fixture.loaded, share: Fixture.share)
             .environment(\.locale, Locale(identifier: "ru_RU"))
     }
 

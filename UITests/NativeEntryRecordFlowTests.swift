@@ -142,7 +142,7 @@ extension NativeEntryTests {
         }
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(row.label.contains("Dentist"), row.label)
-        XCTAssertTrue(row.label.contains("€80.25"), row.label)
+        XCTAssertTrue(row.label.contains("80.25 euros"), row.label)
         XCTAssertFalse(row.label.contains("Monthly"), row.label)
         row.tap()
         XCTAssertTrue(app.navigationBars["Planned payment"].waitForExistence(timeout: shellTimeout))

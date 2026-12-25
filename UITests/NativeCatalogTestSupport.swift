@@ -203,6 +203,9 @@ extension XCTestCase {
             }
             let endPoint = CGPoint(x: startTarget.midX, y: startTarget.midY + panDistance)
             guard window.contains(endPoint) else { break }
+            if let keyboard = app.accessibilityTree?.all(.keyboard).first, keyboard.frame.minY < viewport.maxY - 1 {
+                continue
+            }
             let origin = app.coordinate(withNormalizedOffset: .zero)
             let start = origin.withOffset(CGVector(dx: startTarget.midX, dy: startTarget.midY))
             let end = start.withOffset(CGVector(dx: 0, dy: panDistance))
@@ -264,8 +267,17 @@ extension XCTestCase {
     ) -> CGRect {
         guard let tree = tree ?? app.accessibilityTree else { return .null }
         let window = tree.all(.window).first?.frame ?? app.windows.firstMatch.frame
-        guard let navigation = app.visibleNavigationBarBottom() else { return .null }
-        let top = max(window.minY, navigation)
+        let bars = tree.all(.navigationBar)
+        let navigation = app.visibleNavigationBarBottom()
+        let barBottoms = navigation.map { [$0] } ?? bars.map(\.frame.maxY)
+        let titleRow = tree.all(.staticText)
+            .filter { text in
+                bars.contains { $0.identifier == text.label }
+                    && barBottoms.contains { abs(text.frame.minY - $0) < 1 }
+            }
+            .map(\.frame.maxY).max()
+        guard let chrome = titleRow ?? navigation else { return .null }
+        let top = max(window.minY, chrome)
         var bottom = window.maxY
         let targetIdentifier = element.exists ? element.identifier : ""
         let footers = [

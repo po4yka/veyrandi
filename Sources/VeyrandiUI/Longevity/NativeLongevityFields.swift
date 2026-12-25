@@ -27,10 +27,14 @@
         @MainActor
         func save(in session: NativeLongevitySession, now: Date, locale: Locale) async -> NativeLongevityInvalid? {
             guard !country.isEmpty else { return .country }
-            guard let year = year(in: locale) else { return .birthYear }
-            return await session.save(
-                LongevityProfile(country: country, birthYear: year, choice: choice, source: source, basis: basis),
-                now: now)
+            guard let profile = profile(in: locale) else { return .birthYear }
+            return await session.save(profile, now: now)
+        }
+
+        func profile(in locale: Locale) -> LongevityProfile? {
+            year(in: locale).map {
+                LongevityProfile(country: country, birthYear: $0, choice: choice, source: source, basis: basis)
+            }
         }
 
         func hasNoTable(in model: NativeLongevityModel) -> Bool {
@@ -62,16 +66,9 @@
             showsSources ? session.model.bases(for: draft.country, source: draft.source, choice: draft.choice) : []
         }
 
-        private var noEstimate: String { Localizer(locale: locale)("No estimate for this country.") }
-
         var body: some View {
             NativeCountryCard(country: $draft.country, birthYear: $draft.birthYear)
-                .onChange(of: draft.country) { announceNoTable() }
-            if draft.hasNoTable(in: session.model) {
-                Text(verbatim: noEstimate)
-                    .foregroundStyle(Lumen.secondaryInk)
-                    .accessibilityIdentifier("native.longevity.noTable")
-            }
+            if draft.hasNoTable(in: session.model) { NativeNoTableNote() }
             if sources.count > 1 {
                 LumenPicker(selection: $draft.source) {
                     ForEach(sources, id: \.self) { source in
@@ -103,35 +100,59 @@
                 .accessibilityIdentifier("native.longevity.basis")
             }
             if let invalid {
-                message(invalid)
+                Text.shell(invalid.message)
                     .foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.longevity.invalid")
             }
         }
 
-        private func announceNoTable() {
-            guard draft.hasNoTable(in: session.model) else { return }
-            var note = AttributedString(noEstimate)
-            note.accessibilitySpeechAnnouncementPriority = .high
-            AccessibilityNotification.Announcement(note).post()
-        }
+    }
 
-        private func message(_ invalid: NativeLongevityInvalid) -> Text {
-            switch invalid {
-            case .country: Text.shell("Select a country.")
-            case .birthYear: Text.shell("Enter a birth year that gives an age from 0 to 110.")
-            case .choice: Text.shell("Select a life table of this country.")
+    extension NativeLongevityInvalid {
+        var message: LocalizedStringKey {
+            switch self {
+            case .country: "Select a country."
+            case .birthYear: "Enter a birth year that gives an age from 0 to 110."
+            case .choice: "Select a life table of this country."
             }
+        }
+    }
+
+    struct NativeNoTableNote: View {
+        @Environment(\.locale) private var locale
+
+        static func text(in locale: Locale) -> String { Localizer(locale: locale)("No estimate for this country.") }
+
+        var body: some View {
+            Text(verbatim: Self.text(in: locale)).foregroundStyle(Lumen.secondaryInk)
+                .accessibilityIdentifier("native.longevity.noTable")
+        }
+    }
+
+    private struct NativeLongevityCountryChange: ViewModifier {
+        @Binding var draft: NativeLongevityDraft
+        let session: NativeLongevitySession?
+        @Environment(\.locale) private var locale
+
+        func body(content: Content) -> some View {
+            content
+                .onChange(of: [draft.country, draft.source.rawValue]) {
+                    if let session { draft.follow(session.model) }
+                }
+                .onChange(of: draft.country) {
+                    guard let session, draft.hasNoTable(in: session.model) else { return }
+                    var note = AttributedString(NativeNoTableNote.text(in: locale))
+                    note.accessibilitySpeechAnnouncementPriority = .high
+                    AccessibilityNotification.Announcement(note).post()
+                }
         }
     }
 
     extension View {
         func longevityCountry(
-            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession
+            _ draft: Binding<NativeLongevityDraft>, session: NativeLongevitySession?
         ) -> some View {
-            onChange(of: [draft.wrappedValue.country, draft.wrappedValue.source.rawValue]) {
-                draft.wrappedValue.follow(session.model)
-            }
+            modifier(NativeLongevityCountryChange(draft: draft, session: session))
         }
     }
 #endif
