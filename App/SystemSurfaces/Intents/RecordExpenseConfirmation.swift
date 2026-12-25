@@ -116,7 +116,9 @@ enum RecordEntrySave {
     }
 
     static func save(_ request: NativeAutomationEntryRequest) async -> Outcome {
-        guard mayStart(request, catalog: NativeAutomationCatalogStore.read()) else { return .notStarted }
+        guard !NativeLockComposition.storedAuthenticationEnabled(namespace: nil),
+            mayStart(request, catalog: NativeAutomationCatalogStore.read())
+        else { return .notStarted }
         do {
             let base = try NativeStoreConfiguration.current()
             let books = try await base.registry().read().books
