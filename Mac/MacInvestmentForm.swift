@@ -23,6 +23,10 @@ struct MacInvestmentForm: View {
     private var read: FinancialEngineRead { review.edit.source }
 
     var body: some View {
+        MacCapitalForm(review: review, prepare: { review.prepare(prepare) }) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Group {
             switch review.edit.action {
             case .investment:
@@ -57,10 +61,6 @@ struct MacInvestmentForm: View {
             default: EmptyView()
             }
         }.disabled(review.ready).onAppear { if !loaded { load() } }
-        if !review.ready {
-            Button("Review changes") { review.prepare(prepare) }
-                .disabled(review.stale || !review.ledger.canSave)
-        }
     }
 
     @ViewBuilder private var identity: some View {

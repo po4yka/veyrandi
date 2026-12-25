@@ -18,6 +18,10 @@ struct MacNoncashForm: View {
     private var book: LedgerBook { review.edit.source.ledger }
 
     var body: some View {
+        MacCapitalForm(review: review, complete: draft != nil, prepare: { if let draft { prepare(draft) } }) { fields }
+    }
+
+    @ViewBuilder private var fields: some View {
         Group {
             if let input = Binding($draft) {
                 Group {
@@ -49,10 +53,6 @@ struct MacNoncashForm: View {
                         }
                     }
                 }.disabled(review.ready)
-                if !review.ready {
-                    Button("Review changes") { prepare(input.wrappedValue) }
-                        .disabled(review.stale || !review.ledger.canSave)
-                }
             } else if !review.invalid {
                 ProgressView().onAppear { load() }
             }
@@ -115,22 +115,23 @@ struct MacNoncashArchive: View {
     @State private var date = Date()
 
     var body: some View {
-        Section("Archive") {
-            Text(verbatim: item.definition.name)
-            DatePicker("Archive date", selection: $date, displayedComponents: .date).disabled(review.ready)
-            if !review.ready {
-                Button("Review changes") {
-                    review.prepare { device, now in
-                        guard let day = MacFinancialDateText.localDay(date) else {
-                            throw DomainValidationError.invalidValue("date")
-                        }
-                        return try NativeNoncashArchivePreparation.prepare(
-                            position: item.id, on: day, cutoff: review.edit.today,
-                            read: review.edit.source, deviceID: device, operationID: UUID(), at: now
-                        ).command
-                    }
-                }.disabled(review.stale || !review.ledger.canSave)
+        MacCapitalForm(review: review, prepare: prepare) {
+            Section("Archive") {
+                Text(verbatim: item.definition.name)
+                DatePicker("Archive date", selection: $date, displayedComponents: .date).disabled(review.ready)
             }
+        }
+    }
+
+    private func prepare() {
+        review.prepare { device, now in
+            guard let day = MacFinancialDateText.localDay(date) else {
+                throw DomainValidationError.invalidValue("date")
+            }
+            return try NativeNoncashArchivePreparation.prepare(
+                position: item.id, on: day, cutoff: review.edit.today,
+                read: review.edit.source, deviceID: device, operationID: UUID(), at: now
+            ).command
         }
     }
 }

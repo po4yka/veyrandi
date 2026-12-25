@@ -749,6 +749,7 @@ Capital SHALL keep the net worth chart above the account, debt, investment, or o
 
 - **WHEN** the person records an amount owed, reviews the terms, edits them and saves
 - **THEN** the debt appears in Capital and account balances stay the same
+- **AND** each form of a position keeps Review changes in the bar below the form, next to Cancel, while the fields scroll
 - **WHEN** the person records a payment from an account in the same currency
 - **THEN** the inspector shows the new principal and payment history, and cash changes once
 
