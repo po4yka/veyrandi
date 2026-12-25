@@ -77,8 +77,8 @@
                             }
                             .buttonStyle(.actionCapsule)
                             .disabled(saving || hidden)
-                            .nativeWriteControl()
                         }
+                        .nativeWriteControl()
                     }
                 }
                 Toggle(isOn: $showsAll) { Text.shell("Show all records") }

@@ -161,12 +161,10 @@
                 } label: {
                     Text.shell("Retry")
                 }
-                .buttonStyle(.actionCapsule)
                 Button(role: .cancel) {
                 } label: {
                     Text.shell("Cancel")
                 }
-                .buttonStyle(.actionCapsule)
             } message: { _ in
                 Text.shell("Nothing was changed. Try again.")
             }

@@ -7,6 +7,7 @@
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.colorSchemeContrast) private var contrast
         @Environment(\.nativePalette) private var palette
+        @Environment(\.dynamicTypeSize) private var textSize
         private let selected: Bool
 
         public init() { self.init(selected: false) }
@@ -14,6 +15,9 @@
         init(selected: Bool) { self.selected = selected }
 
         private var filled: Bool { selected && isEnabled }
+        private var shape: RoundedRectangle {
+            RoundedRectangle(cornerRadius: textSize.isAccessibilitySize ? 20 : .greatestFiniteMagnitude)
+        }
 
         public func makeBody(configuration: Configuration) -> some View {
             HStack(spacing: 0) {
@@ -26,11 +30,11 @@
             }
             .background {
                 if filled {
-                    Capsule().fill(.tint)
+                    shape.fill(.tint)
                 } else if contrast == .increased {
-                    Capsule().strokeBorder(.tint, lineWidth: 1)
+                    shape.strokeBorder(.tint, lineWidth: 1)
                 } else {
-                    Capsule().fill(Color(uiColor: .secondarySystemFill))
+                    shape.fill(Color(uiColor: .secondarySystemFill))
                 }
             }
             .opacity(configuration.isPressed ? 0.6 : 1)

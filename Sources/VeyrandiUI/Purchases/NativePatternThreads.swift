@@ -77,11 +77,10 @@
                 HStack(spacing: 8) {
                     ForEach(NativePatternDimension.allCases, id: \.self) { dimension in
                         Toggle(isOn: chosen(dimension)) { Text.shell(dimension.title) }
-                            .frame(minHeight: 44)
                             .accessibilityIdentifier("native.purchases.patterns.by.\(dimension)")
                     }
                 }
-                .toggleStyle(.button).buttonBorderShape(.capsule)
+                .toggleStyle(ShellChipToggleStyle())
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()

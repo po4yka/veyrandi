@@ -237,7 +237,7 @@
                     if pinned {
                         VStack(spacing: 8) {
                             hint
-                            save.shellTintInk().lumenPrimaryAction().controlSize(.large)
+                            save
                         }
                         .padding()
                     }
@@ -256,14 +256,21 @@
         }
 
         private var save: some View {
-            Button {
-                Task { await submit() }
-            } label: {
-                Text.shell(action).frame(maxWidth: pinned ? .infinity : nil)
+            Group {
+                if pinned {
+                    Button(action: send) {
+                        Text.shell(action).shellTintInk().frame(maxWidth: .infinity)
+                    }
+                    .lumenPrimaryAction().controlSize(.large)
+                } else {
+                    Button(action: send) { Text.shell(action) }
+                }
             }
             .disabled(trimmed.isEmpty || session.isBusy)
             .accessibilityIdentifier("native.space.save")
         }
+
+        private func send() { Task { await submit() } }
 
         @ViewBuilder private var nameSection: some View {
             Section {

@@ -38,7 +38,8 @@
 
         func body(content: Content) -> some View {
             if capsule {
-                content.opacity(slow ? 0 : 1).overlay { if slow { LumenSpinner() } }.lumenSlow(working, $slow)
+                content.foregroundStyle(slow ? AnyShapeStyle(.clear) : AnyShapeStyle(.foreground))
+                    .overlay { if slow { LumenSpinner() } }.lumenSlow(working, $slow)
             } else {
                 HStack(spacing: 8) {
                     content.frame(maxWidth: .infinity, alignment: .leading)
