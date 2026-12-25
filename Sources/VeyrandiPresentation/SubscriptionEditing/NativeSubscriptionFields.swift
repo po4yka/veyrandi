@@ -37,6 +37,7 @@ public struct NativeSubscriptionFields: Equatable {
     public var accessStart: FinancialDate
     public var accessEnd: FinancialDate
     public var kind = SubscriptionKind.other
+    public private(set) var service: String?
     public var paymentAccount: EntityID<Account>?
     public var category: EntityID<VeyrandiCore.Category>?
     public var website = ""
@@ -49,7 +50,8 @@ public struct NativeSubscriptionFields: Equatable {
     public init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
         scope = spaceID; scheduleDay = day.day; scheduleMonth = day.month; today = day
         if let profile = original?.subscription.profile {
-            kind = profile.kind; paymentAccount = profile.paymentAccount?.id; category = profile.category?.id
+            kind = profile.kind; service = profile.service
+            paymentAccount = profile.paymentAccount?.id; category = profile.category?.id
             website = profile.website?.absoluteString ?? ""; reminder = profile.reminder; usage = profile.usage
         }
         self.original = original; ownerID = original?.subscription.id ?? .init()
@@ -122,7 +124,7 @@ public struct NativeSubscriptionFields: Equatable {
             schedule: schedule, clock: .init(timeZoneIdentifier: timeZoneIdentifier, hour: hour, minute: minute),
             missingDay: missingDay)
         let profile = try SubscriptionProfile(
-            kind: kind, paymentAccount: paymentAccount.map { .init(spaceID: scope, id: $0) },
+            kind: kind, service: service, paymentAccount: paymentAccount.map { .init(spaceID: scope, id: $0) },
             category: category.map { .init(spaceID: scope, id: $0) },
             website: SubscriptionProfile.website(from: website), usage: usage, reminder: reminder,
             cancellation: keptCancellation)
@@ -188,11 +190,15 @@ public struct NativeSubscriptionFields: Equatable {
 
     public mutating func apply(_ service: NativeSubscriptionService) {
         name = service.name
-        kind = service.kind
+        apply(kind: service.kind, cycle: service.cycle)
+    }
+
+    private mutating func apply(kind: SubscriptionKind, cycle: NativeSubscriptionService.Cycle) {
+        self.kind = kind
         interval = 1
-        switch service.cycle {
-        case .monthly: cycle = .monthly
-        case .yearly: cycle = .yearly
+        switch cycle {
+        case .monthly: self.cycle = .monthly
+        case .yearly: self.cycle = .yearly
         }
     }
 
@@ -270,4 +276,17 @@ extension NativeSubscriptionFields {
 }
 public enum SubscriptionCycle: String, CaseIterable {
     case daily = "Days", weekly = "Weeks", monthly = "Months", yearly = "Years", interval = "Fixed days"
+}
+
+extension NativeSubscriptionFields {
+    public mutating func apply(_ brand: NativeServiceBrand) {
+        name = brand.name
+        service = brand.id
+        apply(kind: brand.kind, cycle: brand.cycle)
+    }
+
+    public mutating func choose(_ brand: NativeServiceBrand?) {
+        service = brand?.id
+        if let brand, kind == .other { kind = brand.kind }
+    }
 }

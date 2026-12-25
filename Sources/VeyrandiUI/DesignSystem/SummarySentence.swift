@@ -148,7 +148,7 @@ private struct SummarySentenceText: View {
     }
 
     private func capsule(_ chip: SummaryChip) -> Text {
-        let mark = ChipRenderer.mark(chip.style.glyph)
+        let mark = ChipRenderer.mark(chip.style, unit: unit)
         let gap = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.gap * unit)
         let name = Text(verbatim: SummaryChip.capsuleName(chip.name)).foregroundStyle(Color.primary)
         let edge = Text(verbatim: "\u{00A0}").kerning(LumenChipPlan.edge * unit)
@@ -156,7 +156,7 @@ private struct SummarySentenceText: View {
     }
 
     private func plain(_ chip: SummaryChip) -> Text {
-        let image = Text(Image(decorative: chip.style.glyph, bundle: SummaryChip.glyphBundle))
+        let image = ChipRenderer.glyph(chip.style, unit: unit)
         let glyph =
             switch chip.style.tone {
             case .category(let color): image.foregroundStyle(color)

@@ -23,6 +23,7 @@ elsewhere in the repository.
 | `app-icon/` | The app icon documentation. `app-icon/README.md` maps its files by task. Read it before a change to an `App/*.icon` document, to the icon choice, or to an icon drawing. The contract `docs/specs/application-icon.md` owns the required behavior. |
 | `tab-symbols/` | The drawings of the five tab symbols. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `category-symbols/` | The drawings of nine category symbols; the other category symbols are Lucide icons. `docs/iconography.md` owns the steps from a drawing to a symbol. |
+| `service-symbols/` | The drawings of the marks of subscription services, and of the frame of the letter. `docs/iconography.md` owns the steps from a drawing to a mark. |
 | `settings-symbols/` | The drawings of the row symbols of the Settings root. `docs/iconography.md` owns the steps from a drawing to a symbol. |
 | `color-tokens.json` | The color token source. Edit values here only; never edit a generated color set by hand. |
 | `README.md` | Map of this directory and the steps to design a screen. |

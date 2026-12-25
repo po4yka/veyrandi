@@ -584,3 +584,9 @@ screens. But make them stunning and interesting", and accepted the flow of the t
 "Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
 ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
 the full-screen life-time form of 2026-12-22.
+
+Owner decision (2026-12-25): the mark of a subscription is the Veyrandi drawing of the current official logo of its
+service, and about 300 services get a drawing. The owner saw the app screens with four forms of the mark and answered:
+"use our interpretation (in our design) of the current official logos of the services". A service with no drawing keeps
+its letter ([section 2](spec/02-native-foundation-and-identity.md#icon-roles), [iconography](../iconography.md#service-marks),
+[ADR 0052](../adr/0052-subscriptions.md)).

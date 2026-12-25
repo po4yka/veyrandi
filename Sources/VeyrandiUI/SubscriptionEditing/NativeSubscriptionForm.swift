@@ -26,6 +26,7 @@
             var fields = NativeSubscriptionFields(original: original, spaceID: spaceID, day: day, locale: locale)
             switch start {
             case .service(let service, let name): fields.start(name: name, service: service)
+            case .brand(let brand): fields.apply(brand)
             case .custom(let name): fields.start(name: name)
             case nil: break
             }

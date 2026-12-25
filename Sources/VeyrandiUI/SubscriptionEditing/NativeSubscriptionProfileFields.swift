@@ -13,12 +13,7 @@
 
         var body: some View {
             Section {
-                LumenPicker(selection: $fields.kind) {
-                    ForEach(SubscriptionKind.allCases, id: \.self) { Text.shell($0.label).tag($0) }
-                } label: {
-                    Text.shell("Subscription type")
-                }
-                .accessibilityIdentifier("native.subscription.kind")
+                identity
                 LumenPicker(selection: $fields.category) {
                     Text.shell("None").tag(EntityID<VeyrandiCore.Category>?.none)
                     ForEach(categories, id: \.id) {
@@ -59,6 +54,31 @@
                     Text.shell("Use a secure website address, such as example.com.")
                 }
             }
+        }
+
+        @ViewBuilder private var identity: some View {
+            NavigationLink {
+                NativeServicePage(selected: fields.service) { fields.choose($0) }
+            } label: {
+                LabeledContent {
+                    if let service = fields.service {
+                        Text(
+                            verbatim: NativeNameMask.name(
+                                NativeServiceCatalog.brand(service)?.name ?? service, hidden: hidden))
+                    } else {
+                        Text.shell("None")
+                    }
+                } label: {
+                    Text.shell("Service")
+                }
+            }
+            .accessibilityIdentifier("native.subscription.brand")
+            LumenPicker(selection: $fields.kind) {
+                ForEach(SubscriptionKind.allCases, id: \.self) { Text.shell($0.label).tag($0) }
+            } label: {
+                Text.shell("Subscription type")
+            }
+            .accessibilityIdentifier("native.subscription.kind")
         }
 
         private var categories: [VeyrandiCore.Category] {

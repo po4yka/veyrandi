@@ -43,6 +43,9 @@
             .category(category, .shoppingBasket, .groceries), .category(.init(), .bus, .transport), .uncategorized,
             .income, .transfer,
             .subscription(.subscriptions), .subscription(nil),
+            .subscription(.subscriptions, service: NativeServiceCatalog.brand("netflix")),
+            .subscription(nil, service: NativeServiceCatalog.brand("spotify")),
+            .subscription(nil, service: NativeServiceCatalog.all.first { $0.mark == nil }),
         ]
         static func fixture() throws -> NativeMarkGallery {
             let today = try FinancialDate(year: 2026, month: 10, day: 3)

@@ -1397,3 +1397,10 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 ### Open tasks
 - Do a privacy review of the system search index before the switch ships.
 - Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.
+
+## Decide the rights to the service marks
+
+The marks of subscription services are Veyrandi drawings of the logos of other companies (owner decision, 2026-12-25). The brand rules that were read on 2026-12-24 permit the name of a service, and permit no new drawing of its logo without a written agreement. App Review can ask for proof of the rights.
+
+### Open tasks
+- Before the first App Store publication, get legal advice on the marks and decide which of them stay. To replace a mark by the letter, remove `mark` from the line of the service ([iconography](iconography.md#service-marks)).

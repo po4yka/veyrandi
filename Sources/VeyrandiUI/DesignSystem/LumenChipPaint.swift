@@ -75,12 +75,13 @@ extension LumenChipPaint {
 
     private func symbol(_ glyph: Text.Layout.Run, plan: LumenChipPlan, angle: Double, in context: GraphicsContext) {
         let box = glyph.typographicBounds.rect
+        let drop = glyph[ChipGlyphMark.self]?.drop ?? LumenChipPlan.glyphDrop
         let scale = plan.glyphScale
         var placed = context
         placed.translateBy(
             x: plan.center.x + plan.side * 0.46 * CGFloat(sin(angle)) * plan.direction, y: plan.center.y)
         placed.scaleBy(x: scale * max(CGFloat(cos(angle)), 0.02), y: scale)
-        placed.translateBy(x: -box.midX, y: -box.midY + plan.unit * LumenChipPlan.glyphDrop)
+        placed.translateBy(x: -box.midX, y: -box.midY + plan.unit * drop)
         placed.draw(glyph)
     }
 

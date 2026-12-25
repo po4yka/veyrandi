@@ -27,15 +27,23 @@ public struct NativeEntityMark: View {
         let style = NativeEntityStyle(hidden ? .uncategorized : identity, hideCategory: hidden)
         ZStack {
             surface(style)
-            Image(style.glyph, bundle: .presentation)
-                .font(.system(size: glyphSize / Self.glyphBox))
-                .imageScale(.small)
-                .symbolRenderingMode(isGlass ? .hierarchical : .monochrome)
+            glyph(style)
                 .foregroundStyle(form == .disc ? style.onDisc : .primary)
                 .opacity(isGlass ? 0.88 : 1)
         }
         .frame(width: size.width, height: size.height)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func glyph(_ style: NativeEntityStyle) -> some View {
+        if let service = style.service {
+            NativeServiceGlyph(service: service, size: glyphSize, isGlass: isGlass)
+        } else {
+            Image(style.glyph, bundle: .presentation)
+                .font(.system(size: glyphSize / Self.glyphBox))
+                .imageScale(.small)
+                .symbolRenderingMode(isGlass ? .hierarchical : .monochrome)
+        }
     }
 
     @ViewBuilder private func surface(_ style: NativeEntityStyle) -> some View {
@@ -71,6 +79,7 @@ public struct NativeEntityMark: View {
 
 public struct NativeEntityStyle {
     public let glyph: String
+    public let service: NativeServiceBrand?
     public let tile: AnyShapeStyle
     public let disc: Color
     public let onDisc = Color("OverviewOnIdentity", bundle: .presentation)
@@ -82,19 +91,22 @@ public struct NativeEntityStyle {
         case .income: self.init(colored: "wallet", Color("OverviewPositive", bundle: .presentation))
         case .uncategorized: self.init(neutral: hideCategory ? "tag" : "circle-question-mark")
         case .transfer: self.init(neutral: "arrow-left-right")
-        case .subscription(let color?): self.init(colored: "refresh-cw", Lumen.category(color))
-        case .subscription(nil): self.init(neutral: "refresh-cw")
+        case .subscription(let color?, let service):
+            self.init(colored: "refresh-cw", Lumen.category(color), service: service)
+        case .subscription(nil, let service): self.init(neutral: "refresh-cw", service: service)
         }
     }
 
-    private init(colored glyph: String, _ color: Color) {
+    private init(colored glyph: String, _ color: Color, service: NativeServiceBrand? = nil) {
         self.glyph = glyph
+        self.service = service
         tile = AnyShapeStyle(NativeTileMix(color))
         disc = color
     }
 
-    private init(neutral glyph: String) {
+    private init(neutral glyph: String, service: NativeServiceBrand? = nil) {
         self.glyph = glyph
+        self.service = service
         tile = AnyShapeStyle(.fill.tertiary)
         disc = Color("OverviewCategoryUncat", bundle: .presentation)
     }

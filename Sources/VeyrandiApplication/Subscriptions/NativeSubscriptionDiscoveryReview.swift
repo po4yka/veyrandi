@@ -54,9 +54,11 @@ public enum NativeSubscriptionDiscoveryReview {
                 schedule: found.schedule, clock: .init(timeZoneIdentifier: TimeZone.current.identifier)))
         let rule = try RecurrenceRule(
             metadata: metadata, name: found.name, terms: [.init(spaceID: spaceID, id: recurrence.id)])
+        let brand = NativeServiceCatalog.named(found.name)
         let owner = try Subscription(
             metadata: metadata, name: found.name, recurrence: .init(spaceID: spaceID, id: rule.id),
-            counterparty: found.candidate.pattern.merchant)
+            counterparty: found.candidate.pattern.merchant,
+            profile: .init(kind: brand?.kind ?? .other, service: brand?.id))
         let range = found.candidate.chargeRange
         let charge = try EstimateRange(
             low: range.low ?? found.latest, target: found.latest, high: range.high ?? found.latest)
