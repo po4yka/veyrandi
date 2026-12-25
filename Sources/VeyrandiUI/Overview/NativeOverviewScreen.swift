@@ -92,8 +92,7 @@
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
                 if let ledger {
-                    NativeSetupView(
-                        purpose: .additionalAccount, now: ledger.instant(nil), onAccepted: { addingAccount = false })
+                    NativeSetupView(now: ledger.instant(nil)) { addingAccount = false }
                 }
             }
             .sheet(isPresented: $addingGoal) {

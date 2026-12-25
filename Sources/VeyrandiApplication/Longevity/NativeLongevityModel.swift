@@ -74,7 +74,7 @@ public struct NativeLongevityModel: Sendable {
     public var profile: LongevityProfile? { record.profileValue }
 
     public func estimate(on date: FinancialDate) -> Result<LongevityEstimate, LongevityGap> {
-        estimate(of: record, on: date)
+        estimate(for: record.profileValue, on: date)
     }
 
     public func healthyYears(on date: FinancialDate) -> Result<HealthyYears, HealthyYearsGap> {
@@ -134,7 +134,7 @@ public struct NativeLongevityModel: Sendable {
         if next.profile != stored { next.count = nil }
         next.profile = stored
         next.offerAnswered = true
-        write(Self.counted(next, estimate: estimate(of: next, on: today), today: today, zone: zone))
+        write(Self.counted(next, estimate: estimate(for: next.profileValue, on: today), today: today, zone: zone))
         return nil
     }
 
@@ -217,10 +217,10 @@ public struct NativeLongevityModel: Sendable {
         return FinancialDate(checkedYear: year, month: month, day: day)
     }
 
-    private func estimate(
-        of record: NativeLongevityRecord, on date: FinancialDate
+    public func estimate(
+        for profile: LongevityProfile?, on date: FinancialDate
     ) -> Result<LongevityEstimate, LongevityGap> {
-        LongevityEngine.estimate(profile: record.profileValue, tables: tables.tables, models: models, on: date)
+        LongevityEngine.estimate(profile: profile, tables: tables.tables, models: models, on: date)
     }
 
     private static func counted(

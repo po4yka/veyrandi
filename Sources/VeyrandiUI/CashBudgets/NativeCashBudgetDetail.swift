@@ -82,7 +82,8 @@
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: source.category.name).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativeNameMask.name(source.category.name, hidden: hidden)).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }
@@ -230,7 +231,7 @@
                             figureText(balance)
                         }
                     } label: {
-                        Text(verbatim: account.name)
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.in")
                 }
@@ -238,7 +239,7 @@
                     LabeledContent {
                         Text.shell("Not counted").foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text(verbatim: account.name)
+                        Text(verbatim: NativeNameMask.name(account.name, hidden: hidden))
                     }
                     .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.pool.out")
                 }

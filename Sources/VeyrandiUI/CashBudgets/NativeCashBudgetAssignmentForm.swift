@@ -222,7 +222,8 @@
         private var periodTerms: some View {
             Group {
                 LabeledContent {
-                    Text(verbatim: input.budget.category.name).foregroundStyle(Lumen.secondaryInk)
+                    Text(verbatim: NativeNameMask.name(input.budget.category.name, hidden: hidden)).foregroundStyle(
+                        Lumen.secondaryInk)
                 } label: {
                     Text.shell("Category")
                 }

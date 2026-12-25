@@ -391,7 +391,7 @@
     "ios-charts": {
       "files_sha256": {
         "SKILL.md": "a97c5d3b747a0764a7381cb0e0e5faf386bf30f59c93e024757cfefa01ef517a",
-        "references/chart-forms.md": "d57a654cf20fe934ee14655cc84cf69c23bc3d5711d30a320567ece739edf6d4",
+        "references/chart-forms.md": "7a88029781eae444e1ba910ec835d5b7c3a2d7dc19790e42ce007a757f03ce1e",
         "references/interaction-and-checks.md": "bf4a0551e82542013a878945da3e6a33006da6e4aed9930f6974d1c3f6046eaf"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -399,7 +399,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "db41b7c2fe22c8be0bb9eeb3d4e2598b5955bf296842253b46133e2e44661d51"
+      "tree_sha256": "54f53df4230c0861097c8a2ab5317b7f4360571a384e9e67cff9e0f852aaa957"
     },
     "ios-amount-display": {
       "files_sha256": {

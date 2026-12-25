@@ -279,7 +279,7 @@
 
         @ViewBuilder private func account(_ value: Account) -> some View {
             Text(verbatim: value.name)
-            Text.shell(LocalizedStringKey(value.type.rawValue.capitalized))
+            Text.shell(LocalizedStringKey(value.type.titleKey))
             if let date = value.expiry.flatMap(NativeFinancialDay.display) {
                 LabeledContent {
                     Text(date, style: .date)

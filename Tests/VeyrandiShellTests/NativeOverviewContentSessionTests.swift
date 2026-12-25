@@ -25,6 +25,18 @@ struct NativeOverviewContentSessionTests {
         #expect(session.value?.workInsight == nil)
     }
 
+    @Test func aCancelledReadKeepsTheAcceptedContentWithNoFailure() async throws {
+        let fixture = try OverviewContentSessionFixture()
+        let session = NativeOverviewContentSession(store: OverviewContentTestStore(), scope: fixture.scope)
+        await session.load()
+        let accepted = try #require(session.value)
+        let read = Task { await session.load() }
+        read.cancel()
+        await read.value
+        #expect(session.value == accepted)
+        #expect(!session.failed)
+    }
+
     @Test func aStaleSessionCannotOverwriteNewerLayout() async throws {
         let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
         let first = NativeOverviewContentSession(store: store, scope: fixture.scope)

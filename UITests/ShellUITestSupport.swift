@@ -434,17 +434,13 @@ extension XCTestCase {
     func launchSetUpShell(_ arguments: [String]) async -> XCUIApplication {
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         guard await chooseSetupCurrency("EUR", in: app) else { return app }
-        let account = app.textFields["native.setup.account"]
-        account.tap()
-        guard waitForNativeKeyboard(in: app) else { return app }
-        account.typeText("Shell fixture account")
-        XCTAssertTrue(waitForValue("Shell fixture account", of: account))
+        nameSetupAccount("Shell fixture account", in: app)
         guard await typeSetupOpening("0", in: app) else { return app }
 
-        let save = app.buttons["native.setup.save"]
         let ready = await waitForNativeSetupAction("native.setup.save", in: app, requiresVisibleKeyboard: true)
         XCTAssertTrue(ready, "The native first-account save must be ready above the keyboard.")
-        save.tap()
+        app.buttons["native.setup.save"].tap()
+        finishSetup(in: app)
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         return app
     }
@@ -667,11 +663,49 @@ extension XCTestCase {
 
 @MainActor
 extension XCTestCase {
+    func revealSetup(_ element: XCUIElement, in app: XCUIApplication) {
+        guard app.scrollViews["native.setup.page"].exists, element.waitForExistence(timeout: shellTimeout) else {
+            return
+        }
+        let window = app.windows.firstMatch
+        for _ in 0..<12 {
+            let keyboard = app.keyboards.firstMatch
+            let bottom = keyboard.exists ? min(keyboard.frame.minY, window.frame.maxY) : window.frame.maxY
+            let bar = app.shellElement("native.setup.progress").frame.maxY
+            if element.isHittable, element.frame.maxY <= bottom, element.frame.midY > bar {
+                let settled = SettledFrame()
+                _ = pollUntil { settled.repeats(element.frame) }
+                return
+            }
+            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.4))
+            let isBelow = element.frame.midY > window.frame.midY * 0.6
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: isBelow ? -160 : 160)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+    }
+
+    func passSetupColor(in app: XCUIApplication) async -> Bool {
+        let currency = app.shellElement("native.setup.currency")
+        let color = app.buttons["native.setup.color.slate"]
+        _ = pollUntil { currency.exists || color.exists }
+        if color.exists {
+            revealSetup(app.buttons["native.setup.continue"], in: app)
+            let ready = await waitForNativeSetupAction("native.setup.continue", in: app)
+            XCTAssertTrue(ready, "The first page needs no answer.")
+            guard ready else { return false }
+            app.buttons["native.setup.continue"].tap()
+        }
+        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
+        return currency.exists
+    }
+
     func chooseSetupCurrency(_ code: String, in app: XCUIApplication) async -> Bool {
-        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        guard await passSetupColor(in: app) else { return false }
         let currency = app.buttons[code].firstMatch
         guard await prepareNativeSetupControl(currency, before: "native.setup.continue", in: app) else { return false }
         currency.tap()
+        revealSetup(app.buttons["native.setup.continue"], in: app)
         let nextReady = await waitForNativeSetupAction("native.setup.continue", in: app)
         XCTAssertTrue(nextReady)
         guard nextReady else { return false }
@@ -681,13 +715,71 @@ extension XCTestCase {
         return account.exists
     }
 
+    func waitForSetupPage(in app: XCUIApplication) {
+        let title = app.shellElement("native.setup.title")
+        var last: Data?
+        _ = pollUntil(holding: 3) {
+            guard title.exists, title.isHittable else { return true }
+            let image = title.screenshot().pngRepresentation
+            defer { last = image }
+            return last == image
+        }
+    }
+
+    func nameSetupAccount(_ name: String, in app: XCUIApplication) {
+        let field = app.textFields["native.setup.account"]
+        revealSetup(field, in: app)
+        XCTAssertTrue(typeInSetup(name, into: field, in: app))
+    }
+
+    func typeInSetup(_ text: String, into field: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard focusTextField(field, in: app) else { return false }
+        field.typeText(text)
+        return waitForValue(text, of: field) && waitForNativeKeyboard(in: app)
+    }
+
+    func openSetupBalance(in app: XCUIApplication) async -> Bool {
+        let opening = app.textFields["native.setup.opening"]
+        guard app.scrollViews["native.setup.page"].exists, !opening.exists else { return true }
+        let chosen = NSPredicate(format: "identifier BEGINSWITH %@ AND selected == YES", "native.setup.type.")
+        if !app.buttons.matching(chosen).firstMatch.exists {
+            let bank = app.buttons["native.setup.type.bank"]
+            revealSetup(bank, in: app)
+            bank.tap()
+        }
+        revealSetup(app.buttons["native.setup.continue"], in: app)
+        let ready = await waitForNativeSetupAction("native.setup.continue", in: app)
+        XCTAssertTrue(ready, "A type and a name must enable Continue.")
+        guard ready else { return false }
+        app.buttons["native.setup.continue"].tap()
+        let opens = opening.waitForExistence(timeout: shellTimeout)
+        waitForSetupPage(in: app)
+        return opens
+    }
+
+    func finishSetup(in app: XCUIApplication) {
+        let next = app.buttons["native.setup.continue"]
+        let skip = app.buttons["native.setup.skip"]
+        let title = app.shellElement("native.setup.title")
+        let overview = app.shellElement("shell.toolbar.avatar")
+        XCTAssertEqual(pollUntil { overview.exists || next.exists }, .completed, "The account must be saved.")
+        for _ in 0..<6 {
+            guard next.exists else { break }
+            let page = title.label
+            if !skip.exists { revealSetup(next, in: app) }
+            (skip.exists ? skip : next).tap()
+            _ = pollUntil { !title.exists || title.label != page }
+            waitForSetupPage(in: app)
+        }
+        XCTAssertTrue(overview.waitForExistence(timeout: shellTimeout), "The setup must end on Overview.")
+    }
+
     func typeSetupOpening(_ text: String, in app: XCUIApplication) async -> Bool {
+        guard await openSetupBalance(in: app) else { return false }
         let opening = app.textFields["native.setup.opening"]
         XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
         guard await prepareNativeSetupControl(opening, before: "native.setup.save", in: app) else { return false }
-        guard focusTextField(opening, in: app) else { return false }
-        opening.typeText(text)
-        let typed = waitForValue(text, of: opening)
+        let typed = typeInSetup(text, into: opening, in: app)
         XCTAssertTrue(typed)
         return typed
     }

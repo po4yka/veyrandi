@@ -28,7 +28,8 @@
             }
         }
 
-        private static let folderKey = "native.spreadsheet.folder", lastKey = "native.spreadsheet.last"
+        static let folderKey = "native.spreadsheet.folder"
+        private static let lastKey = "native.spreadsheet.last"
 
         private var bookmark: Data { preferences.value(Data.self, forKey: Self.folderKey) ?? Data() }
         private var last: NativeSpreadsheetLastDelivery? {

@@ -16,6 +16,7 @@
         @State private var notPrepared = false
         @State private var isEditing = false
         @State private var level: Level?
+        @State private var held = false
 
         enum Level: Hashable, Identifiable {
             case pause, end
@@ -72,8 +73,9 @@
             .navigationDestination(for: FinancialDate.self) { slot in
                 NativeOccurrenceSheet(plan: id, slot: slot)
             }
-            .sheet(isPresented: $isEditing) { NativeRepeatingPaymentForm(original: id) }
-            .sheet(item: $level) { level in
+            .onChange(of: isEditing || level != nil) { if $1 { held = true } }
+            .sheet(isPresented: $isEditing, onDismiss: release) { NativeRepeatingPaymentForm(original: id) }
+            .sheet(item: $level, onDismiss: release) { level in
                 if let submission {
                     NativeRepeatingPaymentDateSheet(
                         level: level, submission: submission, earliest: earliest, now: ledger.now()
@@ -85,17 +87,13 @@
 
         }
 
+        private func release() { held = false }
+
         @ViewBuilder private func facts(_ row: NativeRepeatingPaymentRow) -> some View {
             Section {
-                Text(verbatim: text.name(row.name)).font(Font.allo(.body, weight: .medium))
-                if !row.isOnce {
-                    Text(verbatim: text.state(row.state)).accessibilityIdentifier("native.repeating.state")
-                }
-                let amount = row.current.amount
-                let shown = text.money(
-                    amount, on: today, estimated: row.current.isEstimate, income: row.isIncome)
-                cell("Amount", shown)
-                if !row.isOnce { cell("Repeats", text.schedule(row.current.recurrence.terms.settings.schedule)) }
+                NativeRepeatingPaymentLead(row: row, text: text, today: today, held: held)
+            }
+            Section {
                 if let next = row.next { cell(row.isIncome ? "Next income" : "Next payment", text.date(next.dueDate)) }
                 if let book = ledger.book,
                     let account = NativeAccountUnitLabel.textIfInBook(
@@ -326,10 +324,14 @@
     struct NativeOccurrenceRowLabel: View {
         let occurrence: NativeOccurrence
         let text: NativeRepeatingPaymentText
+        @Environment(\.dynamicTypeSize) private var textSize
 
         var body: some View {
-            HStack {
-                Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true)
+            let isLarge = textSize.isAccessibilitySize
+            let layout =
+                isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            layout {
+                if !isLarge { Image(systemName: text.symbol(occurrence.status)).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: text.date(occurrence.dueDate))
                     Text(verbatim: text.status(occurrence.status, income: occurrence.isIncome)).font(
@@ -337,7 +339,7 @@
                     )
                     .foregroundStyle(Lumen.secondaryInk)
                 }
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: text.amount(occurrence))
             }
         }
