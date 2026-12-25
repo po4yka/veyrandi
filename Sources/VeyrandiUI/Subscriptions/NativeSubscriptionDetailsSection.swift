@@ -56,7 +56,7 @@
 
         private var accountName: String? {
             guard let id = profile.paymentAccount?.id else { return nil }
-            return ledger.book?.accounts.first { $0.id == id }?.name
+            return ledger.book?.accounts.first { $0.id == id }.map { NativeNameMask.name($0.name, hidden: hidden) }
         }
 
         private var reminder: Text {
@@ -114,7 +114,8 @@
                 }
                 .accessibilityIdentifier("native.subscription.website.open")
                 .confirmationDialog(
-                    Text.shell("Open \(plan.subscription.name)'s site?"), isPresented: $confirmWebsite,
+                    Text.shell("Open \(NativeNameMask.name(plan.subscription.name, hidden: hidden))'s site?"),
+                    isPresented: $confirmWebsite,
                     titleVisibility: .visible
                 ) {
                     Button {

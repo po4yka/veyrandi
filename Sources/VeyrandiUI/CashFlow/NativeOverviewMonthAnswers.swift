@@ -146,7 +146,7 @@
                 VStack(alignment: .leading, spacing: 4) {
                     Group {
                         if hidden {
-                            Text(verbatim: name)
+                            Text(verbatim: NativeNameMask.name(name, hidden: hidden))
                         } else {
                             Text.shell(over ? "Over in the budget: \(name)" : "Left in the budget: \(name)")
                         }
