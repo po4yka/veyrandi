@@ -99,8 +99,9 @@
                     Image(systemName: "gearshape")
                 }
             }
-            .labelReservedIconWidth(28).labelIconToTitleSpacing(10)
-            .padding(.leading, 36)
+            .labelReservedIconWidth(Lumen.SidebarRow.symbolWidth)
+            .labelIconToTitleSpacing(Lumen.SidebarRow.symbolGap)
+            .padding(.leading, Lumen.SidebarRow.inset)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("shell.sidebar.settings")
             .returnSheetFocus(destination: state.selection, origin: "shell.sidebar.settings")
