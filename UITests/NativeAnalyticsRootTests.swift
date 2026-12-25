@@ -220,13 +220,13 @@ final class NativeAnalyticsRootTests: XCTestCase {
         open("native.analytics.report.cashFlow", in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
-        assertTheChartSelectsADayAndKeepsThePage(in: app)
         open("native.overview.days", in: app)
         XCTAssertTrue(
             app.shellElement("native.analytics.cashFlow").waitForNonExistence(timeout: shellTimeout),
             "The days list must push over the report.")
         back(in: app)
         XCTAssertTrue(app.shellElement("native.analytics.cashFlow").waitForExistence(timeout: shellTimeout))
+        assertTheChartSelectsADayAndKeepsThePage(in: app)
         back(in: app)
         XCTAssertTrue(
             app.shellElement("native.analytics.report.cashFlow").waitForExistence(timeout: shellTimeout),
