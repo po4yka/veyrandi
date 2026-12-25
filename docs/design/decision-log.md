@@ -576,6 +576,15 @@ drawings, because the details of the Lucide icon merge at 20 pt or its object is
 category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
 [iconography](../iconography.md)).
 
+The owner asked for icons for all common expense categories and approved 67 more, 91 in total: home, food, transport,
+health, family, leisure, shopping, money, and work. The page of the category editor shows them in these groups. A
+comparison of all the icons at 20 pt replaced two drawings before the approval: a warning sign looked like the
+question mark of Uncategorized, and a newspaper was too dark. It also proposed two balloons, because one balloon is
+near the light bulb; the owner kept one balloon. An audit after that made the two teeth of the key equal, gave the
+cloud and the globe the drawings of the Settings rows, and replaced the system picker page, which always opened at the
+top, with a page that opens at the selected icon ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
+
 Owner decision (2026-12-23): the renewal calendar explains itself, in place of twelve gray tiles and a legend of five lines. The form is a design default: each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
 
 Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
