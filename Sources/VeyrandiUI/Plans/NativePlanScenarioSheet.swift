@@ -14,6 +14,7 @@
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) var locale
         @Environment(\.dismiss) var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State var name: String
         @State var months: Int
         @State var floor: NativePlanFloorInput
@@ -103,7 +104,7 @@
                 Section {
                     ForEach(plan.stages) { stage in
                         DatePicker(selection: date(for: stage), displayedComponents: .date) {
-                            Text(verbatim: stage.name)
+                            Text(verbatim: NativeNameMask.name(stage.name, hidden: hidden))
                         }
                         .accessibilityIdentifier("native.plan.scenario.stage.\(stage.name)")
                     }
@@ -129,7 +130,9 @@
                 Section {
                     LumenPicker(selection: $option) {
                         Text.shell("As planned").tag(EntityID<PlanVariant>?.none)
-                        ForEach(plan.options) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                        ForEach(plan.options) {
+                            Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                        }
                     } label: {
                         Text.shell("Option")
                     }
@@ -143,7 +146,7 @@
                     LabeledContent {
                         NativePlanAmount(value: receipt.amount)
                     } label: {
-                        Text(verbatim: receipt.name)
+                        Text(verbatim: NativeNameMask.name(receipt.name, hidden: hidden))
                         if let day = receipt.date { Text(verbatim: NativePlanText.day(day, locale: locale)) }
                     }
                 }

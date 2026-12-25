@@ -59,7 +59,8 @@ final class NativeWelcomeTests: XCTestCase {
     }
 
     private func assertFirstSetup(in app: XCUIApplication) {
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.setup.title"].isHittable, "No form must cover the first page.")
         XCTAssertFalse(app.staticTexts["native.welcome.title"].exists)
         XCTAssertFalse(app.staticTexts["native.overview.demo.label"].exists)
     }

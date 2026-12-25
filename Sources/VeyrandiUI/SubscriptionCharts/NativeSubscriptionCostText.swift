@@ -8,7 +8,7 @@
         var figures: FigureRenderer?
         var today: FinancialDate?
 
-        private var plan: NativeSubscriptionPlanText { .init(locale: locale) }
+        private var plan: NativeSubscriptionPlanText { .init(locale: locale, converted: { time($0) }) }
         private var phrases: NativeSubscriptionCostPhrases { .init(locale: locale) }
 
         func localized(_ value: String.LocalizationValue) -> String { phrases.localized(value) }
@@ -40,7 +40,21 @@
                     tile.wholeAmount.amount, currency: tile.wholeAmount.currency, locale: locale)
         }
 
-        func tileLabel(_ tile: NativeSubscriptionCalendarTile) -> String { plan.monthLabel(tile.month) }
+        func tileLabel(_ tile: NativeSubscriptionCalendarTile, focus: NativeSubscriptionPlanRow? = nil) -> String {
+            [focus?.name, plan.monthLabel(tile.month)].compactMap(\.self).listed(in: locale)
+        }
+
+        func tileValue(_ tile: NativeSubscriptionCalendarTile, focus: NativeSubscriptionPlanRow? = nil) -> String {
+            [
+                focus != nil
+                    ? nil
+                    : tile.month.largestCharge.map {
+                        phrases.localized("Largest charge: \($0.name), \(spoken($0.amount))")
+                    },
+                tile.isAboveAverage ? phrases.localized("Above the average month") : nil,
+            ]
+            .compactMap(\.self).joined(separator: ". ").withSinglePeriods
+        }
 
         func streamLabel(_ row: NativeSubscriptionStreamRow) -> String {
             phrases.streamLabel(
@@ -73,7 +87,6 @@
         }
 
         func whatIfHeadline(_ result: NativeSubscriptionWhatIf, spoken: Bool = false) -> String {
-            guard result.isActive else { return phrases.whatIfPrompt }
             let say = { (money: Money) in spoken ? time(money)?.spoken ?? amount(money) : amount(money) }
             return phrases.whatIfHeadline(
                 saving: say(result.saving), perMonth: OverviewPresentation.money(result.savingPerMonth).map(say))

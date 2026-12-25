@@ -93,5 +93,7 @@ struct NativeSourceRecordsTests {
         #expect(NativeSourceRecords.title(of: withPayee, in: ledger) == "Synthetic Employer")
         #expect(NativeSourceRecords.title(of: withNote, in: ledger) == "Bonus")
         #expect(NativeSourceRecords.title(of: bare, in: ledger).isEmpty)
+        #expect(NativeSourceRecords.payee(of: withPayee, in: ledger) == "Synthetic Employer")
+        #expect(NativeSourceRecords.payee(of: withNote, in: ledger) == nil)
     }
 }

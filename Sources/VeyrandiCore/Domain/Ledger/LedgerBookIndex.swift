@@ -139,7 +139,7 @@ extension LedgerBook {
 
     public func position(of id: EntityID<LedgerEvent>) -> Int? { index.events[id] }
 
-    func event(containing component: EntityID<EventComponent>) -> LedgerEvent? {
+    public func event(containing component: EntityID<EventComponent>) -> LedgerEvent? {
         index.components[component].map { eventRows[$0] }
     }
 

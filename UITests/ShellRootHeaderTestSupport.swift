@@ -292,28 +292,59 @@ final class ShellDemoHeaderTests: XCTestCase {
     }
 
     private func assertHeaderStartsOnTitleEdge(_ root: ShellRoot, in app: XCUIApplication) {
-        let title = app.navigationBars.staticTexts[root.titles[2]].firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
-        var header = [app.staticTexts["native.overview.demo.label"].firstMatch]
         if let identifier = root.periodIdentifier {
-            header.append(app.buttons[identifier].staticTexts.firstMatch)
             let others = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(identifier)."))
             XCTAssertTrue(
                 others.firstMatch.waitForExistence(timeout: shellTimeout),
                 "The row of \(root) must show the other periods.")
         }
-        let aligned = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in
-                header.allSatisfy { $0.exists && abs($0.frame.maxX - title.frame.maxX) <= 1 }
-            }, object: nil)
-        XCTAssertEqual(
-            XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
-            "\(root): title \(title.frame), notice and period \(header.map(\.frame)).")
+        assertTitleEdge(of: root, notice: app.staticTexts["native.overview.demo.label"].firstMatch, in: app)
     }
 }
 
 @MainActor
 extension XCTestCase {
+    private func largeTitle(of root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        app.navigationBars.staticTexts.matching(NSPredicate(format: "label IN %@", root.titles)).firstMatch
+    }
+
+    func assertOneMarginAtEachSide(_ root: ShellRoot, in app: XCUIApplication) {
+        assertTitleEdge(of: root, in: app)
+        guard root != .overview else { return }
+        let title = largeTitle(of: root, in: app)
+        let window = app.windows.firstMatch.frame
+        let margin: CGFloat = window.width >= 414 ? 20 : 16
+        let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
+        let column = root == .transactions ? window.width : 720
+        var cards: [CGRect] = []
+        var middle: CGFloat = 0
+        let result = pollUntil {
+            let header = root.periodIdentifier.map { app.buttons[$0].frame } ?? .null
+            cards = app.cells.allElementsBoundByIndex.map(\.frame)
+                .filter { $0.width > 300 && window.intersects($0) && !header.intersects($0) }
+            let edges = title.frame
+            middle = isArabic ? (window.minX + margin + edges.maxX) / 2 : (edges.minX + window.maxX - margin) / 2
+            return !cards.isEmpty && cards.allSatisfy { abs($0.midX - middle) <= 1 && $0.width <= column }
+        }
+        XCTAssertEqual(result, .completed, "\(root): the cards must have their middle at \(middle): \(cards).")
+    }
+
+    func assertTitleEdge(of root: ShellRoot, notice: XCUIElement? = nil, in app: XCUIApplication) {
+        let title = largeTitle(of: root, in: app)
+        let period = root.periodIdentifier.map { app.buttons[$0].staticTexts.firstMatch }
+        let header = [notice, period].compactMap(\.self)
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout), "\(root) must show its large title.")
+        let isArabic = app.launchArguments.contains(ShellLaunch.arabic[1])
+        let edge = { (element: XCUIElement) in isArabic ? element.frame.maxX : element.frame.minX }
+        let aligned = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                header.allSatisfy { $0.exists && abs(edge($0) - edge(title)) <= 1 }
+            }, object: nil)
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [aligned], timeout: shellTimeout), .completed,
+            "\(root): title \(title.frame), notice and period \(header.map(\.frame)).")
+    }
+
     func assertNativeDemoHeaderSearch(arguments: [String], russian: Bool) async {
         let arguments = arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
@@ -365,12 +396,12 @@ private extension XCTestCase {
         guard ready else { return }
         captureNativeHeader(startOwn, root: .overview, in: app, name: "Existing example exit remains actionable")
         startOwn.tap()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
         app.terminate()
         app.launchArguments = arguments
         app.launch()
-        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.setup.color.slate"].waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(banner.exists, "The real personal-setup exit must survive relaunch.")
         restoreShellPortrait()
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))

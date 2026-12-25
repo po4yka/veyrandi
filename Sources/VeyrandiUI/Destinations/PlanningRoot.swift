@@ -283,7 +283,13 @@
                         value: ShellRoute.subscription(
                             root: .planning, spaceID: ledger.spaceID.rawValue, ownerID: owner.subscription.id.rawValue)
                     ) {
-                        SubscriptionOwnerLabel(owner: owner, numbers: numbers)
+                        if let today = ledger.financialDay(referenceDate) {
+                            NativeSubscriptionRow(
+                                plan: owner,
+                                name: hidden
+                                    ? numbers.subscription(owner.subscription.id, locale: locale)
+                                    : owner.subscription.name, today: today)
+                        }
                     }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
                 }
                 subscriptionListLinks
@@ -298,10 +304,8 @@
                 NavigationLink(
                     value: ShellRoute.subscriptionReview(root: .planning, spaceID: ledger.spaceID.rawValue)
                 ) {
-                    LabeledContent {
+                    NativePlanningLinkLabel(title: "Review subscriptions", symbol: "checklist") {
                         if toReview > 0 { Text("\(toReview) to review", bundle: .module) }
-                    } label: {
-                        Text.shell("Review subscriptions")
                     }
                 }
                 .accessibilityIdentifier("native.subscription.review.open")
@@ -311,17 +315,15 @@
         @ViewBuilder private var subscriptionListLinks: some View {
             if otherSubscriptions > 0 {
                 NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    LabeledContent {
-                        Text(otherSubscriptions, format: .number).foregroundStyle(Lumen.secondaryInk)
-                    } label: {
-                        Text.shell("Paused, ending and ended")
-                    }
+                    NativePlanningLinkLabel(
+                        title: "Paused, ending and ended", symbol: "pause.circle", count: otherSubscriptions
+                    ) {}
                 }
                 .accessibilityIdentifier("native.subscriptions.others")
             }
             if ledger.book?.planning.subscriptions.isEmpty == false {
                 NavigationLink(value: ShellRoute.subscriptions(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    Text.shell("All subscriptions")
+                    NativePlanningLinkLabel(title: "All subscriptions", symbol: "list.bullet") {}
                 }
                 .accessibilityIdentifier("native.subscriptions.open")
             }
