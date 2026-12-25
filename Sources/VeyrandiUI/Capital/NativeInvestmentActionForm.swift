@@ -91,7 +91,7 @@
                 messages
             }
             .accessibilityIdentifier("native.investment.action.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {

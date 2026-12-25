@@ -107,7 +107,7 @@
             }
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("\(identifier).form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {

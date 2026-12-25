@@ -102,7 +102,7 @@
                 formContent
             }
             .accessibilityIdentifier("native.budget.cash.proposal.form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     save()
                 } label: {

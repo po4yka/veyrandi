@@ -81,7 +81,7 @@
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("native.investment.form")
-                .safeAreaBar(edge: .bottom) {
+                .lumenDock {
                     if !usesToolbarSave { inputActions }
                 }
                 .onScrollGeometryChange(for: CGSize.self) { geometry in

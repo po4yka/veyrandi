@@ -58,7 +58,7 @@
     }
 
     private struct NativeDebtStairsMark: View, Animatable {
-        static let bead = NativeChartStyle.selectedDotDiameter / 2
+        nonisolated static let bead = NativeChartStyle.selectedDotDiameter / 2
         let old: NativeDebtStairs
         let stairs: NativeDebtStairs
         let target: Double

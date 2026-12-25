@@ -602,8 +602,10 @@ had the same rosette and the same sign. The All currencies row also shows the na
 text size the name is below the code in the list. The page still selects no currency in advance (rule of 2026-10-04),
 and the second account keeps its form ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup)).
 
-Design default (2026-12-25): at an accessibility text size the All currencies row shows only the code. The name takes one
-to three lines there, so a selection moved the primary action.
+Design default (2026-12-25): a row of the setup answers has its value below the title and keeps that line free. With the
+value at the end of the title line, the name of a common currency took a second line in 15 of 25 languages on an iPhone
+that is 375 points wide, and the answers moved. At an accessibility text size the All currencies row shows only the code,
+because the name takes one to three lines there and a selection moved the primary action.
 
 The owner approved one icon family for the rest of the app, after a comparison of the rows before and after in light
 and dark. Setup guides have glass threads. The widgets and Review on the Mac have flat symbols. The rows of the
