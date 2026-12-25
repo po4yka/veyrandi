@@ -54,6 +54,14 @@ extension MacLedgerWindowTests {
         let app = launchBook()
         let window = app.windows.firstMatch
         createAccount(in: window)
+        XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
+        window.buttons["Add"].click()
+        let amount = window.textFields["amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 6))
+        amount.click()
+        amount.typeText("1")
+        window.buttons["saveEntry"].click()
+        XCTAssertTrue(amount.waitForNonExistence(timeout: 8))
         let edit = window.buttons["editWorkEquivalent"]
         XCTAssertTrue(edit.waitForExistence(timeout: 10))
         edit.click()
@@ -68,7 +76,7 @@ extension MacLedgerWindowTests {
         let preview = form.staticTexts["workHours"]
         XCTAssertTrue(preview.waitForExistence(timeout: 5))
         XCTAssertEqual(preview.valueDescription, "6")
-        form.buttons["Save"].click()
+        app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(form.waitForNonExistence(timeout: 6))
         let hours = window.staticTexts["workHours"]
         XCTAssertTrue(hours.waitForExistence(timeout: 6))
@@ -82,7 +90,7 @@ extension MacLedgerWindowTests {
         app.activate()
         XCTAssertTrue(hours.waitForExistence(timeout: 12))
         XCTAssertEqual(hours.valueDescription, "6")
-        XCTAssertTrue(window.staticTexts["accountBalance"].valueDescription.contains("100.00"))
+        XCTAssertTrue(window.staticTexts["accountBalance"].valueDescription.contains("99.00"))
     }
 
     func testCalendarSwitchesBetweenRecordedAndPlannedFigures() {

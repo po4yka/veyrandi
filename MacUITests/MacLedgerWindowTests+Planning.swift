@@ -132,10 +132,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        let budgets = window.radioGroups["planKind"].radioButtons["Budgets"]
-        XCTAssertTrue(budgets.waitForExistence(timeout: 6))
-        budgets.click()
+        openPlanning("Budgets", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -169,8 +166,7 @@ extension MacLedgerWindowTests {
     private func addEnvelope(_ label: String, amount: String, index: Int, in window: XCUIElement) {
         let category = window.textFields["envelopeCategory"]
         category.click()
-        category.typeText(label)
-        window.buttons["addEnvelope"].click()
+        category.typeText(label + "\r")
         let limit = window.textFields.matching(identifier: "envelopeLimit").element(boundBy: index)
         XCTAssertTrue(limit.waitForExistence(timeout: 5))
         limit.click()
@@ -182,10 +178,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        let goals = window.radioGroups["planKind"].radioButtons["Goals"]
-        XCTAssertTrue(goals.waitForExistence(timeout: 6))
-        goals.click()
+        openPlanning("Goals", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["planName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
@@ -385,10 +378,7 @@ extension MacLedgerWindowTests {
         let window = app.windows.firstMatch
         createAccount(in: window)
         XCTAssertTrue(window.staticTexts["accountBalance"].waitForExistence(timeout: 8))
-        window.staticTexts["Planning"].firstMatch.click()
-        let subscriptions = window.radioGroups["planKind"].radioButtons["Subscriptions"]
-        XCTAssertTrue(subscriptions.waitForExistence(timeout: 6))
-        subscriptions.click()
+        openPlanning("Subscriptions", in: window)
         window.buttons["newPlan"].click()
         let name = window.textFields["subscriptionName"]
         XCTAssertTrue(name.waitForExistence(timeout: 6))
