@@ -18,6 +18,7 @@
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.horizontal, 16).padding(.vertical, 8)
+            .lumenInputDock(focused)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(identifier + ".inputActions")
         }

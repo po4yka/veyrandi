@@ -147,6 +147,7 @@ the decisions here. Each entry names the file that holds the code.
 
 - A docked action is in `safeAreaInset(edge: .bottom)`, not in `safeAreaBar`. A button in a `safeAreaBar` takes touches about 15 points outside its drawn edge, so a touch on the field above Save saved the form. The same button in `safeAreaInset` or in an overlay takes touches only on its drawn shape. `contentShape`, `clipShape`, the button style, and the padding do not change this. Measured on iOS 27.0 on 2026-12-25. (`Sources/VeyrandiUI/Capital/NativeDebtForm.swift`)
 - The record form keeps `safeAreaBar` because its hard scroll edge covers the rows behind the actions. A clear button with no action behind the actions takes the touches of that strip, so they save nothing. (`Sources/VeyrandiUI/Entry/NativeEntryForm.swift`)
+- `lumenInputDock` puts an opaque ground behind Done and Save while a field has the focus. The fill of the Done capsule is translucent and the bar has no scroll edge effect, so a date of the form was readable through Done and beside it. An opaque capsule hides only a part of that text, and a glass capsule breaks the rule of one glass action in a sheet. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
 
 ### VeyrandiUI: Lumen form controls
 

@@ -174,6 +174,21 @@ The touch area of the primary action SHALL end at its drawn edge and SHALL be at
 - **WHEN** the person touches the empty space between the docked Save button and the edge of the screen
 - **THEN** the form saves nothing
 
+### Requirement: Ground of an input dock
+
+An input dock is a bar at the bottom of a form that holds Done and the primary action while a field has the focus. It SHALL have an opaque ground of the page color, with a line at its top edge, across the full width of the form. The rows of the form SHALL NOT be visible behind or beside Done. When no field has the focus, the bar SHALL have no ground.
+
+#### Scenario: Done above a scrolled form
+
+- **WHEN** the limit field of the budget form has the focus and the row of the start date is behind the input dock
+- **THEN** the person reads only "Done" at the place of the Done button
+
+#### Scenario: End of the input
+
+- **WHEN** the person taps Done
+- **THEN** the keyboard and the ground of the input dock go away
+- **AND** the primary action stays docked
+
 ### Requirement: Form of a custom glass element
 
 A custom Liquid Glass element with one line of content SHALL be a capsule. With more than one line it SHALL be a rounded rectangle with the row radius of the design system. Its padding SHALL come from the spacing scale. Glass elements that are adjacent SHALL share one glass container.

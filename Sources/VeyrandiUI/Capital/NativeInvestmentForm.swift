@@ -271,6 +271,7 @@
                 regularSave
             }
             .padding()
+            .lumenInputDock(showsFooterDone)
         }
 
         @ToolbarContentBuilder var toolbarContent: some ToolbarContent {

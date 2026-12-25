@@ -132,6 +132,18 @@
             buttonStyle(.glassProminent)
         }
 
+        func lumenInputDock(_ active: Bool) -> some View {
+            frame(maxWidth: .infinity).background {
+                if active {
+                    VStack(spacing: 0) {
+                        Divider()
+                        Lumen.page
+                    }
+                    .ignoresSafeArea(edges: [.horizontal, .bottom])
+                }
+            }
+        }
+
         func lumenCard(padding: CGFloat = Lumen.cardPadding) -> some View {
             modifier(LumenCardModifier(padding: padding))
         }

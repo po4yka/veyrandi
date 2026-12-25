@@ -30,6 +30,7 @@
                 .accessibilityIdentifier("native.budget.save")
             }
             .padding()
+            .lumenInputDock(showDone)
         }
     }
 #endif
