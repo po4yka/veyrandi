@@ -209,7 +209,7 @@ A system surface link with a month SHALL select Overview, clear its stack, and s
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a system large title. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a system large title, except Transactions during a search ([Clear native search navigation](#requirement-clear-native-search-navigation)). Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. While the large title is collapsed, the avatar SHALL leave the navigation bar so that the inline title fits; it SHALL return when the root is back at the top of its content. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". While the large title is collapsed on an iPhone, Add SHALL show its symbol only when its text label leaves no room for the complete inline title and the complete period subtitle, and it SHALL keep its text label when both fit. The room of the navigation bar SHALL make this selection, for each language and device; a text size alone SHALL NOT make it. The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -2605,7 +2605,13 @@ All native first-account test fixtures that type into native.setup.opening SHALL
 
 ### Requirement: Clear native search navigation
 
-Active Transactions search SHALL keep its native sidebar control and title separate at regular width, including accessibility text sizes. The search field SHALL retain one native cancellation action.
+Active Transactions search SHALL show the native inline title at every width and text size. A large title scrolls with the results during a search and stops cut under the status bar. At regular width, the title and the native sidebar control SHALL stay separate, including at accessibility text sizes. The search field SHALL retain one native cancellation action.
+
+#### Scenario: Title while the results scroll
+
+- **WHEN** a person drags the results of a Transactions search on an iPhone, with the software keyboard open or closed
+- **THEN** the complete title stays between the status bar and the search field
+- **AND** this is true for a search with no result and at the largest text size
 
 #### Scenario: Large text with a sidebar
 
