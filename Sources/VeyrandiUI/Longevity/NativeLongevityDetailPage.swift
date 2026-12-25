@@ -18,9 +18,10 @@
             session.estimate(on: session.financialDay(referenceDate)) ?? shown
         }
 
+        private var year: IntegerFormatStyle<Int> { .number.grouping(.never).locale(locale) }
+
         var body: some View {
             let text = Localizer(locale: locale)
-            let year = IntegerFormatStyle<Int>.number.grouping(.never).locale(locale)
             LumenForm {
                 Section {
                     row("Country of residence", text.country(estimate.table.country))
