@@ -13,6 +13,7 @@ struct NativeFirstLaunchView: View {
     @State private var welcoming = false
     @State private var personal: NativeStoreConfiguration?
     @State private var selected: NativeStoreConfiguration?
+    @State private var prepare: (() async throws -> Void)?
     @State private var referenceDate: Date?
     @State private var valuationInstant: Date?
     @State private var example = false
@@ -31,7 +32,7 @@ struct NativeFirstLaunchView: View {
             } else if let selected {
                 NativeAppView(
                     configuration: selected, demoAction: exampleAction,
-                    resetExample: example ? { await resetExample() } : nil
+                    resetExample: example ? { await resetExample() } : nil, prepare: example ? prepare : nil
                 )
                 .id(selected.spaceID)
                 .environment(\.nativeOverviewReferenceDate, referenceDate)
@@ -62,7 +63,7 @@ struct NativeFirstLaunchView: View {
                     }
                 }
             } else {
-                AppShell(state: shell, ledger: nil, opensSetup: !example)
+                AppShell(state: shell, ledger: nil, opensSetup: !example).allowsHitTesting(false)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeRootNotice, example ? AnyView(exampleNotice(inRoot: true)) : nil)
             }
@@ -124,20 +125,13 @@ struct NativeFirstLaunchView: View {
             example = true; reachedExample = true
             let demonstration = try NativeStoreConfiguration.demonstration(beside: base)
             exampleNamespace = demonstration.isolatedNamespace
-            try await prepareExample(demonstration, fixture: requestExample)
-            #if DEBUG
-                if test, !exampleWasReset,
-                    ProcessInfo.processInfo.arguments.contains("-native-test-damaged-example")
-                {
-                    for suffix in ["", "-shm", "-wal"] {
-                        do {
-                            try FileManager.default.removeItem(atPath: demonstration.url.path + suffix)
-                        } catch CocoaError.fileNoSuchFile {
-                            continue
-                        }
-                    }
-                }
-            #endif
+            let seed = try exampleSeed(demonstration, fixture: requestExample)
+            prepare = {
+                try await seed()
+                #if DEBUG
+                    if test, !exampleWasReset { try Self.damageRequestedExample(at: demonstration.url) }
+                #endif
+            }
             selected = demonstration
         } catch {
             example = reachedExample
@@ -155,7 +149,9 @@ struct NativeFirstLaunchView: View {
         Task.immediate { await open() }
     }
 
-    private func prepareExample(_ configuration: NativeStoreConfiguration, fixture: Bool) async throws {
+    private func exampleSeed(
+        _ configuration: NativeStoreConfiguration, fixture: Bool
+    ) throws -> () async throws -> Void {
         let sample = try NativeOverviewSampleDataset(
             scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
             deviceID: configuration.deviceID,
@@ -171,7 +167,8 @@ struct NativeFirstLaunchView: View {
         referenceDate = day
         valuationInstant = sample.referenceInstant
         let completionKey = seededKey(configuration.spaceID.rawValue)
-        if !UserDefaults.standard.bool(forKey: completionKey) {
+        return {
+            guard !UserDefaults.standard.bool(forKey: completionKey) else { return }
             try await configuration.seedExample(sample)
             try Task.checkCancellation()
             UserDefaults.standard.set(true, forKey: completionKey)
@@ -234,6 +231,13 @@ extension NativeFirstLaunchView {
     }
 
     #if DEBUG
+        private static func damageRequestedExample(at url: URL) throws {
+            guard ProcessInfo.processInfo.arguments.contains("-native-test-damaged-example") else { return }
+            for suffix in ["", "-shm", "-wal"] where FileManager.default.fileExists(atPath: url.path + suffix) {
+                try FileManager.default.removeItem(atPath: url.path + suffix)
+            }
+        }
+
         private static func damageRequestedLedger(at url: URL) throws {
             guard ProcessInfo.processInfo.arguments.contains("-native-test-damaged-ledger") else { return }
             for path in [url.path + "-shm", url.path + "-wal"] where FileManager.default.fileExists(atPath: path) {
