@@ -82,7 +82,7 @@
                 Text.shell("Any value").tag(nil as ScopedReference<AccountUnit>?)
                 ForEach(book.units, id: \.id) { unit in
                     let name = book.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code
-                    Text(verbatim: "\(name) · \(unit.currency.code)")
+                    Text(verbatim: "\(NativeNameMask.name(name, hidden: hidden)) · \(unit.currency.code)")
                         .tag(Optional(ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)))
                 }
             } label: {
@@ -105,7 +105,7 @@
             LumenPicker(selection: $draft.category) {
                 Text.shell("Any value").tag(nil as ScopedReference<VeyrandiCore.Category>?)
                 ForEach(book.catalog.categories, id: \.id) { category in
-                    Text(verbatim: category.name)
+                    Text(verbatim: NativeNameMask.name(category.name, hidden: hidden))
                         .tag(Optional(ScopedReference<VeyrandiCore.Category>(spaceID: book.spaceID, id: category.id)))
                 }
             } label: {
@@ -155,7 +155,7 @@
                 Text.shell("Any value").tag(nil as ScopedReference<VeyrandiCore.Tag>?)
                 let tags = book.catalog.tags.filter { $0.metadata.state.isActive || $0.id == draft.tag?.id }
                 ForEach(tags, id: \.id) { tag in
-                    Text(verbatim: tag.name)
+                    Text(verbatim: NativeNameMask.name(tag.name, hidden: hidden))
                         .tag(Optional(ScopedReference<VeyrandiCore.Tag>(spaceID: book.spaceID, id: tag.id)))
                 }
             } label: {
@@ -169,7 +169,7 @@
             return LumenPicker(selection: $draft.payee) {
                 Text.shell("Any value").tag(nil as ScopedReference<Counterparty>?)
                 ForEach(payees, id: \.id) { payee in
-                    Text(verbatim: payee.name)
+                    Text(verbatim: NativeNameMask.name(payee.name, hidden: hidden))
                         .tag(Optional(ScopedReference<Counterparty>(spaceID: book.spaceID, id: payee.id)))
                 }
             } label: {
@@ -184,7 +184,7 @@
                 ForEach(NativeTransactionQuery.State.allCases, id: \.self) { state in
                     if let book = ledger.book {
                         let text = NativeTransactionTokenText(
-                            book: book, locale: locale, today: ledger.financialDay(referenceDate))
+                            book: book, locale: locale, today: ledger.financialDay(referenceDate), hidden: hidden)
                         Text(verbatim: text.stateTitle(state)).tag(Optional(state))
                     }
                 }

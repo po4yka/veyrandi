@@ -166,9 +166,14 @@ statement of where the question and the data go. It SHALL show the model, the
 model language, the readiness and the rule that answers change no records on
 demand from that statement. An example question SHALL use the model language, both
 on the page and in the request. A route that is not ready SHALL claim no
-recipient, except that a state of the on-device model names this device. Ask AI
-SHALL list excluded notes, attachments, locations, other spaces and non-account
-domains.
+recipient, except that a state of the on-device model names this device. For
+OpenRouter, the details and the review of the request SHALL state that OpenRouter
+forwards each request to the provider of the model. Ask AI SHALL list excluded
+notes, attachments, locations, other spaces and non-account domains.
+
+#### Scenario: OpenRouter forwards the request
+- **WHEN** OpenRouter is the route of Ask AI
+- **THEN** the details and the review before the send state that OpenRouter forwards each request to the provider of the model
 
 #### Scenario: Unavailable native model still explains its route
 - **WHEN** the chosen device or language cannot run the on-device model

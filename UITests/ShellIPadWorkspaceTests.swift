@@ -10,11 +10,6 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         return launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
     }
 
-    private func recordRows(in app: XCUIApplication) -> XCUIElementQuery {
-        app.buttons.matching(
-            NSPredicate(format: "identifier MATCHES %@", #"native\.transaction\.[0-9A-Fa-f-]{36}"#))
-    }
-
     private func rotate(_ app: XCUIApplication, landscape: Bool) {
         XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
         XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape), "The native window must rotate.")
@@ -36,7 +31,7 @@ final class ShellIPadWorkspaceTests: XCTestCase {
     func testRecordPanesOpenOnTheNewestRecordAndKeepTheChoiceAcrossWidthsAndHiddenAmounts() {
         let app = launchExample()
         selectShellRoot(.transactions, in: app)
-        let rows = recordRows(in: app)
+        let rows = app.recordRows
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         let detail = app.shellElement("native.transaction.detail")
 
@@ -82,7 +77,7 @@ final class ShellIPadWorkspaceTests: XCTestCase {
         let app = launchExample()
         guard isPad else { return }
         selectShellRoot(.transactions, in: app)
-        let rows = recordRows(in: app)
+        let rows = app.recordRows
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         let newest = rows.element(boundBy: 0).identifier
         let trash = app.buttons["native.transaction.trash"]

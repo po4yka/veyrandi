@@ -10,7 +10,7 @@
         var numeric = true
         var showsLabel = false
         var savedRevision: Revision?
-        var doneKey = false
+        var editing: FocusState<String?>.Binding?
         @Environment(\.amountsHidden) private var hidden
         @FocusState private var focused: Bool
         @State private var display = NativeRetainedNameInput()
@@ -36,19 +36,7 @@
             .onChange(of: focused) { display.reset() }
             .onChange(of: hidden) { endEditing() }
             .onChange(of: savedRevision) { if hidden { endEditing() } }
-            .toolbar {
-                if doneKey {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button {
-                            endEditing()
-                        } label: {
-                            Text.shell("Done")
-                        }
-                        .accessibilityIdentifier("\(identifier).done")
-                    }
-                }
-            }
+            .modifier(NativePurchaseFormFocus(editing: editing, identifier: identifier))
         }
 
         private func endEditing() {
@@ -70,6 +58,19 @@
                         value = replacement
                     }
                 })
+        }
+    }
+
+    private struct NativePurchaseFormFocus: ViewModifier {
+        let editing: FocusState<String?>.Binding?
+        let identifier: String
+
+        func body(content: Content) -> some View {
+            if let editing {
+                content.focused(editing, equals: identifier)
+            } else {
+                content
+            }
         }
     }
 

@@ -1,6 +1,10 @@
+import VeyrandiCore
+
 extension NativeConversationAmountCheck {
-    static func kind(of unit: String, count: Int) -> Counted? {
+    static func kind(of unit: String, count: Int, language: AppLanguage) -> Counted? {
         if let entry = (unspacedUnits + thaiUnits).first(where: { unit.hasPrefix($0.0) }) { return entry.1 }
+        if let kind = wordsByLanguage[language]?.counted[unit] { return kind }
+        if language == .english, count == 1, let entry = units[unit] { return entry.kind }
         if let kind = countedWords[unit] { return kind }
         if let kind = turkishForms[unit] { return kind }
         if let entry = units[unit], count == 1 { return entry.kind }

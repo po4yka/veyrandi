@@ -9,8 +9,11 @@ extension NativeCaptureParser {
         let regex = regex(amountPattern(integer: integer))
         let korean = koreanAmounts(in: text, excluding: excluded, integer: integer, reading: reading)
         let vietnamese = vietnameseAmounts(in: text, excluding: excluded, reading: reading)
-        let scripted = korean + vietnamese
-        let excluded = excluded + scripted.map(\.range) + vietnameseNonAmounts(in: text, reading: reading)
+        let swedishTimes = swedishNonAmounts(in: text, reading: reading)
+        let swedish = swedishAmounts(in: text, excluding: excluded + swedishTimes, integer: integer, reading: reading)
+        let scripted = korean + vietnamese + swedish
+        let nonAmounts = vietnameseNonAmounts(in: text, reading: reading) + swedishTimes
+        let excluded = excluded + scripted.map(\.range) + nonAmounts
         var result: [AmountMatch] = []
         var weights: [Int] = []
         for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
@@ -36,9 +39,11 @@ extension NativeCaptureParser {
             + "total|sum|due|to pay|итог|итого|всего|сумма|к оплате|summe|gesamt|gesamtbetrag|zu zahlen|"
             + "montant|à payer|totale|da pagare|valor|soma|a pagar|importe|monto|suma|toplam|tutar|ödenecek|"
             + "razem|do zapłaty|łącznie|tổng|tổng cộng|tổng tiền|thành tiền|tong cong|thanh tien|"
+            + "סה״כ|סה\"כ|סך הכל|לתשלום|סכום|"
             + "합계|총액|금액|الإجمالي|المجموع|المبلغ|jumlah|合计|总计|总额|总价|实付|应付|金额|合計|總計|總額|總金額|應付|實付|應繳|"
             + "ยอดรวม|รวมเงิน|ยอดสุทธิ|ยอดชำระ|รวมทั้งสิ้น|कुल|योग|राशि|"
-            + ukrainianTotals
+            + ukrainianTotals + "|"
+            + [finnishTotalWords, swedishTotalWords, danishTotalWords, norwegianTotalWords].joined(separator: "|")
         let afterTotal = #"(?<=(?i:"# + totals + #"):)"#
         let letters = #"[\p{L}--[\p{Han}\p{Hiragana}\p{Katakana}\u30FC\uFF66-\uFF9F\p{Thai}]]"#
         let before =
@@ -46,8 +51,9 @@ extension NativeCaptureParser {
                 "(?<!尾号|卡号|单号|尾号：|卡号：|单号：|เลขที่|เลขที่ |เลขท้าย|เลขท้าย )(?:(?<![[",
                 letters,
                 #"]\d.,٫٬:/*•%٪])(?<!\d،)|(?<=\p{Lu}{3})|(?<=S/)|(?<=(?<!\p{L})[وبل]ـ?)|(?<=(?<!\p{L})(?i:rp)\.?)|"#,
+                #"(?<=(?<!\p{L})[ובלמהכש]{1,2})|"#,
                 #"(?<=रु\.)|(?<=रू\.)|"#,
-                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|"#,
+                #"(?<=(?<!\p{L})(?i:rs)\.)|(?<=(?<!\p{L})(?i:rs))|(?<=(?<!\p{L})(?i:kr)\.?)|"#,
                 afterTotal,
                 ")",
             ].joined()
@@ -63,9 +69,12 @@ extension NativeCaptureParser {
             let plain = scaled(number, at: range, in: text, home: reading.homeCurrency)
         else { return nil }
         let base = multiplied(plain, in: text)
-        let local = reading.language == "pl" ? base : dutchScaled(base, in: text)
+        let nordic = danishScaled(base, in: text, reading: reading)
+        let western = reading.language == "pl" ? base : swedishScaled(dutchScaled(nordic, in: text), in: text)
+        let local = norwegianScaled(western, in: text, language: reading.language)
         let grouped = indonesianScaled(local.value, after: local.end, in: text, language: reading.language) ?? local
-        guard var (value, end) = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
+        guard let slavic = polishScaled(grouped.value, after: grouped.end, in: text) else { return nil }
+        var (value, end) = finnishScaled(slavic, in: text)
         guard !isWeight(after: end, in: text) else { return nil }
         let home = reading.homeCurrency
         var suffix = currencyAfter(end, in: text, home: home, language: reading.language)
@@ -81,7 +90,8 @@ extension NativeCaptureParser {
         let prefix = currencyBefore(range.lowerBound, in: text, home: home)
         if prefix == nil, range.lowerBound > text.startIndex,
             NativeEastAsianText.joinsWords(text[text.index(before: range.lowerBound)]),
-            !NativeArabicText.isPrefix(text[..<range.lowerBound])
+            !NativeArabicText.isPrefix(text[..<range.lowerBound]),
+            !NativeHebrewText.isPrefix(text[..<range.lowerBound])
         {
             return nil
         }

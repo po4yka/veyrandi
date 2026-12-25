@@ -15,14 +15,33 @@ public struct NativeOverviewSampleDataset: Sendable {
 
     let name: @Sendable (String) -> String
 
-    public init(scope: NativeOverviewScope, deviceID: UUID, name: @escaping @Sendable (String) -> String = { $0 })
-        throws
-    {
+    public static let fixtureInstant = Date(timeIntervalSince1970: 1_790_251_200)
+
+    public init(
+        scope: NativeOverviewScope, deviceID: UUID, referenceInstant: Date = Self.fixtureInstant,
+        name: @escaping @Sendable (String) -> String = { $0 }
+    ) throws {
         self.name = name
         self.scope = scope; self.deviceID = deviceID
-        referenceDate = try .init(year: 2026, month: 9, day: 24)
-        referenceInstant = Date(timeIntervalSince1970: 1_790_251_200)
+        self.referenceInstant = referenceInstant
+        let day = Self.calendar.dateComponents([.year, .month, .day], from: referenceInstant)
+        referenceDate = try .init(year: day.year ?? 0, month: day.month ?? 0, day: day.day ?? 0)
     }
+
+    public static func latestReference(before now: Date) -> Date? {
+        let limit = now.addingTimeInterval(-86_400)
+        var parts = calendar.dateComponents([.year, .month], from: limit)
+        parts.day = 24
+        parts.hour = 12
+        guard let day = calendar.date(from: parts) else { return nil }
+        return day <= limit ? day : calendar.date(byAdding: .month, value: -1, to: day)
+    }
+
+    private static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
 
     public func manualRates() throws -> [NativeManualRateFact] {
         [try NativeOverviewSampleLedger(dataset: self).lariRate()]

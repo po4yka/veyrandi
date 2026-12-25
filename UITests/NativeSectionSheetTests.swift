@@ -193,12 +193,21 @@ final class NativeSectionSheetTests: XCTestCase {
         let lower = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6))
         let upper = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.35))
         for step in 0..<48 {
-            if element.exists, element.isHittable { return }
-            if step < 24 {
-                lower.press(forDuration: 0.05, thenDragTo: upper)
-            } else {
+            if isClearOfBars(element, in: app) { return }
+            let isAbove = element.exists && element.frame.midY < app.windows.firstMatch.frame.midY
+            if isAbove || (!element.exists && step >= 24) {
                 upper.press(forDuration: 0.05, thenDragTo: lower)
+            } else {
+                lower.press(forDuration: 0.05, thenDragTo: upper)
             }
+        }
+    }
+
+    private func isClearOfBars(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let frame = element.frame
+        return ![app.navigationBars.firstMatch, app.tabBars.firstMatch].contains {
+            $0.exists && $0.frame.intersects(frame)
         }
     }
 

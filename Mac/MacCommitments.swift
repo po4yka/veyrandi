@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacCommitments: View {
+    @Environment(\.locale) private var locale
     let context: MacPurchaseContext
     @State private var selected: UUID?
 
@@ -45,7 +46,7 @@ struct MacCommitments: View {
     @ViewBuilder private func summary(_ item: NativeSpendingCommitment) -> some View {
         switch item.rule {
         case .waitAtOrAbove(let amount, let days):
-            LabeledContent("Waiting period in days", value: days.formatted())
+            LabeledContent("Waiting period in days", value: days.formatted(.number.locale(locale)))
             MacMoneyText(money: amount)
         case .cap(let category, let period, let limit):
             if let value = context.read.ledger.catalog.categories.first(where: { $0.id == category }) {
@@ -103,7 +104,7 @@ private struct MacCommitmentEditor: View {
                 }
             } else {
                 Stepper(value: $days, in: NativeCommitmentRule.waitDaysRange) {
-                    LabeledContent("Waiting period in days", value: days.formatted())
+                    LabeledContent("Waiting period in days", value: days.formatted(.number.locale(locale)))
                 }
             }
             TextField(cap ? LocalizedStringKey("Limit") : "From amount", text: $amount)

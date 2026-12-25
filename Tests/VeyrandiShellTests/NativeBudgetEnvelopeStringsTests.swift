@@ -107,6 +107,8 @@ struct NativeBudgetEnvelopeStringsTests {
         let move = russian("Move \(amount) from \(source) to \(target).")
         #expect(move == "Переместить 5,00 € из конверта «Продукты» в «Кафе».")
         #expect(russian("\(source) limit: \(amount) → \(amount)") == "Лимит «Продукты»: 5,00 € → 5,00 €")
+        let spoken = russian("\(source) limit: from \(amount) to \(amount)")
+        #expect(spoken == "Лимит «Продукты»: было 5,00 €, станет 5,00 €")
         #expect(russian("\(source) · \(amount) available") == "Продукты · доступно 5,00 €")
         #expect(english("Move \(amount) from \(source) to \(target).") == "Move 5,00 € from Продукты to Кафе.")
     }

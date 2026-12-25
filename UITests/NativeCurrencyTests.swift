@@ -12,7 +12,7 @@ final class NativeCurrencyTests: XCTestCase {
     func testDailyLoggingExplanationMeetsLightContrastFloor() async throws {
         try await assertExplanationContrast(
             "Daily logging uses generic text on this device. A pending request does not mean delivery.",
-            page: "notifications", name: "Daily logging explanation")
+            page: "notifications", name: "Daily logging explanation", turningOn: "native.settings.dailyLogging")
     }
 
     func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async throws {
@@ -125,13 +125,20 @@ final class NativeCurrencyTests: XCTestCase {
         return ratios
     }
 
-    private func assertExplanationContrast(_ expected: String, page: String, name: String) async throws {
+    private func assertExplanationContrast(
+        _ expected: String, page: String, name: String, turningOn setting: String? = nil
+    ) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage(page, in: app)
+        if let setting {
+            let toggle = app.shellElement(setting)
+            XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout))
+            setShellSwitch(toggle, to: "1")
+        }
         let caption = app.staticTexts[expected].firstMatch
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130)
         for _ in 0..<12 {

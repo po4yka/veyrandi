@@ -26,7 +26,7 @@
                 Task { await save() }
             } label: {
                 Text.shell(unknown ? "Check save status" : "Save holding")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
             }
             .lumenPrimaryAction().controlSize(.large).frame(maxWidth: .infinity)
             .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
@@ -62,9 +62,7 @@
         func acceptedSummary(_ pending: NativeInvestmentPrepared) -> some View {
             Group {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding")
-                        : pending.asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(pending.asset.asset.definition.name, hidden: hidden))
                 LabeledContent {
                     Text(verbatim: pending.holding.costCurrency.code).foregroundStyle(Lumen.secondaryInk)
                 } label: {

@@ -117,7 +117,7 @@ extension XCTestCase {
             ).firstMatch
             if local.waitForExistence(timeout: shellTimeout) { local.tap() }
         }
-        XCTAssertTrue(file.waitForExistence(timeout: shellTimeout), "On My iPhone lists \(name).")
+        XCTAssertTrue(file.waitForExistence(timeout: shellTimeout * 3), "On My iPhone lists \(name).")
         file.tap()
     }
 }

@@ -169,6 +169,7 @@
                     } label: {
                         Text.shell("Details")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.syncBanner.details")
                 }
                 .font(Font.allo(.subheadline))
@@ -224,6 +225,9 @@
         let bookName: String
         let waiting: Int
         let acknowledge: () -> Void
+        @Environment(\.amountsHidden) private var hidden
+
+        private var name: String { NativeNameMask.name(bookName, hidden: hidden) }
 
         var body: some View {
             if access.standing != .active || access.role == .viewer || access.change != nil {
@@ -239,6 +243,7 @@
                     Spacer(minLength: 0)
                     if access.change != nil {
                         Button(action: acknowledge) { Text.shell("OK") }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.access.acknowledge")
                     }
                 }
@@ -256,9 +261,9 @@
         @ViewBuilder private var message: some View {
             switch access.standing {
             case .removed:
-                Text.shell("You no longer have access to \(bookName). This copy stays here and stops updating.")
+                Text.shell("You no longer have access to \(name). This copy stays here and stops updating.")
             case .left:
-                Text.shell("You left \(bookName). This copy stays here and stops updating.")
+                Text.shell("You left \(name). This copy stays here and stops updating.")
             case .active:
                 if access.change != nil {
                     Text.shell("Your role is now \(Text.shell(NativeSharingText.role(access.role))).")

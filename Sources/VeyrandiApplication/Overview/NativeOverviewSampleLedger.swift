@@ -44,11 +44,15 @@ struct NativeOverviewSampleLedger {
             operations: operations, authorDeviceID: dataset.deviceID, detailedHistory: true)
     }
     func date(_ month: Int, _ day: Int) throws -> FinancialDate {
-        try .init(year: 2026, month: month, day: day)
+        let reference = dataset.referenceDate
+        let months = reference.year * 12 + reference.month - 1 + month - 9
+        let first = try FinancialDate(year: months / 12, month: months % 12 + 1, day: 1)
+        return try .init(year: first.year, month: first.month, day: min(day, first.daysInMonth))
     }
-    func recordedAt(_ date: FinancialDate) -> Date {
-        let monthsBack = [7: 55, 8: 24][date.month] ?? 0
-        return dataset.referenceInstant.addingTimeInterval(Double(-monthsBack) * 86400)
+    func monthEnd(_ month: Int) throws -> FinancialDate { try date(month, 31) }
+    func recordedAt(month: Int) throws -> Date {
+        let days = max(0, try monthEnd(month).days(to: dataset.referenceDate))
+        return dataset.referenceInstant.addingTimeInterval(Double(-days) * 86400)
     }
     func goalSource() throws -> NativeGoalSource {
         let target = try FundingTarget(
@@ -87,7 +91,7 @@ struct NativeOverviewSampleLedger {
         let work = try NativeOverviewWorkInsight(
             cost: .price(name: dataset.name("Laptop plan"), amount: Money("1600", currency: .eur)),
             earnings: .entered(netPay: Money("3200", currency: .eur), paidHours: ExactDecimal("160")),
-            period: .init(start: date(9, 1), end: date(9, 30)))
+            period: .init(start: date(9, 1), end: monthEnd(9)))
         return try .init(scope: dataset.scope, trips: [trip], workInsight: work)
     }
 }

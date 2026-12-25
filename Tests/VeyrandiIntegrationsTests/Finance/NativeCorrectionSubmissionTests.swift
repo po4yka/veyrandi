@@ -149,15 +149,31 @@ struct NativeCorrectionSubmissionTests {
         let restricted = try await restrictedSession(fixture)
         let model = NativeCorrectionSubmission(ledger: restricted)
         #expect(await model.prepare(command, source: source, at: fixture.instant) == false)
-        #expect(model.pending?.command == command && !model.isRetained)
+        #expect(model.pending?.command == command && !model.isRetained && model.retentionFailed)
         await model.submit(at: fixture.instant)
         #expect(!model.saved)
         #expect(try await fixture.repository.read(spaceID: fixture.session.spaceID) == source)
         let writable = NativeCorrectionSubmission(ledger: fixture.session)
         #expect(await writable.prepare(command, source: source, at: fixture.instant))
-        #expect(await model.retryRetention())
-        #expect(model.pending?.command == command && model.isRetained)
+        let retry = Task.immediate { await model.retryRetention() }
+        #expect(model.isSubmitting && model.retentionFailed)
+        #expect(await retry.value)
+        #expect(model.pending?.command == command && model.isRetained && !model.retentionFailed)
         #expect(await writable.reviewAgain())
+    }
+    @Test func firstRetentionIsNotAFailureWhileItRuns() async throws {
+        let fixture = try await NativePlanningSubmissionFixture.make()
+        defer { fixture.dispose() }
+        let source = try #require(fixture.session.financialRead)
+        let command = try correction(fixture, source: source)
+        let model = NativeCorrectionSubmission(ledger: fixture.session)
+        let review = Task.immediate { await model.prepare(command, source: source, at: fixture.instant) }
+        #expect(model.isSubmitting && model.pending?.command == command)
+        #expect(!model.isRetained && !model.retentionFailed)
+        #expect(await review.value)
+        #expect(model.isRetained && !model.retentionFailed)
+        #expect(await model.reviewAgain())
+        #expect(!model.isRetained && !model.retentionFailed)
     }
     private func correction(
         _ fixture: NativePlanningSubmissionFixture, source: FinancialEngineRead

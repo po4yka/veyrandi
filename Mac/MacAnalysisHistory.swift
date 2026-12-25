@@ -150,7 +150,7 @@ struct MacAnalysisAnswer: View {
             case .workHours(let work):
                 if work.converted || work.rounded { result += AttributedString("≈\u{00A0}") }
                 let hours = work.hours.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
-                result += AttributedString(String(localized: "\(hours) h", locale: locale))
+                result += AttributedString(String(localized: LocalizedStringResource("\(hours) h", locale: locale)))
             }
         }
     }

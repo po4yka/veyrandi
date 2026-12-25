@@ -159,8 +159,7 @@ final class NativeBackupTests: XCTestCase {
         let openReady = await waitForNativeAction(open, in: app)
         XCTAssertTrue(openReady); guard openReady else { return }; open.tap()
         let avatar = app.buttons["shell.toolbar.avatar"]
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(avatar.label.contains(savedName))
+        assertOpenSpace(savedName, in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hide = app.switches["shell.settings.amounts"]
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "1")
@@ -189,7 +188,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertEqual(hide.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
         app.terminate(); app.launchArguments = arguments; app.launch()
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
+        assertOpenSpace(savedName, in: app)
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(account, in: app)
@@ -289,10 +288,15 @@ final class NativeBackupTests: XCTestCase {
         return true
     }
 
+    func assertOpenSpace(_ name: String, in app: XCUIApplication) {
+        let avatar = app.buttons.matching(
+            NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "shell.toolbar.avatar", name)
+        ).firstMatch
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout), "The avatar must name the open space \(name).")
+    }
+
     private func assertRestoredContext(in app: XCUIApplication) {
-        let avatar = app.shellElement("shell.toolbar.avatar")
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(avatar.label.contains("Recovered backup"), "The avatar must name the restored space.")
+        assertOpenSpace("Recovered backup", in: app)
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         revealNativeOverview(account, in: app)

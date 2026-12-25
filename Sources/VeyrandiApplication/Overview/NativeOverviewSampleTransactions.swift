@@ -61,7 +61,7 @@ extension NativeOverviewSampleLedger {
                 operations.append(
                     .event(
                         try sampleEvent(
-                            entry, date: date(month, entry.day), firstID: firstID + index * 4,
+                            entry, month: month, firstID: firstID + index * 4,
                             category: entry.category.map { categories[$0] }, place: place)))
             }
         }
@@ -69,7 +69,7 @@ extension NativeOverviewSampleLedger {
     }
 
     private func sampleEvent(
-        _ entry: SampleEntry, date: FinancialDate, firstID: Int, category: VeyrandiCore.Category?, place: Place?
+        _ entry: SampleEntry, month: Int, firstID: Int, category: VeyrandiCore.Category?, place: Place?
     ) throws -> LedgerEvent {
         let amount = try Money(entry.amount, currency: .eur)
         let component = try EventComponent(
@@ -86,7 +86,7 @@ extension NativeOverviewSampleLedger {
         }
         return try LedgerEvent(
             id: .init(id(firstID)), metadata: metadata,
-            dates: .init(financialDate: date, recordedAt: recordedAt(date)),
+            dates: .init(financialDate: date(month, entry.day), recordedAt: recordedAt(month: month)),
             content: .init(
                 components: [component], movements: [movement], classifications: splits.map { [$0] } ?? [],
                 annotations: .init(place: place.map { .init(spaceID: dataset.scope.spaceID, id: $0.id) })))

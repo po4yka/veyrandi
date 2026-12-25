@@ -118,6 +118,53 @@ The capture rules SHALL read Dutch relative days, month names, dates with dashes
 - **WHEN** a person imports a file with the value "Af" and the amount "12,50" in one row
 - **THEN** the row is an expense of 12.50
 
+### Requirement: Swedish input
+
+The capture rules SHALL read Swedish relative days, month names, dates without a year in a Swedish locale, amounts in the forms "12:50 kr" and "12:-", the multipliers tusen, tkr, miljoner, mnkr and miljarder, and Swedish repeat, income, total, invoice and balance words. "kr" SHALL take the home currency only when that currency is SEK, NOK, DKK or ISK. A bare "12:50" SHALL NOT be an amount when it can be a time of day. The bank file import SHALL read the column, account type and repeat words of Swedish bank files, and SHALL join the columns "Insättning" and "Uttag" into one signed amount.
+
+#### Scenario: A Swedish sentence
+- **WHEN** a person enters "kaffe 12,50 kr i förrgår" in a Swedish locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in SEK, and the date two days before today
+
+#### Scenario: A time of day
+- **WHEN** a person enters "möte kl 12:50" in a Swedish locale
+- **THEN** no draft is made
+
+#### Scenario: A file with withdrawal and deposit columns
+- **WHEN** a person imports a file with the value "12,50" in the column "Uttag"
+- **THEN** the row is an expense of 12.50
+
+### Requirement: Norwegian input
+
+The capture rules SHALL read Norwegian relative days, month names (a day and a month with no year, only with the language nb, no, or nn, SHALL be the latest such day that is not after today), amounts with ",-" and spaces between thousands, the multipliers tusen, mill. and mrd., and Norwegian repeat, income, total, invoice and balance words. "kr", "krone" and "kroner" SHALL mean the home currency when it is NOK, SEK, DKK or ISK, and an unknown currency otherwise. The bank file import SHALL read the column, account type and repeat words of Norwegian bank files and the marks kr and NOK of an amount. Separate columns "Ut av konto" and "Inn på konto" SHALL give the sign of the amount.
+
+#### Scenario: A Norwegian sentence
+- **WHEN** a person enters "kaffe kr 12,50 i forgårs" in a Norwegian locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in NOK, and the date two days before today
+
+#### Scenario: A file with separate columns for money out and money in
+- **WHEN** a person imports a row with "12,50" in the column "Ut av konto" and nothing in "Inn på konto"
+- **THEN** the row is an expense of 12.50
+
+### Requirement: Danish input
+
+The capture rules SHALL read Danish relative days, month names, dates such as 24.12.2026 and 24/12-2026, amounts with "kr.", "kroner" and ",-", the multipliers tusind, t.kr., mio. and mia., and Danish repeat, income, total and invoice words. "kr" alone SHALL take the currency of the region when that region uses a krone or krona, and no known currency otherwise. The bank file import SHALL read Danish column, account type and repeat words, and SHALL join the columns "Hævet" and "Indsat" into one signed amount. An amount with "kr" or "DKK" SHALL NOT fit an account with a currency that is not a krone or krona.
+
+#### Scenario: A Danish sentence
+- **WHEN** a person enters "kaffe 12,50 kr. i går" in a Danish locale
+- **THEN** the draft has the name "kaffe", the amount 12.50 in DKK, and the date of the day before
+- Test: `NativeCaptureDanishTests.danishDatesAndAmounts`
+
+#### Scenario: The sign kr in another region
+- **WHEN** a person enters "kaffe 30 kr." in a German locale
+- **THEN** the draft holds 30 with no known currency
+- Test: `NativeCaptureDanishTests.theSharedKroneSignFollowsTheHomeCurrency`
+
+#### Scenario: A file with the columns "Hævet" and "Indsat"
+- **WHEN** a person imports a file with the value "12,50 kr." in the column "Hævet"
+- **THEN** the row is an expense of 12.50
+- Test: `NativeImportDanishTests.theWithdrawnAndDepositedColumnsBecomeOneSignedAmount`
+
 ### Requirement: Thai input
 
 The capture rules and the bank file import SHALL read Thai text with no spaces between words, with Thai digits, with full and short Thai month names, with Buddhist years in four or two digits (in a bank file, a year of two digits only when the table has Thai text), with the relative days, with the amount words พัน, หมื่น, แสน and ล้าน, with บาท, ฿ and the Thai names of other currencies, and with Thai total, income, balance, repeat, column and account type words. A Buddhist year SHALL be saved as the common era year. A bank file in Windows-874 or TIS-620 SHALL be readable. A number before a Thai counting word SHALL NOT be read as an amount.
@@ -167,6 +214,28 @@ Capture from text, voice, receipts and documents SHALL read Japanese amounts wit
 - **WHEN** a person enters "りんご3つ500円"
 - **THEN** the draft holds 500 JPY
 
+### Requirement: Finnish input
+
+Capture SHALL read Finnish dates with month names (`joulukuuta`, `joulukuussa`, `joulukuun 3.`), the days tänään, eilen, toissapäivänä, huomenna and ylihuomenna, amounts with a space between thousands and a decimal comma, euro and other currency words with case endings, the multipliers tuhatta, milj. and mrd., and Finnish repeat, income, total and invoice words. The bank file reader SHALL map Finnish column headings, account types and repeat words. The analysis amount check SHALL refuse a Finnish number word in its case forms and SHALL keep a Finnish word that only contains a number word, such as satama.
+
+#### Scenario: A Finnish sentence
+
+- **WHEN** a person enters "kahvi 12,50 € toissapäivänä" in a Finnish locale
+- **THEN** the draft has the amount 12.50 EUR, the date two days before today and the name kahvi
+- Test: `NativeCaptureFinnishTests.finnishDatesAndAmounts`
+
+#### Scenario: A Finnish bank file
+
+- **WHEN** a file has the headings Kirjauspäivä, Määrä EUROA, Saaja/Maksaja and Selitys
+- **THEN** the columns map to the date, the amount, the payee and the note
+- Test: `NativeImportFinnishTests.finnishHeadingsMapToColumns`
+
+#### Scenario: A Finnish number word in an answer
+
+- **WHEN** an analysis answer in Finnish holds "kaksikymmentäviisi"
+- **THEN** the answer is refused as an unverified amount
+- Test: `NativeConversationAmountTests.eachLanguageRefusesItsAmountWordsAndKeepsACount`
+
 ### Requirement: Polish capture text
 Capture from text, voice, receipts and documents SHALL read Polish dates with a month name in the genitive or short form and with a `r.` or `roku` year mark, the days dzisiaj, dziś, wczoraj, przedwczoraj, jutro and pojutrze, amounts with `tys.`, `mln` and `mld`, the currency words of the złoty, and grosze as hundredths of a złoty. In a Polish locale `gr` SHALL mean grosze. A scaled number that goes on in words SHALL give no amount.
 
@@ -203,7 +272,12 @@ Capture SHALL read Ukrainian dates with month names, the words for today, yester
 - **THEN** the draft holds 12.50 UAH, the day before today and the name "кава"
 
 ### Requirement: Words of one language stay in that language
-The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Indonesian and Vietnamese, the filler words of Polish, Dutch, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it.
+The short joining words of Italian, Portuguese, Spanish, French, Turkish, Polish, Dutch, Norwegian, Indonesian and Vietnamese, the filler words of Polish, Dutch, Norwegian, Indonesian and Vietnamese, the French "hier" in typed text, the French and Turkish bonus words, the Dutch and Indonesian income words, and the Indonesian "k" for a thousand SHALL apply only when the locale has that language. The same applies to the Ukrainian joining words "і", "й" and "та", to the Ukrainian short words that capture removes from a name, and to "коп." with no hryvnia amount before it. The Danish joining, filler and income words SHALL apply only in a Danish locale, the Danish relative days also in typed text with no language, and the Danish multipliers only in a Danish locale or with the home currency DKK. The Danish date form "24/12-2026" SHALL apply only in a Danish locale or in text with no language, and a price after "5/12 -" SHALL stay a price. The Finnish "eilen" SHALL apply only in a Finnish locale or in text with no language. "sek", "nok" and "dkk" in small letters SHALL be money only when the home currency is a krone or krona. In a German bank file, "Kontonummer" SHALL NOT take the place of a column that names the own account.
+
+#### Scenario: A date and a price in an English locale
+- **WHEN** a person enters "Lunch 5/12 - 20 $" in an English locale
+- **THEN** the draft holds 20 USD
+- Test: `NativeCaptureNordicBoundaryTests.wordsOfOneLanguageKeepTheAmountAndTheDay`
 
 #### Scenario: An English letter is not a joining word
 - **WHEN** a person enters "vitamin e pills 5" in an English locale
@@ -224,6 +298,21 @@ The capture parser SHALL read Arabic-Indic digits with the separators `٫` and `
 - **THEN** the map step shows the text and proposes the columns
 - Test: `NativeImportArabicTests.arabicEncodingsAreDetected`
 - Test: `NativeImportArabicTests.columnAccountAndRepeatWords`
+
+### Requirement: Hebrew entry text and bank files are read
+The capture parser SHALL read the Hebrew names of the Gregorian months with their one-letter prefixes, the Hebrew words for relative days, the shekel sign and the words for the shekel, the words for other common currencies, `אלף`, `מיליון` and `מיליארד` after a number, and amounts that hold invisible direction marks. It SHALL not make an amount from a split amount that has a spoken part, such as agorot. Bank import SHALL map Hebrew column names, join the `חובה` and `זכות` columns into one signed amount, and read Windows-1255 and ISO-8859-8 bytes.
+
+#### Scenario: Hebrew amount, currency and date
+- **WHEN** a person enters a Hebrew purchase with a shekel amount and a relative day
+- **THEN** the draft holds the amount in ILS with that date
+- Test: `NativeCaptureHebrewTests.amountsAndCurrenciesAreRead`
+- Test: `NativeCaptureHebrewTests.datesAreRead`
+
+#### Scenario: Hebrew bank file
+- **WHEN** the person imports a CSV file with Hebrew column names in Windows-1255 or ISO-8859-8 bytes
+- **THEN** the map step shows the text and proposes the columns
+- Test: `NativeImportHebrewTests.hebrewEncodingsAreDetected`
+- Test: `NativeImportHebrewTests.columnAccountAndRepeatWords`
 
 ### Requirement: Indonesian amounts, dates and bank files
 Capture SHALL read the rupiah signs "Rp" and "IDR", the units "rb", "ribu", "jt", "juta", "miliar", "milyar" and "triliun", the Indonesian month names and relative days, and the Indonesian words for a repeat. Bank import SHALL map Indonesian column names, read "Rp", "DB" and "CR" in an amount, join separate "Debet" and "Kredit" columns into one signed amount, read a period as a thousands separator when a value shows it, and read Indonesian month names in a date.

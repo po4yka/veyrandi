@@ -45,7 +45,7 @@ the decisions here. Each entry names the file that holds the code.
 - LumenGoalMark is Animatable for the tile, where SwiftUI animates the share and the growth. The lead card of the goal page animates the same values itself and removes the animation from the mark. Two animations of one value made the light arrive later than the check. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/Goals/NativeGoalLead.swift`)
 - The mark mirrors its drawing for a right-to-left reading direction with a scale effect, so the drawing code has one direction. The film of the mark is in the mirrored layer and takes the opposite lean there; the light of the page does not mirror, so the lean stays toward the light. The film of the card edge is not mirrored and keeps its lean. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`, `Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`)
 - The film of the goal moment has the three colors of the neutral light, not the spectral color of a thin film (owner decision 2026-11-29). The spectral shader divided the color by its largest channel. That gave neon colors with no relation to the light of the page, and each other color in the app has a meaning. lumenGoalFilm has one color path. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMoment.swift`, `Sources/VeyrandiUI/DesignSystem/LumenEffects.metal`)
-- The mark has the palette tint in each state and no status color (owner decision 2026-11-29). The words and the target point state the reached goal. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
+- The mark has the mark color of the palette in each state and no status color (owner decision 2026-11-29). The words and the target point state the reached goal. (`Sources/VeyrandiUI/DesignSystem/LumenGoalMark.swift`)
 
 ### VeyrandiUI: Hem
 
@@ -137,10 +137,17 @@ the decisions here. Each entry names the file that holds the code.
 - A part of the section veil that joins a neighbor extends past the row, and the row clips it. The lit edge then runs around the section, not around each row. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 - The system reports the swipe-open state from iOS 27. An earlier system keeps the part of the section shape, with a square end, while the row is open. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 - The date control of a form or a list stops at AX3, and its label keeps the selected text size. The system control does not wrap or shrink, so the Russian date at AX5 is wider than the card of an iPhone. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
+- A form that keeps its focused field at the top scrolls when the keyboard changes the bottom inset, not when the first field gets the focus. The focus comes before the keyboard, so a scroll at the first focus moved the form alone, in one step. When the focus goes from one field to another, the keyboard stays and the inset does not change, so the form scrolls at the focus. The inset is a state value, so a focus and an inset that change in one update still scroll the form. (`Sources/VeyrandiUI/DesignSystem/LumenListSurface.swift`)
 
 ### VeyrandiUI: Lumen words
 
 - LumenWords uses the largest text size step at which the longest word fits the line, and AX5 can go down to xxxL. A caller can set a smaller last step below the accessibility sizes: the country name next to its scene can go down to xSmall. SwiftUI breaks a long word inside the word, and `minimumScaleFactor` does not prevent it in text that wraps. (`Sources/VeyrandiUI/DesignSystem/LumenWords.swift`)
+
+### VeyrandiUI: Docked actions
+
+- `lumenDock` draws the actions in an overlay, and a copy of them at 2 percent opacity in a `safeAreaBar`. A button in a `safeAreaBar` takes touches about 15 points outside its drawn edge, so a touch on the field above Save saved the form. `contentShape`, `clipShape`, the button style, and the padding do not change this. The same button in an overlay takes touches only on its drawn shape. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
+- The copy keeps the space of the dock and the scroll edge effect. The system draws that effect only when the bar shows a text or a control that is not glass. It ignores a copy that is hidden or has zero opacity, also with the hard edge style. A dock in `safeAreaInset` has no effect at all: a date of the budget form was then readable through Done. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
+- `accessibilityHidden` does not remove the copy from the accessibility tree of the bar, so the copy has an empty `accessibilityRepresentation`. The copy is disabled, so that the keyboard focus does not stop at it. The effect, the touches, and the tree are measured on iOS 27.0 on 2026-12-25. (`Sources/VeyrandiUI/DesignSystem/LumenSurface.swift`)
 
 ### VeyrandiUI: Lumen form controls
 

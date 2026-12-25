@@ -3,6 +3,7 @@ import VeyrandiApplication
 import VeyrandiPresentation
 
 struct MacSyncRemovalSheet: View {
+    @Environment(\.locale) private var locale
     @Bindable var care: NativeSyncCare
     let message: (NativeSyncError) -> LocalizedStringKey
     @State private var check = ""
@@ -62,7 +63,9 @@ struct MacSyncRemovalSheet: View {
     @ViewBuilder private func listContent(_ list: NativeSyncRemovalList) -> some View {
         if list.fromStop { Text("Sync is stopped. The removal starts from the records on this device.") }
         if list.unopened > 0 {
-            LabeledContent("Records that the new copy will not hold", value: list.unopened.formatted())
+            LabeledContent(
+                "Records that the new copy will not hold", value: list.unopened.formatted(.number.locale(locale))
+            )
         }
         Text(MacSyncCareText.selection).foregroundStyle(.secondary)
         ForEach(list.devices) { device in

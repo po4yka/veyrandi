@@ -13,7 +13,7 @@ Show the five life tools of iPhone and iPad on one page, with the state of each 
 
 ### Requirement: One drawn mark for each tool
 
-Each row of the page SHALL show the name of the item, its state in words, and one mark across the row. The five tools SHALL have five different thread marks: lines with the weight, the ink, and the dash of `LumenThreadPaint`, and no picture of an object. In each mark the ink color SHALL show recorded data only, the palette tint SHALL show the items in the basket, the part of today, or the newest part, and a pale line SHALL show the place that has no data. The words SHALL state the same state as the mark, and VoiceOver SHALL read the words and not the mark.
+Each row of the page SHALL show the name of the item, its state in words, and one mark across the row. The five tools SHALL have five different thread marks: lines with the weight, the ink, and the dash of `LumenThreadPaint`, and no picture of an object. In each mark the ink color SHALL show recorded data only, the mark color of the palette SHALL show the items in the basket, the part of today, or the newest part, and a pale line SHALL show the place that has no data. The words SHALL state the same state as the mark, and VoiceOver SHALL read the words and not the mark.
 
 | Tool | Mark | Words |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ A mark SHALL move one time, for 900 ms, from its last shown state to its new sta
 
 ### Requirement: Hidden amounts on the page
 
-When amounts are hidden, a weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, the digits of its name SHALL be masked, and its arch SHALL be a pale dashed line at the full height. The row of an owned item SHALL state no work time. A change to or from hidden amounts SHALL have no motion.
+When amounts are hidden, the name of each tool SHALL show each digit as "•" in its row and in the title of its page. A weekend budget SHALL show its dates in place of the amount, VoiceOver SHALL say that the amounts are hidden, and its arch SHALL be a pale dashed line at the full height. The row of an owned item SHALL state no work time. A change to or from hidden amounts SHALL have no motion.
 
 #### Scenario: Hide amounts on the page
 

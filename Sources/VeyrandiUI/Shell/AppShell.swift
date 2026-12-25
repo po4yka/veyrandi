@@ -10,6 +10,8 @@
         private let state: ShellState
         private let ledger: NativeLedgerSession?
         private let opensSetup: Bool
+        private let example: Bool
+        @State private var finishingSetup = false
         @State private var addPresentationActive = false
         @State private var settingsPresentationActive = false
         @State private var budgetNotice = NativeBudgetUndoNotice()
@@ -17,26 +19,30 @@
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.layoutDirection) private var layoutDirection
         @Environment(\.nativeBookWritable) private var writable
 
-        public init(state: ShellState, ledger: NativeLedgerSession?, opensSetup: Bool = false) {
+        public init(
+            state: ShellState, ledger: NativeLedgerSession?, opensSetup: Bool = false, example: Bool = false
+        ) {
             self.state = state
             self.ledger = ledger
             self.opensSetup = opensSetup
+            self.example = example
         }
 
         public var body: some View {
             Group {
                 if let ledger, ledger.book == nil, ledger.failure != nil {
                     openFailure(ledger)
-                } else if let ledger, ledger.book?.accounts.isEmpty == true {
-                    NativeSetupView(purpose: .firstAccount, now: ledger.instant(nil), onAccepted: {})
+                } else if let ledger, ledger.book?.accounts.isEmpty == true || finishingSetup {
+                    NativeFirstSetup(
+                        personal: state.space.isPersonal && !example, now: ledger.instant(nil),
+                        finishing: $finishingSetup)
                 } else if opensSetup, !isOpen {
                     loadingElement.lumenPage()
                 } else {
-                    tabs
-                        .allowsHitTesting(isOpen)
-                        .overlay { if !isOpen { loadingElement } }
+                    tabs.overlay { if !isOpen { loadingElement } }
                 }
             }
             .nativePurchaseCheckRequests()
@@ -45,7 +51,7 @@
             .environment(budgetNotice)
             .environment(recordNotice)
             .onChange(of: ledger?.spaceID) { _, _ in
-                recordNotice.clear(); budgetNotice.clear()
+                recordNotice.clear(); budgetNotice.clear(); finishingSetup = false
             }
             .overlay { NativeUnitRing(state: state) }
             .shellEnvironment(state)
@@ -107,6 +113,8 @@
                 ForEach(RootDestination.allCases, id: \.self) { destination in
                     Tab(value: destination) {
                         DestinationStack(destination: destination)
+                            .id(layoutDirection)
+                            .allowsHitTesting(isOpen)
                             .background { ShellAccessibilityGate(isHidden: !isOpen) }
                     } label: {
                         Label {
@@ -128,8 +136,8 @@
             )
             .tabViewStyle(.sidebarAdaptable)
             .defaultAdaptableTabBarPlacement(.automatic)
-            .tabViewSidebarHeader { SidebarSpaceButton().shellEnvironment(state) }
-            .tabViewSidebarBottomBar { SidebarSettingsButton().shellEnvironment(state) }
+            .tabViewSidebarHeader { SidebarSpaceButton().allowsHitTesting(isOpen).shellEnvironment(state) }
+            .tabViewSidebarBottomBar { SidebarSettingsButton().allowsHitTesting(isOpen).shellEnvironment(state) }
             .nativeAddSheet(
                 isPresented: addRequested,
                 onDismiss: state.sheetDidDismiss,

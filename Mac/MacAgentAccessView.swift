@@ -6,6 +6,7 @@ import VeyrandiPersistence
 import VeyrandiPresentation
 
 struct MacAgentAccessView: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let close: () -> Void
     @State private var grants: [NativePersonalAPIGrant] = []
@@ -181,7 +182,7 @@ extension MacAgentAccessView {
     private func issue(_ request: MacAgentGrantRequest) async {
         defer { self.request = nil }
         do {
-            guard let next = try await request.confirmed(for: ledger) else { return }
+            guard let next = try await request.confirmed(for: ledger, in: locale) else { return }
             issued = next
             name = ""
             scope = .readAndPropose
@@ -212,7 +213,7 @@ extension MacAgentAccessView {
         changingLockedAccess = true
         defer { changingLockedAccess = false }
         if allowed {
-            guard await MacOwnerCheck.passes(String(localized: "let agents work while the Mac is locked")) else {
+            guard await MacOwnerCheck.passes("let agents work while the Mac is locked", in: locale) else {
                 return
             }
         }
@@ -245,9 +246,9 @@ struct MacAgentGrantRequest: Equatable, Sendable {
     let days: Int
     let replacingUnreadable: Bool
 
-    @MainActor func confirmed(for ledger: MacLedger) async throws -> NativePersonalAPIIssued? {
+    @MainActor func confirmed(for ledger: MacLedger, in locale: Locale) async throws -> NativePersonalAPIIssued? {
         guard let root = ledger.agentRoot, book == ledger.read?.ledger.spaceID.rawValue,
-            await MacOwnerCheck.passes(String(localized: "make an agent token")),
+            await MacOwnerCheck.passes("make an agent token", in: locale),
             !Task.isCancelled, book == ledger.read?.ledger.spaceID.rawValue
         else { return nil }
         let store = MacAgentFiles.grants(root: root)

@@ -12,6 +12,49 @@ final class NativeCatalogLifecycleTests: XCTestCase {
             archivedLabel: "В архиве", darkLabel: "Тёмная")
     }
 
+    func testFailedTagSaveShowsTheReviewAndKeepsTheInput() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-review-save-failure"])
+        openCatalog(app)
+        let field = enter("Kept tag", kind: "tag", in: app)
+        await finishCoreInput(in: app)
+        let save = app.buttons["native.catalog.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout), "A failed save must show the review.")
+        XCTAssertTrue(app.staticTexts["native.catalog.failure"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(field.exists)
+        keep.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(field.value as? String, "Kept tag")
+        XCTAssertTrue(field.isEnabled && save.isEnabled)
+    }
+
+    func testSecondTagSaveFromTheReviewClosesTheForm() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ["-native-test-review-save-failure-once"])
+        openCatalog(app)
+        enter("Second save tag", kind: "tag", in: app)
+        await finishCoreInput(in: app)
+        let save = app.buttons["native.catalog.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        let keep = app.buttons["Keep editing"].firstMatch
+        XCTAssertTrue(keep.waitForExistence(timeout: shellTimeout), "A failed save must show the review.")
+        let again = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(again); guard again else { return }
+        save.tap()
+        XCTAssertTrue(keep.waitForNonExistence(timeout: shellTimeout), "The form must close after the second save.")
+        XCTAssertFalse(save.exists)
+        let tag = app.buttons.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "native.catalog.tag.", "Second save tag")
+        ).firstMatch
+        reveal(tag, in: app)
+        XCTAssertTrue(tag.exists, "The second save must keep the tag.")
+    }
+
     private func catalogJourney(
         arguments: [String], capture: String, archivedLabel: String, darkLabel: String? = nil
     ) async {
@@ -70,6 +113,28 @@ final class NativeCatalogLifecycleTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Work exact"].exists)
     }
 
+    func testIconPageOpensAtTheSelectedIconAndShowsTheChoice() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openCatalog(app)
+        let category = app.buttons["native.catalog.category.new"]
+        reveal(category, in: app); category.tap()
+        let icon = app.buttons["native.catalog.icon"]
+        XCTAssertTrue(icon.waitForExistence(timeout: shellTimeout))
+        XCTAssertLessThan(icon.frame.height, 64)
+        icon.tap()
+        let tag = app.buttons["Tag"]
+        let robot = app.buttons["Robot"]
+        XCTAssertTrue(tag.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(tag.isSelected)
+        for _ in 0..<20 where !(robot.exists && robot.isHittable) { app.swipeUp() }
+        robot.tap()
+        XCTAssertTrue(icon.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(icon.label.contains("Robot"), icon.label)
+        icon.tap()
+        XCTAssertTrue(robot.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(robot.isHittable && robot.isSelected)
+    }
+
     private func openCatalog(_ app: XCUIApplication) {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("catalog", in: app)
@@ -77,12 +142,18 @@ final class NativeCatalogLifecycleTests: XCTestCase {
     }
 
     private func create(_ name: String, kind: String, in app: XCUIApplication) async {
+        enter(name, kind: kind, in: app)
+        await saveEditor(app)
+    }
+
+    @discardableResult
+    private func enter(_ name: String, kind: String, in app: XCUIApplication) -> XCUIElement {
         let button = app.buttons["native.catalog.\(kind).new"]
         reveal(button, in: app); button.tap()
         let field = app.textFields["native.catalog.name"]
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.tap(); field.typeText(name)
-        await saveEditor(app)
+        return field
     }
 
     private func saveEditor(_ app: XCUIApplication) async {

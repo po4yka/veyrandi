@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiCore
 
 @testable import VeyrandiUI
 
@@ -18,9 +19,8 @@ private let plainKeys = checkedKeys.filter { !$0.contains("%") }
 
 private typealias Strings = [String: [String: Any]]
 
-private func catalog() throws -> Strings {
-    let url = URL(filePath: #filePath).deletingLastPathComponent()
-        .appending(path: "../../Sources/VeyrandiUI/Resources/Localizable.xcstrings").standardized
+private func catalog(_ path: String = "Sources/VeyrandiUI/Resources/Localizable.xcstrings") throws -> Strings {
+    let url = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../" + path).standardized
     let root = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
     return try #require(root["strings"] as? Strings)
 }
@@ -73,6 +73,19 @@ struct ShellCatalogTests {
         #expect(value(key, "en", in: strings) == key)
         let russian = try #require(value(key, "ru", in: strings))
         #expect(russian.isEmpty == false)
+    }
+
+    @Test("The deposit account has the name that the Mac app uses, not the name of a refundable deposit")
+    func depositAccountName() throws {
+        let key = AccountType.deposit.titleKey
+        let strings = try catalog(), mac = try catalog("Mac/Localizable.xcstrings")
+        let languages = try #require(mac["Deposit"]?["localizations"] as? [String: Any]).keys
+        #expect(languages.contains("ru"))
+        for language in languages {
+            #expect(value(key, language, in: strings) == value("Deposit", language, in: mac), "\(language)")
+        }
+        #expect(Localizer(locale: englishLocale)(String.LocalizationValue(key)) == "Deposit")
+        #expect(Localizer(locale: russianLocale)(String.LocalizationValue(key)) == "Вклад")
     }
 
     @Test("Each new shell entry has the manual extraction state", arguments: shellKeys)
@@ -133,6 +146,18 @@ struct ShellCatalogTests {
         let key = String.LocalizationValue(command.titleKey(amountsHidden: hidden))
         #expect(Localizer(locale: englishLocale)(key) == english)
         #expect(Localizer(locale: russianLocale)(key) == russian)
+    }
+
+    @Test("The Russian week comparison names the later week first")
+    func weekComparison() {
+        let (localize, amount) = (Localizer(locale: russianLocale), "5 €")
+        let (first, second) = ("1–7 окт.", "8–14 окт.")
+        let rose = localize("Spending rose \(amount) from \(first) to \(second).")
+        let fell = localize("Spending fell \(amount) from \(first) to \(second).")
+        let same = localize("Spending did not change from \(first) to \(second).")
+        #expect(Localizer.endingOnce(rose) == "Расходы за 8–14 окт. на 5 € больше, чем за 1–7 окт.")
+        #expect(Localizer.endingOnce(fell) == "Расходы за 8–14 окт. на 5 € меньше, чем за 1–7 окт.")
+        #expect(Localizer.endingOnce(same) == "Расходы за 8–14 окт. такие же, как за 1–7 окт.")
     }
 
     @Test(

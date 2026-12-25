@@ -10,10 +10,8 @@
         var body: some View {
             if let book = ledger.book, NativePromisedTime.hasSource(in: book) {
                 NavigationLink(value: ShellRoute.promisedTime(root: .planning, spaceID: ledger.spaceID.rawValue)) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text.shell("Promised time")
-                        Text.shell("Next 12 months, planned").font(Font.allo(.footnote))
-                            .foregroundStyle(OverviewColors.secondaryLabel)
+                    NativePlanningLinkLabel(title: "Promised time", symbol: "hourglass") {
+                        Text.shell("Next 12 months, planned")
                     }
                 }
                 .accessibilityIdentifier("native.planning.promisedTime")
@@ -213,7 +211,7 @@
                 parts.append(most.spoken)
             }
             if promise.end == nil { parts.append(text("No end date")) }
-            return parts.isEmpty ? nil : parts.joined(separator: ", ")
+            return parts.isEmpty ? nil : parts.listed(in: locale)
         }
     }
 

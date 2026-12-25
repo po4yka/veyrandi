@@ -118,6 +118,7 @@
                     } label: {
                         Text.shell("Export")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.analysis.history.export")
                 }
                 Button(role: .destructive) {
@@ -125,6 +126,7 @@
                 } label: {
                     Text.shell("Delete")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session?.isRunning == true)
                 .accessibilityIdentifier("native.analysis.history.delete")
             }
@@ -159,7 +161,7 @@
                             } label: {
                                 Text.shell("Restore")
                             }
-                            .buttonStyle(.borderless)
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.trash.restore.\(id.rawValue)")
                         }
                     }
@@ -203,6 +205,7 @@
                     }
                     if let text = NativeAnalysisExport.text(record, hidden: hidden, locale: locale) {
                         ShareLink(item: text) { Text.shell("Export") }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.analysis.export.share")
                     }
                 }
@@ -237,7 +240,7 @@
             let accounts = prepared.facts.map {
                 NativeAnalysisAccountPresentation.name($0.accountName, hidden: hidden, locale: locale)
             }
-            return [say("Accounts") + ": " + accounts.joined(separator: ", ")]
+            return [say.labeled(say("Accounts"), accounts.listed(in: locale))]
         }
 
         private static func categoryPeriod(_ kind: NativeConversationValueKind, say: Localizer) -> String {
@@ -262,10 +265,10 @@
             let name = value.name.isEmpty ? say("No category") : value.name
             let label = value.kind.isCategory ? name + " · " + categoryPeriod(value.kind, say: say) : title
             let text = NativeAnalysisMoneyText(value.money, estimated: value.estimated, hidden: false, locale: locale)
-            var lines = ["  · " + label + ": " + text.shown]
+            var lines = ["  · " + say.labeled(label, text.shown)]
             if let work = value.work {
                 let hours = work.hoursText(hidden: false, locale: locale)
-                lines.append("  · " + say("Work hours") + ": " + hours)
+                lines.append("  · " + say.labeled(say("Work hours"), hours))
             }
             return lines
         }
@@ -280,15 +283,16 @@
             }
             var lines = [
                 say("Veyrandi analysis run"),
-                say("Question") + ": " + (hidden ? say("Question hidden") : prepared.request.conversation.question),
+                say.labeled(
+                    say("Question"), hidden ? say("Question hidden") : prepared.request.conversation.question),
             ]
             lines.append(contentsOf: scope(prepared, hidden: hidden, locale: locale))
-            lines.append(say("Period") + ": " + day(window.start) + " – " + day(window.end))
+            lines.append(say.labeled(say("Period"), day(window.start) + " – " + day(window.end)))
             if prepared.request.spending.period.isCard, let previous = prepared.spending.window.previous {
-                lines.append(say("Compared with") + ": " + day(previous.start) + " – " + day(previous.end))
+                lines.append(say.labeled(say("Compared with"), day(previous.start) + " – " + day(previous.end)))
             }
             let provider = prepared.model.provider.map { $0.name + " · " } ?? ""
-            lines.append(say("Model") + ": " + provider + prepared.model.modelID)
+            lines.append(say.labeled(say("Model"), provider + prepared.model.modelID))
             lines.append("")
             guard !hidden else { return (lines + [say("Amounts are hidden")]).joined(separator: "\n") }
             for sentence in answer.sentences {
@@ -307,7 +311,8 @@
                         lines.append(contentsOf: evidenceLines(value, locale: locale))
                     case .record(let item):
                         lines.append(
-                            "  · " + day(item.date) + " " + (item.counterparty ?? "") + ": " + say.money(item.amount))
+                            "  · "
+                                + say.labeled(day(item.date) + " " + (item.counterparty ?? ""), say.money(item.amount)))
                     }
                 }
             }

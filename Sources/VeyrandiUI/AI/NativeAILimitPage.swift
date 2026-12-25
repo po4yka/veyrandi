@@ -61,6 +61,7 @@
                     } label: {
                         Text.shell("Remove the limit")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.ai.limit.remove")
                 }
             }

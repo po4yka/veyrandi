@@ -8,6 +8,7 @@
     struct NativeShoppingEstimateSection: View {
         let list: NativeShoppingList
         let today: FinancialDate?
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
 
         var body: some View {
@@ -25,7 +26,7 @@
                         LabeledContent {
                             Text.shell("Price unknown").foregroundStyle(Lumen.secondaryInk)
                         } label: {
-                            LumenWords(verbatim: item.name)
+                            LumenWords(verbatim: NativeNameMask.name(item.name, hidden: hidden))
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -47,15 +48,17 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativePalette) private var palette
 
         var body: some View {
             Button(action: toggle) {
                 HStack(spacing: 12) {
                     Image(systemName: item.inBasket ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(item.inBasket ? Color.accentColor : Lumen.secondaryInk)
+                        .foregroundStyle(item.inBasket ? AnyShapeStyle(.tint) : AnyShapeStyle(Lumen.secondaryInk))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        LumenWords(verbatim: item.name).foregroundStyle(Color.primary)
+                        LumenWords(verbatim: NativeNameMask.name(item.name, hidden: hidden)).foregroundStyle(
+                            Color.primary)
                         LumenWords(
                             verbatim: item.quantity.decimalValue.formatted(.number.locale(locale)) + " " + item.unit
                         )
@@ -75,8 +78,8 @@
             .accessibilityAction(named: Text.shell("Edit item"), edit)
             .accessibilityAction(named: Text.shell("Remove item"), remove)
             .swipeActions {
-                Button(role: .destructive, action: remove) { Text.shell("Remove item") }
-                Button(action: edit) { Text.shell("Edit item") }
+                Button(role: .destructive, action: remove) { Text.shell("Remove item") }.tint(ShellTint.destructive)
+                Button(action: edit) { Text.shell("Edit item") }.tint(ShellTint.solid(for: palette))
             }
             .contextMenu {
                 Button(action: edit) { Text.shell("Edit item") }
@@ -134,8 +137,9 @@
                         Button(role: .destructive) {
                             reverse(checkout)
                         } label: {
-                            Text.shell("Reverse checkout").frame(minHeight: 44)
+                            Text.shell("Reverse checkout")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.life.checkout.reverse").nativeWriteControl()
                     }
                 }

@@ -26,6 +26,11 @@ public struct TransactionsPresentation: Hashable, Sendable {
         firstRecordQuery = id == nil ? nil : query
     }
 
+    func showsWholeMonth(_ month: FinancialDateRange?, amountsHidden: Bool) -> Bool {
+        query.scoped(to: month, searching: isSearchPresented) != query
+            && query.appliedFilters(amountsHidden: amountsHidden).isEmpty && query.text.isEmpty
+    }
+
     func waitsForFirstRecord(in month: FinancialDateRange?) -> Bool {
         guard firstRecord != nil, let firstRecordQuery else { return false }
         return firstRecordQuery != query.scoped(to: month, searching: isSearchPresented)

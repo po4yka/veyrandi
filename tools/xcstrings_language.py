@@ -5,7 +5,7 @@ Usage:
   tools/xcstrings_language.py missing LANG           print each entry without LANG as one JSON line
   tools/xcstrings_language.py apply LANG FILE...     write translated JSON lines {"catalog", "key", "value"}
   tools/xcstrings_language.py take LANG GIT_REF      copy LANG from the catalogs of GIT_REF (after a merge of main)
-  tools/xcstrings_language.py check [LANG...]        check completeness, plural forms, and placeholders
+  tools/xcstrings_language.py check [LANG...]        check completeness, plural forms, placeholders, and arrows
 
 A "value" is a string, a {"one": ..., "other": ...} object of plural forms, or a complete localization object.
 """
@@ -20,6 +20,7 @@ TEST_DATA = "SnapshotTests/Localizable.xcstrings"
 ONE_FORM = {"ja", "ko", "zh-Hans", "zh-Hant", "id", "vi", "th"}
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
 SPECIFIER = re.compile(r"%(?:(\d+)\$)?(#@\w+@|arg|(?:[-+0#]*\d*(?:\.\d+)?)(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfFeEgGaAcCsSp])")
+ARROW = re.compile("[←→]")
 NAME = re.compile(r"\$\{\w+\}")
 
 
@@ -48,6 +49,8 @@ def required_plurals(language):
         return {"other"}
     if language == "ar":
         return PLURALS
+    if language == "he":
+        return {"one", "two", "other"}
     return {"one", "few", "many", "other"} if language in {"ru", "pl", "uk"} else {"one", "other"}
 
 
@@ -105,6 +108,8 @@ def entry_faults(key, entry, language):
         for form, text in found:
             if not text.strip():
                 faults.append("empty value")
+            if ARROW.search(text) and not any(ARROW.search(english) for _, english in forms(source)):
+                faults.append("an arrow in place of the English words")
             present = placeholders(text)
             if present == expected[path]:
                 continue

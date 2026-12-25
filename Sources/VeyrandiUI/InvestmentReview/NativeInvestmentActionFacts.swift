@@ -14,8 +14,7 @@
         var body: some View {
             Section {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : value.review.asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(value.review.asset.asset.definition.name, hidden: hidden))
                 if let date = NativeFinancialDay.display(value.review.action.date) {
                     LabeledContent {
                         Text(date, format: .dateTime.day().month().year()).foregroundStyle(Lumen.secondaryInk)
@@ -158,8 +157,9 @@
                             Button(role: .destructive) {
                                 reverse(action)
                             } label: {
-                                Text.shell("Reverse action").frame(minHeight: 44)
+                                Text.shell("Reverse action")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(!source.position.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
                             .accessibilityIdentifier(
                                 "native.investment.action.reverse." + action.id.rawValue.uuidString)

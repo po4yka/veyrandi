@@ -229,7 +229,7 @@ extension MacLedgerWindow {
                     if active && hidden {
                         Button("Show book") {
                             Task {
-                                if await MacOwnerCheck.passes(String(localized: "show the book")) { hidden = false }
+                                if await MacOwnerCheck.passes("show the book", in: locale) { hidden = false }
                             }
                         }
                     }

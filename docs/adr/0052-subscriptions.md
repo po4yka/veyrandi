@@ -26,7 +26,7 @@ the decisions here. Each entry names the file that holds the code.
 
 ### VeyrandiUI: Localization
 
-- The percent text has a whole percent with its sign. Russian puts a narrow space before the percent sign. (`Sources/VeyrandiUI/Subscriptions/NativeSubscriptionReviewSections.swift`)
+- The percent text has a whole percent with its sign. Russian puts a narrow space before the percent sign. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewSections.swift`)
 
 ### VeyrandiUI: Money formatting
 
@@ -35,6 +35,14 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Subscription charts
 
 - RefreshKey lists every input of refresh. The plan arrives after the book, so the generation alone would leave an old plan. (`Sources/VeyrandiUI/SubscriptionCosts/NativeSubscriptionTypeSection.swift`)
+
+### VeyrandiUI: Subscription review
+
+- One ForEach draws the beads of both threads behind the content of the card. A bead keeps its identity when an answer changes its thread, so a changed answer or an interruption moves the same bead back. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
+- The page does not reload for a new book while it saves an answer. The save changes the book before it returns, and that reload would replace the model with no animation. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewPage.swift`)
+- The content of a row is pinned to the top edge of its cell. A list applies a new row height at once and centers the content in the old cell for the first pass, so without the pin the full card jumped by half of the height difference at each answer. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewMotion.swift`)
+- Only the beads of the answered subscription get the stagger. The other beads follow the thread with the animation of the answer. A stagger that depends on the thread alone moved the beads up first, because the frame of the thread arrives one pass later. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionBeads.swift`)
+- The space of a thread does not animate its frame, and no geometry group contains it. An animated frame gives a new anchor at each frame, and each new anchor starts the delayed movement of a bead again: the beads waited for 0.4 seconds, then went below the card. The header and the rows of Could save each have their own geometry group, so a new row does not cross a row that moves. (`Sources/VeyrandiUI/Subscriptions/Review/NativeSubscriptionReviewCard.swift`)
 
 ### VeyrandiUI: Subscription discovery
 

@@ -26,6 +26,8 @@
                     importFile: { importPresented = true },
                     open: { if let date = $0.displayDate(in: .current) { shell.selectMonth(date) } }
                 )
+                .frame(maxWidth: besideRecordPane ? NativeReadableColumn.pageWidth - 40 : .infinity)
+                .frame(maxWidth: .infinity)
                 .lumenOpenRows()
             } else if let line = bridgedDayLine, let book = ledger.book {
                 NativeTransactionDayLineRow(
@@ -51,10 +53,8 @@
         }
 
         var showsEmptyMonth: Bool {
-            guard monthScoped, query.appliedFilters(amountsHidden: hidden).isEmpty, query.text.isEmpty else {
-                return false
-            }
-            return (shownResults ?? pendingResults)?.days.isEmpty == true
+            shell.transactions.showsWholeMonth(month, amountsHidden: hidden)
+                && (shownResults ?? pendingResults)?.days.isEmpty == true
         }
 
         func updateFirstMark(to results: NativeTransactionResults?, of book: LedgerBook, key: ResultsKey, saved: Bool) {

@@ -66,6 +66,7 @@
     struct NativeMembersSettings: View {
         let session: NativeSharingSession
         @Environment(\.nativeSyncSession) private var sync
+        @Environment(\.amountsHidden) private var hidden
         @State private var inviting = false
         @State private var joining = false
         @State private var confirmingLeave = false
@@ -186,6 +187,7 @@
                 } label: {
                     Text.shell("Invite someone")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy || sync == nil)
                 .accessibilityIdentifier("native.members.invite")
             } header: {
@@ -204,6 +206,7 @@
                 } label: {
                     Text.shell("Join with an invitation")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.members.join")
             }
         }
@@ -213,8 +216,9 @@
                 Button(role: .destructive) {
                     confirmingLeave = true
                 } label: {
-                    Text.shell("Leave \(session.bookName)")
+                    Text.shell("Leave \(NativeNameMask.name(session.bookName, hidden: hidden))")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.members.leave")
             }
         }
@@ -224,6 +228,7 @@
         let session: NativeSharingSession
         let member: NativeShareParticipant
         @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var confirmingRemove = false
 
         private var current: NativeSpaceRole {
@@ -258,8 +263,9 @@
                     Button(role: .destructive) {
                         confirmingRemove = true
                     } label: {
-                        Text.shell("Remove from \(session.bookName)")
+                        Text.shell("Remove from \(NativeNameMask.name(session.bookName, hidden: hidden))")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 if let failure = session.failure { Section { Text.shell(NativeSharingText.failure(failure)) } }
             }
@@ -290,6 +296,7 @@
                     } label: {
                         Text.shell("Invite another device")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.busy)
                     .accessibilityIdentifier("native.members.inviteDevice")
                 } footer: {

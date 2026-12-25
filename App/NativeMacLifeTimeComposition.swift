@@ -65,10 +65,14 @@ private struct MacLifeRange: View {
         if let count = session.model.count, session.model.storage == .loaded {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    LabeledContent("Years", value: "\(count.lowYears)–\(count.highYears)").fixedSize().monospacedDigit()
+                    let low = count.lowYears.formatted(.number.locale(locale))
+                    let high = count.highYears.formatted(.number.locale(locale))
+                    LabeledContent("Years", value: "\(low)–\(high)").fixedSize().monospacedDigit()
                     Spacer()
                     if session.model.record.showsCount, let days = session.model.remainingDays(now: Date()) {
-                        LabeledContent("Days", value: days.formatted()).fixedSize().monospacedDigit()
+                        LabeledContent(
+                            "Days", value: days.formatted(.number.locale(locale))
+                        ).fixedSize().monospacedDigit()
                     }
                 }
                 Chart {
@@ -79,7 +83,7 @@ private struct MacLifeRange: View {
                 }
                 .chartXScale(domain: 0...max(1, count.highYears + 1))
                 .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 16).accessibilityHidden(true)
-                LabeledContent("Median years remaining", value: count.medianYears.formatted())
+                LabeledContent("Median years remaining", value: count.medianYears.formatted(.number.locale(locale)))
                 HStack {
                     Text("Calculated")
                     Spacer()

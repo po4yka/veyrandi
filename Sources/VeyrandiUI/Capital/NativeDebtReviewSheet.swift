@@ -14,7 +14,6 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.amountsHidden) private var hidden
-        @Environment(\.nativePalette) private var palette
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         let title: String.LocalizationValue
         let saved: LocalizedStringKey
@@ -108,12 +107,12 @@
             }
             .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier("\(identifier).form")
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 Button {
                     Task { await advance() }
                 } label: {
                     Text.shell(unknown ? "Check save status" : prepared == nil ? "Review" : "Save")
-                        .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                        .font(Font.allo(.body, weight: .medium)).shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .lumenPrimaryAction()
@@ -167,7 +166,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Figures private var figures
-        let title: LocalizedStringKey
+        let title: String.LocalizationValue
         let money: Money?
         var approximate = false
         var id = ""
@@ -175,7 +174,7 @@
         var meaning: NativeFigure.Meaning = .level
 
         init(
-            _ title: LocalizedStringKey, _ money: Money?, approximate: Bool = false, id: String = "",
+            _ title: String.LocalizationValue, _ money: Money?, approximate: Bool = false, id: String = "",
             on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
         ) {
             self.title = title; self.money = money; self.approximate = approximate; self.id = id
@@ -183,7 +182,7 @@
         }
 
         init(
-            _ title: LocalizedStringKey, exact value: ExactQuantity?, id: String = "",
+            _ title: String.LocalizationValue, exact value: ExactQuantity?, id: String = "",
             on day: FinancialDate? = nil, as meaning: NativeFigure.Meaning = .level
         ) {
             let projected = value?.quantizedMoney
@@ -209,7 +208,7 @@
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
-                Text.shell(title).foregroundStyle(Color.primary)
+                LumenWords(title).foregroundStyle(Color.primary)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }

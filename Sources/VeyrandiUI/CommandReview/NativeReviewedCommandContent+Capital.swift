@@ -23,8 +23,8 @@
             }
         }
 
-        @ViewBuilder func name(_ value: String) -> some View {
-            if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: value) }
+        func name(_ value: String) -> some View {
+            Text(verbatim: NativeNameMask.name(value, hidden: hidden))
         }
         @ViewBuilder func capitalMoney(_ value: Money) -> some View {
             if hidden {

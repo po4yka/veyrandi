@@ -103,6 +103,7 @@
                         } label: {
                             Text.shell("Add part")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.record.split.add")
                     }
                     remainderLine
@@ -116,6 +117,7 @@
                     Text.shell("The records changed. Close this review and check the current records.")
                 }
             }
+            .lumenKeyboardDone(focused != nil, identifier: "native.record.split.inputDone") { focused = nil }
             .lumenSheetTitle("Split purchase")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -134,14 +136,6 @@
                     }
                     .disabled(!complete || commit.saving)
                     .accessibilityIdentifier("native.record.split.confirm")
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focused = nil
-                    } label: {
-                        Text.shell("Done")
-                    }
                 }
             }
 
@@ -221,6 +215,7 @@
                 } label: {
                     Text.shell("Use remainder")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityLabel(Text.shell("Use remainder, part \(index + 1)"))
                 .accessibilityIdentifier("native.record.split.remainder.\(index)")
                 categoryRow(part, index: index)
@@ -233,6 +228,7 @@
                     } label: {
                         Text.shell("Remove part")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityLabel(Text.shell("Remove part \(index + 1)"))
                 }
             } header: {
@@ -244,7 +240,7 @@
             let picker = Picker(selection: use(part.id)) {
                 Text.shell("No category").tag(Use.category(nil))
                 ForEach(ledger.book?.catalog.activeCategories(for: .expense) ?? [], id: \.id) { value in
-                    Text(verbatim: value.name).tag(Use.category(value.id))
+                    Text(verbatim: NativeNameMask.name(value.name, hidden: hidden)).tag(Use.category(value.id))
                 }
                 if !destinations.isEmpty {
                     Section {
@@ -308,7 +304,7 @@
             if let id = part.transfer, let unit = destinations.first(where: { $0.id == id }) {
                 Text.shell("Transfer to \(accountName(unit))")
             } else if let name = ledger.book?.catalog.categories.first(where: { $0.id == part.category })?.name {
-                Text(verbatim: name)
+                Text(verbatim: NativeNameMask.name(name, hidden: hidden))
             } else {
                 Text.shell("No category")
             }

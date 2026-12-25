@@ -184,7 +184,7 @@
             let tags = event.content.tagLinks.compactMap { link in
                 book.catalog.tags.first { $0.id == link.tag.id }?.name
             }
-            if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.joined(separator: ", "))) }
+            if !tags.isEmpty { rows.append(.init(label: text("Tags"), value: tags.listed(in: locale))) }
             if let note = event.content.note, !note.isEmpty { rows.append(.init(label: text("Note"), value: note)) }
             let title = event.content.note.flatMap { $0.isEmpty ? nil : $0 } ?? text("Record")
             return (title, day, rows)

@@ -391,7 +391,7 @@
     "ios-charts": {
       "files_sha256": {
         "SKILL.md": "a97c5d3b747a0764a7381cb0e0e5faf386bf30f59c93e024757cfefa01ef517a",
-        "references/chart-forms.md": "d57a654cf20fe934ee14655cc84cf69c23bc3d5711d30a320567ece739edf6d4",
+        "references/chart-forms.md": "7a88029781eae444e1ba910ec835d5b7c3a2d7dc19790e42ce007a757f03ce1e",
         "references/interaction-and-checks.md": "bf4a0551e82542013a878945da3e6a33006da6e4aed9930f6974d1c3f6046eaf"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -399,7 +399,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "db41b7c2fe22c8be0bb9eeb3d4e2598b5955bf296842253b46133e2e44661d51"
+      "tree_sha256": "54f53df4230c0861097c8a2ab5317b7f4360571a384e9e67cff9e0f852aaa957"
     },
     "ios-amount-display": {
       "files_sha256": {
@@ -417,7 +417,7 @@
       "files_sha256": {
         "SKILL.md": "48df88da3570b9e06ed3776bf68198220e42532cd58b4e04a3d318ec6a863e35",
         "references/catalog-format.md": "67de25bafaadc6c14b683d64e70605d49ab6f990c3b2be0bd63737a56e745300",
-        "references/new-language.md": "2c01e38bdf90973751f877bd4d4c13a39681755e8dc768ac728803ef5640045f",
+        "references/new-language.md": "eb57c844f0335e5786adac30c9fb34b9bee804e475bb2da50110c479fc10840c",
         "references/review-and-testing.md": "1c8f1c62d34d8366a18412494c89e789f0449129b88ffd7242eafddf1df050e0"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -425,7 +425,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "f3a83f60b77361833e69698483b37122acdc281327ddeb9b62bd866f6f53a0f4"
+      "tree_sha256": "38d5b58a2fa0085dac90f7c5a921f57441c54c55948611faac1c8a1121bea488"
     },
     "ios-mapkit": {
       "files_sha256": {

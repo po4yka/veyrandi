@@ -116,6 +116,7 @@
                 } label: {
                     Text.shell("Delete spending rule")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.purchases.commitment.delete")
                 .confirmationDialog(Text.shell("Delete spending rule"), isPresented: $deleting) {
                     Button(role: .destructive) {

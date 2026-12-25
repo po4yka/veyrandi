@@ -4,7 +4,7 @@
 The token source (docs/design/color-tokens.json) stores every value. This tool only distributes it:
   --write --target colorsets   write the shell tint color sets of every palette (ShellTint/ShellTintInk for the
                                default, Shell<Name>Tint/Ink for the others), plus the canonical ShellSecondaryLabel
-                               system role and the Overview category and status sets (OVERVIEW_COLORSET_SOURCES)
+                               system role and the Overview category, status, and scene sets (OVERVIEW_COLORSET_SOURCES)
   --check                      report each drifted color set
   --gate                       check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
@@ -24,23 +24,24 @@ COLORSETS = ROOT / 'Sources/VeyrandiPresentation/Resources/Colors.xcassets'
 MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}
-REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
+REQUIRED = ('modes', 'defaultPalette', 'palettes', 'scene', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'chipLight', 'veilAlpha', 'surfaces', 'floors')
 COVER_COLORSET_ROLES = ('Deep', 'Mid', 'Pale')
-COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
+COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'Mark': 'mark', 'Solid': 'solid', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
 OVERVIEW_COLORSET_SOURCES = {
     **{'OverviewCategory' + role.title(): ('categories', role) for role in (
         'housing', 'eating', 'fees', 'groceries', 'transport', 'travel', 'subs', 'health', 'uncat')},
     'OverviewPositive': ('status', 'pos'),
     'OverviewNegative': ('status', 'neg'),
     'OverviewWarning': ('status', 'warn'),
+    **{'Scene' + role.title(): ('scene', role) for role in ('roof', 'leaf', 'accent')},
     # The Lumen foundation of docs/design/overview-visual-foundation.md.
     **{'Lumen' + role[0].upper() + role[1:]: ('lumen', role) for role in (
         'page', 'card', 'surplusA', 'surplusB', 'surplusC', 'neutralC', 'lifeA', 'lifeB', 'lifeC',
         'deficitA', 'deficitB', 'deficitC',
         'arcSurplusA', 'arcSurplusB', 'arcDeficitA', 'arcDeficitB')},
 }
-SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity', 'LumenVeil')) + r')\.colorset$')
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|Mark|Solid|ChartInk|ChartNeutral|Cover(?:Deep|Mid|Pale))|SecondaryLabel)|' + '|'.join((*OVERVIEW_COLORSET_SOURCES, 'OverviewOnIdentity', 'LumenVeil')) + r')\.colorset$')
 
 
 class InputError(Exception):
@@ -211,10 +212,13 @@ def gate(d):
         for p, pal in d['palettes'].items():
             for ground in surfaces(m) + text_fills:
                 check(f'{p} --tint', pal['tint'][m], ground, text(m), m)
+                check(f'{p} --mark', pal['mark'][m], ground, text(m), m)
             for s in surfaces(m):
                 check(f'{p} --ink', pal['ink'][m], s, graphic(m), m)
                 check(f'{p} --neutral', pal['neutral'][m], s, graphic(m), m)
             check(f'{p} --on-tint', pal['onTint'][m], pal['tint'][m], text(m), m)
+            # The system draws a white knob, glyph, or Mac button label on this fill and gives no way to recolor it.
+            check(f'{p} system white on --solid', '#FFFFFF', pal['solid'][m], floors['text'][0], m)
             if base == 'light':
                 check(f'{p} system white label', '#FFFFFF', pal['tint'][m], floors['boldLabel'], m)
         for s in surfaces(m):
@@ -229,6 +233,10 @@ def gate(d):
                 check(f'--{k}', v[m], s, text(m), m)
             for f in fills(m):
                 check(f'--{k} glyph on fill', v[m], f, graphic(m), m)
+            # The capsule of a destructive text action has this label; Increase Contrast draws it with no fill.
+            for s in surfaces(m) if k == 'neg' and m == base else []:
+                fill, alpha = by_mode(sysd['fill'], m)
+                check('--neg label on fill', v[m], over(fill, s, alpha), text(m), m)
         for k, v in d['categories'].items():
             c = v[m]
             for s in surfaces(m):
@@ -259,12 +267,16 @@ def gate(d):
                 dist = math.dist(oklab(c), oklab(v[m]))
                 if dist < floors['statusSeparation']:
                     fails.append(f'--c-{k} [{m}] is {dist:.3f} from --{s} < {floors["statusSeparation"]:g} (OKLab)')
-            for p, pal in d['palettes'].items():
-                if chroma_hue(pal['tint'][m])[0] <= floors['achromaticChroma']:
+            for (p, pal), role in itertools.product(d['palettes'].items(), ('tint', 'mark')):
+                if chroma_hue(pal[role][m])[0] <= floors['achromaticChroma']:
                     continue
-                dist = math.dist(oklab(c), oklab(pal['tint'][m]))
+                dist = math.dist(oklab(c), oklab(pal[role][m]))
                 if dist < floors['tintSeparation']:
-                    fails.append(f'--c-{k} [{m}] is {dist:.3f} from the {p} tint < {floors["tintSeparation"]:g} (OKLab)')
+                    fails.append(f'--c-{k} [{m}] is {dist:.3f} from the {p} {role} < {floors["tintSeparation"]:g} (OKLab)')
+        for (k, v), (s, status) in itertools.product(d['scene'].items(), d['status'].items()):
+            dist = math.dist(oklab(v[m]), oklab(status[m]))
+            if dist < floors['statusSeparation']:
+                fails.append(f'scene {k} [{m}] is {dist:.3f} from --{s} < {floors["statusSeparation"]:g} (OKLab)')
         for (a, ca), (b, cb) in itertools.combinations(hued.items(), 2):
             gap = hue_gap(ca, cb)
             if gap < floors['categoryHueGap']:

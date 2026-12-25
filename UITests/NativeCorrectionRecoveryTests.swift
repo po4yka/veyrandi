@@ -36,7 +36,7 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         XCTAssertEqual(cancellationFinished, .completed)
         guard cancellationFinished == .completed else { return }
         app.terminate(); app.launchArguments = base; app.launch()
-        await assertNoUnfinishedIntent(app)
+        assertNoUnfinishedIntent(app)
     }
 
     func testKeepEditingFailedRecordContextThenDiscardDoesNotReviveTheOldIntent() async {
@@ -69,17 +69,12 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         XCTAssertTrue(note.value as? String == "Discarded correction")
         app.buttons["Cancel"].tap(); app.buttons["Discard changes"].tap()
         app.terminate(); app.launchArguments = base; app.launch()
-        await assertNoUnfinishedIntent(app)
+        assertNoUnfinishedIntent(app)
     }
 
-    private func assertNoUnfinishedIntent(_ app: XCUIApplication) async {
+    private func assertNoUnfinishedIntent(_ app: XCUIApplication) {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
-        openShellSheet(from: "shell.toolbar.avatar", in: app)
-        let reviews = app.buttons["native.settings.reviews"]
-        for _ in 0..<5 { guard !reviews.exists || !reviews.isHittable else { break }; app.swipeUp() }
-        XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
-        XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review.")).count, 0)
+        assertNoUnfinishedChanges(in: app)
         capture(app, name: "No discarded correction can be executed after relaunch")
     }
     private func capture(_ app: XCUIApplication, name: String) {

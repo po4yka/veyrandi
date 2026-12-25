@@ -93,7 +93,7 @@ extension NativeRecordPageTests {
     }
 
     private func closeKeyboard(_ app: XCUIApplication) {
-        let done = app.toolbars.buttons["Done"].firstMatch
+        let done = app.buttons.matching(NSPredicate(format: "identifier ENDSWITH %@", ".inputDone")).firstMatch
         if done.exists, done.isHittable { done.tap() }
         _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
     }

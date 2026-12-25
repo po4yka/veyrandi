@@ -13,7 +13,7 @@ extension NativeConversationAmountCheck {
         "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasim", "aralik", "يناير", "فبراير", "مارس", "أبريل",
         "إبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر", "كانون", "شباط",
         "آذار", "نيسان", "أيار", "حزيران", "تموز", "أيلول", "تشرين", "januari", "februari", "maart", "mei",
-        "augustus",
+        "augustus", "augusti", "marts", "maj",
     ]
     static let polishMonths: Set<String> = [
         "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września",
@@ -41,7 +41,12 @@ extension NativeConversationAmountCheck {
                 .reversed()
         ).caseKey
         let named = lead == "de" ? Self.word(beforeLast: before) : lead
-        let words = [Self.yearLeads, Self.months, Self.polishMonths, Self.hindiYearWords, Self.hindiMonths]
+        if Self.hebrewYearLeads.contains(named) || Self.followsHebrewYearPrefix(before) { return true }
+        if let leads = Self.nordicYearLeads[language], leads.contains(named) { return true }
+        let words = [
+            Self.yearLeads, Self.months, Self.norwegianMonths, Self.polishMonths, Self.hindiYearWords,
+            Self.hindiMonths, Self.finnishYearLeads, Self.hebrewMonths,
+        ]
         return Self.isTurkishYearSuffix(after) || words.contains { $0.contains(named) }
     }
 
@@ -50,7 +55,10 @@ extension NativeConversationAmountCheck {
             before.reversed().drop(while: { $0 == " " || $0 == "\u{00A0}" }).prefix(while: \.isLetter).reversed()
         ).caseKey
         let month = unit == "de" ? Self.word(after: tail.dropFirst(unit.count)) : unit
-        let months = [Self.months, Self.germanMonths, Self.polishMonths, Self.hindiMonths]
+        let months = [
+            Self.months, Self.germanMonths, Self.norwegianMonths, Self.polishMonths, Self.hindiMonths,
+            Self.finnishMonths, Self.hebrewMonths,
+        ]
         let named = months.contains { $0.contains(month) }
         let day =
             named || previous != "mai" && Self.months.contains(previous) || Self.hindiMonths.contains(previous)
@@ -87,6 +95,10 @@ extension NativeConversationAmountCheck {
         "styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "lipcu", "sierpniu", "wrześniu", "październiku",
         "listopadzie", "grudniu", "roku", "styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec",
         "sierpień", "wrzesień", "październik", "listopad", "grudzień",
+    ]
+    private static let nordicYearLeads: [AppLanguage: Set<String>] = [
+        .swedish: ["från", "sedan", "till", "under", "år"], .norwegian: ["i", "siden", "fra", "til"],
+        .danish: ["i", "siden", "fra", "til", "året"],
     ]
     private static let turkishYearSuffixes: Set<String> = ["da", "de", "ta", "te", "dan", "den", "tan", "ten"]
 

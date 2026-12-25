@@ -6,6 +6,9 @@ struct NativeDebtPayoffTests {
     private func day(_ year: Int, _ month: Int, _ day: Int) throws -> FinancialDate {
         try .init(year: year, month: month, day: day)
     }
+    private func step(_ date: FinancialDate, _ amount: Money) -> NativeDebtPaymentStep {
+        .init(date: date, amount: amount, principal: MoneyCalculations.quantity(amount))
+    }
     private func rows(_ payoff: RetainedDebtPayoff) -> [String] {
         payoff.rows.map { "\($0.date.month)/\($0.date.day) \($0.total.amount.canonicalString)" }
     }
@@ -18,11 +21,11 @@ struct NativeDebtPayoffTests {
         )
         #expect(timeline.clears)
         #expect(
-            timeline.steps == [
-                .init(date: try day(2026, 10, 24), amount: try scenario.eur("250")),
-                .init(date: try day(2026, 11, 24), amount: try scenario.eur("250")),
-                .init(date: try day(2026, 12, 24), amount: try scenario.eur("250")),
-                .init(date: try day(2027, 1, 24), amount: try scenario.eur("250")),
+            try timeline.steps == [
+                step(day(2026, 10, 24), scenario.eur("250")),
+                step(day(2026, 11, 24), scenario.eur("250")),
+                step(day(2026, 12, 24), scenario.eur("250")),
+                step(day(2027, 1, 24), scenario.eur("250")),
             ])
     }
 
@@ -34,12 +37,12 @@ struct NativeDebtPayoffTests {
         _ = try scenario.debt("No minimum", principal: "500")
         let plans = try [scenario.plan(paused), scenario.plan(loan)]
         let next = try NativeDebtPaymentTimeline.next(of: plans, read: scenario.read, cutoff: scenario.fixture.day)
-        #expect(next == .init(date: try day(2026, 10, 24), amount: try scenario.eur("250")))
+        #expect(try next == step(day(2026, 10, 24), scenario.eur("250")))
 
         let card = try scenario.debt("Card", principal: "300", minimum: "100")
         let both = try [scenario.plan(loan), scenario.plan(card)]
         let sum = try NativeDebtPaymentTimeline.next(of: both, read: scenario.read, cutoff: scenario.fixture.day)
-        #expect(sum == .init(date: try day(2026, 10, 24), amount: try scenario.eur("350")))
+        #expect(try sum == step(day(2026, 10, 24), scenario.eur("350")))
         #expect(try NativeDebtPaymentTimeline.next(of: [], read: scenario.read, cutoff: scenario.fixture.day) == nil)
     }
 

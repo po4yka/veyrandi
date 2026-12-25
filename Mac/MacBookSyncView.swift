@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacBookSyncView: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let covered: Bool
     let close: () -> Void
@@ -109,14 +110,16 @@ struct MacBookSyncView: View {
             LabeledContent("Last sync") { Text(last, format: .dateTime.day().month().hour().minute()) }
         }
         if ledger.status.waitingCommands > 0 {
-            LabeledContent("Changes waiting to sync", value: ledger.status.waitingCommands.formatted())
+            LabeledContent(
+                "Changes waiting to sync", value: ledger.status.waitingCommands.formatted(.number.locale(locale))
+            )
         }
         if ledger.status.damaged > 0 { Text("Some iCloud records cannot be read.") }
         if !ledger.status.conflicts.isEmpty { Text("Review conflicting changes on your iPhone.") }
         Button("Sync now") { Task { await ledger.sync() } }
         Button("Show recovery kit") {
             Task {
-                guard await MacOwnerCheck.passes(String(localized: "show the recovery kit")) else { return }
+                guard await MacOwnerCheck.passes("show the recovery kit", in: locale) else { return }
                 revealed = await ledger.kit()
             }
         }

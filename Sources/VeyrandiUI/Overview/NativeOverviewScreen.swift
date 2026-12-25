@@ -24,7 +24,6 @@
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
-        @Environment(\.nativeRootNotice) private var notice
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.locale) private var locale
@@ -79,9 +78,6 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let notice {
-                        notice.accessibilityElement(children: .contain).accessibilityIdentifier("shell.rootNotice")
-                    }
                     leadSheet
                     if !isLoading { page }
                 }
@@ -96,8 +92,7 @@
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $addingAccount) {
                 if let ledger {
-                    NativeSetupView(
-                        purpose: .additionalAccount, now: ledger.instant(nil), onAccepted: { addingAccount = false })
+                    NativeSetupView(now: ledger.instant(nil)) { addingAccount = false }
                 }
             }
             .sheet(isPresented: $addingGoal) {
@@ -358,7 +353,7 @@
                 let latest = max(recorded?.upperBound ?? today, today)
                 RootMonthRow(
                     identifier: "native.overview.period", bounds: earliest...latest, today: today,
-                    selected: NativeStoryMonth(containing: day), inset: widthClass == .regular ? Lumen.pageMargin : 16
+                    selected: NativeStoryMonth(containing: day)
                 ) { month in
                     guard let next = month.displayDate(in: .current) else { return }
                     chartMotion.request()

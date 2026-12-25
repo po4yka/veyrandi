@@ -16,7 +16,6 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var textSize
-        @Environment(\.nativePalette) private var palette
         @State private var tripID: UUID
         @State private var name: String
         @State private var start: Date
@@ -54,7 +53,7 @@
                         shell.setAmountsHidden(false)
                     } label: {
                         Text.shell("Show amounts")
-                    }
+                    }.buttonStyle(.actionCapsule)
                 }
                 fields
                 if failure == .save {
@@ -64,7 +63,7 @@
                         Task { await content?.load() }
                     } label: {
                         Text.shell("Reload saved Overview")
-                    }
+                    }.buttonStyle(.actionCapsule)
                     if let current = content?.value, current.revision != editRevision {
                         if current.trips.contains(where: { $0.id == tripID }) {
                             NavigationLink {
@@ -80,7 +79,7 @@
                             editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")
-                        }
+                        }.buttonStyle(.actionCapsule)
                     }
                 }
                 if textSize.isAccessibilitySize {
@@ -103,7 +102,7 @@
                     }
                 }
             }
-            .safeAreaBar(edge: .bottom) {
+            .lumenDock {
                 if !textSize.isAccessibilitySize && focused == nil {
                     VStack(spacing: 0) {
                         reason.padding(.horizontal).padding(.top, 8)
@@ -190,7 +189,7 @@
                 Task { await save() }
             } label: {
                 Text.shell("Save")
-                    .font(Font.allo(.body, weight: .medium)).foregroundStyle(ShellTint.ink(for: palette))
+                    .font(Font.allo(.body, weight: .medium)).shellTintInk()
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .lumenPrimaryAction()
@@ -273,7 +272,7 @@
                         selection.remove(id)
                     } label: {
                         Text.shell("Unlink unavailable record")
-                    }
+                    }.buttonStyle(.actionCapsule)
                 }
             }
             .navigationTitle(Text.shell("Link existing records"))

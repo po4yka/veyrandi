@@ -15,12 +15,14 @@
         private let expenseTitle: String
         private let incomeTitle: String
         private let dateTitle: String
+        private let locale: Locale
 
         init(
             days: [NativeOverviewDay], currency: Currency, locale: Locale, hidden: Bool,
             imported: Set<FinancialDate>, time: NativeOverviewDailyTime?, figures: FigureRenderer
         ) {
             let localizer = Localizer(locale: locale)
+            self.locale = locale
             title = localizer("Daily expense")
             expenseTitle = localizer("Spent")
             incomeTitle = localizer("Income")
@@ -50,13 +52,13 @@
             summary =
                 ([period, unit]
                 + (unavailable.isEmpty
-                    ? [] : [localizer("Unavailable values") + ": " + unavailable.joined(separator: "; ")]))
+                    ? [] : [localizer.labeled(localizer("Unavailable values"), unavailable.joined(separator: "; "))]))
                 .filter { !$0.isEmpty }.joined(separator: ". ").withSinglePeriods
         }
 
         var days: [(id: String, label: String, value: String)] {
             rows.map { row in
-                let value = [row.expense.spoken, incomeTitle + ", " + row.income.spoken].joined(separator: ", ")
+                let value = [row.expense.spoken, incomeTitle, row.income.spoken].listed(in: locale)
                 return (row.date, row.date + row.note, value)
             }
         }

@@ -3,6 +3,7 @@ import VeyrandiApplication
 import VeyrandiPresentation
 
 struct MacSyncCareView: View {
+    @Environment(\.locale) private var locale
     let care: NativeSyncCare
     let status: NativeSyncStatus
     let message: (NativeSyncError) -> LocalizedStringKey
@@ -65,7 +66,7 @@ struct MacSyncCareView: View {
             Text("Did you remove a device or replace the iCloud copy on another device?")
         }
         if answering { entryField }
-        LabeledContent("Stops of this device", value: question.stops.formatted())
+        LabeledContent("Stops of this device", value: question.stops.formatted(.number.locale(locale)))
         HStack {
             Button("Yes") { answering = true }.accessibilityLabel(Text("Yes, I removed a device or replaced the copy"))
                 .accessibilityIdentifier("mac.sync.question.yes")
@@ -141,7 +142,7 @@ struct MacSyncCareView: View {
             entryField
         }
         if care.earlierCopies > 0 {
-            LabeledContent("Earlier copies in iCloud", value: care.earlierCopies.formatted())
+            LabeledContent("Earlier copies in iCloud", value: care.earlierCopies.formatted(.number.locale(locale)))
             Button("Delete the earlier copies", role: .destructive) { deletingEarlier = true }
                 .accessibilityIdentifier("mac.sync.deleteEarlier")
                 .confirmationDialog(deleteTitle, isPresented: $deletingEarlier) {
@@ -166,14 +167,14 @@ struct MacSyncCareView: View {
 
     private func owned(_ work: @escaping @MainActor () async -> Void) {
         Task {
-            guard await MacOwnerCheck.passes(String(localized: "remove a device")) else { return }
+            guard await MacOwnerCheck.passes("remove a device", in: locale) else { return }
             await work()
         }
     }
 
     private func changing(_ work: @escaping @MainActor () async -> Void) {
         Task {
-            guard await MacOwnerCheck.passes(String(localized: "change the sync of this book")) else { return }
+            guard await MacOwnerCheck.passes("change the sync of this book", in: locale) else { return }
             await work()
         }
     }

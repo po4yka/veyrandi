@@ -95,7 +95,7 @@ struct MacCapitalGrowth: View {
             TextField("Fees per year, %", text: $fees)
             TextField("Tax on gains, %", text: $tax)
             Stepper(value: $years, in: NativeCapitalGrowthProjection.years) {
-                LabeledContent("Years", value: years.formatted())
+                LabeledContent("Years", value: years.formatted(.number.locale(locale)))
             }
         }.formStyle(.grouped)
     }

@@ -5,6 +5,7 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
     case french = "fr", german = "de", italian = "it", turkish = "tr", japanese = "ja", korean = "ko"
     case simplifiedChinese = "zh-Hans", traditionalChinese = "zh-Hant", arabic = "ar", indonesian = "id"
     case hindi = "hi", vietnamese = "vi", thai = "th", polish = "pl", ukrainian = "uk", dutch = "nl"
+    case swedish = "sv", danish = "da", norwegian = "nb", finnish = "fi", hebrew = "he"
 
     public var locale: Locale { Locale(identifier: rawValue) }
 
@@ -15,10 +16,12 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
 
     public init(matching locale: Locale) {
         let language = locale.language
+        let isNorwegian = ["no", "nn"].contains(language.languageCode?.identifier)
+        let code = isNorwegian ? Locale.LanguageCode("nb") : language.languageCode
         self =
             Self.allCases.first {
                 let candidate = $0.locale.language
-                return candidate.languageCode == language.languageCode && candidate.script == language.script
+                return candidate.languageCode == code && candidate.script == language.script
             } ?? .english
     }
 

@@ -37,6 +37,7 @@
                     } label: {
                         Text.shell("Add a price")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(rows.count >= 12)
                     .accessibilityIdentifier("native.purchases.tiers.add")
                 } footer: {
@@ -48,6 +49,7 @@
                     } label: {
                         Text.shell("Use the standard waits")
                     }
+                    .buttonStyle(.actionCapsule)
                     if failed {
                         Text.shell("Enter each price above zero, once. A higher price cannot wait fewer days.")
                             .foregroundStyle(Color("OverviewNegative", bundle: .presentation))

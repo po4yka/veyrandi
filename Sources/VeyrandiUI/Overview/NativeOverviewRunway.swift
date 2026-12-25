@@ -158,7 +158,7 @@
             let localizer = Localizer(locale: locale)
             let range = localizer("\(text.shortDate(first.date)) to \(text.shortDate(last.date))")
             let busy = days.filter { !$0.items.isEmpty }.map { text.tileLabel($0, today: first.date) }
-            return ([localizer("Next 14 days") + ", " + range] + busy).joined(separator: "; ")
+            return ([[localizer("Next 14 days"), range].listed(in: locale)] + busy).joined(separator: "; ")
         }
     }
 

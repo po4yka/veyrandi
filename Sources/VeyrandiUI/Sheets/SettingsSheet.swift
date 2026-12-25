@@ -17,10 +17,13 @@
         @State private var loaded = false
         @State private var pendingReviews = false
         @State private var customizing = false
+        @State private var naming: NativeSpaceNameSheet.Kind?
 
         var body: some View {
             LumenForm {
-                if let localBooks { SettingsSpaceHead(session: localBooks, isExample: exampleNotice != nil) }
+                if let localBooks {
+                    SettingsSpaceHead(session: localBooks, isExample: exampleNotice != nil, naming: $naming)
+                }
                 exampleNotice.map { item in Section { item.accessibilityIdentifier("native.settings.exampleNotice") } }
                 privacyQuickAction
                 spaceRows
@@ -30,7 +33,7 @@
                 Section { SettingsRow(.delete) { NativeDataDeletionLink() }.foregroundStyle(Lumen.overspend) }
             }
             .accessibilityIdentifier("native.settings.form")
-            .navigationTitle(Text.shell("Settings"))
+            .lumenSheetTitle("Settings")
             .task {
                 await backup?.load()
                 await assistant?.load()
@@ -47,6 +50,9 @@
                 }
             }
             .sheet(isPresented: $customizing) { NativeOverviewCustomization() }
+            .sheet(item: $naming) { kind in
+                if let localBooks { NativeSpaceNameSheet(kind: kind, session: localBooks) }
+            }
         }
 
         private var spaceRows: some View {
@@ -89,7 +95,7 @@
                         NativeTrashList(spaceID: book.spaceID.rawValue, context: .settings).settingsSheetClose()
                     }
                 }
-                if let localBooks { SettingsRow(.rename) { SettingsRenameSpaceRow(session: localBooks) } }
+                renameRow
             } header: {
                 VStack(alignment: .leading) {
                     Text.shell("This space")
@@ -99,6 +105,12 @@
                     }
                 }
                 .foregroundStyle(Color.primary)
+            }
+        }
+
+        @ViewBuilder private var renameRow: some View {
+            if let localBooks {
+                SettingsRow(.rename) { SettingsRenameSpaceRow(session: localBooks, naming: $naming) }
             }
         }
 

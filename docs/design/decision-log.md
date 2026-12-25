@@ -204,7 +204,6 @@ The owner answered the open questions of the period row change (section 3; the `
 - The by-hand VoiceOver check is the evidence for the adjustable action of the period row; XCUITest cannot send that adjustment.
 - The collapsed bar shows the period as the system navigation subtitle: small and in the secondary style, below the title. The owner compared five SwiftUI variants; the earlier toolbar subtitle item drew the period larger than the title.
 
-
 ## 2026-11-26
 
 The owner answered the question of how UI test fixtures reach an accepted book (`docs/testing.md`; the `test-validation` and `development-workflow` contracts; the change `prepare-ui-test-books`).
@@ -546,6 +545,8 @@ curve, and only an event starts the motion. The owner made the choice after an a
 several screens got new drawings at the same time ([section 9](spec/09-visual-system.md#threads-and-scenes),
 [section 10](spec/10-motion-and-feedback.md)).
 
+## 2026-12-24
+
 Owner decision (2026-12-24): the AI analysis row in the root of Settings has a drawn icon in place of the Thinking Orb.
 The orb stays the AI mark in each other place ([section 7](spec/07-reports-facts-and-ai-dialogue.md)).
 
@@ -562,10 +563,91 @@ example book:
   mark shows the total.
 - A grid of days and categories: it shows the days only and repeats the rows.
 
+The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.
+
+Owner decision (2026-12-24): "Welcome with choice. One screen: own data or example; the life-time form moves to the
+end of setup". The first launch opens a welcome, not the example. The owner compared three SwiftUI variants on the
+Simulator, in light, in dark, and at the largest text size: a drawn thread, a card with example amounts, and two cards
+that describe the choices. The owner selected the thread ([section 12](spec/12-setup-spaces-and-privacy.md),
+[requirement](../specs/service-models.md)).
+
+Owner decision (2026-12-24): the example notice and its exit are the first row below the title of each root, and a row
+of Settings. This replaces the decision of 2026-12-21, which kept the notice on the Overview root only. The reason of
+that decision stays true: the notice is in the content and scrolls with it, so it does not cover a root as the bottom
+accessory of the tab bar did ([section 3](spec/03-information-architecture.md)).
+
+Owner decision (2026-12-24): "Move them". The example notice on Planning and Capital on an iPad, and the notice and the
+period row of Overview in a wide window, move from the edge of the content to the edge of the title. The other places
+had this edge before ([section 3](spec/03-information-architecture.md)).
+
+Owner decision (2026-12-24): the example takes its day from the time when it is made: the latest 24th of a month that
+is over. It keeps that day. Before, its day was always 24 September 2026, so the example became older each day. The
+owner compared this rule with the exact day on which the example is made, which shows almost no spending at the start
+of a month, and with no change ([requirement](../specs/service-models.md)).
+
+The owner selected 15 more category icons, 24 in total: entertainment, clothes, education, children, pets, sport,
+gifts, phone, car, coffee, beauty, utilities, repairs, work, and insurance. Six are Lucide icons. Nine are Veyrandi
+drawings, because the details of the Lucide icon merge at 20 pt or its object is not clear. The starter income
+category has the briefcase in place of the receipt ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
+
+The owner asked for icons for all common expense categories and approved 67 more, 91 in total: home, food, transport,
+health, family, leisure, shopping, money, and work. The page of the category editor shows them in these groups. A
+comparison of all the icons at 20 pt replaced two drawings before the approval: a warning sign looked like the
+question mark of Uncategorized, and a newspaper was too dark. It also proposed two balloons, because one balloon is
+near the light bulb; the owner kept one balloon. An audit after that made the two teeth of the key equal, gave the
+cloud and the globe the drawings of the Settings rows, and replaced the system picker page, which always opened at the
+top, with a page that opens at the selected icon ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[iconography](../iconography.md)).
+
+Owner decision (2026-12-23): the renewal calendar explains itself, in place of twelve gray tiles and a legend of five lines. The form is a design default: each month is a ring with a disc for each charge, and the area of a disc follows the amount. The calendar follows the selection, the mode, and the what-if of the radial plan. This replaces the dots of two sizes and the bold month of 2026-10-11 ([chart recipes](chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11)).
+
+Owner decision (2026-12-24): the first setup is one flow of 11 pages that ends with the life-time questions. The owner
+rejected three variants of the old form (a stepped form, one summary card, a chat) with "First setup can have up to 12
+screens. But make them stunning and interesting", and accepted the flow of the threads after a native prototype:
+"Approve the flow". When the app closes after the account is saved, the remaining questions do not come back
+([section 12](spec/12-setup-spaces-and-privacy.md#first-setup), [requirement](../specs/first-setup.md)). This replaces
+the full-screen life-time form of 2026-12-22.
+
+## 2026-12-25
+
+Owner decision (2026-12-25): the currency page of the first setup takes three parts of a second currency step that was
+made at the same time. Each currency has a rosette of its own, from the three letters of its code; before, USD and CAD
+had the same rosette and the same sign. The All currencies row also shows the name of the selection. At an accessibility
+text size the name is below the code in the list. The page still selects no currency in advance (rule of 2026-10-04),
+and the second account keeps its form ([section 12](spec/12-setup-spaces-and-privacy.md#first-setup)).
+
+Design default (2026-12-25): a row of the setup answers has its value below the title and keeps that line free. With the
+value at the end of the title line, the name of a common currency took a second line in 15 of 25 languages on an iPhone
+that is 375 points wide, and the answers moved. At an accessibility text size the All currencies row shows only the code,
+because the name takes one to three lines there and a selection moved the primary action.
+
+The owner approved one icon family for the rest of the app, after a comparison of the rows before and after in light
+and dark. Setup guides have glass threads. The widgets and Review on the Mac have flat symbols. The rows of the
+Upcoming widget show the category glyph. The basket and the bus have fewer lines and the height of the other category
+icons; the bus stays a side view. One object has one drawing, and one action has one SF Symbol. The commands of the
+Add sheet and of the menus keep SF Symbols ([section 2](spec/02-native-foundation-and-identity.md#icon-roles),
+[section 16](spec/16-widgets.md), [iconography](../iconography.md)).
+
+Owner decision (2026-12-25): the ink and clay palette. The owner found the accent color too generic, not clean, and too
+far from the style of iOS 27, and refused a first set of brighter colors as too acid. The owner selected the pigment
+direction, asked for a check of the corrections in the app, and then said "Вносить сейчас". The decision has these parts:
+
+- Slate, the default palette, has the label ink for controls. One ink blue, the mark, shows the lit part of a chart or
+  a thread mark. The solid is the fill below the white that the system draws. Sage, Stone, and Graphite keep their
+  tints ([section 9](spec/09-visual-system.md)).
+- The category colors are two families of pigments: warm clay, ochre, and rose, and cold ink blue and teal. This
+  replaces the rule of 25° between two category hues; the distance and color-blindness gates stay
+  ([requirement](../specs/color-system.md)).
+- The page and the card have the system values of iOS, and the light has calmer colors
+  ([foundation](overview-visual-foundation.md)).
+- Each standalone text action now has the capsule that the owner selected on 2026-10-14. A choice chip has the same
+  capsule.
+
+The names of the four palettes stay.
+
 Owner decision (2026-12-25): the marks of the cloth fill its plot. The owner found too much empty space in it. The
 plot had space for the days that did not come, for months before the first record, and for the earlier period after the
 compared days, and a selected category kept the scale of the total. The plot now covers the counted days, a selected
 category has its own scale, and a plain fill shows the difference below the earlier line. A version that kept the other
 categories dim behind the selected one was noisy and is not used ([section 5](spec/05-cash-flow-and-chart-language.md)).
-
-The threads stay in the ink color, as in the spectrum (2026-12-21). A form with threads in the category colors also ran.

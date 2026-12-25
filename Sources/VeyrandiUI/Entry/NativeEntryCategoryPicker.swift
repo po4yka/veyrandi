@@ -119,6 +119,7 @@
                 Button(action: choose) {
                     Text.shell("Replace").fixedSize(horizontal: false, vertical: true)
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityLabel(Text.shell("Replace category"))
                 .accessibilityIdentifier("native.entry.category")
             }
@@ -127,6 +128,7 @@
             } label: {
                 Text.shell("Remove").fixedSize(horizontal: false, vertical: true)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityLabel(Text.shell("Remove category"))
             .accessibilityIdentifier("native.entry.category.clear")
         }

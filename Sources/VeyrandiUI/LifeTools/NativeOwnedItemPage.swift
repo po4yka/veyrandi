@@ -12,6 +12,7 @@
         @Environment(\.nativeLifeSession) var life
         @Environment(\.nativeOverviewReferenceDate) var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @Figures private var figures
         @State private var sheet: NativeOwnedSheet?
         @State private var retry: NativeLifeRetry?
@@ -34,7 +35,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: item?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(item?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.item")
             .sheet(item: $sheet) { kind in
                 if let life, let item {
@@ -104,8 +105,9 @@
                     Button(role: .destructive) {
                         Task { retry = await life?.write { $0.setPurchase(nil, itemID: itemID) } }
                     } label: {
-                        Text.shell("Unlink").frame(minHeight: 44)
+                        Text.shell("Unlink")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(saving)
                     .accessibilityIdentifier("native.life.item.purchase.unlink")
                 } else {
@@ -113,8 +115,9 @@
                     Button {
                         sheet = .purchase
                     } label: {
-                        Text.shell("Link purchase").frame(minHeight: 44)
+                        Text.shell("Link purchase")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.book == nil)
                     .accessibilityIdentifier("native.life.item.purchase.add").nativeWriteControl()
                 }
@@ -142,8 +145,9 @@
                     sheet = .warranty
                 } label: {
                     Text.shell(item.warranty == nil ? "Add warranty terms" : "Edit warranty terms")
-                        .frame(minHeight: 44)
+
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.item.warranty.edit").nativeWriteControl()
             } header: {
                 Text.shell("Warranty")
@@ -180,8 +184,9 @@
                 Button {
                     sheet = .edit
                 } label: {
-                    Text.shell("Edit owned item").frame(minHeight: 44)
+                    Text.shell("Edit owned item")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.item.edit").nativeWriteControl()
                 Button {
                     Task {
@@ -191,8 +196,9 @@
                         }
                     }
                 } label: {
-                    LumenWords(item.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(item.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(saving)
                 .accessibilityIdentifier("native.life.item.archive").nativeWriteControl()
             }
@@ -240,6 +246,7 @@
         private let now: Date
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) var dismiss
+        @Environment(\.amountsHidden) private var hidden
         @State private var name = ""
         @State private var quantity = ""
         @State private var hasAcquired = false
@@ -295,7 +302,9 @@
                 }
                 LumenPicker(selection: $job) {
                     Text.shell("None").tag(EntityID<Job>?.none)
-                    ForEach(session.book?.jobs ?? []) { Text(verbatim: $0.name).tag(Optional($0.id)) }
+                    ForEach(session.book?.jobs ?? []) {
+                        Text(verbatim: NativeNameMask.name($0.name, hidden: hidden)).tag(Optional($0.id))
+                    }
                 } label: {
                     Text.shell("Job for work time")
                 }

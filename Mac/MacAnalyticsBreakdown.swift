@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacAnalyticsBreakdown: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     let result: NativeAnalyticsResult
     @Binding var selection: MacAnalyticsSelection.Page
@@ -151,7 +152,7 @@ struct MacAnalyticsBreakdown: View {
                             if let address = place.address { Text(verbatim: address).foregroundStyle(.secondary) }
                         }
                         Spacer()
-                        Text(verbatim: place.recordCount.formatted()).foregroundStyle(.secondary)
+                        Text(verbatim: place.recordCount.formatted(.number.locale(locale))).foregroundStyle(.secondary)
                         money(place.total, place.isEstimated)
                     }.contentShape(.rect)
                 }.buttonStyle(.plain)
@@ -171,7 +172,7 @@ struct MacAnalyticsBreakdown: View {
                 HStack {
                     Text(title)
                     Spacer()
-                    Text(verbatim: item.count.formatted()).foregroundStyle(.secondary)
+                    Text(verbatim: item.count.formatted(.number.locale(locale))).foregroundStyle(.secondary)
                     money(item.total, item.isEstimated)
                 }.contentShape(.rect)
             }.buttonStyle(.plain)

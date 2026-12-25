@@ -2,6 +2,7 @@
 paths:
   - Sources/VeyrandiCore/Domain/Planning
   - Sources/VeyrandiCore/Domain/Evaluation
+  - Sources/VeyrandiUI/CommandReview
 ---
 # planning-models Specification
 
@@ -1542,6 +1543,14 @@ Native budget and goal surfaces SHALL show user-entered owner names with each di
 - **WHEN** English or Russian hidden mode displays a budget or goal name in a financial route
 - **THEN** each digit of any script shows as "•", independent of the interface language
 
+### Requirement: Names in the review of an unfinished change
+With hidden amounts, the review of an unfinished change SHALL show and speak the name of a budget, a goal, a repeating payment, an account, a debt, a parent category and a space. Each digit of the name, each separator inside a number and each adjacent sign SHALL show as "•" (owner decision 2026-12-24). Amounts, reasons and notes SHALL stay hidden. The name of a subscription SHALL stay hidden.
+
+#### Scenario: Unfinished goal with a number in its name
+- **GIVEN** a goal "Retained review 300" with a failed save
+- **WHEN** amounts are hidden and the person opens its unfinished change
+- **THEN** the review shows "Retained review •••" and no digit of the name or of the target amount
+
 ### Requirement: Retained owner names remain private until deliberate replacement
 Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact accepted or retained raw name while showing no original saved name in hidden mode. Only a newly typed replacement in the currently focused name field SHALL be displayed. Focus alone SHALL NOT reveal, erase or append to the original. Blur, hiding, review and a changed source value SHALL remask the field without losing raw input or changing financial identity.
 
@@ -1562,7 +1571,7 @@ Native Budget, cash budget, Goal and Debt owner editors SHALL preserve the exact
 - **AND** no replacement owner or accepted financial command is created
 
 ### Requirement: Native subscription payment
-A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge and after the previous charge, and SHALL offer Mark as paid. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription in one command: the book gets both changes or neither. When the outcome of Save is unknown, the form SHALL say so, and the next Save SHALL retry the same command. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
+A subscription page SHALL show the latest charge on or before today as not paid when no linked record is dated from 7 days before that charge, or from the middle of a cycle shorter than 14 days, and SHALL offer Mark as paid. A linked refund SHALL NOT count as a payment. When that charge has two or more records and one of them is dated before it, the first one SHALL count for the previous charge if that charge has no record. A paused or ended subscription SHALL show no charge as not paid. Mark as paid SHALL show the amount, the date, and the account before Save, and the date SHALL be in that window and not after today; the account SHALL be the payment account of the subscription, or else the only account in the currency of the charge. Save SHALL add one expense with the payee and category of the subscription and SHALL link it to the subscription in one command: the book gets both changes or neither. When the outcome of Save is unknown, the form SHALL say so, and the next Save SHALL retry the same command. The list of records to link SHALL show, by default, the records with the payee of the subscription, or with an amount in the price range of the subscription when it has no payee, from 7 days before the forecast period; the person can show all records.
 
 #### Scenario: Mark a charge as paid
 - **WHEN** a monthly subscription of 7.00 EUR is due on 22 Sep and the person selects Mark as paid on 24 Sep and saves
@@ -1582,7 +1591,7 @@ A subscription page SHALL show the latest charge on or before today as not paid 
 - **THEN** the records to link show only the 7.00 record after the start
 
 ### Requirement: Native subscription review and save
-The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate.
+The review step of a subscription SHALL show the name, the price, the repeat, and the next charge, with the full facts behind All details. After a save the form SHALL close. The detail page SHALL keep the full facts behind All details, SHALL show only one of Pause and Resume, and SHALL show no row for an unknown low or high estimate. The Details group of the page SHALL show the type, the category, the payment account, and the website only when the subscription has them.
 
 #### Scenario: Review a new subscription and save it
 - **WHEN** a person enters a new subscription, opens the review step, opens All details, returns, and saves

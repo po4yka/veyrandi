@@ -99,10 +99,10 @@
                 }
             }
             if let name = session.selectedAccountName(in: ledger.book) {
-                chip(name, id: "account") { session.select(account: nil) }
+                chip(NativeNameMask.name(name, hidden: hidden), id: "account") { session.select(account: nil) }
             }
             if let name = session.selectedCategoryName(in: ledger.book) {
-                chip(name, id: "category") { session.select(category: nil) }
+                chip(NativeNameMask.name(name, hidden: hidden), id: "category") { session.select(category: nil) }
             }
         }
 

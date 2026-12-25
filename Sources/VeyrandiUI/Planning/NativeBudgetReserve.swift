@@ -108,7 +108,7 @@
                 })
             {
                 let margin = NativeBudgetPaceText.status(times[1], over: times[1].hours.isNegative, locale: locale)
-                return [date, times[0].spoken, margin.spoken].joined(separator: ", ")
+                return [date, times[0].spoken, margin.spoken].listed(in: locale)
             }
             var parts = [date, NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale)]
             if let margin = pace.margin(after: day) {
@@ -117,7 +117,7 @@
                         ? NativeBudgetPaceText.over(margin, locale: locale, spoken: true)
                         : NativeBudgetPaceText.left(margin, locale: locale, spoken: true))
             }
-            return parts.joined(separator: ", ")
+            return parts.listed(in: locale)
         }
 
         private func scrub(_ reserve: LumenReserve) -> some Gesture {

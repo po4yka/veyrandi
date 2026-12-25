@@ -32,22 +32,31 @@
             }
             .overlay(alignment: .topLeading) {
                 if let target {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text.shell("Target").foregroundStyle(Lumen.secondaryInk)
-                        Text(verbatim: target).monospacedDigit()
-                    }
-                    .font(Font.allo(.subheadline))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityIdentifier("native.independence.target")
-                    .visualEffect { [passed = scene.passed] content, label in
-                        content.offset(y: line + 5 * passed - (label.size.height + 5) * (1 - passed))
-                    }
-                    .padding(.horizontal, Lumen.pageMargin)
+                    NativeIndependenceTarget(value: target)
+                        .visualEffect { [passed = scene.passed] content, label in
+                            content.offset(y: passed < 0.5 ? line - label.size.height - 5 : line + 5)
+                                .opacity(abs(2 * passed - 1))
+                        }
+                        .padding(.horizontal, Lumen.pageMargin)
                 }
             }
             .frame(height: Self.height + axis)
+        }
+    }
+
+    struct NativeIndependenceTarget: View {
+        let value: String
+
+        var body: some View {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text.shell("Target").foregroundStyle(Lumen.secondaryInk)
+                Text(verbatim: value).monospacedDigit()
+            }
+            .font(Font.allo(.subheadline))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("native.independence.target")
         }
     }
 

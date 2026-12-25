@@ -252,6 +252,7 @@
         let shell: ShellState
         let locale: Locale
         let dynamicTypeSize: DynamicTypeSize
+        let layoutDirection: LayoutDirection
         let hidden: Bool
         let palette: NativePalette
         let localBooks: NativeLocalBooksSession?
@@ -279,6 +280,7 @@
             self.shell = shell
             locale = values.locale
             dynamicTypeSize = values.dynamicTypeSize
+            layoutDirection = values.layoutDirection
             hidden = values.amountsHidden
             palette = values.nativePalette
             localBooks = values.nativeLocalBooksSession
@@ -301,6 +303,7 @@
                 sheet.environment(ledger).environment(shell).environment(routes).environment(recordNotice)
                     .environment(\.locale, locale)
                     .environment(\.dynamicTypeSize, dynamicTypeSize)
+                    .environment(\.layoutDirection, layoutDirection)
                     .environment(\.amountsHidden, hidden)
                     .environment(\.nativePalette, palette)
                     .environment(\.nativeLocalBooksSession, localBooks)

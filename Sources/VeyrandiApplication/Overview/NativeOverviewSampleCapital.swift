@@ -16,16 +16,15 @@ extension NativeOverviewSampleLedger {
                 name: dataset.name("Global equity index fund"), kind: .fund, unitName: dataset.name("Fund unit"),
                 quantityPrecision: 0))
         let assetReference = ScopedReference<Asset>(spaceID: dataset.scope.spaceID, id: asset.id)
-        let monthEnds = try [
-            (46, "1052", date(6, 30), 86), (47, "1067", date(7, 31), 55), (42, "1080", date(8, 31), 24),
+        let monthEnds = [
+            (46, "1052", 6), (47, "1067", 7), (42, "1080", 8),
         ]
-        let monthEndQuotes = try monthEnds.map { number, price, date, daysAgo in
+        let monthEndQuotes = try monthEnds.map { number, price, month in
             try PriceObservation(
                 id: .init(id(number)), metadata: metadata, asset: assetReference,
                 basis: .init(
-                    unitPrice: Money(price, currency: .eur), financialDate: date,
-                    observedAt: dataset.referenceInstant.addingTimeInterval(Double(-daysAgo) * 86400),
-                    origin: .manual))
+                    unitPrice: Money(price, currency: .eur), financialDate: monthEnd(month),
+                    observedAt: recordedAt(month: month), origin: .manual))
         }
         let quote = try PriceObservation(
             id: .init(id(43)), metadata: metadata, asset: assetReference,

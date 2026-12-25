@@ -38,7 +38,9 @@
                 if let short = value.shortBy {
                     Text.shell("\(text.money(value.perDay)) a day · Short by \(text.money(short)) if confirmed")
                 } else {
+                    let (before, after) = (text.spokenMoney(value.before), text.spokenMoney(value.perDay))
                     Text.shell("\(text.money(value.before)) → \(text.money(value.perDay)) a day if confirmed")
+                        .accessibilityLabel(Text.shell("From \(before) to \(after) a day if confirmed"))
                 }
             }
         }

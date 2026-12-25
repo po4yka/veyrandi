@@ -102,14 +102,9 @@
                     Text.shell(
                         "Preview a budget limit move to \(name). Ledger records and account balances stay the same.")
                     if invalid || donors.isEmpty {
-                        Text.shell(
-                            """
-                            Select a source envelope and use a positive amount within the source envelope available \
-                            limit.
-                            """
-                        )
-                        .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
-                        .accessibilityIdentifier("native.budget.cover.error")
+                        Text(verbatim: Localizer(locale: locale)(Self.invalidText))
+                            .foregroundStyle(Color("OverviewNegative", bundle: .presentation))
+                            .accessibilityIdentifier("native.budget.cover.error")
                     }
                 }
                 Section {
@@ -135,9 +130,9 @@
             .lumenSheetTitle("Cover \(name)")
             .safeAreaInset(edge: .bottom) {
                 Button(action: review) {
-                    Text.shell("Review limits").frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell("Review limits").shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .lumenPrimaryAction()
                 .disabled(donors.isEmpty || ledger.financialRead == nil)
                 .accessibilityIdentifier("native.budget.cover.review")
                 .padding(.horizontal, 16).padding(.bottom, 8)
@@ -199,9 +194,9 @@
                     } label: {
                         Text.shell(
                             "Move \(Localizer(locale: locale).money(value.amount))"
-                        ).frame(maxWidth: .infinity, minHeight: 44)
+                        ).shellTintInk().frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .lumenPrimaryAction()
                     .disabled(busy || ledger.isSaving || ledger.isLoading || submission?.failure != nil)
                     .accessibilityIdentifier("native.budget.cover.confirm")
                 }
@@ -220,16 +215,18 @@
                 Button {
                     Task { await retry() }
                 } label: {
-                    Text.shell("Retry").frame(minHeight: 44)
+                    Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(busy)
                 .accessibilityIdentifier("native.budget.cover.retry")
                 if failure == .unknownOutcome {
                     Button {
                         Task { await reviewAgain() }
                     } label: {
-                        Text.shell("Check save status").frame(minHeight: 44)
+                        Text.shell("Check save status")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy)
                     .accessibilityIdentifier("native.budget.cover.status")
                 }
@@ -299,9 +296,9 @@
                 Section {
                     Text.shell("Move \(localizer.money(amount)) from \(source) to \(destination).")
                         .accessibilityIdentifier("native.budget.cover.move")
-                    limit(source, localizer.money(sourceBefore), localizer.money(sourceAfter))
+                    limit(source, sourceBefore, sourceAfter)
                         .accessibilityIdentifier("native.budget.cover.sourceLimit")
-                    limit(destination, localizer.money(destinationBefore), localizer.money(destinationAfter))
+                    limit(destination, destinationBefore, destinationAfter)
                         .accessibilityIdentifier("native.budget.cover.destinationLimit")
                     Text.shell(
                         """
@@ -318,8 +315,11 @@
             }
         }
 
-        private func limit(_ name: String, _ before: String, _ after: String) -> some View {
-            Text.shell("\(name) limit: \(before) → \(after)").monospacedDigit()
+        private func limit(_ name: String, _ before: Money, _ after: Money) -> some View {
+            let localizer = Localizer(locale: locale)
+            let spoken = (before: localizer.spokenMoney(before), after: localizer.spokenMoney(after))
+            return Text.shell("\(name) limit: \(localizer.money(before)) → \(localizer.money(after))").monospacedDigit()
+                .accessibilityLabel(Text.shell("\(name) limit: from \(spoken.before) to \(spoken.after)"))
         }
     }
 #endif

@@ -104,7 +104,7 @@
                 .contentShape(.rect)
             }
             .buttonStyle(.borderless)
-            .tint(scheme == .dark ? Color.primary : Lumen.tint(palette))
+            .tint(ShellTint.color(for: palette))
             .disabled(disabled)
             .accessibilityIdentifier("native.entry.capture.\(source.rawValue)")
         }
@@ -141,14 +141,17 @@
                         } label: {
                             Text.shell("Open Settings")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.capture.method.settings")
                     }
                 }
                 Section {
                     Button(action: openForm) { Text.shell("Open the form") }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.capture.method.form")
                     if let openText, method.state != .analysisOff {
                         Button(action: openText) { Text.shell("Text card") }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.capture.method.text")
                     }
                 } header: {

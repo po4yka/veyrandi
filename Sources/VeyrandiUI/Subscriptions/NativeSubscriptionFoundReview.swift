@@ -39,9 +39,10 @@
                     Task { await add() }
                 } label: {
                     Text.shell(chosenCount == 0 ? "Choose subscriptions to add" : "Add \(chosenCount) subscriptions")
+                        .shellTintInk()
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.borderedProminent)
+                .lumenPrimaryAction()
                 .disabled(chosenCount == 0 || saving)
                 .padding()
                 .accessibilityIdentifier("native.subscription.found.add")
@@ -64,7 +65,7 @@
                         set: { if $0 { chosen.insert(item.id) } else { chosen.remove(item.id) } })
                 ) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: item.name)
+                        Text(verbatim: NativeNameMask.name(item.name, hidden: hidden))
                         if hidden {
                             Text.shell("Amounts are hidden").font(Font.allo(.footnote))
                         } else {
@@ -87,7 +88,7 @@
                 } label: {
                     Text.shell("Not a subscription")
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.actionCapsule)
                 .font(Font.allo(.footnote))
             }
         }

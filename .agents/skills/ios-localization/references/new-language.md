@@ -15,7 +15,7 @@ Find the call site when a short text can be a noun or a verb, or a state or a co
 
 - Translate the meaning. Use the words that Apple uses in the language for system functions such as Settings, Shortcuts, Face ID, and widgets.
 - Keep `Veyrandi`, names of products, ISO currency codes, and the placeholders. Use positional placeholders when the order changes.
-- Use the plural forms of the language. Japanese, Korean, Chinese, Indonesian, Vietnamese, and Thai have only `other`. Russian, Polish, and Ukrainian have `one`, `few`, `many`, and `other`. Arabic has all six.
+- Use the plural forms of the language. Japanese, Korean, Chinese, Indonesian, Vietnamese, and Thai have only `other`. Russian, Polish, and Ukrainian have `one`, `few`, `many`, and `other`. Arabic has all six. Hebrew has `one`, `two`, and `other`.
 - Do not use an exclamation mark or an emoji. Use the punctuation, the quotation marks, and the letter case that are normal in the language. Sentence case applies where the language has letter case.
 - A text on a button, a tab, or a widget must stay near the length of the English or the Russian text. Prefer a shorter natural word to an abbreviation.
 - Each App Shortcut phrase keeps `${applicationName}` and sounds natural when a person says it.

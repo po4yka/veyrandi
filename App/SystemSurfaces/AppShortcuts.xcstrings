@@ -10,6 +10,12 @@
             "value" : "${applicationName} المتبقي في الميزانية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hvor meget er der tilbage i budgettet"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28,10 +34,22 @@
             "value" : "${applicationName} cuánto queda del presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} budjettia jäljellä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} reste du budget"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} כמה נותר בתקציב"
           }
         },
         "hi" : {
@@ -64,6 +82,12 @@
             "value" : "${applicationName} 남은 예산"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} budsjett igjen"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -86,6 +110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} сколько осталось в бюджете"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} budget kvar"
           }
         },
         "th" : {
@@ -135,6 +165,12 @@
             "value" : "${applicationName} فحص عملية شراء"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tjek et køb"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,10 +189,22 @@
             "value" : "${applicationName} revisar una compra"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tarkista ostos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} vérifier un achat"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} בדיקת קנייה"
           }
         },
         "hi" : {
@@ -189,6 +237,12 @@
             "value" : "${applicationName} 구매 확인"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} vurder et kjøp"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -211,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} проверить покупку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} kontrollera ett köp"
           }
         },
         "th" : {
@@ -260,6 +320,12 @@
             "value" : "${applicationName} البحث عن عناصر"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} find poster"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -278,10 +344,22 @@
             "value" : "${applicationName} buscar elementos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} etsi kohteita"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} trouver des éléments"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} חיפוש פריטים"
           }
         },
         "hi" : {
@@ -314,6 +392,12 @@
             "value" : "${applicationName} 항목 찾기"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} finn oppføringer"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -336,6 +420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} найти записи"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hitta poster"
           }
         },
         "th" : {
@@ -385,6 +475,12 @@
             "value" : "${applicationName} مصروف جديد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny udgift"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,10 +499,22 @@
             "value" : "${applicationName} nuevo gasto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi meno"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouvelle dépense"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הוצאה חדשה"
           }
         },
         "hi" : {
@@ -439,6 +547,12 @@
             "value" : "${applicationName} 새 지출"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny utgift"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -461,6 +575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый расход"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny utgift"
           }
         },
         "th" : {
@@ -510,6 +630,12 @@
             "value" : "${applicationName} دخل جديد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny indtægt"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,10 +654,22 @@
             "value" : "${applicationName} nuevo ingreso"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi tulo"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouveau revenu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הכנסה חדשה"
           }
         },
         "hi" : {
@@ -564,6 +702,12 @@
             "value" : "${applicationName} 새 수입"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny inntekt"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -586,6 +730,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый доход"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny inkomst"
           }
         },
         "th" : {
@@ -635,6 +785,12 @@
             "value" : "${applicationName} تحويل جديد"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny overførsel"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,10 +809,22 @@
             "value" : "${applicationName} nueva transferencia"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} uusi siirto"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nouveau virement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} העברה חדשה"
           }
         },
         "hi" : {
@@ -689,6 +857,12 @@
             "value" : "${applicationName} 새 이체"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny overføring"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} новый перевод"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ny överföring"
           }
         },
         "th" : {
@@ -760,6 +940,12 @@
             "value" : "${applicationName} قائمة التسوق"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} indkøbsliste"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -778,10 +964,22 @@
             "value" : "${applicationName} lista de compras"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ostoslista"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} liste de courses"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} רשימת קניות"
           }
         },
         "hi" : {
@@ -814,6 +1012,12 @@
             "value" : "${applicationName} 장보기 목록"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} handleliste"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -836,6 +1040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} список покупок"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} inköpslista"
           }
         },
         "th" : {
@@ -885,6 +1095,12 @@
             "value" : "${applicationName} الإنفاق على ${category}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} forbrug på ${category}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,10 +1119,22 @@
             "value" : "${applicationName} gastos de ${category}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} menot kategoriassa ${category}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} dépenses en ${category}"
+            "value" : "${applicationName} dépenses pour ${category}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} הוצאות בקטגוריה ${category}"
           }
         },
         "hi" : {
@@ -939,6 +1167,12 @@
             "value" : "${applicationName} ${category} 지출"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} forbruk på ${category}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -961,6 +1195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} расходы по категории ${category}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} utgifter för ${category}"
           }
         },
         "th" : {
@@ -1010,6 +1250,12 @@
             "value" : "${applicationName} عدد الاشتراكات"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} antal abonnementer"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1028,10 +1274,22 @@
             "value" : "${applicationName} número de suscripciones"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} tilausten määrä"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} nombre d’abonnements"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} מספר המינויים"
           }
         },
         "hi" : {
@@ -1064,6 +1322,12 @@
             "value" : "${applicationName} 구독 수"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} antall abonnementer"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1086,6 +1350,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} число подписок"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} antal prenumerationer"
           }
         },
         "th" : {
@@ -1135,6 +1405,12 @@
             "value" : "إنفاق الفئة في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbrug i kategori i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1153,10 +1429,22 @@
             "value" : "Gastos por categoría en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menot kategorioittain sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépenses par catégorie dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הוצאות לפי קטגוריה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1189,6 +1477,12 @@
             "value" : "${applicationName}에서 카테고리 지출"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbruk per kategori i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1211,6 +1505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Расходы по категории в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utgifter per kategori i ${applicationName}"
           }
         },
         "th" : {
@@ -1260,6 +1560,12 @@
             "value" : "فحص عملية شراء في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tjek et køb i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1278,10 +1584,22 @@
             "value" : "Revisar una compra en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarkista ostos sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vérifier un achat dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדיקת קנייה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1314,6 +1632,12 @@
             "value" : "${applicationName}에서 구매 확인"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurder et kjøp i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1336,6 +1660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверить покупку в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollera ett köp i ${applicationName}"
           }
         },
         "th" : {
@@ -1385,6 +1715,12 @@
             "value" : "البحث عن عناصر مالية في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find økonomiposter i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1403,10 +1739,22 @@
             "value" : "Buscar elementos financieros en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etsi talouskohteita sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trouver des éléments financiers dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפוש פריטים כספיים באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1439,6 +1787,12 @@
             "value" : "${applicationName}에서 재무 항목 찾기"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finn økonomioppføringer i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1461,6 +1815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Найти финансовые записи в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitta ekonomiska poster i ${applicationName}"
           }
         },
         "th" : {
@@ -1510,6 +1870,12 @@
             "value" : "كم اشتراكًا لدي في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mange abonnementer har jeg i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1528,10 +1894,22 @@
             "value" : "Cuántas suscripciones tengo en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montako tilausta minulla on sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combien d’abonnements ai-je dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה מינויים יש לי באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1564,6 +1942,12 @@
             "value" : "${applicationName}에 구독이 몇 개야"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mange abonnementer har jeg i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1586,6 +1970,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько у меня подписок в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur många prenumerationer har jag i ${applicationName}"
           }
         },
         "th" : {
@@ -1635,6 +2025,12 @@
             "value" : "كم المتبقي من الميزانية في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget er der tilbage i budgettet i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1653,10 +2049,22 @@
             "value" : "Cuánto presupuesto queda en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko budjettia on jäljellä sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combien reste-t-il de budget dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה תקציב נותר באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1689,6 +2097,12 @@
             "value" : "${applicationName}에 예산이 얼마 남았어"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mye er det igjen i budsjettet i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1711,6 +2125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько денег осталось в бюджете в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket av budgeten är kvar i ${applicationName}"
           }
         },
         "th" : {
@@ -1760,6 +2180,12 @@
             "value" : "كم أنفقت على ${category} هذا الشهر في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor meget har jeg brugt på ${category} i denne måned i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1778,10 +2204,22 @@
             "value" : "Cuánto gasté en ${category} este mes en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko käytin kategoriaan ${category} tässä kuussa sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Combien ai-je dépensé en ${category} ce mois-ci dans ${applicationName}"
+            "value" : "Combien ai-je dépensé pour ${category} ce mois-ci dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כמה הוצאתי על ${category} החודש באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1814,6 +2252,12 @@
             "value" : "${applicationName}에서 이번 달 ${category} 지출이 얼마야"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvor mye har jeg brukt på ${category} denne måneden i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1838,6 +2282,12 @@
             "value" : "Сколько потрачено по категории ${category} в этом месяце в ${applicationName}"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hur mycket har jag spenderat på ${category} den här månaden i ${applicationName}"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1853,7 +2303,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Які мої витрати цього місяця в категорії ${category} в ${applicationName}"
+            "value" : "Скільки витрачено цього місяця в категорії ${category} в ${applicationName}"
           }
         },
         "vi" : {
@@ -1871,7 +2321,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在 ${applicationName} 中我這個月在 ${category} 花了多少"
+            "value" : "用 ${applicationName} 查我本月在 ${category} 花了多少"
           }
         }
       }
@@ -1883,6 +2333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فتح قائمة التسوق في ${applicationName}"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn indkøbsliste i ${applicationName}"
           }
         },
         "de" : {
@@ -1903,10 +2359,22 @@
             "value" : "Abrir la lista de compras en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa ostoslista sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir la liste de courses dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת רשימת הקניות באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -1939,6 +2407,12 @@
             "value" : "${applicationName}에서 장보기 목록 열기"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne handlelisten i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1961,6 +2435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть список покупок в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna inköpslistan i ${applicationName}"
           }
         },
         "th" : {
@@ -2010,6 +2490,12 @@
             "value" : "تسجيل تحويل في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en overførsel i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2028,10 +2514,22 @@
             "value" : "Registrar una transferencia en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa siirto sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un virement dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום העברה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2064,6 +2562,12 @@
             "value" : "${applicationName}에 이체 기록해 줘"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en overføring i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2086,6 +2590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать перевод в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en överföring i ${applicationName}"
           }
         },
         "th" : {
@@ -2135,6 +2645,12 @@
             "value" : "تسجيل مصروف في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en udgift i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,10 +2669,22 @@
             "value" : "Registrar un gasto en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa meno sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter une dépense dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הוצאה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2189,6 +2717,12 @@
             "value" : "${applicationName}에 지출 기록해 줘"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en utgift i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2211,6 +2745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать расход в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en utgift i ${applicationName}"
           }
         },
         "th" : {
@@ -2260,6 +2800,12 @@
             "value" : "تسجيل دخل في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en indtægt i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2278,10 +2824,22 @@
             "value" : "Registrar un ingreso en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirjaa tulo sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noter un revenu dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רישום הכנסה באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2314,6 +2872,12 @@
             "value" : "${applicationName}에 수입 기록해 줘"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrer en inntekt i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2336,6 +2900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать доход в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrera en inkomst i ${applicationName}"
           }
         },
         "th" : {
@@ -2385,6 +2955,12 @@
             "value" : "كم المتبقي من ميزانيتي في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvad har jeg tilbage i budgettet i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2403,10 +2979,22 @@
             "value" : "Cuánto queda de mi presupuesto en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paljonko budjettia on jäljellä sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quel est le reste de mon budget dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מה נותר בתקציב באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2439,6 +3027,12 @@
             "value" : "${applicationName}에서 내 남은 예산 알려 줘"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hva er igjen av budsjettet mitt i ${applicationName}"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2461,6 +3055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько осталось в бюджете в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad har jag kvar av budgeten i ${applicationName}"
           }
         },
         "th" : {
@@ -2510,6 +3110,12 @@
             "value" : "متى تُستحق دفعة ${payment} في ${applicationName}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hvornår forfalder ${payment} i ${applicationName}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2528,10 +3134,22 @@
             "value" : "Cuándo vence ${payment} en ${applicationName}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milloin ${payment} erääntyy sovelluksessa ${applicationName}"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand arrive l’échéance de ${payment} dans ${applicationName}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מתי מועד התשלום ${payment} באפליקציית ${applicationName}"
           }
         },
         "hi" : {
@@ -2561,7 +3179,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName}에서 ${payment} 납부일 알려 줘"
+            "value" : "${applicationName}에서 ${payment} 결제일 알려 줘"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når forfaller ${payment} i ${applicationName}"
           }
         },
         "nl" : {
@@ -2586,6 +3210,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда срок платежа ${payment} в ${applicationName}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När förfaller ${payment} i ${applicationName}"
           }
         },
         "th" : {
@@ -2635,6 +3265,12 @@
             "value" : "${applicationName} متى تُستحق دفعة ${payment}"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} hvornår forfalder ${payment}"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,10 +3289,22 @@
             "value" : "${applicationName} cuándo vence ${payment}"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} milloin ${payment} erääntyy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} quand arrive l’échéance de ${payment}"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} מתי מועד התשלום ${payment}"
           }
         },
         "hi" : {
@@ -2686,7 +3334,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} ${payment} 납부일 언제야"
+            "value" : "${applicationName} ${payment} 결제일 언제야"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} når forfaller ${payment}"
           }
         },
         "nl" : {
@@ -2711,6 +3365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "${applicationName} когда срок платежа ${payment}"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} när förfaller ${payment}"
           }
         },
         "th" : {

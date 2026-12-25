@@ -864,7 +864,7 @@ A recorded month before the first accepted record of the book SHALL be unavailab
 
 ## Close the open first-release native gaps
 
-An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15, AN-16, SE-14, SE-15, SE-29 and SY-35 are done and are not listed.
+An audit of the native app against the retired HTML mockups left 64 open gap rows, and the owner decision of 2026-11-11 puts the open rows into the first release except the exceptions that `docs/product-decisions.md` names. The state of each row below is the audit state of 2026-11-10 (partly refreshed on 2026-11-15 and 2026-12-06): check the current code before work on a row, because later work can have closed it. Rows CA-7, AN-15, AN-16, SE-14, SE-15, SE-29, SY-6 and SY-35 are done and are not listed.
 
 ### Open tasks
 - Implement or defer each row of the first group: OV-8, OV-18, OV-34 (ways of entry in the Add form, export entry points, goal tile foot and Reached state).
@@ -875,8 +875,8 @@ An audit of the native app against the retired HTML mockups left 64 open gap row
 - Implement or defer AN-30, AN-32 (month story and equivalents).
 - Implement or defer SE-10 to SE-13, SE-16 and SE-38 (sync, restore, storage full).
 - Implement or defer SE-7, SE-19, SE-20, SE-21, SE-23 (automation and connections).
-- Implement or defer SE-27, SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
-- Implement or defer SY-6, SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
+- Implement or defer SE-28, SE-30 to SE-32, SE-36 and SE-37 (setup, spaces, menus, Help, appearance, rows, author).
+- Implement or defer SY-16, SY-24, SY-25, SY-27, SY-28, SY-29, SY-36 (glyphs, tracks, bars, motion, proposals).
 - Implement or defer SY-15, SY-30 (iPad sheets and sidebar).
 - Implement or defer SY-17 to SY-23, SY-33, SY-34 (notifications, Siri, trip cover, Live Activity, hidden snapshot).
 - Implement each row in its own bounded change with its spec text and tests, or record an owner deferral with its date next to the row key.
@@ -1069,12 +1069,6 @@ File sync to a folder that the person picks is in the app ([local-data-services]
 - Connections has the groups Accounts ("No connected accounts", "Add a connection", footer "A connection is read-only. It needs a supported provider in your country."), Capture ("Apple Pay", "Bank notifications", "Share sheet", each On or Off), and Automation ("Shortcuts and Siri", "Personal data API" with "No tokens").
 - Footer of the page: "Records come from entry, import, and capture."
 
-#### SE-27 Setup flow
-
-- First-launch setup is three full-screen steps, each with a docked Button and its reason.
-- Common currencies EUR, GEL, RUB, and USD, with nothing selected. Create turns off at the first tap. A failed save keeps the entries.
-- Open question in the audit: confirm that the first run starts in example data with "Start with my data".
-
 #### SE-28 Space menu with every space
 
 - The space menu lists every stored space, with a check on the current one, then New space and Join with an invitation, then Settings. The change that makes spaces persist owns the switcher and its reset policy.
@@ -1115,10 +1109,6 @@ File sync to a folder that the person picks is in the app ([local-data-services]
 
 
 ### Group: System surfaces, visuals and iPad
-
-#### SY-6 Category glyph
-
-- Widget rows show the category glyph, not a generic symbol.
 
 #### SY-15 iPad sheet kinds
 
@@ -1403,12 +1393,3 @@ The iPhone and iPad app SHALL offer a switch that puts the names of accounts and
 ### Open tasks
 - Do a privacy review of the system search index before the switch ships.
 - Decide whether the "Saved" page stays for a trip record, a plan payment, and a save with more captured records. The app-shell spec keeps it for these cases; the decision of 2026-12-16 names no exception.
-
-## Make the country card agree with the drawing rule
-
-The owner decided on 2026-12-23 that each drawing is a thread mark or a scene with one line, one set of colors, and one motion curve ([section 9](design/spec/09-visual-system.md#threads-and-scenes)). The country card came before this rule and does not agree with it in three places.
-
-### Open tasks
-- Make the scene rise and go down again. In `NativeCountrySceneView` an `offset` in the body form of `animation` does not animate, so the scene comes in one frame. `visualEffect` in the same form, or `animation(_:value:)`, animated in a macOS model on 2026-12-23. Record the card on an iPhone and an iPad after the change.
-- Draw the ground of the scenes with the line of `LumenThreadPaint`, in place of the 3 pt bar, so that it continues the separator of the row.
-- Give `NativeCountryInk` its roof, leaf, and accent colors from `docs/design/color-tokens.json`, in place of the system orange, red, and green. Keep them apart from the income and warning colors in light and dark appearance.

@@ -192,7 +192,7 @@ Code status: implemented, with one deferred surface. The App Intent (`App/System
 **App Intent.** "Check a purchase" takes item, price, currency, and category parameters. It opens the check sheet in the app with those values and answers with a read-only preview: the budget line, the allowance line, and the decisions that wait in the app. The sheet offers Buy now, Wait, and Skip with equal weight. Each write needs the tap in the app; Wait starts a wait only then.
 
 - Headphones, 90.00 EUR, Shopping, with 50.00 left in the Shopping budget and 10 days left: the preview says "Shopping: 50.00 left · Over by 40.00 after." and "0.00 a day · Short by 40.00.", then "Buy now, Wait, or Skip in Veyrandi.", because 90.00 is in the 1-day tier. The sheet offers Buy now, "Wait 1 day", and Skip.
-- 24.99 EUR in Shopping: 50.00 − 24.99 = 25.01, "Shopping: 50.00 left · 25.01 left after." and "5.00 → 2.50 a day." (25.01 ÷ 10 = 2.501). Below the first tier the preview says "Buy now or Skip in Veyrandi."
+- 24.99 EUR in Shopping: 50.00 − 24.99 = 25.01, "Shopping: 50.00 left · 25.01 left after." and "From 5.00 to 2.50 a day." (25.01 ÷ 10 = 2.501). Below the first tier the preview says "Buy now or Skip in Veyrandi."
 - Tap Wait in the sheet: one wait starts. Close: nothing is written. Running the intent again writes nothing.
 - Missing price: the intent asks "What is the price?" and never assumes a value; a price is never 0, so 0 or a negative price asks again. Missing category: the intent asks "Which category?". If the user gives no category, the budget line is unavailable: "Budget not available: Choose a category."
 - A missing rate names the rate: "Budget not available: No USD to EUR rate."

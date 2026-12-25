@@ -4,6 +4,8 @@
     import VeyrandiPresentation
 
     enum NativeAIRetention {
+        static var forwarding: LocalizedStringKey { "OpenRouter forwards each request to the provider of the model." }
+
         static func lines(_ provider: NativeAIProvider, retainsData: Bool? = nil) -> [LocalizedStringKey] {
             switch provider {
             case .chatGPTPlan: ["Veyrandi sends the selected data to OpenAI using your ChatGPT plan."]
@@ -24,7 +26,7 @@
                 }
             case .openRouter:
                 [
-                    "OpenRouter forwards each request to the provider of the model.",
+                    forwarding,
                     "Only endpoints that collect and keep no data are allowed, with no fallback.",
                 ]
             }

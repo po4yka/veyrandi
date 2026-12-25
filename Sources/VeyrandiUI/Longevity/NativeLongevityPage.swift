@@ -7,9 +7,9 @@
     struct NativeLongevityPage: View {
         let session: NativeLongevitySession
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.locale) private var locale
         @State private var draft: NativeLongevityDraft?
         @State private var invalid: NativeLongevityInvalid?
-        @State private var selecting = false
         @State private var deleting = false
         @State private var saving = false
 
@@ -19,7 +19,7 @@
 
         private var fields: Binding<NativeLongevityDraft> {
             Binding(
-                get: { draft ?? NativeLongevityDraft(profile: profile) },
+                get: { draft ?? NativeLongevityDraft(profile: profile, locale: locale) },
                 set: {
                     if $0 != draft { invalid = nil }
                     draft = $0
@@ -34,7 +34,7 @@
                     profileForm
                 }
             }
-            .longevityCountry(fields, selecting: $selecting, session: session)
+            .longevityCountry(fields, session: session)
             .onChange(of: profile) {
                 draft = nil; invalid = nil
             }
@@ -51,18 +51,19 @@
                 }
                 Section {
                     NativeLongevityFields(
-                        draft: fields, selecting: $selecting, session: session, invalid: invalid, showsSources: true)
+                        draft: fields, session: session, invalid: invalid, showsSources: true)
                     Button {
                         saving = true
                         let submitted = fields.wrappedValue
                         Task {
                             defer { saving = false }
-                            invalid = await submitted.save(in: session, now: now)
+                            invalid = await submitted.save(in: session, now: now, locale: locale)
                             if invalid == nil, !session.model.saveFailed { draft = nil }
                         }
                     } label: {
                         Text.shell("Save")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(draft == nil && profile != nil)
                     .accessibilityIdentifier("native.longevity.save")
                 } footer: {
@@ -75,6 +76,7 @@
                         } label: {
                             Text.shell("Delete profile")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.longevity.delete")
                     }
                 }
@@ -115,6 +117,7 @@
                 } label: {
                     Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.longevity.retry")
             }
         }

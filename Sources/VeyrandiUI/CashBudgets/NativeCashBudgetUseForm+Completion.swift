@@ -36,6 +36,7 @@
                     } label: {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.budget.cash.use.done")
                 }
             }

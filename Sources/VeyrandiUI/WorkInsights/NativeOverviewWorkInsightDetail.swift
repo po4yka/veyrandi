@@ -58,6 +58,7 @@
                         } label: {
                             Text.shell("Remove insight")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.overview.insight.remove").nativeWriteControl()
                     }
                 }
@@ -114,6 +115,7 @@
                     } label: {
                         Text.shell("Change the inputs")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.overview.insight.setup")
                 }
             }

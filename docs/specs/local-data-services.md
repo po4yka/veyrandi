@@ -735,7 +735,7 @@ The iOS app SHALL open a valid local ledger when AI preferences are unavailable.
 
 #### Scenario: Background refresh in the example
 - **WHEN** the app receives a background refresh before the person starts a personal book
-- **THEN** the next launch still opens the example and the personal ledger and registry remain absent
+- **THEN** the next launch still opens the welcome, or the example if the person selected it, and the personal ledger and registry remain absent
 
 ### Requirement: Background change of related data
 

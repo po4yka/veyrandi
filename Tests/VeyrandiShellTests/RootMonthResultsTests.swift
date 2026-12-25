@@ -1,7 +1,9 @@
 import Foundation
 #if os(iOS)
     import Foundation
+    import SwiftUI
     import Testing
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
@@ -9,20 +11,19 @@ import Foundation
 
     @Suite("Root month results")
     struct RootMonthResultsTests {
-        private func input(rates: Bool) async throws -> (RootMonthResults.Input, NativeStoryMonth, NativeStoryMonth) {
+        private func input(rates: Bool) async throws -> (RootMonthResults.Input, NativeStoryMonth) {
             let (read, dataset) = try await SeededOverview.seeded()
             let september = try NativeStoryMonth(year: 2026, month: 9)
-            let august = try NativeStoryMonth(year: 2026, month: 8)
             let input = try RootMonthResults.Input(
                 read: read, reportingCurrency: dataset.reportingCurrency,
                 rates: rates ? dataset.manualRates().map(\.basis) : [], today: dataset.referenceDate,
-                months: [september, august], locale: Locale(identifier: "en_US"))
-            return (input, september, august)
+                months: [september], locale: Locale(identifier: "en_US"))
+            return (input, september)
         }
 
         @Test("The month of today shows the difference that Overview shows for it, and states that it is in progress")
         func monthWithRecords() async throws {
-            let (input, september, _) = try await input(rates: true)
+            let (input, september) = try await input(rates: true)
             #expect(input.captions()[september] == "\u{2248}\u{00A0}+€1,979.03 · in progress")
         }
 
@@ -40,15 +41,49 @@ import Foundation
             #expect(try russian[book.month(9)] == "+60,00\u{00A0}€ · период не завершён")
         }
 
+        @Test("A change of the unit keeps the last results until the new ones are ready, and hidden amounts show none")
+        func resultsDuringAChangeOfTheUnit() throws {
+            let book = try MonthBook()
+            var input = try book.input(events: [book.event(.income, "100", month: 7)])
+            let read = RootMonthResults.Read(input: input, captions: input.captions())
+            let settled = try #require(read.shown(for: input))
+            #expect(!settled.waiting)
+            input.figures = FigureRenderer(selected: true, lifeTime: nil, hidden: false, locale: input.locale)
+            let changed = try #require(read.shown(for: input))
+            #expect(changed.waiting)
+            #expect(try changed.captions[book.month(7)] == "+€100.00")
+            #expect(read.shown(for: nil) == nil)
+        }
+
+        @Test("The root header keeps the month row when the unit switch appears and goes away")
+        @MainActor func rowDuringAChangeOfTheHeader() {
+            let shell = makeShellState()
+            let log = RowLog()
+            let host = UIHostingController(
+                rootView: NativeRootHeader(placement: .scroll, period: AnyView(LoggedRow(log: log))).environment(shell))
+            host.view.frame = CGRect(x: 0, y: 0, width: 390, height: 600)
+            for unit in [false, true, false] {
+                shell.lifeTimeUnit = unit
+                host.view.setNeedsLayout()
+                host.view.layoutIfNeeded()
+            }
+            #expect(log.units == [false, true])
+            #expect(log.rows == 1)
+        }
+
         @Test("A month with no income or expense record has no result")
-        func emptyMonth() async throws {
-            let (input, _, august) = try await input(rates: true)
-            #expect(input.captions()[august] == nil)
+        func emptyMonth() throws {
+            let book = try MonthBook()
+            let captions = try book.input(events: [
+                book.event(.income, "100", month: 7), book.event(.expense, "40", month: 9),
+            ]).captions()
+            #expect(try captions[book.month(7)] == "+€100.00")
+            #expect(try captions[book.month(8)] == nil)
         }
 
         @Test("A month with an amount that has no rate to the reporting currency has no result")
         func missingRate() async throws {
-            let (input, september, _) = try await input(rates: false)
+            let (input, september) = try await input(rates: false)
             #expect(input.captions()[september] == nil)
         }
 
@@ -208,6 +243,31 @@ import Foundation
             return try .init(
                 read: read, reportingCurrency: .eur, rates: rates, today: today,
                 months: (3...10).map { try month($0) }, locale: locale)
+        }
+    }
+
+    @MainActor private final class RowLog {
+        var rows = 0
+        var units: Set<Bool> = []
+    }
+
+    @MainActor private final class LoggedRowState: ObservableObject {
+        init(log: RowLog) { log.rows += 1 }
+    }
+
+    private struct LoggedRow: View {
+        let log: RowLog
+        @Environment(ShellState.self) private var shell
+        @StateObject private var state: LoggedRowState
+
+        init(log: RowLog) {
+            self.log = log
+            _state = StateObject(wrappedValue: LoggedRowState(log: log))
+        }
+
+        var body: some View {
+            log.units.insert(shell.lifeTimeUnit)
+            return Text(verbatim: "September")
         }
     }
 #endif

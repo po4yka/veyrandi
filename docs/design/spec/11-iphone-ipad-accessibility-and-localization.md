@@ -48,7 +48,9 @@ check confirms them.
   xxL is not an accessibility size. This does not change the rule that accessibility
   text sizes use one column.
 - Records: Transactions shows a list and a detail pane in regular width,
-  and the detail pane opens on the newest record, not empty. Other root screens keep
+  and the detail pane opens on the newest record, not empty. A month without
+  records has no detail pane: its page is one column of the readable width, and
+  the two panes come back with the first record. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
   Transactions only. The account page is one column in each width: the balance with its
   level line, then the records. **Design default (2026-12-23):** this replaces the
@@ -139,8 +141,8 @@ the first release; a new language enters with its translation.
   join the parts of a sentence.
 - Length: layouts allow text twice as long as the English text, the length of the
   Double-Length pseudolanguage.
-- Before a language with a different script enters, such as Arabic, Hebrew,
-  Japanese, Chinese, Thai, or Hindi:
+- A language with a different script, such as Arabic, Hebrew, Japanese,
+  Chinese, Thai, or Hindi, obeys these rules from its first release:
   - `VeyrandiTypography.tracking` gives 0 for that script. Tracking breaks the
     joined letters of Arabic and adds space between CJK characters.
   - Decide the digits of the Allo figures. Allo has no glyphs for Arabic-Indic or
@@ -149,11 +151,14 @@ the first release; a new language enters with its translation.
     the person gives, such as Arabic-Indic digits in `ar_SA` and `ar_EG`. The
     system font draws the glyphs that Allo does not have. The app does not force
     the digits 0-9.
+  - Allo has no Hebrew letters. The system font draws them. Hebrew uses the
+    digits 0-9 and the Gregorian calendar. An arrow that shows "from, then to"
+    inside a sentence points left in a right-to-left language.
   - Each part that reads the language gets that language or a stated fallback: the
     capture parser, Vision text recognition, Speech, the language of AI answers,
     and the App Shortcuts phrases.
   - The catalog has each plural form of the language. Arabic has six: zero, one,
-    two, few, many, and other.
+    two, few, many, and other. Hebrew has three: one, two, and other.
 
 **Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
 replaces the contrast decision of 2026-10-06. Section 9 (Contrast floors and the

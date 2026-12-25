@@ -4,8 +4,9 @@ public import VeyrandiCore
 public struct NativeDebtPaymentStep: Hashable, Sendable {
     public let date: FinancialDate
     public let amount: Money
-    public init(date: FinancialDate, amount: Money) {
-        self.date = date; self.amount = amount
+    public let principal: ExactQuantity
+    public init(date: FinancialDate, amount: Money, principal: ExactQuantity) {
+        self.date = date; self.amount = amount; self.principal = principal
     }
 }
 
@@ -29,7 +30,8 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
         guard let outcome = try DebtPayoffEngine.evaluate(request, context: context, currentBasis: read.basis).value
         else { return nil }
         let steps = try outcome.payments.map { payment in
-            NativeDebtPaymentStep(date: payment.date, amount: try NativeDebtPayoffDates.total(payment))
+            NativeDebtPaymentStep(
+                date: payment.date, amount: try NativeDebtPayoffDates.total(payment), principal: payment.exactPrincipal)
         }
         .filter(\.amount.isPositive)
         guard !steps.isEmpty else { return nil }
@@ -43,7 +45,8 @@ public struct NativeDebtPaymentTimeline: Hashable, Sendable {
         guard let earliest = firsts.min(by: { $0.date < $1.date }) else { return nil }
         let due = firsts.filter { $0.date == earliest.date && $0.amount.currency == earliest.amount.currency }
         let total = try due.dropFirst().reduce(earliest.amount) { try $0.adding($1.amount) }
-        return .init(date: earliest.date, amount: total)
+        let principal = try due.dropFirst().reduce(earliest.principal) { try $0.adding($1.principal) }
+        return .init(date: earliest.date, amount: total, principal: principal)
     }
 }
 

@@ -96,7 +96,7 @@
         var optics = false
 
         func body(content: Content) -> some View {
-            content.modifier(LumenPageBackdrop(mood: mood, optics: optics))
+            content.modifier(LumenPageBackdrop(mood: mood, optics: optics)).toggleStyle(ShellSwitchStyle())
         }
     }
 
@@ -251,7 +251,7 @@
 
     extension View {
         func lumenPage() -> some View {
-            modifier(LumenPageBackdrop(mood: .neutral))
+            modifier(LumenPageBackdrop(mood: .neutral)).toggleStyle(ShellSwitchStyle())
         }
 
         @ViewBuilder

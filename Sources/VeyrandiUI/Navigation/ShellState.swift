@@ -69,7 +69,11 @@ public final class ShellState {
     public var transactions: TransactionsPresentation
     public private(set) var amountsHidden: Bool
     public var lifeTimeUnit = false {
-        didSet { if lifeTimeUnit != oldValue { lifeTimeUnitDidChange?(lifeTimeUnit) } }
+        didSet {
+            guard lifeTimeUnit != oldValue else { return }
+            withMutation(keyPath: \.lifeTimeUnit) {}
+            lifeTimeUnitDidChange?(lifeTimeUnit)
+        }
     }
     @ObservationIgnored public var lifeTimeUnitDidChange: (@MainActor (Bool) -> Void)?
     @ObservationIgnored public private(set) var unitRingOrigin: CGPoint?
@@ -110,12 +114,13 @@ public final class ShellState {
         return true
     }
 
-    public init(space: ShellSpace, now: Date, amountsHidden: Bool = false) {
+    public init(space: ShellSpace, now: Date, selection: RootDestination? = nil, amountsHidden: Bool = false) {
         #if DEBUG && os(iOS)
             self.selection =
-                LumenLaunchArgument.string("overview-probe-root").flatMap(RootDestination.init(rawValue:)) ?? .overview
+                selection ?? LumenLaunchArgument.string("overview-probe-root").flatMap(RootDestination.init(rawValue:))
+                ?? .overview
         #else
-            self.selection = .overview
+            self.selection = selection ?? .overview
         #endif
         self.paths = [:]
         self.sheet = nil

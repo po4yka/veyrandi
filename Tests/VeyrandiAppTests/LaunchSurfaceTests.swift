@@ -56,6 +56,21 @@ struct LaunchSurfaceTests {
         }
     }
 
+    @Test("Before the book opens, the tab bar accepts a tap and no control of the page does")
+    func loadingTouches() throws {
+        let host = UIHostingController(rootView: AppShell(state: state(), ledger: nil))
+        try show(host, style: .light) { window in
+            let tabs = try #require(tabController(in: host))
+            let bar = tabs.tabBar
+            let tab = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: window)
+            #expect(window.hitTest(tab, with: nil)?.isDescendant(of: bar) == true)
+            let page = try #require(tabs.selectedViewController?.view)
+            for point in [CGPoint(x: 335, y: 69), CGPoint(x: 60, y: 190), CGPoint(x: 201, y: 400)] {
+                #expect(window.hitTest(point, with: nil) === page, "No control takes the touch at \(point)")
+            }
+        }
+    }
+
     @Test("An opening without accounts shows only the page", arguments: [UIUserInterfaceStyle.light, .dark])
     func firstSetupFrame(style: UIUserInterfaceStyle) throws {
         let image = try render(AppShell(state: state(), ledger: nil, opensSetup: true), style: style)

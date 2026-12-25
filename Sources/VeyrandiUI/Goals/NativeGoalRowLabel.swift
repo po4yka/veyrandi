@@ -40,7 +40,7 @@
 
         private func spoken(_ figure: NativeGoalRowFigure) -> String {
             let amounts = Self.amounts(figure, locale: locale, spoken: true)
-            return ([name, percent(figure)].compactMap { $0 } + [amounts]).joined(separator: ", ")
+            return ([name, percent(figure)].compactMap { $0 } + [amounts]).listed(in: locale)
         }
 
         private func percent(_ figure: NativeGoalRowFigure) -> String? {
@@ -55,7 +55,7 @@
                 ZStack(alignment: .leading) {
                     Capsule().fill(colors.ink.opacity(NativeChartStyle.trackOpacity(scheme)))
                     if share > 0 {
-                        Capsule().fill(colors.ink)
+                        Capsule().fill(Lumen.tint(palette))
                             .frame(width: max(NativeBudgetBar.height, geometry.size.width * share))
                     }
                 }

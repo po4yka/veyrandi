@@ -50,8 +50,7 @@
         private var identity: some View {
             Group {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(asset.asset.definition.name, hidden: hidden))
                 LabeledContent {
                     Text(
                         verbatim: hidden

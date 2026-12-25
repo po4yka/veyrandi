@@ -154,4 +154,22 @@ struct NativeBudgetFormAmountsBehaviorTests {
         let noHint = NativeBudgetFormAmounts.first(none, in: value)
         #expect(noHint == nil)
     }
+
+    @Test("Hidden amounts show each digit of a category name as a dot in the reason and its hint")
+    func hiddenReasonNames() throws {
+        let value = try input(envelopes: 2)
+        let ids = value.envelopes.map(\.ruleID)
+        let metadata = try RecordMetadata(spaceID: value.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let rent = try VeyrandiCore.Category(
+            id: value.envelopes[0].categoryID, metadata: metadata, name: "Rent 1200", color: .housing)
+        let school = try VeyrandiCore.Category(
+            id: value.envelopes[1].categoryID, metadata: metadata, name: "School 57", color: .housing)
+        let texts = NativeBudgetFormAmounts.Texts(limit: "", cap: "", envelopes: [ids[0]: "10", ids[1]: ""])
+        let hidden = NativeBudgetFormAmounts.reasonTexts(
+            value, texts: texts, locale: englishLocale, minimums: [ids[0]: try eur("25")],
+            shown: .init(categories: [rent, school], locale: englishLocale, hidden: true))
+        let below = "Rent •••• needs at least •••• for confirmed limit moves."
+        #expect(hidden[ids[0]] == .init(row: below, hint: below))
+        #expect(hidden[ids[1]]?.hint.hasPrefix("School ••") == true)
+    }
 }

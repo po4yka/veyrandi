@@ -125,6 +125,7 @@
                     } label: {
                         Text.shell("Open converter")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.entry.openConverter")
                 }
             }
@@ -203,6 +204,7 @@
                         } label: {
                             Text.shell("Use the saved rate")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.entry.useSavedRate")
                     }
                 }

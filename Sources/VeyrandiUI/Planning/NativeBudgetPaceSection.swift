@@ -235,7 +235,7 @@
             let amount = time?.spent.spoken ?? spending.map { NativeBudgetPaceText.spoken($0, locale: locale) } ?? ""
             let total = localizer(
                 "Total \(time?.total.spoken ?? NativeBudgetPaceText.spoken(day.cumulativeFigure, locale: locale))")
-            return [date, amount, total].joined(separator: ", ")
+            return [date, amount, total].listed(in: locale)
         }
     }
 #endif

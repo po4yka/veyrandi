@@ -130,7 +130,7 @@ enum NativeAskAISuggestionText {
                             ? "Amounts in \(details.currency.code), converted at the rates in Settings."
                             : "Amounts in \(details.currency.code).")
                     ForEach(details.warnings, id: \.self) { warning in
-                        warningText(warning).foregroundStyle(.orange)
+                        warningText(warning).foregroundStyle(Lumen.warning)
                     }
                     row("Model", model)
                 }
@@ -196,7 +196,7 @@ enum NativeAskAISuggestionText {
                         Text(
                             verbatim: detail.accounts.map {
                                 NativeAnalysisAccountPresentation.name($0, hidden: hidden, locale: locale)
-                            }.joined(separator: ", ")
+                            }.listed(in: locale)
                         ).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Accounts")

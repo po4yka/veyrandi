@@ -61,18 +61,23 @@ struct NativeRestoreSelection {
                 replace
                 fileSyncChoice
                 ForEach(automatic?.backups ?? []) { backup in
+                    let selected = selection.file?.url == backup.url
                     Button {
                         let request = selection.begin()
                         Task { await choose(backup, request: request) }
                     } label: {
-                        LabeledContent {
-                            if selection.file?.url == backup.url { Image(systemName: "checkmark") }
-                        } label: {
+                        HStack {
                             Text.shell(
                                 "Backup of \(backup.createdAt, format: .dateTime.day().month().year().hour().minute())")
+                            Spacer()
+                            if selected {
+                                Image(systemName: "checkmark").foregroundStyle(Lumen.secondaryInk)
+                                    .accessibilityHidden(true)
+                            }
                         }
                     }
                     .disabled(session.hasOriginalPreparation)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("native.data.restore.automatic")
                 }
             }
@@ -106,6 +111,7 @@ struct NativeRestoreSelection {
                         Text.shell("File in \(fileSync.folder?.lastPathComponent ?? "")")
                     }
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.hasOriginalPreparation)
                 .accessibilityIdentifier("native.data.restore.fileSync")
             }

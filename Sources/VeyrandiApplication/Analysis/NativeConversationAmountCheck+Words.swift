@@ -18,6 +18,8 @@ extension NativeConversationAmountCheck {
         .simplifiedChinese: eastAsianWords, .traditionalChinese: eastAsianWords, .arabic: arabicWords,
         .indonesian: indonesianWords, .hindi: hindiWords, .vietnamese: vietnameseWords, .thai: thaiWords,
         .polish: polishWords, .ukrainian: ukrainianWords, .dutch: dutchWords,
+        .swedish: swedishWords, .danish: danishWords, .norwegian: norwegianWords, .finnish: finnishWords,
+        .hebrew: hebrewWords,
     ]
 
     static let allWords = Array(wordsByLanguage.values)
@@ -30,17 +32,22 @@ extension NativeConversationAmountCheck {
     static let countedWords = allWords.reduce(into: [String: Counted]()) { $0.merge($1.counted) { first, _ in first } }
 
     static let ordinaryWords: [AppLanguage: Set<String>] = [
-        .english: ["bin", "due", "once", "pond", "seize", "sept"],
-        .french: ["dois", "due", "nul", "sol"],
-        .german: ["bin", "sei"],
-        .italian: ["alti", "conto", "mio", "peso", "sto"],
+        .english: ["bin", "due", "fire", "null", "once", "pond", "seize", "sept", "sex"],
+        .french: ["dois", "due", "nul", "sex", "sol"],
+        .german: ["bin", "null", "sei", "sex"],
+        .norwegian: ["due", "elva", "mil", "sei", "sette", "sol", "sto"],
+        .swedish: ["mil", "sol"],
+        .danish: ["due", "mil", "sol"],
+        .finnish: ["mille"],
+        .italian: ["alti", "conto", "mia", "mio", "null", "peso", "sto"],
         .latinAmericanSpanish: ["lima", "ten"],
-        .brazilianPortuguese: ["doce", "peso"],
-        .turkish: ["sol", "ten"],
-        .polish: ["ten"],
+        .brazilianPortuguese: ["doce", "peso", "sex", "tio"],
+        .turkish: ["fire", "seks", "sol", "ten"],
+        .polish: ["seks", "ten"],
+        .indonesian: ["seks"],
         .dutch: [
             "contributie", "distributie", "dozen", "ononderbroken", "ononderhandelbaar", "onontbeerlijk",
-            "onontbeerlijke", "onontkoombaar", "onontkoombare", "onze", "sept", "ten",
+            "onontbeerlijke", "onontkoombaar", "onontkoombare", "onze", "seks", "sept", "ten",
         ],
     ]
 }

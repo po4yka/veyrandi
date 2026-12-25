@@ -32,6 +32,7 @@
                         } label: {
                             Text.shell("Forget folder")
                         }
+                        .buttonStyle(.actionCapsule)
                     } footer: {
                         Text.shell("The file stays in the folder.")
                     }
@@ -64,6 +65,7 @@
                     Text.shell(session.folder == nil ? "Choose folder" : "Change folder")
                         .lumenWorking(session.selecting)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.choose")
                 if session.folderFailed { Text.shell("Could not open the folder. Choose it again.") }
@@ -118,6 +120,7 @@
                 } label: {
                     Text.shell("Replace the file with this device’s data").lumenWorking(session.uploading)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.replace")
                 NativeDataRestoreLink()
@@ -127,6 +130,7 @@
                 } label: {
                     Text.shell("Upload now").lumenWorking(session.uploading)
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.busy)
                 .accessibilityIdentifier("native.fileSync.upload")
             }
@@ -143,6 +147,7 @@
                     } label: {
                         Text.shell("Show the code")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.fileSync.showCode")
                 }
             } footer: {

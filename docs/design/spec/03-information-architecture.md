@@ -52,8 +52,8 @@ spaces with the selected one, and Settings. This replaces the decision of
 2026-10-16, which put a space-name Menu in a scroll header below the large title.
 
 **Owner decision (2026-11-23):** Overview, Transactions, and Analytics show a period
-row directly below the large title. Capital and Planning have none. The row is
-text only:
+row directly below the large title, or below the example notice when the root shows
+one. Capital and Planning have none. The row is text only:
 
 - The selected period is the first word, in a heavier weight, on the leading edge
   of the title. The earlier periods follow it, from the newest to the oldest, and
@@ -94,22 +94,26 @@ for this row only.
 only. The owner selected this header in a SwiftUI comparison on the Simulator:
 
 - The display unit switch is at the trailing edge of the period row, on each root
-  that shows the switch and a period row. The period row is the first row below the
-  title; it fades before the switch. This replaces the place "above the period row"
+  that shows the switch and a period row. The period row is directly below the
+  title or the example notice; it fades before the switch. This replaces the place "above the period row"
   of 2026-11-27.
 - A root with no visible period row, and each root at an accessibility text size,
   keeps the switch in a row of its own below the title.
 - The switch is not in the large title row. That place was built and observed on
   iOS 27.0: assistive technology cannot reach a control there.
-- **Owner decision (2026-12-21):** the example notice and its exit are the first
-  item of the Overview root and the first row of Settings. Since 2026-12-23 the
-  row is below the head of Settings, which names the example book
-  ([section 12](12-setup-spaces-and-privacy.md)). No other root shows
-  the notice, and the tab bar has no bottom accessory for it: there it covered
-  the content of each root. The notice is one line; its text stops at the
-  largest standard size. When the name and the exit do not fit, the notice is
-  one control that opens the exit. This replaces the rule that the notice is in
-  the bottom accessory of the tab bar.
+- **Owner decision (2026-12-24):** the example notice and its exit are the first
+  row below the large title of each root, and a row of Settings below its head,
+  which names the example book ([section 12](12-setup-spaces-and-privacy.md)).
+  The notice is in the content and scrolls with it. Search hides it with the
+  period row. The tab bar has no bottom accessory for it: there it covered the
+  content of each root. The notice is one line. When the line is too long,
+  the date moves below the name, in the same row; the date always shows. The text
+  stops at the largest standard size. When the name and the exit do not fit, the
+  notice is one control that opens the exit. This replaces the decision of 2026-12-21,
+  which kept the notice on the Overview root only.
+- **Owner decision (2026-12-24):** the example notice and the period row start on
+  the edge of the large title, on each root and at each window width, also when
+  the content below them is in a narrower column.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

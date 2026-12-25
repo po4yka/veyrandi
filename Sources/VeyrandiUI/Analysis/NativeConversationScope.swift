@@ -67,6 +67,7 @@
                             } label: {
                                 Text.shell("Choose period")
                             }
+                            .buttonStyle(.actionCapsule)
                         } else {
                             NativeSpendingPeriodPicker(choice: $period, start: $start, cutoff: ledger.now())
                         }
@@ -186,11 +187,19 @@
     }
 
     struct NativeConversationRequestReview: View {
+        @Environment(\.locale) private var locale
         @Environment(\.nativeAISettingsSession) private var settings
+        @Environment(\.amountsHidden) private var hidden
         let prepared: NativeAnalysisPrepared
         let pricing: NativeAIPricing?
         let send: () -> Void
         let cancel: () -> Void
+
+        private var accountNames: [String] {
+            prepared.conversation.accounts.map {
+                NativeAnalysisAccountPresentation.name($0.name, hidden: hidden, locale: locale)
+            }
+        }
 
         var body: some View {
             NavigationStack {
@@ -234,6 +243,10 @@
                     } label: {
                         Text.shell("Recipient")
                     }
+                    if provider == .openRouter {
+                        Text.shell(NativeAIRetention.forwarding)
+                            .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                    }
                     LabeledContent {
                         Text.shell(provider == .chatGPTPlan ? "Your ChatGPT plan" : "Your own account")
                             .foregroundStyle(Lumen.secondaryInk)
@@ -270,7 +283,7 @@
                     Text.shell("\(forecast.subscriptions) subscriptions")
                     if forecast.excluded > 0 {
                         LabeledContent {
-                            Text(verbatim: String(forecast.excluded)).monospacedDigit()
+                            Text(forecast.excluded, format: .number).monospacedDigit()
                         } label: {
                             Text.shell("In another currency")
                         }
@@ -292,19 +305,19 @@
                         let domainKinds = NativeConversationDomain.allCases.reduce(into: Set()) {
                             $0.formUnion($1.kinds)
                         }
-                        Text(verbatim: String(prepared.conversationValues.count { !domainKinds.contains($0.kind) }))
+                        Text(prepared.conversationValues.count { !domainKinds.contains($0.kind) }, format: .number)
                             .monospacedDigit()
                     } label: {
                         Text.shell("Account balances and spending by category")
                     }
                     LabeledContent {
-                        Text(verbatim: String(prepared.conversation.records.count)).monospacedDigit().foregroundStyle(
+                        Text(prepared.conversation.records.count, format: .number).monospacedDigit().foregroundStyle(
                             Lumen.secondaryInk)
                     } label: {
                         Text.shell("Records: date, amount, category, tags, account and payee or payer")
                     }
                     names("Category names", prepared.conversation.categories.map(\.name), id: "categories")
-                    names("Account names", prepared.conversation.accounts.map(\.name), id: "accounts")
+                    names("Account names", accountNames, id: "accounts")
                     names("Tag names", prepared.conversation.tags.map(\.name), id: "tags")
                     names(
                         "Budgets: limit and spending", prepared.conversation.budgets.map(\.name), id: "budgets")
@@ -315,11 +328,12 @@
                         "Planned payments: next payment", prepared.conversation.planned.map(\.name), id: "planned")
                 }
                 LabeledContent {
-                    Text(verbatim: String(prepared.conversation.thread.count)).monospacedDigit().foregroundStyle(
+                    Text(prepared.conversation.thread.count, format: .number).monospacedDigit().foregroundStyle(
                         Lumen.secondaryInk)
                 } label: {
                     Text.shell("Earlier turns of this thread")
                 }
+                .accessibilityIdentifier("native.analysis.review.thread")
             } header: {
                 Text.shell("Sent")
             }
@@ -329,7 +343,7 @@
             if !names.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text.shell(title)
-                    Text(verbatim: names.joined(separator: ", "))
+                    Text(verbatim: names.map { NativeNameMask.name($0, hidden: hidden) }.listed(in: locale))
                         .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                 }
                 .accessibilityElement(children: .combine)

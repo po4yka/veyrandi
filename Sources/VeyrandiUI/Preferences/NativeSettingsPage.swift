@@ -4,7 +4,7 @@
     struct NativeSettingsPage: View {
         enum Kind: String {
             case appearance, entryMode, currency, aiAnalysis, privacy, interface, notifications, about
-            var title: LocalizedStringKey {
+            var title: String.LocalizationValue {
                 switch self {
                 case .appearance: "Appearance"
                 case .entryMode: "Entry mode"
@@ -57,7 +57,7 @@
                     if kind == .interface { proxy.scrollTo("native.settings.language", anchor: .center) }
                 }
             }
-            .navigationTitle(Text.shell(kind.title)).toolbarTitleDisplayMode(.inline)
+            .lumenSheetTitle(kind.title)
             .settingsSheetClose()
             .sheet(item: $rateEditor) { selection in
                 if let currency {

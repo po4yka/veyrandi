@@ -8,6 +8,8 @@
         @Bindable var session: NativeBankImportSession
         let plans: [NativeImportAccountPlan]
 
+        @Environment(\.amountsHidden) private var hidden
+
         var body: some View {
             ForEach(plans) { plan in
                 Section {
@@ -18,7 +20,7 @@
                         }
                         Text.shell("Skip these rows").tag(NativeImportAccountChoice.skip)
                     } label: {
-                        Text(verbatim: plan.sourceName)
+                        Text(verbatim: NativeNameMask.name(plan.sourceName, hidden: hidden))
                     }
                     .accessibilityIdentifier("native.import.plan.\(plan.key)")
                     if plan.choice == .create {
@@ -28,7 +30,7 @@
                         .accessibilityIdentifier("native.import.plan.name.\(plan.key)")
                         LumenPicker(selection: edit(plan, \.type)) {
                             ForEach(AccountType.allCases, id: \.self) { type in
-                                Text.shell(LocalizedStringKey(type.rawValue.capitalized)).tag(type)
+                                Text.shell(LocalizedStringKey(type.titleKey)).tag(type)
                             }
                         } label: {
                             Text.shell("Account type")
@@ -76,22 +78,27 @@
     struct NativeBankImportCatalog: View {
         let preview: NativeImportPreview
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             if !preview.createdCategories.isEmpty || !preview.keptCategories.isEmpty {
                 Section {
                     if !preview.createdGroups.isEmpty {
                         LabeledContent {
-                            Text(preview.createdGroups, format: .list(type: .and)).foregroundStyle(Lumen.secondaryInk)
+                            Text(
+                                preview.createdGroups.map { NativeNameMask.name($0, hidden: hidden) },
+                                format: .list(type: .and)
+                            ).foregroundStyle(Lumen.secondaryInk)
                         } label: {
                             Text.shell("New groups")
                         }
                     }
                     ForEach(preview.createdCategories) { plan in
                         LabeledContent {
-                            Text(verbatim: plan.group ?? "").foregroundStyle(Lumen.secondaryInk)
+                            Text(verbatim: NativeNameMask.name(plan.group ?? "", hidden: hidden)).foregroundStyle(
+                                Lumen.secondaryInk)
                         } label: {
-                            Text(verbatim: plan.name)
+                            Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                         }
                     }
                 } header: {
@@ -102,8 +109,10 @@
                             Text.shell("Groups apply to new categories only.")
                         }
                         ForEach(preview.createdCategories.filter { !$0.otherGroups.isEmpty }) { plan in
-                            let groups = plan.otherGroups.formatted(.list(type: .and).locale(locale))
-                            Text.shell("The file also names \(plan.name) under \(groups). It becomes one category.")
+                            let name = NativeNameMask.name(plan.name, hidden: hidden)
+                            let groups = plan.otherGroups.map { NativeNameMask.name($0, hidden: hidden) }
+                                .formatted(.list(type: .and).locale(locale))
+                            Text.shell("The file also names \(name) under \(groups). It becomes one category.")
                         }
                     }
                 }

@@ -166,7 +166,7 @@
                 selection.contains(.init(spaceID: book.spaceID, id: tag.id)) ? tag.name : nil
             }
             guard names.count == selection.count else { return Localizer(locale: locale)("Unavailable") }
-            return names.joined(separator: ", ")
+            return names.listed(in: locale)
         }
     }
 #endif

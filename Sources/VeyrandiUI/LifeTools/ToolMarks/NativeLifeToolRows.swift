@@ -18,6 +18,7 @@
         @Environment(\.lumenCover) private var cover
         @Environment(\.applicationLockSession) private var lock
         @Environment(\.nativeLifeToolsPlaying) private var playing
+        @Environment(\.amountsHidden) private var hidden
 
         private var seen: Bool {
             playing && onScreen && scenePhase == .active && cover?.isCovered != true && lock?.shouldCover != true
@@ -28,19 +29,19 @@
             let archived = Localizer(locale: locale)("Archived")
             return FigureWords(
                 shown: [archived, state?.shown].compactMap(\.self).joined(separator: " \u{00B7} "),
-                spoken: [archived, state?.spoken].compactMap(\.self).joined(separator: ", "))
+                spoken: [archived, state?.spoken].compactMap(\.self).listed(in: locale))
         }
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(verbatim: name).lineLimit(1)
+                        Text(verbatim: NativeNameMask.name(name, hidden: hidden)).lineLimit(1)
                         Spacer(minLength: 0)
                         note.lineLimit(1)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        LumenWords(verbatim: name)
+                        LumenWords(verbatim: NativeNameMask.name(name, hidden: hidden))
                         note
                     }
                 }
@@ -82,7 +83,7 @@
             let text = Localizer(locale: locale)
             let taken = list.items.count(where: \.inBasket).formatted(.number.locale(locale))
             let shown = text("\(taken) of \(list.items.count.formatted(.number.locale(locale)))")
-            return FigureWords(shown: shown, spoken: text("In basket") + ", " + shown)
+            return FigureWords(shown: shown, spoken: [text("In basket"), shown].listed(in: locale))
         }
     }
 
@@ -99,7 +100,7 @@
         var body: some View {
             let spending = hidden ? nil : read()
             NativeLifeToolRow(
-                id: window.id, name: NativeNameMask.name(window.name, hidden: hidden), archived: window.archived,
+                id: window.id, name: window.name, archived: window.archived,
                 state: state(spending),
                 drawing: drawing(spending), memory: memory, moves: !hidden)
         }
@@ -131,7 +132,8 @@
             guard let remaining = spending.remaining else {
                 let figure = figure(spending.recorded, spending)
                 return FigureWords(
-                    shown: text("Spent") + " \u{00B7} " + figure.shown, spoken: text("Spent") + ", " + figure.spoken)
+                    shown: text("Spent") + " \u{00B7} " + figure.shown,
+                    spoken: [text("Spent"), figure.spoken].listed(in: locale))
             }
             guard remaining.amount.isNegative else {
                 let figure = figure(remaining, spending)
@@ -224,7 +226,7 @@
             guard !words.isEmpty else { return nil }
             return FigureWords(
                 shown: words.map(\.shown).joined(separator: " \u{00B7} "),
-                spoken: words.map(\.spoken).joined(separator: ", "))
+                spoken: words.map(\.spoken).listed(in: locale))
         }
 
         private func ownership(_ age: NativeOwnedAge) -> FigureWords {

@@ -90,6 +90,7 @@
                     } label: {
                         Text.shell("Choose a file")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isReading)
                     .accessibilityIdentifier("native.import.choose")
                     if let failure = session.readFailure {
@@ -143,7 +144,7 @@
                             LabeledContent {
                                 Text(verbatim: plan.currency?.code ?? "").foregroundStyle(Lumen.secondaryInk)
                             } label: {
-                                Text(verbatim: plan.name)
+                                Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                             }
                         }
                         if !hidden {
@@ -164,6 +165,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(!session.canClose)
                 .accessibilityIdentifier("native.import.finish")
             }
@@ -184,7 +186,7 @@
                     LabeledContent {
                         Text.shell(NativeBankImportReview.cadence(plan.cadence)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
-                        Text(verbatim: plan.name)
+                        Text(verbatim: NativeNameMask.name(plan.name, hidden: hidden))
                     }
                 }
             } header: {
@@ -204,6 +206,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(submission.isSubmitting)
                         .accessibilityIdentifier("native.import.undo.retry")
                     } else {
@@ -223,6 +226,7 @@
             } label: {
                 Text.shell("Undo import").lumenWorking(session.undoSubmission != nil)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.import.undo")
         }
     }

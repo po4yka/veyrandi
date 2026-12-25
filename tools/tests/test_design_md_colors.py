@@ -11,7 +11,7 @@ SOURCE = ROOT / "docs/design/color-tokens.json"
 MODES = ("light", "dark", "icl", "icd")
 MODE_COLUMNS = ["Light", "Dark", "IC light", "IC dark"]
 BASE = {"light": "light", "dark": "dark", "icl": "light", "icd": "dark"}
-ROLES = {"--tint": "tint", "--on-tint": "onTint", "--ink": "ink", "--neutral": "neutral"}
+ROLES = {"--tint": "tint", "--on-tint": "onTint", "--mark": "mark", "--solid": "solid", "--ink": "ink", "--neutral": "neutral"}
 REMOVED = re.compile(r"harbor|lagoon|verdant|twilight|copper|--tint-text|--tint-lead|--cv-ink|dark tint", re.I)
 
 

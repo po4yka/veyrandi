@@ -4,6 +4,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacMonthStory: View {
+    @Environment(\.locale) private var locale
     let story: NativeMonthStory?
     let currency: VeyrandiCore.Currency
     let period: FinancialDateRange?
@@ -23,7 +24,9 @@ struct MacMonthStory: View {
                             figure("Income", value: story.income, count: story.incomeRecords)
                             figure("Spent", value: story.spending, count: story.spendingRecords)
                             Spacer()
-                            LabeledContent("Days left", value: story.daysLeft.formatted()).fixedSize()
+                            LabeledContent(
+                                "Days left", value: story.daysLeft.formatted(.number.locale(locale))
+                            ).fixedSize()
                         }
                         Divider()
                         Text("Spending by week").fontWeight(.medium)
@@ -55,7 +58,7 @@ struct MacMonthStory: View {
             LumenMoneyText(
                 money: value.quantizedMoney?.money, currency: currency,
                 estimated: value.quantizedMoney?.quantization.wasRounded == true)
-            LabeledContent("Transactions", value: count.formatted()).fixedSize()
+            LabeledContent("Transactions", value: count.formatted(.number.locale(locale))).fixedSize()
         }
     }
 

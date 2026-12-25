@@ -20,8 +20,7 @@ extension NativeBackupTests {
         let openReady = await waitForNativeAction(open, in: app)
         XCTAssertTrue(openReady); guard openReady else { return }; open.tap()
         let avatar = app.buttons["shell.toolbar.avatar"]
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(avatar.label.contains(secondName), "The restored space must be open: \(avatar.label)")
+        assertOpenSpace(secondName, in: app)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         openSettingsPage("appearance", in: app)
@@ -44,8 +43,7 @@ extension NativeBackupTests {
         assertScope(in: app, phase: "first space")
 
         app.terminate(); app.launch()
-        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(avatar.label.contains(secondName), "A restart must reopen the last space: \(avatar.label)")
+        assertOpenSpace("Space: Personal", in: app)
         assertScope(in: app, phase: "first space after a restart")
     }
 

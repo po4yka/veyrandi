@@ -2,12 +2,14 @@
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
+    import VeyrandiPresentation
 
     struct NativeAnalyticsFilterSheet: View {
         let session: NativeAnalyticsSession
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.amountsHidden) private var hidden
         @State private var start: Date
         @State private var end: Date
 
@@ -54,7 +56,8 @@
                     LumenPicker(selection: session.accountSelection) {
                         Text.shell("All accounts").tag(EntityID<Account>?.none)
                         ForEach(ledger.book?.accounts ?? [], id: \.id) { account in
-                            Text(verbatim: account.name).tag(EntityID<Account>?.some(account.id))
+                            Text(verbatim: NativeNameMask.name(account.name, hidden: hidden)).tag(
+                                EntityID<Account>?.some(account.id))
                         }
                     } label: {
                         Text.shell("Account")
@@ -63,7 +66,8 @@
                     LumenPicker(selection: session.categorySelection) {
                         Text.shell("All categories").tag(EntityID<VeyrandiCore.Category>?.none)
                         ForEach(ledger.book?.catalog.categories ?? [], id: \.id) { category in
-                            Text(verbatim: category.name).tag(EntityID<VeyrandiCore.Category>?.some(category.id))
+                            Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
+                                EntityID<VeyrandiCore.Category>?.some(category.id))
                         }
                     } label: {
                         Text.shell("Category")

@@ -18,7 +18,7 @@
                     + NativeNetWorthHistorySpeech.amount(
                         row.liabilities, estimated: row.estimates.liabilities, locale: locale),
             ]
-            return parts.joined(separator: ", ")
+            return parts.listed(in: locale)
         }
 
         static func date(_ day: FinancialDate, locale: Locale) -> String {

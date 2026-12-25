@@ -11,14 +11,14 @@
             if let submission {
                 Button {
                     Task {
-                        if submission.isRetained {
-                            await submission.submit(at: now())
-                        } else {
+                        if submission.retentionFailed {
                             _ = await submission.retryRetention()
+                        } else {
+                            await submission.submit(at: now())
                         }
                     }
                 } label: {
-                    Text.shell(submission.isRetained ? "Save" : "Retry review")
+                    Text.shell(submission.retentionFailed ? "Retry review" : "Save")
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(submission.isSubmitting || submission.failure == .conflict)

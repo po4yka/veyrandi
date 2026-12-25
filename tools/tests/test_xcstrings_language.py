@@ -30,6 +30,10 @@ class CatalogLanguageTests(unittest.TestCase):
         self.assertEqual(tool.entry_faults("%@ of %lld", entry("%@ of %lld", "%2$lld von %1$@"), "de"), [])
         self.assertEqual(tool.entry_faults("within 10% of", entry("within 10% of", "10 %"), "de"), [])
 
+    def test_an_arrow_in_place_of_words_is_a_fault(self) -> None:
+        self.assertTrue(tool.entry_faults("%@ to %@", entry("%@ to %@", "%@ → %@"), "de"))
+        self.assertEqual(tool.entry_faults("%@ → %@", entry("%@ → %@", "%1$@ ← %2$@", "ar"), "ar"), [])
+
     def test_plural_forms_follow_the_language(self) -> None:
         english = {"one": "%lld day", "other": "%lld days"}
         self.assertTrue(tool.entry_faults("%lld days", entry(english, {"other": "%lld Tage"}), "de"))
@@ -40,6 +44,7 @@ class CatalogLanguageTests(unittest.TestCase):
         self.assertEqual(tool.required_plurals("ar"), {"zero", "one", "two", "few", "many", "other"})
         self.assertEqual(tool.required_plurals("pl"), {"one", "few", "many", "other"})
         self.assertEqual(tool.required_plurals("th"), {"other"})
+        self.assertEqual(tool.required_plurals("he"), {"one", "two", "other"})
 
 
 if __name__ == "__main__":

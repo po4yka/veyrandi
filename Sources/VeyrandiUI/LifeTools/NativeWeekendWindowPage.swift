@@ -12,6 +12,7 @@
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var editing = false
         @State private var retry: NativeLifeRetry?
         @Figures private var figures
@@ -27,7 +28,7 @@
                 .accessibilityElement(children: .combine)
                 LabeledContent {
                     if let name = NativePurchaseCatalog.categoryName(window.category, in: ledger.book) {
-                        Text(verbatim: name)
+                        Text(verbatim: NativeNameMask.name(name, hidden: hidden))
                     } else {
                         Text.shell("All categories")
                     }
@@ -37,7 +38,7 @@
                 .accessibilityElement(children: .combine)
                 if let goal = NativeLifeGoals.name(window.goal, in: ledger.book) {
                     LabeledContent {
-                        Text(verbatim: goal).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: NativeNameMask.name(goal, hidden: hidden)).foregroundStyle(Lumen.secondaryInk)
                     } label: {
                         Text.shell("Goal")
                     }
@@ -46,7 +47,8 @@
                 }
                 if let habit = life?.book?.habits.first(where: { $0.id == window.habit }) {
                     LabeledContent {
-                        Text(verbatim: habit.name).foregroundStyle(Lumen.secondaryInk)
+                        Text(verbatim: NativeNameMask.name(habit.name, hidden: hidden)).foregroundStyle(
+                            Lumen.secondaryInk)
                     } label: {
                         Text.shell("Habit")
                     }
@@ -68,7 +70,7 @@
                     Text.shell("This record is no longer available.")
                 }
             }
-            .navigationTitle(Text(verbatim: window?.name ?? ""))
+            .navigationTitle(Text(verbatim: NativeNameMask.name(window?.name ?? "", hidden: hidden)))
             .accessibilityIdentifier("native.life.window")
             .sheet(isPresented: $editing) {
                 if let life, let window { NativeWeekendWindowForm(session: life, existing: window, now: ledger.now()) }
@@ -145,14 +147,16 @@
                 Button {
                     editing = true
                 } label: {
-                    Text.shell("Edit").frame(minHeight: 44)
+                    Text.shell("Edit")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.life.window.edit").nativeWriteControl()
                 Button {
                     Task { retry = await life?.write { book in try book.toggleArchive(windowID: window.id) } }
                 } label: {
-                    LumenWords(window.archived ? "Restore" : "Archive").frame(minHeight: 44)
+                    LumenWords(window.archived ? "Restore" : "Archive")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(life?.isSaving ?? true)
                 .accessibilityIdentifier("native.life.window.archive").nativeWriteControl()
             }

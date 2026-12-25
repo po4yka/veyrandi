@@ -1,3 +1,4 @@
+import Observation
 import Testing
 
 @testable import VeyrandiUI
@@ -60,8 +61,38 @@ struct ShellStateSheetTests {
         #expect(state.sheet == .settings)
     }
 
+    @Test("A reader that reads the unit again during the change gets the new unit")
+    func unitReachesAReaderThatReadsDuringTheChange() {
+        let state = makeShellState()
+        let reader = UnitReader(state: state)
+        reader.read()
+        #expect(reader.shown == false)
+
+        state.lifeTimeUnit = true
+        #expect(reader.shown == true)
+
+        state.lifeTimeUnit = false
+        #expect(reader.shown == false)
+    }
+
     @Test("Each sheet has its own identifier", arguments: [(ShellSheet.add, "add"), (.settings, "settings")])
     func sheetIdentifier(sheet: ShellSheet, expected: String) {
         #expect(sheet.id == expected)
+    }
+}
+
+@MainActor
+private final class UnitReader {
+    private let state: ShellState
+    private(set) var shown: Bool?
+
+    init(state: ShellState) { self.state = state }
+
+    func read() {
+        shown = withObservationTracking {
+            state.lifeTimeUnit
+        } onChange: {
+            MainActor.assumeIsolated { self.read() }
+        }
     }
 }

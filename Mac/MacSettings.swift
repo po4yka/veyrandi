@@ -5,6 +5,7 @@ import VeyrandiCore
 import VeyrandiPresentation
 
 struct MacSettings: View {
+    @Environment(\.locale) private var locale
     let ledger: MacLedger
     @Binding var hidden: Bool
     @Binding var mask: Bool
@@ -50,7 +51,7 @@ struct MacSettings: View {
                     if active && hidden {
                         Button("Show book") {
                             Task {
-                                if await MacOwnerCheck.passes(String(localized: "show the book")) { hidden = false }
+                                if await MacOwnerCheck.passes("show the book", in: locale) { hidden = false }
                             }
                         }
                     }
@@ -261,7 +262,9 @@ private struct MacRateSettings: View {
                 }
                 ForEach(ledger.currencies?.activeRates ?? [], id: \.id) { value in
                     HStack {
-                        Text(verbatim: value.pair.source.code + " → " + value.pair.destination.code)
+                        let (source, target) = (value.pair.source.code, value.pair.destination.code)
+                        Text(verbatim: [source, target].joinedByArrow(in: locale))
+                            .accessibilityLabel(Text("Rate from \(source) to \(target)"))
                         MacFinancialDateText(day: value.provenance.date)
                         Spacer()
                         Text(value.rate.decimalValue, format: .number.precision(.fractionLength(0...20)))

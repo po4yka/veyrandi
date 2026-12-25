@@ -14,8 +14,7 @@
         var body: some View {
             Section {
                 Text(
-                    verbatim: hidden
-                        ? Localizer(locale: locale)("Investment holding") : value.asset.asset.definition.name)
+                    verbatim: NativeNameMask.name(value.asset.asset.definition.name, hidden: hidden))
                 LabeledContent {
                     Text(verbatim: hidden ? Localizer(locale: locale)("Amounts are hidden") : value.review.reason)
                         .foregroundStyle(Lumen.secondaryInk)

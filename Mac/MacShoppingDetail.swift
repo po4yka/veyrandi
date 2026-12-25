@@ -203,7 +203,7 @@ struct MacShoppingEditor: View {
                 TextField("Unit price", text: $price).accessibilityIdentifier("shoppingPrice")
                 TextField("Discount", text: $discount)
                 TextField("Tax, %", text: $tax)
-                Toggle("In basket", isOn: $basket).toggleStyle(.checkbox)
+                Toggle("In basket", isOn: $basket).toggleStyle(.checkbox).macSolidTint()
             }.formStyle(.grouped)
             if failed { Text("Check the quantity, price, discount and tax.") }
             HStack {
@@ -213,7 +213,7 @@ struct MacShoppingEditor: View {
             }.padding()
         }.frame(width: 430, height: 418)
             .onAppear {
-                unit = String(localized: "pieces", locale: locale)
+                unit = String(localized: LocalizedStringResource("pieces", locale: locale))
                 guard let item = edit.item else { return }
                 let input = MacLifeInput(locale: locale)
                 name = item.name

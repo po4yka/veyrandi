@@ -5,13 +5,14 @@ import XCTest
 @MainActor
 final class NativeAnalysisContrastTests: XCTestCase {
     func testEnglishReadOnlyAnalysisTextMeetsNormalContrast() async throws {
-        try await assertReadOnlyContrast(arguments: ShellLaunch.english, opening: "100.25")
+        try await assertReadOnlyContrast(arguments: ShellLaunch.english, opening: "100.25", reading: "en-US")
     }
     func testRussianLargestReadOnlyAnalysisTextMeetsNormalContrast() async throws {
-        try await assertReadOnlyContrast(arguments: ShellLaunch.russian + ShellLaunch.largestText, opening: "100,25")
+        try await assertReadOnlyContrast(
+            arguments: ShellLaunch.russian + ShellLaunch.largestText, opening: "100,25", reading: "ru-RU")
     }
 
-    private func assertReadOnlyContrast(arguments: [String], opening: String) async throws {
+    private func assertReadOnlyContrast(arguments: [String], opening: String, reading: String) async throws {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
@@ -31,6 +32,9 @@ final class NativeAnalysisContrastTests: XCTestCase {
             XCTAssertTrue(sheet.contains(text.frame), "Measure complete visible text.")
             try measureContrast(text)
         }
+        let rule = app.shellElement("native.analysis.authorityCaption")
+        try assertRenderedShellText(
+            rule, iconFrame: nil, equals: rule.label, language: reading, appearance: .light)
         app.buttons["native.analysis.route.done"].tap()
         askNativeQuestion("How much is left?", in: app)
         let sentence = app.staticTexts.matching(

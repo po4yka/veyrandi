@@ -84,7 +84,7 @@ struct MacSpendingEditor: View {
                 MacCapitalCurrency(currency: $code)
                 if purchase {
                     Stepper(value: $quantity, in: 1...99) {
-                        LabeledContent("Quantity", value: quantity.formatted())
+                        LabeledContent("Quantity", value: quantity.formatted(.number.locale(locale)))
                     }
                     TextField("Delivery or fees", text: $fees)
                     if !fees.isEmpty { Toggle("Included in price", isOn: $included) }
@@ -140,7 +140,9 @@ struct MacSpendingEditor: View {
             let entry = try NativePlanPurchase(
                 quantity: quantity, price: money(amount), fees: money(fees), feesIncluded: included && !fees.isEmpty)
             value.costs = try entry.costs(
-                name: title, feeName: String(localized: "Delivery or fees"), keeping: value.costs)
+                name: title,
+                feeName: String(localized: LocalizedStringResource("Delivery or fees", locale: locale)),
+                keeping: value.costs)
             value.estimate = nil
         } else if value.costs.isEmpty {
             value.estimate = try money(amount)

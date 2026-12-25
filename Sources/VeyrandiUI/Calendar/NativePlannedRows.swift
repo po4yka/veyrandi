@@ -186,16 +186,20 @@
 
     struct NativeWeekdayHeader: View {
         let firstWeekday: Int
-        var abbreviated = false
+        let spacing: CGFloat
         @Environment(\.locale) private var locale
 
         var body: some View {
-            let names = LumenWeekday.names(firstWeekday: firstWeekday, locale: locale, abbreviated: abbreviated)
-            ForEach(names.indices, id: \.self) { index in
-                Text(verbatim: names[index]).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
-                    .lineLimit(1).frame(maxWidth: .infinity)
-                    .accessibilityHidden(true)
+            let names = LumenWeekday.names(firstWeekday: firstWeekday, locale: locale, abbreviated: true)
+            let spoken = LumenWeekday.spokenNames(firstWeekday: firstWeekday, locale: locale)
+            HStack(spacing: spacing) {
+                ForEach(names.indices, id: \.self) { index in
+                    Text(verbatim: names[index]).font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
+                        .lineLimit(1).frame(maxWidth: .infinity)
+                        .accessibilityLabel(Text(verbatim: spoken[index]))
+                }
             }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -219,9 +223,7 @@
                         cell(days[index], true, indicator)
                     }
                 } else {
-                    HStack(spacing: gap) {
-                        NativeWeekdayHeader(firstWeekday: firstWeekday, abbreviated: true)
-                    }
+                    NativeWeekdayHeader(firstWeekday: firstWeekday, spacing: gap)
                     ForEach(0..<((blanks + days.count + 6) / 7), id: \.self) { row in
                         HStack(spacing: gap) {
                             ForEach(0..<7, id: \.self) { column in

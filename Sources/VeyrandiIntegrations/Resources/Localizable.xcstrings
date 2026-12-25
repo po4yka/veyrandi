@@ -11,6 +11,12 @@
             "value" : "ظرف “%@”"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuverten %@"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29,10 +35,22 @@
             "value" : "Sobre %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuori %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enveloppe %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המעטפה “%@”"
           }
         },
         "hi" : {
@@ -65,6 +83,12 @@
             "value" : "%@ 봉투"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konvolutten %@"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Конверт «%@»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuvertet %@"
           }
         },
         "th" : {
@@ -137,6 +167,12 @@
             "value" : "%1$@ من حساب %2$@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fra %2$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -155,10 +191,22 @@
             "value" : "%1$@ de %2$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ tililtä %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ depuis le compte %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ מהחשבון %2$@."
           }
         },
         "hi" : {
@@ -191,6 +239,12 @@
             "value" : "%2$@ 계좌에서 %1$@."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ fra %2$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ со счёта %2$@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ från %2$@."
           }
         },
         "th" : {
@@ -263,6 +323,12 @@
             "value" : "%@ س"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,10 +347,22 @@
             "value" : "%@ h"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ שע׳"
           }
         },
         "hi" : {
@@ -317,6 +395,12 @@
             "value" : "%@시간"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ч"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
           }
         },
         "th" : {
@@ -425,6 +515,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfalder om %2$lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfalder om %2$lld dage"
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -479,6 +587,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ erääntyy %2$lld päivän kuluttua"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ erääntyy %2$lld päivän kuluttua"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -492,6 +618,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ : échéance dans %2$lld jours"
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד יום אחד"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד יומיים"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@: מועד התשלום בעוד %2$lld ימים"
                 }
               }
             }
@@ -563,7 +713,25 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%2$lld일 후 납부: %1$@"
+                  "value" : "%2$lld일 후 결제: %1$@"
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfaller om %2$lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ forfaller om %2$lld dager"
                 }
               }
             }
@@ -660,6 +828,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Через %2$lld дня платёж: %1$@"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ förfaller om %2$lld dag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ förfaller om %2$lld dagar"
                 }
               }
             }
@@ -773,6 +959,12 @@
             "value" : "%@: الاستحقاق غدًا"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ forfalder i morgen"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -791,10 +983,22 @@
             "value" : "%@ vence mañana"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ erääntyy huomenna"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ : échéance demain"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: מועד התשלום מחר"
           }
         },
         "hi" : {
@@ -824,7 +1028,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내일 납부: %@"
+            "value" : "내일 결제: %@"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ forfaller i morgen"
           }
         },
         "nl" : {
@@ -849,6 +1059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завтра платёж: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ förfaller i morgon"
           }
         },
         "th" : {
@@ -899,6 +1115,12 @@
             "value" : "%@ د"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,16 +1139,28 @@
             "value" : "%@ min"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
           }
         },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ דק׳"
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ मि."
+            "value" : "%@ मिनट"
           }
         },
         "id" : {
@@ -953,6 +1187,12 @@
             "value" : "%@분"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ мин"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
           }
         },
         "th" : {
@@ -1025,6 +1271,12 @@
             "value" : "%@ يوم عمل"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.dg."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,10 +1295,22 @@
             "value" : "%@ d. lab."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tpv"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ j trav."
+            "value" : "%@ j. trav."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ימי עבודה"
           }
         },
         "hi" : {
@@ -1079,10 +1343,16 @@
             "value" : "근무일 %@일"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.d."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ wd"
+            "value" : "%@ werkd."
           }
         },
         "pl" : {
@@ -1101,6 +1371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ раб. дн."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ arb.d."
           }
         },
         "th" : {
@@ -1150,6 +1426,12 @@
             "value" : "%@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1168,7 +1450,19 @@
             "value" : "%@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "he" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1204,6 +1498,12 @@
             "value" : "%@."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +1523,12 @@
           }
         },
         "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@."
+          }
+        },
+        "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@."
@@ -1275,6 +1581,12 @@
             "value" : "عملية شراء جاهزة لسؤال “هل كان يستحق؟”."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et køb er klar til ”Var det det værd?”."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,10 +1605,22 @@
             "value" : "Una compra está lista para “¿Valió la pena?”."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostos odottaa kysymystä ”Kannattiko se?”."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat attend la question « Cela en valait-il la peine ? »."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה ממתינה לשאלה “זה היה שווה?”."
           }
         },
         "hi" : {
@@ -1329,6 +1653,12 @@
             "value" : "‘그만한 가치가 있었나요?’에 답할 구매가 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et kjøp er klart for «Var det verdt det?»."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +1683,12 @@
             "value" : "Покупка ждёт вопроса «Стоило того?»."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett köp väntar på frågan ”Var det värt det?”."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1362,7 +1698,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir alışveriş “Değdi mi?” sorusu için hazır."
+            "value" : "Bir satın alma “Değdi mi?” sorusu için hazır."
           }
         },
         "uk" : {
@@ -1380,7 +1716,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有一笔消费可以做“值不值”回顾了。"
+            "value" : "有一笔购买可以回答“值得吗？”了。"
           }
         },
         "zh-Hant" : {
@@ -1398,6 +1734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عملية شراء جاهزة لاتخاذ القرار."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et køb er klar til beslutning."
           }
         },
         "de" : {
@@ -1418,10 +1760,22 @@
             "value" : "Una compra está lista para decidir."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostos odottaa päätöstä."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un achat attend votre décision."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנייה מוכנה להחלטה."
           }
         },
         "hi" : {
@@ -1454,6 +1808,12 @@
             "value" : "결정할 때가 된 구매가 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et kjøp er klart til å avgjøres."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1478,6 +1838,12 @@
             "value" : "Покупка готова к решению."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett köp väntar på ditt beslut."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1487,7 +1853,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir alışveriş için karar zamanı."
+            "value" : "Bir satın alma için karar zamanı."
           }
         },
         "uk" : {
@@ -1525,6 +1891,12 @@
             "value" : "تنتهي مهلة الإرجاع بعد يومين."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En returfrist udløber om 2 dage."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,10 +1915,22 @@
             "value" : "Un plazo de devolución termina en 2 días."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palautusaika päättyy 2 päivän kuluttua."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un délai de retour se termine dans 2 jours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלון ההחזרה נסגר בעוד יומיים."
           }
         },
         "hi" : {
@@ -1579,6 +1963,12 @@
             "value" : "반품 가능 기간이 2일 후에 끝나요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En returfrist utløper om 2 dager."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1601,6 +1991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок возврата заканчивается через 2 дня."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En returperiod går ut om 2 dagar."
           }
         },
         "th" : {
@@ -1650,6 +2046,12 @@
             "value" : "ينتهي ضمان اليوم."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En garanti udløber i dag."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1668,10 +2070,22 @@
             "value" : "Una garantía termina hoy."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takuu päättyy tänään."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une garantie se termine aujourd’hui."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחריות מסתיימת היום."
           }
         },
         "hi" : {
@@ -1704,6 +2118,12 @@
             "value" : "오늘 끝나는 보증이 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En garanti utløper i dag."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1726,6 +2146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня последний день гарантии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En garanti går ut i dag."
           }
         },
         "th" : {
@@ -1775,6 +2201,12 @@
             "value" : "المبالغ مخفية."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløb er skjult."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,10 +2225,22 @@
             "value" : "Los montos están ocultos."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summat on piilotettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les montants sont masqués."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסכומים מוסתרים."
           }
         },
         "hi" : {
@@ -1826,7 +2270,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "금액이 숨겨져 있어요."
+            "value" : "금액이 가려져 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beløpene er skjult."
           }
         },
         "nl" : {
@@ -1851,6 +2301,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Суммы скрыты."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beloppen är dolda."
           }
         },
         "th" : {
@@ -1900,6 +2356,12 @@
             "value" : "تجاوز أحد الأظرف حده."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kuvert er overskredet."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1918,10 +2380,22 @@
             "value" : "Un sobre superó su límite."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuori on ylittänyt rajansa."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une enveloppe a dépassé son plafond."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מעטפה חרגה מהמגבלה שלה."
           }
         },
         "hi" : {
@@ -1954,6 +2428,12 @@
             "value" : "한도를 넘은 봉투가 있어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En konvolutt er over grensen."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1978,10 +2458,16 @@
             "value" : "Конверт превысил лимит."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett kuvert har överskridit sin gräns."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "มีซองที่เกินขีดจำกัด"
+            "value" : "มีซองที่เกินวงเงิน"
           }
         },
         "tr" : {
@@ -2026,6 +2512,12 @@
             "value" : "الميزانية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2044,10 +2536,22 @@
             "value" : "Presupuesto"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budjetti"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Budget"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תקציב"
           }
         },
         "hi" : {
@@ -2080,6 +2584,12 @@
             "value" : "예산"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budsjett"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2102,6 +2612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бюджет"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget"
           }
         },
         "th" : {
@@ -2152,6 +2668,12 @@
             "value" : "التسجيل اليومي"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daglig registrering"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2167,13 +2689,25 @@
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registro diario"
+            "value" : "Recordatorio diario"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivittäinen kirjausmuistutus"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisie quotidienne"
+            "value" : "Rappel quotidien"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תיעוד יומי"
           }
         },
         "hi" : {
@@ -2191,7 +2725,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Promemoria quotidiano"
+            "value" : "Promemoria giornaliero"
           }
         },
         "ja" : {
@@ -2203,7 +2737,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "매일 기록"
+            "value" : "매일 기록 알림"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daglig registrering"
           }
         },
         "nl" : {
@@ -2215,7 +2755,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codzienne zapisywanie"
+            "value" : "Codzienne przypomnienie"
           }
         },
         "pt-BR" : {
@@ -2230,16 +2770,22 @@
             "value" : "Ежедневное напоминание"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daglig registrering"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เตือนให้จดทุกวัน"
+            "value" : "การเตือนบันทึกรายวัน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Günlük kayıt"
+            "value" : "Günlük kayıt hatırlatması"
           }
         },
         "uk" : {
@@ -2257,13 +2803,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日记账"
+            "value" : "每日记账提醒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每日記帳"
+            "value" : "每日記帳提醒"
           }
         }
       }
@@ -2276,6 +2822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الأيام المتبقية: ≈%@."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage tilbage: ≈%@."
           }
         },
         "de" : {
@@ -2296,10 +2848,22 @@
             "value" : "Días restantes: ≈%@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: ≈%@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : ≈%@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: ≈%@."
           }
         },
         "hi" : {
@@ -2332,6 +2896,12 @@
             "value" : "남은 일수: ≈%@."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager igjen: ≈%@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2356,10 +2926,16 @@
             "value" : "Осталось дней: ≈%@."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar kvar: ≈%@."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ≈%@"
+            "value" : "เหลืออีกประมาณ %@ วัน"
           }
         },
         "tr" : {
@@ -2404,6 +2980,12 @@
             "value" : "الأيام المتبقية: ≈%1$@. الإنفاق خلال %2$@: %3$@ من حياتك، حتى %4$@."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage tilbage: ≈%1$@. Forbrug i %2$@: %3$@ af dit liv, pr. %4$@."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2422,10 +3004,22 @@
             "value" : "Días restantes: ≈%1$@. Gastos de %2$@: %3$@ de tu vida, al %4$@."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä jäljellä: ≈%1$@. Menot, %2$@: %3$@ elämästäsi, tilanne %4$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours restants : ≈%1$@. Dépenses pour %2$@ : %3$@ de votre vie, au %4$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים שנותרו: ≈%1$@. ההוצאות בתקופה %2$@: %3$@ מהחיים שלך, נכון לתאריך %4$@."
           }
         },
         "hi" : {
@@ -2458,6 +3052,12 @@
             "value" : "남은 일수: ≈%1$@. %2$@ 지출: 인생의 %3$@, %4$@ 기준."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager igjen: ≈%1$@. Forbruk for %2$@: %3$@ av livet ditt, per %4$@."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2482,10 +3082,16 @@
             "value" : "Осталось дней: ≈%1$@. Расходы за %2$@: %3$@ вашей жизни, на %4$@."
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar kvar: ≈%1$@. Utgifter för %2$@: %3$@ av ditt liv, per %4$@."
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "วันที่เหลือ: ≈%1$@ การใช้จ่ายช่วง %2$@: %3$@ ในชีวิตของคุณ ข้อมูล ณ %4$@"
+            "value" : "เหลืออีกประมาณ %1$@ วัน การใช้จ่ายช่วง %2$@: %3$@ ในชีวิตของคุณ ข้อมูล ณ %4$@"
           }
         },
         "tr" : {
@@ -2515,7 +3121,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "剩餘天數：≈%1$@。%2$@的支出：占你生命的 %3$@，截至 %4$@。"
+            "value" : "剩餘天數：≈%1$@。%2$@的支出：你生命中的 %3$@（截至 %4$@）。"
           }
         }
       }
@@ -2527,6 +3133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الأيام المتبقية على انتهاء أحد الضمانات: %lld."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dage til en garanti udløber: %lld."
           }
         },
         "de" : {
@@ -2547,10 +3159,22 @@
             "value" : "Días para que termine una garantía: %lld."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päiviä takuun päättymiseen: %lld."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours avant la fin d’une garantie : %lld."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ימים עד לסיום אחריות: %lld."
           }
         },
         "hi" : {
@@ -2583,6 +3207,12 @@
             "value" : "보증 종료까지 남은 일수: %lld."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dager til en garanti utløper: %lld."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +3235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дней до конца гарантии: %lld."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagar tills en garanti går ut: %lld."
           }
         },
         "th" : {
@@ -2691,6 +3327,24 @@
             }
           }
         },
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfalder om %lld dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfalder om %lld dage."
+                }
+              }
+            }
+          }
+        },
         "de" : {
           "variations" : {
             "plural" : {
@@ -2745,6 +3399,24 @@
             }
           }
         },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erääntyy %lld päivän kuluttua."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Erääntyy %lld päivän kuluttua."
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -2758,6 +3430,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Échéance dans %lld jours."
+                }
+              }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד יום אחד."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד יומיים."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "המועד בעוד %lld ימים."
                 }
               }
             }
@@ -2829,7 +3525,25 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "납부까지 %lld일 남았어요."
+                  "value" : "결제까지 %lld일 남았어요."
+                }
+              }
+            }
+          }
+        },
+        "nb" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfaller om %lld dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Forfaller om %lld dager."
                 }
               }
             }
@@ -2926,6 +3640,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Срок через %lld дня."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Förfaller om %lld dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Förfaller om %lld dagar."
                 }
               }
             }
@@ -3039,6 +3771,12 @@
             "value" : "يستحق غدًا."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfalder i morgen."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3057,10 +3795,22 @@
             "value" : "Vence mañana."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erääntyy huomenna."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échéance demain."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המועד מחר."
           }
         },
         "hi" : {
@@ -3090,7 +3840,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "납부일이 내일이에요."
+            "value" : "결제일이 내일이에요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forfaller i morgen."
           }
         },
         "nl" : {
@@ -3115,6 +3871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок завтра."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förfaller i morgon."
           }
         },
         "th" : {
@@ -3165,6 +3927,12 @@
             "value" : "من حساب %@. المبالغ مخفية."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %@. Beløb er skjult."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3183,10 +3951,22 @@
             "value" : "Desde %@. Los montos están ocultos."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tililtä %@. Summat on piilotettu."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Depuis le compte %@. Les montants sont masqués."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מהחשבון %@. הסכומים מוסתרים."
           }
         },
         "hi" : {
@@ -3216,7 +3996,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 계좌에서 납부해요. 금액은 숨겨져 있어요."
+            "value" : "%@ 계좌에서 결제해요. 금액은 가려져 있어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra %@. Beløpene er skjult."
           }
         },
         "nl" : {
@@ -3241,6 +4027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Со счёта %@. Суммы скрыты."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från %@. Beloppen är dolda."
           }
         },
         "th" : {
@@ -3291,6 +4083,12 @@
             "value" : "تقرير الشهر الماضي جاهز."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidste måned er klar."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3309,10 +4107,22 @@
             "value" : "El mes pasado está listo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viime kuukausi on valmis."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le mois dernier est prêt."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החודש שעבר מוכן."
           }
         },
         "hi" : {
@@ -3345,6 +4155,12 @@
             "value" : "지난달 검토가 준비됐어요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrige måned er klar."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3367,6 +4183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прошлый месяц готов."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förra månaden är klar."
           }
         },
         "th" : {
@@ -3414,7 +4236,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "العمر"
+            "value" : "زمن العمر"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid af dit liv"
           }
         },
         "de" : {
@@ -3435,10 +4263,22 @@
             "value" : "Tiempo de vida"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elinaika"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps de vie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זמן חיים"
           }
         },
         "hi" : {
@@ -3471,6 +4311,12 @@
             "value" : "시간 가치"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid av livet"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3495,6 +4341,12 @@
             "value" : "Время жизни"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livstid"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3504,7 +4356,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ömür süresi"
+            "value" : "Yaşam süresi"
           }
         },
         "uk" : {
@@ -3543,6 +4395,12 @@
             "value" : "المراجعة الشهرية"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedsgennemgang"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3561,10 +4419,22 @@
             "value" : "Revisión mensual"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuukausikatsaus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bilan mensuel"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סקירה חודשית"
           }
         },
         "hi" : {
@@ -3588,13 +4458,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "月次の振り返り"
+            "value" : "月の振り返り"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "월간 검토"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månedlig tilbakeblikk"
           }
         },
         "nl" : {
@@ -3612,13 +4488,19 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revisão do mês"
+            "value" : "Revisão mensal"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обзор месяца"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månadsgenomgång"
           }
         },
         "th" : {
@@ -3668,6 +4550,12 @@
             "value" : "يمكنك فتح Veyrandi لمراجعة سجلات اليوم."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Veyrandi for at gennemse dagens posteringer."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3686,10 +4574,22 @@
             "value" : "Abre Veyrandi para revisar los registros de hoy."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avaa Veyrandi ja tarkista tämän päivän tapahtumat."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrez Veyrandi pour vérifier les opérations du jour."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לפתוח את Veyrandi כדי לבדוק את הרשומות של היום."
           }
         },
         "hi" : {
@@ -3722,6 +4622,12 @@
             "value" : "Veyrandi를 열어 오늘의 기록을 검토하세요."
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åpne Veyrandi for å kontrollere dagens transaksjoner."
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3744,6 +4650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Откройте Veyrandi, чтобы проверить сегодняшние записи."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Veyrandi för att granska dagens transaktioner."
           }
         },
         "th" : {
@@ -3794,6 +4706,12 @@
             "value" : "التجاوز %@ في هذه الفترة."
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overskredet med %@ i denne periode."
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3812,10 +4730,22 @@
             "value" : "Excedido por %@ en este periodo."
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ylitys tällä jaksolla: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépassement de %@ sur cette période."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חריגה של %@ בתקופה הזו."
           }
         },
         "hi" : {
@@ -3827,7 +4757,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lebih %@ pada periode ini."
+            "value" : "Melebihi batas sebesar %@ pada periode ini."
           }
         },
         "it" : {
@@ -3846,6 +4776,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 기간에 %@ 초과했어요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overforbruk på %@ i denne perioden."
           }
         },
         "nl" : {
@@ -3870,6 +4806,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перерасход %@ в этом периоде."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Överskridet med %@ den här perioden."
           }
         },
         "th" : {
@@ -3920,6 +4862,12 @@
             "value" : "دفعة مخططة"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt betaling"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3938,10 +4886,22 @@
             "value" : "Pago planificado"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suunniteltu maksu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paiement prévu"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תשלום מתוכנן"
           }
         },
         "hi" : {
@@ -3971,7 +4931,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "예정 납부"
+            "value" : "예정 결제"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlagt betaling"
           }
         },
         "nl" : {
@@ -3998,6 +4964,12 @@
             "value" : "Плановый платёж"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planerad betalning"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4007,7 +4979,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planlı ödeme"
+            "value" : "Planlanan ödeme"
           }
         },
         "uk" : {
@@ -4046,6 +5018,12 @@
             "value" : "تقييم عملية شراء"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gennemgang af køb"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4064,10 +5042,22 @@
             "value" : "Revisión de compra"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostoksen tarkistus"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bilan d’achat"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הערכת קנייה"
           }
         },
         "hi" : {
@@ -4079,13 +5069,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ulasan pembelian"
+            "value" : "Tinjauan pembelian"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controllo acquisto"
+            "value" : "Valutazione dell’acquisto"
           }
         },
         "ja" : {
@@ -4097,7 +5087,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "구매 검토"
+            "value" : "구매 평가"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurdering av kjøp"
           }
         },
         "nl" : {
@@ -4124,6 +5120,12 @@
             "value" : "Проверка покупки"
           }
         },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köpbedömning"
+          }
+        },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4133,7 +5135,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alışveriş değerlendirmesi"
+            "value" : "Satın alma değerlendirmesi"
           }
         },
         "uk" : {
@@ -4172,6 +5174,12 @@
             "value" : "مهلة الإرجاع"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returfrist"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4190,10 +5198,22 @@
             "value" : "Plazo de devolución"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palautusaika"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Délai de retour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלון ההחזרה"
           }
         },
         "hi" : {
@@ -4226,6 +5246,12 @@
             "value" : "반품 가능 기간"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returfrist"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4248,6 +5274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Срок возврата"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returperiod"
           }
         },
         "th" : {
@@ -4298,6 +5330,12 @@
             "value" : "انتهى الانتظار"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventetiden er slut"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4316,10 +5354,22 @@
             "value" : "Terminó la espera"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odotus päättyi"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fin de l’attente"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההמתנה הסתיימה"
           }
         },
         "hi" : {
@@ -4352,6 +5402,12 @@
             "value" : "대기 종료"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventetiden er over"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4374,6 +5430,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ожидание закончилось"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntetiden är slut"
           }
         },
         "th" : {
@@ -4424,6 +5486,12 @@
             "value" : "الضمان"
           }
         },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti"
+          }
+        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4442,10 +5510,22 @@
             "value" : "Garantía"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takuu"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garantie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחריות"
           }
         },
         "hi" : {
@@ -4478,6 +5558,12 @@
             "value" : "보증"
           }
         },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti"
+          }
+        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4500,6 +5586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гарантия"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garanti"
           }
         },
         "th" : {

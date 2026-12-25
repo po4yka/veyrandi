@@ -65,7 +65,7 @@
                         case .pay(let stage, let day):
                             let date = NativePlanText.day(day, locale: locale)
                             if plan.stages.count > 1, let name = plan.stages.first(where: { $0.id == stage })?.name {
-                                Text.shell("Pay \(name) on \(date)")
+                                Text.shell("Pay \(NativeNameMask.name(name, hidden: hidden)) on \(date)")
                             } else {
                                 Text.shell("Pay on \(date)")
                             }
@@ -88,12 +88,14 @@
                     } label: {
                         Text.shell("Add a payment stage")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.stage.add").nativeWriteControl()
                     Button {
                         sheet = .stage(nil, deposit: true)
                     } label: {
                         Text.shell("Add a deposit")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.deposit.add").nativeWriteControl()
                 }
                 if let figures { stageNotes(figures) }
@@ -109,35 +111,37 @@
                 LabeledContent {
                     NativePlanAmount(value: stage.amount, meaning: .cost, today: today)
                 } label: {
-                    Text(verbatim: stage.name)
+                    Text(verbatim: NativeNameMask.name(stage.name, hidden: hidden))
                     Text(verbatim: stageDetails(stage, figures: figures))
                 }
             }
             .foregroundStyle(.primary)
             .disabled(!writable)
             .accessibilityIdentifier("native.plan.stage.\(stage.name)")
-            if let note = stage.bookingNote { Text(verbatim: note).foregroundStyle(Lumen.secondaryInk) }
+            if let note = NativeNameMask.note(stage.bookingNote, hidden: hidden) {
+                Text(verbatim: note).foregroundStyle(Lumen.secondaryInk)
+            }
             if stage.refundable, writable, figures?.paidByStage[stage.id] != nil {
                 Button {
                     sheet = .record(stage.id, .depositRetained)
                 } label: {
                     Text.shell("Part of the deposit was retained")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.stage.retained")
                 Button {
                     sheet = .record(stage.id, .depositReturned)
                 } label: {
                     Text.shell("The deposit came back")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.stage.returned")
             }
         }
 
         private func stageDetails(_ stage: NativePlanStage, figures: NativePlanFigures?) -> String {
-            let bundle = Bundle.veyrandiUI
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
+            let localizer = Localizer(locale: locale)
+            func text(_ key: String) -> String { localizer(String.LocalizationValue(key)) }
             var parts = [text(NativePlanText.stageKind(stage.kind))]
             if let due = stage.dueDate { parts.append(NativePlanText.day(due, locale: locale)) }
             if stage.refundable { parts.append(text("Refundable")) }
@@ -163,7 +167,8 @@
             if let target = plan.targetDate,
                 let late = plan.stages.first(where: { $0.dueDate.map { $0 > target } == true })
             {
-                Text.shell("A payment is due after the event: \(late.name).").foregroundStyle(Lumen.secondaryInk)
+                let name = NativeNameMask.name(late.name, hidden: hidden)
+                Text.shell("A payment is due after the event: \(name).").foregroundStyle(Lumen.secondaryInk)
                     .accessibilityIdentifier("native.plan.stage.late")
             }
         }
@@ -193,6 +198,7 @@
                     } label: {
                         Text.shell("Set aside money")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.plan.funding").nativeWriteControl()
                     recordActions(figures)
                 }
@@ -243,6 +249,7 @@
                 } label: {
                     Text.shell("Link a record")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.record.link")
             }
         }

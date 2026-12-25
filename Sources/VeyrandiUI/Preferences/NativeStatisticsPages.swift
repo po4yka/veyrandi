@@ -23,12 +23,13 @@
     }
 
     extension NativeStatisticalSource {
-        @MainActor var localizedPublisher: String {
-            String(localized: String.LocalizationValue(publisher), bundle: Bundle.veyrandiUI)
+        func localizedPublisher(in locale: Locale) -> String {
+            Localizer(locale: locale)(String.LocalizationValue(publisher))
         }
     }
 
     struct NativeStatisticalSourcesPage: View {
+        @Environment(\.locale) private var locale
         @Environment(\.nativeStatisticsSession) private var session
         @State private var pending: (source: NativeStatisticalSource, geography: String)?
 
@@ -43,7 +44,7 @@
             .navigationTitle(Text.shell("Sources"))
             .toolbarTitleDisplayMode(.inline)
             .confirmationDialog(
-                Text.shell(pending.map { "Turn on \($0.source.localizedPublisher)?" } ?? ""),
+                Text.shell(pending.map { "Turn on \($0.source.localizedPublisher(in: locale))?" } ?? ""),
                 isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                 titleVisibility: .visible
             ) {
@@ -83,7 +84,7 @@
                             }
                         })
                 ) {
-                    Text(verbatim: source.localizedPublisher)
+                    Text(verbatim: source.localizedPublisher(in: locale))
                 }
                 .disabled(session.isSaving)
                 .accessibilityIdentifier("native.statistics.\(source.rawValue)")
@@ -92,7 +93,9 @@
                 }
             } footer: {
                 if let url = source.attributionURL {
-                    Link(destination: url) { Text.shell("Source: \(source.localizedPublisher)") }.font(
+                    Link(destination: url) {
+                        Text.shell("Source: \(source.localizedPublisher(in: locale))").underline()
+                    }.font(
                         Font.allo(.footnote))
                 }
             }
@@ -131,15 +134,16 @@
             } label: {
                 Text.shell("Update now")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(session.isSaving || session.reading.contains(source))
         }
 
         private func area(_ code: String) -> String {
             if code == "EU27_2020" {
-                return String(localized: "European Union", bundle: Bundle.veyrandiUI)
+                return Localizer(locale: locale)("European Union")
             }
             let region = code == "EL" ? "GR" : code
-            return Locale.current.localizedString(forRegionCode: region) ?? code
+            return locale.localizedString(forRegionCode: region) ?? code
         }
     }
 
@@ -198,6 +202,7 @@
                 } label: {
                     Text.shell("Save")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(profile == nil || profile == value.profile || session?.isSaving == true)
                 .accessibilityIdentifier("native.statistics.saveProfile")
             } footer: {
@@ -241,14 +246,14 @@
                 ForEach(Array(facts.enumerated()), id: \.offset) { _, item in
                     VStack(alignment: .leading, spacing: 4) {
                         NativeIncomeFactText(fact: item.fact, table: item.table)
-                        Text(verbatim: "\(item.table.source.localizedPublisher), \(item.table.year)")
+                        Text(verbatim: "\(item.table.source.localizedPublisher(in: locale)), \(item.table.year)")
                             .font(Font.allo(.footnote)).foregroundStyle(Lumen.secondaryInk)
                         Button {
                             Task { await session.retain(item.fact, from: item.table) }
                         } label: {
                             Text.shell("Save this fact")
                         }
-                        .buttonStyle(.borderless)
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.statistics.retain.\(item.table.source.rawValue)")
                     }
                     .accessibilityIdentifier("native.statistics.fact.\(item.table.source.rawValue)")
@@ -267,9 +272,8 @@
         }
 
         private func otherCurrencyLine(_ state: NativeStatisticsSourceState) -> Text {
-            Text.shell(
-                "\(state.source.localizedPublisher): Not available: its table is in \(state.source.currency.code)"
-            )
+            let publisher = state.source.localizedPublisher(in: locale)
+            return Text.shell("\(publisher): Not available: its table is in \(state.source.currency.code)")
         }
 
         private var worldBankDisclaimer: Text {

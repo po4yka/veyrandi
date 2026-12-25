@@ -58,17 +58,16 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         assertValue("native.investment.asset.corrected.symbol", includes: "CORR", in: app)
         attach(app, named: "Asset details save failure keeps the reviewed correction")
 
-        let assetRows = [
-            "native.investment.asset.original.name", "native.investment.asset.corrected.symbol",
-        ]
         app.terminate(); app.launchArguments = language + store; app.launch()
         openRetainedReview(hidden: true, in: app)
-        for id in assetRows { assertHidden(id, original: ["Editable asset", "CORR"], in: app) }
+        assertHidden("native.investment.asset.corrected.symbol", original: ["CORR"], in: app)
+        assertHidden("native.investment.asset.original.name", original: ["500"], in: app)
+        assertValue("native.investment.asset.original.name", includes: "Editable asset •••", in: app)
         attach(app, named: "Hidden retained asset details review")
 
         app.terminate(); app.launchArguments = language + store; app.launch()
         openRetainedReview(hidden: false, in: app)
-        assertValue("native.investment.asset.original.name", includes: "Editable asset", in: app)
+        assertValue("native.investment.asset.original.name", includes: "Editable asset 500", in: app)
         assertValue("native.investment.asset.corrected.symbol", includes: "CORR", in: app)
         assertValue("native.investment.asset.corrected.unitName", includes: "shares", in: app)
         attach(app, named: "Recovered original and proposed asset details")
@@ -83,7 +82,7 @@ final class NativeInvestmentRecoveryTests: XCTestCase {
         openHoldingAction("Edit asset details", in: app)
         let name = app.textFields["native.investment.asset.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(name.value as? String, "Editable asset")
+        XCTAssertEqual(name.value as? String, "Editable asset 500")
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         attach(app, named: "Reopened accepted asset details")
     }
@@ -267,6 +266,6 @@ extension NativeInvestmentRecoveryTests {
 extension NativeTestBook {
     static let recoveryHolding = NativeTestBook.investmentCash.holding(
         .init(
-            name: "Editable asset", unit: "shares", currency: "EUR", quantity: "10", ownership: "50", cost: "100",
+            name: "Editable asset 500", unit: "shares", currency: "EUR", quantity: "10", ownership: "50", cost: "100",
             account: nil, daysAgo: 1))
 }

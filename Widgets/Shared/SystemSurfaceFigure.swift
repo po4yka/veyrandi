@@ -74,6 +74,8 @@ enum SystemSurfaceColor {
     static var positive: Color { named("OverviewPositive") }
     static var warning: Color { named("OverviewWarning") }
     static func tint(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.tint.name(palette)) }
+    static func mark(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.mark.name(palette)) }
+    static func solid(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.solid.name(palette)) }
     static func chartInk(_ palette: NativePalette) -> Color { named(SystemSurfacePaletteAsset.chartInk.name(palette)) }
     static func chartNeutral(_ palette: NativePalette) -> Color {
         named(SystemSurfacePaletteAsset.chartNeutral.name(palette))

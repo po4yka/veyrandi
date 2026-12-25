@@ -1,7 +1,14 @@
 ---
 paths:
   - Sources/VeyrandiUI/Shell
+  - Sources/VeyrandiUI/Analytics/NativeAnalyticsComparisonPage.swift
+  - Sources/VeyrandiUI/Analytics/NativeChangeBridgeMark.swift
+  - Sources/VeyrandiUI/ReportMarks/NativeReportMarks.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsList.swift
+  - Sources/VeyrandiUI/OverviewContent/NativeTripYearLine.swift
+  - Sources/VeyrandiUI/Marks/NativeTimeRing.swift
   - Sources/VeyrandiUI/Chrome
+  - Sources/VeyrandiUI/Welcome
   - Sources/VeyrandiUI/Navigation
   - Sources/VeyrandiUI/Sheets
   - Sources/VeyrandiUI/Privacy
@@ -19,7 +26,7 @@ paths:
   - Sources/VeyrandiUI/Overview/NativeOverviewUpcoming.swift
   - Sources/VeyrandiApplication/Overview/NativeOverviewUpcomingProjection.swift
   - Sources/VeyrandiUI/DesignSystem/LumenCalendarTile.swift
-  - Sources/VeyrandiPresentation/LumenCalendarDay.swift
+  - Sources/VeyrandiPresentation/Locale
   - Sources/VeyrandiUI/Calendar/NativeUpcomingPage.swift
   - Sources/VeyrandiUI/Calendar/NativeUpcomingContent.swift
   - Sources/VeyrandiUI/DesignSystem/LumenAgenda.swift
@@ -30,6 +37,7 @@ paths:
   - App/NativeFirstLaunchView.swift
   - App/NativeOpeningPreference.swift
   - App/NativeAppViewProtection.swift
+  - Sources/VeyrandiUI/Finance/NativeTrashList.swift
 ---
 # app-shell Specification
 
@@ -70,22 +78,34 @@ From the launch screen to the first Overview figures, the app SHALL show one sur
 - **THEN** each frame has the page color of the current appearance, on the launch screen and in the app
 - **AND** the shell and the placeholders show from the first frame of the app
 - **AND** the light of Overview starts with the first content of Overview, and it starts one time
-- **AND** the shell accepts no tap and opens no sheet, also not What's New, before the book is open
+- **AND** the page, the toolbar, and the space and Settings buttons of the sidebar accept no tap, and no sheet opens, also not What's New, before the book is open
 - **AND** until the book is open, VoiceOver reads one loading element and no tab, toolbar item, or placeholder
 - **AND** Customize Overview and the blocks show together with the first figures
 - **AND** the placeholders do not show when the first visible block of the last opening was not the cash flow block
 
+#### Scenario: Select a tab before the book is open
+
+- **WHEN** the person taps a tab after the shell shows and before the book is open
+- **THEN** the app selects that tab at once and shows an empty page with the page color
+- **AND** the tab stays selected when the book opens, and its root replaces the empty page, for the example and for a stored book
+- **AND** a touch on a tab that starts before the book is open and ends after it also selects the tab
+
+#### Scenario: No choice yet
+
+- **WHEN** a fresh installation launches, or the person did not select a way in on the welcome
+- **THEN** the welcome shows after the launch screen, on the same page color, with no shell, placeholder, or spinner before it
+
 #### Scenario: Prepare the example
 
-- **WHEN** the app launches with the example for the first time
+- **WHEN** the person selects the example on the welcome
 - **THEN** the notice of the example shows at its final place in the Overview content while the app prepares the example
 - **AND** the month is the month of the example
 
 #### Scenario: Open a book without accounts
 
 - **WHEN** the app launches and the last opening had no account
-- **THEN** an empty page with the page color shows until the first-account form replaces it
-- **AND** no tab bar and no placeholder show before the form
+- **THEN** an empty page with the page color shows until the [first setup](first-setup.md) replaces it
+- **AND** no tab bar and no placeholder show before the setup or during it
 
 #### Scenario: Saved appearance and language
 
@@ -498,6 +518,24 @@ One Hide amounts state SHALL apply to every destination and every sheet. It SHAL
 - **THEN** amounts are still hidden
 - **AND** setting the state to shown then shows amounts
 
+### Requirement: Names in rows, titles, and choices when amounts are hidden
+
+When amounts are hidden, a row, a page title, a sheet title, a value, and a menu choice that show a saved name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to the name of a record, an account, a category, a category group, a tag, a payee, a place, a template, a trip, a goal, a plan and its parts, a waiting purchase, a challenge, a shopping list and its items, a habit, a job, an owned item, a weekend budget, an AI review, an API token, and a space. It SHALL apply also to the name of an account, a category, or a category group from an import file. A note is not a name: a title that uses the note of a record SHALL show a neutral text or no text in its place, and the note of an imported row, a plan, a plan stage, and a plan template SHALL not show. The saved name, the accessibility identifier, and the text that the person types SHALL stay exact. The name of a member, a device, a provider, or a model SHALL NOT change. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A row names a shopping list with digits
+
+- **GIVEN** the person has the shopping list "Groceries 2024"
+- **WHEN** amounts are hidden
+- **THEN** its row in Planning names "Groceries ••••"
+- **AND** the row names "Groceries 2024" again when amounts are shown
+
+#### Scenario: An imported row has a note
+
+- **GIVEN** the import review has a row with the note "Call the dentist"
+- **WHEN** amounts are hidden
+- **THEN** the row shows no note
+- **AND** the row shows "Call the dentist" again when amounts are shown
+
 ### Requirement: Shell state stays in memory
 
 While the process runs, the shell SHALL keep the selected destination, every stack, and the Hide amounts state across background and resume. Until a later change adds restoration, a relaunch SHALL start on Overview with empty stacks. The Hide amounts state SHALL be the same as before the relaunch.
@@ -517,6 +555,19 @@ While the process runs, the shell SHALL keep the selected destination, every sta
 
 - **WHEN** amounts are hidden in one test store and the app is launched with a new test store
 - **THEN** amounts are shown in the new store
+
+### Requirement: Names inside sentences when amounts are hidden
+When amounts are hidden, a sentence, a button, a field label, a spoken label, or a Siri answer that contains a name from the person SHALL show the words of the name and each digit as "•" (owner decision 2026-12-17). This SHALL apply to a record, an account, a category, a tag, a payee, a budget, a plan and its parts, a template, a subscription in a question, and a space. The stored name, the match of a Siri request, and a copied name SHALL stay exact. A screen with a stricter rule SHALL keep that rule.
+
+#### Scenario: A limit reason names a category with digits
+- **GIVEN** the category "Rent 1200" is in a budget
+- **WHEN** amounts are hidden and its envelope limit is below its confirmed moves
+- **THEN** the reason and its accessibility hint name "Rent ••••"
+
+#### Scenario: A filter token names an account with digits
+- **GIVEN** Transactions has a filter for the account "Card 4417"
+- **WHEN** amounts are hidden
+- **THEN** the token and its Remove filter label name "Card ••••"
 
 ### Requirement: Privacy cover trigger
 
@@ -619,6 +670,11 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 - **WHEN** the app shows the iPad sidebar and the active space is "Personal"
 - **THEN** the header of the sidebar has the label "Space: Personal"
 
+#### Scenario: Settings row of the iPad sidebar
+
+- **WHEN** the app shows the iPad sidebar in portrait or in landscape, in a left-to-right or a right-to-left language
+- **THEN** the symbol and the text of the Settings row align with those of the destination rows
+
 #### Scenario: Period row label
 
 - **WHEN** Transactions shows September 2026 and the language is English
@@ -641,7 +697,7 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
 
-At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form.
+At every text size, a sheet title that does not fit between the bar buttons SHALL wrap on its own row below them and SHALL NOT end with an ellipsis. At an accessibility text size in a regular height, a sheet SHALL show Cancel and its confirmation action on the first row and its complete title on the next rows, and VoiceOver SHALL read that title as a heading. The title stays in view when the form scrolls. A segmented choice in a form SHALL be a vertical list, and a value picker in a form SHALL show its complete value and open its options as a menu. The choice of an option SHALL keep the other entries of the form. At an accessibility text size or in a compact height, the sheet that names a space SHALL put its action in the top bar beside Cancel, and its hint below the field, above the explanation, so that no control covers a text of the form.
 
 #### Scenario: Largest text size
 
@@ -659,6 +715,13 @@ At every text size, a sheet title that does not fit between the bar buttons SHAL
 - **THEN** its complete title is below Cancel and Save
 - **AND** each option of the habit result takes its own row
 - **AND** the category picker shows its complete value
+
+#### Scenario: Name of a new space at the largest size
+
+- **WHEN** the New space sheet opens at the largest accessibility text size with the keyboard shown
+- **THEN** Create, the field, the hint, and the explanation do not cover each other, and assistive technology finds each of them
+- **AND** Create can be used without a scroll while the keyboard is shown
+- **AND** text that scrolls is not readable behind the title
 
 #### Scenario: Controls at the largest size
 
@@ -790,7 +853,7 @@ The Reports list SHALL open a story of the last complete month and of the curren
 
 ### Requirement: Root header ownership preserves app content
 
-Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode the Overview root SHALL show one example notice with the start-own-data command as the first item of its scroll content, and Settings SHALL show the same notice as its first row. No other root and no bottom accessory of the tab container SHALL show the notice. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
+Each accepted root SHALL keep its app-provided root content below the system large title. Overview, Transactions, and Analytics SHALL render one period row there, and the row SHALL NOT replace that content. No root SHALL render a space Menu in its scroll content. In example mode each root SHALL show one example notice with the start-own-data command as the first row of its scroll content, above the period row, and Settings SHALL show the same notice below its head. Search on Transactions SHALL hide the notice with the period row. No bottom accessory of the tab container SHALL show the notice. The notice SHALL be one line. Its text SHALL NOT grow above the largest standard text size, and the Large Content Viewer SHALL show it at a larger size. When the name and the command do not fit in the line, the notice SHALL be one control that shows the command after one activation.
 
 #### Scenario: Personal roots without an example banner
 
@@ -799,21 +862,22 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** Overview, Transactions, and Analytics each render one period row
 - **AND** the effective target of the selected period is at least 44 by 44 points and does not cover the large title
 - **AND** ordinary activation of the selected period opens the period menu
+- **AND** in an iPad window each part of the selected period responds to a tap, in portrait and in landscape
+- **AND** in an iPad window the content of Planning, Capital and Analytics is one column in the middle of the space beside the sidebar, also in a right-to-left language
 
 #### Scenario: Example roots keep their exit
 
 - **WHEN** the isolated example is open on each accepted root
-- **THEN** the Overview root shows one example notice at the top of its content
-- **AND** each other root shows no example notice
+- **THEN** each root shows one example notice at the top of its content
+- **AND** the notice scrolls with the content and covers nothing
 - **AND** the notice retains the start-own-data command
 - **AND** Settings shows the same notice and command
 
 #### Scenario: Transactions Search in the example
 
 - **WHEN** Search is presented on Transactions in the isolated example
-- **THEN** the period row is absent
-- **AND** no example notice covers the results
-- **AND** closing Search restores exactly one period row
+- **THEN** the period row and the example notice are absent
+- **AND** closing Search restores exactly one period row and one example notice
 
 #### Scenario: Native List host keeps the visible space context
 
@@ -832,12 +896,12 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 
 - **WHEN** the isolated example Search submits its unique amount query 30.80 in English or 30,80 in Russian
 - **THEN** pre-submission Search exposes its keyboard and sole native Close while hiding the period row, and native Return dismisses the keyboard while retaining exact query, exactly one real matching event ending 000000000084 and selected Transactions
-- **AND** when the name and the command do not fit in the line, the one enabled hittable notice control shows the actual exit command after one activation and removes it after one dismissal, retaining query, real record and root throughout
 - **AND** actual collapsed/expanded content visibility is checked without relying on framework-private or English image identifiers
-- **AND** the lazy result is reached within eight native movements, with the existing 44-point positive drag floor and unchanged gesture timings, and the notice needs no movement; bounded uptime and geometry observations preserve the original synchronization
-- **AND** after result/exit checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
-- **AND** Close restores the unique period row and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
-- **AND** a second activation of the notice, actual exit activation and setup persistence after relaunch remain required, without requiring keyboard focus to survive the notice interaction
+- **AND** the lazy result is reached within eight native movements, with the existing 44-point positive drag floor and unchanged gesture timings; bounded uptime and geometry observations preserve the original synchronization
+- **AND** after the result checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
+- **AND** Close restores the unique period row and the example notice, and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
+- **AND** after Search closes, when the name and the command do not fit in the line, the one enabled hittable notice control shows the actual exit command after one activation and removes it after one dismissal
+- **AND** a second activation of the notice, actual exit activation and setup persistence after relaunch remain required
 
 #### Scenario: Complete example poses use a fixed lifecycle boundary
 
@@ -862,23 +926,36 @@ Each accepted root SHALL keep its app-provided root content below the system lar
 - **AND** an absent control cannot be accepted as a successful result or cause a second activation attempt
 
 ### Requirement: Interface language reaches every native string
-Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value.
+Every native string, date, and number that the app shows or speaks SHALL use the interface language that the person selected in the app, also when the system language is different. A Russian interface SHALL NOT show English catalog text for a key that has a Russian value. An arrow between two values SHALL point from the first value to the second in the reading direction of the interface language, also when a value uses another script. VoiceOver SHALL speak words in place of an arrow between two values, and an answer of Siri SHALL use words and no arrow. A translation SHALL NOT have an arrow where the English text has words.
+
+#### Scenario: Arrow in a right-to-left language
+- **WHEN** the interface language is Arabic and a transfer goes from Checking to Savings
+- **THEN** Checking is on the right, Savings is on the left, and the arrow points left
 
 #### Scenario: Russian interface on an English system
 - **WHEN** the system language is English and the person selects Russian in the app
 - **THEN** placeholder names such as Account, Local space, Debt, and Amounts are hidden show their Russian values
 - **AND** the spoken chart axis titles and dates are Russian
 
+#### Scenario: Arabic interface on an English system
+- **WHEN** the system language is English and the person selects Arabic in the app
+- **THEN** the layout of each page and each sheet goes from right to left, and an arrow between two names points from the source to the target
+- **AND** when the person then selects German in the same Settings sheet, the sheet opens again at its first page from left to right, and no text is mirrored
+
+#### Scenario: No interface language selected
+- **WHEN** the person has selected no language in the app, or selects System setting again
+- **THEN** the layout keeps the direction of the system, also when the system forces a right-to-left layout for text in English
+
 #### Scenario: New strings have both languages
 - **WHEN** a palette name, the template load failure, or the model readiness row shows
 - **THEN** it has an English and a Russian value in the package catalog
 
 ### Requirement: First-launch restore
-The first-account setup screen SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
+The first page of the first setup SHALL offer Restore local backup before any account exists. Opening the restore route SHALL NOT create an account.
 
 #### Scenario: Restore on a fresh install
-- **WHEN** a fresh install shows the first-account setup
-- **THEN** a Restore local backup link is available on the currency step
+- **WHEN** a fresh install shows the first setup
+- **THEN** a Restore local backup link is available on its first page
 - **AND** a restored and opened space shows its own accounts without a setup account
 
 ### Requirement: Ask AI language default
@@ -929,6 +1006,33 @@ Move to Trash on a record page and in the swipe actions of a record row SHALL mo
 #### Scenario: Record with a refund
 - **WHEN** the person moves a purchase that has a refund to Trash from its page
 - **THEN** the review sheet lists the purchase and the refund before the move
+
+### Requirement: Trash page
+The Trash page SHALL show each removed group with the rows of its records, the count of the days that are left before the removal is final, and a Restore button. The newest removal SHALL be first. The count of days SHALL come from the purge deadline of the group. Restore on the page and on the detail of a group SHALL restore one record with no linked movements at once, with no review sheet. For a group with more records, and when the restore at once does not succeed, the review sheet SHALL open. The page SHALL have the same content when it opens from Settings and from Transactions.
+
+#### Scenario: Restore one record from the list
+- **WHEN** the person taps Restore on a group with one record
+- **THEN** the record leaves Trash and no review sheet opens
+
+#### Scenario: Restore a group
+- **WHEN** the person taps Restore on a purchase and its refund
+- **THEN** the review sheet lists the two records before the restore
+- **AND** the accepted restore gives the same haptic and the same spoken "Restored" as the restore of one record
+
+#### Scenario: A restore of one record that fails
+- **WHEN** the save of an immediate restore fails or its outcome is unknown
+- **THEN** the review sheet opens and states that result
+
+#### Scenario: Restore from the detail
+- **WHEN** the person restores a record from its page in Trash
+- **THEN** the departing page keeps the record with its action disabled
+- **AND** the Trash page shows the result
+
+#### Scenario: Empty Trash
+- **WHEN** the Trash has no records
+- **THEN** the page says that Trash is empty and that deleted records stay for 30 days, on the open page with no card
+- **AND** the thread above the text shows one dashed loop
+- **AND** the thread has the same place as on the page with records
 
 ### Requirement: Increase Contrast toolbar ink
 Rasterized toolbar glyphs SHALL use the Increase Contrast variant of the palette ink when Increase Contrast is on.
@@ -1155,6 +1259,21 @@ The period row SHALL reuse one ledger index for a set of months and apply the sa
 - **WHEN** a book contains expenses in one of many months
 - **THEN** only that month shows a result and the other months do not each scan the ledger
 
+### Requirement: Month captions during a new calculation
+
+While the row calculates new results, for example after a change of the unit, it SHALL keep each month in its place and SHALL follow the [wait rule](../design/spec/13-state-and-recovery-design.md#waits). It SHALL NOT show or read a last result as a result of the new unit. While amounts are hidden, the row SHALL show no result.
+
+#### Scenario: Change of the unit
+
+- **WHEN** the person changes the unit from money to life time and the new results are not ready
+- **THEN** each caption keeps its last result with its own currency, and no month moves
+- **AND** after 300 ms a placeholder of the same size replaces each last result
+- **AND** VoiceOver reads the month with no result and says "In progress" for the row
+- **AND** the person can select a month during the calculation
+- **AND** the row does the same in Transactions, where the unit switch goes away after a change to money
+- Test: `RootMonthResultsTests.resultsDuringAChangeOfTheUnit`
+- Test: `RootMonthResultsTests.rowDuringAChangeOfTheHeader`
+
 ### Requirement: Space menu on the avatar
 
 While the device has more than one space, the avatar SHALL be a menu. The menu SHALL list each space with a checkmark on the active space, and a Settings command. Choosing another space SHALL open that space. While the device has one space, the avatar SHALL show no menu. The menu SHALL NOT list New space or Join.
@@ -1168,7 +1287,7 @@ While the device has more than one space, the avatar SHALL be a menu. The menu S
 #### Scenario: Choose another space
 
 - **WHEN** the user chooses the other space in the menu
-- **THEN** that space opens
+- **THEN** that space opens on Overview, also when another tab was selected
 - **AND** the avatar shows its monogram
 
 #### Scenario: Settings command
@@ -1183,7 +1302,7 @@ While the device has more than one space, the avatar SHALL be a menu. The menu S
 
 ### Requirement: Root period row
 
-Overview, Transactions, and Analytics SHALL show one period row directly below the system large title. The row SHALL list the periods inside the data bounds of DESIGN.md section 5 from the newest to the oldest. The selected period SHALL be the first word, on the leading edge of the title, in a heavier weight. On Analytics the periods SHALL follow the range of the lead. The row SHALL contain text and one menu indicator only.
+Overview, Transactions, and Analytics SHALL show one period row directly below the system large title, or below the example notice in example mode. The row SHALL list the periods inside the data bounds of DESIGN.md section 5 from the newest to the oldest. The selected period SHALL be the first word, on the leading edge of the title, in a heavier weight. On Analytics the periods SHALL follow the range of the lead. The row SHALL contain text and one menu indicator only.
 
 #### Scenario: Month names and years
 
@@ -1206,14 +1325,16 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 #### Scenario: Same place on each root
 
-- **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book
-- **THEN** the period row is directly below the large title
+- **WHEN** Overview, Transactions, or Analytics is shown at the top of its content in the example book of a test, with its fixed date
+- **THEN** the period row is directly below the example notice, which is directly below the large title
+- **AND** the title, the example notice, and the selected period start on one edge at each window width, also in the list column of Transactions on an iPad
 - **AND** on Overview and Transactions its first word is "September" with the caption "2026", and "August" follows it
 
 #### Scenario: Capital and Planning
 
 - **WHEN** Capital or Planning is shown
 - **THEN** no period row is shown
+- **AND** in example mode, the example notice starts on the edge of the title
 
 #### Scenario: Analytics range
 
@@ -1226,6 +1347,15 @@ Overview, Transactions, and Analytics SHALL show one period row directly below t
 
 - **WHEN** the row is moved to its end
 - **THEN** the last period is the period that contains the earliest record
+- **AND** it rests on the leading edge of the title and is not cut off, also when its name is short
+
+#### Scenario: Right-to-left period row
+
+- **WHEN** Overview, Transactions, or Analytics opens in Arabic
+- **THEN** the selected period starts on the right edge of the title, and the earlier periods follow it to the left
+- **AND** the row stays on that edge when the other periods load after the selected one
+- **AND** the text fades out at the left edge
+- **AND** the accessibility frame of each period is where the period is drawn
 
 #### Scenario: Largest text size
 
@@ -1331,7 +1461,7 @@ The caption of the month of today SHALL show the result to date and the words "i
 
 ### Requirement: Collapsed period subtitle
 
-While the period row is completely out of the visible content of Overview, Transactions, or Analytics, the collapsed navigation bar SHALL show the selected period as a plain subtitle. While any part of the row is visible, the navigation bar SHALL show no period subtitle. Active Transactions Search SHALL hide the period row and the subtitle; an example-data banner and its action SHALL stay available.
+While the period row is completely out of the visible content of Overview, Transactions, or Analytics, the collapsed navigation bar SHALL show the selected period as a plain subtitle. While any part of the row is visible, the navigation bar SHALL show no period subtitle. Active Transactions Search SHALL hide the period row and the subtitle.
 
 #### Scenario: Scroll past the row
 
@@ -1642,6 +1772,8 @@ While amounts are hidden, each day with a record SHALL show one short mark of on
 
 When the selected month has no record and no filter is on, Transactions SHALL show the empty month in the row of the day line. The message SHALL be "No records in" with the month, or "No records yet" when the book has no record, and the actions SHALL be in place below it. One faint thread SHALL go from each day of the month up to today to one ring above the message, and one stronger thread SHALL go from the day that Add uses. That day SHALL be today in the current month, the last day of a past month, and the first day of a month after today. A month with no passed day SHALL show the one stronger thread only. The threads SHALL NOT move at rest. At an accessibility text size and in a compact height the row SHALL show no thread. The message and the actions SHALL show at once when the book has no record in the month, and SHALL otherwise wait for the current query. When only the book changed, the empty month SHALL stay until the new result replaces it. When the query changed in the same month and the book has a record in the month, the day line SHALL stay in place of the empty month.
 
+In a window that shows the record panes, the empty month SHALL be one page with no record pane, as wide as the other root pages. The panes SHALL come back when the month has a record, and when the person opens the search, turns on a filter or opens a page from Transactions. A record that the person opened SHALL stay open in its pane when the month changes, also beside an empty month.
+
 #### Scenario: New book
 
 - **WHEN** the book has no record
@@ -1673,6 +1805,27 @@ When the selected month has no record and no filter is on, Transactions SHALL sh
 
 - **WHEN** the person cannot write to the book
 - **THEN** the month offers no Add and no import
+
+#### Scenario: Empty month in an iPad window
+
+- **WHEN** an iPad window of regular width shows a month without records
+- **THEN** the threads, the message and the actions use one page in the middle of the window, and no pane is beside them
+- **AND** the same page shows while amounts are hidden
+- **AND** a tap on each part of the month button opens the list of months, in portrait and in landscape
+- **AND** the month button starts on the edge of the title, and the page has one margin at each side, with the sidebar open or closed and in a right-to-left language
+
+#### Scenario: Return to an empty month in an iPad window
+
+- **WHEN** the person goes from a month with records to a month without records, and opened no record
+- **THEN** the page of the empty month shows, and no record opens in its place
+- **AND** the list and the record pane stay until the month is loaded, and then the empty month takes the window in one step
+- **AND** each return gives the same result, also when Transactions opened on the month with records
+- **AND** when a month with records shows again, its list has the large title and the same controls as before
+
+#### Scenario: First record in an iPad window
+
+- **WHEN** the person saves the first record of the month
+- **THEN** the list and the record pane show, the pane has the new record, and the record lands on the day line of the list
 
 ### Requirement: Day line appearance
 
@@ -1952,6 +2105,11 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 - **WHEN** the person selects a day with a payment in the week
 - **THEN** the list moves to that day and accessibility focus goes to its date heading
 
+#### Scenario: Weekday names above the week
+
+- **WHEN** the week has room for seven columns, for example on an iPhone 18 Pro Max in portrait, and VoiceOver reads it
+- **THEN** the row of short weekday names is one element, and it speaks the full names in the order of the columns
+
 #### Scenario: Large text in the list
 
 - **WHEN** the text size is an accessibility size
@@ -1961,6 +2119,23 @@ The planned payments of the Planning root, of the Upcoming page, and of the Plan
 
 - **WHEN** amounts are hidden
 - **THEN** the list keeps the dates, replaces the names with numbered labels, and omits the amounts, the totals, and the categories
+
+### Requirement: Links of the Planning page
+
+Each link row of the Planning page SHALL show a symbol and the state of its page
+when a state exists: the number of current plans for Plans, the kinds of kept
+records for Life tools, and the number of subscriptions to review. At an
+accessibility text size the row SHALL have no symbol.
+
+#### Scenario: Life tools with two kinds of records
+
+- **WHEN** the book has a habit and a job that are not archived, and no other life record
+- **THEN** the Life tools row names Jobs and Habits
+
+#### Scenario: No records
+
+- **WHEN** the book has no plan and no life record
+- **THEN** the Plans and Life tools rows show the symbol and the name only
 
 ### Requirement: Planning agenda detail
 
@@ -2000,6 +2175,46 @@ The Upcoming heading in Planning SHALL open the current book's 14-day agenda on 
 - **WHEN** the person opens a payment, returns to Upcoming, and hides amounts
 - **THEN** the lead and rows replace names with numbered labels and omit amounts and direction
 - **AND** Back returns to the Planning root
+
+### Requirement: Compare periods and report rows
+
+The Compare periods page SHALL show the change from the first period to the second as a bridge: a level line for the first total, one floating step for each category change in its category color, and a level line with a bead for the second total. The bridge SHALL fold the changes after the fifth into one neutral step when there are more than six, and its last level SHALL agree with the second total. When the week and the month both have a comparison, one control SHALL select the period. A new selection SHALL fold the old steps and walk the bead along the new steps one time. With Reduce Motion the page SHALL show the new period at once, with no movement.
+
+Each category row SHALL show the category icon, the two amounts, the signed change and a signed bar on one scale, and SHALL open the records of the two periods.
+
+The Reports rows on the Analytics root SHALL show a mark of their own data: income and spending for Cash flow, the category shares for Categories, the largest places for Places, and the part of the month or of the trip that has passed for the current story and for Trips and events. The row SHALL give the passed part also in words, and a finished month SHALL have no ring. Income SHALL have the positive color, and an amount of zero SHALL have no bar. When a category has a negative net amount, the strip SHALL be absent. When amounts are hidden, marks of amounts SHALL be absent and Cash flow and Categories SHALL say that amounts are hidden. Trips and events SHALL name the trip in progress, else the next trip.
+
+#### Scenario: Week and month
+- **WHEN** a person opens Compare periods and selects Month
+- **THEN** the two totals, the bridge and the category rows show this month against the same days of the last month
+
+#### Scenario: More than six changed categories
+- **WHEN** seven categories changed between the two weeks
+- **THEN** the bridge has five category steps and one neutral step, and the list has all seven rows
+
+#### Scenario: Pay change in the life-time unit
+- **WHEN** the life-time unit is on, the pay changed between the weeks, and a category has the same money but other hours
+- **THEN** a neutral step holds the hours of that category, and the bridge ends on the second total
+
+#### Scenario: Compare periods from the Week range
+- **WHEN** the Analytics range is a week, so that it has no two complete weeks
+- **THEN** the page says that no complete comparison is available and offers no Month choice
+
+#### Scenario: Closed trip with incomplete costs
+- **WHEN** a closed trip has a linked record with no exchange rate, or a linked record that is excluded from reports
+- **THEN** its row on Trips and events says that the costs are incomplete, or that records are not counted
+
+#### Scenario: Hidden comparison
+- **WHEN** amounts are hidden
+- **THEN** the page shows no total, no bridge and no category row
+
+### Requirement: Trips and events list
+
+The Trips and events page SHALL start with a line of twelve months, from five months before the current month, with an arc over the days of each trip and a head at today. The line SHALL be a thread mark: solid to today and dashed after it, and the head SHALL be on the arc of a trip in progress. Each open trip SHALL show as its ticket card, and each closed trip SHALL show as a row with its dates and its cost. The arc of a new trip SHALL draw from its first day after its form closes; with Reduce Motion the new line fades in. The opening of the page SHALL NOT move the line.
+
+#### Scenario: No trips
+- **WHEN** the book has no trip
+- **THEN** the page shows the twelve months, says that there are no trips or events, and offers New trip or event
 
 ### Requirement: Consistent analytics publication
 Analytics SHALL publish totals with their corresponding selection. Independent secondary failures SHALL preserve usable spending totals.
@@ -2516,6 +2731,12 @@ keyboard.
 - **WHEN** the entry form uses a vertical native bar, including the largest Russian text size
 - **THEN** Cancel and Entry method retain their localized names and remain reachable
 - **AND** focusing an unfinished amount and dismissing its keyboard does not remove those commands
+
+#### Scenario: A control beside the keyboard Done button
+
+- **WHEN** a field of the purchase check, a refund, a linked amount or a split has the focus, and another control of the form is visible beside Done
+- **THEN** a tap on that control operates it, because only the Done button above the keyboard takes taps
+- **AND** Done closes the keyboard and keeps the entered text, and Save stays available during the input
 
 ### Requirement: Continuous entry and financial privacy
 

@@ -4,6 +4,7 @@ public struct SubscriptionCostLine: Hashable, Sendable {
     public let subscription: EntityID<Subscription>
     public let name: String
     public let kind: SubscriptionKind
+    public let chargesPerYear: Int?
     public let monthly: Money?
     public let yearly: Money?
 }
@@ -33,6 +34,7 @@ public enum SubscriptionPortfolio {
             let recurrence = plan.recurrence(on: day)
             return .init(
                 subscription: plan.subscription.id, name: plan.subscription.name, kind: plan.subscription.profile.kind,
+                chargesPerYear: try recurrence.flatMap(chargesPerYear),
                 monthly: try normalized(charge, recurrence, SubscriptionNormalization.monthly),
                 yearly: try normalized(charge, recurrence, SubscriptionNormalization.yearly))
         }
@@ -49,6 +51,21 @@ public enum SubscriptionPortfolio {
         guard let charge, let recurrence else { return nil }
         let settings = recurrence.terms.settings
         return try scale(charge, settings.schedule, settings.missingDay, recurrence.anchor)
+    }
+
+    private static func chargesPerYear(_ recurrence: AnchoredRecurrenceTerms) throws -> Int? {
+        let settings = recurrence.terms.settings
+        let factor = try SubscriptionNormalization.yearlyFactor(
+            settings.schedule, missingDay: settings.missingDay, anchor: recurrence.anchor)
+        return Int(try factor.quantized(using: DecimalQuantization(scale: 0)).value.canonicalString).map { max(1, $0) }
+    }
+
+    public static func totals(_ amounts: [Money]) throws -> [Money] {
+        var totals: [String: Money] = [:]
+        for money in amounts {
+            totals[money.currency.code] = try totals[money.currency.code].map { try $0.adding(money) } ?? money
+        }
+        return totals.keys.sorted().compactMap { totals[$0] }
     }
 
     public static func dueForUsageReview(_ plans: [SubscriptionPlan], today: FinancialDate) -> [SubscriptionPlan] {
@@ -89,12 +106,8 @@ public enum SubscriptionPortfolio {
             return (lhs?.rawValue.uuidString ?? "~") < (rhs?.rawValue.uuidString ?? "~")
         }.map { key in
             let group = grouped[key] ?? []
-            var totals: [String: Money] = [:]
-            for money in group.compactMap(\.monthly) {
-                totals[money.currency.code] = try totals[money.currency.code].map { try $0.adding(money) } ?? money
-            }
             return .init(
-                account: key, lines: group, monthlyTotals: totals.keys.sorted().compactMap { totals[$0] },
+                account: key, lines: group, monthlyTotals: try totals(group.compactMap(\.monthly)),
                 unpriced: group.filter { $0.monthly == nil }.count)
         }
     }

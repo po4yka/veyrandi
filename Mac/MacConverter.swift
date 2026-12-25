@@ -87,7 +87,7 @@ struct MacConverter: View {
             {
                 converted(conversion)
                 if let day = conversion.rateDate { MacFinancialDateText(day: day) }
-                Text(verbatim: conversion.sources.joined(separator: ", "))
+                Text(verbatim: conversion.sources.formatted(.list(type: .and, width: .narrow).locale(locale)))
                 if let age = conversion.ageDays, age > NativeCurrencyConverter.freshDays {
                     Text("The rate is out of date.")
                 }
@@ -102,8 +102,10 @@ struct MacConverter: View {
     @ViewBuilder private func converted(_ value: NativeConversion) -> some View {
         LumenMoneyText(money: value.converted, size: .card, estimated: true).accessibilityIdentifier("convertedAmount")
         if let text = value.sixDigitRateText {
-            let shown = text.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
-            Text(verbatim: "1 \(from) ≈\u{00A0}\(shown) \(destination)").monospacedDigit()
+            let style = Decimal.FormatStyle(locale: locale).grouping(.never).precision(.fractionLength(0...6))
+            let shown = Decimal(string: text)?.formatted(style) ?? text
+            let one = 1.formatted(.number.locale(locale))
+            Text(verbatim: "\(one) \(from) ≈\u{00A0}\(shown) \(destination)").monospacedDigit()
         }
     }
 }

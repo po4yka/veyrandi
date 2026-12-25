@@ -160,11 +160,11 @@
                         localizer("Difference") + " " + localizer.spokenMoney(line.difference, signed: true),
                         localizer("Income") + " " + localizer.spokenMoney(line.income),
                         localizer("Spent") + " " + localizer.spokenMoney(line.expense),
-                    ].joined(separator: ", ")
+                    ].listed(in: locale)
                 }
             }
-            return ([String(localized: "\(count) records", bundle: .module, locale: locale)] + amounts)
-                .joined(separator: ", ")
+            return ([Localizer(locale: locale)("\(count) records")] + amounts)
+                .listed(in: locale)
         }
     }
 

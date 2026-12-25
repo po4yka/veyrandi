@@ -30,7 +30,7 @@ struct MacEntryRecovery: View {
             HStack {
                 Button("Discard if unsaved") { resolve(discard: true) }
                 Button("Retry original save") { resolve(discard: false) }
-                    .buttonStyle(.borderedProminent)
+                    .macPrimaryAction()
                     .disabled(entry.basis.accessRevision != ledger.read?.basis.accessRevision)
             }
             .disabled(ledger.changingBook)
@@ -54,7 +54,7 @@ struct MacEntryRecovery: View {
                 MacMoneyText(money: component.amount)
             }
         case .trashEvents(let records, let snapshots):
-            LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted())
+            LabeledContent("Move to Trash", value: (records.count + snapshots.count).formatted(.number.locale(locale)))
         case .repeatingPayment(let plan):
             Text(verbatim: plan.rule.name)
             if plan.payment.direction == .receivable { Text("Income") }

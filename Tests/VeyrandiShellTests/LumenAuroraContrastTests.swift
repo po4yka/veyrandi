@@ -155,7 +155,10 @@
         private static var marks: [(String, Color)] {
             NativePalette.allCases.flatMap { palette -> [(String, Color)] in
                 let colors = OverviewColors(palette: palette)
-                return [("\(palette) chart ink", colors.ink), ("\(palette) chart neutral", colors.neutral)]
+                return [
+                    ("\(palette) chart ink", colors.ink), ("\(palette) chart neutral", colors.neutral),
+                    ("\(palette) mark", Lumen.tint(palette)),
+                ]
             } + categories
         }
 

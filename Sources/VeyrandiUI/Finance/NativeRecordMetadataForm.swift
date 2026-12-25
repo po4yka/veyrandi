@@ -102,7 +102,7 @@
                 } label: {
                     Text.shell("Review changes")
                 }
-                .disabled(busy).accessibilityIdentifier("native.recordMetadata.review")
+                .buttonStyle(.actionCapsule).disabled(busy).accessibilityIdentifier("native.recordMetadata.review")
             }
         }
 
@@ -128,7 +128,7 @@
                 Text.shell(showsPayer ? "No payer" : "No payee").tag("none")
                 Text.shell(showsPayer ? "New payer" : "New payee").tag("new")
                 ForEach(source.ledger.catalog.counterparties.filter { $0.metadata.state.isActive }, id: \.id) { value in
-                    Text(verbatim: value.name).tag(value.id.rawValue.uuidString)
+                    Text(verbatim: NativeNameMask.name(value.name, hidden: hidden)).tag(value.id.rawValue.uuidString)
                 }
             } label: {
                 Text.shell(showsPayer ? "Payer" : "Payee")
@@ -153,20 +153,18 @@
                     submit()
                 } label: {
                     Text.shell(
-                        submission?.isRetained == false
+                        submission?.retentionFailed == true
                             ? "Retry review"
                             : failure == nil ? "Save reviewed changes" : "Retry original save")
-                }
-                .buttonStyle(.actionCapsule)
-                .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
+                }.buttonStyle(.actionCapsule)
+                    .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
                 if failure != .unknownOutcome {
                     Button {
                         Task { await returnToEditing() }
                     } label: {
                         Text.shell("Keep editing")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(busy)
+                    .buttonStyle(.actionCapsule).disabled(busy)
                 }
             }
         }
@@ -191,8 +189,7 @@
                 } label: {
                     Text.shell("Done")
                 }
-                .buttonStyle(.actionCapsule)
-                .accessibilityIdentifier("native.recordMetadata.done")
+                .buttonStyle(.actionCapsule).accessibilityIdentifier("native.recordMetadata.done")
             }
         }
 
@@ -210,8 +207,7 @@
                     } label: {
                         Text.shell("Review current record")
                     }
-                    .buttonStyle(.actionCapsule)
-                    .disabled(busy)
+                    .buttonStyle(.actionCapsule).disabled(busy)
                 }
             }
         }
@@ -268,7 +264,7 @@
         private func submit() {
             guard let submission, let pending, !busy else { return }
             Task {
-                if !submission.isRetained {
+                if submission.retentionFailed {
                     _ = await submission.retryRetention()
                 } else {
                     await submission.submit(at: pending.preparedAt)

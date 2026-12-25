@@ -9,14 +9,14 @@
         let bounds: ClosedRange<FinancialDate>
         let today: FinancialDate
         let selected: NativeStoryMonth
-        var inset: CGFloat = 16
         let select: (NativeStoryMonth) -> Void
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger: NativeLedgerSession?
         @Environment(\.nativeCurrencySession) private var currency
         @Figures private var figures
-        @State private var read: (input: RootMonthResults.Input, captions: [NativeStoryMonth: String])?
+        @State private var read: RootMonthResults.Read?
+        @State private var slow = false
 
         private func input(for months: [NativeStoryMonth]) -> RootMonthResults.Input? {
             guard !hidden, let read = ledger?.financialRead, let preferences = currency?.value,
@@ -51,26 +51,28 @@
         var body: some View {
             let months = months
             let input = input(for: months)
-            let results = read?.input == input ? read?.captions : nil
+            let shown = read?.shown(for: input)
+            let waiting = shown?.waiting == true
             let index = months.firstIndex(of: selected) ?? 0
             let name = Self.names(in: locale)
             let title = Self.titles(in: locale)
             RootPeriodRow(
                 identifier: identifier,
                 items: months.enumerated().map { offset, month in
-                    let result = results?[month]
+                    let result = shown?.captions[month]
                     let monthName = name(month)
                     return RootPeriodItem(
                         id: offset, name: monthName, caption: caption(month, result: result),
+                        captionPending: waiting && slow && result != nil,
                         selectedCaption: Self.year(month.year, in: locale),
-                        spokenLabel: [title(month), result]
-                            .compactMap { $0 }.joined(separator: ", "))
+                        spokenLabel: [title(month), waiting ? nil : result]
+                            .compactMap { $0 }.listed(in: locale))
                 },
                 selection: index,
                 select: { select(months[$0]) },
                 label: Text.shell("Month"),
                 value: title(selected),
-                subtitle: title(selected), inset: inset,
+                subtitle: title(selected),
                 choices: {
                     let current = NativeStoryMonth(containing: today)
                     Button {
@@ -95,13 +97,15 @@
                     }
                 }
             )
+            .background { Color.clear.lumenSpoken(waiting && slow) }
+            .lumenSlow(waiting, $slow)
             .task(id: input, priority: .utility) {
                 guard let input else {
                     read = nil
                     return
                 }
                 let captions = await offMainActor { input.captions() }
-                if !Task.isCancelled { read = (input, captions) }
+                if !Task.isCancelled { read = .init(input: input, captions: captions) }
             }
         }
 

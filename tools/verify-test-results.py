@@ -29,6 +29,7 @@ IPAD_CASES = {
     "ShellIPadWorkspaceTests/testMovingTheOpenRecordToTrashOpensTheNextNewestRecord()",
     "ShellIPadWorkspaceTests/testPushedPagesKeepTheirReadableColumn()",
     "ShellIPadWorkspaceTests/testOverviewBlocksFlowInColumnsAndLargestTextKeepsOneColumn()",
+    "NativeLongevityTests/testAFutureBirthYearIsNotSaved()",
 }
 
 

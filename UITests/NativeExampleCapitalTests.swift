@@ -50,6 +50,7 @@ final class NativeExampleCapitalTests: XCTestCase {
         openRow("native.investment.row.", in: app)
         let value = app.shellElement("native.investment.currentValue")
         XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Global equity index fund"].firstMatch.exists, "The name of the asset stays.")
         XCTAssertTrue(value.label.contains("Amounts are hidden"), "The value stays private: \(value.label)")
         XCTAssertFalse(app.shellElement("native.investment.total").exists, "Hidden mode shows no gain or loss.")
         let figures = NSPredicate(format: "label MATCHES %@", ".*(€|%|\\+|\u{2212}).*[0-9].*")

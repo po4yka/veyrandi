@@ -44,6 +44,7 @@
                                 Text.shell("Review \(preview.readyRows.count) records")
                             }
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(session.isEvaluating || (preview.readyRows.isEmpty && missing != nil))
                         .accessibilityIdentifier("native.import.next")
                     } footer: {
@@ -104,6 +105,7 @@
             .utf8: "UTF-8", .utf16: "UTF-16", .gb18030: "GB18030", .shiftJIS: "Shift_JIS",
             .windows1256: "Windows-1256", .iso88592: "ISO-8859-2",
             .iso88596: "ISO-8859-6", .windows874: "Windows-874 (TIS-620)",
+            .iso88598: "ISO-8859-8", .windows1255: "Windows-1255",
         ]
 
         static func encodingName(_ encoding: NativeTextEncoding) -> Text {
@@ -201,11 +203,14 @@
                         ) {
                             Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                             ForEach(units, id: \.unit.id) { item in
-                                Text(verbatim: ambiguityLabel(item.unit, name: item.name, in: book))
-                                    .tag(Optional(item.unit.id))
+                                Text(
+                                    verbatim: ambiguityLabel(
+                                        item.unit, name: NativeNameMask.name(item.name, hidden: hidden), in: book)
+                                )
+                                .tag(Optional(item.unit.id))
                             }
                         } label: {
-                            Text(verbatim: group.name)
+                            Text(verbatim: NativeNameMask.name(group.name, hidden: hidden))
                         }
                         .accessibilityIdentifier("native.import.ambiguousAccount.\(group.id)")
                     }
@@ -230,12 +235,14 @@
 
     struct NativeBankImportTarget: View {
         @Bindable var session: NativeBankImportSession
+        @Environment(\.amountsHidden) private var hidden
 
         var body: some View {
             LumenPicker(selection: $session.settings.target) {
                 Text.shell("Choose an account").tag(EntityID<AccountUnit>?.none)
                 ForEach(session.units, id: \.unit.id) { item in
-                    Text(verbatim: "\(item.name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
+                    let name = NativeNameMask.name(item.name, hidden: hidden)
+                    Text(verbatim: "\(name), \(item.unit.currency.code)").tag(Optional(item.unit.id))
                 }
             } label: {
                 Text.shell(

@@ -90,6 +90,7 @@
         @Binding var sheet: NativePlanSheet?
         @Environment(\.nativeLifeSession) private var life
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
 
         private var writable: Bool { !plan.archived && life?.isSaving == false }
 
@@ -139,6 +140,7 @@
             } label: {
                 Text.shell("Add a cost")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.plan.cost.add").nativeWriteControl()
             if !plan.usesStatedEstimate {
                 Button {
@@ -146,6 +148,7 @@
                 } label: {
                     Text.shell("Range and quote")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.plan.estimate.open").nativeWriteControl()
             }
         }
@@ -167,7 +170,7 @@
                         Text.shell("Price not set")
                     }
                 } label: {
-                    Text(verbatim: cost.name)
+                    Text(verbatim: NativeNameMask.name(cost.name, hidden: hidden))
                     Text(verbatim: details(cost))
                 }
             }
@@ -177,10 +180,8 @@
         }
 
         private func details(_ cost: NativePlanCost) -> String {
-            let bundle = Bundle.veyrandiUI
-            func text(_ key: String) -> String {
-                String(localized: String.LocalizationValue(key), bundle: bundle, locale: locale)
-            }
+            let localizer = Localizer(locale: locale)
+            func text(_ key: String) -> String { localizer(String.LocalizationValue(key)) }
             var parts = [text(NativePlanText.costKind(cost.kind))]
             if cost.quantity > 1 { parts.append("× \(cost.quantity)") }
             if cost.frequency != .once { parts.append(text(NativePlanText.frequency(cost.frequency))) }

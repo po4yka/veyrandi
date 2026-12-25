@@ -11,7 +11,9 @@ struct MacDailyColumns: View {
     @Environment(\.amountsHidden) private var hidden
     @Environment(\.locale) private var locale
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.macPalette) private var palette
     private var ink: Color { Color("ShellChartInk", bundle: .presentation) }
+    private var mark: Color { Color(ShellTint.markAssetName(for: palette), bundle: .presentation) }
     private var track: Color { ink.opacity(scheme == .dark ? 0.14 : 0.08) }
     private var focus: FinancialDate? { hover ?? selected }
 
@@ -70,7 +72,7 @@ struct MacDailyColumns: View {
             HStack(spacing: 0) {
                 ForEach(points) { point in
                     let day = point.day.date
-                    Text(verbatim: day.day.formatted()).font(Font.allo(.footnote))
+                    Text(verbatim: day.day.formatted(.number.locale(locale))).font(Font.allo(.footnote))
                         .fixedSize().opacity(visible(day, count: points.count) ? 1 : 0)
                         .frame(width: 1).frame(maxWidth: .infinity)
                 }
@@ -92,7 +94,7 @@ struct MacDailyColumns: View {
             }
             column(at: point.center, value: min(value, upper))
                 .cornerRadius(Lumen.barRadius)
-                .foregroundStyle(active ? Color.accentColor : ink.opacity(focus == nil ? 1 : 0.4))
+                .foregroundStyle(active ? mark : ink.opacity(focus == nil ? 1 : 0.4))
             if value > upper {
                 PointMark(x: position, y: .value("Spending", upper)).symbol {
                     Rectangle().fill(Lumen.page).frame(width: 40, height: 4)

@@ -17,6 +17,10 @@ the decisions here. Each entry names the file that holds the code.
 - Ask for the sidebar at each width. A placement that follows the size class makes the system present each open sheet of a tab again when a regular-width iPhone rotates to portrait. The sheet then loses its input. (`Sources/VeyrandiUI/Shell/AppShell.swift`)
 - `accessibilityHidden` on the `TabView` does not reach the tab bar and the toolbar, because UIKit draws them. `ShellAccessibilityGate` hides the view of the tab controller while no book is open, so VoiceOver does not offer controls that do nothing yet. (`Sources/VeyrandiUI/Shell/ShellAccessibilityGate.swift`)
 
+### VeyrandiUI: Display unit
+
+- A change of the display unit tells its readers two times: before the write and after it. Observation tells them only before the write. When SwiftUI has other updates that wait, an animated write makes it run the views at once, before the new value is there. A view then reads the old unit and does not get the change. After the first save of an hourly rate, the unit switch stayed on money for this reason. (`Sources/VeyrandiUI/Navigation/ShellState.swift`)
+
 ### VeyrandiUI: Focus return
 
 - The shell requests the presenting control only after the native sheet finishes dismissing. It requests it only while the page that presented the sheet is still on top of the selected destination. (`Sources/VeyrandiUI/Navigation/ShellState.swift`)
@@ -33,6 +37,7 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Readable column
 
 - The side margin is part of the safe area. A list or a scroll view then keeps its background and scroll gestures across the whole page. (`Sources/VeyrandiUI/Navigation/NativeReadableColumn.swift`)
+- Analytics sets the page width with the margins of its list sections, not with the side margin of the page. Its period row starts at the window edge, and a control outside the content of the list gets no tap. A section margin replaces the safe area and does not add to it, so the margin includes the safe area of the sidebar. Planning and Capital keep the side margin, because their headers have no control at the leading edge. (`Sources/VeyrandiUI/Destinations/AnalyticsRoot.swift`)
 
 ### VeyrandiUI: Search privacy
 
@@ -50,7 +55,8 @@ the decisions here. Each entry names the file that holds the code.
 ### VeyrandiUI: Transactions panes
 
 - The Transactions stack stays the one truth for the open record. A width change then needs no conversion. The default record of the pane is not stored, so it leaves with the panes. (`Sources/VeyrandiUI/Navigation/TransactionsPanes.swift`)
-- The list column of a split view has a compact width class. The list keeps the regular chrome of the Transactions root, such as the Close of search. (`Sources/VeyrandiUI/Shell/TransactionsPanesView.swift`)
+- A month without records has nothing to select, so the root shows its list alone in a navigation stack above the split view. In each other case the list is in the split view. The split view stays below the empty month, hidden from touch and from VoiceOver, with an empty list column. That column has a blank large title: its bar keeps the height for the title of the list, and the screen has one Transactions title. A split view that SwiftUI made again with each month with records was rejected: its list column lost the large title or got a sidebar button. `TransactionsRoot` holds the loaded results, the sheets and the mark of the first record above the two layouts. One stack view contains the two layouts, so a change of layout does not end the root: a sheet stays open, and the first record can land on the day line after the panes come back. The loaded list selects the layout, so the page and the panes change in one update. Before the list is loaded, the records of the book select it. A record or a page that the person opened keeps the split view, as in each other month. The list keeps the whole width, and only the empty month stops at the page width: the month row starts at the window edge, and a part of it outside the content of the list gets no tap. A split view that collapses to its list column was rejected. SwiftUI selects the column that comes in front, and its documentation does not give the rule. After a month with records, the empty detail column came in front, also with the list as the preferred column and with no selected row. A pane with a second copy of the actions was rejected, because the list column already has them. (`Sources/VeyrandiUI/Destinations/TransactionsPanesView.swift`, `Sources/VeyrandiUI/Destinations/TransactionsRoot.swift`)
+- The list column of a split view has a compact width class. The list keeps the regular chrome of the Transactions root, such as the Close of search. (`Sources/VeyrandiUI/Destinations/TransactionsPanesView.swift`)
 
 ### VeyrandiUI: Window width
 

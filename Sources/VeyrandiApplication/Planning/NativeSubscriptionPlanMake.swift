@@ -32,6 +32,48 @@ extension NativeSubscriptionPlan {
         return try assemble(plotted: plotted, other: other, window: range, currency: currency)
     }
 
+    public func without(_ excluded: Set<EntityID<Subscription>>) throws -> NativeSubscriptionPlan {
+        guard let currency, rows.contains(where: { excluded.contains($0.id) }) else { return self }
+        let zero = Money(.zero, currency: currency)
+        let left = try months.map { month in
+            let charges = month.charges.filter { !excluded.contains($0.subscriptionID) }
+            return NativeSubscriptionPlanMonth(
+                start: month.start, end: month.end, total: try charges.reduce(zero) { try $0.adding($1.amount) },
+                charges: charges, hasGap: month.hasGap)
+        }
+        let total = try left.reduce(zero) { try $0.adding($1.total) }
+        return .init(
+            window: window, currency: currency, months: left, rows: try rowsLeft(without: excluded, zero: zero),
+            otherCurrency: otherCurrency, gaps: gaps, endsOn: endsOn, total: total,
+            chargeCount: left.reduce(0) { $0 + $1.charges.count },
+            averageMonth: try MoneyCalculations.quotient(total, by: ExactDecimal(integer: 12)),
+            peak: Self.planPeak(of: left), radial: radial, cancelled: cancelled)
+    }
+
+    private func rowsLeft(
+        without excluded: Set<EntityID<Subscription>>, zero: Money
+    ) throws -> [NativeSubscriptionPlanRow] {
+        var kept = rows.filter { !excluded.contains($0.id) }
+        let weights = kept.map { ExactRational($0.total.amount) }
+        let grand = try weights.reduce(ExactRational.zero) { try $0.adding($1) }
+        let percents = try PercentageAllocation.allocate(weights, scale: 0)
+        for index in kept.indices {
+            let priced = !kept[index].charges.isEmpty
+            kept[index].share = try Self.share(of: weights[index], in: grand, priced: priced)
+            kept[index].percent = priced ? percents.flatMap { Int($0[index].canonicalString) } : nil
+        }
+        return kept
+            + rows.filter { excluded.contains($0.id) }.map { row in
+                var row = row
+                row.total = zero
+                row.chargeCount = 0
+                row.charges = []
+                row.share = nil
+                row.percent = nil
+                return row
+            }
+    }
+
     private static func assemble(
         plotted: [NativeSubscriptionExpansion], other: [NativeSubscriptionOtherCurrencyRow],
         window: FinancialDateRange, currency: Currency

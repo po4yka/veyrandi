@@ -104,8 +104,10 @@ also while the model state loads. On the device route this line also names the m
 route it states the recipient in full before the first question, and becomes the names
 of the provider and the model after it. On a cloud route that is not ready it names the
 language only and claims no recipient. A tap on the line opens the details: the model,
-the language, the readiness, and the rule that answers change no records. At an
-accessibility text size the line moves from the composer to the page, below the scope.
+the language, the readiness, and the rule that answers change no records. For OpenRouter,
+the details and the review of the request also state that it forwards each request; the
+line does not repeat it. At an accessibility text size the line moves from the composer
+to the page, below the scope.
 
 **Design default:** when the model cannot answer, the particles of the orb lie in a flat
 line, the page states the reason and the actions that change it, and the example

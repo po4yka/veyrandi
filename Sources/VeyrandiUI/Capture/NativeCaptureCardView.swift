@@ -24,7 +24,8 @@
                     LumenPicker(selection: categoryBinding) {
                         Text.shell("No category").tag(Optional<EntityID<VeyrandiCore.Category>>.none)
                         ForEach(categories, id: \.id) { category in
-                            Text(verbatim: category.name).tag(Optional(category.id))
+                            Text(verbatim: NativeNameMask.name(category.name, hidden: hidden)).tag(
+                                Optional(category.id))
                         }
                     } label: {
                         Text.shell("Category")
@@ -228,9 +229,9 @@
                         withAnimation(reduceMotion ? nil : Motion.settle()) { showingSource.toggle() }
                     } label: {
                         Text.shell(showingSource ? "Hide source" : "Show in source")
-                            .font(Font.allo(.subheadline)).frame(minHeight: 44)
+                            .font(Font.allo(.subheadline))
                     }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.capture.sourceExcerpt")
                 }
             }

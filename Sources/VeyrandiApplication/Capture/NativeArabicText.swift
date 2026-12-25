@@ -7,7 +7,7 @@ enum NativeArabicText {
             switch scalar.value {
             case 0x0660...0x0669: result.append(Unicode.Scalar(scalar.value - 0x0630) ?? scalar)
             case 0x06F0...0x06F9: result.append(Unicode.Scalar(scalar.value - 0x06C0) ?? scalar)
-            case 0x061C, 0x200E, 0x200F: continue
+            case 0x061C, 0x200E, 0x200F, 0x202A...0x202E, 0x2066...0x2069: continue
             default: result.append(scalar)
             }
         }
@@ -103,7 +103,7 @@ enum NativeArabicText {
         case unreadable
     }
 
-    private static func match(_ pattern: String, at text: Substring) -> Range<String.Index>? {
+    static func match(_ pattern: String, at text: Substring) -> Range<String.Index>? {
         let range = NSRange(text.startIndex..<text.endIndex, in: text.base)
         let found = expression("^(?:\(pattern))").firstMatch(in: text.base, range: range)
         return found.flatMap { Range($0.range, in: text.base) }

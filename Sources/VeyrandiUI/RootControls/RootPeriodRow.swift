@@ -6,6 +6,7 @@
         let id: Int
         let name: String
         var caption: String?
+        var captionPending = false
         var selectedCaption: String?
         var spokenLabel: String?
     }
@@ -18,9 +19,10 @@
         let label: Text
         let value: String
         let subtitle: String
-        var inset: CGFloat = 16
         @ViewBuilder let choices: () -> Choices
+        @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.nativeRootPeriodInset) private var inset
         @State private var position = ScrollPosition(idType: Int.self)
         @State private var adjusted: Int?
         @AccessibilityFocusState private var selectedFocused: Bool
@@ -49,7 +51,12 @@
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 18) {
                         ForEach(items) { item in
-                            period(item).id(item.id)
+                            period(item)
+                                .frame(
+                                    minWidth: item.id == items.last?.id ? max(proxy.size.width - 2 * inset, 0) : nil,
+                                    alignment: .leading
+                                )
+                                .id(item.id)
                         }
                     }
                     .scrollTargetLayout()
@@ -57,8 +64,7 @@
                 .scrollPosition($position, anchor: .leading)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollIndicators(.hidden)
-                .contentMargins(.leading, inset, for: .scrollContent)
-                .contentMargins(.trailing, max(proxy.size.width - 120, 0), for: .scrollContent)
+                .contentMargins(.horizontal, inset, for: .scrollContent)
                 .mask {
                     LinearGradient(
                         stops: [.init(color: .black, location: 0.86), .init(color: .clear, location: 1)],
@@ -117,7 +123,7 @@
                 .accessibilityLabel(
                     Text(
                         verbatim: item.spokenLabel
-                            ?? [item.name, item.caption].compactMap { $0 }.joined(separator: ", "))
+                            ?? [item.name, item.caption].compactMap { $0 }.listed(in: locale))
                 )
                 .accessibilityIdentifier("\(identifier).\(item.id)")
             }
@@ -147,6 +153,7 @@
                 if hasCaptions, captioned {
                     Text(verbatim: (selected ? item.selectedCaption : item.caption) ?? " ")
                         .font(Font.allo(.footnote)).monospacedDigit().foregroundStyle(Lumen.secondaryInk)
+                        .redacted(reason: item.captionPending && !selected ? .placeholder : [])
                 }
             }
             .lineLimit(1).fixedSize()

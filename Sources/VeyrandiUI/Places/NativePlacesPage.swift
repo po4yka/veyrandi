@@ -232,7 +232,7 @@
             return [
                 place.name, place.address, place.category?.name, total,
                 localizer("\(place.recordCount) records"),
-            ].compactMap { $0 }.joined(separator: ", ")
+            ].compactMap { $0 }.listed(in: locale)
         }
 
         static func day(_ date: FinancialDate, locale: Locale) -> String {

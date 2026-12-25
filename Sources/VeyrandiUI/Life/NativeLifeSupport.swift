@@ -43,10 +43,26 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeLifeSession) private var life
 
+        @Environment(\.locale) private var locale
+
+        private var kept: String {
+            guard let book = life?.book else { return "" }
+            let localizer = Localizer(locale: locale)
+            var kinds: [String] = []
+            if book.shoppingLists.contains(where: { !$0.archived }) { kinds.append(localizer("Shopping lists")) }
+            if book.weekendWindows.contains(where: { !$0.archived }) { kinds.append(localizer("Weekend budgets")) }
+            if book.jobs.contains(where: { !$0.archived }) { kinds.append(localizer("Jobs")) }
+            if book.habits.contains(where: { !$0.archived }) { kinds.append(localizer("Habits")) }
+            if book.ownedItems.contains(where: { !$0.archived }) { kinds.append(localizer("Owned items")) }
+            return kinds.formatted(.list(type: .and, width: .narrow).locale(locale))
+        }
+
         var body: some View {
             if life != nil {
                 NavigationLink(value: ShellRoute.lifeTools(root: root, spaceID: ledger.spaceID.rawValue)) {
-                    Text.shell("Life tools")
+                    NativePlanningLinkLabel(title: "Life tools", symbol: "square.grid.2x2") {
+                        if !kept.isEmpty { Text(verbatim: kept) }
+                    }
                 }
                 .accessibilityIdentifier("native.life.open")
             }
@@ -130,9 +146,10 @@
 
         var body: some View {
             Button(role: role, action: action) {
-                Text.shell(title).frame(maxWidth: .infinity, minHeight: 44)
+                Text.shell(title).shellTintInk(overspend: role == .destructive)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
+            .lumenPrimaryAction(overspend: role == .destructive)
             .accessibilityIdentifier(identifier)
         }
     }

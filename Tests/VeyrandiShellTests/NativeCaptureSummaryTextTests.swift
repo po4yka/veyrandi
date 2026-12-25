@@ -79,4 +79,10 @@ struct NativeCaptureSummaryTextTests {
         #expect(sentence(value, englishLocale) == "Two expenses: coffee €4.50 and taxi €9.00. 1 not understood.")
         #expect(sentence(value, russianLocale).hasSuffix(" Не распознано: 1."))
     }
+
+    @Test func aTranslationCanPutTheCategoryBeforeTheList() {
+        let parts = [AttributedString("list"), AttributedString("place")]
+        let value = NativeCaptureSummaryText.filled("\u{E000}1\u{E001}: \u{E000}0\u{E001}.", parts)
+        #expect(String(value.characters) == "place: list.")
+    }
 }

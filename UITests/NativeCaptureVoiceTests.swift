@@ -8,6 +8,7 @@ extension NativeEntryTests {
                 + extra)
         await createAccountFixture(named: "Entry source", balance: "500", in: app)
         app.shellElement("shell.toolbar.add").tap()
+        app.openEntryMethods()
         let method = app.shellElement("native.entry.capture.voice")
         XCTAssertTrue(method.waitForExistence(timeout: shellTimeout))
         if state {

@@ -161,6 +161,7 @@ private struct MacChallengeEditor: View {
 }
 
 private struct MacChallengeProgress: View {
+    @Environment(\.locale) private var locale
     let context: MacPurchaseContext
     let challenge: NativeSpendingChallenge
 
@@ -176,7 +177,7 @@ private struct MacChallengeProgress: View {
             case .over(let spent, _): LabeledContent("Over · Spent") { MacMoneyText(money: spent) }
             case .onTrack(let left): LabeledContent("Left") { MacMoneyText(money: left) }
             case .unknown(let count, let left):
-                LabeledContent("Pending drafts", value: count.formatted())
+                LabeledContent("Pending drafts", value: count.formatted(.number.locale(locale)))
                 LabeledContent("Left before drafts") { MacMoneyText(money: left) }
             case .unavailable, nil: Text("Report unavailable")
             }

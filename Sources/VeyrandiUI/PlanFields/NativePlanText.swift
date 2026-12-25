@@ -54,7 +54,7 @@
             switch value {
             case .deposit: "Deposit"
             case .payment: "Payment"
-            case .balance: "Balance"
+            case .balance: "plan.stage.balance"
             }
         }
 

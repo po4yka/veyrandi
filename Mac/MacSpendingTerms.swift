@@ -133,7 +133,9 @@ private struct MacTermEditor: View {
             Text("Monthly").tag(NativePlanCostFrequency.monthly)
             Text("Yearly").tag(NativePlanCostFrequency.yearly)
         }
-        Stepper(value: $quantity, in: 1...99) { LabeledContent("Quantity", value: quantity.formatted()) }
+        Stepper(value: $quantity, in: 1...99) {
+            LabeledContent("Quantity", value: quantity.formatted(.number.locale(locale)))
+        }
         Toggle("Required", isOn: $required)
         Toggle("Included in price", isOn: $included)
     }

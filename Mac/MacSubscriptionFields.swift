@@ -21,7 +21,7 @@ struct MacSubscriptionFields: View {
                 ForEach(SubscriptionCycle.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
             }
             Stepper(value: $fields.interval, in: 1...1000) {
-                LabeledContent("Repeat every", value: fields.interval.formatted())
+                LabeledContent("Repeat every", value: fields.interval.formatted(.number.locale(locale)))
             }
             schedule
             DisclosureGroup("Schedule options") {
@@ -68,7 +68,7 @@ struct MacSubscriptionFields: View {
     @ViewBuilder private var schedule: some View {
         if fields.cycle == .monthly || fields.cycle == .yearly {
             Stepper(value: $fields.scheduleDay, in: 1...31) {
-                LabeledContent("Day of month", value: fields.scheduleDay.formatted())
+                LabeledContent("Day of month", value: fields.scheduleDay.formatted(.number.locale(locale)))
             }
             if fields.scheduleDay > 28 {
                 Picker("Missing day", selection: $fields.missingDay) {
@@ -79,7 +79,7 @@ struct MacSubscriptionFields: View {
         }
         if fields.cycle == .yearly {
             Stepper(value: $fields.scheduleMonth, in: 1...12) {
-                LabeledContent("Month", value: fields.scheduleMonth.formatted())
+                LabeledContent("Month", value: fields.scheduleMonth.formatted(.number.locale(locale)))
             }
         }
         if fields.cycle == .weekly {

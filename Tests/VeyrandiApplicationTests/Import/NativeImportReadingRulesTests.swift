@@ -92,7 +92,10 @@ struct NativeImportReadingRulesTests {
             "Data;Kwota;Odbiorca\n01.10.2026;-12,50;Piekarnia, zapłata kartą\n".data(using: .windowsCP1250))
         #expect(
             NativeTextEncoding.choices(for: polish)
-                == [.windows1250, .windows1252, .windows1257, .windows1251, .windows1253, .windows1256])
+                == [
+                    .windows1250, .windows1252, .windows1257, .windows1251, .windows1253, .windows1256, .windows1255,
+                    .iso88598,
+                ])
         #expect(
             try NativeBankFileReader.read(polish, fileName: "Bank.csv").sheets[0].rows[0][2].hasSuffix("zapłata kartą"))
         let city = try #require("Date,Payee\n2026-10-01,Źródło\n".data(using: .windowsCP1250))

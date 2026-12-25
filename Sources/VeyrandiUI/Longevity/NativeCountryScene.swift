@@ -11,16 +11,18 @@
         let roof: Color
         let leaf: Color
         let accent: Color
+        let line: Double
 
-        init(palette: NativePalette, dark: Bool) {
+        init(palette: NativePalette, dark: Bool, line: Double) {
             let cover = NativeContextCoverColor.deep.color(palette)
             mid = NativeContextCoverColor.mid.color(palette)
             deep = dark ? cover.mix(with: mid, by: 0.4) : cover
             ground = dark ? mid : cover
             pale = NativeContextCoverColor.pale.color(palette)
-            roof = Color.orange.mix(with: .red, by: 0.5).mix(with: mid, by: 0.4)
-            leaf = Color.green.mix(with: deep, by: 0.5)
-            accent = Color.orange.mix(with: deep, by: 0.1)
+            roof = Color("SceneRoof", bundle: .presentation)
+            leaf = Color("SceneLeaf", bundle: .presentation)
+            accent = Color("SceneAccent", bundle: .presentation)
+            self.line = line
         }
 
         var slope: Color { mid.mix(with: pale, by: 0.45) }
@@ -33,6 +35,7 @@
         let traveller: NativeCountryTravel
 
         static let size = CGSize(width: 220, height: 132)
+        static let floor = 129.0
 
         static let neutral = NativeCountryScene(
             layers: [NativeNeutralScene.hills, NativeNeutralScene.field, NativeNeutralScene.trees], movingLayer: 2,
@@ -67,7 +70,9 @@
         var body: some View {
             Canvas { [ink, draw] context, size in
                 let scale = size.height / NativeCountryScene.size.height
-                context.translateBy(x: size.width - NativeCountryScene.size.width * scale, y: 0)
+                context.translateBy(
+                    x: size.width - NativeCountryScene.size.width * scale,
+                    y: size.height - (NativeCountryScene.floor + ink.line) * scale)
                 context.scaleBy(x: scale, y: scale)
                 draw(&context, ink)
             }
@@ -98,22 +103,26 @@
         let still: Bool
 
         var body: some View {
-            GeometryReader { geometry in
-                ZStack {
-                    ForEach(Array(scene.layers.enumerated()), id: \.offset) { index, draw in
-                        NativeCountryLayer(ink: ink, draw: draw)
-                            .animation(rise(index)) { $0.offset(y: raised || still ? 0 : geometry.size.height) }
-                    }
-                    NativeCountryTraveller(scene: scene, ink: ink, travel: still ? 0.6 : travel)
-                        .animation(rise(scene.movingLayer)) {
-                            $0.offset(y: raised || still ? 0 : geometry.size.height)
-                        }
+            ZStack {
+                ForEach(Array(scene.layers.enumerated()), id: \.offset) { index, draw in
+                    lifted(NativeCountryLayer(ink: ink, draw: draw), index)
                 }
-                .animation(still ? Motion.settle(Motion.reduced) : nil) { $0.opacity(raised || !still ? 1 : 0) }
+                lifted(
+                    NativeCountryTraveller(scene: scene, ink: ink, travel: still ? 0.6 : travel), scene.movingLayer)
             }
+            .animation(still ? Motion.settle(Motion.reduced) : nil) { $0.opacity(raised || !still ? 1 : 0) }
             .clipped()
+            .flipsForRightToLeftLayoutDirection(true)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
+
+        private func lifted(_ layer: some View, _ index: Int) -> some View {
+            layer.animation(rise(index)) {
+                $0.visualEffect { [up = raised || still] content, geometry in
+                    content.offset(y: up ? 0 : geometry.size.height)
+                }
+            }
         }
 
         private func rise(_ index: Int) -> Animation? {

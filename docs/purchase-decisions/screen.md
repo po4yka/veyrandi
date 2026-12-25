@@ -54,16 +54,19 @@ Status: Partly implemented. [calculation-rules.md](calculation-rules.md) gives t
 
 ## Patterns (F-264)
 
-- **Insight card:** "{n} of {m} purchases after 22:00 marked not worth it".
-- **Insight page:** a table by time band, weekday, category, and payee. Each row links to its records.
-- **Not enough data:** "{n} of 5 answers", with no rate.
+- **Lead:** the group with the highest rate of all groups, with "{n} of {m} purchases were marked not worth it". It shows only when a group has a rate above zero.
+- **Groups:** category, payee, weekday, time of day, or days after income. Categories and payees show the first five and "Show all".
+- **Threads:** one row for each group, with its name, "{n} of {m}", the percent, and a thread with one loop for each answer. A filled loop is an answer "Not worth it". Each row links to its records. The [chart spec](../specs/native-charts.md) owns the thread.
+- **Not enough data:** "Answers: {n} of 5" with no rate. The thread shows a dashed loop for each missing answer.
+- **No answers:** one thread with five dashed loops and "Answers: 0 of 5".
+- **Open questions:** the list "Was it worth it?" is below the threads, with its answers in place. The row "Categories" follows it, with the number of categories to review, or "None". It opens the page with their switches.
 
 ## Commitments settings (F-265)
 
 - **Cap rows:** the amount left, "Over by {amount} (actual)", or "Forecast over by {amount}" when planned payments of the period cross the cap.
 - **Location:** Settings → This space → "Spending rules" (RU "Правила трат"), next to Payees and rules. A commitment is the term of the data and of these contracts; a screen says "spending rule" ([word list](../design/word-list.md)).
 - **No rule:** the two kinds, "Category cap" and "Wait before buying", are two choices, below "Add spending rule", each with the mark of its kind and no progress. A choice opens the form. No paragraph explains the kinds.
-- **List rows:** scope and value, then the mark of the kind. Each mark is a thread mark ([section 9](../design/spec/09-visual-system.md)) with the line of `LumenThreadPaint`. A cap has a thread with the spending in the tint and a post at the limit; the part after the post is over. Dashes show a forecast that crosses the limit, and a thread that is all dashes has an unknown amount. The thread does not have the color of the category, because a red category looks like an overspend. A wait has one tick for each day and a ring at its end, and names the purchase whose wait ends first. A head shows the time left of a wait on the days of the rule.
+- **List rows:** scope and value, then the mark of the kind. Each mark is a thread mark ([section 9](../design/spec/09-visual-system.md)) with the line of `LumenThreadPaint`. A cap has a thread with the spending in the mark and a post at the limit; the part after the post is over. Dashes show a forecast that crosses the limit, and a thread that is all dashes has an unknown amount. The thread does not have the color of the category, because a red category looks like an overspend. A wait has one tick for each day and a ring at its end, and names the purchase whose wait ends first. A head shows the time left of a wait on the days of the rule.
 - **Pending change:** a row below the rule has the new rule, Paused, or Deleted, the time until it applies ("in 48 hours"), a ruler of 48 hours that fills, the effective time, and "Cancel change". The rule in force does not change before that time.
 - **Form:** kind (Wait at or above an amount, Cap per week or month), scope, value, and for a wait its days (1 to 365). The mark of the rule follows the values. The delay of 48 hours is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
 - **Save:** a stricter edit saves at once. The ruler above the switch Paused states the delay before an edit too. For a less strict edit or a pause, the change moves to the end of the 48 hours, and Save puts it on the list as a pending change. A delete asks for a confirmation that states the delay.

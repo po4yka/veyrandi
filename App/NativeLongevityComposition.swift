@@ -9,27 +9,17 @@ import VeyrandiUI
 struct NativeLongevityLaunch: ViewModifier {
     let personal: NativeStoreConfiguration?
     @State private var session: NativeLongevitySession?
-    @State private var offering = false
 
     func body(content: Content) -> some View {
         content.nativeLongevity(session)
-            .fullScreenCover(isPresented: $offering, onDismiss: answerOffer) {
-                if let session { NativeLongevityOffer(session: session) { offering = false } }
-            }
             .task(id: personal?.spaceID) {
                 guard let personal, session == nil else { return }
                 let namespace = personal.isolatedNamespace
                 let loaded = await NativeLongevityComposition.session(namespace: namespace)
                 guard !Task.isCancelled else { return }
                 session = loaded
-                offering = loaded?.model.offersProfile == true
                 await loaded?.loadSleep()
             }
-    }
-
-    private func answerOffer() {
-        guard let session, session.model.offersProfile else { return }
-        Task { await session.answerOffer() }
     }
 }
 
