@@ -40,8 +40,7 @@ final class NativeJobTests: XCTestCase {
         moveUp.tap()
         XCTAssertTrue(isAbove("Order second job", "Order first job", in: app), "Move up must change the order.")
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         open(app)
         XCTAssertTrue(isAbove("Order second job", "Order first job", in: app), "The order must survive a relaunch.")

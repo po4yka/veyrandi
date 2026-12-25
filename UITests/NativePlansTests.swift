@@ -115,8 +115,7 @@ final class NativePlansTests: XCTestCase {
         saveEditor(in: app)
         lifeRetain("Plan with costs, a deposit, funding and options", in: app)
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
@@ -177,8 +176,7 @@ final class NativePlansTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.plan.status.reopen"].exists, "An archived plan is read-only.")
         lifeRetain("Archived completed plan", in: app)
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         let row = lifeRow("native.plans.row.", containing: "Bike repair", in: app)
@@ -237,8 +235,7 @@ final class NativePlansTests: XCTestCase {
         figure("still", "€200.00", in: app)
         lifeRetain("Plan with one paid stage", in: app)
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
@@ -280,8 +277,7 @@ final class NativePlansTests: XCTestCase {
         saveEditor(in: app)
         lifeRetain("Plan with a saved scenario", in: app)
 
-        app.terminate()
-        app.launch()
+        restartShell(app)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
@@ -342,9 +338,7 @@ final class NativePlansTests: XCTestCase {
         XCTAssertEqual(amount.value as? String, "120.50")
         XCTAssertFalse(app.shellElement("native.entry.saved").exists)
 
-        app.terminate()
-        app.launchArguments = base
-        app.launch()
+        restartShell(app, base)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         openPlanningLink("native.plans.open", page: "native.plans", in: app)
         lifeTap(lifeRow("native.plans.row.", containing: "Relocation", in: app), in: app)
@@ -536,7 +530,7 @@ extension NativePlansTests {
         addCost("Van", price: "400", in: app)
         figure("estimated", "€400.00", in: app)
 
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         let unit = app.buttons["shell.unitSwitch.time"]
         XCTAssertTrue(unit.waitForExistence(timeout: shellTimeout))
         unit.tap()

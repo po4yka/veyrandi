@@ -188,7 +188,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("30")
         app.shellElement("native.entry.cancel").tap(); app.buttons["Save draft and close"].tap()
         XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         app.shellElement("shell.toolbar.add").tap(); app.openEntryMethods()
         let retainedDraft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
             .firstMatch
@@ -226,7 +226,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         app.buttons["native.entry.save"].tap()
         XCTAssertTrue(app.shellElement("native.record.notice").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.entry.another"].exists)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         shellTabButton(.overview, in: app).tap()
         let retainedAccount = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch

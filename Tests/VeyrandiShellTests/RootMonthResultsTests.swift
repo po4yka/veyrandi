@@ -1,10 +1,7 @@
 import Foundation
 #if os(iOS)
-    import Combine
     import Foundation
-    import SwiftUI
     import Testing
-    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
@@ -54,22 +51,6 @@ import Foundation
             #expect(changed.waiting)
             #expect(try changed.captions[book.month(7)] == "+€100.00")
             #expect(read.shown(for: nil) == nil)
-        }
-
-        @Test("The root header keeps the month row when the unit switch appears and goes away")
-        @MainActor func rowDuringAChangeOfTheHeader() {
-            let shell = makeShellState()
-            let log = RowLog()
-            let host = UIHostingController(
-                rootView: NativeRootHeader(placement: .scroll, period: AnyView(LoggedRow(log: log))).environment(shell))
-            host.view.frame = CGRect(x: 0, y: 0, width: 390, height: 600)
-            for unit in [false, true, false] {
-                shell.lifeTimeUnit = unit
-                host.view.setNeedsLayout()
-                host.view.layoutIfNeeded()
-            }
-            #expect(log.units == [false, true])
-            #expect(log.rows == 1)
         }
 
         @Test("A month with no income or expense record has no result")
@@ -244,31 +225,6 @@ import Foundation
             return try .init(
                 read: read, reportingCurrency: .eur, rates: rates, today: today,
                 months: (3...10).map { try month($0) }, locale: locale)
-        }
-    }
-
-    @MainActor private final class RowLog {
-        var rows = 0
-        var units: Set<Bool> = []
-    }
-
-    @MainActor private final class LoggedRowState: ObservableObject {
-        init(log: RowLog) { log.rows += 1 }
-    }
-
-    private struct LoggedRow: View {
-        let log: RowLog
-        @Environment(ShellState.self) private var shell
-        @StateObject private var state: LoggedRowState
-
-        init(log: RowLog) {
-            self.log = log
-            _state = StateObject(wrappedValue: LoggedRowState(log: log))
-        }
-
-        var body: some View {
-            log.units.insert(shell.lifeTimeUnit)
-            return Text(verbatim: "September")
         }
     }
 #endif

@@ -35,7 +35,7 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(pause.exists); guard pause.exists else { return }; pause.tap()
         await reviewAndSave(app, normalized: "15", button: "native.subscription.lifecycle.save")
         await finish(app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app, fromList: true)
+        restartShell(app, args); openOwner(app, fromList: true)
         expectCost(app, normalized: "15")
         openAllDetails(app)
         XCTAssertTrue(hasAmount(app.shellElement("native.subscription.scheduled").label, value: "0"))
@@ -57,7 +57,7 @@ final class NativeSubscriptionTests: XCTestCase {
         await finish(app)
         openOwner(app)
         await lifecycle("archive", app: app)
-        app.terminate(); app.launchArguments = args; app.launch()
+        restartShell(app, args)
         openOwner(app, fromList: true)
         openAllDetails(app)
         XCTAssertTrue(app.staticTexts["Archived local tracking"].firstMatch.exists)
@@ -67,7 +67,7 @@ final class NativeSubscriptionTests: XCTestCase {
         expectCost(app, normalized: "10")
         capture(app, name: "Archived subscription after relaunch")
         await lifecycle("restore", app: app)
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        restartShell(app, args); openOwner(app)
         openAllDetails(app)
         XCTAssertFalse(app.staticTexts["Archived local tracking"].firstMatch.exists)
         closeAllDetails(app)
@@ -144,7 +144,7 @@ final class NativeSubscriptionTests: XCTestCase {
         for _ in 0..<30 { guard !category.exists || !category.isHittable else { break }; app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "Details names the stored category.")
         capture(app, name: "\(name) subscription with a stored category")
-        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        restartShell(app, args); openOwner(app)
         for _ in 0..<30 { guard !category.exists || !category.isHittable else { break }; app.swipeUp() }
         lifeWaitLabel(category, contains: "Streaming", "The category survives a relaunch.")
     }

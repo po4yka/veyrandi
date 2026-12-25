@@ -1267,7 +1267,7 @@ While the row calculates new results, for example after a change of the unit, it
 - **AND** the person can select a month during the calculation
 - **AND** the row does the same in Transactions, where the unit switch goes away after a change to money
 - Test: `RootMonthResultsTests.resultsDuringAChangeOfTheUnit`
-- Test: `RootMonthResultsTests.rowDuringAChangeOfTheHeader`
+- Test: `RootHeaderMonthRowTests.rowDuringAChangeOfTheHeader`
 
 ### Requirement: Space menu on the avatar
 
